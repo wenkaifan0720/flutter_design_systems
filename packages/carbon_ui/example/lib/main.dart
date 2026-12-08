@@ -1,8 +1,10 @@
 // Shelf: a reading list in Carbon, one file to copy as the start of an app.
 // CarbonApp is the app (by day, by night or as the device is, in Carbon's
 // own ink or a teal of the app's own), and CarbonScaffold.branches
-// holds three places. Books is a group of rows, each swiping to remove; a
-// row pushes the book's page with CarbonPageRoute (Carbon's page change).
+// holds three places. Books is a group of rows, each swiping to remove;
+// where there is room for both (720 wide and up: a desktop beside its side
+// nav), the open book stands beside the list, and on a phone a row pushes
+// the book's page with CarbonPageRoute (Carbon's page change).
 // Removing a book asks first in a dialog and offers an undo. Add is a form
 // in a RawForm that says what is missing. Settings choose day or night and
 // the ink, each ink a radio with its swatches. Run the gallery of every part
@@ -115,10 +117,41 @@ class _ShelfAppState extends State<ShelfApp> {
   Brightness? brightness;
   ShelfInk ink = shelfInks.first;
   int place = 0;
+  // The book open beside the list, where there is room for both; the first
+  // when none is chosen.
+  Book? open;
   final books = <Book>[
     Book(
+      'Middlemarch',
+      'George Eliot',
+      status: Status.reading,
+      started: DateTime(2026, 10, 2),
+    ),
+    const Book(
       'The Left Hand of Darkness',
       'Ursula K. Le Guin',
+      status: Status.done,
+      favourite: true,
+    ),
+    const Book('Pride and Prejudice', 'Jane Austen', status: Status.done),
+    const Book('Beloved', 'Toni Morrison'),
+    const Book('Things Fall Apart', 'Chinua Achebe'),
+    Book(
+      'Stoner',
+      'John Williams',
+      status: Status.done,
+      started: DateTime(2026, 9, 2),
+      favourite: true,
+    ),
+    Book(
+      'The Remains of the Day',
+      'Kazuo Ishiguro',
+      status: Status.reading,
+      started: DateTime(2026, 11, 18),
+    ),
+    Book(
+      'Pachinko',
+      'Min Jin Lee',
       status: Status.reading,
       started: DateTime(2026, 11, 3),
     ),
@@ -126,11 +159,13 @@ class _ShelfAppState extends State<ShelfApp> {
       'Piranesi',
       'Susanna Clarke',
       status: Status.done,
-      started: DateTime(2026, 9, 2),
+      started: DateTime(2026, 7, 14),
       favourite: true,
     ),
-    const Book('Middlemarch', 'George Eliot'),
-    const Book('Braiding Sweetgrass', 'Robin Wall Kimmerer'),
+    const Book('The Overstory', 'Richard Powers'),
+    const Book('A Gentleman in Moscow', 'Amor Towles'),
+    const Book('Never Let Me Go', 'Kazuo Ishiguro'),
+    const Book('Gilead', 'Marilynne Robinson'),
   ];
 
   // Asks first, then removes [book] and offers it back; whether it went.
@@ -185,7 +220,12 @@ class _ShelfAppState extends State<ShelfApp> {
       selectedIndex: place,
       onDestinationSelected: (i) => setState(() => place = i),
       branches: [
-        (context) => _Books(books: books, onRemove: _remove),
+        (context) => _Books(
+          books: books,
+          open: open,
+          onOpen: (book) => setState(() => open = book),
+          onRemove: _remove,
+        ),
         (context) => _AddBook(
           onSave: (book) => setState(() {
             books.insert(0, book);
@@ -206,13 +246,62 @@ class _ShelfAppState extends State<ShelfApp> {
 typedef _Remove = Future<bool> Function(BuildContext context, Book book);
 
 class _Books extends StatelessWidget {
-  const _Books({required this.books, required this.onRemove});
+  const _Books({
+    required this.books,
+    required this.open,
+    required this.onOpen,
+    required this.onRemove,
+  });
 
   final List<Book> books;
+  final Book? open;
+  final ValueChanged<Book> onOpen;
   final _Remove onRemove;
 
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
   @override
-  Widget build(BuildContext context) => CarbonScreen(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Where there is room for both, the list keeps its column and the open
+      // book stands beside it; on a phone a row pushes the book's page.
+      final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+      final shown = !split
+          ? null
+          : books.contains(open)
+          ? open!
+          : books.first;
+      final list = _list(context, shown);
+      if (shown == null) return list;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: listWidth,
+            child: CarbonRule(
+              color: context.carbonTheme.colors.borderSubtle01,
+              side: CarbonSide.end,
+              child: list,
+            ),
+          ),
+          Expanded(
+            child: _BookPage(
+              key: ObjectKey(shown),
+              book: shown,
+              onRemove: onRemove,
+              pushed: false,
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _list(BuildContext context, Book? shown) => CarbonScreen(
     topBar: const CarbonAppBar(title: Text('Books')),
     maxWidth: 640,
     body: books.isEmpty
@@ -238,12 +327,15 @@ class _Books extends StatelessWidget {
                       label: Text(book.status.label),
                       tone: book.status.tone,
                     ),
-                    onTap: () => Navigator.of(context).push(
-                      CarbonPageRoute<void>(
-                        builder: (context) =>
-                            _BookPage(book: book, onRemove: onRemove),
-                      ),
-                    ),
+                    selected: identical(book, shown),
+                    onTap: shown != null
+                        ? () => onOpen(book)
+                        : () => Navigator.of(context).push(
+                            CarbonPageRoute<void>(
+                              builder: (context) =>
+                                  _BookPage(book: book, onRemove: onRemove),
+                            ),
+                          ),
                   ),
                 ),
             ],
@@ -252,10 +344,19 @@ class _Books extends StatelessWidget {
 }
 
 class _BookPage extends StatelessWidget {
-  const _BookPage({required this.book, required this.onRemove});
+  const _BookPage({
+    super.key,
+    required this.book,
+    required this.onRemove,
+    this.pushed = true,
+  });
 
   final Book book;
   final _Remove onRemove;
+
+  // Whether it is a page of its own (on a phone), which goes once its book
+  // does; beside the list, the list's first book takes its place.
+  final bool pushed;
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +372,7 @@ class _BookPage extends StatelessWidget {
         isDestructiveAction: true,
         onPressed: () async {
           final navigator = Navigator.of(context);
-          if (await onRemove(context, book)) navigator.pop();
+          if (await onRemove(context, book) && pushed) navigator.pop();
         },
         child: const Text('Remove'),
       ),

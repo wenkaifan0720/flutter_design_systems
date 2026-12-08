@@ -51,6 +51,11 @@ still on 0.2.2: a removed class named after `const` or `new` is one `dart fix` c
 - **Required again.** `CarbonStateLayer(color:)`, `CarbonFrame(decoration:)`, `CarbonWallFrame(decoration:)` and
   `CarbonDecorationPainter(decoration:)` are required, as their old names were in 0.2.0.
 
+### Also
+
+- Shelf, the example, has the family's scene and books: from 720 wide (a desktop beside its side nav) the open book
+  stands beside the list, the first until a row is chosen, and on a phone a row still pushes the book's page.
+
 ## 0.2.2
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the
