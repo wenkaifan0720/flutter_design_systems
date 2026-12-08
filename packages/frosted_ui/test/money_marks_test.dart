@@ -3,7 +3,6 @@
 // a line, a percentage, a stat and its arrangements, the rolling counter)
 // and the marks (monogram, token, date block, a transaction's mark, chip,
 // swatch, a person and a row of people, the completion check).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,14 +27,11 @@ Future<void> _pump(
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? page) => FrostedHost(
-        theme: testTheme(preset, Brightness.light),
-        darkTheme: testTheme(preset, Brightness.dark),
-        brightness: brightness,
-        child: page!,
-      ),
+      theme: testTheme(preset, Brightness.light),
+      darkTheme: testTheme(preset, Brightness.dark),
+      brightness: brightness,
       home: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
@@ -101,30 +97,30 @@ Widget _everything(BuildContext context) {
   // ignore: prefer_const_constructors
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const FrostedAmount(-84.25),
-      const FrostedAmount(3412.5),
-      const FrostedAmount(6248.30, signed: false),
-      const FrostedAmount(0),
-      const FrostedAmount(-12.4, size: FrostedAmountSize.extraSmall),
-      const FrostedMoney(48210.66),
-      const FrostedMoney(1326.44, size: FrostedMoneySize.regular),
-      const FrostedMoney(
+    children: const [
+      FrostedAmount(-84.25),
+      FrostedAmount(3412.5),
+      FrostedAmount(6248.30, signed: false),
+      FrostedAmount(0),
+      FrostedAmount(-12.4, size: FrostedAmountSize.extraSmall),
+      FrostedMoney(48210.66),
+      FrostedMoney(1326.44, size: FrostedMoneySize.regular),
+      FrostedMoney(
         -1326.44,
         size: FrostedMoneySize.regular,
         unsigned: true,
         flow: FrostedMoneyFlow.outflow,
       ),
-      const FrostedMoney(2700, cents: false, size: FrostedMoneySize.small),
-      const FrostedMoney(6825, sign: true, size: FrostedMoneySize.small),
-      const FrostedCounter(1200, size: FrostedMoneySize.regular),
-      const FrostedStats(
+      FrostedMoney(2700, cents: false, size: FrostedMoneySize.small),
+      FrostedMoney(6825, sign: true, size: FrostedMoneySize.small),
+      FrostedCounter(1200, size: FrostedMoneySize.regular),
+      FrostedStats(
         children: [
           FrostedFigure(3214.09, caption: Text('Spent')),
           FrostedFigure(285.91, caption: Text('Left')),
         ],
       ),
-      const FrostedStats(
+      FrostedStats(
         variant: FrostedStatVariant.cells,
         children: [
           FrostedFigure(1326.44, caption: Text('Due'), note: Text('Nov 12')),
@@ -132,8 +128,8 @@ Widget _everything(BuildContext context) {
           FrostedFigure(4000, caption: Text('Limit'), cents: false),
         ],
       ),
-      const FrostedPercent(115),
-      const FrostedPercent(71, size: FrostedPercentSize.small),
+      FrostedPercent(115),
+      FrostedPercent(71, size: FrostedPercentSize.small),
     ],
   );
 }

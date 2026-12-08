@@ -214,7 +214,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
         ),
       );
       // An on toggle's words stand on the plate: its ink where the page's
-      // takes the backdrop's (FrostedPageInk).
+      // takes the backdrop's (FrostedPageForeground).
       final face = FrostedDim(
         off: states.contains(WidgetState.disabled),
         child: on ? FrostedPageForegroundScope.onFill(context, plate) : plate,

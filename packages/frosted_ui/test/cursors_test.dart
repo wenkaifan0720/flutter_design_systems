@@ -3,7 +3,6 @@
 // navigation bar's tabs and act, the range slider's track and the colour sliders' tracks show click (their thumbs
 // keep ui_core's resize cursor); the reorder grip, a swipe row and a phone sheet's grabber show the open hand.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -21,10 +20,9 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          FrostedHost(brightness: Brightness.dark, child: page!),
+      brightness: Brightness.dark,
       home: Center(
         child: SizedBox(
           width: width < 600 ? width - 32 : 400,

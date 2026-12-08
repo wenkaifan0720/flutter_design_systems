@@ -113,25 +113,12 @@ class FrostedEase<T extends Object> extends StatelessWidget {
   static TextStyle textStyle(TextStyle a, TextStyle b, double t) =>
       TextStyle.lerp(a, b, t)!;
 
-  /// The same as [textStyle].
-  @Deprecated('Use textStyle. This was deprecated in frosted_ui 4.1.0.')
-  static TextStyle words(TextStyle a, TextStyle b, double t) =>
-      textStyle(a, b, t);
-
   /// A glyph's text colour and a word's style together.
   static (Color, TextStyle) colorAndTextStyle(
     (Color, TextStyle) a,
     (Color, TextStyle) b,
     double t,
   ) => (Color.lerp(a.$1, b.$1, t)!, TextStyle.lerp(a.$2, b.$2, t)!);
-
-  /// The same as [colorAndTextStyle].
-  @Deprecated('Use colorAndTextStyle. This was deprecated in frosted_ui 4.1.0.')
-  static (Color, TextStyle) inkAndWords(
-    (Color, TextStyle) a,
-    (Color, TextStyle) b,
-    double t,
-  ) => colorAndTextStyle(a, b, t);
 
   @override
   Widget build(BuildContext context) {

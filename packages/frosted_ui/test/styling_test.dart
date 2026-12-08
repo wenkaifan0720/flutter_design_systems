@@ -2,7 +2,6 @@
 // style, then the theme's knobs (density, typeface), then
 // the look. At the look's own settings nothing is cut to a shape of its own;
 // a filled segmented strip keeps its height in a taller row.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
@@ -18,10 +17,10 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? page) =>
-          FrostedHost(brightness: Brightness.light, theme: theme, child: page!),
+      brightness: Brightness.light,
+      theme: theme,
       home: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(

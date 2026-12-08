@@ -29,7 +29,7 @@ export 'frosted/components/glass.dart' hide FrostedOnGlass, frostedOpaqueAt;
 export 'frosted/components/hold/hold.dart';
 export 'frosted/components/host.dart';
 export 'frosted/components/icon-button/round_button.dart'
-    hide frostedIconButtonSurface, frostedIconButtonFace;
+    hide frostedIconButtonSurface;
 export 'frosted/components/image/image.dart';
 export 'frosted/components/lights.dart' hide FrostedLightPainter;
 export 'frosted/components/marks/marks.dart';
@@ -57,11 +57,7 @@ export 'frosted/components/slider/slider.dart';
 export 'frosted/components/states.dart';
 export 'frosted/components/structure/list_section.dart';
 export 'frosted/components/structure/structure.dart'
-    hide
-        FrostedCardVariant,
-        FrostedCardFace,
-        FrostedVariantCard,
-        FrostedFacedCard;
+    hide FrostedCardVariant, FrostedVariantCard;
 export 'frosted/components/swipe/swipe.dart';
 export 'frosted/components/tabs/tabs.dart';
 export 'frosted/components/toast.dart';
@@ -74,5 +70,4 @@ export 'frosted/glyphs.dart';
 export 'frosted/localizations.dart';
 export 'frosted/palette_swatch.dart';
 export 'frosted/materials.dart' hide frostedMaterialsOf;
-export 'frosted/theme.dart'
-    hide FrostedPageForegroundScope, FrostedPageInkScope;
+export 'frosted/theme.dart' hide FrostedPageForegroundScope;

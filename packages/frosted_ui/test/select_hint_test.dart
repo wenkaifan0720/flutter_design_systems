@@ -4,7 +4,6 @@
 // a helper, by day and by night; the line comes back once the list goes.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,7 +39,7 @@ Future<_Read> _shot(WidgetTester tester) async {
   };
 }
 
-Widget _app(FrostedThemeData t, {required bool helper}) => MaterialApp(
+Widget _app(FrostedThemeData t, {required bool helper}) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) => FrostedHost(
     theme: t,

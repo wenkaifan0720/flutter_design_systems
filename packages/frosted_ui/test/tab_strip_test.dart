@@ -5,7 +5,6 @@
 // first tab at its start.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,7 +39,7 @@ Future<_Read> _shot(WidgetTester tester) async {
   };
 }
 
-Widget _app(FrostedThemeData t) => MaterialApp(
+Widget _app(FrostedThemeData t) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) => FrostedHost(
     theme: t,

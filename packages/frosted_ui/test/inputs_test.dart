@@ -1,6 +1,5 @@
 // Frosted's inputs, one test each: the page owns every value through `value`
 // and `onChanged`, and a null callback leaves the control inert.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -17,10 +16,8 @@ Future<void> _pump(WidgetTester t, Widget child, {double gutter = 16}) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? page) =>
-          FrostedHost(child: page!),
       home: Padding(
         padding: EdgeInsets.symmetric(horizontal: gutter),
         child: Column(
@@ -294,10 +291,8 @@ void main() {
       const wide = Size(FrostedBreakpoints.wide, 900);
       t.view.physicalSize = wide;
       await t.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
-          builder: (BuildContext context, Widget? page) =>
-              FrostedHost(child: page!),
           home: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Column(

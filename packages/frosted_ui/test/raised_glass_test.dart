@@ -8,7 +8,6 @@
 // standing side by side stand on one light, with no seam where they meet.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,14 +17,11 @@ import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
 import 'package:frosted_ui/src/frosted/parts/panel.dart';
 
-Widget _host(FrostedThemeData t, Widget child) => MaterialApp(
+Widget _host(FrostedThemeData t, Widget child) => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => FrostedHost(
-    theme: t,
-    darkTheme: t,
-    brightness: t.isDark ? Brightness.dark : Brightness.light,
-    child: page!,
-  ),
+  theme: t,
+  darkTheme: t,
+  brightness: t.isDark ? Brightness.dark : Brightness.light,
   home: ColoredBox(
     color: t.colorScheme.background,
     child: Align(
@@ -238,14 +234,11 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final frame = GlobalKey();
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
-          builder: (context, page) => FrostedHost(
-            theme: t,
-            darkTheme: t,
-            brightness: brightness,
-            child: page!,
-          ),
+          theme: t,
+          darkTheme: t,
+          brightness: brightness,
           home: RepaintBoundary(
             key: frame,
             child: const Row(

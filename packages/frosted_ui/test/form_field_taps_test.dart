@@ -2,7 +2,6 @@
 // and a checkbox, by the pointer and through the node the platform has for each (a screen reader's double tap, a
 // browser's click with semantics on). A group merged into the field's one node would give every tap to its first
 // control.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -105,15 +104,11 @@ Future<List<String>> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   final log = <String>[];
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(child: page!),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(width: 440, child: _Form(log: log)),
-        ),
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: 440, child: _Form(log: log)),
       ),
     ),
   );

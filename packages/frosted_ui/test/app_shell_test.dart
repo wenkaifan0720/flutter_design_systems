@@ -1,7 +1,6 @@
 // The app shell: Frosted's glass tab bar under 1024 wide and its sidebar from there, each place keeping its own pages;
 // a page pushed in a place keeps the sidebar beside it and takes the tab bar away; toasts stand clear of the bar.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -21,7 +20,7 @@ Future<List<GlobalKey<NavigatorState>>> _pump(
   addTearDown(t.view.reset);
   final keys = [for (final _ in _places) GlobalKey<NavigatorState>()];
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => Directionality(
         textDirection: direction,

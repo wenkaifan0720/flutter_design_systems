@@ -4,7 +4,6 @@
 // 44), the face at its own size in the middle, so the box a screen reader outlines, the area a tap reaches and
 // the layout are one; a press in the margin reaches the control, and
 // ui_core's tap check and Flutter's tap-target guidelines both pass.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -21,10 +20,9 @@ void main() {
     var rung = 0;
     final checks = <bool?>[];
     await t.pumpWidget(
-      MaterialApp(
+      FrostedApp(
         debugShowCheckedModeBanner: false,
-        builder: (BuildContext context, Widget? page) =>
-            FrostedHost(brightness: Brightness.light, child: page!),
+        brightness: Brightness.light,
         home: Center(
           key: const Key('page'),
           child: Row(
@@ -81,10 +79,9 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      MaterialApp(
+      FrostedApp(
         debugShowCheckedModeBanner: false,
-        builder: (BuildContext context, Widget? page) =>
-            FrostedHost(brightness: Brightness.light, child: page!),
+        brightness: Brightness.light,
         home: Align(
           alignment: Alignment.topCenter,
           child: Padding(

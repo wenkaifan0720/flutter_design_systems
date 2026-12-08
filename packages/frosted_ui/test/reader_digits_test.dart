@@ -2,7 +2,6 @@
 // name already saying "١٨ نوفمبر" (not 18 under a name of ١٨), and the head says "نوفمبر ٢٠٢٦", also when the app gives
 // Frosted words of its own. In English the same days show 18.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -63,27 +62,24 @@ Future<void> _pump(
             : TextDirection.ltr,
         child: FrostedHost(brightness: Brightness.light, child: child!),
       ),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Center(
-          child: SizedBox(
-            width: 358,
-            child: picker
-                ? FrostedDatePicker(
-                    firstDate: DateTime(2026),
-                    lastDate: DateTime(2027),
-                    value: DateTime(2026, 11, 20),
-                    currentDate: DateTime(2026, 11, 18),
-                    onChanged: (_) {},
-                  )
-                : FrostedCalendar(
-                    firstDate: DateTime(2026),
-                    lastDate: DateTime(2027),
-                    value: DateTime(2026, 11, 20),
-                    currentDate: DateTime(2026, 11, 18),
-                    onChanged: (_) {},
-                  ),
-          ),
+      home: Center(
+        child: SizedBox(
+          width: 358,
+          child: picker
+              ? FrostedDatePicker(
+                  firstDate: DateTime(2026),
+                  lastDate: DateTime(2027),
+                  value: DateTime(2026, 11, 20),
+                  currentDate: DateTime(2026, 11, 18),
+                  onChanged: (_) {},
+                )
+              : FrostedCalendar(
+                  firstDate: DateTime(2026),
+                  lastDate: DateTime(2027),
+                  value: DateTime(2026, 11, 20),
+                  currentDate: DateTime(2026, 11, 18),
+                  onChanged: (_) {},
+                ),
         ),
       ),
     ),

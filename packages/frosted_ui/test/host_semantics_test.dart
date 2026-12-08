@@ -2,7 +2,6 @@
 // the host: a section's heading is a heading node of its own, and the text
 // after it is not part of it, with the host above the app's navigator and
 // with it inside a page.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -24,11 +23,8 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         inPage
-            ? const MaterialApp(home: FrostedHost(child: _page))
-            : MaterialApp(
-                builder: (context, child) => FrostedHost(child: child!),
-                home: _page,
-              ),
+            ? const FrostedApp(home: FrostedHost(child: _page))
+            : const FrostedApp(home: _page),
       );
       final heading = tester.getSemantics(find.text('Accounts'));
       expect(heading.flagsCollection.isHeader, isTrue);

@@ -3,7 +3,6 @@
 // its glass takes the danger's tint and its message leads with the danger mark. A date field holds a nullable day and
 // shows it with its year; a text form field validates, saves and resets with its Form.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
@@ -20,10 +19,9 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          FrostedHost(brightness: brightness, child: page!),
+      brightness: brightness,
       home: FrostedScaffold(
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),

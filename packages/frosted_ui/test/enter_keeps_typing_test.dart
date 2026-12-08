@@ -10,7 +10,6 @@
 // read where the focus is, that the text input was not restarted
 // (TextInput.clearClient / setClient after the action), and that typing on
 // edits the field.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -19,10 +18,10 @@ const _tags = ['Design', 'Review', 'Writing', 'Travel'];
 
 Widget _host(Widget child) {
   final t = FrostedThemeData.opal();
-  return MaterialApp(
+  return FrostedApp(
     debugShowCheckedModeBanner: false,
-    builder: (context, page) =>
-        FrostedHost(theme: t, darkTheme: t, child: page!),
+    theme: t,
+    darkTheme: t,
     home: ColoredBox(
       color: t.colorScheme.background,
       child: Align(

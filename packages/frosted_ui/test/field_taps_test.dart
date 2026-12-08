@@ -4,7 +4,6 @@
 // the same box: the box a screen reader outlines is the box a tap reaches. At 390 and 1440, left to right and right to
 // left: a tap 1 pt inside the well's row at its top and at its bottom, over the line's middle, gives the field focus.
 // The everyday tier takes 390 left to right and 1440 right to left; the sweep the other two.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/hit_slop.dart';
@@ -21,18 +20,15 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => Directionality(
         textDirection: direction,
         child: FrostedHost(brightness: Brightness.dark, child: page!),
       ),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Align(alignment: Alignment.topCenter, child: field),
-        ),
+      home: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Align(alignment: Alignment.topCenter, child: field),
       ),
     ),
   );

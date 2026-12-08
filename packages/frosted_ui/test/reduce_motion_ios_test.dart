@@ -5,16 +5,15 @@
 // timings are cuts, each loop stops as the flag turns on and runs again as
 // it turns off (a change of iOS's flag comes as a build, never as
 // didChangeDependencies), and a switch lands at once.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 Widget _host(Widget child) {
   final t = FrostedThemeData.opal();
-  return MaterialApp(
+  return FrostedApp(
     debugShowCheckedModeBanner: false,
-    builder: (context, page) =>
-        FrostedHost(theme: t, darkTheme: t, child: page!),
+    theme: t,
+    darkTheme: t,
     home: ColoredBox(
       color: t.colorScheme.background,
       child: Center(child: SizedBox(width: 320, child: child)),

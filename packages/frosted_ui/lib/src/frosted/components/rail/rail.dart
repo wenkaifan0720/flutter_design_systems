@@ -125,7 +125,7 @@ class FrostedNavigationRail extends StatelessWidget {
       ),
     );
     // Its places stand on the rail's glass: the glass's ink where the
-    // page's takes the backdrop's (FrostedPageInk).
+    // page's takes the backdrop's (FrostedPageForeground).
     return FrostedPageForegroundScope.onFill(context, rail);
   }
 

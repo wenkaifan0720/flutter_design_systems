@@ -4,7 +4,6 @@
 // tests prove the behaviour in full.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -14,10 +13,9 @@ Future<void> _pump(WidgetTester t, Widget child) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? page) =>
-          FrostedHost(brightness: Brightness.light, child: page!),
+      brightness: Brightness.light,
       home: Padding(
         padding: const EdgeInsets.all(20),
         child: SingleChildScrollView(child: child),

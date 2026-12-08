@@ -235,12 +235,10 @@ class FrostedSegmentLabel extends StatelessWidget {
     this.name,
     this.amount, {
     this.align = FrostedSegmentAlign.start,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-    Color? ink,
+    this.color,
     this.style,
     super.key,
-  }) : color = color ?? ink;
+  });
 
   /// The share's name.
   final String name;
@@ -253,10 +251,6 @@ class FrostedSegmentLabel extends StatelessWidget {
 
   /// The text colour; the band's deep text colour when null.
   final Color? color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-  Color? get ink => color;
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
@@ -1754,12 +1748,10 @@ class FrostedDueLine extends StatelessWidget {
     required this.hue,
     required this.start,
     required this.end,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-    Color? ink,
+    this.color,
     this.style,
     super.key,
-  }) : color = color ?? ink;
+  });
 
   /// The pane's hue.
   final FrostedHue hue;
@@ -1773,10 +1765,6 @@ class FrostedDueLine extends StatelessWidget {
   /// The rule's and the text colour; the surrounding text's, else the
   /// hue's text colour, when null.
   final Color? color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-  Color? get ink => color;
 
   /// This part's style, over the theme's `components.meter`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).

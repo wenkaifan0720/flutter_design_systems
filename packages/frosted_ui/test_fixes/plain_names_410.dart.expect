@@ -2,6 +2,7 @@
 // overlay, room padding or space, words text or labels, a face the glass, surface or variant it names.
 // plain_names_410.dart calls them as before `dart fix --apply`, plain_names_410.dart.expect as after.
 // ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_parts.dart';
 
 void calls(
@@ -27,6 +28,9 @@ void calls(
   Color a19,
   Widget a20,
 ) {
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(const FrostedMediaGround(child: SizedBox()));
   print(a0.foreground);
   print(a0.copyWith(foreground: a0.foreground));
   print(FrostedHue(foreground: a0.foreground));

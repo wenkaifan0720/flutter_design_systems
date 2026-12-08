@@ -2,7 +2,6 @@
 // holds it). The one-time code's six boxes were once paint, white at 82%, so on a card they stood whiter
 // than the card instead of cut into it, unlike the text field beside them. By day and by night, the code's boxes are
 // well glass, as the text field's box is.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
@@ -26,14 +25,11 @@ void main() {
     testWidgets('by ${brightness.name} the one-time code stands in wells, as '
         'the text field does', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
-          builder: (context, page) => FrostedHost(
-            theme: t,
-            darkTheme: t,
-            brightness: brightness,
-            child: page!,
-          ),
+          theme: t,
+          darkTheme: t,
+          brightness: brightness,
           home: Center(
             child: SizedBox(
               width: 360,

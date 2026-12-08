@@ -10,7 +10,6 @@
 // Frosted lights both alike. Choices are made as a phone's keyboard
 // makes them, by its done action.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -22,14 +21,11 @@ import 'package:frosted_ui/src/frosted/parts/panel.dart';
 const _cities = ['Amsterdam', 'Berlin', 'Dublin', 'Lisbon', 'Madrid'];
 const _tags = ['Design', 'Review', 'Writing', 'Travel'];
 
-Widget _host(FrostedThemeData t, Widget child) => MaterialApp(
+Widget _host(FrostedThemeData t, Widget child) => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => FrostedHost(
-    theme: t,
-    darkTheme: t,
-    brightness: t.isDark ? Brightness.dark : Brightness.light,
-    child: page!,
-  ),
+  theme: t,
+  darkTheme: t,
+  brightness: t.isDark ? Brightness.dark : Brightness.light,
   home: ColoredBox(
     color: t.colorScheme.background,
     child: Align(
@@ -217,14 +213,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
-          builder: (context, page) => FrostedHost(
-            theme: t,
-            darkTheme: t,
-            brightness: t.isDark ? Brightness.dark : Brightness.light,
-            child: page!,
-          ),
+          theme: t,
+          darkTheme: t,
+          brightness: t.isDark ? Brightness.dark : Brightness.light,
           home: ColoredBox(
             color: t.colorScheme.background,
             child: const Align(

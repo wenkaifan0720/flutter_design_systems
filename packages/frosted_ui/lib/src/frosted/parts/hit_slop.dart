@@ -147,13 +147,9 @@ class FrostedFieldTarget extends SingleChildRenderObjectWidget {
 /// cell, which hit testing would not enter) goes to the line, at its
 /// middle, so no box between the space and the line need stand as tall as
 /// the space. Plumbing of the components.
-typedef FrostedFieldLineBox = FrostedFieldRoom;
-
-/// The same as [FrostedFieldLineBox], under its old name.
-@Deprecated('Use FrostedFieldLineBox. This was deprecated in frosted_ui 4.1.0.')
-class FrostedFieldRoom extends SingleChildRenderObjectWidget {
+class FrostedFieldLineBox extends SingleChildRenderObjectWidget {
   /// Creates a [FrostedFieldLineBox].
-  const FrostedFieldRoom({required Widget child, super.key})
+  const FrostedFieldLineBox({required Widget child, super.key})
     : super(child: child);
 
   @override

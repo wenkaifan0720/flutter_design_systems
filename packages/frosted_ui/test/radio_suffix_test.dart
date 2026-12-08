@@ -1,7 +1,6 @@
 // A radio's suffix (a palette's swatches) follows its words, right beside
 // them at any width, so it reads as that choice's; it is drawn, not read: the
 // row is named by its label.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -16,7 +15,7 @@ void main() {
         t.view.devicePixelRatio = 1;
         addTearDown(t.view.reset);
         await t.pumpWidget(
-          MaterialApp(
+          FrostedApp(
             debugShowCheckedModeBanner: false,
             builder: (context, page) => Directionality(
               textDirection: direction,

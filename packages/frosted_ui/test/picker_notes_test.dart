@@ -8,7 +8,6 @@
 //   and stands at the top of the room six weeks take, so a month turning moves only its foot.
 // - Today's figure is set at the days' weight, its ring marking it (as Material's today): it read bolder than the
 //   chosen day's beside it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -24,19 +23,15 @@ Future<void> _pump(
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final page = Material(
-    type: MaterialType.transparency,
-    child: Align(
-      alignment: Alignment.topCenter,
-      child: Padding(padding: const EdgeInsets.all(16), child: home),
-    ),
+  final page = Align(
+    alignment: Alignment.topCenter,
+    child: Padding(padding: const EdgeInsets.all(16), child: home),
   );
   await t.pumpWidget(
     locale == null
-        ? MaterialApp(
+        ? FrostedApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, child) =>
-                FrostedHost(brightness: brightness, child: child!),
+            brightness: brightness,
             home: page,
           )
         : WidgetsApp(

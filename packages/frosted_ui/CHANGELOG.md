@@ -1,3 +1,84 @@
+## 5.0.0
+
+Frosted on ui_core alone, without Material: frosted_ui no longer depends on material_ui or cupertino_ui, `FrostedApp`
+and `FrostedTheme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated are gone. Nothing
+Frosted draws changes. Frosted joins the family's 5.0, its one planned major: every breaking change is here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `FrostedApp` and `FrostedTheme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `FrostedApp` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const FrostedApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: ShelfPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** frosted_ui depends on ui_core and lucide_icons_flutter; an app that used
+  material_ui or cupertino_ui through frosted_ui names them in its own pubspec.
+- **`FrostedScaffold`, `FrostedDialog`, `FrostedSheet`, `FrostedSheetCard`, `FrostedMenu` and `FrostedSnackBar` lay no
+  Material under what they hold.** 4.x put a transparent Material round it, so a Material widget there (an `InkWell`, a
+  `ListTile`) found one; 5.0 gives it the same text style and nothing else. Put a `Material(type:
+  MaterialType.transparency)` round such widgets.
+- **`FrostedHost(platform:)` and `FrostedApp(platform:)` are Frosted's own.** 4.x put a Material `Theme` with the
+  platform round the app, and Frosted's parts read Material's `ThemeData.platform`, so an app's `MaterialApp(theme:
+  ThemeData(platform: ...))` moved them too; 5.0 puts ui_core's `RawPlatformScope`, and Frosted's parts follow it alone:
+  a control's tap target (the finger's or the pointer's, where an app's own targets tell them apart; Frosted's are 40
+  for both), the page motion of `FrostedPageRoute` and `FrostedPage` and their swipe back on iOS, and a field's
+  selection handles, its menu and its lens (the menu and the lens followed the device in 4.x). An app that names its
+  platform in its `ThemeData` gives it to `FrostedHost(platform:)` or `FrostedApp(platform:)` too. What the device does
+  itself does not follow it: the system back gesture, the soft keyboard, scrolling and Flutter's text-editing shortcuts
+  stay the device's. The app's own Material widgets follow their `ThemeData.platform`.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): ink is foreground, colour
+  or text: `FrostedHue.ink`, `inkDeep`, `inkQuiet` and `inkNote` are `foreground`, `foregroundDeep`, `foregroundQuiet`
+  and `foregroundNote`; `FrostedPageInk` and `FrostedPageInkScope` are `FrostedPageForeground` and
+  `FrostedPageForegroundScope`; `FrostedPartInk` is `FrostedPartContentStyle`, `FrostedChartInks` `FrostedChartColors`,
+  `FrostedLabelInk` `FrostedLabelText` and `frostedInkOn` `frostedForegroundOn`; `FrostedThemeData.flowInk` and
+  `toneInk` are `flowColor` and `toneTextColor`; the `ink` of the money, amount, percent, due-line, meter and
+  segment-label parts is `color`. ground is background: `FrostedMediaGround` is `FrostedMediaBackground`,
+  `FrostedMaterialRecipe.groundOver` is `backgroundOver` and `FrostedPageInkScope.ground` is `background`. wash is tint,
+  glow or overlay: `FrostedGlassColors.wash` is `tint`, `FrostedSheens.frostWash` is `frostTint`, `FrostedLightWash` is
+  `FrostedLightGlow` and `FrostedFace.wash` is `overlayColor`. face is glass, surface, variant or font family:
+  `FrostedFace` is `FrostedGlass`; `FrostedPartFace`, `FrostedPressedFace`, `frostedPressableFace` and
+  `frostedIconButtonFace` end in `Surface`; `FrostedCardFace` and `FrostedFacedCard` are `FrostedCardVariant` and
+  `FrostedVariantCard`; `FrostedGlassColors.sheetFace` is `sheetGradient`; `FrostedThemeData.face` and `textFace` are
+  `displayFontFamily` and `textFontFamily`; the `FrostedStyled.face` flag is `isSurface`, and `FrostedStyled.face()` is
+  `FrostedStyled.surface()`. words is text, labels or localizations: `FrostedFieldWords` is `FrostedFieldLabels`,
+  `FrostedSharedWords` is `FrostedSharedLocalizations`, `FrostedErrorWords` is `FrostedErrorText`, `FrostedAxisWord` is
+  `FrostedAxisLabel`, and `frostedWords` and `frostedPlainWords` are `frostedText` and `frostedPlainText`. room is
+  padding, space or area: `FrostedBleedRoom` is `FrostedBleedArea`, `FrostedChartAxisRoom` is `FrostedChartAxisSpace`
+  and `FrostedFieldRoom` is `FrostedFieldLineBox`. `FrostedChromeMetrics` sizes and a few style helpers say what they
+  size or resolve: `buttonSmallWord` is `buttonSmallFontSize`, `emptyWordsWidth` is `emptyTextWidth`, `heroHeaderRoom`
+  is `heroHeaderClearance`, `FrostedEase.words` is `textStyle`, `FrostedStyleLayers.roomOr` is `constraintsOr`, and so
+  on (`lib/fix_data.yaml` lists every one). The renamed classes are classes now, no longer typedefs.
+- **`frostedMaterialWords` and `frostedCupertinoWords` are gone** (deprecated in 4.1.0), with no replacement: the
+  delegates above are what an app with Material or Cupertino widgets gives.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x's `FrostedApp` gave them in English, read right
+  to left in Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu; a reorderable list's actions, say, are now read in the
+  reader's language. `FrostedApp` gives ui_core's `RawWidgetsLocalizations.delegates`; an app on a `WidgetsApp` with
+  `FrostedHost` adds them to its `localizationsDelegates`.
+- **Required again.** `FrostedHue(foreground:, foregroundDeep:)`, `FrostedSheens(frostTint:)`,
+  `FrostedSheens.on(background:, text:)`, `FrostedGlassColors(tint:)`, `FrostedVariantCard(variant:)`,
+  `FrostedDaysAxis(labels:)` and `FrostedPageForegroundScope.pageOf(background:)` are required, as their old names were
+  in 4.0.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

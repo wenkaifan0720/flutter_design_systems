@@ -179,15 +179,9 @@ class FrostedBackdropView extends StatelessWidget {
 /// ```dart
 /// Stack(children: [const Positioned.fill(child: FrostedBackdropView()), FrostedPageForeground(child: Center(child: Text('Recent')))])
 /// ```
-typedef FrostedPageForeground = FrostedPageInk;
-
-/// The same as [FrostedPageForeground], under its old name.
-@Deprecated(
-  'Use FrostedPageForeground. This was deprecated in frosted_ui 4.1.0.',
-)
-class FrostedPageInk extends StatefulWidget {
+class FrostedPageForeground extends StatefulWidget {
   /// [child]'s words straight on [backdrop] in the text colour that reads on it.
-  const FrostedPageInk({this.backdrop, required this.child, super.key});
+  const FrostedPageForeground({this.backdrop, required this.child, super.key});
 
   /// What the text stands on; null is the theme's.
   final FrostedBackdrop? backdrop;

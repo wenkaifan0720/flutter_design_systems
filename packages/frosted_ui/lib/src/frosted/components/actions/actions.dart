@@ -267,7 +267,7 @@ class FrostedKbd extends StatelessWidget {
         // As wide as its key: a lone keycap in a wrap or a column is
         // offered the whole width, and an aligned box would take it. Its
         // word stands on the cap's glass: the glass's ink where the page's
-        // takes the backdrop's (FrostedPageInk).
+        // takes the backdrop's (FrostedPageForeground).
         child: FrostedPageForegroundScope.onFill(
           context,
           Center(

@@ -319,7 +319,7 @@ class _FrostedMonths extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The month stands straight on the page: its words take the page's ink
-    // (FrostedPageInk); the chosen day's word is the button's own.
+    // (FrostedPageForeground); the chosen day's word is the button's own.
     final t = FrostedTheme.pageOf(context);
     const cell = 38.0;
     // A day's row and its least width are the touch target (the floor, 40),

@@ -11,17 +11,11 @@ import '../localizations.dart';
 /// The text at a context that Frosted shares with every design system,
 /// each Frosted's own unless it is Frosted's stock English and the reader
 /// reads another language: then `RawWidgetsLocalizations`' word for it.
-typedef FrostedSharedLocalizations = FrostedSharedWords;
-
-/// The same as [FrostedSharedLocalizations], under its old name.
-@Deprecated(
-  'Use FrostedSharedLocalizations. This was deprecated in frosted_ui 4.1.0.',
-)
-class FrostedSharedWords {
-  const FrostedSharedWords._(this._own, this._shared, this._english);
+class FrostedSharedLocalizations {
+  const FrostedSharedLocalizations._(this._own, this._shared, this._english);
 
   /// The text in force at [context].
-  factory FrostedSharedWords.of(BuildContext context) =>
+  factory FrostedSharedLocalizations.of(BuildContext context) =>
       FrostedSharedLocalizations._(
         FrostedLocalizations.of(context),
         RawWidgetsLocalizations.of(context),

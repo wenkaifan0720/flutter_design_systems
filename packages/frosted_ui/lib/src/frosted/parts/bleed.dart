@@ -178,13 +178,9 @@ class _RenderBleed extends RenderShiftedBox {
 /// gutter), goes to that part, so what is drawn there takes a tap there, as
 /// a strip spanning the screen edge to edge would. Plumbing of the
 /// components (`FrostedScaffold`).
-typedef FrostedBleedArea = FrostedBleedRoom;
-
-/// The same as [FrostedBleedArea], under its old name.
-@Deprecated('Use FrostedBleedArea. This was deprecated in frosted_ui 4.1.0.')
-class FrostedBleedRoom extends SingleChildRenderObjectWidget {
+class FrostedBleedArea extends SingleChildRenderObjectWidget {
   /// Creates a [FrostedBleedArea].
-  const FrostedBleedRoom({required Widget child, super.key})
+  const FrostedBleedArea({required Widget child, super.key})
     : super(child: child);
 
   @override

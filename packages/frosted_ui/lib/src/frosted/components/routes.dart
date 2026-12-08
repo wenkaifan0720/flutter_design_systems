@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialRouteTransitionMixin, Theme;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import '../theme.dart';
 import 'page_motion.dart';
@@ -55,8 +54,7 @@ class FrostedPage<T> extends Page<T> {
 /// ```dart
 /// Navigator.of(context).push(FrostedPageRoute<void>(builder: (context) => const AccountPage()))
 /// ```
-class FrostedPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T>, _FrostedPush<T> {
+class FrostedPageRoute<T> extends PageRoute<T> with _FrostedPush<T> {
   /// A route showing [builder]'s page.
   FrostedPageRoute({
     required this.builder,
@@ -84,8 +82,7 @@ class FrostedPageRoute<T> extends PageRoute<T>
 
 // A route that reads its page on every build, so a page updated in place
 // (same key, new child) shows its new content.
-class _FrostedPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T>, _FrostedPush<T> {
+class _FrostedPageRoute<T> extends PageRoute<T> with _FrostedPush<T> {
   _FrostedPageRoute(FrostedPage<T> page) : super(settings: page);
 
   FrostedPage<T> get _page => settings as FrostedPage<T>;
@@ -106,14 +103,61 @@ class _FrostedPageRoute<T> extends PageRoute<T>
   String get debugLabel => '${super.debugLabel}(${_page.name})';
 }
 
-// Frosted's push for a page route, from [frostedPageTransitions] for the
-// platform of the Material theme round it, rather than from the push that
-// theme names.
+// Frosted's page route: its content ([buildContent]) in a route scope for
+// screen readers, pushed by [frostedPageTransitions] for the platform in force
+// ([RawPlatformScope.of]).
 mixin _FrostedPush<T> on PageRoute<T> {
+  /// The page, under its scaffold.
+  Widget buildContent(BuildContext context);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: buildContent(context),
+  );
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  // Out under the next page unless it is a full-screen dialog, where that
+  // page moves with a push of its own: Frosted's, or one it hands down.
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
+      (nextRoute is! PageRoute<T> || !nextRoute.fullscreenDialog) &&
+      (nextRoute is _FrostedPush ||
+          (nextRoute is ModalRoute<T> &&
+              nextRoute.delegatedTransition != null));
+
+  @override
+  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) =>
+      previousRoute is PageRoute && !fullscreenDialog;
+
+  // The controller is made once: a push that changed with the platform takes
+  // its durations here.
+  @override
+  TickerFuture didPush() {
+    controller?.duration = transitionDuration;
+    return super.didPush();
+  }
+
+  @override
+  bool didPop(T? result) {
+    controller?.reverseDuration = reverseTransitionDuration;
+    return super.didPop(result);
+  }
+
   PageTransitionsBuilder _pushAt(BuildContext? context) =>
       frostedPageTransitions[context == null
           ? defaultTargetPlatform
-          : Theme.of(context).platform] ??
+          : RawPlatformScope.of(context)] ??
       const FrostedPageMotion();
 
   @override

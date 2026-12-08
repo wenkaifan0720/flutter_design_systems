@@ -215,10 +215,6 @@ abstract final class FrostedChromeMetrics {
   /// The space either side of the Move pill.
   static const double movePillPadding = 6;
 
-  /// The same as [movePillPadding].
-  @Deprecated('Use movePillPadding. This was deprecated in frosted_ui 4.1.0.')
-  static const double movePillRoom = movePillPadding;
-
   /// The white ring round the Move pill when it shows.
   static const double movePillRingInner = 2;
 
@@ -343,23 +339,11 @@ abstract final class FrostedChromeMetrics {
   /// A small button's word.
   static const double buttonSmallFontSize = 12;
 
-  /// The same as [buttonSmallFontSize].
-  @Deprecated(
-    'Use buttonSmallFontSize. This was deprecated in frosted_ui 4.1.0.',
-  )
-  static const double buttonSmallWord = buttonSmallFontSize;
-
   /// A wide button's height, across its line.
   static const double buttonWideHeight = 48;
 
   /// A wide button's word.
   static const double buttonWideFontSize = 16;
-
-  /// The same as [buttonWideFontSize].
-  @Deprecated(
-    'Use buttonWideFontSize. This was deprecated in frosted_ui 4.1.0.',
-  )
-  static const double buttonWideWord = buttonWideFontSize;
 
   /// The share of the page's text colour a glass button on another glass (a sheet,
   /// a dialog, a card) is shaded by in a light theme: the capsule parts from
@@ -1168,10 +1152,6 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the parts on a pane's minimum.
   static const double paneFooterGap = 8;
 
-  /// The same as [paneFooterGap].
-  @Deprecated('Use paneFooterGap. This was deprecated in frosted_ui 4.1.0.')
-  static const double paneFloorGap = paneFooterGap;
-
   /// A small pane's space inside on a phone.
   static const double paneSmallInset = 8;
 
@@ -1410,10 +1390,6 @@ abstract final class FrostedChromeMetrics {
 
   /// The gap between a quick action's disc and its word.
   static const double actionLabelGap = 8;
-
-  /// The same as [actionLabelGap].
-  @Deprecated('Use actionLabelGap. This was deprecated in frosted_ui 4.1.0.')
-  static const double actionWordGap = actionLabelGap;
 
   /// The corners of a way to move money.
   static const double moveActRadius = 14;
@@ -2029,25 +2005,11 @@ abstract final class FrostedChromeMetrics {
   /// The widest an empty state's words stand on a phone.
   static const double emptyTextWidth = 300;
 
-  /// The same as [emptyTextWidth].
-  @Deprecated('Use emptyTextWidth. This was deprecated in frosted_ui 4.1.0.')
-  static const double emptyWordsWidth = emptyTextWidth;
-
   /// The widest an empty state's words stand on the desktop.
   static const double emptyTextWidthWide = 420;
 
-  /// The same as [emptyTextWidthWide].
-  @Deprecated(
-    'Use emptyTextWidthWide. This was deprecated in frosted_ui 4.1.0.',
-  )
-  static const double emptyWordsWidthWide = emptyTextWidthWide;
-
   /// The space under an empty state's words.
   static const double emptyTextGap = 10;
-
-  /// The same as [emptyTextGap].
-  @Deprecated('Use emptyTextGap. This was deprecated in frosted_ui 4.1.0.')
-  static const double emptyWordsGap = emptyTextGap;
 
   /// The loading state's ring across.
   static const double loadingRing = 40;
@@ -2149,10 +2111,6 @@ abstract final class FrostedChromeMetrics {
   /// round them.
   static const double dialogContentGap = 24;
 
-  /// The same as [dialogContentGap].
-  @Deprecated('Use dialogContentGap. This was deprecated in frosted_ui 4.1.0.')
-  static const double dialogWordsGap = dialogContentGap;
-
   /// The gap between the dialog's words and its acts.
   static const double dialogActsGap = 20;
 
@@ -2184,12 +2142,6 @@ abstract final class FrostedChromeMetrics {
   /// A lead's header space: a cover running up under a header keeps 56
   /// clear under the status bar for it.
   static const double heroHeaderClearance = 56;
-
-  /// The same as [heroHeaderClearance].
-  @Deprecated(
-    'Use heroHeaderClearance. This was deprecated in frosted_ui 4.1.0.',
-  )
-  static const double heroHeaderRoom = heroHeaderClearance;
 
   /// A page head: at least 40 tall (the bar's control).
   static const double headMinHeight = 40;

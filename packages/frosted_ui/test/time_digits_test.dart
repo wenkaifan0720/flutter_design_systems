@@ -4,10 +4,7 @@
 // writes ٩:٠٥ even with an app's own words for the halves of the day;
 // Persian writes ۹ and ۰۵. English keeps 9, 21, 05 and 9:05 PM. The hour
 // wheel stands left of the minutes in a right-to-left app too.
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -27,37 +24,6 @@ String _in(String language, String ascii) => String.fromCharCodes(
     (c) => c >= 0x30 && c <= 0x39 ? _zero[language]! + c - 0x30 : c,
   ),
 );
-
-/// Material's words in English for any language: the Frosted parts read
-/// only the scrim's label from them.
-class _AnyMaterial extends LocalizationsDelegate<MaterialLocalizations> {
-  const _AnyMaterial();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(locale);
-
-  @override
-  bool shouldReload(_AnyMaterial old) => false;
-}
-
-/// Cupertino's words in English for any language, as MaterialApp asks.
-class _AnyCupertino extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _AnyCupertino();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(locale);
-
-  @override
-  bool shouldReload(_AnyCupertino old) => false;
-}
 
 /// An app's own Frosted words: its halves of the day.
 class _OwnHalves extends FrostedLocalizationsEn {
@@ -133,7 +99,7 @@ Future<void> _pump(
   addTearDown(t.view.reset);
   final locale = Locale(c.language);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       locale: locale,
       supportedLocales: <Locale>[locale],
@@ -143,8 +109,6 @@ Future<void> _pump(
           const _OwnHalvesDelegate()
         else
           FrostedLocalizations.delegate,
-        const _AnyMaterial(),
-        const _AnyCupertino(),
         DefaultWidgetsLocalizations.delegate,
       ],
       builder: (context, page) => MediaQuery(

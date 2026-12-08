@@ -346,7 +346,7 @@ class FrostedButton extends StatelessWidget {
                 ),
               ),
               // The word stands on the pane: the glass's ink where the
-              // page's takes the backdrop's (FrostedPageInk).
+              // page's takes the backdrop's (FrostedPageForeground).
               FrostedPageForegroundScope.onFill(context, content),
             ],
           ),

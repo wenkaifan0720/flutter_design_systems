@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -178,10 +177,9 @@ class FrostedSnackBar extends StatelessWidget {
     // On the desktop a snack bar is the look's 380 wide wherever it stands,
     // at the line's start: placed in a page it ran the page's whole width.
     final wide = FrostedBreakpoints.isWide(context);
-    final Widget bar = Material(
-      type: MaterialType.transparency,
+    final Widget bar = DefaultTextStyle(
       // What an app puts here reads Frosted's typeface.
-      textStyle: frostedMaterialBodyStyle(context.frostedTheme),
+      style: frostedMaterialBodyStyle(context.frostedTheme),
       child: ConstrainedBox(
         constraints: s.constraintsOr(FrostedChromeMetrics.toastHeight),
         child: FrostedGlass(

@@ -79,13 +79,9 @@ class FrostedFieldHint extends StatelessWidget {
 /// led by the danger mark, so an error reads as one by its mark as well as
 /// its colour. The mark is silent and grows with the text. Plumbing of the
 /// components.
-typedef FrostedErrorText = FrostedErrorWords;
-
-/// The same as [FrostedErrorText], under its old name.
-@Deprecated('Use FrostedErrorText. This was deprecated in frosted_ui 4.1.0.')
-class FrostedErrorWords extends StatelessWidget {
+class FrostedErrorText extends StatelessWidget {
   /// [child] as an error.
-  const FrostedErrorWords({required this.child, super.key});
+  const FrostedErrorText({required this.child, super.key});
 
   /// The text.
   final Widget child;
@@ -189,13 +185,9 @@ class FrostedHintSlot extends StatelessWidget {
 /// A field's label in the label's text colour, turning to the danger's while the
 /// field is wrong and back as it is put right, easing across
 /// ([FrostedMotion.fast]). Plumbing of the components.
-typedef FrostedLabelText = FrostedLabelInk;
-
-/// The same as [FrostedLabelText], under its old name.
-@Deprecated('Use FrostedLabelText. This was deprecated in frosted_ui 4.1.0.')
-class FrostedLabelInk extends StatelessWidget {
+class FrostedLabelText extends StatelessWidget {
   /// [child] in the label's text colour, or the danger's while [error].
-  const FrostedLabelInk({required this.error, required this.child, super.key});
+  const FrostedLabelText({required this.error, required this.child, super.key});
 
   /// Whether the field is wrong.
   final bool error;
@@ -241,7 +233,7 @@ Widget frostedFieldColumn(
   Widget Function(Widget hint)? hintBuilder,
 }) {
   // The label and the help stand straight on the page: the page's ink
-  // (FrostedPageInk).
+  // (FrostedPageForeground).
   final t = FrostedTheme.pageOf(context);
   final words = parts.error ?? parts.helper;
   return Column(

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
@@ -230,7 +229,7 @@ class _FrostedComposerState extends State<FrostedComposer>
               autofocus: widget.autofocus,
               contextMenuBuilder: FrostedTextContextMenu.editable,
               selectionControls: FrostedTextSelectionControls.of(
-                Theme.of(context).platform,
+                RawPlatformScope.of(context),
               ),
               controller: fieldController,
               focusNode: fieldFocus,

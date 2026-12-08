@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
@@ -523,10 +522,9 @@ class FrostedMenu<T> extends StatelessWidget {
       namesRoute: true,
       explicitChildNodes: true,
       label: semanticLabel ?? frostedPlainText(head),
-      child: Material(
-        type: MaterialType.transparency,
+      child: DefaultTextStyle(
         // What an app puts here reads Frosted's typeface.
-        textStyle: frostedMaterialBodyStyle(context.frostedTheme),
+        style: frostedMaterialBodyStyle(context.frostedTheme),
         child: SizedBox(
           width: _grown(context, width ?? FrostedChromeMetrics.menuWidth),
           child: FrostedGlass(

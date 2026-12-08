@@ -1,15 +1,13 @@
 // A control in FrostedFormField that names itself in the label's words is read once ("Text size", not
 // "Text size Text size"), and a slider says its formatter's words for its value.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpWidget(
-    MaterialApp(
-      builder: (context, page) => FrostedHost(child: page!),
+    FrostedApp(
       home: FrostedScaffold(
         body: Padding(padding: const EdgeInsets.all(16), child: field),
       ),

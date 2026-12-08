@@ -2,7 +2,6 @@
 // box it lays out stands where a box stood at rest, before or after (a plate sliding between the chips would cross the
 // gaps). The chip left and the chip chosen each fade their own glass, mid-way at once; the chip between them does not
 // change. The segmented control, whose segments share one capsule, still slides its plate.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -19,10 +18,9 @@ Future<ValueNotifier<String>> _pump(
   final value = ValueNotifier('All');
   addTearDown(value.dispose);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          FrostedHost(brightness: Brightness.dark, child: page!),
+      brightness: Brightness.dark,
       home: Padding(
         padding: const EdgeInsets.all(24),
         child: Align(

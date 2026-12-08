@@ -5,16 +5,14 @@
 // - a select opened from the keys focuses its chosen option;
 // - a toast stands 12 over a screen's footer, which keeps it clear
 //   (RawToasterKeepClear), and at the foot on a page pushed over it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
-Widget _app(Widget home) => MaterialApp(
+Widget _app(Widget home) => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, child) =>
-      FrostedHost(brightness: Brightness.light, child: child!),
-  home: Material(type: MaterialType.transparency, child: home),
+  brightness: Brightness.light,
+  home: home,
 );
 
 void _phone(WidgetTester tester) {
@@ -218,7 +216,7 @@ void main() {
 
       late BuildContext pushed;
       Navigator.of(screen).push(
-        MaterialPageRoute<void>(
+        FrostedPageRoute<void>(
           builder: (context) {
             pushed = context;
             return const FrostedScaffold(body: SizedBox(height: 100));

@@ -1,5 +1,5 @@
 // Words straight on the page take the ink of the backdrop they stand on
-// (FrostedPageInk): over the night sky by day the night's light ink, over a
+// (FrostedPageForeground): over the night sky by day the night's light ink, over a
 // light picture by night the day's dark ink. Words on glass, and on a plate
 // that carries them, keep the theme's own. The first two tests failed on the
 // drawing before the page's ink followed its backdrop: the day's dark ink

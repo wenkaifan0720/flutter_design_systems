@@ -2,7 +2,6 @@
 // through the semantics tree, after the place was left and chosen again.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 class _Books extends StatelessWidget {
   const _Books();
@@ -31,9 +30,8 @@ Future<void> _pump(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          FrostedHost(brightness: Brightness.light, child: app!),
+    FrostedApp(
+      brightness: Brightness.light,
       home: FrostedAppShell(
         destinations: const [
           FrostedNavItem(Icon(FrostedGlyphs.house), Text('Books')),

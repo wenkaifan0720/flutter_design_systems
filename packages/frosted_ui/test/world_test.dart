@@ -2,7 +2,6 @@
 // and by night: the guidelines (the 40 px finger floor, labelled targets, text contrast), the screen mirrored
 // right to left, and nothing overflowing at 200% text. The gallery's own tests run the guidelines on every page and
 // preset (gallery_guidelines_test), the mirror per part (rtl_test) and 200% text per page (gallery_text_scale_test).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -14,7 +13,7 @@ void _drop(Object? _) {}
 Widget _screen(
   Brightness brightness, {
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) => Directionality(
     textDirection: direction,

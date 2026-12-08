@@ -4,10 +4,10 @@
 // a MaterialApp, a CupertinoApp or a bare WidgetsApp.
 // The retired preset is tested while it resolves.
 // ignore_for_file: deprecated_member_use_from_same_package
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import 'palette_fixtures.dart';
 
@@ -312,7 +312,7 @@ void main() {
       final data = testTheme('glacier');
       late BuildContext seen;
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           builder: (context, child) => FrostedTheme(data: data, child: child!),
           home: probe((c) => seen = c),
         ),
@@ -356,9 +356,10 @@ void main() {
         ),
       );
       expect(FrostedTheme.of(seen).id, 'copper');
+      // Since 5.0 the theme installs no Material words.
       expect(
         Localizations.of<MaterialLocalizations>(seen, MaterialLocalizations),
-        isNotNull,
+        isNull,
       );
       expect(tester.takeException(), isNull);
     });

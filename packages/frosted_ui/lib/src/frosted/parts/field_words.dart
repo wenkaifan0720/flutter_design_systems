@@ -8,14 +8,10 @@ import 'words.dart';
 /// ([labelText], [helperText], [errorText]). The text is what a screen
 /// reader hears; with no words beside it, a [Text]'s are. Plumbing of the
 /// components.
-typedef FrostedFieldLabels = FrostedFieldWords;
-
-/// The same as [FrostedFieldLabels], under its old name.
-@Deprecated('Use FrostedFieldLabels. This was deprecated in frosted_ui 4.1.0.')
 @immutable
-class FrostedFieldWords {
+class FrostedFieldLabels {
   /// A field's words and widgets.
-  const FrostedFieldWords({
+  const FrostedFieldLabels({
     this.label,
     this.labelText,
     this.helper,
@@ -45,23 +41,11 @@ class FrostedFieldWords {
   /// The text a screen reader hears for the label.
   String? get labelPlainText => labelText ?? frostedPlainText(label);
 
-  /// The same as [labelPlainText].
-  @Deprecated('Use labelPlainText. This was deprecated in frosted_ui 4.1.0.')
-  String? get labelWords => labelPlainText;
-
   /// The text a screen reader hears for the help.
   String? get helperPlainText => helperText ?? frostedPlainText(helper);
 
-  /// The same as [helperPlainText].
-  @Deprecated('Use helperPlainText. This was deprecated in frosted_ui 4.1.0.')
-  String? get helperWords => helperPlainText;
-
   /// The text a screen reader hears for what is wrong.
   String? get errorPlainText => errorText ?? frostedPlainText(error);
-
-  /// The same as [errorPlainText].
-  @Deprecated('Use errorPlainText. This was deprecated in frosted_ui 4.1.0.')
-  String? get errorWords => errorPlainText;
 
   /// Whether the field is wrong: either error is given.
   bool get hasError => error != null || errorText != null;

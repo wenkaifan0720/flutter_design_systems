@@ -72,11 +72,7 @@ const double _recordTint = 0.04;
 /// end corner; [insight] the hue's tint down the glass in its own edge; [ghost]
 /// the faint white of something not yet real; [list] the glass with the rows'
 /// space top and bottom.
-typedef FrostedCardVariant = FrostedCardFace;
-
-/// The same as [FrostedCardVariant], under its old name.
-@Deprecated('Use FrostedCardVariant. This was deprecated in frosted_ui 4.1.0.')
-enum FrostedCardFace {
+enum FrostedCardVariant {
   /// The glass with its light along the top.
   plain,
 
@@ -275,17 +271,11 @@ class FrostedCard extends StatelessWidget {
 /// kept back from the barrel for the parts that hold a surface of their own (a
 /// list section's rows, an account, a goal, an insight). Plumbing of the
 /// components; pages use [FrostedCard].
-typedef FrostedVariantCard = FrostedFacedCard;
-
-/// The same as [FrostedVariantCard], under its old name.
-@Deprecated('Use FrostedVariantCard. This was deprecated in frosted_ui 4.1.0.')
-class FrostedFacedCard extends StatelessWidget {
+class FrostedVariantCard extends StatelessWidget {
   /// A tile of glass holding [child], drawn as [variant].
-  const FrostedFacedCard({
+  const FrostedVariantCard({
     required this.child,
-    FrostedCardVariant? variant,
-    @Deprecated('Use variant. This was deprecated in frosted_ui 4.1.0.')
-    FrostedCardVariant? face,
+    required this.variant,
     this.hue,
     this.padding,
     this.onPressed,
@@ -294,18 +284,13 @@ class FrostedFacedCard extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     super.key,
-  }) : assert((variant ?? face) != null, 'FrostedVariantCard needs variant.'),
-       variant = variant ?? face ?? FrostedCardVariant.plain;
+  });
 
   /// What stands on the tile.
   final Widget child;
 
   /// Which surface the tile wears.
   final FrostedCardVariant variant;
-
-  /// The same as [variant].
-  @Deprecated('Use variant. This was deprecated in frosted_ui 4.1.0.')
-  FrostedCardVariant get face => variant;
 
   /// The hue the record, hero, account and insight surfaces are washed in.
   final FrostedHue? hue;
@@ -501,7 +486,6 @@ class FrostedFacedCard extends StatelessWidget {
               )
             : child,
       );
-      inside = inside;
       if (rim) {
         // The rim lies over the content, which keeps the tile's width: a
         // loose Stack would let a centred hero shrink to its words and stand
@@ -2382,7 +2366,7 @@ class FrostedNudge extends StatelessWidget {
                 width: FrostedChromeMetrics.nudgeMark,
                 height: FrostedChromeMetrics.nudgeMark,
                 // The mark stands on its own white disc: the glass's ink
-                // where the page's takes the backdrop's (FrostedPageInk).
+                // where the page's takes the backdrop's (FrostedPageForeground).
                 child: FrostedPageForegroundScope.onFill(
                   context,
                   IconTheme.merge(

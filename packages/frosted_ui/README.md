@@ -132,8 +132,8 @@ Every value Frosted draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
-builds on material_ui, cupertino_ui and lucide_icons_flutter.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0 and
+lucide_icons_flutter.
 
 ## Licence and notices
 

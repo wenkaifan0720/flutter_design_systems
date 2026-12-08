@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import '../parts/light_frame.dart';
 import '../parts/toaster.dart';
@@ -18,10 +18,10 @@ import 'toast.dart';
 /// mounts it once above its Navigator: the app in its router builder, a page
 /// preview in its own.
 ///
-/// The host follows the ambient platform for behaviour (scroll physics, text
-/// selection, back gestures), the one of the Material theme round it, unless
-/// given a [platform]: a preview drawing one platform's screen on another
-/// device passes the one it draws.
+/// Frosted's parts follow the device's platform for behaviour (scroll physics,
+/// text selection, back gestures) unless the host is given a [platform]: a
+/// preview drawing one platform's screen on another device passes the one it
+/// draws.
 ///
 /// ```dart
 /// MaterialApp.router(routerConfig: router, builder: (context, child) => FrostedHost(child: child!))
@@ -66,9 +66,11 @@ class FrostedHost extends StatelessWidget {
   /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows (scroll physics, text
-  /// selection, back gestures), set on the Material theme the look builds on;
-  /// null follows the ambient one.
+  /// The platform whose behaviour Frosted's parts follow (scroll physics, text
+  /// selection, back gestures), put in ui_core's [RawPlatformScope] round the
+  /// app; null follows the one in force (the device's unless a scope round
+  /// the host names one). What the device does itself (the system back
+  /// gesture, the soft keyboard, text-editing shortcuts) stays the device's.
   final TargetPlatform? platform;
 
   /// The app.
@@ -160,15 +162,12 @@ class FrostedHost extends StatelessWidget {
         ),
       ),
     );
-    // A given platform (a preview's) is the one the app behaves as: the
-    // Material theme round the look carries it to FrostedTheme's own.
+    // A given platform (a preview's) is the one Frosted's parts behave as:
+    // ui_core's platform scope carries it to them.
     final platform = this.platform;
     return platform == null
         ? themed
-        : Theme(
-            data: Theme.of(context).copyWith(platform: platform),
-            child: themed,
-          );
+        : RawPlatformScope(platform: platform, child: themed);
   }
 
   @override
@@ -223,15 +222,9 @@ class _HostMark extends StatelessWidget {
 /// ```dart
 /// FrostedMediaBackground(child: FrostedAppBar(title: Text('Clips')))
 /// ```
-typedef FrostedMediaBackground = FrostedMediaGround;
-
-/// The same as [FrostedMediaBackground], under its old name.
-@Deprecated(
-  'Use FrostedMediaBackground. This was deprecated in frosted_ui 4.1.0.',
-)
-class FrostedMediaGround extends StatelessWidget {
+class FrostedMediaBackground extends StatelessWidget {
   /// Creates a [FrostedMediaBackground].
-  const FrostedMediaGround({required this.child, super.key});
+  const FrostedMediaBackground({required this.child, super.key});
 
   /// What stands on the media background.
   final Widget child;

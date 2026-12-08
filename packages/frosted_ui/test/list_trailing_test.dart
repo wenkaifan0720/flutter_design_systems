@@ -2,7 +2,6 @@
 // title keeps a third, a long tag gives way instead of overflowing), on the
 // row's end edge in either direction; the hairline between rows runs under
 // the trailing column and the row's own control.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -16,9 +15,8 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(child: page!),
       home: Directionality(
         textDirection: direction,
         child: Padding(

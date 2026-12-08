@@ -323,7 +323,7 @@ class FrostedPagination extends StatelessWidget {
                       widthFactor: 1,
                       heightFactor: 1,
                       // In the ink of where the figure stands: the chosen
-                      // plate's, or the page's (FrostedPageInk).
+                      // plate's, or the page's (FrostedPageForeground).
                       child: Builder(
                         builder: (context) {
                           final t = FrostedTheme.pageOf(context);

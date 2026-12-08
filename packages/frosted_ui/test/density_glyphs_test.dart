@@ -6,8 +6,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, Material, MaterialType;
 
 Future<FrostedThemeData> _themeUnder(
   WidgetTester tester, {
@@ -18,24 +16,18 @@ Future<FrostedThemeData> _themeUnder(
 }) async {
   late FrostedThemeData seen;
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) => FrostedHost(
-        density: density,
-        brightness: brightness,
-        theme: theme,
-        child: app!,
-      ),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Builder(
-          builder: (context) {
-            seen = context.frostedTheme;
-            return Align(
-              alignment: Alignment.topCenter,
-              child: child ?? const SizedBox(),
-            );
-          },
-        ),
+    FrostedApp(
+      density: density,
+      brightness: brightness,
+      theme: theme,
+      home: Builder(
+        builder: (context) {
+          seen = context.frostedTheme;
+          return Align(
+            alignment: Alignment.topCenter,
+            child: child ?? const SizedBox(),
+          );
+        },
       ),
     ),
   );

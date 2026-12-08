@@ -3,7 +3,6 @@
 // (the theme's opaqueMaterials) each glass is its opaque colour, the page behind unseen.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,14 +33,11 @@ const _behind = [
 const _page = ValueKey('page');
 
 /// [material] at the stage's middle over the stripes of [_behind].
-Widget _stage(FrostedThemeData theme, FrostedMaterial material) => MaterialApp(
+Widget _stage(FrostedThemeData theme, FrostedMaterial material) => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => FrostedHost(
-    theme: theme,
-    darkTheme: theme,
-    brightness: theme.isDark ? Brightness.dark : Brightness.light,
-    child: page!,
-  ),
+  theme: theme,
+  darkTheme: theme,
+  brightness: theme.isDark ? Brightness.dark : Brightness.light,
   home: Align(
     alignment: Alignment.topLeft,
     child: RepaintBoundary(
@@ -100,7 +96,7 @@ Future<Color Function(int x, int y)> _shot(WidgetTester tester) async {
 Set<Color> _drawn(WidgetTester tester) {
   final colours = <Color>{};
   for (final w in tester.allWidgets) {
-    if (w.runtimeType.toString() == 'FrostedFace') {
+    if (w.runtimeType.toString() == 'FrostedGlass') {
       for (final p in w.toDiagnosticsNode().getProperties()) {
         final v = p.value;
         if (p.name == 'color') continue;
@@ -219,14 +215,11 @@ void main() {
       final faults = <String>[];
       for (final MapEntry(key: name, value: part) in parts.entries) {
         await tester.pumpWidget(
-          MaterialApp(
+          FrostedApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, page) => FrostedHost(
-              theme: t,
-              darkTheme: t,
-              brightness: brightness,
-              child: page!,
-            ),
+            theme: t,
+            darkTheme: t,
+            brightness: brightness,
             home: Center(child: SizedBox(width: 360, child: part)),
           ),
         );
@@ -272,14 +265,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
-          builder: (context, page) => FrostedHost(
-            theme: t,
-            darkTheme: t,
-            brightness: brightness,
-            child: page!,
-          ),
+          theme: t,
+          darkTheme: t,
+          brightness: brightness,
           home: Align(
             alignment: Alignment.topLeft,
             child: RepaintBoundary(

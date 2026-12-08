@@ -1,11 +1,10 @@
 // A select under a shown label is named once: the field's label names its
 // press, which says the chosen option as its value. With no label the press
 // names itself.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
-Widget _select({String? labelText}) => MaterialApp(
+Widget _select({String? labelText}) => FrostedApp(
   home: FrostedHost(
     child: Center(
       child: FrostedSelect<String>(

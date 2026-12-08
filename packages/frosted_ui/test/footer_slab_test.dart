@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart'
     show FrostedGlass, FrostedFootGlass, FrostedFootSlab;
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void _none() {}
 
@@ -42,9 +41,8 @@ Future<void> _pump(WidgetTester tester, Size size) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          FrostedHost(brightness: Brightness.light, child: app!),
+    FrostedApp(
+      brightness: Brightness.light,
       home: FrostedAppShell(
         destinations: const [
           FrostedNavItem(Icon(FrostedGlyphs.house), Text('Books')),
@@ -119,7 +117,7 @@ void main() {
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.rtl,
-            child: tester.widget<MaterialApp>(find.byType(MaterialApp)),
+            child: tester.widget<FrostedApp>(find.byType(FrostedApp)),
           ),
         );
       }

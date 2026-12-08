@@ -13,8 +13,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, Material, MaterialType;
 
 const _part = ValueKey('part');
 
@@ -51,20 +49,17 @@ Future<void> _show(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, app) => FrostedHost(
         theme: theme,
         brightness: Brightness.light,
         child: Directionality(textDirection: direction, child: app!),
       ),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: KeyedSubtree(key: _part, child: part),
-          ),
+      home: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: KeyedSubtree(key: _part, child: part),
         ),
       ),
     ),

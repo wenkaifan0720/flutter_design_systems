@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,7 +21,7 @@ Widget _host(
   Brightness brightness = Brightness.light,
   String preset = 'opal',
   double textScale = 1,
-}) => MaterialApp(
+}) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (BuildContext context, Widget? page) => FrostedHost(
     theme: testTheme(preset, Brightness.light),

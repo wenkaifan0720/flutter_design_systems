@@ -229,12 +229,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'variant'
+  # 5.0 removed FrostedFacedCard: once dart fix has renamed the type, its member is found on FrostedVariantCard.
+  - title: "Rename to 'variant'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'face'
+      inClass: 'FrostedVariantCard'
+    changes:
+      - kind: 'rename'
+        newName: 'variant'
   - title: "Rename to 'variant'"
     date: 2026-12-07
     element:
       uris: ['frosted_parts.dart', 'frosted_ui.dart']
       constructor: ''
       inClass: 'FrostedFacedCard'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'face'
+        newName: 'variant'
+  # 5.0 removed FrostedFacedCard: once dart fix has renamed the type, its member is found on FrostedVariantCard.
+  - title: "Rename to 'variant'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedVariantCard'
     changes:
       - kind: 'renameParameter'
         oldName: 'face'
@@ -248,12 +269,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'overlayColor'
+  # 5.0 removed FrostedFace: once dart fix has renamed the type, its member is found on FrostedGlass.
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'wash'
+      inClass: 'FrostedGlass'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'
   - title: "Rename to 'overlayColor'"
     date: 2026-12-07
     element:
       uris: ['frosted_parts.dart', 'frosted_ui.dart']
       constructor: ''
       inClass: 'FrostedFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlayColor'
+  # 5.0 removed FrostedFace: once dart fix has renamed the type, its member is found on FrostedGlass.
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedGlass'
     changes:
       - kind: 'renameParameter'
         oldName: 'wash'
@@ -267,12 +309,32 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'labelPlainText'
+  # 5.0 removed FrostedFieldWords: once dart fix has renamed the type, its member is found on FrostedFieldLabels.
+  - title: "Rename to 'labelPlainText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'labelWords'
+      inClass: 'FrostedFieldLabels'
+    changes:
+      - kind: 'rename'
+        newName: 'labelPlainText'
   - title: "Rename to 'helperPlainText'"
     date: 2026-12-07
     element:
       uris: ['frosted_parts.dart', 'frosted_ui.dart']
       getter: 'helperWords'
       inClass: 'FrostedFieldWords'
+    changes:
+      - kind: 'rename'
+        newName: 'helperPlainText'
+  # 5.0 removed FrostedFieldWords: once dart fix has renamed the type, its member is found on FrostedFieldLabels.
+  - title: "Rename to 'helperPlainText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'helperWords'
+      inClass: 'FrostedFieldLabels'
     changes:
       - kind: 'rename'
         newName: 'helperPlainText'
@@ -285,12 +347,32 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'errorPlainText'
+  # 5.0 removed FrostedFieldWords: once dart fix has renamed the type, its member is found on FrostedFieldLabels.
+  - title: "Rename to 'errorPlainText'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'errorWords'
+      inClass: 'FrostedFieldLabels'
+    changes:
+      - kind: 'rename'
+        newName: 'errorPlainText'
   - title: "Rename to 'textStyle'"
     date: 2026-12-07
     element:
       uris: ['frosted_parts.dart', 'frosted_ui.dart']
       getter: 'words'
       inClass: 'FrostedPartInk'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyle'
+  # 5.0 removed FrostedPartInk: once dart fix has renamed the type, its member is found on FrostedPartContentStyle.
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'words'
+      inClass: 'FrostedPartContentStyle'
     changes:
       - kind: 'rename'
         newName: 'textStyle'
@@ -304,6 +386,17 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'words'
         newName: 'textStyle'
+  # 5.0 removed FrostedPartInk: once dart fix has renamed the type, its member is found on FrostedPartContentStyle.
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedPartContentStyle'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'words'
+        newName: 'textStyle'
   - title: "Rename to 'background'"
     date: 2026-12-07
     element:
@@ -313,12 +406,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'background'
+  # 5.0 removed FrostedPageInkScope: once dart fix has renamed the type, its member is found on FrostedPageForegroundScope.
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      getter: 'ground'
+      inClass: 'FrostedPageForegroundScope'
+    changes:
+      - kind: 'rename'
+        newName: 'background'
   - title: "Rename to 'background'"
     date: 2026-12-07
     element:
       uris: ['frosted_parts.dart', 'frosted_ui.dart']
       constructor: ''
       inClass: 'FrostedPageInkScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
+  # 5.0 removed FrostedPageInkScope: once dart fix has renamed the type, its member is found on FrostedPageForegroundScope.
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      constructor: ''
+      inClass: 'FrostedPageForegroundScope'
     changes:
       - kind: 'renameParameter'
         oldName: 'ground'
@@ -635,6 +749,16 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'textStyleOf'
+  # 5.0 removed FrostedPartInk: once dart fix has renamed the type, its member is found on FrostedPartContentStyle.
+  - title: "Rename to 'textStyleOf'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'wordsOf'
+      inClass: 'FrostedPartContentStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyleOf'
   - title: "Rename to 'background'"
     date: 2026-12-07
     element:
@@ -875,12 +999,34 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'ground'
         newName: 'background'
+  # 5.0 removed FrostedPageInkScope: once dart fix has renamed the type, its member is found on FrostedPageForegroundScope.
+  - title: "Rename to 'background'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'pageOf'
+      inClass: 'FrostedPageForegroundScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ground'
+        newName: 'background'
   - title: "Rename to 'tint'"
     date: 2026-12-07
     element:
       uris: ['frosted_parts.dart', 'frosted_ui.dart']
       method: 'carries'
       inClass: 'FrostedPageInkScope'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'tint'
+  # 5.0 removed FrostedPageInkScope: once dart fix has renamed the type, its member is found on FrostedPageForegroundScope.
+  - title: "Rename to 'tint'"
+    date: 2026-12-07
+    element:
+      uris: ['frosted_parts.dart', 'frosted_ui.dart']
+      method: 'carries'
+      inClass: 'FrostedPageForegroundScope'
     changes:
       - kind: 'renameParameter'
         oldName: 'wash'

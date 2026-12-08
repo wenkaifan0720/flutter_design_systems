@@ -1,7 +1,6 @@
 // The brand as the app writes it, beside its own logo; a switch that is on
 // reads at a glance: its glass tinted with the act, in every palette, by
 // day and by night.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
@@ -15,14 +14,11 @@ Future<void> _pump(
   Brightness? brightness,
 }) async {
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(
-        theme: theme,
-        darkTheme: theme,
-        brightness: brightness,
-        child: page!,
-      ),
+      theme: theme,
+      darkTheme: theme,
+      brightness: brightness,
       home: Center(child: child),
     ),
   );

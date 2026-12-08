@@ -7,16 +7,14 @@
 // that motion: page_motion_test.)
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 const _home = Key('home');
 
-Widget _app() => MaterialApp(
+Widget _app() => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, child) => FrostedHost(child: child!),
   home: Builder(
     builder: (context) => ColoredBox(
       key: _home,
@@ -24,7 +22,7 @@ Widget _app() => MaterialApp(
       child: Center(
         child: GestureDetector(
           onTap: () => Navigator.of(context)
-              .push(MaterialPageRoute<void>(builder: (_) => const _Detail())),
+              .push(FrostedPageRoute<void>(builder: (_) => const _Detail())),
           child: const Text('Open'),
         ),
       ),

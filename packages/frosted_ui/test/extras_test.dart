@@ -2,7 +2,6 @@
 // tabs, an action bar, a composer, a dialog, a picture, the sign-in buttons,
 // swipe actions and a week strip. The page owns every value through `value`
 // and `onChanged`, and a null callback leaves a control inert.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +23,7 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (BuildContext context, Widget? page) => FrostedHost(
         brightness: Brightness.light,
@@ -473,9 +472,8 @@ void main() {
       'when it is dismissed', (t) async {
     late BuildContext context;
     await t.pumpWidget(
-      MaterialApp(
-        builder: (BuildContext context, Widget? page) =>
-            FrostedHost(brightness: Brightness.light, child: page!),
+      FrostedApp(
+        brightness: Brightness.light,
         home: Builder(
           builder: (c) {
             context = c;

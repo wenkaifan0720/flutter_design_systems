@@ -9,7 +9,6 @@
 // opened by a key the first row is (a select's chosen one, as a select's
 // list opens on its value).
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,14 +16,11 @@ import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
 import 'package:frosted_ui/src/frosted/parts/panel.dart';
 
-Widget _host(FrostedThemeData t, Widget child) => MaterialApp(
+Widget _host(FrostedThemeData t, Widget child) => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => FrostedHost(
-    theme: t,
-    darkTheme: t,
-    brightness: t.isDark ? Brightness.dark : Brightness.light,
-    child: page!,
-  ),
+  theme: t,
+  darkTheme: t,
+  brightness: t.isDark ? Brightness.dark : Brightness.light,
   home: ColoredBox(
     color: t.colorScheme.background,
     child: Align(
@@ -125,7 +121,7 @@ void main() {
     );
     Future<void> pump(double scale) async {
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
           builder: (context, page) => MediaQuery(
             data: MediaQuery.of(context)

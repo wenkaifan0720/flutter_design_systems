@@ -1,15 +1,13 @@
 // A wrong field reads as wrong on the field itself: the danger's mark at its
 // end, in the danger's ink, beside the glass's tint, its message under it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/well.dart';
 
 Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(child: page!),
       home: Center(child: SizedBox(width: 360, child: field)),
     ),
   );

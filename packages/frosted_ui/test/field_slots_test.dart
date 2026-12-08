@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 // A field's label, help, error and hint take a widget beside the words: the
@@ -11,9 +11,8 @@ Future<void> _pump(WidgetTester t, Widget body) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(child: page!),
       home: FrostedScaffold(
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -30,7 +29,7 @@ const _star = Key('star');
 Widget _starred(String words) => Row(
   mainAxisSize: MainAxisSize.min,
   children: [
-    const Icon(Icons.star, key: _star, size: 12),
+    const Icon(LucideIcons.star, key: _star, size: 12),
     Text(words),
   ],
 );

@@ -148,7 +148,7 @@ class FrostedMenuBar extends StatelessWidget {
               ),
             ),
             // Its items stand on the bar's glass: the glass's ink where the
-            // page's takes the backdrop's (FrostedPageInk).
+            // page's takes the backdrop's (FrostedPageForeground).
             FrostedPageForegroundScope.onFill(
               context,
               Padding(

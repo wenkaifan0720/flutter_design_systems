@@ -4,9 +4,9 @@
 // reads and stays the quiet mark it is beside the chosen day.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show TextButton;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
 
@@ -44,7 +44,7 @@ Future<void> _pump(WidgetTester tester, bool dark, Widget home) async {
   tester.view.physicalSize = _size * _ratio;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => FrostedHost(
         brightness: dark ? Brightness.dark : Brightness.light,

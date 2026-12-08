@@ -1,9 +1,6 @@
-// The package's Material and Cupertino words follow the app's language: an
-// app that gives none of material_ui's or cupertino_ui's (one on Flutter's own
-// Material, say) still reads a field's text menu in German or Arabic, and
-// a language those libraries lack in English.
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
+// A field's text menu speaks the app's language in ui_core's words: an app
+// that gives no Material or Cupertino words reads it in German or Arabic, and
+// in English in a language ui_core lacks.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -53,14 +50,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(MaterialLocalizations.of(at).copyButtonLabel, copy);
-        expect(
-          Localizations.of<CupertinoLocalizations>(
-            at,
-            CupertinoLocalizations,
-          )?.copyButtonLabel,
-          copy,
-        );
+        expect(RawWidgetsLocalizations.of(at).copyButtonLabel, copy);
         final editable = find.byType(EditableText);
         await tester.tap(editable);
         await tester.pump(const Duration(milliseconds: 300));

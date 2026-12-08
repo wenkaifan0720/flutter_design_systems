@@ -86,14 +86,12 @@ class FrostedMoney extends StatelessWidget {
     this.sign = false,
     this.cents = true,
     this.fit = true,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-    Color? ink,
+    this.color,
     this.unsigned = false,
     this.tabular = false,
     this.style,
     super.key,
-  }) : color = color ?? ink;
+  });
 
   /// The amount in dollars; negative is money out (or owed).
   final num amount;
@@ -115,10 +113,6 @@ class FrostedMoney extends StatelessWidget {
 
   /// The dollars' colour; null takes the flow's text colour.
   final Color? color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-  Color? get ink => color;
 
   /// Whether a negative amount drops its minus (a card's balance owed is
   /// printed as what is owed).
@@ -335,13 +329,11 @@ class FrostedAmount extends StatelessWidget {
     this.signed = true,
     this.size = FrostedAmountSize.regular,
     this.cents = true,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-    Color? ink,
+    this.color,
     this.textAlign,
     this.style,
     super.key,
-  }) : color = color ?? ink;
+  });
 
   /// The amount in dollars; negative is money out.
   final num amount;
@@ -358,10 +350,6 @@ class FrostedAmount extends StatelessWidget {
 
   /// The dollars' colour; null takes the page text colour.
   final Color? color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-  Color? get ink => color;
 
   /// Where the line sits in its space; null is the end (`text-align: right`).
   final TextAlign? textAlign;
@@ -556,12 +544,10 @@ class FrostedPercent extends StatelessWidget {
   const FrostedPercent(
     this.percent, {
     this.size = FrostedPercentSize.regular,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-    Color? ink,
+    this.color,
     this.style,
     super.key,
-  }) : color = color ?? ink;
+  });
 
   /// The whole percentage.
   final int percent;
@@ -571,10 +557,6 @@ class FrostedPercent extends StatelessWidget {
 
   /// The figure's colour; null takes the size's text colour.
   final Color? color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.')
-  Color? get ink => color;
 
   /// This part's style, over the theme's `components.money`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).

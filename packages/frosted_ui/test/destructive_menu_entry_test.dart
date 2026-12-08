@@ -3,18 +3,14 @@
 // as a FrostedMenuItem's destructive item does, by day and by night; the
 // entries beside it keep the menu's own words.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
-Widget _host(FrostedThemeData t, Widget child) => MaterialApp(
+Widget _host(FrostedThemeData t, Widget child) => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => FrostedHost(
-    theme: t,
-    darkTheme: t,
-    brightness: t.isDark ? Brightness.dark : Brightness.light,
-    child: page!,
-  ),
+  theme: t,
+  darkTheme: t,
+  brightness: t.isDark ? Brightness.dark : Brightness.light,
   home: ColoredBox(
     color: t.colorScheme.background,
     child: Align(

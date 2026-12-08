@@ -1,6 +1,5 @@
 // A number field shows a plain number: no currency sign unless it is money, its unit after the figure and read with
 // it, and each key out of use at its bound (a count of people reads "2", never "$2").
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -38,13 +37,9 @@ Future<void> _pump(WidgetTester tester, Widget field) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(child: page!),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Padding(padding: const EdgeInsets.all(16), child: field),
-      ),
+      home: Padding(padding: const EdgeInsets.all(16), child: field),
     ),
   );
   await tester.pumpAndSettle();
@@ -105,7 +100,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
+          FrostedApp(
             debugShowCheckedModeBanner: false,
             builder: (context, page) => MediaQuery(
               data: MediaQuery.of(context)

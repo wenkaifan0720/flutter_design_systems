@@ -2,7 +2,6 @@
 // bar's title and actions, the body and the footer's acts keep to one
 // column on the start edge, in either direction; without one the page
 // spans its box.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -15,9 +14,8 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(child: page!),
       home: Directionality(
         textDirection: direction,
         child: FrostedScaffold(

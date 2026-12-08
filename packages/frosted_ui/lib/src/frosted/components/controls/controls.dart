@@ -201,7 +201,7 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
       // words centred: a short one ("All") in a wider target stood 6 past
       // the line's keyline, and its neighbours 12 further off.
       // Its words stand on its glass, chosen or not: the glass's ink where
-      // the page's takes the backdrop's (FrostedPageInk).
+      // the page's takes the backdrop's (FrostedPageForeground).
       final face = Container(
         height: height,
         constraints: BoxConstraints(
@@ -617,7 +617,7 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
         child: FrostedDim(
           off: onChanged == null,
           // The words stand on the strip's glass: its ink where the page's
-          // takes the backdrop's (FrostedPageInk).
+          // takes the backdrop's (FrostedPageForeground).
           child: FrostedOneChoice(
             child: FrostedPageForegroundScope.onFill(context, pill),
           ),

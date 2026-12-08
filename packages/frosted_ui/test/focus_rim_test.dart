@@ -8,7 +8,6 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,9 +84,9 @@ Future<void> _pump(WidgetTester t, Widget part, Brightness mode) async {
       FocusHighlightStrategy.alwaysTraditional;
   addTearDown(() => FocusManager.instance.highlightStrategy = previous);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(brightness: mode, child: page!),
+      brightness: mode,
       home: RepaintBoundary(
         key: _stage,
         child: Center(child: SizedBox(width: 360, child: part)),

@@ -5,7 +5,6 @@
 // testing stopped at the line, 16 pt in). The strip clips at the screen's
 // edge, its first item on the keyline at rest, left to right and right to
 // left.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
@@ -29,7 +28,7 @@ void main() {
       addTearDown(t.view.reset);
       final chosen = <String>[];
       await t.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
           builder: (context, page) => Directionality(
             textDirection: direction,

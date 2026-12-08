@@ -1,7 +1,6 @@
 // Languages: a long German label at 200% text wraps or ellipsizes on purpose (no overflow), and Arabic, Hebrew,
 // Chinese, Japanese, Hindi and Thai lay out in a field, a button and a list row, right to left where they read so.
 // Whether a glyph draws (not a box) is the web build's to show: the test fonts draw every glyph as a square.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -10,7 +9,7 @@ import 'world_checks.dart';
 Widget _app(
   List<Widget> parts, {
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) => Directionality(
     textDirection: direction,

@@ -1,7 +1,6 @@
 // A chosen toggle stands on the strip's chosen plate, the brightest glass on
 // it, as a segmented button's choice does, by day and by night; the others
 // show the strip.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -10,7 +9,7 @@ final _plates = find.byWidgetPredicate(
 );
 
 final _faces = find.byWidgetPredicate(
-  (w) => w.runtimeType.toString() == 'FrostedFace',
+  (w) => w.runtimeType.toString() == 'FrostedGlass',
 );
 
 void main() {
@@ -19,10 +18,9 @@ void main() {
       'a chosen toggle stands on the chosen plate (${brightness.name})',
       (t) async {
         await t.pumpWidget(
-          MaterialApp(
+          FrostedApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, page) =>
-                FrostedHost(brightness: brightness, child: page!),
+            brightness: brightness,
             home: FrostedScaffold(
               body: Center(
                 child: FrostedToggleGroup<String>(

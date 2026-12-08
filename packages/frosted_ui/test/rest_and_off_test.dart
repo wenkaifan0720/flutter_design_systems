@@ -14,7 +14,6 @@
 //   a dark edge.
 // - Off is one share, once: a settings row that is off dims its words and
 //   its switch together, and nothing inside it is dimmed a second time.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,14 +106,11 @@ Future<({double dark, double shows, Offset at})> _measure(
   Widget part,
 ) async {
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(
-        theme: theme,
-        darkTheme: theme,
-        brightness: theme.brightness,
-        child: page!,
-      ),
+      theme: theme,
+      darkTheme: theme,
+      brightness: theme.brightness,
       home: Center(
         child: RepaintBoundary(
           key: _capture,
@@ -242,11 +238,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const FrostedApp(
         debugShowCheckedModeBanner: false,
-        builder: (context, page) =>
-            FrostedHost(brightness: Brightness.light, child: page!),
-        home: const FrostedSettingsGroup(
+        brightness: Brightness.light,
+        home: FrostedSettingsGroup(
           children: [
             FrostedSwitchRow(
               label: Text('Weekly summary'),

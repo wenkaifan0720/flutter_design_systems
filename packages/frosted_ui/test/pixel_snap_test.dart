@@ -1,6 +1,5 @@
 // A filter chip's and a segment's 12 px words paint with their left edge on the device-pixel grid (thin glyphs laid at a
 // fractional x cover no pixel whole, so the text contrast guideline reads inks of 7.6:1 and 11:1 at 1.62 and 4.31). Rows started at a fractional x, at 1x and 2x.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,10 +21,10 @@ void main() {
       addTearDown(tester.view.reset);
       final t = testTheme(testPalettes.first.id, Brightness.light);
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
-          builder: (context, page) =>
-              FrostedHost(theme: t, darkTheme: t, child: page!),
+          theme: t,
+          darkTheme: t,
           home: ColoredBox(
             color: t.colorScheme.background,
             child: Align(

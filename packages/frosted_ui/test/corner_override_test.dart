@@ -9,8 +9,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, Material, MaterialType;
 
 const _shotKey = ValueKey('shot');
 
@@ -36,20 +34,17 @@ const _places = [
 ];
 
 Widget _app(Widget part, TextDirection direction, {FrostedThemeData? theme}) =>
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, app) => FrostedHost(
         theme: theme,
         brightness: Brightness.light,
         child: Directionality(textDirection: direction, child: app!),
       ),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Center(
-          child: RepaintBoundary(
-            key: _shotKey,
-            child: Padding(padding: const EdgeInsets.all(32), child: part),
-          ),
+      home: Center(
+        child: RepaintBoundary(
+          key: _shotKey,
+          child: Padding(padding: const EdgeInsets.all(32), child: part),
         ),
       ),
     );

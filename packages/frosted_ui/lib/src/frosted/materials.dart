@@ -174,10 +174,6 @@ class FrostedMaterialRecipe {
     );
   }
 
-  /// The same as [backgroundOver].
-  @Deprecated('Use backgroundOver. This was deprecated in frosted_ui 4.1.0.')
-  Color groundOver(Color behind) => backgroundOver(behind);
-
   /// This recipe with the named values changed.
   FrostedMaterialRecipe copyWith({
     double? blur,

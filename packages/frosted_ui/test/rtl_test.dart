@@ -2,14 +2,13 @@
 // shared check (world_checks.dart, the same in every look): a probe (the part's glyph, its first word) stands as far
 // from the right as it stood from the left, at the same top and size. The slider runs from the start side, figures
 // keep their sign in front, and the glyphs that point a way turn round.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/format.dart';
 
 import 'world_checks.dart';
 
-Widget _app(TextDirection direction, Widget part) => MaterialApp(
+Widget _app(TextDirection direction, Widget part) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) => Directionality(
     textDirection: direction,

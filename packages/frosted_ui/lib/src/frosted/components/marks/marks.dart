@@ -787,7 +787,7 @@ class FrostedCheckbox extends StatelessWidget {
     // Checked, the bead takes a little more frost and the check is printed
     // in the words' ink; a wrong one prints its mark in the over ink, an
     // empty one a "!". The keyboard's focus lights the bead's rim, and by
-    // day it rises (FrostedFace, under the check's FrostedCleared).
+    // day it rises (FrostedGlass, under the check's FrostedCleared).
     final mark = s.foreground ?? (error ? t.colorScheme.over : null);
     // Under a finger an empty check takes the strong hairline's ink, and a
     // checked one loses its frost: the press shows on both.

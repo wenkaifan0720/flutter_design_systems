@@ -1,7 +1,6 @@
 // Large text (200%): a pill, a toggle's plates and a meter's scale row grow with their
 // words instead of cutting them; the statement's three stops stand one under another; and right to left, the colour
 // tracks run with their thumbs and the time picker stands at the page's start.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -19,7 +18,7 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context)

@@ -6,7 +6,6 @@
 // README's "clear the form after a save" snippet does.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   late StateSetter rebuild;
@@ -18,8 +17,7 @@ void main() {
     final title = TextEditingController();
     addTearDown(title.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => FrostedHost(child: child!),
+      FrostedApp(
         home: FrostedScaffold(
           body: StatefulBuilder(
             builder: (context, setState) {

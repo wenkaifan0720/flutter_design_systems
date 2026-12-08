@@ -76,15 +76,9 @@ class _PressScope extends InheritedNotifier<ValueNotifier<bool>> {
 
 /// The surface a [FrostedPressArea] above it presses: it eases to the pressed
 /// opacity and back.
-typedef FrostedPressedSurface = FrostedPressedFace;
-
-/// The same as [FrostedPressedSurface], under its old name.
-@Deprecated(
-  'Use FrostedPressedSurface. This was deprecated in frosted_ui 4.1.0.',
-)
-class FrostedPressedFace extends StatelessWidget {
+class FrostedPressedSurface extends StatelessWidget {
   /// Creates a [FrostedPressedSurface].
-  const FrostedPressedFace({required this.child, super.key});
+  const FrostedPressedSurface({required this.child, super.key});
 
   /// The surface as drawn.
   final Widget child;

@@ -4,16 +4,14 @@
 library;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 final _desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, route) => FrostedHost(child: route!),
   home: FrostedScaffold(
     body: Align(
       alignment: Alignment.topCenter,

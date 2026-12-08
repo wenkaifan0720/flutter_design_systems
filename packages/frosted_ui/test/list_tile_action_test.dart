@@ -1,7 +1,6 @@
 // A list row's own control (its menu button) stands on the chosen row's
 // plate, unbroken, yet stays its own target and its own node: a press on it
 // is not the row's press, and the row's merged words don't swallow it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
@@ -18,14 +17,11 @@ void main() {
       (tester) async {
         var opened = 0, menus = 0;
         await tester.pumpWidget(
-          MaterialApp(
+          FrostedApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, page) => FrostedHost(
-              theme: t,
-              darkTheme: t,
-              brightness: brightness,
-              child: page!,
-            ),
+            theme: t,
+            darkTheme: t,
+            brightness: brightness,
             home: Align(
               alignment: Alignment.topLeft,
               child: Padding(

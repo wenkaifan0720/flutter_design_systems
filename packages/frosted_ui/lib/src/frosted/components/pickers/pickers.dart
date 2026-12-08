@@ -306,7 +306,7 @@ Widget _wheels(
 }) {
   final t = context.frostedTheme;
   // The rows off the band stand straight on the page: the page's ink
-  // (FrostedPageInk); the chosen row keeps the band's.
+  // (FrostedPageForeground); the chosen row keeps the band's.
   final page = FrostedTheme.pageOf(context);
   final style = _wheelStyle(t).merge(textStyle);
   return FrostedDim(
@@ -835,7 +835,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
   @override
   Widget build(BuildContext context) {
     // The month stands straight on the page: its words take the page's ink
-    // (FrostedPageInk); the chosen day's word is the button's own.
+    // (FrostedPageForeground); the chosen day's word is the button's own.
     final t = FrostedTheme.pageOf(context);
     final today = _day(widget.currentDate ?? DateTime.now());
     final first = widget.firstDate;

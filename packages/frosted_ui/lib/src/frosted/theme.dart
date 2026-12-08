@@ -1,11 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind, lerpDouble;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/gestures.dart'
     show GestureVelocityTrackerBuilder, MultitouchDragStrategy;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -17,7 +16,6 @@ import 'glyphs.dart';
 import 'knobs.dart';
 import 'materials.dart';
 import 'parts/cap.dart';
-import 'parts/platform_words.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
@@ -398,7 +396,7 @@ abstract final class FrostedBreakpoints {
   /// Fuchsia, the pointer's on the desktop.
   static double hitTargetOf(BuildContext context) =>
       (RawTapTargets.maybeOf(context) ?? _targetsOf(context))
-          .sizeOn(Theme.of(context).platform)
+          .sizeOn(RawPlatformScope.of(context))
           .shortestSide;
 
   /// The finger's minimum in force at [context] on every platform: what an
@@ -505,30 +503,14 @@ final class FrostedHue {
   const FrostedHue({
     required this.a,
     required this.b,
-    Color? foreground,
-    @Deprecated('Use foreground. This was deprecated in frosted_ui 4.1.0.')
-    Color? ink,
-    Color? foregroundDeep,
-    @Deprecated('Use foregroundDeep. This was deprecated in frosted_ui 4.1.0.')
-    Color? inkDeep,
+    required this.foreground,
+    required this.foregroundDeep,
     required this.tint,
     required this.tintSolid,
     required this.edge,
-    Color? foregroundQuiet,
-    @Deprecated('Use foregroundQuiet. This was deprecated in frosted_ui 4.1.0.')
-    Color? inkQuiet,
-    Color? foregroundNote,
-    @Deprecated('Use foregroundNote. This was deprecated in frosted_ui 4.1.0.')
-    Color? inkNote,
-  }) : assert((foreground ?? ink) != null, 'FrostedHue needs foreground.'),
-       foreground = foreground ?? ink ?? const Color(0x00000000),
-       foregroundNote = foregroundNote ?? inkNote,
-       foregroundQuiet = foregroundQuiet ?? inkQuiet,
-       assert(
-         (foregroundDeep ?? inkDeep) != null,
-         'FrostedHue needs foregroundDeep.',
-       ),
-       foregroundDeep = foregroundDeep ?? inkDeep ?? const Color(0x00000000);
+    this.foregroundQuiet,
+    this.foregroundNote,
+  });
 
   /// A hue of the spectrum turned to [degrees] on the wheel, at Frosted's
   /// pastel lightness, for a record that names no spectrum: its marks at 74%
@@ -605,16 +587,8 @@ final class FrostedHue {
   /// The hue's text colour for words and figures on its tint.
   final Color foreground;
 
-  /// The same as [foreground].
-  @Deprecated('Use foreground. This was deprecated in frosted_ui 4.1.0.')
-  Color get ink => foreground;
-
   /// The deeper text colour for labels set on the marks themselves.
   final Color foregroundDeep;
-
-  /// The same as [foregroundDeep].
-  @Deprecated('Use foregroundDeep. This was deprecated in frosted_ui 4.1.0.')
-  Color get inkDeep => foregroundDeep;
 
   /// The hue's fill.
   final Color tint;
@@ -629,17 +603,9 @@ final class FrostedHue {
   /// [foreground] at 72% ([quiet]).
   final Color? foregroundQuiet;
 
-  /// The same as [foregroundQuiet].
-  @Deprecated('Use foregroundQuiet. This was deprecated in frosted_ui 4.1.0.')
-  Color? get inkQuiet => foregroundQuiet;
-
   /// A note or a due day on the hue's pane. Null draws [foreground] at 80%
   /// ([note]).
   final Color? foregroundNote;
-
-  /// The same as [foregroundNote].
-  @Deprecated('Use foregroundNote. This was deprecated in frosted_ui 4.1.0.')
-  Color? get inkNote => foregroundNote;
 
   /// A band's light, left to right (`linear-gradient(90deg, a, b)`).
   LinearGradient get band => LinearGradient(colors: [a, b]);
@@ -677,30 +643,22 @@ final class FrostedHue {
     Color? a,
     Color? b,
     Color? foreground,
-    @Deprecated('Use foreground. This was deprecated in frosted_ui 4.1.0.')
-    Color? ink,
     Color? foregroundDeep,
-    @Deprecated('Use foregroundDeep. This was deprecated in frosted_ui 4.1.0.')
-    Color? inkDeep,
     Color? tint,
     Color? tintSolid,
     Color? edge,
     Color? foregroundQuiet,
-    @Deprecated('Use foregroundQuiet. This was deprecated in frosted_ui 4.1.0.')
-    Color? inkQuiet,
     Color? foregroundNote,
-    @Deprecated('Use foregroundNote. This was deprecated in frosted_ui 4.1.0.')
-    Color? inkNote,
   }) => FrostedHue(
     a: a ?? this.a,
     b: b ?? this.b,
-    foreground: foreground ?? ink ?? this.foreground,
-    foregroundDeep: foregroundDeep ?? inkDeep ?? this.foregroundDeep,
+    foreground: foreground ?? this.foreground,
+    foregroundDeep: foregroundDeep ?? this.foregroundDeep,
     tint: tint ?? this.tint,
     tintSolid: tintSolid ?? this.tintSolid,
     edge: edge ?? this.edge,
-    foregroundQuiet: foregroundQuiet ?? inkQuiet ?? this.foregroundQuiet,
-    foregroundNote: foregroundNote ?? inkNote ?? this.foregroundNote,
+    foregroundQuiet: foregroundQuiet ?? this.foregroundQuiet,
+    foregroundNote: foregroundNote ?? this.foregroundNote,
   );
 
   /// Between [a] and [b], value by value.
@@ -1151,14 +1109,10 @@ final class FrostedLights {
 /// The text colours the charts are drawn in (`charts.py`): the line's three stops,
 /// the gridlines, the area under a line, the annotation text colour, the pace
 /// dashes and the projection dashes.
-typedef FrostedChartColors = FrostedChartInks;
-
-/// The same as [FrostedChartColors], under its old name.
-@Deprecated('Use FrostedChartColors. This was deprecated in frosted_ui 4.1.0.')
 @immutable
-final class FrostedChartInks {
+final class FrostedChartColors {
   /// The charts' text colours.
-  const FrostedChartInks({
+  const FrostedChartColors({
     required this.line,
     required this.grid,
     required this.areaFrom,
@@ -1315,9 +1269,7 @@ final class FrostedSheens {
     required this.frozenShade,
     required this.frostStreak,
     required this.frostHaze,
-    List<Color>? frostTint,
-    @Deprecated('Use frostTint. This was deprecated in frosted_ui 4.1.0.')
-    List<Color>? frostWash,
+    required this.frostTint,
     required this.frostGlow,
     required this.frostRing,
     required this.frostMarkFill,
@@ -1326,30 +1278,18 @@ final class FrostedSheens {
     required this.pillFill,
     required this.pillRing,
     required this.pillEdge,
-  }) : assert(
-         (frostTint ?? frostWash) != null,
-         'FrostedSheens needs frostTint.',
-       ),
-       frostTint = frostTint ?? frostWash ?? const [];
+  });
 
   /// These sheens on another night: the halo round a bead in the canvas
   /// [background], a merchant's card in the [glass], the statement's bead the
   /// solid [bead], a struck-out figure in the [text], each at this set's
   /// alpha; the white lights and the smoked cards kept.
   FrostedSheens on({
-    Color? background,
-    @Deprecated('Use background. This was deprecated in frosted_ui 4.1.0.')
-    Color? ground,
+    required Color background,
     required Color glass,
     required Color bead,
-    Color? text,
-    @Deprecated('Use text. This was deprecated in frosted_ui 4.1.0.')
-    Color? ink,
+    required Color text,
   }) {
-    assert(text != null || ink != null);
-    text ??= ink!;
-    assert(background != null || ground != null);
-    background ??= ground!;
     return FrostedSheens(
       bandSheen: bandSheen,
       bandLight: bandLight,
@@ -1489,10 +1429,6 @@ final class FrostedSheens {
 
   /// The tint of the frost over a frozen card: three stops at 160deg.
   final List<Color> frostTint;
-
-  /// The same as [frostTint].
-  @Deprecated('Use frostTint. This was deprecated in frosted_ui 4.1.0.')
-  List<Color> get frostWash => frostTint;
 
   /// The inner glow of the frost over a frozen card.
   final Color frostGlow;
@@ -1642,8 +1578,6 @@ final class FrostedSheens {
     Color? frostStreak,
     Color? frostHaze,
     List<Color>? frostTint,
-    @Deprecated('Use frostTint. This was deprecated in frosted_ui 4.1.0.')
-    List<Color>? frostWash,
     Color? frostGlow,
     Color? frostRing,
     Color? frostMarkFill,
@@ -1684,7 +1618,7 @@ final class FrostedSheens {
     frozenShade: frozenShade ?? this.frozenShade,
     frostStreak: frostStreak ?? this.frostStreak,
     frostHaze: frostHaze ?? this.frostHaze,
-    frostTint: frostTint ?? frostWash ?? this.frostTint,
+    frostTint: frostTint ?? this.frostTint,
     frostGlow: frostGlow ?? this.frostGlow,
     frostRing: frostRing ?? this.frostRing,
     frostMarkFill: frostMarkFill ?? this.frostMarkFill,
@@ -3045,19 +2979,11 @@ class FrostedThemeData with Diagnosticable {
       ? 'BricolageGrotesque'
       : 'packages/$frostedFontPackage/BricolageGrotesque';
 
-  /// The same as [displayFontFamily].
-  @Deprecated('Use displayFontFamily. This was deprecated in frosted_ui 4.1.0.')
-  static const String face = displayFontFamily;
-
   /// The bundled text typeface: DM Sans, the running copy, the labels and the chips
   /// (Frosted's `--font-t`).
   static const String textFontFamily = frostedFontPackage == null
       ? 'DMSans'
       : 'packages/$frostedFontPackage/DMSans';
-
-  /// The same as [textFontFamily].
-  @Deprecated('Use textFontFamily. This was deprecated in frosted_ui 4.1.0.')
-  static const String textFace = textFontFamily;
 
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
@@ -3663,10 +3589,6 @@ class FrostedThemeData with Diagnosticable {
     _ => colorScheme.textPrimary,
   };
 
-  /// The same as [flowColor].
-  @Deprecated('Use flowColor. This was deprecated in frosted_ui 4.1.0.')
-  Color flowInk(FrostedMoneyFlow flow) => flowColor(flow);
-
   /// The text colour a tone's words wear.
   Color toneTextColor(FrostedTone tone) => switch (tone) {
     FrostedTone.quiet => colorScheme.textSecondary,
@@ -3675,10 +3597,6 @@ class FrostedThemeData with Diagnosticable {
     FrostedTone.warning => colorScheme.warning,
     FrostedTone.info => colorScheme.cold,
   };
-
-  /// The same as [toneTextColor].
-  @Deprecated('Use toneTextColor. This was deprecated in frosted_ui 4.1.0.')
-  Color toneInk(FrostedTone tone) => toneTextColor(tone);
 
   /// The tint a tone stands on.
   Color toneTint(FrostedTone tone) => switch (tone) {
@@ -5153,9 +5071,7 @@ class FrostedGlassColors with Diagnosticable {
     required this.edge,
     required this.rim,
     required this.spectrumStops,
-    Color? tint,
-    @Deprecated('Use tint. This was deprecated in frosted_ui 4.1.0.')
-    Color? wash,
+    required this.tint,
     required this.well,
     required this.wellEdge,
     required this.plane,
@@ -5173,8 +5089,7 @@ class FrostedGlassColors with Diagnosticable {
     required this.menuEdge,
     required this.track,
     required this.trackEdge,
-  }) : assert((tint ?? wash) != null, 'FrostedGlassColors needs tint.'),
-       tint = tint ?? wash ?? const Color(0x00000000);
+  });
 
   /// A tile's frosted glass: white at 62%, the canvas blurred behind it.
   final Color fill;
@@ -5195,10 +5110,6 @@ class FrostedGlassColors with Diagnosticable {
   /// The quiet tint a chip, a date block, a segmented control's track and a
   /// checked option stand on.
   final Color tint;
-
-  /// The same as [tint].
-  @Deprecated('Use tint. This was deprecated in frosted_ui 4.1.0.')
-  Color get wash => tint;
 
   /// A field's well: white at 82%.
   final Color well;
@@ -5273,10 +5184,6 @@ class FrostedGlassColors with Diagnosticable {
     colors: [sheetTop, sheetBottom],
   );
 
-  /// The same as [sheetGradient].
-  @Deprecated('Use sheetGradient. This was deprecated in frosted_ui 4.1.0.')
-  LinearGradient get sheetFace => sheetGradient;
-
   /// This FrostedGlassColors with the named values replaced.
   FrostedGlassColors copyWith({
     Color? fill,
@@ -5285,8 +5192,6 @@ class FrostedGlassColors with Diagnosticable {
     Color? rim,
     List<Color>? spectrumStops,
     Color? tint,
-    @Deprecated('Use tint. This was deprecated in frosted_ui 4.1.0.')
-    Color? wash,
     Color? well,
     Color? wellEdge,
     Color? plane,
@@ -5310,7 +5215,7 @@ class FrostedGlassColors with Diagnosticable {
     edge: edge ?? this.edge,
     rim: rim ?? this.rim,
     spectrumStops: spectrumStops ?? this.spectrumStops,
-    tint: tint ?? wash ?? this.tint,
+    tint: tint ?? this.tint,
     well: well ?? this.well,
     wellEdge: wellEdge ?? this.wellEdge,
     plane: plane ?? this.plane,
@@ -5717,10 +5622,9 @@ class FrostedToastColors with Diagnosticable {
 /// that carries [data] to every Frosted widget under it
 /// (`FrostedTheme.of(context)`, or `context.frostedTheme`), and installs what
 /// the platform's own widgets under it read: the body type and the glyph text
-/// colour, Frosted's scroll bar, the caret and selection colours, and
-/// Material's words where the app has none (Material widgets under a
-/// `CupertinoApp` or a `WidgetsApp` ask for them). It installs no Material
-/// theme: Material widgets of the app's own under it take the app's. Put it in
+/// colour, Frosted's scroll bar and the caret and selection colours. It
+/// installs no Material theme and no Material words: Material widgets of the
+/// app's own under it take the app's. Put it in
 /// the app's builder, above the navigator, so every route reads it; a nested
 /// one re-themes its subtree.
 ///
@@ -5863,26 +5767,14 @@ class _FrostedScope extends InheritedTheme {
 /// ([base]), the same theme in the text colour that reads on the backdrop ([page]),
 /// and whether the text stands straight on the backdrop ([on]; a surface with a
 /// fill turns it off for its own words). Plumbing of the components.
-typedef FrostedPageForegroundScope = FrostedPageInkScope;
-
-/// The same as [FrostedPageForegroundScope], under its old name.
-@Deprecated(
-  'Use FrostedPageForegroundScope. This was deprecated in frosted_ui 4.1.0.',
-)
-class FrostedPageInkScope extends InheritedWidget {
-  const FrostedPageInkScope._({
+class FrostedPageForegroundScope extends InheritedWidget {
+  const FrostedPageForegroundScope._({
     required this.base,
     required this.page,
-    Color? background,
-    @Deprecated('Use background. This was deprecated in frosted_ui 4.1.0.')
-    Color? ground,
+    required this.background,
     required this.on,
     required super.child,
-  }) : assert(
-         (background ?? ground) != null,
-         'FrostedPageForegroundScope needs background.',
-       ),
-       background = background ?? ground ?? const Color(0x00000000);
+  });
 
   /// The theme as given.
   final FrostedThemeData base;
@@ -5890,10 +5782,6 @@ class FrostedPageInkScope extends InheritedWidget {
   /// The backdrop's colour as the text see it: a plain one's own, the
   /// night sky's middle, a grey of a picture's measured light.
   final Color background;
-
-  /// The same as [background].
-  @Deprecated('Use background. This was deprecated in frosted_ui 4.1.0.')
-  Color get ground => background;
 
   /// [base] in the text colour of the backdrop's appearance.
   final FrostedThemeData page;
@@ -5907,13 +5795,9 @@ class FrostedPageInkScope extends InheritedWidget {
     BuildContext context, {
     required FrostedThemeData base,
     required FrostedThemeData other,
-    Color? background,
-    @Deprecated('Use background. This was deprecated in frosted_ui 4.1.0.')
-    Color? ground,
+    required Color background,
     required Widget child,
   }) {
-    assert(background != null || ground != null);
-    background ??= ground!;
     final page = base._pagedAs(other);
     final words = DefaultTextStyle.of(context);
     final glyphs = IconTheme.of(context);
@@ -6061,14 +5945,7 @@ class FrostedPageInkScope extends InheritedWidget {
   /// the theme's own text colour (its text reads at least as well in it as in the
   /// page's): a plate of white over the night sky does, a faint tint
   /// doesn't.
-  bool carries(
-    Color? fill,
-    List<Gradient> gradients, {
-    Color? tint,
-    @Deprecated('Use tint. This was deprecated in frosted_ui 4.1.0.')
-    Color? wash,
-  }) {
-    tint ??= wash;
+  bool carries(Color? fill, List<Gradient> gradients, {Color? tint}) {
     if (fill == null && gradients.isEmpty && tint == null) return false;
     var under = background;
     if (fill != null) under = Color.alphaBlend(fill, under);
@@ -6165,40 +6042,6 @@ class _FrostedInstall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var under = child;
-    // The Material and Cupertino words the machinery under the look needs
-    // (a field's editable and its menu, a route's barrier), in the app's
-    // language where the package has it, when the app gives none of the
-    // libraries' the look is built on: an app on Flutter's own Material
-    // (flutter_localizations or not) gives Flutter's types, so under German
-    // or Arabic a field once threw for want of them.
-    if (Localizations.maybeLocaleOf(context) != null) {
-      final missing = [
-        if (Localizations.of<MaterialLocalizations>(
-              context,
-              MaterialLocalizations,
-            ) ==
-            null)
-          frostedMaterialWords,
-        if (Localizations.of<CupertinoLocalizations>(
-              context,
-              CupertinoLocalizations,
-            ) ==
-            null)
-          frostedCupertinoWords,
-      ];
-      if (missing.isNotEmpty) {
-        // A Localizations sets its locale's direction (left to right for
-        // English) under it: the page keeps the direction it stands in.
-        final direction = Directionality.maybeOf(context);
-        under = Localizations.override(
-          context: context,
-          delegates: missing,
-          child: direction == null
-              ? under
-              : Directionality(textDirection: direction, child: under),
-        );
-      }
-    }
     // Frosted's floors, unless the app declared its own.
     if (RawTapTargets.maybeOf(context) == null) {
       under = RawTapTargetScope(targets: data.tapTargets, child: under);

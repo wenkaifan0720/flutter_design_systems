@@ -5,19 +5,14 @@
 // the control's tooltip.
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show IconButton;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show IconButton, Icons, MaterialApp, Scaffold;
 
 void _none() {}
 
 Future<SemanticsData> _node(WidgetTester tester, Widget part, Finder at) async {
-  await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) => FrostedHost(child: app!),
-      home: Center(child: part),
-    ),
-  );
+  await tester.pumpWidget(FrostedApp(home: Center(child: part)));
   return tester.getSemantics(at).getSemanticsData();
 }
 
@@ -67,8 +62,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) => FrostedHost(child: app!),
+      FrostedApp(
         home: Builder(
           builder: (context) => FrostedScaffold(
             topBar: const FrostedAppBar(title: Text('Books')),
@@ -100,12 +94,13 @@ void main() {
   testWidgets("Material's IconButton says its tooltip once", (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Center(
+      FrostedApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: Center(
             child: IconButton(
               tooltip: 'Back',
-              icon: const Icon(Icons.arrow_back),
+              icon: const Icon(LucideIcons.arrowLeft),
               onPressed: () {},
             ),
           ),

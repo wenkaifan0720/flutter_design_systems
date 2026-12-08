@@ -6,7 +6,6 @@
 // a goal's card and row, the new-goal card, the mosaic and a pane; then
 // every one of them at 320 wide and text scale 1.3 in every preset, light
 // and dark.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +34,7 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (BuildContext context, Widget? page) => FrostedHost(
         theme: testTheme(preset, Brightness.light),

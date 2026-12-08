@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
@@ -189,10 +188,9 @@ class FrostedDialog extends StatelessWidget {
         constraints:
             s.sizeConstraints ??
             const BoxConstraints(maxWidth: FrostedChromeMetrics.dialogWidth),
-        child: Material(
-          type: MaterialType.transparency,
+        child: DefaultTextStyle(
           // What an app puts here reads Frosted's typeface.
-          textStyle: frostedMaterialBodyStyle(context.frostedTheme),
+          style: frostedMaterialBodyStyle(context.frostedTheme),
           child: FrostedGlass(
             material: FrostedMaterial.slab,
             radius: BorderRadius.circular(corner),

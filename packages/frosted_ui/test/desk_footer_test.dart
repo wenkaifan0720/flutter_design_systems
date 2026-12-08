@@ -6,7 +6,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart' show FrostedFootSlab;
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void _none() {}
 
@@ -30,7 +29,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       builder: (context, app) => Directionality(
         textDirection: direction,
         child: FrostedHost(brightness: Brightness.light, child: app!),

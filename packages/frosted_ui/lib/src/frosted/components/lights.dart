@@ -62,14 +62,10 @@ class FrostedLightField extends StatelessWidget {
 /// One glow of the light: its disc's diameter, where it stands (from the
 /// field's start, or from its end when [fromEnd]) and its share of the
 /// colour.
-typedef FrostedLightGlow = FrostedLightWash;
-
-/// The same as [FrostedLightGlow], under its old name.
-@Deprecated('Use FrostedLightGlow. This was deprecated in frosted_ui 4.1.0.')
 @immutable
-class FrostedLightWash {
+class FrostedLightGlow {
   /// Creates a [FrostedLightGlow].
-  const FrostedLightWash({
+  const FrostedLightGlow({
     required this.diameter,
     required this.x,
     required this.y,

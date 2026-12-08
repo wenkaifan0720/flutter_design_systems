@@ -288,32 +288,6 @@ Widget frostedIconButtonSurface(
   return disc;
 }
 
-/// The same as [frostedIconButtonSurface].
-@Deprecated(
-  'Use frostedIconButtonSurface. This was deprecated in frosted_ui 4.1.0.',
-)
-Widget frostedIconButtonFace(
-  BuildContext context,
-  Widget icon, {
-  required Set<WidgetState> states,
-  required bool enabled,
-  FrostedIconButtonSize size = FrostedIconButtonSize.regular,
-  double? diameter,
-  bool? selected,
-  bool badge = false,
-  FrostedStyle? style,
-}) => frostedIconButtonSurface(
-  context,
-  icon,
-  states: states,
-  enabled: enabled,
-  size: size,
-  diameter: diameter,
-  selected: selected,
-  badge: badge,
-  style: style,
-);
-
 /// The glyph of a round [diameter] across, its [glyph] box centred, cut clear
 /// of the bell's dot (top 9, 10 in from the end: the right, or the left when
 /// [rtl]) by the dot's ring when [badge].

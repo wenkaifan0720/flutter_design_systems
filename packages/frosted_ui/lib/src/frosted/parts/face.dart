@@ -749,21 +749,15 @@ class _ThemeCut extends OutlinedBorder {
 /// shadows together, the glass thickening and brightening, never springing.
 /// A change that comes mid-way turns from where the surface is; under Reduce
 /// Motion it is a cut. Plumbing of the components; pages never place one.
-typedef FrostedGlass = FrostedFace;
-
-/// The same as [FrostedGlass], under its old name.
-@Deprecated('Use FrostedGlass. This was deprecated in frosted_ui 4.1.0.')
-class FrostedFace extends StatelessWidget {
+class FrostedGlass extends StatelessWidget {
   /// Creates a [FrostedGlass].
-  const FrostedFace({
+  const FrostedGlass({
     required this.material,
     required this.radius,
     this.shape,
     this.color,
     this.gradients = const <Gradient>[],
-    Color? overlayColor,
-    @Deprecated('Use overlayColor. This was deprecated in frosted_ui 4.1.0.')
-    Color? wash,
+    this.overlayColor,
     this.edge,
     this.edges = const EdgeInsets.all(FrostedChromeMetrics.outline),
     this.sheen,
@@ -774,7 +768,7 @@ class FrostedFace extends StatelessWidget {
     this.clipChild = false,
     this.child,
     super.key,
-  }) : overlayColor = overlayColor ?? wash;
+  });
 
   /// What the surface is made of.
   final FrostedMaterial material;
@@ -790,10 +784,6 @@ class FrostedFace extends StatelessWidget {
 
   /// An overlay laid over the fill in a state (a style's overlay).
   final Color? overlayColor;
-
-  /// The same as [overlayColor].
-  @Deprecated('Use overlayColor. This was deprecated in frosted_ui 4.1.0.')
-  Color? get wash => overlayColor;
 
   /// A flat fill under the [gradients].
   final Color? color;
@@ -938,7 +928,7 @@ class FrostedFace extends StatelessWidget {
       inside = FrostedOnGlass(child: inside);
     }
     // Words on a fill (glass, a plate of paint) keep the theme's own ink
-    // where the page's take the backdrop's (FrostedPageInk).
+    // where the page's take the backdrop's (FrostedPageForeground).
     final page = FrostedPageForegroundScope.maybeOf(context);
     if (inside != null &&
         page != null &&

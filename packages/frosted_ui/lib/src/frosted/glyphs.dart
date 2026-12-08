@@ -40,7 +40,7 @@ class FrostedGlyph extends StatelessWidget {
         ? theirs
         : FrostedGlyphs.roles;
     final drawn = Builder(builder: (context) => glyphs.build(context, role));
-    // Over a backdrop whose page takes another ink (FrostedPageInk), a glyph
+    // Over a backdrop whose page takes another ink (FrostedPageForeground), a glyph
     // takes the ink of where it stands.
     var ink = color;
     if (FrostedPageForegroundScope.maybeOf(context) != null) {

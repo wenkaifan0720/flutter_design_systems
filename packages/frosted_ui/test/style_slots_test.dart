@@ -4,8 +4,6 @@
 // test failed on 2.0.0's drawing before the parts read these slots.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, Material, MaterialType;
 
 const _part = ValueKey('part');
 
@@ -21,20 +19,17 @@ Widget _app(
   Widget part, {
   TextDirection direction = TextDirection.ltr,
   FrostedThemeData? theme,
-}) => MaterialApp(
+}) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (context, app) => FrostedHost(
     theme: theme,
     brightness: Brightness.light,
     child: Directionality(textDirection: direction, child: app!),
   ),
-  home: Material(
-    type: MaterialType.transparency,
-    child: Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: KeyedSubtree(key: _part, child: part),
-      ),
+  home: Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: KeyedSubtree(key: _part, child: part),
     ),
   ),
 );

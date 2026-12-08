@@ -1,14 +1,13 @@
 // The host and an app's words and direction: under FrostedHost a page keeps
 // the Material words its app gives (a translation stands), and the
 // direction the app sets around the host. An app with no Material words
-// (a WidgetsApp) gets Flutter's English ones from the host, and still keeps
-// its direction: a Localizations sets its own locale's direction under it,
-// which once turned every page under the host left to right.
+// (a WidgetsApp) gets none from the host since 5.0, and keeps its direction.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -44,10 +43,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      FrostedApp(
         localizationsDelegates: const [_FineDelegate()],
-        builder: (context, child) =>
-            FrostedHost(brightness: Brightness.light, child: child!),
+        brightness: Brightness.light,
         home: probe,
       ),
     );
@@ -58,7 +56,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      FrostedApp(
         builder: (context, child) => Directionality(
           textDirection: TextDirection.rtl,
           child: FrostedHost(brightness: Brightness.light, child: child!),
@@ -69,7 +67,7 @@ void main() {
     expect(Directionality.of(page), TextDirection.rtl);
   });
 
-  testWidgets('an app with no Material words gets them and keeps its '
+  testWidgets('an app with no Material words gets none and keeps its '
       'direction', (tester) async {
     await tester.pumpWidget(
       WidgetsApp(
@@ -80,17 +78,16 @@ void main() {
         ),
       ),
     );
-    expect(MaterialLocalizations.of(page).okButtonLabel, 'OK');
+    expect(
+      Localizations.of<MaterialLocalizations>(page, MaterialLocalizations),
+      isNull,
+    );
     expect(Directionality.of(page), TextDirection.rtl);
   });
 
-  // An app in another language that gives no Material words of the library
-  // the look is built on (none, or flutter_localizations' of Flutter's own
-  // type): Flutter's English delegate loads only in English, so a field, a
-  // date picker and a dialog threw for want of them. They build, with
-  // Material words (English in the catalog, the app's language in the
-  // package: translated_words_test), and ui_core's shared words speak the
-  // app's language.
+  // An app in another language that gives no Material words: a field, a
+  // date picker and a dialog build without them (Frosted reads none), and
+  // ui_core's shared words speak the app's language.
   for (final (locale, direction) in const [
     (Locale('de'), TextDirection.ltr),
     (Locale('ar'), TextDirection.rtl),
@@ -143,7 +140,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Freeze the card?'), findsOneWidget);
-      expect(MaterialLocalizations.of(at).okButtonLabel, isNotEmpty);
       expect(Directionality.of(at), direction);
       final shared = RawWidgetsLocalizations.forLocale(locale);
       expect(
@@ -228,10 +224,9 @@ void main() {
           await tester.pump(const Duration(milliseconds: 300));
           expect(tester.takeException(), isNull);
           expect(find.byType(FrostedTextContextMenu), findsOneWidget);
-          // Material's words: English in the catalog, the app's language in
-          // the package.
+          // ui_core's words, in the app's language.
           if (name != 'password field') {
-            final words = MaterialLocalizations.of(tester.element(editable));
+            final words = RawWidgetsLocalizations.of(tester.element(editable));
             expect(find.text(words.copyButtonLabel), findsOneWidget);
           }
         },
@@ -248,7 +243,7 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
+        const FrostedApp(
           home: FrostedHost(
             brightness: Brightness.light,
             child: Center(

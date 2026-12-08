@@ -49,10 +49,6 @@ class FrostedChosenPlate extends StatelessWidget {
   /// The text on the plate: the theme's [FrostedThemeData.onChosen].
   static Color foregroundOf(FrostedThemeData t) => t.onChosen;
 
-  /// The same as [foregroundOf].
-  @Deprecated('Use foregroundOf. This was deprecated in frosted_ui 4.1.0.')
-  static Color inkOf(FrostedThemeData t) => foregroundOf(t);
-
   /// The light along the plate's top edge: whiter than the plate in light mode,
   /// a third of white in dark mode.
   static Color lightOf(FrostedThemeData t) =>

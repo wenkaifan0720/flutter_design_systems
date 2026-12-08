@@ -349,30 +349,6 @@ Widget frostedPressableSurface(
   return FrostedHitSlop(child: child);
 }
 
-/// The same as [frostedPressableSurface].
-@Deprecated(
-  'Use frostedPressableSurface. This was deprecated in frosted_ui 4.1.0.',
-)
-Widget frostedPressableFace(
-  BuildContext context,
-  Set<WidgetState> states,
-  Widget face, {
-  double radius = 0,
-  OutlinedBorder? shape,
-  EdgeInsetsGeometry ringInsets = EdgeInsets.zero,
-  bool ringInside = false,
-  double pressedOpacity = 1,
-}) => frostedPressableSurface(
-  context,
-  states,
-  face,
-  radius: radius,
-  shape: shape,
-  ringInsets: ringInsets,
-  ringInside: ringInside,
-  pressedOpacity: pressedOpacity,
-);
-
 /// The keyboard's focus, said in glass: the frost clears and the border
 /// catches the light. The part's frost wipes partway clear, so more of the
 /// colour behind comes through (less blur and less milk on its own glass

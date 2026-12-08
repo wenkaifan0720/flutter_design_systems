@@ -3,7 +3,6 @@
 // gives them. It said Hour and Minute in English in every locale. FrostedLocalizations.delegate serves every locale,
 // so an app in German installs it and is not warned that its locale lacks a delegate.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -80,15 +79,12 @@ Future<void> _pump(
             : TextDirection.ltr,
         child: FrostedHost(brightness: Brightness.light, child: child!),
       ),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Center(
-          child: SizedBox(
-            width: 358,
-            child: FrostedTimePicker(
-              value: const FrostedTime(hour: 9, minute: 5),
-              onChanged: (_) {},
-            ),
+      home: Center(
+        child: SizedBox(
+          width: 358,
+          child: FrostedTimePicker(
+            value: const FrostedTime(hour: 9, minute: 5),
+            onChanged: (_) {},
           ),
         ),
       ),

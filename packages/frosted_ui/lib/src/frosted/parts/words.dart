@@ -23,7 +23,7 @@ Widget frostedText(
   bool snapped = false,
 }) {
   final style = FrostedPartContentStyle.textStyleOf(context, look);
-  // Where a page's words take the backdrop's ink (FrostedPageInk), the words
+  // Where a page's words take the backdrop's ink (FrostedPageForeground), the words
   // take the ink of where they stand: the page's, or a fill's own.
   if (FrostedPageForegroundScope.maybeOf(context) != null) {
     return Builder(
@@ -50,30 +50,6 @@ Widget frostedText(
     snapped: snapped,
   );
 }
-
-/// The same as [frostedText].
-@Deprecated('Use frostedText. This was deprecated in frosted_ui 4.1.0.')
-Widget frostedWords(
-  BuildContext context,
-  Widget words,
-  TextStyle look, {
-  int? maxLines,
-  TextOverflow? overflow,
-  TextAlign? textAlign,
-  bool? softWrap,
-  bool cap = false,
-  bool snapped = false,
-}) => frostedText(
-  context,
-  words,
-  look,
-  maxLines: maxLines,
-  overflow: overflow,
-  textAlign: textAlign,
-  softWrap: softWrap,
-  cap: cap,
-  snapped: snapped,
-);
 
 Widget _set(
   Widget words,
@@ -145,10 +121,6 @@ String? frostedPlainText(Widget? words) => switch (words) {
   Text(:final textSpan?) => textSpan.toPlainText(),
   _ => null,
 };
-
-/// The same as [frostedPlainText].
-@Deprecated('Use frostedPlainText. This was deprecated in frosted_ui 4.1.0.')
-String? frostedPlainWords(Widget? words) => frostedPlainText(words);
 
 /// [words] in capitals: a [Text]'s own string upper-cased, any other widget
 /// as given.

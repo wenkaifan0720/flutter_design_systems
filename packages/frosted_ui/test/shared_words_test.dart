@@ -3,7 +3,6 @@
 // English, Frosted's own ("Monday, March 9, 2026"); an app's own Frosted words, when it gives them, in any language.
 // They were English in every locale.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -55,12 +54,9 @@ Future<void> _pump(
       ),
       builder: (context, page) =>
           FrostedHost(brightness: Brightness.light, child: page!),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(width: 358, child: child),
-        ),
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: 358, child: child),
       ),
     ),
   );

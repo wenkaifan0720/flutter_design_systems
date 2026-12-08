@@ -10,8 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'palette_fixtures.dart';
 
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, Material, MaterialType;
 
 double _luminance(List<int> c) {
   double channel(int v) {
@@ -46,7 +44,7 @@ void main() {
     addTearDown(tester.view.reset);
     const shot = ValueKey('shot');
     await tester.pumpWidget(
-      MaterialApp(
+      FrostedApp(
         builder: (context, app) => RepaintBoundary(
           key: shot,
           child: FrostedHost(
@@ -59,58 +57,55 @@ void main() {
             ),
           ),
         ),
-        home: const Material(
-          type: MaterialType.transparency,
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FrostedRadioGroup<String>(
-                  labelText: 'Delivery',
-                  value: 'none',
-                  onChanged: _ignore,
-                  options: [
-                    FrostedRadio('a', Text('Live')),
-                    FrostedRadio('b', Text('Off'), enabled: false),
-                  ],
-                ),
-                Row(
-                  spacing: 24,
-                  children: [
-                    FrostedCheckbox(
-                      key: ValueKey('check live'),
-                      value: false,
-                      onChanged: _ignore,
-                      semanticLabel: 'Live',
-                    ),
-                    FrostedCheckbox(
-                      key: ValueKey('check off'),
-                      value: false,
-                      onChanged: null,
-                      semanticLabel: 'Off',
-                    ),
-                  ],
-                ),
-                Row(
-                  spacing: 24,
-                  children: [
-                    FrostedSwitch(
-                      key: ValueKey('switch live'),
-                      value: false,
-                      onChanged: _ignore,
-                      semanticLabel: 'Live',
-                    ),
-                    FrostedSwitch(
-                      key: ValueKey('switch off'),
-                      value: false,
-                      onChanged: null,
-                      semanticLabel: 'Off',
-                    ),
-                  ],
-                ),
-              ],
-            ),
+        home: const Padding(
+          padding: EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FrostedRadioGroup<String>(
+                labelText: 'Delivery',
+                value: 'none',
+                onChanged: _ignore,
+                options: [
+                  FrostedRadio('a', Text('Live')),
+                  FrostedRadio('b', Text('Off'), enabled: false),
+                ],
+              ),
+              Row(
+                spacing: 24,
+                children: [
+                  FrostedCheckbox(
+                    key: ValueKey('check live'),
+                    value: false,
+                    onChanged: _ignore,
+                    semanticLabel: 'Live',
+                  ),
+                  FrostedCheckbox(
+                    key: ValueKey('check off'),
+                    value: false,
+                    onChanged: null,
+                    semanticLabel: 'Off',
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 24,
+                children: [
+                  FrostedSwitch(
+                    key: ValueKey('switch live'),
+                    value: false,
+                    onChanged: _ignore,
+                    semanticLabel: 'Live',
+                  ),
+                  FrostedSwitch(
+                    key: ValueKey('switch off'),
+                    value: false,
+                    onChanged: null,
+                    semanticLabel: 'Off',
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -224,7 +219,7 @@ void main() {
       addTearDown(tester.view.reset);
       const shot = ValueKey('shot');
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           builder: (context, app) => RepaintBoundary(
             key: shot,
             child: FrostedHost(
@@ -234,58 +229,55 @@ void main() {
               child: app!,
             ),
           ),
-          home: const Material(
-            type: MaterialType.transparency,
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FrostedRadioGroup<String>(
-                    labelText: 'Delivery',
-                    value: 'none',
-                    onChanged: _ignore,
-                    options: [
-                      FrostedRadio('a', Text('Live')),
-                      FrostedRadio('b', Text('Off'), enabled: false),
-                    ],
-                  ),
-                  Row(
-                    spacing: 24,
-                    children: [
-                      FrostedCheckbox(
-                        key: ValueKey('check live'),
-                        value: false,
-                        onChanged: _ignore,
-                        semanticLabel: 'Live',
-                      ),
-                      FrostedCheckbox(
-                        key: ValueKey('check off'),
-                        value: false,
-                        onChanged: null,
-                        semanticLabel: 'Off',
-                      ),
-                    ],
-                  ),
-                  Row(
-                    spacing: 24,
-                    children: [
-                      FrostedSwitch(
-                        key: ValueKey('switch live'),
-                        value: false,
-                        onChanged: _ignore,
-                        semanticLabel: 'Live',
-                      ),
-                      FrostedSwitch(
-                        key: ValueKey('switch off'),
-                        value: false,
-                        onChanged: null,
-                        semanticLabel: 'Off',
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+          home: const Padding(
+            padding: EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FrostedRadioGroup<String>(
+                  labelText: 'Delivery',
+                  value: 'none',
+                  onChanged: _ignore,
+                  options: [
+                    FrostedRadio('a', Text('Live')),
+                    FrostedRadio('b', Text('Off'), enabled: false),
+                  ],
+                ),
+                Row(
+                  spacing: 24,
+                  children: [
+                    FrostedCheckbox(
+                      key: ValueKey('check live'),
+                      value: false,
+                      onChanged: _ignore,
+                      semanticLabel: 'Live',
+                    ),
+                    FrostedCheckbox(
+                      key: ValueKey('check off'),
+                      value: false,
+                      onChanged: null,
+                      semanticLabel: 'Off',
+                    ),
+                  ],
+                ),
+                Row(
+                  spacing: 24,
+                  children: [
+                    FrostedSwitch(
+                      key: ValueKey('switch live'),
+                      value: false,
+                      onChanged: _ignore,
+                      semanticLabel: 'Live',
+                    ),
+                    FrostedSwitch(
+                      key: ValueKey('switch off'),
+                      value: false,
+                      onChanged: null,
+                      semanticLabel: 'Off',
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

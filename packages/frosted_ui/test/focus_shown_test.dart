@@ -2,7 +2,6 @@
 // mouse on it hides them while it keeps the focus, and the next key shows them again.
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -14,9 +13,8 @@ Future<void> _pump(WidgetTester t, Widget control) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) => FrostedHost(child: page!),
       home: FrostedScaffold(
         body: Center(child: SizedBox(width: 320, child: control)),
       ),

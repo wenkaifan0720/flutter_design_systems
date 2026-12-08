@@ -4,7 +4,6 @@
 /// stop, and a press anywhere in a radio's box chooses it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -58,10 +57,9 @@ class _Page {
   }) async {
     value = initial;
     await tester.pumpWidget(
-      MaterialApp(
+      FrostedApp(
         debugShowCheckedModeBanner: false,
-        builder: (BuildContext context, Widget? page) =>
-            FrostedHost(brightness: Brightness.light, child: page!),
+        brightness: Brightness.light,
         home: Directionality(
           textDirection: direction,
           child: Center(
@@ -212,10 +210,9 @@ void main() {
       final node = FocusNode();
       addTearDown(node.dispose);
       await tester.pumpWidget(
-        MaterialApp(
+        FrostedApp(
           debugShowCheckedModeBanner: false,
-          builder: (BuildContext context, Widget? page) =>
-              FrostedHost(brightness: Brightness.light, child: page!),
+          brightness: Brightness.light,
           home: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,

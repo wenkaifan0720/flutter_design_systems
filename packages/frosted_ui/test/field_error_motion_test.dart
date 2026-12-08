@@ -2,7 +2,6 @@
 // room under the field opens (what stands below slides, it never jumps), and
 // the label's ink and the mark at the well's end ease to the danger's. A date
 // field's calendar crosses to the mark. Under Reduce Motion each cuts.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -11,9 +10,8 @@ import 'package:frosted_ui/src/frosted/parts/well.dart';
 const _below = ValueKey('below');
 const _message = 'Enter the title';
 
-Widget _stage(Widget field) => MaterialApp(
+Widget _stage(Widget field) => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => FrostedHost(child: page!),
   home: Align(
     alignment: Alignment.topCenter,
     child: SizedBox(

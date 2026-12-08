@@ -180,7 +180,7 @@ class FrostedTextContextMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     if (buttonItems.isEmpty) return const SizedBox.shrink();
     final t = FrostedTheme.of(context);
-    final touch = frostedTouchEditing(defaultTargetPlatform);
+    final touch = frostedTouchEditing(RawPlatformScope.of(context));
     // Each item stands at least the floor square: the box a tap reaches.
     final floor = FrostedBreakpoints.hitTargetOf(context);
     final items = [
@@ -334,7 +334,7 @@ class FrostedTextMagnifier extends StatelessWidget {
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) => switch (defaultTargetPlatform) {
+  ) => switch (RawPlatformScope.of(context)) {
     TargetPlatform.android || TargetPlatform.iOS => FrostedTextMagnifier(
       magnifierInfo: magnifierInfo,
       controller: controller,

@@ -6,7 +6,6 @@
 // test font draws every weight alike.
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,10 +39,9 @@ const _caption = 'To Jonah Reyes · arrives Thursday';
 Future<List<Size>> _room(WidgetTester tester, Brightness brightness) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          FrostedHost(brightness: brightness, child: page!),
+      brightness: brightness,
       home: Align(
         alignment: Alignment.topCenter,
         child: Column(

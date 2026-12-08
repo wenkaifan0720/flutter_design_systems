@@ -203,7 +203,7 @@ class _FrostedTabBarState extends State<FrostedTabBar>
                 ),
                 lerp: FrostedEase.textStyle,
                 // In the ink of where the word stands: the page's off the
-                // plate (FrostedPageInk), the plate's own on it.
+                // plate (FrostedPageForeground), the plate's own on it.
                 builder: (context, words) => frostedCapCentred(
                   Text(
                     name,

@@ -12,7 +12,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -477,10 +476,9 @@ const _capture = ValueKey('state-cell');
 
 Widget _stage(Brightness brightness, Widget part) {
   final theme = testTheme('opal', brightness);
-  return MaterialApp(
+  return FrostedApp(
     debugShowCheckedModeBanner: false,
-    builder: (BuildContext context, Widget? page) =>
-        FrostedHost(brightness: brightness, child: page!),
+    brightness: brightness,
     home: ColoredBox(
       color: theme.colorScheme.background,
       child: Center(
@@ -667,10 +665,9 @@ void main() {
           final before = FocusNode();
           addTearDown(before.dispose);
           await tester.pumpWidget(
-            MaterialApp(
+            FrostedApp(
               debugShowCheckedModeBanner: false,
-              builder: (BuildContext context, Widget? page) =>
-                  FrostedHost(brightness: Brightness.light, child: page!),
+              brightness: Brightness.light,
               home: Directionality(
                 textDirection: direction,
                 child: Center(child: _radios(kind, initial, before)),

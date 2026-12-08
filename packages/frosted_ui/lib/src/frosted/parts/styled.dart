@@ -412,10 +412,6 @@ class FrostedStyleLayers {
     return own == null ? coloured : coloured.merge(own);
   }
 
-  /// The same as [resolveTextStyle].
-  @Deprecated('Use resolveTextStyle. This was deprecated in frosted_ui 4.1.0.')
-  TextStyle words(TextStyle look) => resolveTextStyle(look);
-
   /// [child] in the space the style gives it, as Flutter's ButtonStyle
   /// sizes a button: its [fixedSize], else at least its [minimumSize] and at
   /// most its [maximumSize]; a dimension of [double.infinity] in [fixedSize]
@@ -475,10 +471,6 @@ class FrostedStyleLayers {
     );
   }
 
-  /// The same as [constraintsOr].
-  @Deprecated('Use constraintsOr. This was deprecated in frosted_ui 4.1.0.')
-  BoxConstraints roomOr(double minHeight) => constraintsOr(minHeight);
-
   /// The space inside the surface the style gives, read in [direction].
   EdgeInsets? paddingIn(TextDirection direction) =>
       _first((s) => s.padding)?.resolve(direction);
@@ -488,31 +480,19 @@ class FrostedStyleLayers {
 /// by [FrostedStyled]: words a part sets in a slot (an app's own widgets
 /// among them) take [textStyle] over their own type and text colour. Null fields ask
 /// nothing.
-typedef FrostedPartContentStyle = FrostedPartInk;
-
-/// The same as [FrostedPartContentStyle], under its old name.
-@Deprecated(
-  'Use FrostedPartContentStyle. This was deprecated in frosted_ui 4.1.0.',
-)
-class FrostedPartInk extends InheritedWidget {
+class FrostedPartContentStyle extends InheritedWidget {
   /// Asks [textStyle], [iconColor] and [iconSize] of the text and glyphs in
   /// [child].
-  const FrostedPartInk({
+  const FrostedPartContentStyle({
     super.key,
-    TextStyle? textStyle,
-    @Deprecated('Use textStyle. This was deprecated in frosted_ui 4.1.0.')
-    TextStyle? words,
+    this.textStyle,
     this.iconColor,
     this.iconSize,
     required super.child,
-  }) : textStyle = textStyle ?? words;
+  });
 
   /// The text's style over their own: its colour the style's foreground.
   final TextStyle? textStyle;
-
-  /// The same as [textStyle].
-  @Deprecated('Use textStyle. This was deprecated in frosted_ui 4.1.0.')
-  TextStyle? get words => textStyle;
 
   /// The glyphs' colour.
   final Color? iconColor;
@@ -539,11 +519,6 @@ class FrostedPartInk extends InheritedWidget {
     final asked = maybeOf(context)?.textStyle;
     return asked == null ? look : look.merge(asked);
   }
-
-  /// The same as [textStyleOf].
-  @Deprecated('Use textStyleOf. This was deprecated in frosted_ui 4.1.0.')
-  static TextStyle wordsOf(BuildContext context, TextStyle look) =>
-      textStyleOf(context, look);
 
   @override
   bool updateShouldNotify(FrostedPartContentStyle oldWidget) =>
@@ -613,24 +588,9 @@ class FrostedStyled extends StatelessWidget {
     this.states = const <WidgetState>{},
   }) : isSurface = true;
 
-  /// The same as [FrostedStyled.surface].
-  @Deprecated(
-    'Use FrostedStyled.surface. This was deprecated in frosted_ui 4.1.0.',
-  )
-  const FrostedStyled.face({
-    super.key,
-    required this.layers,
-    required this.child,
-    this.states = const <WidgetState>{},
-  }) : isSurface = true;
-
   /// Whether the surface slots go to the part's own outermost surface rather than
   /// a plate round it.
   final bool isSurface;
-
-  /// The same as [isSurface].
-  @Deprecated('Use isSurface. This was deprecated in frosted_ui 4.1.0.')
-  bool get face => isSurface;
 
   /// The part's style, then its component theme.
   final List<FrostedStyle?> layers;
@@ -780,13 +740,9 @@ List<BoxShadow> frostedAtDepth(List<BoxShadow> shadows, double depth) {
 /// scale), [shadows] and [padding] in place of its own; a null one keeps the
 /// surface's. The surfaces inside it draw as their own. Plumbing of the
 /// components.
-typedef FrostedPartSurface = FrostedPartFace;
-
-/// The same as [FrostedPartSurface], under its old name.
-@Deprecated('Use FrostedPartSurface. This was deprecated in frosted_ui 4.1.0.')
-class FrostedPartFace extends InheritedWidget {
+class FrostedPartSurface extends InheritedWidget {
   /// Hands the surface slots to the outermost surfaces in [child].
-  const FrostedPartFace({
+  const FrostedPartSurface({
     super.key,
     this.fill,
     this.overlay,
@@ -802,7 +758,7 @@ class FrostedPartFace extends InheritedWidget {
   }) : taken = false;
 
   /// Marks the surfaces in [child] as inside a surface that took the slots.
-  const FrostedPartFace.taken({super.key, required super.child})
+  const FrostedPartSurface.taken({super.key, required super.child})
     : fill = null,
       overlay = null,
       edge = null,

@@ -3,7 +3,6 @@
 // middle of the foot; on a phone both span the window, as before.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
@@ -13,9 +12,8 @@ const _tabs = [
   FrostedNavItem(Icon(FrostedGlyphs.close), Text('Settings')),
 ];
 
-Widget _app() => MaterialApp(
+Widget _app() => FrostedApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, child) => FrostedHost(child: child!),
   home: Builder(
     builder: (context) => Stack(
       fit: StackFit.expand,

@@ -14,9 +14,11 @@ import 'routes.dart';
 /// dark mode, the background, the toasts, the tap targets, the text scale's cap),
 /// pushes its [routes] and named routes on a [FrostedPageRoute] (Frosted's
 /// page motion), draws Frosted's thin scroll bar on a desktop (the theme's
-/// [FrostedScrollBehavior]), and gives every part its text: ui_core's
-/// [RawWidgetsLocalizations], Frosted's own [FrostedLocalizations], and the
-/// words a text field's copy and paste menu reads. An app adds its languages
+/// [FrostedScrollBehavior]), and gives every part its text: ui_core's words
+/// and Flutter's widget words ([RawWidgetsLocalizations.delegates]) and
+/// Frosted's own [FrostedLocalizations]. Material or Cupertino widgets of the
+/// app's own under it read their own words: the app adds their delegates to
+/// [localizationsDelegates]. An app adds its languages
 /// through [localizationsDelegates] and [supportedLocales]
 /// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
 ///
@@ -446,16 +448,13 @@ class _FrostedAppState extends State<FrostedApp> {
     super.dispose();
   }
 
-  // The app's words first, so its own override Frosted's and ui_core's; then
-  // each language's reading direction (Flutter's widget words are English
-  // alone, and read left to right in any language). The platform's own
-  // words, for a text field's copy and paste menu, the theme gives where the
-  // app gives none.
+  // The app's words first, so its own override Frosted's and ui_core's;
+  // then ui_core's words and Flutter's widget words, both in ui_core's
+  // languages, and Frosted's own.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
+    ...RawWidgetsLocalizations.delegates,
     FrostedLocalizations.delegate,
-    _ReadingDirection.delegate,
   ];
 
   // Frosted over the app's navigator: the app's own builder under the
@@ -543,38 +542,4 @@ class _FrostedAppState extends State<FrostedApp> {
           );
     return HeroControllerScope(controller: _heroes, child: app);
   }
-}
-
-// Flutter's English widget words, read in the language's own direction.
-class _ReadingDirection extends DefaultWidgetsLocalizations {
-  const _ReadingDirection(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
-
-  static const Set<String> _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur'};
-
-  static const LocalizationsDelegate<WidgetsLocalizations> delegate =
-      _ReadingDirectionDelegate();
-}
-
-class _ReadingDirectionDelegate
-    extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _ReadingDirectionDelegate();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _ReadingDirection(
-          _ReadingDirection._rightToLeft.contains(locale.languageCode)
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-        ),
-      );
-
-  @override
-  bool shouldReload(_ReadingDirectionDelegate old) => false;
 }

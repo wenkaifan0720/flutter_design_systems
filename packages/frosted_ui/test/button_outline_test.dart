@@ -4,7 +4,6 @@
 // it shows. In a row of known sides, the row's two ends stand equally far in.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -69,7 +68,7 @@ Future<_Read> _shot(WidgetTester tester) async {
   return (top: top, bottom: bottom, x: x);
 }
 
-Widget _app(FrostedThemeData t, Widget home) => MaterialApp(
+Widget _app(FrostedThemeData t, Widget home) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) => FrostedHost(
     theme: t,

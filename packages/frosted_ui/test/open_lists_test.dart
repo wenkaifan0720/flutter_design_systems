@@ -8,7 +8,6 @@
 // it too), Home and End go to the ends, a letter jumps, Enter or Space
 // chooses and closes, Escape closes and gives the field the focus back.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -26,15 +25,12 @@ Widget _host(
   FrostedThemeData t,
   Widget child, {
   Map<ShortcutActivator, Intent>? shortcuts,
-}) => MaterialApp(
+}) => FrostedApp(
   debugShowCheckedModeBanner: false,
   shortcuts: shortcuts,
-  builder: (context, page) => FrostedHost(
-    theme: t,
-    darkTheme: t,
-    brightness: t.isDark ? Brightness.dark : Brightness.light,
-    child: page!,
-  ),
+  theme: t,
+  darkTheme: t,
+  brightness: t.isDark ? Brightness.dark : Brightness.light,
   home: ColoredBox(
     color: t.colorScheme.background,
     child: Align(

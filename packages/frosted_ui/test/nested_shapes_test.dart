@@ -11,7 +11,6 @@
 import 'dart:math' as math;
 import 'dart:ui' show CheckedState, Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -266,14 +265,11 @@ Future<void> pumpNested(
   final theme = testTheme('opal', brightness);
   await tester.pumpWidget(SizedBox(key: ValueKey('${part.name} gap')));
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? page) => FrostedHost(
-        theme: theme,
-        darkTheme: theme,
-        brightness: brightness,
-        child: page!,
-      ),
+      theme: theme,
+      darkTheme: theme,
+      brightness: brightness,
       home: ColoredBox(
         color: theme.colorScheme.background,
         child: Center(

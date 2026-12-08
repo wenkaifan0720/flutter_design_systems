@@ -132,10 +132,8 @@ void frostedPaintEndDot(
   Offset at,
   FrostedChartColors inks, {
   Color? color,
-  @Deprecated('Use color. This was deprecated in frosted_ui 4.1.0.') Color? ink,
   bool halo = true,
 }) {
-  color ??= ink;
   final dot = color ?? inks.endDot;
   if (halo) {
     canvas.drawCircle(at, 10, Paint()..color = dot.withValues(alpha: 0.14));
@@ -457,14 +455,10 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 /// One word of a chart's day axis: where it stands as a fraction of the
 /// plot's width, what it says, whether it is now (in the page text colour), and how
 /// it hangs on its point. Plumbing of the charts.
-typedef FrostedAxisLabel = FrostedAxisWord;
-
-/// The same as [FrostedAxisLabel], under its old name.
-@Deprecated('Use FrostedAxisLabel. This was deprecated in frosted_ui 4.1.0.')
 @immutable
-class FrostedAxisWord {
+class FrostedAxisLabel {
   /// Creates a [FrostedAxisLabel].
-  const FrostedAxisWord(
+  const FrostedAxisLabel(
     this.x,
     this.label, {
     this.current = false,
@@ -489,15 +483,9 @@ class FrostedAxisWord {
 /// one item of a column with a gap, as in a record's chart (the gap of 10
 /// over the axis's own margin), none where the
 /// chart stands alone. Plumbing of the charts.
-typedef FrostedChartAxisSpace = FrostedChartAxisRoom;
-
-/// The same as [FrostedChartAxisSpace], under its old name.
-@Deprecated(
-  'Use FrostedChartAxisSpace. This was deprecated in frosted_ui 4.1.0.',
-)
-class FrostedChartAxisRoom extends InheritedWidget {
+class FrostedChartAxisSpace extends InheritedWidget {
   /// Creates a [FrostedChartAxisSpace].
-  const FrostedChartAxisRoom({
+  const FrostedChartAxisSpace({
     required this.extra,
     required super.child,
     super.key,
@@ -532,20 +520,13 @@ class FrostedChartAxisRoom extends InheritedWidget {
 class FrostedDaysAxis extends StatelessWidget {
   /// Creates a [FrostedDaysAxis].
   const FrostedDaysAxis({
-    List<FrostedAxisLabel>? labels,
-    @Deprecated('Use labels. This was deprecated in frosted_ui 4.1.0.')
-    List<FrostedAxisLabel>? words,
+    required this.labels,
     required this.endInset,
     super.key,
-  }) : assert((labels ?? words) != null, 'FrostedDaysAxis needs labels.'),
-       labels = labels ?? words ?? const [];
+  });
 
   /// The days named, in order.
   final List<FrostedAxisLabel> labels;
-
-  /// The same as [labels].
-  @Deprecated('Use labels. This was deprecated in frosted_ui 4.1.0.')
-  List<FrostedAxisLabel> get words => labels;
 
   /// The space kept at the axis's end (the gutter).
   final double endInset;

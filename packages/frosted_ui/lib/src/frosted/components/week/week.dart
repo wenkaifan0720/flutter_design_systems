@@ -86,7 +86,7 @@ class FrostedWeekStrip extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     // The strip stands straight on the page: its words take the page's ink
-    // (FrostedPageInk), today's figure the glass plane's own.
+    // (FrostedPageForeground), today's figure the glass plane's own.
     final t = FrostedTheme.pageOf(context);
     final plane = FrostedTheme.of(context);
     final light = hue ?? t.hues.iris;

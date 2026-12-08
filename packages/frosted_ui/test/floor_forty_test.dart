@@ -3,7 +3,6 @@
 // targets reaching into the room between (ui_core's RawChipGroup): in a Wrap each target's slack stood between the faces
 // too, so two runs of choices stood 8 and the slack apart and read as two groups.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
@@ -16,10 +15,9 @@ Future<BuildContext> _pump(WidgetTester t, Widget part) async {
   addTearDown(t.view.reset);
   late BuildContext page;
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, child) =>
-          FrostedHost(brightness: Brightness.light, child: child!),
+      brightness: Brightness.light,
       home: Builder(
         builder: (context) {
           page = context;

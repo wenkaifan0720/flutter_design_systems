@@ -4,7 +4,6 @@
 // From 600 wide a footer's acts, each at most a button's measure, stand at the
 // column's end, as the action bar's one act does; on a phone they span the
 // line, and a row in the page's body keeps the line's start.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
@@ -24,7 +23,7 @@ Future<void> _pump(
   Brightness brightness = Brightness.light,
 }) async {
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => Directionality(
         textDirection: direction,

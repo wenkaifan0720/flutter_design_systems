@@ -7,7 +7,6 @@
 //   phone, its anchor high, in the middle or low (DesignOverlayCheck).
 // The gallery's pages at 2x text are held to DesignOverflowCheck in
 // gallery_text_scale_test.dart.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart' show FrostedGlass;
@@ -16,14 +15,14 @@ import 'package:ui_core_test/ui_core_test.dart';
 
 const _look = 'Frosted';
 
-Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
+Widget _app(Widget home, {double textScale = 1}) => FrostedApp(
   debugShowCheckedModeBanner: false,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context)
         .copyWith(textScaler: TextScaler.linear(textScale)),
     child: FrostedHost(brightness: Brightness.light, child: child!),
   ),
-  home: Material(type: MaterialType.transparency, child: home),
+  home: home,
 );
 
 void _phone(WidgetTester tester, {double width = 390}) {

@@ -1,7 +1,6 @@
 // The parts drawn round their words or a glyph grow with the reader's text size, face, words and glyph alike: a tag,
 // a monogram, a glyph's token and a date's block stand as large as the row's words at 130% and 200%. A monogram
 // beside the words that name it is decoration: a row led by one reads its title once.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -10,7 +9,7 @@ Future<void> _pump(WidgetTester t, Widget part, {double scale = 1}) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context)

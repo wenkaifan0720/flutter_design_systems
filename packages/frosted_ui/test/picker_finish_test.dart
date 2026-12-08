@@ -16,7 +16,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
@@ -62,7 +61,7 @@ Future<void> _pump(
   tester.view.physicalSize = Size(width, _height) * _ratio;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => RepaintBoundary(
         key: _stage,

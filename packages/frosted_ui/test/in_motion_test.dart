@@ -8,7 +8,6 @@
 //   later week and right to left; none before the start (it never runs past
 //   the end date or goes square while hovering).
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,10 +17,9 @@ const _ground = Color(0xFFFFFFFF);
 const _page = ValueKey('page');
 
 Widget _stage(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    FrostedApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          FrostedHost(brightness: Brightness.light, child: page!),
+      brightness: Brightness.light,
       home: Directionality(
         textDirection: direction,
         child: RepaintBoundary(

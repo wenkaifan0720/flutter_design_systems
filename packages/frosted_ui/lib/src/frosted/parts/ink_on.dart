@@ -42,8 +42,3 @@ Color frostedForegroundOn(FrostedThemeData t, Color fill, {Color? preferred}) {
   }
   return best;
 }
-
-/// The same as [frostedForegroundOn].
-@Deprecated('Use frostedForegroundOn. This was deprecated in frosted_ui 4.1.0.')
-Color frostedInkOn(FrostedThemeData t, Color fill, {Color? preferred}) =>
-    frostedForegroundOn(t, fill, preferred: preferred);

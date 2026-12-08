@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -318,12 +317,9 @@ class FrostedSheetCard extends StatelessWidget {
     final (edge, edges) = s.side == null
         ? (null, EdgeInsets.zero)
         : s.edgeOf(null, FrostedStrokes.regular);
-    final card = Material(
-      // Text defaults for a sheet composed above any Material; paints
-      // nothing.
-      type: MaterialType.transparency,
+    final card = DefaultTextStyle(
       // What an app puts here reads Frosted's typeface.
-      textStyle: frostedMaterialBodyStyle(context.frostedTheme),
+      style: frostedMaterialBodyStyle(context.frostedTheme),
       // `.sheet { box-shadow: var(--rim), 0 0 0 1px ..., 0 -18px 48px ... }`:
       // the edge is a ring round the face, taking no room of its own (a
       // face's edge stood the whole sheet 1 in from its sides and 1 under its
@@ -525,10 +521,9 @@ class FrostedSheet extends StatelessWidget {
           FrostedChromeMetrics.sheetWideBottom,
         );
     return s.sized(
-      Material(
-        type: MaterialType.transparency,
+      DefaultTextStyle(
         // What an app puts here reads Frosted's typeface.
-        textStyle: frostedMaterialBodyStyle(context.frostedTheme),
+        style: frostedMaterialBodyStyle(context.frostedTheme),
         child: FrostedGlass(
           material: FrostedMaterial.slab,
           radius: radius,
@@ -913,7 +908,7 @@ Future<T?> showFrostedBottomSheet<T>(
 /// A phone sheet's panel in the space ui_core's route gives it (the screen
 /// less the keyboard): at most that space less [gap] (so the card stands at
 /// most [FrostedSheet.maxHeight] with the keyboard below it), and all of it
-/// when [fill]; on a transparent Material, as Material's sheet route gave it.
+/// when [fill]; in Frosted's body text style.
 class _SheetPanel extends StatelessWidget {
   const _SheetPanel({
     required this.gap,
@@ -934,10 +929,9 @@ class _SheetPanel extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
       final most = (room.maxHeight - gap).clamp(0.0, room.maxHeight);
-      return Material(
-        type: MaterialType.transparency,
+      return DefaultTextStyle(
         // What an app puts here reads Frosted's typeface.
-        textStyle: frostedMaterialBodyStyle(context.frostedTheme),
+        style: frostedMaterialBodyStyle(context.frostedTheme),
         child: fill
             ? SizedBox(height: most, child: child)
             : ConstrainedBox(

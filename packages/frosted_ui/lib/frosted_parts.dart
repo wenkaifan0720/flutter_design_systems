@@ -51,7 +51,6 @@ export 'src/frosted/parts/one_choice.dart';
 export 'src/frosted/parts/own_size.dart';
 export 'src/frosted/parts/pane_words.dart';
 export 'src/frosted/parts/panel.dart';
-export 'src/frosted/parts/platform_words.dart';
 export 'src/frosted/parts/press_face.dart';
 export 'src/frosted/parts/provider_marks.dart';
 export 'src/frosted/parts/report_height.dart';
