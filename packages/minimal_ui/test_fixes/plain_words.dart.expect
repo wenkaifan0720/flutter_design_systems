@@ -141,5 +141,5 @@ void parts(
   ]);
   final label = minimalText(const Text('Inbox'));
   final padding = minimalLinePadding(height: 40, borderWidth: 1, line: 20);
-  final delegate = minimalWidgetsLocalizationsDelegate;
+  final delegate = RawWidgetsLocalizations.widgetsDelegate;
 }

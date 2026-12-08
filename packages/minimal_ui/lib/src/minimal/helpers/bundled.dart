@@ -17,6 +17,9 @@ IconData? minimalLucideCutOf(IconData icon) => (icon.matchTextDirection
 /// direction of the app's language: ui_core's
 /// [RawWidgetsLocalizations.widgetsDelegate], which [MinimalApp] gives after
 /// the app's own delegates.
+@Deprecated(
+  'Use RawWidgetsLocalizations.widgetsDelegate. This was deprecated in minimal_ui 5.0.0.',
+)
 LocalizationsDelegate<WidgetsLocalizations>
 get minimalWidgetsLocalizationsDelegate =>
     RawWidgetsLocalizations.widgetsDelegate;

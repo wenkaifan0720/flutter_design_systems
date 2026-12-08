@@ -1904,6 +1904,18 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'rim'
         newName: 'borderWidth'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-07
+    element:
+      uris: *uris
+      getter: 'minimalWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['minimal_parts.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+          static: true
   - title: "Rename to 'minimalWidgetsLocalizationsDelegate'"
     date: 2026-12-06
     element:
