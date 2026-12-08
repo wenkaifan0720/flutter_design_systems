@@ -8,7 +8,8 @@ Material's and Cupertino's own code, copied into the look. Every name deprecated
 ### Moving from 4.x
 
 Run `dart fix --apply` on material_expressive_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take
-`material_expressive_ui: ^5.0.0`.
+`material_expressive_ui: ^5.0.0`. `dart fix` leaves a renamed name in an import's `show` or `hide`: rename it
+there by hand.
 
 - **No material_ui or cupertino_ui.** material_expressive_ui depends on ui_core and material_color_utilities alone. An
   app that uses Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.

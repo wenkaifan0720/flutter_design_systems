@@ -5,7 +5,8 @@ parts. Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves you
 
 ### Moving from 4.x
 
-Run `dart fix --apply` on keycap_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take `keycap_ui: ^5.0.0`.
+Run `dart fix --apply` on keycap_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take `keycap_ui: ^5.0.0`. `dart fix` leaves a renamed name in an import's `show` or `hide`: rename it
+there by hand.
 
 - **No material_ui or cupertino_ui.** keycap_ui depends on ui_core and lucide_icons_flutter alone. An app that uses
   Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
