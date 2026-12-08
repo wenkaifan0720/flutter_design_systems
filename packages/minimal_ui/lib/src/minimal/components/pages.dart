@@ -12,8 +12,8 @@ import 'sheet.dart';
 ///
 /// A page on [MinimalBackground.media] (a feed root whose tab is
 /// `MinimalNavItem.media`, a full-screen player pushed off one) stands in a
-/// [MinimalGroundScope]: dark tokens and a light status bar. A surface page is
-/// built as it is.
+/// [MinimalBackgroundScope]: dark tokens and a light status bar. A surface
+/// page is built as it is.
 /// A go_router `pageBuilder` returns it with `key: state.pageKey`.
 ///
 /// ```dart

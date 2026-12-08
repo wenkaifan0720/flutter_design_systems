@@ -1430,8 +1430,8 @@ enum ExpressiveStepProgressKind {
 /// none; it is built from the progress tokens — the active and track
 /// colours, the track's thickness, shape and gap.
 ///
-/// Steps before [current] are done (a check), [current] is active, the rest
-/// are to come; [current] == [count] is every step done.
+/// Steps before [currentStep] are done (a check), [currentStep] is active,
+/// the rest are to come; [currentStep] == [count] is every step done.
 ///
 /// ```dart
 /// ExpressiveStepProgress(count: 3, currentStep: 1, labels: ['Cart', 'Address', 'Pay'])

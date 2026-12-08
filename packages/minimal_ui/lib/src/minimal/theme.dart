@@ -1922,8 +1922,8 @@ class MinimalTheme extends StatelessWidget {
   /// The theme for what is under it.
   final MinimalThemeData data;
 
-  /// The tokens a media background ([MinimalGround.media]) is drawn in whatever
-  /// the appearance: the app's dark theme. Null takes [data].
+  /// The tokens a media background ([MinimalBackground.media]) is drawn in
+  /// whatever the appearance: the app's dark theme. Null takes [data].
   final MinimalThemeData? darkData;
 
   /// What it styles.

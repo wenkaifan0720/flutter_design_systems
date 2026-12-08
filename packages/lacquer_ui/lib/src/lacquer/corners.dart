@@ -288,7 +288,7 @@ class LacquerNest extends InheritedWidget {
 }
 
 /// The style a part inside a [LacquerNest] draws its outline from: its own
-/// [style] alone there, else [layered] (its style over its theme's).
+/// style ([own]) alone there, else [layered] (its style over its theme's).
 ///
 /// ```dart
 /// lacquerOutlineStyle(context, layered, RawStyleOf([style], states))
