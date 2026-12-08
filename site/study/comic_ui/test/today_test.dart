@@ -137,7 +137,7 @@ void main() {
       isFalse,
     );
     await press(w.viewTasks);
-    expect(lettered(w.search), findsWidgets);
+    expect(lettered(w.titleOrId), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

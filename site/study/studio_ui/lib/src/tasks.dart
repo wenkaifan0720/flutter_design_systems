@@ -100,7 +100,7 @@ extension _TaskDesk on _WorkspaceState {
           children: [
             StudioSearchField(
               controller: search,
-              hintText: w.search,
+              hintText: w.titleOrId,
               clearLabel: w.clear,
               semanticLabel: w.search,
               onChanged: (v) => c.filter((f) => f.search = v),

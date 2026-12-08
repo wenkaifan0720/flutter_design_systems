@@ -81,13 +81,11 @@ extension _Tasks on _WorkspaceState {
       onSelected: (_) => clear(),
     );
     final controls = <Widget>[
-      Semantics(
-        label: w.search,
-        child: LacquerSearchField(
-          controller: search,
-          hintText: w.search,
-          onChanged: (v) => c.filter((f) => f.search = v),
-        ),
+      LacquerSearchField(
+        controller: search,
+        hintText: w.titleOrId,
+        semanticLabel: w.search,
+        onChanged: (v) => c.filter((f) => f.search = v),
       ),
       // Side by side while each key's words fit its half on one line.
       StintPair(

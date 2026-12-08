@@ -85,7 +85,7 @@ extension _Tasks on _WorkspaceState {
     final controls = <Widget>[
       ClaySearchField(
         controller: search,
-        hintText: w.search,
+        hintText: w.titleOrId,
         semanticLabel: w.search,
         onChanged: (v) => c.filter((f) => f.search = v),
       ),

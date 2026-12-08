@@ -84,7 +84,7 @@ extension _Tasks on _WorkspaceState {
         label: w.search,
         child: CyberdeckSearchField(
           controller: search,
-          hintText: w.search,
+          hintText: w.titleOrId,
           onChanged: (v) => c.filter((f) => f.search = v),
         ),
       ),

@@ -73,7 +73,7 @@ extension _Tasks on _WorkspaceState {
               children: [
                 ComicSearchField(
                   name: w.search,
-                  hintText: w.search,
+                  hintText: w.titleOrId,
                   clearLabel: w.clear,
                   controller: search,
                   onChanged: (v) => c.filter((f) => f.search = v),

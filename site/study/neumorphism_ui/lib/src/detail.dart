@@ -144,7 +144,6 @@ class _TaskEditorState extends State<_TaskEditor> {
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: NeumorphicNumberField(
-                        labelText: w.estimate,
                         value: t.estimate.toDouble(),
                         min: 5,
                         max: 480,

@@ -119,7 +119,7 @@ extension _Tasks on _StudioState {
           children: [
             BrutalSearchField(
               controller: search,
-              hintText: w.search,
+              hintText: w.titleOrId,
               semanticLabel: w.search,
               clearLabel: w.clear,
               onChanged: (q) => c.filter((f) => f.search = q),

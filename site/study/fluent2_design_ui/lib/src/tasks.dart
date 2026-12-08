@@ -65,7 +65,7 @@ extension _Tasks on _WorkspaceState {
         spacing: 10,
         children: [
           Fluent2SearchBox(
-            hintText: w.search,
+            hintText: w.titleOrId,
             semanticLabel: w.search,
             controller: search,
             onChanged: (q) => c.filter((f) => f.search = q),

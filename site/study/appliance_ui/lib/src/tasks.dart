@@ -91,7 +91,7 @@ extension _Jobs on _WorkspaceState {
           children: [
             ApplianceSearchField(
               controller: search,
-              hintText: w.search,
+              hintText: w.titleOrId,
               semanticLabel: w.search,
               clearLabel: w.clear,
               onChanged: (v) => c.filter((f) => f.search = v),
