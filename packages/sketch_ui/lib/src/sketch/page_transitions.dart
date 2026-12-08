@@ -240,7 +240,11 @@ class _SketchPageRoute<T> extends PageRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => Semantics(scopesRoute: true, explicitChildNodes: true, child: (settings as SketchPage<T>).child);
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: (settings as SketchPage<T>).child,
+  );
 
   @override
   Widget buildTransitions(
