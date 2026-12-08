@@ -1789,6 +1789,17 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'foregroundColor'
+  # MinimalFace's ink, read where MinimalFace is now MinimalAnimatedBox: dart fix renames the type first, and in 5.0
+  # (no MinimalFace) the getter is then looked for on MinimalAnimatedBox.
+  - title: "Rename to 'foregroundColor'"
+    date: 2026-12-06
+    element:
+      uris: *uris
+      getter: 'ink'
+      inClass: 'MinimalAnimatedBox'
+    changes:
+      - kind: 'rename'
+        newName: 'foregroundColor'
   - title: "Rename to 'childHeight'"
     date: 2026-12-06
     element:

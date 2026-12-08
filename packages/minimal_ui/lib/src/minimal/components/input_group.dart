@@ -6,7 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -968,7 +968,7 @@ class _CodeMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final paste = WidgetsLocalizations.of(context).pasteButtonLabel;
+    final paste = RawWidgetsLocalizations.of(context).pasteButtonLabel;
     final margin =
         MediaQuery.paddingOf(context) + const EdgeInsets.all(MinimalSpacing.s8);
     return Padding(

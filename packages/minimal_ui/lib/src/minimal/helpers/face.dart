@@ -144,28 +144,3 @@ class _FaceMotionState extends AnimatedWidgetBaseState<_FaceMotion> {
     );
   }
 }
-
-/// A part's box that moves to each new state; the same as
-/// [MinimalAnimatedBox].
-@Deprecated('Use MinimalAnimatedBox. This was deprecated in minimal_ui 4.1.0.')
-class MinimalFace extends MinimalAnimatedBox {
-  /// A box wearing [decoration], its text in [ink].
-  const MinimalFace({
-    super.key,
-    super.decoration,
-    super.foregroundDecoration,
-    Color? ink,
-    super.width,
-    super.height,
-    super.constraints,
-    super.padding,
-    super.alignment,
-    super.duration,
-    super.clipBehavior,
-    required super.builder,
-  }) : super(foregroundColor: ink);
-
-  /// The colour the box's text and icon are drawn in.
-  @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? get ink => foregroundColor;
-}

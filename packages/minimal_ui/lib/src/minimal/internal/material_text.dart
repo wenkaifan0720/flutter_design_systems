@@ -2,10 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// What a transparent Material surface in a Minimal part gives the text under
+/// What a Minimal surface (a page, a sheet, a menu, a toast) gives the text on
 /// it that sets no style of its own: Material's body text (14 px on 20 px
-/// lines, 0.25 letter spacing) in Minimal's face and text colour, as before
-/// the look stopped installing a Material theme.
+/// lines, 0.25 letter spacing) in Minimal's face and text colour, as the look
+/// gave it while it stood on Material.
 TextStyle minimalMaterialBody(MinimalThemeData t) => TextStyle(
   inherit: false,
   fontFamily: t.body.fontFamily,

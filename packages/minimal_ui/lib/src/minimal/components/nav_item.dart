@@ -26,15 +26,8 @@ class MinimalNavItem {
     this.icon, {
     required String this.semanticLabel,
     this.key,
-    MinimalBackground background = MinimalBackground.surface,
-    @Deprecated('Use background. This was deprecated in minimal_ui 4.1.0.')
-    MinimalGround? ground,
-  }) : label = null,
-       background = ground == null
-           ? background
-           : ground == MinimalGround.media
-           ? MinimalBackground.media
-           : MinimalBackground.surface;
+    this.background = MinimalBackground.surface,
+  }) : label = null;
 
   /// A tab whose root stands on the media background: while it is selected
   /// the shell draws its bar in the dark colours and the root ends at the
@@ -64,8 +57,4 @@ class MinimalNavItem {
   /// The background this tab's root stands on. It paints the shell's bar while
   /// the tab is selected; the root page publishes its own.
   final MinimalBackground background;
-
-  /// The background this tab's root stands on.
-  @Deprecated('Use background. This was deprecated in minimal_ui 4.1.0.')
-  MinimalGround get ground => MinimalGround.values[background.index];
 }

@@ -329,14 +329,3 @@ class _RenderFieldTarget extends RenderProxyBox {
     return false;
   }
 }
-
-/// How far a boxed text field's text stands in from its leading edge; the
-/// same as [minimalFieldTextStart].
-@Deprecated(
-  'Use minimalFieldTextStart. This was deprecated in minimal_ui 4.1.0.',
-)
-double minimalFieldWordsStart(
-  BuildContext context,
-  MinimalStyle? style, {
-  bool icon = false,
-}) => minimalFieldTextStart(context, style, icon: icon);

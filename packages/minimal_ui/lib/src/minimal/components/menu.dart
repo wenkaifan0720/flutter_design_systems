@@ -7,7 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -665,9 +665,8 @@ class _PopoverRoute<T> extends PopupRoute<T> {
                   constraints: so.boxConstraints(
                     BoxConstraints.tightFor(width: width),
                   ),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    textStyle: minimalMaterialBody(context.minimalTheme),
+                  child: DefaultTextStyle(
+                    style: minimalMaterialBody(context.minimalTheme),
                     child: Container(
                       decoration: minimalFrame(
                         shape,

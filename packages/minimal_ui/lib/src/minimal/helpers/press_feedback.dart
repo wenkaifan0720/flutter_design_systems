@@ -31,15 +31,10 @@ class MinimalPressFeedback extends StatelessWidget {
     this.shape,
     this.style,
     this.focusInside,
-    Color? backgroundColor,
-    Color? foregroundColor,
+    this.backgroundColor,
+    this.foregroundColor,
     this.outset,
-    @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
-    Color? face,
-    @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
-    Color? ink,
-  }) : backgroundColor = backgroundColor ?? face,
-       foregroundColor = foregroundColor ?? ink;
+  });
 
   /// The press's states, for the style's shape and overlay.
   final Set<WidgetState> states;
@@ -77,14 +72,6 @@ class MinimalPressFeedback extends StatelessWidget {
 
   /// See `MinimalPressable.foregroundColor`.
   final Color? foregroundColor;
-
-  /// The same as [backgroundColor].
-  @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? get face => backgroundColor;
-
-  /// The same as [foregroundColor].
-  @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? get ink => foregroundColor;
 
   /// See `MinimalPressable.outset`.
   final EdgeInsetsGeometry? outset;

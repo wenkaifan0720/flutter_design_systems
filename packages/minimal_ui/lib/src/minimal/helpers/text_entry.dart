@@ -204,21 +204,6 @@ double minimalLinePadding({
   return padding < least ? least : padding;
 }
 
-/// The padding above and below a field's text; the same as
-/// [minimalLinePadding].
-@Deprecated('Use minimalLinePadding. This was deprecated in minimal_ui 4.1.0.')
-double minimalLineAir({
-  required double height,
-  required double rim,
-  required double line,
-  double least = 0,
-}) => minimalLinePadding(
-  height: height,
-  borderWidth: rim,
-  line: line,
-  least: least,
-);
-
 /// Minimal's selection handles for the platform
 /// ([MinimalTextSelectionControls.forPlatform]): a pin under each end of the
 /// selection on a phone or a tablet, none on a desktop. A handle the field

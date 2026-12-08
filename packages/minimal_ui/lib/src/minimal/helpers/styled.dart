@@ -30,12 +30,6 @@ extension MinimalStyleReading on RawStyleOf {
   Color? get resolvedOverlayColor =>
       RawStyle.first(layers, (s) => s.overlayColor, states);
 
-  /// The same as [resolvedOverlayColor].
-  @Deprecated(
-    'Use resolvedOverlayColor. This was deprecated in minimal_ui 4.1.0.',
-  )
-  Color? get wash => resolvedOverlayColor;
-
   /// The first layer's padding, for [context]'s direction.
   EdgeInsets? paddingIn(BuildContext context) =>
       padding(Directionality.of(context));
@@ -261,22 +255,6 @@ extension MinimalStyleReading on RawStyleOf {
     if (d <= 0) return null;
     return [for (final s in own ?? t.shadowSm) s.scale(d)];
   }
-
-  /// The same as [borderSide].
-  @Deprecated('Use borderSide. This was deprecated in minimal_ui 4.1.0.')
-  BorderSide rim(Color? own, double width) => borderSide(own, width);
-
-  /// The same as [pressStyle].
-  @Deprecated('Use pressStyle. This was deprecated in minimal_ui 4.1.0.')
-  RawStyle? get pressWash => pressStyle;
-
-  /// The same as [boxSize].
-  @Deprecated('Use boxSize. This was deprecated in minimal_ui 4.1.0.')
-  Size faceSize(Size own) => boxSize(own);
-
-  /// The same as [boxConstraints].
-  @Deprecated('Use boxConstraints. This was deprecated in minimal_ui 4.1.0.')
-  BoxConstraints faceBox([BoxConstraints? own]) => boxConstraints(own);
 }
 
 /// What Minimal's parts read of their corners.

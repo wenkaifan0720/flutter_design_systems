@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'chrome_metrics.dart';
@@ -10,7 +10,6 @@ import 'component_themes.dart';
 import 'components/routes.dart';
 import 'glyphs.dart';
 import 'helpers/bundled.dart';
-import 'internal/platform_words.dart';
 import 'knobs.dart';
 import 'shapes.dart';
 
@@ -592,42 +591,23 @@ class MinimalColors with Diagnosticable {
     required this.primary,
     required this.primaryForeground,
     required this.primarySubtle,
-    Color? primaryText,
-    @Deprecated('Use primaryText. This was deprecated in minimal_ui 4.1.0.')
-    Color? primaryInk,
+    required this.primaryText,
     required this.success,
     required this.onSuccess,
     required this.successSubtle,
-    Color? successText,
-    @Deprecated('Use successText. This was deprecated in minimal_ui 4.1.0.')
-    Color? successInk,
+    required this.successText,
     required this.warning,
     required this.warningSubtle,
-    Color? warningText,
-    @Deprecated('Use warningText. This was deprecated in minimal_ui 4.1.0.')
-    Color? warningInk,
+    required this.warningText,
     required this.destructive,
     required this.destructiveForeground,
     required this.destructiveSubtle,
-    Color? destructiveText,
-    @Deprecated('Use destructiveText. This was deprecated in minimal_ui 4.1.0.')
-    Color? destructiveInk,
+    required this.destructiveText,
     required this.info,
     required this.overlay,
     required this.ring,
     required this.selection,
-  }) : assert(
-         (primaryText ?? primaryInk) != null &&
-             (successText ?? successInk) != null &&
-             (warningText ?? warningInk) != null &&
-             (destructiveText ?? destructiveInk) != null,
-         'MinimalColors needs primaryText, successText, warningText and destructiveText.',
-       ),
-       primaryText = primaryText ?? primaryInk ?? const Color(0x00000000),
-       successText = successText ?? successInk ?? const Color(0x00000000),
-       warningText = warningText ?? warningInk ?? const Color(0x00000000),
-       destructiveText =
-           destructiveText ?? destructiveInk ?? const Color(0x00000000);
+  });
 
   /// Which appearance these colours are for.
   final Brightness brightness;
@@ -689,10 +669,6 @@ class MinimalColors with Diagnosticable {
   /// toggle's track, a bar.
   final Color primaryText;
 
-  /// The same as [primaryText].
-  @Deprecated('Use primaryText. This was deprecated in minimal_ui 4.1.0.')
-  Color get primaryInk => primaryText;
-
   /// A status colour splits in two: the fill ([success], [warning],
   /// [destructive]) for dots, bars, heatmap cells and filled glyphs, and the text colour
   /// ([successText], ...) for words and thin strokes, which clears AA on the
@@ -709,10 +685,6 @@ class MinimalColors with Diagnosticable {
   /// [success] as text: `Paid`, `+12%`, a kept count.
   final Color successText;
 
-  /// The same as [successText].
-  @Deprecated('Use successText. This was deprecated in minimal_ui 4.1.0.')
-  Color get successInk => successText;
-
   /// The warning tone's fill: a late dot, an in-progress ring.
   final Color warning;
 
@@ -722,10 +694,6 @@ class MinimalColors with Diagnosticable {
   /// [warning] as text or a thin glyph: `Late`, a due time, the
   /// in-progress ring.
   final Color warningText;
-
-  /// The same as [warningText].
-  @Deprecated('Use warningText. This was deprecated in minimal_ui 4.1.0.')
-  Color get warningInk => warningText;
 
   /// The danger tone's fill: the destructive button, an error dot.
   final Color destructive;
@@ -738,10 +706,6 @@ class MinimalColors with Diagnosticable {
 
   /// [destructive] as text: an error line, a `Bug` label, a negative delta.
   final Color destructiveText;
-
-  /// The same as [destructiveText].
-  @Deprecated('Use destructiveText. This was deprecated in minimal_ui 4.1.0.')
-  Color get destructiveInk => destructiveText;
 
   /// An informational note or highlight an app wants to name for the job
   /// (a hint, a "new" marker): the accent's Colour, so a word in it clears AA
@@ -882,25 +846,17 @@ class MinimalColors with Diagnosticable {
     Color? primaryForeground,
     Color? primarySubtle,
     Color? primaryText,
-    @Deprecated('Use primaryText. This was deprecated in minimal_ui 4.1.0.')
-    Color? primaryInk,
     Color? success,
     Color? onSuccess,
     Color? successSubtle,
     Color? successText,
-    @Deprecated('Use successText. This was deprecated in minimal_ui 4.1.0.')
-    Color? successInk,
     Color? warning,
     Color? warningSubtle,
     Color? warningText,
-    @Deprecated('Use warningText. This was deprecated in minimal_ui 4.1.0.')
-    Color? warningInk,
     Color? destructive,
     Color? destructiveForeground,
     Color? destructiveSubtle,
     Color? destructiveText,
-    @Deprecated('Use destructiveText. This was deprecated in minimal_ui 4.1.0.')
-    Color? destructiveInk,
     Color? info,
     Color? overlay,
     Color? ring,
@@ -922,18 +878,18 @@ class MinimalColors with Diagnosticable {
     primary: primary ?? this.primary,
     primaryForeground: primaryForeground ?? this.primaryForeground,
     primarySubtle: primarySubtle ?? this.primarySubtle,
-    primaryText: primaryText ?? primaryInk ?? this.primaryText,
+    primaryText: primaryText ?? this.primaryText,
     success: success ?? this.success,
     onSuccess: onSuccess ?? this.onSuccess,
     successSubtle: successSubtle ?? this.successSubtle,
-    successText: successText ?? successInk ?? this.successText,
+    successText: successText ?? this.successText,
     warning: warning ?? this.warning,
     warningSubtle: warningSubtle ?? this.warningSubtle,
-    warningText: warningText ?? warningInk ?? this.warningText,
+    warningText: warningText ?? this.warningText,
     destructive: destructive ?? this.destructive,
     destructiveForeground: destructiveForeground ?? this.destructiveForeground,
     destructiveSubtle: destructiveSubtle ?? this.destructiveSubtle,
-    destructiveText: destructiveText ?? destructiveInk ?? this.destructiveText,
+    destructiveText: destructiveText ?? this.destructiveText,
     info: info ?? this.info,
     overlay: overlay ?? this.overlay,
     ring: ring ?? this.ring,
@@ -1150,11 +1106,6 @@ class MinimalTextTheme with Diagnosticable {
   MinimalTextTheme map(TextStyle Function(TextStyle style) f) =>
       _fromSteps([for (final s in _steps) f(s)]);
 
-  /// The same as [recolored].
-  @Deprecated('Use recolored. This was deprecated in minimal_ui 4.1.0.')
-  MinimalTextTheme reinked(MinimalColors from, MinimalColors to) =>
-      recolored(from, to);
-
   /// The scale moved from [from]'s colours to [to]'s: a step in one of
   /// [from]'s text colours takes [to]'s for the same role; any other colour
   /// stays.
@@ -1275,9 +1226,7 @@ class MinimalThemeData with Diagnosticable {
     this.components = const MinimalComponentThemes(),
     this.iconStroke = 1.75,
     this.hairline = 1,
-    double borderWidth = 1,
-    @Deprecated('Use borderWidth. This was deprecated in minimal_ui 4.1.0.')
-    double? rim,
+    this.borderWidth = 1,
     this.focusWidth = 2,
     this.disabledOpacity = .45,
     MinimalElevation? elevation,
@@ -1287,8 +1236,7 @@ class MinimalThemeData with Diagnosticable {
     this.glyphs = MinimalGlyphs.lucide,
     this.extensions = RawThemeExtensions.empty,
   }) : assert(iconStroke > 0, 'MinimalThemeData.iconStroke is $iconStroke.'),
-       assert(hairline >= 0 && (rim ?? borderWidth) >= 0 && focusWidth >= 0),
-       borderWidth = rim ?? borderWidth,
+       assert(hairline >= 0 && borderWidth >= 0 && focusWidth >= 0),
        assert(disabledOpacity >= 0 && disabledOpacity <= 1),
        _chosenDensity = density,
        shapeScheme = shapeScheme ?? defaultShapeScheme,
@@ -1523,10 +1471,6 @@ class MinimalThemeData with Diagnosticable {
   /// The width of a control's border: 1 in Minimal's own, 0 for none.
   final double borderWidth;
 
-  /// The width of a control's border.
-  @Deprecated('Use borderWidth. This was deprecated in minimal_ui 4.1.0.')
-  double get rim => borderWidth;
-
   /// The width of the keyboard's focus ring: 2 in Minimal's own, 0 for none.
   final double focusWidth;
 
@@ -1604,10 +1548,6 @@ class MinimalThemeData with Diagnosticable {
   /// [MinimalColors.primaryText].
   Color get primaryText => colors.primaryText;
 
-  /// The same as [primaryText].
-  @Deprecated('Use primaryText. This was deprecated in minimal_ui 4.1.0.')
-  Color get primaryInk => colors.primaryText;
-
   /// [MinimalColors.success].
   Color get success => colors.success;
 
@@ -1620,10 +1560,6 @@ class MinimalThemeData with Diagnosticable {
   /// [MinimalColors.successText].
   Color get successText => colors.successText;
 
-  /// The same as [successText].
-  @Deprecated('Use successText. This was deprecated in minimal_ui 4.1.0.')
-  Color get successInk => colors.successText;
-
   /// [MinimalColors.warning].
   Color get warning => colors.warning;
 
@@ -1632,10 +1568,6 @@ class MinimalThemeData with Diagnosticable {
 
   /// [MinimalColors.warningText].
   Color get warningText => colors.warningText;
-
-  /// The same as [warningText].
-  @Deprecated('Use warningText. This was deprecated in minimal_ui 4.1.0.')
-  Color get warningInk => colors.warningText;
 
   /// [MinimalColors.destructive].
   Color get destructive => colors.destructive;
@@ -1648,10 +1580,6 @@ class MinimalThemeData with Diagnosticable {
 
   /// [MinimalColors.destructiveText].
   Color get destructiveText => colors.destructiveText;
-
-  /// The same as [destructiveText].
-  @Deprecated('Use destructiveText. This was deprecated in minimal_ui 4.1.0.')
-  Color get destructiveInk => colors.destructiveText;
 
   /// [MinimalColors.info].
   Color get info => colors.info;
@@ -1724,8 +1652,6 @@ class MinimalThemeData with Diagnosticable {
     double? iconStroke,
     double? hairline,
     double? borderWidth,
-    @Deprecated('Use borderWidth. This was deprecated in minimal_ui 4.1.0.')
-    double? rim,
     double? focusWidth,
     double? disabledOpacity,
     MinimalElevation? elevation,
@@ -1758,7 +1684,7 @@ class MinimalThemeData with Diagnosticable {
       components: components ?? this.components,
       iconStroke: iconStroke ?? this.iconStroke,
       hairline: hairline ?? this.hairline,
-      borderWidth: borderWidth ?? rim ?? this.borderWidth,
+      borderWidth: borderWidth ?? this.borderWidth,
       focusWidth: focusWidth ?? this.focusWidth,
       disabledOpacity: disabledOpacity ?? this.disabledOpacity,
       elevation:
@@ -2025,27 +1951,6 @@ class MinimalTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget under = child;
-    // The Material and Cupertino machinery under the look (an editable, its
-    // text menu, a route) asks for Material's and Cupertino's words: under a
-    // CupertinoApp or a WidgetsApp, under an app whose words are another
-    // library's (flutter_localizations' under the look's own Material), or
-    // under one in a language they lack. Where the app gives none, the look
-    // gives its own (helpers/bundled.dart). On iOS a field's text
-    // menu reads Cupertino's.
-    final words = minimalMissingPlatformWords(context);
-    if (Localizations.maybeLocaleOf(context) != null && words.isNotEmpty) {
-      // An override sets the direction from its locale's words again; the
-      // app's own direction (a Directionality it placed) stands.
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: words,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     // The platform's Increase Contrast setting: every part reads the theme
     // in scope, so stepping the theme reaches them all.
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
@@ -2072,7 +1977,7 @@ class MinimalTheme extends StatelessWidget {
                 // height: an app's face as the look's.
                 child: RawTypefaceScope.merge(
                   typefaces: [shown.typeface.sans, shown.typeface.mono],
-                  child: under,
+                  child: child,
                 ),
               ),
             ),

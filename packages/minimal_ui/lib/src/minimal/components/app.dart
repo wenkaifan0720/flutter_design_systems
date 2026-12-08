@@ -199,9 +199,10 @@ class MinimalApp extends StatefulWidget {
   /// against [supportedLocales].
   final Locale? locale;
 
-  /// The app's own words and the languages it adds (Flutter's own,
-  /// `GlobalMaterialLocalizations.delegates`, for the text menu's words in
-  /// them). ui_core's words for Minimal's parts come after them.
+  /// The app's own words and the languages it adds. ui_core's words for
+  /// Minimal's parts come after them, and then Flutter's widgets words
+  /// ([minimalWidgetsLocalizationsDelegate]). An app that puts Material or
+  /// Cupertino widgets under the look adds their delegates here.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
   /// Picks the language from the device's list, as
@@ -443,9 +444,7 @@ class _MinimalAppState extends State<MinimalApp> {
 
   // The app's words first, so its own translations win; then ui_core's for
   // Minimal's parts, and Flutter's widgets words, so a right-to-left locale
-  // reads right to left. The platform's own words (Material's and
-  // Cupertino's, for a text field's menu) the host gives where the app gives
-  // none.
+  // reads right to left.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,

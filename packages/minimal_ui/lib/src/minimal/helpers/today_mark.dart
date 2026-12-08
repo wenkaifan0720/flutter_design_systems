@@ -10,13 +10,11 @@ import 'field.dart';
 /// never takes the chosen day's fill or an outline that reads as one.
 Widget minimalTodayMark({
   required Widget figure,
-  Color? color,
+  required Color color,
   required bool today,
-  @Deprecated('Use color. This was deprecated in minimal_ui 4.1.0.') Color? ink,
 }) {
-  assert(color != null || ink != null, 'minimalTodayMark needs a color.');
   if (!today) return figure;
-  final barColor = color ?? ink!;
+  final barColor = color;
   return SizedBox.expand(
     child: Stack(
       alignment: Alignment.center,

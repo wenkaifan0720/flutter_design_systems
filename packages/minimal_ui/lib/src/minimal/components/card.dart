@@ -112,10 +112,6 @@ class MinimalCard extends StatelessWidget {
   /// outside a card.
   static Color? backgroundOf(BuildContext context) => _scope(context)?.fill;
 
-  /// The fill of the card around [context]; the same as [backgroundOf].
-  @Deprecated('Use backgroundOf. This was deprecated in minimal_ui 4.1.0.')
-  static Color? groundOf(BuildContext context) => backgroundOf(context);
-
   static _MinimalCardScope? _scope(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_MinimalCardScope>();
 

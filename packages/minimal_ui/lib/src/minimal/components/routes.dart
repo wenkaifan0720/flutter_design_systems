@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -12,9 +12,9 @@ import '../theme.dart';
 /// fades in over [MinimalChromeMetrics.pushSlide] and a pop reverses it, where
 /// the platform's own would slide or zoom it in.
 ///
-/// [MinimalTheme] puts it in the Material theme it builds. An app on
+/// [MinimalApp]'s routes and [MinimalPageRoute] play it. An app on
 /// Flutter's own `MaterialApp` puts it in its `ThemeData` too, since a
-/// `MaterialPageRoute` plays the push its own Material's theme names:
+/// `MaterialPageRoute` plays the push its own Material theme names:
 ///
 /// ```dart
 /// MaterialApp(

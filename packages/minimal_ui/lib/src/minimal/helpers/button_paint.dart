@@ -164,22 +164,6 @@ class MinimalButtonPaint {
     );
   }
 
-  /// The button's box for [states]; the same as [box].
-  @Deprecated('Use box. This was deprecated in minimal_ui 4.1.0.')
-  Widget face(
-    BuildContext context,
-    Set<WidgetState> states, {
-    required Widget Function(RawStyleOf so, Color ink) content,
-    bool expand = false,
-    Decoration? foregroundDecoration,
-  }) => box(
-    context,
-    states,
-    content: content,
-    expand: expand,
-    foregroundDecoration: foregroundDecoration,
-  );
-
   /// The button's box for [states], its [content] drawn in the foreground
   /// colour of the moment; [expand] fills the width.
   Widget box(

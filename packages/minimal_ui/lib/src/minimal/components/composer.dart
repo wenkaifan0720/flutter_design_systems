@@ -3,7 +3,7 @@ import '../helpers/slots.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -531,9 +531,8 @@ class _MinimalComposerState extends State<MinimalComposer> {
       },
     );
 
-    return Material(
-      type: MaterialType.transparency,
-      textStyle: minimalMaterialBody(context.minimalTheme),
+    return DefaultTextStyle(
+      style: minimalMaterialBody(context.minimalTheme),
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,

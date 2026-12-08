@@ -4,7 +4,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -134,9 +133,8 @@ class MinimalSheet extends StatelessWidget {
     // A style's `minimumSize`, `fixedSize` and `maximumSize` hold the
     // panel composed in a page (the route's width already holds them).
     return so.sized(
-      Material(
-        type: MaterialType.transparency,
-        textStyle: minimalMaterialBody(context.minimalTheme),
+      DefaultTextStyle(
+        style: minimalMaterialBody(context.minimalTheme),
         child: DecoratedBox(
           decoration: minimalFrame(
             shape,

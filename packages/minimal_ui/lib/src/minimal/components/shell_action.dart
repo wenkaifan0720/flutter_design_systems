@@ -9,7 +9,7 @@ import 'app_shell.dart';
 /// square.
 ///
 /// ```dart
-/// MinimalShellAction(icon: const Icon(LucideIcons.plus), label: 'Add a book', onPressed: (context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (context) => const BookForm())))
+/// MinimalShellAction(icon: const Icon(LucideIcons.plus), label: 'Add a book', onPressed: (context) => Navigator.of(context).push(MinimalPageRoute<void>(builder: (context) => const BookForm())))
 /// ```
 @immutable
 class MinimalShellAction {

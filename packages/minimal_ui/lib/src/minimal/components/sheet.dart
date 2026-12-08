@@ -3,7 +3,7 @@ import '../helpers/slots.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -539,12 +539,10 @@ class MinimalBottomSheet extends StatelessWidget {
       ],
     );
 
-    // The shell supplies its own transparent Material, so a static card
-    // composed outside any Scaffold still gives its text Material's
-    // defaults. It paints nothing and takes no shape.
-    return Material(
-      type: MaterialType.transparency,
-      textStyle: minimalMaterialBody(context.minimalTheme),
+    // The card's own text default, so text that sets no style reads the
+    // same in a sheet route, a page or a gallery.
+    return DefaultTextStyle(
+      style: minimalMaterialBody(context.minimalTheme),
       child: Container(
         width: double.infinity,
         constraints: box == const BoxConstraints() ? null : box,

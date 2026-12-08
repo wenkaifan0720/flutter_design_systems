@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 import '../ground.dart';
 import 'routes.dart';
@@ -22,26 +22,16 @@ class MinimalPage<T> extends Page<T> {
   /// A page showing [child].
   const MinimalPage({
     required this.child,
-    MinimalBackground background = MinimalBackground.surface,
-    @Deprecated('Use background. This was deprecated in minimal_ui 4.1.0.')
-    MinimalGround? ground,
+    this.background = MinimalBackground.surface,
     super.key,
     super.name,
-  }) : background = ground == null
-           ? background
-           : ground == MinimalGround.media
-           ? MinimalBackground.media
-           : MinimalBackground.surface;
+  });
 
   /// The page's content.
   final Widget child;
 
   /// The background the page stands on.
   final MinimalBackground background;
-
-  /// The background the page stands on.
-  @Deprecated('Use background. This was deprecated in minimal_ui 4.1.0.')
-  MinimalGround get ground => MinimalGround.values[background.index];
 
   @override
   Route<T> createRoute(BuildContext context) => _MinimalPageRoute<T>(this);
@@ -52,14 +42,10 @@ class MinimalPage<T> extends Page<T> {
 /// iOS's swipe back), for [Navigator.push] in an app on [MinimalApp], which
 /// builds its named routes with it too.
 ///
-/// It still mixes in Material's `MaterialRouteTransitionMixin`, which
-/// minimal_ui 5.0 drops: treat it as a [PageRoute].
-///
 /// ```dart
 /// Navigator.of(context).push(MinimalPageRoute<void>(builder: (context) => const BookPage()))
 /// ```
-class MinimalPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T>, _MinimalPush<T> {
+class MinimalPageRoute<T> extends PageRoute<T> with _MinimalPush<T> {
   /// A route showing what [builder] builds.
   MinimalPageRoute({
     required this.builder,
@@ -86,8 +72,7 @@ class MinimalPageRoute<T> extends PageRoute<T>
 
 /// [MinimalPage]'s route: built from the page it currently carries, so a
 /// page updated under the same key rebuilds in place.
-class _MinimalPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T>, _MinimalPush<T> {
+class _MinimalPageRoute<T> extends PageRoute<T> with _MinimalPush<T> {
   _MinimalPageRoute(MinimalPage<T> page) : super(settings: page);
 
   MinimalPage<T> get _page => settings as MinimalPage<T>;
@@ -108,9 +93,53 @@ class _MinimalPageRoute<T> extends PageRoute<T>
   String get debugLabel => '${super.debugLabel}(${_page.name})';
 }
 
-// Minimal's push for a page route, from [minimalPageTransitions] for the
-// platform, rather than from the push a Material theme names.
+// A Minimal page route: Minimal's push from [minimalPageTransitions] for the
+// platform, and what a Material page route does round it (the page a route
+// scope to a screen reader, no barrier, the page under it moving only for a
+// page that moves with it).
 mixin _MinimalPush<T> on PageRoute<T> {
+  /// Builds the page the route shows.
+  @protected
+  Widget buildContent(BuildContext context);
+
+  /// Whether the page is a route's scope to a screen reader, which hears a
+  /// push or a pop as a move to a new screen. Defaults to true; false for a
+  /// route that changes only part of the screen (a tab's content in a nested
+  /// navigator).
+  bool get includeRouteSemantics => true;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
+      // A full-screen dialog comes in over the page, which stays still; a
+      // page moves under another Minimal page, or under one that hands it a
+      // transition of its own (a Material or a Cupertino page).
+      (nextRoute is! PageRoute<dynamic> || !nextRoute.fullscreenDialog) &&
+      (nextRoute is _MinimalPush ||
+          (nextRoute is ModalRoute<dynamic> &&
+              nextRoute.delegatedTransition != null));
+
+  @override
+  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) =>
+      previousRoute is PageRoute && !fullscreenDialog;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final page = buildContent(context);
+    return includeRouteSemantics
+        ? Semantics(scopesRoute: true, explicitChildNodes: true, child: page)
+        : page;
+  }
+
   PageTransitionsBuilder get _push =>
       minimalPageTransitions[defaultTargetPlatform] ??
       const MinimalPageTransitions();

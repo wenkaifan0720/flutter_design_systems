@@ -5,7 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -175,11 +175,9 @@ class _MinimalToasterState extends State<MinimalToaster> {
           ),
         );
       },
-      // Toasts stand outside any page Scaffold; the transparent Material
-      // supplies the text defaults the card would otherwise lack.
-      child: Material(
-        type: MaterialType.transparency,
-        textStyle: minimalMaterialBody(context.minimalTheme),
+      // Toasts stand outside any page; the card's own text default.
+      child: DefaultTextStyle(
+        style: minimalMaterialBody(context.minimalTheme),
         child: Container(
           foregroundDecoration: v.focused
               ? minimalStateLayer(t, shape, const {

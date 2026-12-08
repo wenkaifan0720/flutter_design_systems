@@ -113,6 +113,9 @@ void parts(
   MinimalTapBand band,
 ) {
   final table = MinimalTableGround(
+    // A class 5.0 removed, after an explicit `const` or `new`, is one dart fix
+    // can't match (creation_with_non_type takes no data-driven fix): on 5.0 it
+    // stays as written; `dart fix --apply` on 4.1.1 renames it.
     child: const MinimalTableGroundRow(header: true),
   );
   print(MinimalTableGround.of(context));

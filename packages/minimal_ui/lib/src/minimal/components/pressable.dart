@@ -61,21 +61,15 @@ class MinimalPressable extends StatefulWidget {
     this.focusInside,
     this.focusNode,
     this.autofocus = false,
-    Color? backgroundColor,
-    Color? foregroundColor,
+    this.backgroundColor,
+    this.foregroundColor,
     this.outset,
     this.tapTarget = true,
     this.tapAlignment,
-    @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
-    Color? face,
-    @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
-    Color? ink,
   }) : assert(
          (child == null) != (builder == null),
          'a pressable takes a child or a builder, one of them',
-       ),
-       backgroundColor = backgroundColor ?? face,
-       foregroundColor = foregroundColor ?? ink;
+       );
 
   /// What the control shows, whatever its state.
   final Widget? child;
@@ -161,14 +155,6 @@ class MinimalPressable extends StatefulWidget {
   /// The colour of the text on [backgroundColor]. Null reads the page's text
   /// colour.
   final Color? foregroundColor;
-
-  /// The same as [backgroundColor].
-  @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? get face => backgroundColor;
-
-  /// The same as [foregroundColor].
-  @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? get ink => foregroundColor;
 
   /// Whether the control is laid out at least the minimum tap target
   /// ([RawTapTargetPadding]); false for a part whose larger control lays the

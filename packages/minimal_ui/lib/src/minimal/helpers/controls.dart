@@ -136,20 +136,3 @@ class MinimalFocusRingClipper extends CustomClipper<Rect> {
   @override
   bool shouldReclip(MinimalFocusRingClipper oldClipper) => false;
 }
-
-/// The least a tap reaches on a control at [context]; the same as
-/// [minimalTapTargetHeight].
-@Deprecated(
-  'Use minimalTapTargetHeight. This was deprecated in minimal_ui 4.1.0.',
-)
-double minimalTapFloor(BuildContext context) => minimalTapTargetHeight(context);
-
-/// A clip as large as its box and a focus ring's reach round it; the same as
-/// [MinimalFocusRingClipper].
-@Deprecated(
-  'Use MinimalFocusRingClipper. This was deprecated in minimal_ui 4.1.0.',
-)
-class MinimalRingRoom extends MinimalFocusRingClipper {
-  /// The clip.
-  const MinimalRingRoom();
-}

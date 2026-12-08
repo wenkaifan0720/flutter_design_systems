@@ -495,35 +495,3 @@ class _RenderGroundRow extends RenderProxyBox {
     }
   }
 }
-
-/// What a table that scrolls sideways stands on; the same as
-/// [MinimalTableBackground].
-@Deprecated(
-  'Use MinimalTableBackground. This was deprecated in minimal_ui 4.1.0.',
-)
-class MinimalTableGround extends MinimalTableBackground {
-  /// [child], the faded strip, on the table's background.
-  const MinimalTableGround({super.key, required super.child});
-
-  /// Whether a table background stands round [context]; the same as
-  /// [MinimalTableBackground.of].
-  static bool of(BuildContext context) => MinimalTableBackground.of(context);
-}
-
-/// One row of a table on a [MinimalTableBackground]; the same as
-/// [MinimalTableBackgroundRow].
-@Deprecated(
-  'Use MinimalTableBackgroundRow. This was deprecated in minimal_ui 4.1.0.',
-)
-class MinimalTableGroundRow extends MinimalTableBackgroundRow {
-  /// [child]'s background.
-  const MinimalTableGroundRow({
-    super.key,
-    super.fill,
-    super.top,
-    super.bottom,
-    super.opacity,
-    super.header,
-    super.child,
-  });
-}

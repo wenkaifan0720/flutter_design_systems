@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -386,9 +386,8 @@ class _Card extends StatelessWidget {
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: _CommandMetrics.width),
-        child: Material(
-          type: MaterialType.transparency,
-          textStyle: minimalMaterialBody(context.minimalTheme),
+        child: DefaultTextStyle(
+          style: minimalMaterialBody(context.minimalTheme),
           child: DecoratedBox(
             decoration: minimalFrame(
               shape,

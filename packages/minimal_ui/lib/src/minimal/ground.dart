@@ -29,23 +29,6 @@ enum MinimalBackground {
       surface;
 }
 
-/// The background a page stands on; the same as [MinimalBackground].
-@Deprecated('Use MinimalBackground. This was deprecated in minimal_ui 4.1.0.')
-enum MinimalGround {
-  /// The theme's own background: every page's default.
-  surface,
-
-  /// A full-bleed media feed.
-  media;
-
-  /// The background published at [context], as a [MinimalGround].
-  static MinimalGround of(BuildContext context) =>
-      MinimalGround.values[MinimalBackground.of(context).index];
-
-  /// The same value as a [MinimalBackground].
-  MinimalBackground get background => MinimalBackground.values[index];
-}
-
 /// Stands [child] on [background]: on [MinimalBackground.media], in the
 /// host's dark colours under a light status bar; on
 /// [MinimalBackground.surface], as it is. The shell mounts one around its
@@ -84,27 +67,6 @@ class MinimalBackgroundScope extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(EnumProperty<MinimalBackground>('background', background));
   }
-}
-
-/// Stands [child] on [ground]; the same as [MinimalBackgroundScope].
-@Deprecated(
-  'Use MinimalBackgroundScope. This was deprecated in minimal_ui 4.1.0.',
-)
-class MinimalGroundScope extends MinimalBackgroundScope {
-  /// Stands [child] on [ground].
-  const MinimalGroundScope({
-    required MinimalGround ground,
-    required super.child,
-    super.key,
-  }) : super(
-         background: ground == MinimalGround.media
-             ? MinimalBackground.media
-             : MinimalBackground.surface,
-       );
-
-  /// The background [child] stands on.
-  @Deprecated('Use background. This was deprecated in minimal_ui 4.1.0.')
-  MinimalGround get ground => MinimalGround.values[background.index];
 }
 
 class _MinimalBackgroundMark extends InheritedWidget {

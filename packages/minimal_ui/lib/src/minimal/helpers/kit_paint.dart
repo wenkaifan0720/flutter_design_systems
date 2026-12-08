@@ -59,11 +59,6 @@ Color minimalPressColor(
       : light;
 }
 
-/// The colour a press lays over a part; the same as [minimalPressColor].
-@Deprecated('Use minimalPressColor. This was deprecated in minimal_ui 4.1.0.')
-Color minimalPressInk(MinimalThemeData t, {Color? face, Color? faceInk}) =>
-    minimalPressColor(t, backgroundColor: face, foregroundColor: faceInk);
-
 /// The press overlay and the keyboard focus ring over a part on [shape]: the
 /// press colour at 8% while pressed ([minimalPressColor]), the focus ring
 /// while the keyboard is on it: [minimalRingFrame]'s, outside the edge past a
@@ -85,16 +80,7 @@ Decoration minimalStateLayer(
   Color? backgroundColor,
   Color? foregroundColor,
   Color? gapColor,
-  @Deprecated('Use backgroundColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? face,
-  @Deprecated('Use foregroundColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? faceInk,
-  @Deprecated('Use gapColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? ground,
 }) {
-  backgroundColor ??= face;
-  foregroundColor ??= faceInk;
-  gapColor ??= ground;
   final wash =
       overlay ??
       (MinimalKitStates(states).down
@@ -142,15 +128,11 @@ Decoration minimalRingFrame(
   Color? ring,
   Color? gapColor,
   double width = 2,
-  @Deprecated('Use overlayColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? wash,
-  @Deprecated('Use gapColor. This was deprecated in minimal_ui 4.1.0.')
-  Color? ground,
 }) => _RingFrame(
   shape: shape,
-  wash: overlayColor ?? wash,
+  wash: overlayColor,
   ring: ring,
-  ground: gapColor ?? ground,
+  ground: gapColor,
   width: width,
 );
 
@@ -604,25 +586,4 @@ class MinimalKitRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The background under the parts at [context]; the same as
-/// [minimalBackgroundColor].
-@Deprecated(
-  'Use minimalBackgroundColor. This was deprecated in minimal_ui 4.1.0.',
-)
-Color minimalGround(BuildContext context) => minimalBackgroundColor(context);
-
-/// Publishes [fill] as the background of the parts in [child]; the same as
-/// [MinimalBackgroundFill].
-@Deprecated(
-  'Use MinimalBackgroundFill. This was deprecated in minimal_ui 4.1.0.',
-)
-class MinimalGroundFill extends MinimalBackgroundFill {
-  /// Stands [child] on [fill].
-  const MinimalGroundFill({
-    super.key,
-    required super.fill,
-    required super.child,
-  });
 }

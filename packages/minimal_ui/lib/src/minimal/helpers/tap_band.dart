@@ -26,16 +26,11 @@ class MinimalTapBand extends SingleChildRenderObjectWidget {
   /// The band round [child].
   const MinimalTapBand({
     super.key,
-    double? childHeight,
-    double? childWidth,
+    this.childHeight,
+    this.childWidth,
     this.inset = 4,
     required Widget super.child,
-    @Deprecated('Use childHeight. This was deprecated in minimal_ui 4.1.0.')
-    double? face,
-    @Deprecated('Use childWidth. This was deprecated in minimal_ui 4.1.0.')
-    double? across,
-  }) : childHeight = childHeight ?? face,
-       childWidth = childWidth ?? across;
+  });
 
   /// The child's height the space above and below is measured from; null:
   /// the child's own.
@@ -47,14 +42,6 @@ class MinimalTapBand extends SingleChildRenderObjectWidget {
 
   /// How far inside the child's nearest edge a tap in the added space lands.
   final double inset;
-
-  /// The same as [childHeight].
-  @Deprecated('Use childHeight. This was deprecated in minimal_ui 4.1.0.')
-  double? get face => childHeight;
-
-  /// The same as [childWidth].
-  @Deprecated('Use childWidth. This was deprecated in minimal_ui 4.1.0.')
-  double? get across => childWidth;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderTapBand(
@@ -443,11 +430,3 @@ class MinimalTapAlignment extends InheritedWidget {
   bool updateShouldNotify(MinimalTapAlignment oldWidget) =>
       alignment != oldWidget.alignment;
 }
-
-/// The least tap height of the band a control stands in; the same as
-/// [minimalBandTapTargetHeight].
-@Deprecated(
-  'Use minimalBandTapTargetHeight. This was deprecated in minimal_ui 4.1.0.',
-)
-double minimalBandFloor(BuildContext context) =>
-    minimalBandTapTargetHeight(context);
