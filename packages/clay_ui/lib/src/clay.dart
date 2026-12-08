@@ -5,8 +5,7 @@ library;
 
 export 'clay/actions.dart';
 export 'clay/app.dart';
-export 'clay/button.dart'
-    hide ClayButtonSurface, ClayButtonFace, ClayPressDepth;
+export 'clay/button.dart' hide ClayButtonSurface, ClayPressDepth;
 export 'clay/charts.dart' hide claySeriesColor, claySliceColor;
 export 'clay/choices.dart' hide ClayCheckMark, ClayRadioMark;
 export 'clay/collections.dart';

@@ -5,7 +5,6 @@
 // ("Date started Date started"), and a date field said its day twice.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _day = DateTime(2026, 11, 20);
 
@@ -78,8 +77,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => ClayHost(child: child!),
+        ClayApp(
           home: Center(child: SizedBox(width: 358, child: field())),
         ),
       );

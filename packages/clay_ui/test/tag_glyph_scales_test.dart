@@ -2,7 +2,6 @@
 // it stands twice as tall. It kept 14 px beside a word twice its size.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   for (final scale in [1.0, 2.0]) {
@@ -10,7 +9,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        ClayApp(
           builder: (context, app) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(scale)),

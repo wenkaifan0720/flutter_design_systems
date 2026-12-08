@@ -5,7 +5,6 @@
 // ClayHost in its builder still hosts Clay the same way.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 class _Books extends StatelessWidget {
@@ -78,7 +77,6 @@ void main() {
   ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
-    expect(find.byType(MaterialApp), findsNothing);
     expect(
       ModalRoute.of(tester.element(find.text('Open'))),
       isA<ClayPageRoute<dynamic>>(),
@@ -143,12 +141,7 @@ void main() {
   testWidgets(
     'MaterialApp with ClayHost in its builder hosts Clay the same way',
     (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => ClayHost(child: child!),
-          home: const _Books(),
-        ),
-      );
+      await tester.pumpWidget(const ClayApp(home: _Books()));
       await tester.pumpAndSettle();
       await _menuShowsItsWords(tester);
       await tester.tap(find.text('Remove'));

@@ -29,14 +29,10 @@ import 'theme.dart';
 /// ```dart
 /// ClaySurfaceDecoration.raised(ClayTheme.of(context).colors, radius: ClayTheme.of(context).shapeScheme.corners.large)
 /// ```
-typedef ClaySurfaceDecoration = ClayFace;
-
-/// The same as [ClaySurfaceDecoration], under its old name.
-@Deprecated('Use ClaySurfaceDecoration. This was deprecated in clay_ui 4.1.0.')
 @immutable
-class ClayFace with Diagnosticable {
+class ClaySurfaceDecoration with Diagnosticable {
   /// A surface given value by value.
-  const ClayFace({
+  const ClaySurfaceDecoration({
     required this.color,
     required this.shade,
     required this.light,
@@ -56,7 +52,7 @@ class ClayFace with Diagnosticable {
   });
 
   /// A raised volume of [color] (neutral clay when null).
-  factory ClayFace.raised(
+  factory ClaySurfaceDecoration.raised(
     ClayColors colors, {
     Color? color,
     double radius = 16,
@@ -77,7 +73,7 @@ class ClayFace with Diagnosticable {
   }
 
   /// A volume floating over the page: a dialog, a sheet, a menu.
-  factory ClayFace.floating(
+  factory ClaySurfaceDecoration.floating(
     ClayColors colors, {
     Color? color,
     double radius = 32,
@@ -88,7 +84,11 @@ class ClayFace with Diagnosticable {
   ).copyWith(elevation: 2);
 
   /// A well pressed into the background: a field, a groove, a track.
-  factory ClayFace.well(ClayColors colors, {Color? color, double radius = 16}) {
+  factory ClaySurfaceDecoration.well(
+    ClayColors colors, {
+    Color? color,
+    double radius = 16,
+  }) {
     final night = colors.brightness == Brightness.dark;
     final fill = color ?? colors.well;
     return ClaySurfaceDecoration(
@@ -105,7 +105,7 @@ class ClayFace with Diagnosticable {
   }
 
   /// Clay resting flat on the background: a raised part turned off.
-  factory ClayFace.flat(
+  factory ClaySurfaceDecoration.flat(
     ClayColors colors, {
     Color? color,
     double radius = 16,
@@ -434,27 +434,13 @@ class ClaySurface extends StatelessWidget {
   /// [child] on a volume of [decoration].
   const ClaySurface({
     super.key,
-    ClaySurfaceDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
-    ClaySurfaceDecoration? face,
+    required this.decoration,
     this.child,
     this.clipBehavior = Clip.none,
-  }) : assert((decoration ?? face) != null, 'ClaySurface needs decoration.'),
-       decoration =
-           decoration ??
-           face ??
-           const ClaySurfaceDecoration(
-             color: Color(0x00000000),
-             shade: Color(0x00000000),
-             light: Color(0x00000000),
-           );
+  });
 
   /// The clay.
   final ClaySurfaceDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
-  ClaySurfaceDecoration get face => decoration;
 
   /// What sits on it.
   final Widget? child;
@@ -1081,31 +1067,14 @@ class AnimatedClaySurface extends StatefulWidget {
   /// [child] on a volume moving to [decoration].
   const AnimatedClaySurface({
     super.key,
-    ClaySurfaceDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
-    ClaySurfaceDecoration? face,
+    required this.decoration,
     this.child,
     this.clipBehavior = Clip.none,
     this.stiffness,
-  }) : assert(
-         (decoration ?? face) != null,
-         'AnimatedClaySurface needs decoration.',
-       ),
-       decoration =
-           decoration ??
-           face ??
-           const ClaySurfaceDecoration(
-             color: Color(0x00000000),
-             shade: Color(0x00000000),
-             light: Color(0x00000000),
-           );
+  });
 
   /// The clay to arrive at.
   final ClaySurfaceDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
-  ClaySurfaceDecoration get face => decoration;
 
   /// What sits on it.
   final Widget? child;

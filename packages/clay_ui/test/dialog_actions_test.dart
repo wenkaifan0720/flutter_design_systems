@@ -3,7 +3,6 @@
 // and 2x text (DesignDialogActionsCheck).
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
 
 void main() {
@@ -22,7 +21,7 @@ void main() {
           addTearDown(tester.view.reset);
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           await tester.pumpWidget(
-            MaterialApp(
+            ClayApp(
               builder: (context, app) => ClayTheme(
                 data: ClayThemeData.clay(Brightness.light),
                 child: app!,

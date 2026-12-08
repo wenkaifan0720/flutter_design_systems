@@ -8,8 +8,6 @@ import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 
 const _places = [
   ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')),
@@ -26,7 +24,7 @@ class _Root extends StatelessWidget {
     topBar: ClayTopBar(title: Text(name)),
     body: ClayButton(
       onPressed: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        ClayPageRoute<void>(
           builder: (context) => ClayScreen(
             topBar: ClayTopBar(
               title: Text('$name detail'),
@@ -70,12 +68,7 @@ Future<void> _pump(WidgetTester tester, double width, Widget home) async {
     ..physicalSize = Size(width, 800)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => ClayHost(child: child!),
-      home: home,
-    ),
-  );
+  await tester.pumpWidget(ClayApp(home: home));
   await tester.pumpAndSettle();
 }
 

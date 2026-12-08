@@ -9,12 +9,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 const _tip = 'Task actions · ST-109';
 
-Widget _app() => MaterialApp(
+Widget _app() => ClayApp(
   builder: (context, app) =>
       ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
   home: Align(
@@ -144,7 +143,7 @@ void main() {
     (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(
+        ClayApp(
           builder: (context, app) => ClayTheme(
             data: ClayThemeData.clay(Brightness.light),
             child: app!,

@@ -6,7 +6,6 @@
 // footer's keys stood at the column's far end, away from a narrower form.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Finder _face(Finder of) =>
     find.descendant(of: of, matching: find.byType(ClaySurface)).first;
@@ -20,7 +19,7 @@ void main() {
         tester.view.physicalSize = Size(width, 900);
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
+          ClayApp(
             builder: (context, app) => ClayTheme(
               data: ClayThemeData.clay(Brightness.light),
               child: app!,

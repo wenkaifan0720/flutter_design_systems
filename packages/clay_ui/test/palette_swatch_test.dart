@@ -2,7 +2,6 @@
 // or by night; the size of an icon where it stands; silent unless given a
 // label.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palettes.dart' as fixtures;
@@ -13,8 +12,8 @@ Future<void> _show(
   Brightness brightness = Brightness.light,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) => ClayHost(brightness: brightness, child: app!),
+    ClayApp(
+      brightness: brightness,
       home: Center(child: child),
     ),
   );

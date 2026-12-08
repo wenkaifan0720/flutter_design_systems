@@ -1,99 +1,12 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
-// The words of the Material and Cupertino libraries Clay is built on, which
-// ClayTheme gives its parts (a text field's menu, its spoken hints) when the
-// app gives none of those libraries' own. Here they are English in any
-// locale.
-
-/// Material's words for any locale: English.
-///
-/// Typed as any delegate, so Clay's API names no Material type.
+/// Flutter's widget words in ui_core's thirty languages, each read in its
+/// own direction: ui_core's [RawWidgetsLocalizations.widgetsDelegate], which
+/// [RawWidgetsLocalizations.delegates] (and so ClayApp) already gives.
 @Deprecated(
-  'ClayApp and ClayTheme install the Material localizations Clay\'s parts need; an app\'s own Material widgets take '
-  'GlobalMaterialLocalizations.delegate. This was deprecated in clay_ui 4.1.0 and goes in 5.0.',
+  "Use RawWidgetsLocalizations.widgetsDelegate, Flutter's widget words in "
+  "ui_core's languages. This was deprecated in clay_ui 5.0.0 and goes in 6.0.",
 )
-const LocalizationsDelegate<Object?> clayMaterialWords = _MaterialWords();
-
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-/// Cupertino's words for any locale: English. A text field's menu on iOS
-/// reads them.
-///
-/// Typed as any delegate, so Clay's API names no Cupertino type.
-@Deprecated(
-  'ClayApp and ClayTheme install the Cupertino localizations Clay\'s parts need; an app\'s own Cupertino widgets take '
-  'GlobalCupertinoLocalizations.delegate. This was deprecated in clay_ui 4.1.0 and goes in 5.0.',
-)
-const LocalizationsDelegate<Object?> clayCupertinoWords = _CupertinoWords();
-
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
-}
-
-/// Flutter's widget words for any locale: English, read in the direction of
-/// the locale's language (right to left for Arabic, Persian, Hebrew, Urdu
-/// and the like), so a [ClayApp] in such a language lays out from the right
-/// without the app adding Flutter's own translations. An app's own
-/// `WidgetsLocalizations` delegate comes before it and wins.
 const LocalizationsDelegate<Object?> clayWidgetsLocalizationsDelegate =
-    _WidgetsWords();
-
-/// The same as [clayWidgetsLocalizationsDelegate].
-@Deprecated(
-  'Use clayWidgetsLocalizationsDelegate. This was deprecated in clay_ui 4.1.0.',
-)
-const LocalizationsDelegate<Object?> clayWidgetsWords =
-    clayWidgetsLocalizationsDelegate;
-
-class _WidgetsWords extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _WidgetsWords();
-
-  // The languages written right to left, as Flutter's own translations list
-  // them.
-  static const _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur', 'yi'};
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _rightToLeft.contains(locale.languageCode)
-            ? const _DirectedWidgetsWords(TextDirection.rtl)
-            : const DefaultWidgetsLocalizations(),
-      );
-
-  @override
-  bool shouldReload(_WidgetsWords old) => false;
-}
-
-class _DirectedWidgetsWords extends DefaultWidgetsLocalizations {
-  const _DirectedWidgetsWords(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
-}
+    RawWidgetsLocalizations.widgetsDelegate;

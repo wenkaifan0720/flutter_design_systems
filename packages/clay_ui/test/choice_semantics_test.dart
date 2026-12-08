@@ -5,11 +5,10 @@
 // ClayToggleGroup's one choice, its one-or-none and its many, and ClayChip
 // (a filter of its own, as one of many).
 import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => ClayApp(
   debugShowCheckedModeBanner: false,
   builder: (context, app) => ClayHost(child: app!),
   home: Center(child: child),

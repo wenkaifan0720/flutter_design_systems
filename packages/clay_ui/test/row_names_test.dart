@@ -4,15 +4,9 @@
 // ClayFormField takes the field's label once.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _pump(WidgetTester tester, Widget body) async {
-  await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => ClayHost(child: child!),
-      home: ClayScreen(body: body),
-    ),
-  );
+  await tester.pumpWidget(ClayApp(home: ClayScreen(body: body)));
   await tester.pumpAndSettle();
 }
 

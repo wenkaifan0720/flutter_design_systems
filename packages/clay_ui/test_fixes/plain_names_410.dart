@@ -54,6 +54,16 @@ void calls(
   final f5 = clayWordsOf;
   final f6 = clayFieldWords;
   print(clayWidgetsWords);
+  print(clayWidgetsLocalizationsDelegate);
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(
+    const ClayFace(
+      color: Color(0xFFEEEEEE),
+      shade: Color(0xFFCCCCCC),
+      light: Color(0xFFFFFFFF),
+    ),
+  );
   ClayButtonFace? t7;
   ClayFace? t8;
   print(ClayTextTheme.from(ink: a5, secondaryInk: a5));

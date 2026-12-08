@@ -5,7 +5,6 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 void main() {
@@ -14,7 +13,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      ClayApp(
         builder: (context, app) =>
             ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
         home: Center(

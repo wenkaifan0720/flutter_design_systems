@@ -11,7 +11,6 @@ import 'dart:ui' as ui;
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _rows = [
@@ -23,7 +22,7 @@ const _rows = [
 final _shot = GlobalKey();
 
 Widget _app(Brightness brightness, TextDirection direction, {Widget? only}) =>
-    MaterialApp(
+    ClayApp(
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: ClayHost(brightness: brightness, child: child!),

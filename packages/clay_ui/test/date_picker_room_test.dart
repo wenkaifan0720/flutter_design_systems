@@ -3,7 +3,6 @@
 // above the field rather than below in a sliver or off the screen's foot.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   final pickers = <String, Widget>{
@@ -35,7 +34,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            ClayApp(
               builder: (context, app) => ClayTheme(
                 data: ClayThemeData.clay(Brightness.light),
                 child: app!,

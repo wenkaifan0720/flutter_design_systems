@@ -115,8 +115,9 @@ Every value Clay draws is open.
   `package:clay_ui/clay_parts.dart` carries what a part is built from, for parts of your own.
 - **The app and the host.** `ClayApp` is the one mount: `ClayHost` (the theme for the brightness in force, the layer
   toasts show in, which `showClayToast` needs, and the background), Clay's page change, Clay's thin scroll bar on a
-  desktop (`ClayScrollBehavior`), the default text style, ui_core's words and the Material and Cupertino words a text
-  field's menu needs.
+  desktop (`ClayScrollBehavior`), the default text style, ui_core's words and Flutter's widget words in the reader's
+  language. Material or Cupertino widgets of your own under it read their own words: give `ClayApp` their localization
+  delegates.
 - **The shell.** `ClayScaffold` puts its destinations (`ClayDestination`s) in a floating dock along a phone's foot, a
   rail from 600 wide (`ClayMetrics.railBreakpoint`) and a sidebar from 1024.
 - **Pages and rows.** A `ClayScreen` holds its body, its top bar and its `footer` to `maxWidth` from the start of the
@@ -137,8 +138,8 @@ Every value Clay draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
-builds on material_ui, cupertino_ui and lucide_icons_flutter.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0 and
+lucide_icons_flutter.
 
 ## Licence and notices
 

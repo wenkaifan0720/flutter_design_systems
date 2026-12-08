@@ -8,10 +8,6 @@ String? clayTextOf(Widget? slot) => switch (slot) {
   _ => null,
 };
 
-/// The same as [clayTextOf].
-@Deprecated('Use clayTextOf. This was deprecated in clay_ui 4.1.0.')
-String? clayWordsOf(Widget? slot) => clayTextOf(slot);
-
 /// [slot] in a part's words: a [Text] with a plain string is drawn by
 /// [words] in [style] (its own style merged over it), so it takes Clay's
 /// lettering and cap centring; any other widget is laid out as given, in
@@ -51,7 +47,3 @@ Widget? clayFieldText(Widget? slot, Widget? part) => switch (slot) {
   _ when part != null => part,
   _ => slot,
 };
-
-/// The same as [clayFieldText].
-@Deprecated('Use clayFieldText. This was deprecated in clay_ui 4.1.0.')
-Widget? clayFieldWords(Widget? slot, Widget? part) => clayFieldText(slot, part);

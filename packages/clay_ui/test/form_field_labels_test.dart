@@ -4,7 +4,6 @@
 // started at the control's edge, a column of their own 16 px out.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   for (final direction in TextDirection.values) {
@@ -41,7 +40,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        ClayApp(
           builder: (context, app) => ClayTheme(
             data: ClayThemeData.clay(Brightness.light),
             child: ClayToaster(child: app!),

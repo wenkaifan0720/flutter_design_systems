@@ -5,7 +5,6 @@ import 'dart:async';
 
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void _phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(390, 844);
@@ -13,7 +12,7 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Widget _shell({required bool tabs}) => MaterialApp(
+Widget _shell({required bool tabs}) => ClayApp(
   builder: (context, app) => ClayTheme(
     data: ClayThemeData.clay(Brightness.light),
     child: ClayToaster(child: app!),

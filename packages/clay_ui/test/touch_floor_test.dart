@@ -5,7 +5,6 @@
 // input, so a desk keeps the phone's rhythm, as Material keeps its cells.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 /// Shows [part] by day in a 390 phone, under a declared [touch] floor (or
@@ -21,7 +20,7 @@ Future<void> _show(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, app) => ClayTheme(
         data: ClayThemeData.clay(Brightness.light),
         child: touch == null && input == null

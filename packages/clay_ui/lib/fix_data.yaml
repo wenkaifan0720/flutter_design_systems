@@ -938,14 +938,29 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'clayFieldText'
-  - title: "Rename to 'clayWidgetsLocalizationsDelegate'"
-    date: 2026-12-07
+  # 5.0: clayWidgetsLocalizationsDelegate is ui_core's RawWidgetsLocalizations.widgetsDelegate, deprecated for it.
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
     element:
       uris: ['clay_parts.dart', 'clay_ui.dart']
       variable: 'clayWidgetsWords'
     changes:
-      - kind: 'rename'
-        newName: 'clayWidgetsLocalizationsDelegate'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['clay_parts.dart', 'package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
+    element:
+      uris: ['clay_parts.dart', 'clay_ui.dart']
+      variable: 'clayWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['clay_parts.dart', 'package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
   - title: "Rename to 'ClayButtonSurface'"
     date: 2026-12-07
     element:

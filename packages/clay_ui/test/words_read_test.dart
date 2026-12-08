@@ -7,7 +7,6 @@
 import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _stage = GlobalKey();
 
@@ -20,7 +19,7 @@ Future<void> _show(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, app) =>
           ClayTheme(data: ClayThemeData.clay(brightness), child: app!),
       home: Builder(

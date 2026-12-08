@@ -1,3 +1,66 @@
+## 5.0.0
+
+Clay on ui_core alone, without Material: clay_ui no longer depends on material_ui or cupertino_ui, `ClayApp` and
+`ClayTheme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated are gone. Nothing Clay
+draws changes. Clay joins the family's 5.0, its one planned major: every breaking change is here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `ClayApp` and `ClayTheme` gave material_ui's
+  and cupertino_ui's localizations to an app that had none; 5.0's `ClayApp` gives ui_core's words and Flutter's widget
+  words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or Cupertino widget under
+  it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const ClayApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: ShelfPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** clay_ui depends on ui_core and lucide_icons_flutter; an app that used
+  material_ui or cupertino_ui through clay_ui names them in its own pubspec.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `ClayFace` and
+  `ClayButtonFace` are `ClaySurfaceDecoration` and `ClayButtonSurface` (classes now, no longer typedefs);
+  `ClayColors.ground`, `groundShade`, `ink`, `inkSecondary`, `inkDisabled`, `accentInk`, `dangerInk`,
+  `chosenInkSecondary`, `risenInkSecondary`, `inkQuiet`, `wellAccentInk` and `tagInks`, and their parameters, are
+  `background`, `backgroundShade`, `text`, `textSecondary`, `textDisabled`, `accentText`, `dangerText`,
+  `chosenTextSecondary`, `risenTextSecondary`, `textQuiet`, `wellAccentText` and `tagTextColors`; `ClayTextTheme.inFace`
+  is `inTypeface`, and `ClayTextTheme.from(ink:, secondaryInk:)` is `color:, secondaryColor:`; `ClaySurface.face`,
+  `AnimatedClaySurface.face` and `ClayEntryWell.face`, and `face:`, are `decoration`; `claySignalSide(ground:)` and
+  `claySignalDecoration(ground:)` are `background:`; `clayScalerToFit(room:)` is `maxWidth:`; `claySignalFace`,
+  `clayStyledFace`, `clayEntryFace`, `clayMenuFace`, `clayWordsOf`, `clayFieldWords` and `clayWidgetsWords` are
+  `claySignalDecoration`, `clayStyledDecoration`, `clayEntryDecoration`, `clayMenuDecoration`, `clayTextOf`,
+  `clayFieldText` and ui_core's `RawWidgetsLocalizations.widgetsDelegate` (below).
+- **`clayMaterialWords` and `clayCupertinoWords` are gone** (deprecated in 4.1.0), with no replacement: the delegates
+  above are what an app with Material or Cupertino widgets gives.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x gave them in English, read right to left in
+  Arabic, Persian, Hebrew and Urdu; a reorderable list's actions, say, are now read in the reader's language.
+  `clayWidgetsLocalizationsDelegate` is now ui_core's `RawWidgetsLocalizations.widgetsDelegate` and is deprecated for it
+  (`dart fix --apply` moves it); it goes in 6.0.
+- **Required again.** `ClayColors(background:, backgroundShade:, text:, textSecondary:, textDisabled:, accentText:,
+  dangerText:)`, `ClayTextTheme.from(color:, secondaryColor:)`, `ClaySurface(decoration:)`,
+  `AnimatedClaySurface(decoration:)`, `ClayEntryWell(decoration:)` and `clayScalerToFit(maxWidth:)` are required, as
+  their old names were in 4.0.
+
+### Also
+
+- `ClayColors.copyWith(text:)` and `copyWith(background:)` work out the tones that follow them (`chosenTextSecondary`,
+  `risenTextSecondary`, `textQuiet`, `tagTextColors`) again, as `ink:` and `ground:` did in 4.0; under 4.1's new names
+  they kept the old palette's.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

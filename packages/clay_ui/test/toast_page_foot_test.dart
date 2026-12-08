@@ -12,7 +12,6 @@ import 'dart:ui' as ui;
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _height = 844.0;
 final _stage = GlobalKey();
@@ -30,7 +29,7 @@ Future<GlobalKey> _page(
   addTearDown(tester.view.reset);
   final page = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, navigator) => RepaintBoundary(
         key: _stage,
         child: Directionality(

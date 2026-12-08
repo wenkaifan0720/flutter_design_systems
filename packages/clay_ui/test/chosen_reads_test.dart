@@ -6,7 +6,6 @@
 import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _briefs = {
   'navy': Color(0xFF1F3A68),
@@ -31,7 +30,7 @@ Future<void> _show(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, app) => ClayTheme(data: theme, child: app!),
       home: Align(
         alignment: Alignment.topLeft,

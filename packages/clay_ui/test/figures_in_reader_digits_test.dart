@@ -4,7 +4,6 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 final _latin = RegExp('[0-9]');
@@ -15,7 +14,7 @@ Future<void> _show(WidgetTester tester, Widget part) async {
   tester.view.physicalSize = const Size(390 * 2, 844 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, app) =>
           ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
       home: Localizations(

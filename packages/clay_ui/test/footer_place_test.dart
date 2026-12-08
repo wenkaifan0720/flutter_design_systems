@@ -8,7 +8,6 @@
 // its last field, fixed to the window's foot.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Finder _face(Finder of) =>
     find.descendant(of: of, matching: find.byType(ClaySurface)).first;
@@ -25,7 +24,7 @@ Future<void> _pump(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, app) => ClayTheme(
         data: ClayThemeData.clay(Brightness.light),
         child: Directionality(textDirection: direction, child: app!),

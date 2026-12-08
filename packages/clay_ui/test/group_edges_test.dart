@@ -4,14 +4,13 @@
 // from the words.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   setUpAll(clayLoadFonts);
   for (final direction in TextDirection.values) {
     testWidgets('one edge down a page, ${direction.name}', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        ClayApp(
           builder: (context, child) => Directionality(
             textDirection: direction,
             child: ClayHost(child: child!),

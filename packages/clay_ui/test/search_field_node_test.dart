@@ -4,9 +4,8 @@
 // the field still looks focused.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
-Widget _app() => MaterialApp(
+Widget _app() => ClayApp(
   builder: (context, app) =>
       ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
   home: const Padding(

@@ -4,7 +4,6 @@
 // one by one put a key under "Piranesi" and beside "Middlemarch".
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _books = [
   ('The Left Hand of Darkness', 'Ursula K. Le Guin · Reading'),
@@ -40,7 +39,7 @@ Future<void> _show(
     ],
   );
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

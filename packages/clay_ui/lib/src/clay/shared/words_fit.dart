@@ -45,12 +45,8 @@ TextScaler clayScalerToFit(
   TextScaler scaler, {
   required double fontSize,
   required double widest,
-  double? maxWidth,
-  @Deprecated('Use maxWidth. This was deprecated in clay_ui 4.1.0.')
-  double? room,
+  required double maxWidth,
 }) {
-  assert(maxWidth != null || room != null);
-  maxWidth ??= room!;
   if (widest <= maxWidth || widest <= 0 || maxWidth <= 1) return scaler;
   // A pixel spare: text widths round, and a word a hair too wide breaks.
   final factor = scaler.scale(fontSize) / fontSize * (maxWidth - 1) / widest;

@@ -6,7 +6,6 @@
 // save" snippet does.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 class _Form extends StatefulWidget {
@@ -65,10 +64,10 @@ void main() {
     addTearDown(title.dispose);
     final added = <String>[];
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => ClayHost(child: child!),
-        home: Scaffold(
-          body: _Form(formKey: key, title: title, onAdd: added.add),
+      ClayApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: _Form(formKey: key, title: title, onAdd: added.add),
         ),
       ),
     );

@@ -3,7 +3,6 @@
 // to a screen reader. It showed the whole date, weekday and all.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 void main() {
@@ -14,7 +13,7 @@ void main() {
     final day = DateTime(2026, 10, 2);
     late RawWidgetsLocalizations words;
     await tester.pumpWidget(
-      MaterialApp(
+      ClayApp(
         builder: (context, app) =>
             ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
         home: Builder(

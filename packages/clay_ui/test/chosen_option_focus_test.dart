@@ -3,14 +3,12 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
-Widget _app(Widget home, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
-      builder: (context, app) =>
-          ClayTheme(data: ClayThemeData.clay(brightness), child: app!),
-      home: home,
-    );
+Widget _app(Widget home, {Brightness brightness = Brightness.light}) => ClayApp(
+  builder: (context, app) =>
+      ClayTheme(data: ClayThemeData.clay(brightness), child: app!),
+  home: home,
+);
 
 void _phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(390, 844);

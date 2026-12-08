@@ -3,7 +3,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -41,17 +41,6 @@ ClaySurfaceDecoration clayEntryDecoration(
     focus: focused || error ? 1 : 0,
   );
 }
-
-/// The same as [clayEntryDecoration].
-@Deprecated('Use clayEntryDecoration. This was deprecated in clay_ui 4.1.0.')
-ClaySurfaceDecoration clayEntryFace(
-  ClayThemeData theme,
-  Set<WidgetState> states, {
-  Color? fill,
-  Color? edge,
-  double? radius,
-}) =>
-    clayEntryDecoration(theme, states, fill: fill, edge: edge, radius: radius);
 
 /// Keeps [builder] rebuilt as [focusNode] gains and loses the focus.
 class ClayOnFocus extends StatelessWidget {
@@ -253,9 +242,7 @@ class ClayEntryWell extends StatelessWidget {
   /// A well around [child].
   const ClayEntryWell({
     super.key,
-    ClaySurfaceDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
-    ClaySurfaceDecoration? face,
+    required this.decoration,
     required this.child,
     this.focusNode,
     this.enabled = true,
@@ -263,22 +250,10 @@ class ClayEntryWell extends StatelessWidget {
     this.trailing,
     this.height,
     this.style,
-  }) : assert((decoration ?? face) != null, 'ClayEntryWell needs decoration.'),
-       decoration =
-           decoration ??
-           face ??
-           const ClaySurfaceDecoration(
-             color: Color(0x00000000),
-             shade: Color(0x00000000),
-             light: Color(0x00000000),
-           );
+  });
 
   /// How the well is painted ([clayEntryDecoration]).
   final ClaySurfaceDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in clay_ui 4.1.0.')
-  ClaySurfaceDecoration get face => decoration;
 
   /// The text ([ClayEntryText]).
   final Widget child;

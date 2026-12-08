@@ -7,7 +7,6 @@ import 'package:clay_ui/clay_ui.dart';
 import 'package:clay_ui/src/clay/shared/menu.dart' show ClayMenuRow;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 /// The labels of the rows lit by the keys: [WidgetState.focused] reaches
 /// them as a ring.
@@ -23,7 +22,7 @@ void main() {
   testWidgets('a combobox a press opened rings no option; a key brings the '
       'ring', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      ClayApp(
         builder: (context, app) =>
             ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
         home: Padding(

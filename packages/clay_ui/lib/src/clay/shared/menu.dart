@@ -547,11 +547,6 @@ ClaySurfaceDecoration clayMenuDecoration(ClayThemeData theme) {
   );
 }
 
-/// The same as [clayMenuDecoration].
-@Deprecated('Use clayMenuDecoration. This was deprecated in clay_ui 4.1.0.')
-ClaySurfaceDecoration clayMenuFace(ClayThemeData theme) =>
-    clayMenuDecoration(theme);
-
 /// The well a menu's row comes up on: the panel's corners, in the outline
 /// [layered] gives it, less the panel's inset (family rule 8).
 ClaySurfaceDecoration clayMenuRowWell(

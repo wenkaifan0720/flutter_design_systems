@@ -4,7 +4,6 @@
 // between them. With no bar it starts a large step below the status bar.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _body = Key('body');
 
@@ -14,7 +13,7 @@ Future<void> _pump(WidgetTester tester, {required bool bar}) async {
   tester.view.padding = const FakeViewPadding(top: 47);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, app) =>
           ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
       home: ClayScreen(

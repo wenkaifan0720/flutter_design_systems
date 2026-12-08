@@ -8,10 +8,9 @@ import 'dart:ui' show CheckedState;
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _show(WidgetTester tester, Widget row) => tester.pumpWidget(
-  MaterialApp(
+  ClayApp(
     builder: (context, app) =>
         ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
     home: ClayScreen(body: ClayGroup(children: [row])),

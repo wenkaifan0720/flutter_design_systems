@@ -4,13 +4,12 @@
 // field has them as the hint of its one node, named by its label.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _help = 'Shown on Today';
 const _error = 'Name the habit';
 
-Widget _app(Widget field) => MaterialApp(
+Widget _app(Widget field) => ClayApp(
   builder: (context, app) =>
       ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
   home: Center(child: SizedBox(width: 360, child: field)),

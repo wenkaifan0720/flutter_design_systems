@@ -133,10 +133,7 @@ BorderSide? claySignalSide(
   RawStyleOf style,
   ClayThemeData theme, {
   Color? background,
-  @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
-  Color? ground,
 }) {
-  background ??= ground;
   final error = style.states.contains(WidgetState.error);
   final disabled = style.states.contains(WidgetState.disabled);
   if (!error && !disabled) return null;
@@ -173,30 +170,10 @@ ClaySurfaceDecoration claySignalDecoration(
   ClayThemeData theme,
   RawStyleOf style, {
   Color? background,
-  @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
-  Color? ground,
 }) {
-  background ??= ground;
   final side = claySignalSide(style, theme, background: background);
   return side == null ? decoration : decoration.copyWith(side: side);
 }
-
-/// The same as [claySignalDecoration].
-@Deprecated('Use claySignalDecoration. This was deprecated in clay_ui 4.1.0.')
-ClaySurfaceDecoration claySignalFace(
-  ClaySurfaceDecoration decoration,
-  ClayThemeData theme,
-  RawStyleOf style, {
-  Color? background,
-  @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
-  Color? ground,
-}) => claySignalDecoration(
-  decoration,
-  theme,
-  style,
-  background: background,
-  ground: ground,
-);
 
 /// [decoration] with the corners, the outline, the line, the depth and the
 /// shadows a part's style gives it ([clayCornerRadius] from the surface's own
@@ -240,16 +217,6 @@ ClaySurfaceDecoration clayStyledDecoration(
   );
   return depth == null ? styled : clayAtDepth(styled, depth);
 }
-
-/// The same as [clayStyledDecoration].
-@Deprecated('Use clayStyledDecoration. This was deprecated in clay_ui 4.1.0.')
-ClaySurfaceDecoration clayStyledFace(
-  ClaySurfaceDecoration decoration,
-  ClayThemeData theme,
-  RawStyleOf layered,
-  RawCorner base, {
-  double? own,
-}) => clayStyledDecoration(decoration, theme, layered, base, own: own);
 
 /// [decoration] standing [depth] times as far from the background as Clay draws it,
 /// its light, shade and shadow as much stronger or fainter: 0 lies flat on

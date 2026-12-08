@@ -6,7 +6,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _heading = 'Morning';
 const _body = 'Three habits left today';
@@ -32,9 +31,9 @@ Widget _host(Widget child) =>
 
 final _mountings = <String, Widget Function()>{
   'over the app, round the frame': () =>
-      MaterialApp(builder: (context, app) => _host(app!), home: _frame()),
-  'as the page, round the frame': () => MaterialApp(home: _host(_frame())),
-  'as the page, round the words': () => MaterialApp(home: _host(_words())),
+      ClayApp(builder: (context, app) => _host(app!), home: _frame()),
+  'as the page, round the frame': () => ClayApp(home: _host(_frame())),
+  'as the page, round the words': () => ClayApp(home: _host(_words())),
 };
 
 void _expectApart(WidgetTester tester) {

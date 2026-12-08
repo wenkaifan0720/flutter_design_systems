@@ -1,7 +1,7 @@
 // Every page of Clay's gallery builds and lays out on a phone and a desk, by day and by night, and at 200% text on a
 // phone, with nothing thrown and nothing leaked; at 200% nothing overflows its row or column (DesignOverflowCheck).
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 

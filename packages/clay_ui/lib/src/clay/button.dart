@@ -226,13 +226,9 @@ class ClayButton extends StatelessWidget {
 /// ```dart
 /// const ClayButtonSurface(states: {}, kind: ClayButtonKind.filled, child: Text('Save'))
 /// ```
-typedef ClayButtonSurface = ClayButtonFace;
-
-/// The same as [ClayButtonSurface], under its old name.
-@Deprecated('Use ClayButtonSurface. This was deprecated in clay_ui 4.1.0.')
-class ClayButtonFace extends StatelessWidget {
+class ClayButtonSurface extends StatelessWidget {
   /// The surface of a key of [kind] reading [child].
-  const ClayButtonFace({
+  const ClayButtonSurface({
     super.key,
     required this.child,
     required this.states,

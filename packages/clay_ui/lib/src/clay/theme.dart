@@ -6,16 +6,14 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'display.dart' show ClayTagTone;
 import 'fonts.dart';
 import 'shared/glyph_slot.dart';
-import 'shared/platform_words.dart';
 import 'page_transitions.dart';
 
 /// How one part of Clay looks, as Material's `ButtonStyle` is: every slot a
@@ -315,33 +313,20 @@ class ClayColors with Diagnosticable {
   /// Colours given one by one.
   const ClayColors({
     required this.brightness,
-    Color? background,
-    @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
-    Color? ground,
-    Color? backgroundShade,
-    @Deprecated('Use backgroundShade. This was deprecated in clay_ui 4.1.0.')
-    Color? groundShade,
+    required this.background,
+    required this.backgroundShade,
     required this.clay,
     required this.clayShade,
     required this.well,
-    Color? text,
-    @Deprecated('Use text. This was deprecated in clay_ui 4.1.0.') Color? ink,
-    Color? textSecondary,
-    @Deprecated('Use textSecondary. This was deprecated in clay_ui 4.1.0.')
-    Color? inkSecondary,
-    Color? textDisabled,
-    @Deprecated('Use textDisabled. This was deprecated in clay_ui 4.1.0.')
-    Color? inkDisabled,
+    required this.text,
+    required this.textSecondary,
+    required this.textDisabled,
     required this.accent,
     required this.onAccent,
-    Color? accentText,
-    @Deprecated('Use accentText. This was deprecated in clay_ui 4.1.0.')
-    Color? accentInk,
+    required this.accentText,
     required this.danger,
     required this.onDanger,
-    Color? dangerText,
-    @Deprecated('Use dangerText. This was deprecated in clay_ui 4.1.0.')
-    Color? dangerInk,
+    required this.dangerText,
     required this.success,
     required this.focus,
     required this.inverse,
@@ -351,63 +336,22 @@ class ClayColors with Diagnosticable {
     required this.tints,
     this.paletteTint = ClayTint.lilac,
     Color? chosenTextSecondary,
-    @Deprecated(
-      'Use chosenTextSecondary. This was deprecated in clay_ui 4.1.0.',
-    )
-    Color? chosenInkSecondary,
     Color? risenTextSecondary,
-    @Deprecated('Use risenTextSecondary. This was deprecated in clay_ui 4.1.0.')
-    Color? risenInkSecondary,
     Color? textQuiet,
-    @Deprecated('Use textQuiet. This was deprecated in clay_ui 4.1.0.')
-    Color? inkQuiet,
     Color? wellAccentText,
-    @Deprecated('Use wellAccentText. This was deprecated in clay_ui 4.1.0.')
-    Color? wellAccentInk,
     Map<ClayTagTone, Color>? tagTextColors,
-    @Deprecated('Use tagTextColors. This was deprecated in clay_ui 4.1.0.')
-    Map<ClayTagTone, Color>? tagInks,
-  }) : assert(
-         (dangerText ?? dangerInk) != null,
-         'ClayColors needs dangerText.',
-       ),
-       dangerText = dangerText ?? dangerInk ?? const Color(0x00000000),
-       assert(
-         (accentText ?? accentInk) != null,
-         'ClayColors needs accentText.',
-       ),
-       accentText = accentText ?? accentInk ?? const Color(0x00000000),
-       assert(
-         (textDisabled ?? inkDisabled) != null,
-         'ClayColors needs textDisabled.',
-       ),
-       textDisabled = textDisabled ?? inkDisabled ?? const Color(0x00000000),
-       assert(
-         (textSecondary ?? inkSecondary) != null,
-         'ClayColors needs textSecondary.',
-       ),
-       textSecondary = textSecondary ?? inkSecondary ?? const Color(0x00000000),
-       assert((text ?? ink) != null, 'ClayColors needs text.'),
-       text = text ?? ink ?? const Color(0x00000000),
-       assert(
-         (backgroundShade ?? groundShade) != null,
-         'ClayColors needs backgroundShade.',
-       ),
-       backgroundShade =
-           backgroundShade ?? groundShade ?? const Color(0x00000000),
-       assert((background ?? ground) != null, 'ClayColors needs background.'),
-       background = background ?? ground ?? const Color(0x00000000), // The tones Clay's palettes set for what they sit on; null falls back
+  }) : // The tones Clay's palettes set for what they sit on; null falls back
        // to the base colour (see each getter).
        // ignore: prefer_initializing_formals
-       _chosenInkSecondary = chosenTextSecondary ?? chosenInkSecondary,
+       _chosenInkSecondary = chosenTextSecondary,
        // ignore: prefer_initializing_formals
-       _risenInkSecondary = risenTextSecondary ?? risenInkSecondary,
+       _risenInkSecondary = risenTextSecondary,
        // ignore: prefer_initializing_formals
-       _inkQuiet = textQuiet ?? inkQuiet,
+       _inkQuiet = textQuiet,
        // ignore: prefer_initializing_formals
-       _wellAccentInk = wellAccentText ?? wellAccentInk,
+       _wellAccentInk = wellAccentText,
        // ignore: prefer_initializing_formals
-       _tagInks = tagTextColors ?? tagInks;
+       _tagInks = tagTextColors;
 
   /// Clay in light mode: white clay on a pale lilac background, a coral accent.
   const ClayColors.light()
@@ -482,16 +426,8 @@ class ClayColors with Diagnosticable {
   /// The pale background every part floats above, and the page's colour.
   final Color background;
 
-  /// The same as [background].
-  @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
-  Color get ground => background;
-
   /// The hue of a shadow cast on the background by neutral clay: never grey.
   final Color backgroundShade;
-
-  /// The same as [backgroundShade].
-  @Deprecated('Use backgroundShade. This was deprecated in clay_ui 4.1.0.')
-  Color get groundShade => backgroundShade;
 
   /// The neutral clay most parts are made of (groups, keys, menus).
   final Color clay;
@@ -505,24 +441,12 @@ class ClayColors with Diagnosticable {
   /// Words and glyphs.
   final Color text;
 
-  /// The same as [text].
-  @Deprecated('Use text. This was deprecated in clay_ui 4.1.0.')
-  Color get ink => text;
-
   /// Secondary words: subtitles, help, captions.
   final Color textSecondary;
-
-  /// The same as [textSecondary].
-  @Deprecated('Use textSecondary. This was deprecated in clay_ui 4.1.0.')
-  Color get inkSecondary => textSecondary;
 
   /// Words and glyphs of a part turned off: still there to be read on the
   /// background, the clay and the well, and clearly quieter than [textSecondary].
   final Color textDisabled;
-
-  /// The same as [textDisabled].
-  @Deprecated('Use textDisabled. This was deprecated in clay_ui 4.1.0.')
-  Color get inkDisabled => textDisabled;
 
   /// The one confident accent: the primary key, what is on or chosen.
   final Color accent;
@@ -533,10 +457,6 @@ class ClayColors with Diagnosticable {
   /// The accent as words on the background or on clay (a link, a text key).
   final Color accentText;
 
-  /// The same as [accentText].
-  @Deprecated('Use accentText. This was deprecated in clay_ui 4.1.0.')
-  Color get accentInk => accentText;
-
   /// The clay of an action that destroys.
   final Color danger;
 
@@ -545,10 +465,6 @@ class ClayColors with Diagnosticable {
 
   /// Danger as words on the background or on clay.
   final Color dangerText;
-
-  /// The same as [dangerText].
-  @Deprecated('Use dangerText. This was deprecated in clay_ui 4.1.0.')
-  Color get dangerInk => dangerText;
 
   /// A done or healthy state's words and glyphs.
   final Color success;
@@ -584,36 +500,24 @@ class ClayColors with Diagnosticable {
   /// plate; a palette of an app's own takes [textSecondary] as it is.
   Color get chosenTextSecondary => _chosenInkSecondary ?? textSecondary;
 
-  /// The same as [chosenTextSecondary].
-  @Deprecated('Use chosenTextSecondary. This was deprecated in clay_ui 4.1.0.')
-  Color get chosenInkSecondary => chosenTextSecondary;
   final Color? _chosenInkSecondary;
 
   /// Secondary words on risen clay (a time picker's colon on its pill);
   /// [textSecondary] unless given. Clay's night palette gives a lighter lilac.
   Color get risenTextSecondary => _risenInkSecondary ?? textSecondary;
 
-  /// The same as [risenTextSecondary].
-  @Deprecated('Use risenTextSecondary. This was deprecated in clay_ui 4.1.0.')
-  Color get risenInkSecondary => risenTextSecondary;
   final Color? _risenInkSecondary;
 
   /// Quiet words still there to be seen, below [textSecondary]: a calendar's
   /// days of the months beside; [textDisabled] unless given.
   Color get textQuiet => _inkQuiet ?? textDisabled;
 
-  /// The same as [textQuiet].
-  @Deprecated('Use textQuiet. This was deprecated in clay_ui 4.1.0.')
-  Color get inkQuiet => textQuiet;
   final Color? _inkQuiet;
 
   /// The accent's words on a well (a menu's chosen row under the pointer or
   /// the keys); [accentText] unless given.
   Color get wellAccentText => _wellAccentInk ?? accentText;
 
-  /// The same as [wellAccentText].
-  @Deprecated('Use wellAccentText. This was deprecated in clay_ui 4.1.0.')
-  Color get wellAccentInk => wellAccentText;
   final Color? _wellAccentInk;
 
   /// A tag's words by its tone, on the tag's fill: neutral [textSecondary],
@@ -628,9 +532,6 @@ class ClayColors with Diagnosticable {
     ...?_tagInks,
   };
 
-  /// The same as [tagTextColors].
-  @Deprecated('Use tagTextColors. This was deprecated in clay_ui 4.1.0.')
-  Map<ClayTagTone, Color> get tagInks => tagTextColors;
   final Map<ClayTagTone, Color>? _tagInks;
 
   /// The pastel [tint].
@@ -706,32 +607,19 @@ class ClayColors with Diagnosticable {
   ClayColors copyWith({
     Brightness? brightness,
     Color? background,
-    @Deprecated('Use background. This was deprecated in clay_ui 4.1.0.')
-    Color? ground,
     Color? backgroundShade,
-    @Deprecated('Use backgroundShade. This was deprecated in clay_ui 4.1.0.')
-    Color? groundShade,
     Color? clay,
     Color? clayShade,
     Color? well,
     Color? text,
-    @Deprecated('Use text. This was deprecated in clay_ui 4.1.0.') Color? ink,
     Color? textSecondary,
-    @Deprecated('Use textSecondary. This was deprecated in clay_ui 4.1.0.')
-    Color? inkSecondary,
     Color? textDisabled,
-    @Deprecated('Use textDisabled. This was deprecated in clay_ui 4.1.0.')
-    Color? inkDisabled,
     Color? accent,
     Color? onAccent,
     Color? accentText,
-    @Deprecated('Use accentText. This was deprecated in clay_ui 4.1.0.')
-    Color? accentInk,
     Color? danger,
     Color? onDanger,
     Color? dangerText,
-    @Deprecated('Use dangerText. This was deprecated in clay_ui 4.1.0.')
-    Color? dangerInk,
     Color? success,
     Color? focus,
     Color? inverse,
@@ -741,38 +629,26 @@ class ClayColors with Diagnosticable {
     Map<ClayTint, Color>? tints,
     ClayTint? paletteTint,
     Color? chosenTextSecondary,
-    @Deprecated(
-      'Use chosenTextSecondary. This was deprecated in clay_ui 4.1.0.',
-    )
-    Color? chosenInkSecondary,
     Color? risenTextSecondary,
-    @Deprecated('Use risenTextSecondary. This was deprecated in clay_ui 4.1.0.')
-    Color? risenInkSecondary,
     Color? textQuiet,
-    @Deprecated('Use textQuiet. This was deprecated in clay_ui 4.1.0.')
-    Color? inkQuiet,
     Color? wellAccentText,
-    @Deprecated('Use wellAccentText. This was deprecated in clay_ui 4.1.0.')
-    Color? wellAccentInk,
     Map<ClayTagTone, Color>? tagTextColors,
-    @Deprecated('Use tagTextColors. This was deprecated in clay_ui 4.1.0.')
-    Map<ClayTagTone, Color>? tagInks,
   }) => ClayColors(
     brightness: brightness ?? this.brightness,
-    background: background ?? ground ?? this.background,
-    backgroundShade: backgroundShade ?? groundShade ?? this.backgroundShade,
+    background: background ?? this.background,
+    backgroundShade: backgroundShade ?? this.backgroundShade,
     clay: clay ?? this.clay,
     clayShade: clayShade ?? this.clayShade,
     well: well ?? this.well,
-    text: text ?? ink ?? this.text,
-    textSecondary: textSecondary ?? inkSecondary ?? this.textSecondary,
-    textDisabled: textDisabled ?? inkDisabled ?? this.textDisabled,
+    text: text ?? this.text,
+    textSecondary: textSecondary ?? this.textSecondary,
+    textDisabled: textDisabled ?? this.textDisabled,
     accent: accent ?? this.accent,
     onAccent: onAccent ?? this.onAccent,
-    accentText: accentText ?? accentInk ?? this.accentText,
+    accentText: accentText ?? this.accentText,
     danger: danger ?? this.danger,
     onDanger: onDanger ?? this.onDanger,
-    dangerText: dangerText ?? dangerInk ?? this.dangerText,
+    dangerText: dangerText ?? this.dangerText,
     success: success ?? this.success,
     focus: focus ?? this.focus,
     inverse: inverse ?? this.inverse,
@@ -785,30 +661,27 @@ class ClayColors with Diagnosticable {
     // either: the new colours are then used as given.
     chosenTextSecondary:
         chosenTextSecondary ??
-        chosenInkSecondary ??
-        (_none([brightness, textSecondary, clay, ink, accent])
+        (_none([brightness, textSecondary, clay, text, accent])
             ? _chosenInkSecondary
             : null),
     risenTextSecondary:
         risenTextSecondary ??
-        risenInkSecondary ??
-        (_none([brightness, textSecondary, clay, ink])
+        (_none([brightness, textSecondary, clay, text])
             ? _risenInkSecondary
             : null),
     textQuiet:
         textQuiet ??
-        inkQuiet ??
-        (_none([brightness, textDisabled, clay, ground]) ? _inkQuiet : null),
+        (_none([brightness, textDisabled, clay, background])
+            ? _inkQuiet
+            : null),
     wellAccentText:
         wellAccentText ??
-        wellAccentInk ??
         (_none([brightness, accentText, well]) ? _wellAccentInk : null),
     tagTextColors:
         tagTextColors ??
-        tagInks ??
         (_none([
               brightness,
-              ink,
+              text,
               textSecondary,
               accentText,
               dangerText,
@@ -979,20 +852,10 @@ class ClayTextTheme with Diagnosticable {
   /// [ThemeData.fontFamilyFallback] does: the typefaces a script the typeface lacks
   /// is drawn in (a Japanese surface for Japanese words, say).
   factory ClayTextTheme.from({
-    Color? color,
-    @Deprecated('Use color. This was deprecated in clay_ui 4.1.0.') Color? ink,
-    Color? secondaryColor,
-    @Deprecated('Use secondaryColor. This was deprecated in clay_ui 4.1.0.')
-    Color? secondaryInk,
+    required Color color,
+    required Color secondaryColor,
     RawTypeface typeface = ClayThemeData.rubik,
   }) {
-    assert(color != null || ink != null, 'ClayTextTheme.from needs color.');
-    assert(
-      secondaryColor != null || secondaryInk != null,
-      'ClayTextTheme.from needs secondaryColor.',
-    );
-    color ??= ink!;
-    secondaryColor ??= secondaryInk!;
     TextStyle s(double size, double height, FontWeight weight, Color colour) =>
         TextStyle(
           // The package's name prefixes the face by hand
@@ -1096,10 +959,6 @@ class ClayTextTheme with Diagnosticable {
       caption: f(caption),
     );
   }
-
-  /// The same as [inTypeface].
-  @Deprecated('Use inTypeface. This was deprecated in clay_ui 4.1.0.')
-  ClayTextTheme inFace(RawTypeface typeface) => inTypeface(typeface);
 
   List<TextStyle> get _all => [
     display,
@@ -2677,7 +2536,7 @@ class ClayTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    Widget under = _InheritedClayTheme(
+    return _InheritedClayTheme(
       theme: this,
       child: ScrollConfiguration(
         behavior: ClayScrollBehavior(colors.textSecondary),
@@ -2704,37 +2563,6 @@ class ClayTheme extends StatelessWidget {
         ),
       ),
     );
-    // Material's and Cupertino's words, for an app's own Material and
-    // Cupertino widgets under it. An app with neither gets
-    // Clay's own (English), never a throw; an app that has them keeps its
-    // own.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              clayMaterialWords,
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              clayCupertinoWords,
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
-    return under;
   }
 
   @override

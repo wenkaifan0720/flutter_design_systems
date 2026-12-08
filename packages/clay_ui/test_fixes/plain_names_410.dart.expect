@@ -53,7 +53,17 @@ void calls(
   final f4 = clayMenuDecoration;
   final f5 = clayTextOf;
   final f6 = clayFieldText;
-  print(clayWidgetsLocalizationsDelegate);
+  print(RawWidgetsLocalizations.widgetsDelegate);
+  print(RawWidgetsLocalizations.widgetsDelegate);
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(
+    const ClayFace(
+      color: Color(0xFFEEEEEE),
+      shade: Color(0xFFCCCCCC),
+      light: Color(0xFFFFFFFF),
+    ),
+  );
   ClayButtonSurface? t7;
   ClaySurfaceDecoration? t8;
   print(ClayTextTheme.from(color: a5, secondaryColor: a5));

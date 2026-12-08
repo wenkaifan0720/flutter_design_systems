@@ -5,10 +5,9 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/platform_words.dart';
 import 'shared/page_column.dart';
 import 'navigation.dart';
 import 'overlays.dart';
@@ -123,14 +122,16 @@ class ClayHost extends StatelessWidget {
 }
 
 /// A Clay app: Flutter's [WidgetsApp] with what Clay asks of it, as
-/// `CupertinoApp` is Cupertino's. It hosts the app in [ClayHost] (the theme
-/// for the brightness in force, the layer toasts show in, the background), raises
+/// `CupertinoApp` is Cupertino's. It hosts the app in [ClayHost] (the theme for
+/// the brightness in force, the layer toasts show in, the background), raises
 /// each route and named route in Clay's page change (the iOS swipe back
 /// included), gives Hero flights their controller, scrolls with Clay's bar
 /// ([ClayScrollBehavior]), and gives the parts their words: ui_core's
-/// [RawWidgetsLocalizations] in the reader's language, and the Material and
-/// Cupertino words a text field's selection menu reads. An app needs no
-/// other app widget and no Material import.
+/// [RawWidgetsLocalizations.delegates], its own words and Flutter's widget
+/// words in the reader's language. An app needs no other app widget and no
+/// Material import. Material or Cupertino widgets of the app's own under it
+/// read their own words: the app adds their delegates to
+/// [localizationsDelegates].
 ///
 /// [theme] and [darkTheme] are the themes in light and dark mode; either left
 /// out is [palette] in that brightness (Clay's own palette when [palette] is
@@ -310,7 +311,7 @@ class ClayApp extends StatefulWidget {
   final Locale? locale;
 
   /// The app's own delegates, ahead of Clay's: one for a type Clay also
-  /// gives (Material's words, say) is the one used.
+  /// gives (Flutter's widget words, say) is the one used.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -403,14 +404,10 @@ class _ClayAppState extends State<ClayApp> {
       widget.routerDelegate != null || widget.routerConfig != null;
 
   // The app's delegates first (the first of a type is the one loaded), then
-  // ui_core's words and the Material and Cupertino words Clay's text field
-  // and its selection menu read.
+  // ui_core's words and Flutter's widget words, both in ui_core's languages.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    clayWidgetsLocalizationsDelegate,
-    clayMaterialWords,
-    clayCupertinoWords,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   Color get _color =>

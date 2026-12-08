@@ -3,11 +3,9 @@
 // (and for the values a step up and down reach) from semanticFormatterCallback.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _pump(WidgetTester tester, Widget slider) => tester.pumpWidget(
-  MaterialApp(
-    builder: (context, child) => ClayHost(child: child!),
+  ClayApp(
     home: Center(child: SizedBox(width: 300, child: slider)),
   ),
 );

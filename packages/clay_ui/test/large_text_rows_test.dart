@@ -8,7 +8,6 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _show(
   WidgetTester tester,
@@ -21,7 +20,7 @@ Future<void> _show(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ClayApp(
       builder: (context, app) => ClayTheme(
         data: ClayThemeData.clay(Brightness.light),
         child: MediaQuery.withClampedTextScaling(
