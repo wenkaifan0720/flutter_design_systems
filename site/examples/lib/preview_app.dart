@@ -184,18 +184,53 @@ class _PreviewState extends State<Preview> {
                   ),
           ),
         );
-        if (look == null) {
-          return MaterialApp(debugShowCheckedModeBanner: false, home: home);
-        }
-        return look.wrapTheme(
-          brightness,
-          params['preset'],
-          params['palette'],
-          _navigator,
-          wrap,
-          home,
+        return _OneAppAtATime(
+          app: (_lookId, look == null),
+          child: look == null
+              ? MaterialApp(debugShowCheckedModeBanner: false, home: home)
+              : look.wrapTheme(
+                  brightness,
+                  params['preset'],
+                  params['palette'],
+                  _navigator,
+                  wrap,
+                  home,
+                ),
         );
       },
     );
+  }
+}
+
+/// [child], with a blank frame between one app and the next.
+///
+/// As a route appears, Flutter's web engine focuses its first text field
+/// while the frame's semantics are sent, and the framework then looks for the
+/// view's first focus. If the outgoing app went in the same frame, its
+/// elements are deactivated but not yet unmounted: their focus nodes are still
+/// in the tree with detached render objects, and the search throws. A blank
+/// frame unmounts the outgoing app first.
+class _OneAppAtATime extends StatefulWidget {
+  const _OneAppAtATime({required this.app, required this.child});
+
+  /// Which app [child] is; a change shows a blank frame first.
+  final Object app;
+
+  final Widget child;
+
+  @override
+  State<_OneAppAtATime> createState() => _OneAppAtATimeState();
+}
+
+class _OneAppAtATimeState extends State<_OneAppAtATime> {
+  late Object _shown = widget.app;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.app == _shown) return widget.child;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _shown = widget.app);
+    });
+    return const SizedBox.shrink();
   }
 }
