@@ -273,7 +273,7 @@ class MinimalBottomSheet extends StatelessWidget {
   }
 
   /// [child] in the card: [card]'s decoration, clipped to [shapeOf]'s
-  /// outline. What a sheet page and a sheet on `ModalBottomSheetRoute` stand in.
+  /// outline. What a sheet page and an action sheet stand in.
   static Widget frame(
     MinimalThemeData t, {
     required bool floating,
@@ -321,8 +321,8 @@ class MinimalBottomSheet extends StatelessWidget {
     };
   }
 
-  /// The timed motion of a sheet raised on Flutter's own
-  /// `ModalBottomSheetRoute`: a hard decelerate up, a
+  /// The timed motion for a sheet an app raises on material_ui's
+  /// `ModalBottomSheetRoute` (its `sheetAnimationStyle`): a hard decelerate up, a
   /// quick accelerate away — and, through [motionOf], nothing at all under
   /// the platform's reduce-motion setting. Minimal's own sheets ([showMinimalBottomSheet], [pageRoute],
   /// [showMinimalActionSheet]) move on ui_core's spring instead
