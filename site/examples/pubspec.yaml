@@ -15,28 +15,28 @@ dependencies:
   material_ui: ^1.12.0
   cupertino_ui: ^1.1.7
   cupertino_icons: ^1.0.8
-  ui_core: ^3.2.0
+  ui_core: ^3.3.0
   web: ^1.1.0
-  appliance_ui: ^4.1.0
-  brutal_ui: ^4.1.0
-  civic_ui: ^4.1.0
-  clay_ui: ^4.1.0
-  comic_ui: ^4.1.0
-  cyberdeck_ui: ^4.1.0
-  fluent2_design_ui: ^4.1.0
-  frosted_ui: ^4.1.0
-  gloss_ui: ^4.1.0
-  keycap_ui: ^4.1.0
-  lacquer_ui: ^4.1.0
-  ledger_ui: ^4.1.0
-  material_expressive_ui: ^4.1.0
-  minimal_ui: ^4.1.0
-  neumorphism_ui: ^4.1.0
-  retro_desktop_ui: ^4.1.0
-  sketch_ui: ^4.1.0
-  studio_ui: ^4.1.0
-  terminal_ui: ^4.1.0
-  carbon_ui: ^0.2.1
+  appliance_ui: ^5.0.0
+  brutal_ui: ^5.0.0
+  civic_ui: ^5.0.0
+  clay_ui: ^5.0.0
+  comic_ui: ^5.0.0
+  cyberdeck_ui: ^5.0.0
+  fluent2_design_ui: ^5.0.0
+  frosted_ui: ^5.0.0
+  gloss_ui: ^5.0.0
+  keycap_ui: ^5.0.0
+  lacquer_ui: ^5.0.0
+  ledger_ui: ^5.0.0
+  material_expressive_ui: ^5.0.0
+  minimal_ui: ^5.0.0
+  neumorphism_ui: ^5.0.0
+  retro_desktop_ui: ^5.0.0
+  sketch_ui: ^5.0.0
+  studio_ui: ^5.0.0
+  terminal_ui: ^5.0.0
+  carbon_ui: ^5.0.0
   stint_material:
     path: ../study/material_ui
   stint_cupertino:
