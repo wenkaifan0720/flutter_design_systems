@@ -10,12 +10,13 @@
 #   <package>   release only these (in the order above); by default, every published package of the workspace.
 #
 # A package whose version pub.dev lists already, or whose tag exists, is skipped. Before a package is staged, pub must
-# resolve each package of this repository it depends on at the version this run published (tool/pub_resolves.sh, tried
-# every 30 seconds for up to 15 minutes): pub.dev's listing names a version minutes before pub is always served it. The
-# stage then waits as long for its own fetch of the listing, which can lag pub's. A package's cached listing is dropped
-# once it is published. Publishing needs `dart pub` signed in to
-# an uploader of each package and `gh` signed in to this repository. With RELEASE_LOCK=<file> the run holds that lock
-# (lockf, or flock on Linux) for its whole length, so other release jobs on the machine wait for it.
+# resolve each package of this repository it depends on at the version this run published, three times in a row
+# (tool/pub_resolves.sh --steady 3, tried every 30 seconds for up to 15 minutes): pub.dev's listing names a version
+# minutes before pub is always served it, and one resolve can pass while the next is served the old listing. The stage
+# then waits as long for its own fetch of the listing, which can lag pub's. A package's cached listing is dropped once
+# it is published. Publishing needs `dart pub` signed in to an uploader of each package and `gh` signed in to this
+# repository. With RELEASE_LOCK=<file> the run holds that lock (lockf, or flock on Linux) for its whole length, so other
+# release jobs on the machine wait for it.
 set -euo pipefail
 
 if [[ -n "${RELEASE_LOCK:-}" && -z "${RELEASE_LOCK_HELD:-}" ]]; then
@@ -156,7 +157,7 @@ for package in "${release[@]}"; do
     needs+=("$dep" "$(sed -n 's/^version: *//p' "$root/packages/$dep/pubspec.yaml")")
   done
   if [[ ${#needs[@]} -gt 0 ]]; then
-    bash "$root/tool/pub_resolves.sh" --wait 900 "${needs[@]}" || fail "pub does not resolve what $package depends on yet"
+    bash "$root/tool/pub_resolves.sh" --wait 900 --steady 3 "${needs[@]}" || fail "pub does not resolve what $package depends on yet"
   fi
   STAGE_LISTING_WAIT=900 bash "$root/tool/stage.sh" --out "$out" "$package"
   version="$(sed -n 's/^version: *//p' "$root/packages/$package/pubspec.yaml")"

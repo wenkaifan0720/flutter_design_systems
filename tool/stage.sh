@@ -81,8 +81,8 @@ on_pub_dev() {
 }
 
 # Whether pub resolves version $2 of package $1 from pub.dev: a throwaway resolve on a fresh listing, tried again for up
-# to a minute (one failed fetch is not an answer).
-pub_resolves() { bash "$root/tool/pub_resolves.sh" --wait 60 "$1" "$2" >/dev/null 2>&1; }
+# to five minutes (one failed fetch is not an answer: pub can be served an old listing just after a resolve passed).
+pub_resolves() { bash "$root/tool/pub_resolves.sh" --wait 300 "$1" "$2" >/dev/null 2>&1; }
 
 # pub keeps each package's version listing in its cache ($PUB_CACHE/hosted/<host>/.cache/<package>-versions.json) and
 # can answer from it after an upload has changed it, so a resolve misses a version published minutes before. A
