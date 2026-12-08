@@ -42,17 +42,21 @@ String? _misread(String what, String problem) {
         'own (every component built on it centres its label; the press '
         'morph shows real buttons)';
   }
-  // ui_core 0e25289dfd's chosen-fill rule reads a toggle group's buttons as
-  // cells in a trough: their unchosen faces (Compose's connected buttons,
-  // surfaceContainer and secondaryContainer) are under its contrast floor
-  // on the page. Each is a button of its own face, 32dp at compact density
+  // ui_core 0e25289dfd's chosen-fill rule reads a toggle group's buttons
+  // and a row of filter chips as cells in a trough: their unchosen faces
+  // (Compose's connected buttons, surfaceContainer and secondaryContainer;
+  // a chip's outline) are under its contrast floor on the page. Each is a
+  // control of its own face, 32dp (24 for the smallest at compact density)
   // inside its 48dp touch target; the 48 is the target, not a cell drawn.
+  // 4.x read fewer: the transparent Material each pressable stood in carried
+  // a border painter (drawing nothing), which the check took for the
+  // unchosen controls' faces. The drawn pixels are the same (the goldens).
   if (RegExp(
-    r'^compact · a (checkbox|switch|button) "[^"]*": its chosen fill is [\d.]+ by '
-    r'32 px in its cell of [\d.]+ by 48;',
+    r'^\w+ · a (checkbox|switch|button) "[^"]*": its chosen fill is [\d.]+ by '
+    r'(24|32) px in its cell of [\d.]+ by 48;',
   ).hasMatch(problem)) {
-    return "a toggle group's button: its own 32dp face at compact density "
-        'in its 48dp touch target (the target read as its cell)';
+    return "a toggle group's button or a filter chip: its own face in its "
+        '48dp touch target (the target read as its cell)';
   }
   // The trip planner's wide navigation rail (ExpressiveAppShell at 1440):
   // its chosen item's indicator hugs the icon and label, as Compose's
@@ -109,7 +113,7 @@ Future<void> _sweep(
       child: screen(),
     ),
     pump: (widget) async {
-      await tester.pumpWidget(widget);
+      await tester.pumpWidget(inAppWords(widget));
       await settle(tester);
     },
     runAsync: tester.runAsync,

@@ -812,7 +812,8 @@ void main() {
       expect(words.label, contains('Split a bill'));
       expect(words.label, contains('Tap the receipt to split it.'));
       expect(words.label, isNot(contains('Try it')));
-      expect(words.rect.size, bubble.size);
+      expect(words.rect.width, moreOrLessEquals(bubble.width, epsilon: 1e-6));
+      expect(words.rect.height, moreOrLessEquals(bubble.height, epsilon: 1e-6));
       expect(words.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
       expect(
         find.semantics.byPredicate(

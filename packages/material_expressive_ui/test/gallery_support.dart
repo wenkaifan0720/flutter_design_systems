@@ -50,6 +50,15 @@ Future<void> loadBundledFonts() async {
   }
 }
 
+/// [child] in English with Flutter's widgets words and direction, as an app
+/// gives its pages: for a page pumped outside the example's app.
+Widget inAppWords(Widget child) => Localizations(
+  locale: const Locale('en'),
+  delegates: RawWidgetsLocalizations.delegates,
+  isApplicationLevel: true,
+  child: child,
+);
+
 /// The gallery's phone width.
 const galleryWidth = 390.0;
 
@@ -89,12 +98,8 @@ Future<void> pumpGalleryPage(
         '${page.id}/$preset/${brightness.name}'
         '${direction == null ? '' : '/${direction.name}'}',
       ),
-      // English words and direction, as an app gives the page.
-      child: Localizations(
-        locale: const Locale('en'),
-        delegates: RawWidgetsLocalizations.delegates,
-        isApplicationLevel: true,
-        child: direction == null
+      child: inAppWords(
+        direction == null
             ? built
             : Directionality(textDirection: direction, child: built),
       ),

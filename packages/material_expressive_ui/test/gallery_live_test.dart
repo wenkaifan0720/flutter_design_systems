@@ -436,7 +436,9 @@ void main() {
       final chips = galleryExamplePages.singleWhere(
         (page) => page.id == 'chips',
       );
-      await tester.pumpWidget(galleryBuildPage(picker, Brightness.light));
+      await tester.pumpWidget(
+        inAppWords(galleryBuildPage(picker, Brightness.light)),
+      );
       await settle(tester);
       final calendar = find.byType(ExpressiveDatePicker).first;
       final words = RawWidgetsLocalizations.of(tester.element(calendar));
@@ -470,7 +472,9 @@ void main() {
       focus.requestFocus();
       await tester.pump();
       expect(focus.hasFocus, isTrue);
-      await tester.pumpWidget(galleryBuildPage(chips, Brightness.light));
+      await tester.pumpWidget(
+        inAppWords(galleryBuildPage(chips, Brightness.light)),
+      );
       expect(find.byType(KitPage), findsNWidgets(2));
       expect(focus.hasFocus, isFalse);
       await tester.tapAt(point);
@@ -1097,7 +1101,9 @@ void main() {
     tester.view.physicalSize = const Size(1440, 1000);
     addTearDown(tester.view.reset);
     final sheet = galleryExamplePages.singleWhere((page) => page.id == 'sheet');
-    await tester.pumpWidget(galleryBuildPage(sheet, Brightness.light));
+    await tester.pumpWidget(
+      inAppWords(galleryBuildPage(sheet, Brightness.light)),
+    );
     await settle(tester);
     expect(find.text('Trail log · 14 March'), findsNothing);
     await tester.tap(find.text('Open the trail log'));
@@ -1114,7 +1120,9 @@ void main() {
     tester.view.physicalSize = const Size(390, 4000);
     addTearDown(tester.view.reset);
     final shape = galleryExamplePages.singleWhere((page) => page.id == 'shape');
-    await tester.pumpWidget(galleryBuildPage(shape, Brightness.light));
+    await tester.pumpWidget(
+      inAppWords(galleryBuildPage(shape, Brightness.light)),
+    );
     await settle(tester);
     for (final name in ['extraSmall', 'extraLargeIncreased', 'semiCircle']) {
       final label = find.byWidgetPredicate(
