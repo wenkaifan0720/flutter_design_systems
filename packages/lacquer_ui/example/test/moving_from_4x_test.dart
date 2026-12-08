@@ -1,5 +1,5 @@
 // CHANGELOG 5.0.0's "Moving from 4.x" lines, as an app writes them: Material
-// widgets under Keycap get their words from the app.
+// widgets under Lacquer get their words from the app.
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_test/flutter_test.dart';
