@@ -10,7 +10,6 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 Widget _app(Widget child) => Fluent2App(
   debugShowCheckedModeBanner: false,
-
   home: Builder(
     builder: (context) => ColoredBox(
       color: context.fluent2Theme.background,

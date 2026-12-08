@@ -19,7 +19,6 @@ Future<void> _stage(WidgetTester t, Widget body, {double width = 1440}) async {
   await t.pumpWidget(
     Fluent2App(
       debugShowCheckedModeBanner: false,
-
       home: Align(
         alignment: Alignment.topLeft,
         child: Padding(

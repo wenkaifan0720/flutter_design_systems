@@ -72,7 +72,6 @@ void main() {
         await t.pumpWidget(
           const Fluent2App(
             debugShowCheckedModeBanner: false,
-
             home: Fluent2Scaffold(
               topBar: Fluent2AppBar(title: Text('Home')),
               body: SizedBox(key: ValueKey('column'), height: 40),
