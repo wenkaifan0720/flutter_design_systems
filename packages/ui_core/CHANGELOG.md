@@ -1,3 +1,18 @@
+## 3.3.0-dev.1
+
+A pre-release of 3.3.0: what the design systems need to leave Material. Nothing breaks.
+
+### Added
+
+- `RawPlatformScope`: the platform ui_core's parts follow below it, as Material's widgets follow `ThemeData.platform`,
+  for a preview that draws one platform's screen on another device, or a test. `RawPlatformScope.of` gives the
+  device's platform (`defaultTargetPlatform`) where none stands above. Following it: `RawTextField`'s caret, force
+  press, screen-reader focus, default handles, default `maxLengthEnforcement`, and its menu hidden by a drag on a
+  desktop; `RawTextSelectionMenu`'s layout; the menu's words from `RawWidgetsLocalizations.of` (Apple's on iOS and
+  macOS); `RawPageRoute`'s swipe back on iOS; `RawTapTargets.of`'s input, where the targets set none; and
+  `RawHaptics.of`'s default long press. A text field's gestures and editing keys, its magnifier and spell check, iOS's
+  own menu and shortcut labels stay the device's, as they do under Material.
+
 ## 3.2.1
 
 Fixed; nothing breaks.
