@@ -3,9 +3,10 @@
 // (StudioLocalizations) for the rest, in English by default and in the app's
 // language from its delegate. A word the app passes always wins.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 class _Words extends DefaultStudioLocalizations {
   const _Words();
@@ -56,7 +57,9 @@ Future<void> _pump(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       localizationsDelegates: [if (french) const _Delegate()],
       builder: (context, app) =>
           StudioHost(brightness: Brightness.light, child: app!),

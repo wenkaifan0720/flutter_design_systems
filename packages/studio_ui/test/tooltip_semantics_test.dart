@@ -1,10 +1,11 @@
 // A tooltip's message joins the tipped control's own semantics node, as
 // the published tooltip made it: a screen reader hears the tip with the
 // control, and no node around it takes the tip instead.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _tip = 'Save to your recipes';
 
@@ -12,11 +13,13 @@ void main() {
   testWidgets('the tipped key\'s own node carries the tip', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, app) =>
             StudioHost(brightness: Brightness.light, child: app!),
-        home: Scaffold(
-          body: Center(
+        home: plainPage(
+          Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -15,12 +15,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:studio_ui/src/studio/parts/fonts.dart';
+
+import 'support/plain_page.dart';
 
 const _all = {
   'idle',
@@ -386,7 +387,9 @@ Future<void> _matrix(
       state == 'error',
     );
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, page) => StudioTheme(
           data: brightness == Brightness.dark
               ? StudioThemeData.dark()

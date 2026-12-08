@@ -170,26 +170,6 @@ class StudioSlotText extends StatelessWidget {
   }
 }
 
-/// The same as [StudioSlotText].
-@Deprecated('Use StudioSlotText. This was deprecated in studio_ui 4.1.0.')
-class StudioWords extends StudioSlotText {
-  /// The same as [StudioSlotText.new].
-  const StudioWords(
-    super.child, {
-    super.key,
-    super.style,
-    super.strutStyle,
-    super.textAlign,
-    super.softWrap,
-    super.overflow,
-    super.textScaler,
-    super.maxLines,
-    super.semanticsLabel,
-    super.textWidthBasis,
-    super.textHeightBehavior,
-  });
-}
-
 /// The plain text of a text slot: a [Text]'s data or its span's text, a [RichText]'s, a [Row]'s or a [Column]'s text
 /// (an icon beside a name reads as the name); null for any other widget (it reads itself to a screen reader). What a part measures, matches and names its node with.
 ///
@@ -209,10 +189,6 @@ String? studioPlainText(Widget? words) => switch (words) {
   },
   _ => null,
 };
-
-/// The same as [studioTextOr].
-@Deprecated('Use studioTextOr. This was deprecated in studio_ui 4.1.0.')
-Widget? studioWordsOr(Widget? words, String? text) => studioTextOr(words, text);
 
 /// The text a slot draws: [words] when given, else [text] as a [Text], else null. A field's `label` beside its
 /// `labelText` reads through this, the widget winning.

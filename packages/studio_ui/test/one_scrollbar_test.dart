@@ -4,10 +4,11 @@
 // StudioHost (Material's), and a scroll area wears its own and asks for none
 // (ui_core 1.0.1's RawScrollArea turns the app's bar off for its view). The
 // date picker's calendar doesn't scroll.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 final _lines = [for (var i = 0; i < 80; i++) Text('line $i of the log')];
 
@@ -282,7 +283,9 @@ void main() {
         await tester.pumpWidget(
           host == 'StudioApp'
               ? StudioApp(debugShowCheckedModeBanner: false, home: home)
-              : MaterialApp(
+              : WidgetsApp(
+                  color: const Color(0xFF000000),
+                  pageRouteBuilder: studioPages,
                   debugShowCheckedModeBanner: false,
                   builder: (context, child) => StudioHost(child: child!),
                   home: home,

@@ -3,10 +3,11 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _ground = Color(0xFFFF00FF);
 const _shot = Key('shot');
@@ -192,7 +193,9 @@ Widget _host(
   Widget child, {
   StudioThemeData? theme,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   debugShowCheckedModeBanner: false,
   home: StudioTheme(
     data: theme ?? StudioThemeData.light(),

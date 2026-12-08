@@ -1,9 +1,10 @@
 // A field reads its label once: a date field and a select say their label,
 // then their value, never the label twice ("Date started, Date started").
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 /// What each node a screen reader visits says: its label, then its value.
 List<String> _said(WidgetTester tester) {
@@ -35,7 +36,9 @@ void main() {
   testWidgets('a date field and a select say their label once', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, app) =>
             StudioHost(brightness: Brightness.light, child: app!),
         home: StudioScreen(
@@ -93,7 +96,9 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, app) =>
             StudioHost(brightness: Brightness.light, child: app!),
         home: StudioScreen(

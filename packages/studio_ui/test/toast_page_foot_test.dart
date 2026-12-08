@@ -1,9 +1,10 @@
 // A toast stands above a page's foot (StudioScreen's footer, its strip of the
 // bar's metal), as a Scaffold keeps a snackbar above its persistent footer
 // buttons: on a phone "Changes saved" stood over the page's Save.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _height = 844.0;
 
@@ -18,7 +19,9 @@ Future<GlobalKey> _page(
   addTearDown(tester.view.reset);
   final page = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, navigator) => Directionality(
         textDirection: direction,
         child: StudioHost(brightness: Brightness.light, child: navigator!),

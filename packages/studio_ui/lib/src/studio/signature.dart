@@ -164,16 +164,11 @@ class StudioDisplayTech with Diagnosticable {
   const StudioDisplayTech({
     this.glassTone,
     this.glassLow,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
-    Color? ink,
-    Color? unlitColor,
-    @Deprecated('Use unlitColor. This was deprecated in studio_ui 4.1.0.')
-    Color? unlitInk,
+    this.color,
+    this.unlitColor,
     this.glow = 1,
     this.figures = StudioFigures.face,
-  }) : unlitColor = unlitColor ?? unlitInk,
-       color = color ?? ink;
+  });
 
   /// The look's glass: dark in dark mode, lit from behind in light mode, in the theme's colours.
   static const glass = StudioDisplayTech();
@@ -225,16 +220,8 @@ class StudioDisplayTech with Diagnosticable {
   /// The figures' light; the theme's lit readout colour when null.
   final Color? color;
 
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
-  Color? get ink => color;
-
   /// The unlit segments of [StudioFigures.segments] (and a meter's unlit cells); a faint [color] when null.
   final Color? unlitColor;
-
-  /// The same as [unlitColor].
-  @Deprecated('Use unlitColor. This was deprecated in studio_ui 4.1.0.')
-  Color? get unlitInk => unlitColor;
 
   /// How strongly lit figures glow on dark glass: 1 the look's, 0 crisp.
   final double glow;
@@ -251,18 +238,14 @@ class StudioDisplayTech with Diagnosticable {
     Color? glassTone,
     Color? glassLow,
     Color? color,
-    @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
-    Color? ink,
     Color? unlitColor,
-    @Deprecated('Use unlitColor. This was deprecated in studio_ui 4.1.0.')
-    Color? unlitInk,
     double? glow,
     StudioFigures? figures,
   }) => StudioDisplayTech(
     glassTone: glassTone ?? this.glassTone,
     glassLow: glassLow ?? this.glassLow,
-    color: color ?? ink ?? this.color,
-    unlitColor: unlitColor ?? unlitInk ?? this.unlitColor,
+    color: color ?? this.color,
+    unlitColor: unlitColor ?? this.unlitColor,
     glow: glow ?? this.glow,
     figures: figures ?? this.figures,
   );

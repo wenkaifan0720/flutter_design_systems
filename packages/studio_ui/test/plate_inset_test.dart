@@ -2,10 +2,11 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_parts.dart';
+
+import 'support/plain_page.dart';
 
 const _frame = ValueKey('painted edges');
 const _red = Color(0xFFEF0000), _green = Color(0xFF00EF00);
@@ -103,7 +104,9 @@ Future<_Photo> _paint(WidgetTester tester, double width, Widget child) async {
     keyLow: _green,
   );
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) => StudioHost(
         brightness: Brightness.light,
         theme: theme.copyWith(colors: colors, textureStrength: 0),

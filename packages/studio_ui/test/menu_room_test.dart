@@ -1,9 +1,10 @@
 // A menu bar low on a phone (a toolbar at the screen's foot) opens its menus
 // on the side with the room: above the bar when the room under it is short
 // of what the menu wants, rather than a sliver scrolling under it.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final above in [700.0, 740.0, 780.0]) {
@@ -22,7 +23,9 @@ void main() {
           ],
         );
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: studioPages,
             debugShowCheckedModeBanner: false,
             builder: (context, app) => StudioHost(child: app!),
             home: Padding(

@@ -3,7 +3,8 @@
 // and only the switch turns it, not the rest of the line.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
@@ -16,7 +17,9 @@ void main() {
         addTearDown(tester.view.reset);
         var on = true;
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: studioPages,
             builder: (context, child) => Directionality(
               textDirection: direction,
               child: StudioHost(child: child!),

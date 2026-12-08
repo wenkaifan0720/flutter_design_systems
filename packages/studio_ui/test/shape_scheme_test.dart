@@ -2,12 +2,12 @@
 // taken as given (radii, cut, line and relief), read by every part, eased
 // across with the theme.
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 const _rounder = RawShapeScheme(
   corners: RawCornerScale(
@@ -33,7 +33,7 @@ double _faceRadius(WidgetTester tester, Finder part) => tester
       find.descendant(of: part, matching: find.byType(StudioSurface)),
     )
     .first
-    .face
+    .decoration
     .radius;
 
 void main() {
@@ -132,7 +132,9 @@ void main() {
   testWidgets("the parts draw the theme's corners", (tester) async {
     final t = StudioThemeData.light().copyWith(shapeScheme: _rounder);
     Future<void> show(Widget part) => tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, app) => StudioHost(theme: t, child: app!),
         home: Center(child: SizedBox(width: 300, child: part)),
       ),

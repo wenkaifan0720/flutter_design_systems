@@ -3,10 +3,11 @@
 // shows its hint again. An empty field's calendar has no Clear, nor has a
 // field the form must have (clearable: false). The span field the same. The key's word is ui_core's for emptying a field, in the
 // app's language, and it stands at the calendar's end in either direction.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 final DateTime _day = DateTime(2026, 11, 20);
 final StudioDateRange _span = StudioDateRange(
@@ -15,7 +16,9 @@ final StudioDateRange _span = StudioDateRange(
 );
 
 Widget _app(Widget field, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => StudioHost(child: app!),
       home: Directionality(

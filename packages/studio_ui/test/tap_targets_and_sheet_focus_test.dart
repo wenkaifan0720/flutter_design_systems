@@ -2,15 +2,18 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'support/plain_page.dart';
+
 Widget _app(Widget home, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) =>
           StudioHost(brightness: brightness, child: app!),

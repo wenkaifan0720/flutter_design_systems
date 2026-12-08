@@ -5,10 +5,11 @@
 // keys takes them on its outer corners only: the keys at its ends follow,
 // concentric, and the joins stay as Studio draws them. A sheet takes its top
 // corners; its foot stays square on the screen's edge.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_parts.dart';
+
+import 'support/plain_page.dart';
 
 typedef _Part = Widget Function(StudioStyle style);
 
@@ -215,7 +216,9 @@ Future<List<(Rect, StudioDecorationPainter)>> _show(
   StudioThemeData? theme,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) => StudioHost(theme: theme, child: app!),
       home: Directionality(
         textDirection: direction,

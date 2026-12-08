@@ -5,13 +5,14 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:studio_ui/src/studio/parts/fonts.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -189,7 +190,9 @@ class _BenchState extends State<_Bench> {
   );
 }
 
-Widget _app(Brightness brightness, TextDirection direction) => MaterialApp(
+Widget _app(Brightness brightness, TextDirection direction) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   debugShowCheckedModeBanner: false,
   localizationsDelegates: const [
     StudioLocalizations.delegate,

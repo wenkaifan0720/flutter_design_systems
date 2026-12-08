@@ -3,10 +3,11 @@
 // does on the app's own navigator. Were the route's node made only when the
 // list opened, the web would move the field's input into that node and the
 // browser would blur it: a combobox would take two taps on a phone.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _shows = ['Night Desk', 'Field Notes', 'Room Tone'];
 
@@ -90,7 +91,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: studioPages,
           debugShowCheckedModeBanner: false,
           builder: (context, app) => StudioHost(child: app!),
           home: StudioScaffold(

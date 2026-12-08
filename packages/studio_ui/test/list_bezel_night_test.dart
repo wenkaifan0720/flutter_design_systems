@@ -5,10 +5,11 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_parts.dart';
+
+import 'support/plain_page.dart';
 
 double _luminance(Color c) {
   double lin(double v) =>
@@ -30,7 +31,9 @@ void main() {
     final stage = GlobalKey();
     final list = GlobalKey();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         debugShowCheckedModeBanner: false,
         builder: (context, page) =>
             StudioTheme(data: StudioThemeData.dark(), child: page!),

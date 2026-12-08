@@ -2,10 +2,10 @@
 // width, with any palette; null keeps the palette's standard.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 Future<StudioThemeData> _theme(
   WidgetTester tester, {
@@ -20,7 +20,9 @@ Future<StudioThemeData> _theme(
   addTearDown(tester.view.reset);
   late StudioThemeData theme;
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, child) => StudioHost(
         theme: palette == null
             ? null

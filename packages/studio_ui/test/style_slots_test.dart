@@ -1,16 +1,19 @@
 // ui_core 2.0's style slots and theme settings on Studio: each slot a style sets is drawn, a part with none keeps its
 // face, and the theme holds an app's glyphs, face, motion, tap areas and tokens.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_parts.dart';
+
+import 'support/plain_page.dart';
 
 Widget host(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
   StudioThemeData? theme,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   home: StudioTheme(
     data: theme ?? StudioThemeData.light(),
     child: Directionality(

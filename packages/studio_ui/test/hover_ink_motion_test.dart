@@ -5,11 +5,14 @@ import 'package:studio_ui/studio_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 Future<TestGesture> _show(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) =>
           StudioHost(brightness: Brightness.light, child: app!),
       home: Align(

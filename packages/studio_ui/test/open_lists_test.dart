@@ -7,15 +7,18 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_parts.dart';
 
+import 'support/plain_page.dart';
+
 const _projects = ['Open studio', 'Field guide', 'Workshop series'];
 
-Widget _app(Brightness brightness, Widget child) => MaterialApp(
+Widget _app(Brightness brightness, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   builder: (context, page) => StudioTheme(
     data: brightness == Brightness.dark
         ? StudioThemeData.dark()

@@ -4,7 +4,8 @@
 // the window. Right to left the act stands at the column's other end.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 const _save = ValueKey('save');
 const _last = ValueKey('last');
@@ -19,7 +20,9 @@ Future<void> _at(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: StudioHost(child: child!),

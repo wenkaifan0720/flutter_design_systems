@@ -3,10 +3,11 @@
 // takes its own width up to two thirds of the line, a long tag ellipsizing
 // rather than pushing the title out. An avatar of the title's own name stays
 // out of the row's name.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _rows(
   WidgetTester tester,
@@ -18,7 +19,9 @@ Future<void> _rows(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) =>
           StudioHost(brightness: Brightness.light, child: app!),
       home: StudioScreen(body: StudioListGroup(children: rows)),

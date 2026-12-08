@@ -39,12 +39,7 @@ export 'studio/select.dart'
     hide StudioListBezel, StudioMenuEntry, StudioMenuList, StudioMenuRow;
 export 'studio/signature.dart';
 export 'studio/surface.dart'
-    hide
-        StudioDecorationPainter,
-        StudioFacePainter,
-        paintStudioDecoration,
-        paintStudioFace,
-        paintStudioFocusLight;
+    hide StudioDecorationPainter, paintStudioDecoration, paintStudioFocusLight;
 export 'studio/text_field.dart' hide StudioFieldLabel, StudioFieldMessage;
 export 'studio/theme.dart';
 export 'studio/transitions.dart';

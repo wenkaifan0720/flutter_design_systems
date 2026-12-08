@@ -35,13 +35,10 @@ class StudioSegmentFigures extends StatelessWidget {
     super.key,
     required this.text,
     required this.height,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
-    Color? ink,
+    required this.color,
     required this.unlit,
     this.glow = 1,
-  }) : assert(color != null || ink != null, 'color is required'),
-       color = (color ?? ink) as Color;
+  });
 
   /// The figures.
   final String text;
@@ -51,10 +48,6 @@ class StudioSegmentFigures extends StatelessWidget {
 
   /// The lit bars' colour.
   final Color color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in studio_ui 4.1.0.')
-  Color get ink => color;
 
   /// The unlit bars' colour.
   final Color unlit;

@@ -13,13 +13,14 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:studio_ui/src/studio/parts/fonts.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -42,7 +43,9 @@ Widget _app(
   Widget home, {
   Brightness brightness = Brightness.light,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => Directionality(
     textDirection: direction,

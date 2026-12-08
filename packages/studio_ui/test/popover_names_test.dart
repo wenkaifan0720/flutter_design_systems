@@ -5,7 +5,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 /// Every label line under the semantics root.
 List<String> _labels(WidgetTester tester) {
@@ -27,7 +28,9 @@ List<String> _labels(WidgetTester tester) {
 
 Future<void> _show(WidgetTester tester, Widget field) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, child) => StudioHost(child: child!),
       home: Center(child: SizedBox(width: 358, child: field)),
     ),

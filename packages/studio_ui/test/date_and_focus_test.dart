@@ -5,11 +5,12 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_parts.dart';
+
+import 'support/plain_page.dart';
 
 final _frame = GlobalKey();
 
@@ -23,7 +24,9 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390 * 2, 1688);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) => Directionality(
         textDirection: direction,
         child: StudioHost(brightness: brightness, child: app!),
@@ -196,7 +199,9 @@ void main() {
       tester.view.physicalSize = const Size(1440 * 2, 1688);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: studioPages,
           builder: (context, app) => Directionality(
             textDirection: direction,
             child: StudioHost(brightness: Brightness.light, child: app!),

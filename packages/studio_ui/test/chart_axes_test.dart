@@ -5,10 +5,11 @@
 // Sun, never Mon, Wed, Fri, Sat with Fri and Sat touching).
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -35,14 +36,16 @@ Future<({List<(Offset, Offset)> rules, List<Rect> words})> _paint(
   tester.view.physicalSize = const Size(390 * 2, 600 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),
         child: StudioHost(brightness: Brightness.light, child: app!),
       ),
-      home: Scaffold(
-        body: Align(
+      home: plainPage(
+        Align(
           alignment: Alignment.topCenter,
           child: SizedBox(
             width: 300,

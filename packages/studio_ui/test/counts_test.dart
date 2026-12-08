@@ -2,11 +2,14 @@
 // (StudioLocalizations, and ui_core's RawWidgetsLocalizations where it holds
 // the word), never a number glued to a noun: a filter that leaves one row
 // reads "1 row", not "1 rows".
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_parts.dart';
 
-Widget _host(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   localizationsDelegates: const [
     StudioLocalizations.delegate,
     RawWidgetsLocalizations.delegate,

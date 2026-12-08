@@ -4,11 +4,14 @@
 // field that has onSubmitted and keeps its focus through the done action, and
 // a browser's restarted input takes no typing (the field looks focused, the
 // letters go nowhere); so these fields take Enter in onEditingComplete alone.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   home: StudioTheme(
     data: StudioThemeData.light(),
     child: Builder(

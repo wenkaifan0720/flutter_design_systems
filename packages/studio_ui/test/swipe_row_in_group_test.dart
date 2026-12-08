@@ -9,7 +9,8 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icon, MaterialApp;
+
+import 'support/plain_page.dart';
 
 final _shot = GlobalKey();
 
@@ -57,7 +58,9 @@ Future<void> _group(
   await tester.pumpWidget(
     RepaintBoundary(
       key: _shot,
-      child: MaterialApp(
+      child: WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         debugShowCheckedModeBanner: false,
         builder: (context, child) =>
             StudioHost(brightness: brightness, child: child!),

@@ -6,10 +6,11 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _width = 320.0, _height = 160.0;
 
@@ -23,7 +24,9 @@ Future<List<double>> _column(
 ) async {
   final stage = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, page) =>
           StudioTheme(data: StudioThemeData.dark(), child: page!),
       home: Builder(

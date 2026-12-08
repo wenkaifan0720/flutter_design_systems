@@ -275,7 +275,7 @@ transforms:
     element:
       uris: ['studio_parts.dart', 'studio_ui.dart']
       constructor: ''
-      inClass: 'StudioFace'
+      inClass: 'StudioDecoration'
     changes:
       - kind: 'renameParameter'
         oldName: 'rim'
@@ -285,7 +285,7 @@ transforms:
     element:
       uris: ['studio_parts.dart', 'studio_ui.dart']
       method: 'copyWith'
-      inClass: 'StudioFace'
+      inClass: 'StudioDecoration'
     changes:
       - kind: 'renameParameter'
         oldName: 'rim'
@@ -295,7 +295,7 @@ transforms:
     element:
       uris: ['studio_parts.dart', 'studio_ui.dart']
       getter: 'rim'
-      inClass: 'StudioFace'
+      inClass: 'StudioDecoration'
     changes:
       - kind: 'rename'
         newName: 'edge'
@@ -342,7 +342,7 @@ transforms:
     element:
       uris: ['studio_parts.dart']
       constructor: ''
-      inClass: 'StudioFacePainter'
+      inClass: 'StudioDecorationPainter'
     changes:
       - kind: 'renameParameter'
         oldName: 'face'
@@ -352,7 +352,7 @@ transforms:
     element:
       uris: ['studio_parts.dart']
       getter: 'face'
-      inClass: 'StudioFacePainter'
+      inClass: 'StudioDecorationPainter'
     changes:
       - kind: 'rename'
         newName: 'decoration'

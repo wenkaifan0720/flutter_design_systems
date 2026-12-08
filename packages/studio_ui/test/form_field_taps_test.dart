@@ -1,8 +1,9 @@
 // Controls sharing a field keep separate pointer and screen-reader actions.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 class _Form extends StatefulWidget {
   const _Form({required this.log});
@@ -115,7 +116,9 @@ Future<List<String>> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   final log = <String>[];
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) =>
           StudioHost(brightness: Brightness.light, child: app!),
       home: Align(

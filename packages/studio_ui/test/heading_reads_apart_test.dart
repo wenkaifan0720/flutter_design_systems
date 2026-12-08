@@ -2,7 +2,6 @@
 // flagged as a header, wherever the look's host puts its keyboard keys
 // (the toaster's F6, the shell's): those keys add no node over the app that
 // would merge the two.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
@@ -11,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 // The gallery's theme; a test reads it from the example.
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/kit_gallery/kit.dart' show kitApp, kitTheme;
+import 'support/plain_page.dart';
 
 const _heading = 'Recent episodes';
 const _body = 'Three new this week.';
@@ -97,7 +97,9 @@ void main() {
     ) async {
       await _read(
         tester,
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: studioPages,
           debugShowCheckedModeBanner: false,
           localizationsDelegates: const [
             StudioLocalizations.delegate,

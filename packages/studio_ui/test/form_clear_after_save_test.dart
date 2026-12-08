@@ -3,7 +3,8 @@
 // controllers empties the form after a save, errors and all.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 Future<BuildContext> _pump(
   WidgetTester tester,
@@ -11,7 +12,9 @@ Future<BuildContext> _pump(
 ) async {
   late BuildContext form;
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, child) => StudioHost(child: child!),
       home: StudioScreen(
         body: StudioForm(

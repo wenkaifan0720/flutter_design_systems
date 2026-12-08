@@ -22,7 +22,6 @@ import 'theme.dart';
 import 'transitions.dart';
 import 'words.dart';
 import 'lettering.dart';
-import 'platform_words.dart';
 
 /// An app in Studio on Flutter's widgets layer, as `CupertinoApp` is an app
 /// in Cupertino: it installs everything an app needs from the look, so
@@ -37,12 +36,12 @@ import 'platform_words.dart';
 ///   (the next panel slides in over the last, iOS's edge swipe included).
 /// - **Scrolling.** [StudioScrollBehavior], unless [scrollBehavior] is given.
 /// - **Words.** ui_core's text ([RawWidgetsLocalizations]) and Studio's own
-///   ([StudioLocalizations]) in the app's [locale], its reading direction
+///   ([StudioLocalizations]) in the app's [locale], with Flutter's widgets
+///   words in ui_core's languages and the language's reading direction
 ///   (right to left in Arabic, Hebrew, Persian, Urdu and the other languages
-///   written so), and the text a text field's selection menu says;
-///   until 5.0, Material's and Cupertino's English words for the app's own
-///   Material or Cupertino widgets (5.0 leaves them to the app's
-///   delegates). A delegate in [localizationsDelegates] wins over these.
+///   written so), and the text a text field's selection menu says. A
+///   delegate in [localizationsDelegates] wins over these. An app with
+///   Material or Cupertino widgets of its own gives their words itself.
 ///
 /// [StudioApp.router] takes a [RouterConfig] (go_router's, say), or a
 /// [Router]'s delegates, in place of the navigator's routes; a router's
@@ -290,13 +289,8 @@ class _StudioAppState extends State<StudioApp> {
   // The app's delegates first: the first of a type is the one loaded.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    // Material's and Cupertino's English words, for the app's own Material
-    // or Cupertino widgets: given until 5.0, which leaves them to the app.
-    studioMaterialEnglish,
-    studioCupertinoEnglish,
+    ...RawWidgetsLocalizations.delegates,
     StudioLocalizations.delegate,
-    const _ReadingDirection(),
   ];
 
   Color get _color =>
@@ -379,49 +373,6 @@ class _StudioAppState extends State<StudioApp> {
       child: HeroControllerScope(controller: _heroes, child: app),
     );
   }
-}
-
-// The reading direction in the app's language: right to left in the
-// languages written so, which Flutter's widgets layer alone reads as left
-// to right. An app's own WidgetsLocalizations delegate comes first and wins.
-class _ReadingDirection extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _ReadingDirection();
-
-  static const _rightToLeft = {
-    'ar',
-    'ckb',
-    'dv',
-    'fa',
-    'he',
-    'iw',
-    'ks',
-    'ps',
-    'sd',
-    'ug',
-    'ur',
-    'yi',
-  };
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _rightToLeft.contains(locale.languageCode)
-            ? const _RightToLeftWords()
-            : const DefaultWidgetsLocalizations(),
-      );
-
-  @override
-  bool shouldReload(_ReadingDirection old) => false;
-}
-
-class _RightToLeftWords extends DefaultWidgetsLocalizations {
-  const _RightToLeftWords();
-
-  @override
-  TextDirection get textDirection => TextDirection.rtl;
 }
 
 /// Studio's scroll behaviour, the one [StudioApp] installs: on a desktop a

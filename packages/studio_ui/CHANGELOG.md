@@ -1,3 +1,48 @@
+## 5.0.0
+
+Studio stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its parts.
+Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on studio_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take `studio_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** studio_ui depends on ui_core and lucide_icons_flutter alone. An app that uses
+  Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`StudioApp` and `StudioTheme` no longer install Material's and Cupertino's English words.** Studio's parts need
+  none. An app that puts Material or Cupertino widgets under the look gives their words itself, in its languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  StudioApp(
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const NotesPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each):
+  - `StudioFace` (`StudioDecoration`, now the class itself) and its `rim` (`edge`); `face` on `StudioSurface`
+    and `AnimatedStudioSurface` (`decoration`, now required); the `StudioFaces` extension and its `keyFace`,
+    `litKeyFace`, `litKeyDangerFace`, `panelFace`, `displayFace`, `readoutFace` and `recessFace`
+    (`StudioDecorations`: `keyDecoration`, `litKeyDecoration`, `litKeyDangerDecoration`, `panelDecoration`,
+    `displayDecoration`, `readoutDecoration` and `recessDecoration`); `rimLight` (`edgeLight`).
+  - `StudioDisplayTech`'s `ink` and `unlitInk` (`color` and `unlitColor`); `StudioColors.wordsOn` (`textOn`).
+  - In `studio_parts.dart`: `StudioWords` and `StudioFacePainter` (`StudioSlotText` and
+    `StudioDecorationPainter`); `face` on `StudioDecorationPainter` (`decoration`, now required);
+    `StudioSegmentFigures.ink` (`color`, now required); `studioWordsOr`, `studioTapFloor` and `paintStudioFace`
+    (`studioTextOr`, `studioMinTapTargetSize` and `paintStudioDecoration`).
+
+### Also in 5.0.0
+
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
+  ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
+- Needs ui_core ^3.3.0-dev.3.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

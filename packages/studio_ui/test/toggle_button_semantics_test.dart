@@ -3,10 +3,11 @@
 // selected while it records.
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart'
-    show IconButton, MaterialApp, Scaffold;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show IconButton;
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(studioLoadFonts);
@@ -16,11 +17,13 @@ void main() {
         'as IconButton(isSelected: $recording) does', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: studioPages,
           builder: (context, app) =>
               StudioHost(brightness: Brightness.light, child: app!),
-          home: Scaffold(
-            body: Column(
+          home: plainPage(
+            Column(
               children: [
                 MergeSemantics(
                   child: Semantics(
@@ -68,11 +71,13 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, app) =>
             StudioHost(brightness: Brightness.light, child: app!),
-        home: Scaffold(
-          body: StudioTransportKey(
+        home: plainPage(
+          StudioTransportKey(
             icon: const Icon(LucideIcons.play),
             tooltip: 'Play',
             lit: true,

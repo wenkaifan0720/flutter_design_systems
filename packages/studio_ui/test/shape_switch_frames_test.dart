@@ -1,10 +1,11 @@
 // An app's change of corners moves across with the host's theme, as day to
 // night does: a part's corner passes through the steps between, never
 // outside Studio's bands, and arrives; under Reduce Motion at once.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 const _roundest = RawShapeScheme(
   corners: RawCornerScale(
@@ -21,7 +22,9 @@ void main() {
     testWidgets(
       "Studio to its roundest ${reduce ? 'at once under Reduce Motion' : 'through every frame'}",
       (tester) async {
-        Widget host(RawShapeScheme scheme) => MaterialApp(
+        Widget host(RawShapeScheme scheme) => WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: studioPages,
           builder: (context, app) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
             child: StudioHost(

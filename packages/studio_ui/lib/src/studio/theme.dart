@@ -13,7 +13,6 @@ import 'component_themes.dart';
 import 'glyphs.dart';
 import 'signature.dart';
 import 'parts/fonts.dart';
-import 'platform_words.dart';
 
 // Below this chroma an indicator is a white or a grey: a light with no hue of
 // its own, which keeps the set it lights hue-free.
@@ -651,10 +650,6 @@ class StudioColors with Diagnosticable {
   /// The dimming over a page under a dialog or a sheet.
   Color get scrim =>
       shadow.withValues(alpha: brightness == Brightness.dark ? 0.62 : 0.38);
-
-  /// The same as [textOn].
-  @Deprecated('Use textOn. This was deprecated in studio_ui 4.1.0.')
-  static Color wordsOn(Color fill) => textOn(fill);
 
   /// Black or white text, whichever reads better on [fill].
   static Color textOn(Color fill) =>
@@ -1650,10 +1645,6 @@ class StudioThemeData with Diagnosticable {
 /// colours.
 /// Install it once, in an app's `builder:`.
 ///
-/// Until 5.0 it also gives an app's own Material or Cupertino widgets
-/// Material's and Cupertino's English words where the app gives none; 5.0
-/// leaves them to the app's delegates.
-///
 /// ```dart
 /// MaterialApp(builder: (context, child) => StudioTheme(data: StudioThemeData.dark(), child: child!), home: const Home())
 /// ```
@@ -1702,10 +1693,7 @@ class StudioTheme extends StatelessWidget {
                 data: IconThemeData(color: colors.legend, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
-                  // Until 5.0, Material's and Cupertino's English words for the app's
-                  // own Material or Cupertino widgets where the app gives none, as
-                  // 4.0.0 gave them.
-                  child: studioPlatformWordsUnder(context, child),
+                  child: child,
                 ),
               ),
             ),

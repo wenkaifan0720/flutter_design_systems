@@ -37,15 +37,10 @@ enum StudioDepth {
 
 /// How a surface looks at one moment: what [StudioSurface] paints and what
 /// [AnimatedStudioSurface] moves between.
-// ignore: deprecated_member_use_from_same_package
-typedef StudioDecoration = StudioFace;
-
-/// The same as [StudioDecoration].
-@Deprecated('Use StudioDecoration. This was deprecated in studio_ui 4.1.0.')
 @immutable
-class StudioFace with Diagnosticable {
+class StudioDecoration with Diagnosticable {
   /// A surface of [fill] falling to [fillLow], at [depth].
-  const StudioFace({
+  const StudioDecoration({
     required this.fill,
     required this.fillLow,
     required this.depth,
@@ -55,8 +50,7 @@ class StudioFace with Diagnosticable {
     this.borderRadius,
     this.travel = 0,
     this.glow = const Color(0x00000000),
-    Color edge = const Color(0x00000000),
-    @Deprecated('Use edge. This was deprecated in studio_ui 4.1.0.') Color? rim,
+    this.edge = const Color(0x00000000),
     this.focus = const Color(0x00000000),
     this.brushed = false,
     this.presence = 1,
@@ -64,7 +58,7 @@ class StudioFace with Diagnosticable {
     this.iconColor,
     this.relief,
     this.shadows,
-  }) : edge = rim ?? edge;
+  });
 
   /// The surface's colour at its top, where the light falls.
   final Color fill;
@@ -111,10 +105,6 @@ class StudioFace with Diagnosticable {
   /// A sunk surface's inner edge, lit: a focused field's glass.
   final Color edge;
 
-  /// The same as [edge].
-  @Deprecated('Use edge. This was deprecated in studio_ui 4.1.0.')
-  Color get rim => edge;
-
   /// The keyboard backlight along the inside of the surface. A transparent
   /// color leaves the light off.
   final Color focus;
@@ -139,7 +129,7 @@ class StudioFace with Diagnosticable {
   final List<BoxShadow>? shadows;
 
   /// A copy with the given fields replaced.
-  StudioFace copyWith({
+  StudioDecoration copyWith({
     Color? fill,
     Color? fillLow,
     StudioDepth? depth,
@@ -150,7 +140,6 @@ class StudioFace with Diagnosticable {
     double? travel,
     Color? glow,
     Color? edge,
-    @Deprecated('Use edge. This was deprecated in studio_ui 4.1.0.') Color? rim,
     Color? focus,
     bool? brushed,
     double? presence,
@@ -158,7 +147,7 @@ class StudioFace with Diagnosticable {
     Color? iconColor,
     double? relief,
     List<BoxShadow>? shadows,
-  }) => StudioFace(
+  }) => StudioDecoration(
     fill: fill ?? this.fill,
     fillLow: fillLow ?? this.fillLow,
     depth: depth ?? this.depth,
@@ -168,7 +157,7 @@ class StudioFace with Diagnosticable {
     borderRadius: borderRadius ?? this.borderRadius,
     travel: travel ?? this.travel,
     glow: glow ?? this.glow,
-    edge: edge ?? rim ?? this.edge,
+    edge: edge ?? this.edge,
     focus: focus ?? this.focus,
     brushed: brushed ?? this.brushed,
     presence: presence ?? this.presence,
@@ -185,7 +174,7 @@ class StudioFace with Diagnosticable {
   /// This surface with its [corners] drawn at [theme]'s: each step set at [StudioThemeData.shapeScheme]'s radius, as [borderRadius]. A surface
   /// with no [corners], or one whose [borderRadius] is given, is itself.
   /// [StudioSurface] calls it, so a part only names the steps.
-  StudioFace resolveCorners(StudioThemeData theme) {
+  StudioDecoration resolveCorners(StudioThemeData theme) {
     final asked = corners;
     if (asked == null) return this;
     if (borderRadius != null) return _withCorners(null, borderRadius);
@@ -212,33 +201,39 @@ class StudioFace with Diagnosticable {
     );
   }
 
-  StudioFace _withCorners(RawCorners? corners, BorderRadiusGeometry? radii) =>
-      StudioFace(
-        fill: fill,
-        fillLow: fillLow,
-        depth: depth,
-        foreground: foreground,
-        radius: radius,
-        corners: corners,
-        borderRadius: radii,
-        travel: travel,
-        glow: glow,
-        rim: rim,
-        focus: focus,
-        brushed: brushed,
-        presence: presence,
-        shape: shape,
-        iconColor: iconColor,
-        relief: relief,
-        shadows: shadows,
-      );
+  StudioDecoration _withCorners(
+    RawCorners? corners,
+    BorderRadiusGeometry? radii,
+  ) => StudioDecoration(
+    fill: fill,
+    fillLow: fillLow,
+    depth: depth,
+    foreground: foreground,
+    radius: radius,
+    corners: corners,
+    borderRadius: radii,
+    travel: travel,
+    glow: glow,
+    edge: edge,
+    focus: focus,
+    brushed: brushed,
+    presence: presence,
+    shape: shape,
+    iconColor: iconColor,
+    relief: relief,
+    shadows: shadows,
+  );
 
   /// Between [a] and [b] at [t].
-  static StudioFace lerp(StudioFace a, StudioFace b, double t) {
+  static StudioDecoration lerp(
+    StudioDecoration a,
+    StudioDecoration b,
+    double t,
+  ) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
-    return StudioFace(
+    return StudioDecoration(
       fill: c(a.fill, b.fill),
       fillLow: c(a.fillLow, b.fillLow),
       depth: t < 0.5 ? a.depth : b.depth,
@@ -252,7 +247,7 @@ class StudioFace with Diagnosticable {
           : BorderRadiusGeometry.lerp(a._radii, b._radii, t),
       travel: a.travel + (b.travel - a.travel) * t,
       glow: c(a.glow, b.glow),
-      rim: c(a.rim, b.rim),
+      edge: c(a.edge, b.edge),
       focus: c(a.focus, b.focus),
       brushed: t < 0.5 ? a.brushed : b.brushed,
       presence: a.presence + (b.presence - a.presence) * t,
@@ -273,7 +268,7 @@ class StudioFace with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is StudioFace &&
+      other is StudioDecoration &&
       other.fill == fill &&
       other.fillLow == fillLow &&
       other.depth == depth &&
@@ -283,7 +278,7 @@ class StudioFace with Diagnosticable {
       other.borderRadius == borderRadius &&
       other.travel == travel &&
       other.glow == glow &&
-      other.rim == rim &&
+      other.edge == edge &&
       other.focus == focus &&
       other.brushed == brushed &&
       other.presence == presence &&
@@ -303,7 +298,7 @@ class StudioFace with Diagnosticable {
     borderRadius,
     travel,
     glow,
-    rim,
+    edge,
     focus,
     brushed,
     presence,
@@ -480,15 +475,8 @@ class StudioLight {
 /// ```
 class StudioSurface extends StatelessWidget {
   /// [child] on [decoration].
-  const StudioSurface({
-    super.key,
-    StudioDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-    StudioFace? face,
-    this.child,
-  }) : assert(decoration != null || face != null, 'decoration is required'),
-       decoration = (decoration ?? face) as StudioDecoration,
-       _inBank = false;
+  const StudioSurface({super.key, required this.decoration, this.child})
+    : _inBank = false;
 
   const StudioSurface._(this._inBank, {required this.decoration, this.child});
 
@@ -496,10 +484,6 @@ class StudioSurface extends StatelessWidget {
 
   /// How it looks.
   final StudioDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-  StudioFace get face => decoration;
 
   /// What stands on the surface.
   final Widget? child;
@@ -554,35 +538,24 @@ class StudioSurface extends StatelessWidget {
 class StudioDecorationPainter extends CustomPainter {
   /// [decoration] in [light], its brush at [ratio] device pixels a logical one.
   StudioDecorationPainter({
-    StudioDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-    StudioFace? face,
+    required this.decoration,
     required this.light,
     this.ratio = 1,
     this.textDirection,
-  }) : assert(decoration != null || face != null, 'decoration is required'),
-       decoration = (decoration ?? face) as StudioDecoration,
-       _inBank = false;
+  }) : _inBank = false;
 
   StudioDecorationPainter._(
     this._inBank, {
-    StudioDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-    StudioFace? face,
+    required this.decoration,
     required this.light,
     required this.ratio,
     this.textDirection,
-  }) : assert(decoration != null || face != null, 'decoration is required'),
-       decoration = (decoration ?? face) as StudioDecoration;
+  });
 
   final bool _inBank;
 
   /// The surface.
   final StudioDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-  StudioFace get face => decoration;
 
   /// The room's light.
   final StudioLight light;
@@ -614,42 +587,6 @@ class StudioDecorationPainter extends CustomPainter {
       old.textDirection != textDirection ||
       old._inBank != _inBank;
 }
-
-/// The same as [StudioDecorationPainter].
-@Deprecated(
-  'Use StudioDecorationPainter. This was deprecated in studio_ui 4.1.0.',
-)
-class StudioFacePainter extends StudioDecorationPainter {
-  /// The same as [StudioDecorationPainter.new].
-  StudioFacePainter({
-    super.decoration,
-    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-    super.face,
-    required super.light,
-    super.ratio = 1,
-    super.textDirection,
-  });
-}
-
-/// The same as [paintStudioDecoration].
-@Deprecated(
-  'Use paintStudioDecoration. This was deprecated in studio_ui 4.1.0.',
-)
-void paintStudioFace(
-  Canvas canvas,
-  Rect rect,
-  StudioFace face,
-  StudioLight light, {
-  double ratio = 1,
-  TextDirection? textDirection,
-}) => paintStudioDecoration(
-  canvas,
-  rect,
-  face,
-  light,
-  ratio: ratio,
-  textDirection: textDirection,
-);
 
 /// Paints [decoration] in [light] over [rect] on [canvas]: what every Studio
 /// surface is.
@@ -738,8 +675,8 @@ class _Outline {
       : outerRect;
 }
 
-// The face's outline over [rect]: its [StudioFace.shape] when given; else its own corners ([StudioFace.borderRadius])
-// or [StudioFace.radius] all round, each at most half the shorter side, cut in [style].
+// The face's outline over [rect]: its [StudioDecoration.shape] when given; else its own corners ([StudioDecoration.borderRadius])
+// or [StudioDecoration.radius] all round, each at most half the shorter side, cut in [style].
 _Outline _outline(
   Rect rect,
   StudioDecoration face,
@@ -1348,40 +1285,28 @@ class AnimatedStudioSurface extends StatefulWidget {
   /// [child] on a surface that moves to [decoration].
   const AnimatedStudioSurface({
     super.key,
-    StudioDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-    StudioFace? face,
+    required this.decoration,
     this.motion,
     this.style,
     this.states = const {},
     this.child,
-  }) : assert(decoration != null || face != null, 'decoration is required'),
-       decoration = (decoration ?? face) as StudioDecoration,
-       _inBank = false;
+  }) : _inBank = false;
 
   /// A key mounted in a recessed bank. Its outline stays concentric with
   /// the surrounding well as the light, shadow and legend respond to a press.
   const AnimatedStudioSurface.inBank({
     super.key,
-    StudioDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-    StudioFace? face,
+    required this.decoration,
     this.motion,
     this.style,
     this.states = const {},
     this.child,
-  }) : assert(decoration != null || face != null, 'decoration is required'),
-       decoration = (decoration ?? face) as StudioDecoration,
-       _inBank = true;
+  }) : _inBank = true;
 
   final bool _inBank;
 
   /// The surface to arrive at.
   final StudioDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in studio_ui 4.1.0.')
-  StudioFace get face => decoration;
 
   /// How it moves where [style] gives no `motion`; null: the theme's [StudioMotion.press].
   final RawMotion? motion;
@@ -1554,40 +1479,6 @@ extension StudioDecorations on StudioColors {
   );
 }
 
-/// The same as [StudioDecorations], under its 4.0 names.
-@Deprecated('Use StudioDecorations. This was deprecated in studio_ui 4.1.0.')
-extension StudioFaces on StudioColors {
-  /// The same as [StudioDecorations.keyDecoration].
-  @Deprecated('Use keyDecoration. This was deprecated in studio_ui 4.1.0.')
-  StudioDecoration get keyFace => keyDecoration;
-
-  /// The same as [StudioDecorations.litKeyDecoration].
-  @Deprecated('Use litKeyDecoration. This was deprecated in studio_ui 4.1.0.')
-  StudioDecoration get litKeyFace => litKeyDecoration;
-
-  /// The same as [StudioDecorations.litKeyDangerDecoration].
-  @Deprecated(
-    'Use litKeyDangerDecoration. This was deprecated in studio_ui 4.1.0.',
-  )
-  StudioDecoration get litKeyDangerFace => litKeyDangerDecoration;
-
-  /// The same as [StudioDecorations.panelDecoration].
-  @Deprecated('Use panelDecoration. This was deprecated in studio_ui 4.1.0.')
-  StudioDecoration get panelFace => panelDecoration;
-
-  /// The same as [StudioDecorations.displayDecoration].
-  @Deprecated('Use displayDecoration. This was deprecated in studio_ui 4.1.0.')
-  StudioDecoration get displayFace => displayDecoration;
-
-  /// The same as [StudioDecorations.readoutDecoration].
-  @Deprecated('Use readoutDecoration. This was deprecated in studio_ui 4.1.0.')
-  StudioDecoration get readoutFace => readoutDecoration;
-
-  /// The same as [StudioDecorations.recessDecoration].
-  @Deprecated('Use recessDecoration. This was deprecated in studio_ui 4.1.0.')
-  StudioDecoration get recessFace => recessDecoration;
-}
-
 /// A part's two style layers ([RawStyleOf]) put on a [StudioDecoration]: the
 /// style's `fill` (both tones), its `foreground`, its `edge` for a lit edge,
 /// and its `corners` (a step per corner) or its `shape` (a shape wins), each
@@ -1647,10 +1538,6 @@ extension StudioStyleFace on RawStyleOf {
     final calm = RawStyleOf(layers, {...states}..remove(WidgetState.error));
     return (calm.side?.color ?? calm.sideColor) == edge ? null : edge;
   }
-
-  /// The same as [edgeLight].
-  @Deprecated('Use edgeLight. This was deprecated in studio_ui 4.1.0.')
-  Color? get rimLight => edgeLight;
 
   /// [decoration]'s outline and relief from these layers, its colours as they are: the `side` (else the `edge`) lights
   /// its edge as [on] has it, a `shape`, `borderRadius` or `corners` give its corners, `depth` its relief and

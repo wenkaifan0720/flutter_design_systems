@@ -3,8 +3,9 @@
 // arrows after a press move that cap, not the control focused before it.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   testWidgets('a press on the track focuses the cap it moves', (tester) async {
@@ -12,7 +13,9 @@ void main() {
     final before = FocusNode();
     addTearDown(before.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, app) =>
             StudioHost(brightness: Brightness.light, child: app!),
         home: Align(

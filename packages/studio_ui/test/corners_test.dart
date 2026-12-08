@@ -16,7 +16,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +24,7 @@ import 'package:studio_ui/studio_parts.dart';
 import '../example/lib/everyday_screens.dart';
 import '../example/lib/gallery_pages.dart';
 import '../example/lib/kit_gallery/roomtone/roomtone.dart';
+import 'support/plain_page.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -318,7 +318,9 @@ Widget _part(int i, [Brightness brightness = Brightness.light]) => RoomtoneApp(
   initialPart: i,
 );
 
-Widget _room(Brightness brightness, Widget child) => MaterialApp(
+Widget _room(Brightness brightness, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   localizationsDelegates: const [
     StudioLocalizations.delegate,
     RawWidgetsLocalizations.delegate,

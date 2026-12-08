@@ -1,11 +1,14 @@
 // A date field low on a phone opens its calendar where the whole month fits:
 // the calendar stands above the field rather than running off the screen's
 // foot, from a field 300 to 600 px down a 390 x 844 phone.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
-Widget _app(Widget page) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app(Widget page) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: studioPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => StudioHost(child: app!),
   home: page,

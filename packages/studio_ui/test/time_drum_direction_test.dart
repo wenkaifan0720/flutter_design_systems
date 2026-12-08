@@ -3,11 +3,12 @@
 // time picker keeps it: in Arabic the hours stand on the left, Tab reaches
 // them first, and the right arrow moves on to the minutes. A screen reader
 // names each drum in the reader's words, ui_core's "Hour" and "Minute".
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _show(
   WidgetTester tester,
@@ -18,7 +19,9 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390 * 2, 1200);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) =>
           StudioHost(brightness: Brightness.light, child: app!),
       home: Localizations(

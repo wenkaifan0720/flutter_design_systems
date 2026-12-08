@@ -3,11 +3,12 @@
 // right-to-left language lays out, a text field's selection menu speaks its
 // words, a dialog and a toast work, and the MaterialApp with StudioHost path
 // still holds.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 class _Page extends StatelessWidget {
   const _Page(this.title);
@@ -219,7 +220,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, child) => StudioHost(child: child!),
         home: const _Page('Episodes'),
       ),

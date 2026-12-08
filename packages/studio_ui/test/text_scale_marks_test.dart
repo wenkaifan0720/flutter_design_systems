@@ -1,13 +1,16 @@
 // A row's leading glyph and a small avatar grow with the reader's text, as
 // the words beside them do, up to the 40 px a row's avatar takes; a 40 px
 // avatar keeps its size. A tag's words grow; its lamp stays 6 px.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
+import 'support/plain_page.dart';
+
 Future<void> _pump(WidgetTester tester, double scale) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

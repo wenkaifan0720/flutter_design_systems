@@ -1,11 +1,12 @@
 // A key that can't be pressed no longer stands proud of the metal: its cap,
-// its lift and its shadow show at a fraction (StudioFace.presence below 1),
+// its lift and its shadow show at a fraction (StudioDecoration.presence below 1),
 // so it never looks pressable. Every kind of key does it the same way, and a
 // lit key with no power is an ordinary disabled key, its graphite and lamp
 // gone. The legend keeps its disabled ink.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 void _none() {}
 
@@ -52,7 +53,9 @@ Future<StudioDecoration> _face(
   Brightness brightness,
 ) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, page) => StudioTheme(
         data: brightness == Brightness.dark
             ? StudioThemeData.dark()

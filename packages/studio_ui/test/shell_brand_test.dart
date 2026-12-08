@@ -1,9 +1,10 @@
 // On a wide screen the app's name at the head of the side panel sits on the
 // line of the page title beside it; at a rail's width the whole name stands
 // at the rail's head, set smaller to fit, not cut to its first letter.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(studioLoadFonts);
@@ -15,7 +16,9 @@ void main() {
       tester.view.physicalSize = const Size(1440 * 2, 900 * 2);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: studioPages,
           builder: (context, app) => Directionality(
             textDirection: direction,
             child: StudioHost(brightness: Brightness.light, child: app!),
@@ -54,7 +57,9 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         builder: (context, app) =>
             StudioHost(brightness: Brightness.light, child: app!),
         home: StudioAppShell(

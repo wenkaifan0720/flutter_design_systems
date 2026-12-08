@@ -4,7 +4,7 @@ import 'package:studio_ui/studio_parts.dart';
 dynamic any;
 
 void constructors(StudioColors c, Canvas canvas, StudioLight light) {
-  const StudioFace(
+  StudioFace(
     fill: Color(0xFF000000),
     fillLow: Color(0xFF000000),
     depth: StudioDepth.raised,
@@ -16,7 +16,7 @@ void constructors(StudioColors c, Canvas canvas, StudioLight light) {
   StudioFacePainter(face: any, light: light);
   const StudioDisplayTech(ink: Color(0xFF000000), unlitInk: Color(0xFF000000));
   StudioSegmentFigures(text: '12', height: 20, ink: any, unlit: any);
-  const StudioWords(Text('Play'));
+  StudioWords(Text('Play'));
   paintStudioFace(canvas, Rect.zero, any, light);
   studioTapFloor(any, const Size(48, 48));
   studioWordsOr(null, 'Name');

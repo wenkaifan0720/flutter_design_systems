@@ -3,10 +3,11 @@
 // within 1 px). At 1x, 2x and 3x text, both directions, on and off; the
 // readout grows with its figures and the keys with it, and the figures stay
 // whole in the window.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(studioLoadFonts);
@@ -22,7 +23,9 @@ void main() {
           tester.view.physicalSize = const Size(390 * 2, 600 * 2);
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: studioPages,
               builder: (context, app) => MediaQuery(
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: TextScaler.linear(scale)),

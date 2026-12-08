@@ -994,13 +994,6 @@ Widget studioPartStyled(
   return out;
 }
 
-/// The same as [studioMinTapTargetSize].
-@Deprecated(
-  'Use studioMinTapTargetSize. This was deprecated in studio_ui 4.1.0.',
-)
-Size? studioTapFloor(BuildContext context, Size? asked) =>
-    studioMinTapTargetSize(context, asked);
-
 /// The least tap target a part takes when its style asks for [asked] (`tapTargetSize`): the minimum for what reaches
 /// the controls ([RawTapTargets.sizeOn]) raised to [asked] on either side, never lowered under it. Null when nothing
 /// is asked, so the part keeps the minimum.

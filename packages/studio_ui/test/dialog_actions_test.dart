@@ -1,10 +1,11 @@
 // A dialog's actions stand in one row while their labels fit, and stack
 // full width at one height, the main action first, when they do not; ui_core
 // reads them so too on phones from 320 to 390.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'support/plain_page.dart';
 
 void _none() {}
 
@@ -19,7 +20,9 @@ Future<Map<String, Rect>> _show(
   tester.view.physicalSize = Size(width * 2, 1800);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

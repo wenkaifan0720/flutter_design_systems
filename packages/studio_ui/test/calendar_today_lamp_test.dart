@@ -1,9 +1,10 @@
 // Today's lamp stays lit when today is also the chosen day: the latched key
 // lights its legend and keeps its lamp, as a latched key does. An unlit lamp
 // on the one day that is both current and chosen read as off.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final chosen in [true, false]) {
@@ -13,7 +14,9 @@ void main() {
       (tester) async {
         final today = DateTime(2026, 11, 20);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: studioPages,
             debugShowCheckedModeBanner: false,
             builder: (context, app) => StudioHost(child: app!),
             home: Center(

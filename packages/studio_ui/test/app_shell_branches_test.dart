@@ -3,11 +3,11 @@
 // away for it and comes back with back, back pops the place before it leaves
 // it, choosing the place again returns to its first page, a toast stands
 // clear of the key bank and the act stands over first pages only.
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'support/plain_page.dart';
 
 const _places = [
   StudioDestination(icon: Icon(LucideIcons.disc3), label: Text('Books')),
@@ -43,7 +43,7 @@ class _ShellState extends State<_Shell> {
             StudioButton(
               const Text('Open'),
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                StudioPageRoute<void>(
                   builder: (context) => const StudioScreen(
                     topBar: StudioAppBar(title: Text('Stoner')),
                     body: Text('Detail body'),
@@ -77,7 +77,9 @@ Future<void> _pump(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) => Directionality(
         textDirection: direction,
         child: StudioHost(brightness: Brightness.light, child: app!),

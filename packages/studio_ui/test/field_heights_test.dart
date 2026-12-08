@@ -1,9 +1,10 @@
 // Fields stand in one form at one height: a text field, a select and a
 // combobox share their window's height at the reader's text size, and a
 // date field's window matches them while its date fits one line.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(studioLoadFonts);
@@ -15,7 +16,9 @@ void main() {
       addTearDown(tester.view.reset);
       final keys = List.generate(4, (_) => GlobalKey());
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: studioPages,
           builder: (context, app) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(scale)),

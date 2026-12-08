@@ -1,9 +1,10 @@
 // A page's measure on a wide window: the bar's title and actions, the body
 // and the footer's action stand on one column, centred, its edges shared, in
 // both directions. A form page that takes a 600 measure keeps its Save under its fields.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _page(
   WidgetTester tester,
@@ -32,7 +33,9 @@ Future<void> _page(
   );
   final footer = StudioButton.lit(const Text('Save'), onPressed: () {});
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) => Directionality(
         textDirection: direction,
         child: StudioHost(brightness: Brightness.light, child: app!),

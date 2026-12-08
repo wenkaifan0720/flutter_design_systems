@@ -3,10 +3,11 @@
 // figures, a file's upload and a chart's figures are set in Arabic-Indic
 // digits, as the calendar's heading is; in English they read as English
 // writes them, a chart's thousands grouped.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _show(
   WidgetTester tester,
@@ -17,7 +18,9 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390 * 2, 1600);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: studioPages,
       builder: (context, app) =>
           StudioHost(brightness: Brightness.light, child: app!),
       home: Localizations(

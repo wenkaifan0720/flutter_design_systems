@@ -1,9 +1,10 @@
 // An app's plain side gives a part's line its width and shape in every state, and an error keeps its own colour: a
 // field, a choice or a date window in error lights its rim in Studio's danger, under a plain 2 px grey side as under
 // a plain 2 px blue one. A colour the style gives the error state itself is drawn.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
+
+import 'support/plain_page.dart';
 
 typedef _Case = ({
   String name,
@@ -101,7 +102,9 @@ void main() {
         );
         Future<List<Color>> rims(bool error) async {
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: studioPages,
               home: StudioTheme(
                 data: data,
                 child: Center(child: c.part(error)),
@@ -128,7 +131,9 @@ void main() {
     const mine = Color(0xFFFF8800);
     final base = StudioThemeData.light();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: studioPages,
         home: StudioTheme(
           data: base,
           child: Center(
