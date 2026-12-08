@@ -2197,7 +2197,11 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
           // The input's node is the field's whole height, as Compose's
           // decorated `BasicTextField` is: the line is centred in it, and a
           // tap anywhere in that height places the caret.
+          // A node of its own wherever the field stands, as every control
+          // is: a box round it that is a node (a card, a group an app
+          // labels) keeps its words, and the field keeps its own name.
           text: Semantics(
+            container: true,
             label: localizations.searchFieldLabel,
             hint: widget.hintText ?? ExpressiveLocalizations.of(context).search,
             child: ExpressiveLineReach(

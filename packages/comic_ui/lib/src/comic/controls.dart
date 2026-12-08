@@ -1243,23 +1243,28 @@ class ComicTextField extends StatelessWidget {
         final line = maxLines > 1
             ? editor
             : ComicCapLabel(display: false, child: editor);
-        final input =
-            decorate?.call(line) ??
-            Semantics(
-              // A required field carries the flag, which only the web says aloud in Flutter 3.47 (on its text entry);
-              // elsewhere its name ends with the words, as ui_core's field says them.
-              label: labelText == null || !required || kIsWeb
-                  ? labelText ?? hintText
-                  : '${labelText!}, ${RawWidgetsLocalizations.of(context).requiredHint}',
-              isRequired: required ? true : null,
-              hint:
-                  errorText ??
-                  helperText ??
-                  (labelText == null ? null : hintText),
-              // A combobox's input reads whether its list shows.
-              expanded: ComicListOpen.maybeOf(context),
-              child: line,
-            );
+        // The field is a node of its own wherever it stands, as every control is: a box round it that is a node (a
+        // banner, a group an app labels) keeps its words, and the field keeps its own name.
+        final input = Semantics(
+          container: true,
+          child:
+              decorate?.call(line) ??
+              Semantics(
+                // A required field carries the flag, which only the web says aloud in Flutter 3.47 (on its text entry);
+                // elsewhere its name ends with the words, as ui_core's field says them.
+                label: labelText == null || !required || kIsWeb
+                    ? labelText ?? hintText
+                    : '${labelText!}, ${RawWidgetsLocalizations.of(context).requiredHint}',
+                isRequired: required ? true : null,
+                hint:
+                    errorText ??
+                    helperText ??
+                    (labelText == null ? null : hintText),
+                // A combobox's input reads whether its list shows.
+                expanded: ComicListOpen.maybeOf(context),
+                child: line,
+              ),
+        );
         final trailing = password
             ? ComicIconButton(
                 ComicGlyph(hidden ? RawGlyph.reveal : RawGlyph.conceal),

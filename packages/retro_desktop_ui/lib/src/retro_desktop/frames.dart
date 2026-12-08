@@ -1048,8 +1048,11 @@ class RetroDesktopWindow extends StatelessWidget {
         route is RawSideSheetRoute &&
         route.semanticLabel == retroDesktopPlainText(title) &&
         context.getInheritedWidgetOfExactType<_InsideWindow>() == null;
+    // A group named by its title: what it holds keeps nodes of its own (a field, a line of text, a button), as in a
+    // Material dialog's content, rather than one node that reads the whole window and takes a field's role.
     return Semantics(
       container: true,
+      explicitChildNodes: true,
       label: retroDesktopPlainText(titleNamedByRoute ? null : title),
       child: retroDesktopSurface(
         shadows: _shadows(c, active),

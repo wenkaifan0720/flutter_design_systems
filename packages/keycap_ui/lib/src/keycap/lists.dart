@@ -619,6 +619,11 @@ class KeycapListTile extends StatelessWidget {
           ? RawButtonRole.button
           : RawButtonRole.toggleSwitch,
       checked: rowToggle,
+      // A control at the row's end (a checkbox, a menu) keeps a node of its
+      // own, which a screen reader reaches apart from the row, as in a
+      // Material ListTile; the row's words still name the row. A switch row
+      // is the switch, so its switch stays in the row's node.
+      mergeSemantics: trailing == null || rowToggle != null,
       builder: (context, states, _) => floor(states, row(states)),
     );
   }

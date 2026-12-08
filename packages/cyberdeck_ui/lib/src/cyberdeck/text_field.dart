@@ -503,7 +503,10 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
             child: field.editableText,
           ),
         );
+        // The field is a node of its own wherever it stands, as every control is: a box round it that is a node (a
+        // banner, an app bar, a group an app labels) keeps its words, and the field keeps its own name.
         final named = Semantics(
+          container: true,
           label:
               widget.semanticLabel ??
               widget.labelText ??

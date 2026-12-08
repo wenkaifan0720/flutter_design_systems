@@ -489,25 +489,32 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
             padding:
                 entry.padding(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(horizontal: CyberdeckSpacing.medium),
-            child: RawTextField(
-              controller: _controller,
-              focusNode: _focus,
-              enabled: widget.enabled,
-              onChanged: widget.onChanged,
-              style: cyberdeckFieldBaseStyle(theme).merge(
-                cyberdeckTextOf(theme.textTheme.body, entry.textStyle).copyWith(
-                  color:
-                      entry.foregroundColor ??
-                      (widget.enabled ? c.text : c.textFaint),
+            // The field is a node of its own wherever it stands, as every control is.
+            child: Semantics(
+              container: true,
+              child: RawTextField(
+                controller: _controller,
+                focusNode: _focus,
+                enabled: widget.enabled,
+                onChanged: widget.onChanged,
+                style: cyberdeckFieldBaseStyle(theme).merge(
+                  cyberdeckTextOf(
+                    theme.textTheme.body,
+                    entry.textStyle,
+                  ).copyWith(
+                    color:
+                        entry.foregroundColor ??
+                        (widget.enabled ? c.text : c.textFaint),
+                  ),
                 ),
+                selectionColor: c.line.withValues(alpha: 0.32),
+                keyboardAppearance: c.brightness,
+                contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
+                selectionControls: CyberdeckTextSelectionControls.forPlatform(
+                  defaultTargetPlatform,
+                ),
+                magnifierConfiguration: CyberdeckTextMagnifier.configuration,
               ),
-              selectionColor: c.line.withValues(alpha: 0.32),
-              keyboardAppearance: c.brightness,
-              contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
-              selectionControls: CyberdeckTextSelectionControls.forPlatform(
-                defaultTargetPlatform,
-              ),
-              magnifierConfiguration: CyberdeckTextMagnifier.configuration,
             ),
           ),
         ),
