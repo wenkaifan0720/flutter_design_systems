@@ -17,9 +17,16 @@ import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core
 const _shot = ValueKey('shot');
 const _plain = Color(0xFF00AA00);
 
+// Fluent 2's theme with no host: ui_core's own tap targets, as an app that
+// mounts the theme alone has.
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    Fluent2App(
+    WidgetsApp(
       debugShowCheckedModeBanner: false,
+      color: const Color(0xFF000000),
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+      ),
       builder: (context, page) => Fluent2Theme(
         data: Fluent2ThemeData.lapis(),
         child: Directionality(textDirection: direction, child: page!),

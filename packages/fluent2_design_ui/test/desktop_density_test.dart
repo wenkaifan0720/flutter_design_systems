@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/parts/cap_label.dart';
@@ -256,14 +257,10 @@ _Place _measure(WidgetTester tester, String words, {bool capitals = false}) {
   );
 }
 
-/// [part] as Android's density lays it out for a pointer: Android's theme,
-/// a desktop's targets.
-Widget _pointer(Widget part) => Builder(
-  builder: (context) => Theme(
-    data: Theme.of(context).copyWith(platform: TargetPlatform.linux),
-    child: part,
-  ),
-);
+/// [part] as Android's density lays it out for a pointer: Android's device,
+/// a desktop's targets (the platform Fluent 2's parts follow).
+Widget _pointer(Widget part) =>
+    RawPlatformScope(platform: TargetPlatform.linux, child: part);
 
 /// [part] under a host theme whose `InputDecorationTheme` sizes any
 /// decoration it reaches: 20 of

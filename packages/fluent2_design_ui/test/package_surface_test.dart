@@ -19,6 +19,21 @@ Widget _app(
   home: Align(alignment: Alignment.topLeft, child: home),
 );
 
+/// [home] with Fluent 2's theme and no host: a toast raised there stands
+/// alone in the navigator's overlay, with no toaster to queue it.
+Widget _bare(Widget home, {Brightness brightness = Brightness.light}) =>
+    WidgetsApp(
+      debugShowCheckedModeBanner: false,
+      color: const Color(0xFF000000),
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+      ),
+      builder: (context, child) =>
+          Fluent2Theme(data: Fluent2ThemeData.lapis(brightness), child: child!),
+      home: Align(alignment: Alignment.topLeft, child: home),
+    );
+
 /// A button that runs [open] with its own context.
 Widget _opener(String label, void Function(BuildContext context) open) =>
     Builder(
@@ -378,7 +393,7 @@ void main() {
       _phone(t);
       var retried = 0;
       await t.pumpWidget(
-        _app(
+        _bare(
           brightness: Brightness.dark,
           _opener('Send', (context) {
             showFluent2Toast(
