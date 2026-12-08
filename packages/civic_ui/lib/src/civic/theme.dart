@@ -2415,6 +2415,12 @@ class CivicScrollBehavior extends ScrollBehavior {
   /// The bar's colour, solid.
   final Color thumb;
 
+  /// The platform in force ([RawPlatformScope.of]): a [CivicHost] given a
+  /// platform scrolls the way that platform does.
+  @override
+  TargetPlatform getPlatform(BuildContext context) =>
+      RawPlatformScope.of(context);
+
   @override
   Widget buildScrollbar(
     BuildContext context,

@@ -191,8 +191,8 @@ class CivicApp extends StatefulWidget {
   /// The brightness to draw in; null follows the device.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows (scrolling, selection, the
-  /// way back), as [CivicHost.platform]; null follows the app's own.
+  /// The platform whose behaviour Civic's parts follow (scrolling, selection,
+  /// the way back), as [CivicHost.platform]; null follows the device's.
   final TargetPlatform? platform;
 
   /// {@macro flutter.widgets.widgetsApp.locale}

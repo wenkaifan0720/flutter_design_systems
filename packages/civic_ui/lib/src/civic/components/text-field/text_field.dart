@@ -426,7 +426,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
       keyboardAppearance: t.brightness,
       contextMenuBuilder: CivicTextSelectionMenu.editable,
       selectionControls: CivicTextSelectionControls.forPlatform(
-        defaultTargetPlatform,
+        RawPlatformScope.of(context),
       ),
       magnifierConfiguration: CivicTextMagnifier.configuration,
       builder: (context, field) => _decorated(context, field.editableText),

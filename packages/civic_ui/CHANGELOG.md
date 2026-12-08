@@ -31,8 +31,10 @@ Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to 
   it gives its own.
 - **No material_ui and no cupertino_ui.** civic_ui depends on ui_core, lucide_icons_flutter and url_launcher; an app
   that used material_ui or cupertino_ui through civic_ui names them in its own pubspec.
-- **`CivicHost(platform:)` no longer puts a Material `Theme` round the app.** The app's own Material widgets follow
-  their `ThemeData.platform`; give it there.
+- **`CivicHost(platform:)` and `CivicApp(platform:)` are Civic's own.** 4.x put a Material `Theme` with the platform
+  round the app; 5.0 puts ui_core's `RawPlatformScope`, and Civic's parts follow it (scrolling and the scroll bar, a
+  field's handles and menu, the swipe back), where 4.x's followed the device. The app's own Material widgets follow
+  their `ThemeData.platform`; give it there too.
 - **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `CivicFace`,
   `CivicButtonFace`, `CivicChoiceFace`, `CivicOptionFace`, `CivicLinkFace`, `CivicFacePainter` and `CivicFitWords` are
   `CivicSurface`, `CivicButtonSurface`, `CivicChoiceSurface`, `CivicOptionContent`, `CivicLinkText`,

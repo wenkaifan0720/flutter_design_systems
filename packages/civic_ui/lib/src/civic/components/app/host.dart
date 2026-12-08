@@ -62,10 +62,10 @@ class CivicHost extends StatelessWidget {
   /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
 
-  /// The platform an app's own Material widgets under it follow, as
-  /// `ThemeData.platform` does; null keeps the app's own. A preview that
-  /// draws one platform's screen on another device passes the platform it
-  /// draws.
+  /// The platform whose behaviour Civic's parts under it follow (scrolling,
+  /// a field's selection and its menu, the swipe back), through ui_core's
+  /// [RawPlatformScope]; null follows the device's. A preview that draws one
+  /// platform's screen on another device passes the platform it draws.
   final TargetPlatform? platform;
 
   // Civic's own themes, made once; an app's own palette's are made as it is
@@ -90,7 +90,7 @@ class CivicHost extends StatelessWidget {
     final t = wanted == Brightness.dark
         ? darkTheme ?? _themeFor(palette, Brightness.dark)
         : theme ?? _themeFor(palette, Brightness.light);
-    return AnimatedCivicTheme(
+    final Widget host = AnimatedCivicTheme(
       data: t,
       child: CivicToaster(
         child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -102,6 +102,10 @@ class CivicHost extends StatelessWidget {
         ),
       ),
     );
+    final platform = this.platform;
+    return platform == null
+        ? host
+        : RawPlatformScope(platform: platform, child: host);
   }
 
   @override

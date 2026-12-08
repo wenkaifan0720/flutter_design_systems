@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -158,7 +157,7 @@ class CivicPageRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => defaultTargetPlatform == TargetPlatform.iOS
+  ) => RawPlatformScope.of(context) == TargetPlatform.iOS
       ? const SwipeBackPageTransitionsBuilder(
           CivicPageTransitions(),
         ).buildTransitions(this, context, animation, secondaryAnimation, child)
