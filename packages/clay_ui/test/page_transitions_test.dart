@@ -1,4 +1,6 @@
-// The example's app plays Clay's own page change, with iOS's swipe back kept round it.
+// clayPageTransitions plays Clay's own page change on every platform, with iOS's swipe back kept round it, for an app
+// that pushes Material's routes under Clay: its MaterialPageRoute reads the app's own ThemeData, which Clay no longer
+// lays (5.0).
 import 'package:clay_ui/clay_parts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
