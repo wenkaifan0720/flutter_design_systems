@@ -1,7 +1,6 @@
 // The readout and both step buttons grow together at larger text sizes.
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,7 +40,7 @@ void main() {
           tester.view.physicalSize = const Size(390 * 2, 600 * 2);
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            GlossApp(
               builder: (context, app) => MediaQuery(
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: TextScaler.linear(scale)),

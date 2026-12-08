@@ -12,10 +12,3 @@ Color glossSocketBorderColor(GlossColors c, {bool disabled = false}) {
   }
   return light ? const Color(0x33000000) : const Color(0x33FFFFFF);
 }
-
-/// The same as [glossSocketBorderColor].
-@Deprecated(
-  'Use glossSocketBorderColor. This was deprecated in gloss_ui 4.1.0.',
-)
-Color glossSocketRim(GlossColors c, {bool disabled = false}) =>
-    glossSocketBorderColor(c, disabled: disabled);

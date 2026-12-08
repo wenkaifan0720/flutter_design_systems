@@ -5,14 +5,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // How far the toast's cast shadow stands below it: a raised pearl's ambient
 // shadow, cast 2.5 down.
 const _shadow = 2.5;
 
 Widget _app({required TextDirection direction, required Widget home}) =>
-    MaterialApp(
+    GlossApp(
       builder: (context, navigator) => Directionality(
         textDirection: direction,
         child: GlossTheme(

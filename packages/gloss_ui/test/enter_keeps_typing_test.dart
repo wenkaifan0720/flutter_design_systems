@@ -5,11 +5,10 @@
 // a browser's restarted input takes no typing (the field looks focused, the
 // letters go nowhere); so these fields take Enter in onEditingComplete alone
 // (packs/_coord/specs/web-enter-keeps-typing.md).
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => GlossApp(
   home: GlossTheme(
     data: GlossThemeData.light(),
     child: Builder(

@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _frame = ValueKey('frame');
 const _titles = ['Dune', 'Middlemarch', 'Beloved'];
@@ -52,7 +51,7 @@ Future<_Shot> _shot(WidgetTester tester) async {
 Rect _inFrame(WidgetTester tester, Rect rect) =>
     rect.shift(-tester.getTopLeft(find.byKey(_frame)));
 
-Widget _app(Brightness brightness, TextDirection direction) => MaterialApp(
+Widget _app(Brightness brightness, TextDirection direction) => GlossApp(
   builder: (context, child) => Directionality(
     textDirection: direction,
     child: GlossHost(brightness: brightness, child: child!),

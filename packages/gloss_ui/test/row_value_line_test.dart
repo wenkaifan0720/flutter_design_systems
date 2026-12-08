@@ -3,7 +3,6 @@
 // right to left, at the reader's text sizes.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // The middle of [text]'s line on screen (title and value share a size).
 double _middle(WidgetTester tester, String text) =>
@@ -21,7 +20,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            GlossApp(
               builder: (context, app) => MediaQuery(
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: TextScaler.linear(scale)),

@@ -1,3 +1,50 @@
+## 5.0.0
+
+Gloss on ui_core alone, without Material: gloss_ui no longer depends on material_ui or cupertino_ui, `GlossApp` and
+`GlossTheme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated are gone. Nothing Gloss
+draws changes. Gloss joins the family's 5.0, its one planned major: every breaking change is here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `GlossApp` and `GlossTheme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `GlossApp` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const GlossApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: ShelfPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** gloss_ui depends on ui_core and lucide_icons_flutter; an app that used
+  material_ui or cupertino_ui through gloss_ui names them in its own pubspec.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `GlossMetrics.rimRoom` is
+  `borderPadding`, `GlossMetrics.frameRim` is `frameBorderWidth`, `glossSocketRim` is `glossSocketBorderColor`,
+  `GlossButton.isWordsOnly` is `isTextOnly`, `glossRowPlate(lit:)` is `highlighted:` and `glossRowGlaze(lit:)` is
+  `highlight:`.
+- **`glossMaterialWords` and `glossCupertinoWords` are gone** (deprecated in 4.1.0), with no replacement: the delegates
+  above are what an app with Material or Cupertino widgets gives.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x's `GlossApp` gave them in English, read right
+  to left in Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu; a reorderable list's actions, say, are now read in the
+  reader's language. `GlossApp` gives ui_core's `RawWidgetsLocalizations.delegates`; an app on a `WidgetsApp` with
+  `GlossHost` adds them to its `localizationsDelegates`.
+- **Required again.** `glossRowPlate(highlighted:)` and `glossRowGlaze(highlight:)` are required, as `lit:` was in 4.0.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

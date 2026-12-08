@@ -3,7 +3,6 @@
 // past the top or the bottom never shows its words in the panel's edge.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUpAll(glossLoadFonts);
@@ -13,9 +12,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) =>
-            GlossHost(brightness: Brightness.light, child: child!),
+      GlossApp(
+        brightness: Brightness.light,
         home: Align(
           alignment: Alignment.topCenter,
           child: SizedBox(

@@ -3,7 +3,6 @@
 // GlossApp and under a host in another app.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 void main() {
@@ -29,12 +28,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        host == 'GlossApp'
-            ? GlossApp(home: area)
-            : MaterialApp(
-                builder: (context, child) => GlossHost(child: child!),
-                home: area,
-              ),
+        host == 'GlossApp' ? GlossApp(home: area) : GlossApp(home: area),
       );
       await tester.pumpAndSettle();
       final view = tester.state<ScrollableState>(

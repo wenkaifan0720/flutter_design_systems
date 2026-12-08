@@ -7,7 +7,6 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _shot = GlobalKey();
 
@@ -18,7 +17,7 @@ Widget _app({
   double text = 1,
 }) => RepaintBoundary(
   key: _shot,
-  child: MaterialApp(
+  child: GlossApp(
     debugShowCheckedModeBanner: false,
     builder: (context, navigator) => Directionality(
       textDirection: direction,

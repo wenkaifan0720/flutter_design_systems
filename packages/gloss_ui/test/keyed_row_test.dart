@@ -9,7 +9,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 double _lum(Color c) => c.computeLuminance();
 double _ratio(Color a, Color b) {
@@ -26,7 +25,7 @@ Widget _app({
   double text = 1,
 }) => RepaintBoundary(
   key: _shot,
-  child: MaterialApp(
+  child: GlossApp(
     debugShowCheckedModeBanner: false,
     builder: (context, navigator) => Directionality(
       textDirection: direction,

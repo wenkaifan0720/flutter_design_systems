@@ -105,10 +105,6 @@ class GlossButton extends StatelessWidget {
   /// words sets it closer.
   bool get isTextOnly => _kind == GlossKeyKind.text;
 
-  /// The same as [isTextOnly].
-  @Deprecated('Use isTextOnly. This was deprecated in gloss_ui 4.1.0.')
-  bool get isWordsOnly => isTextOnly;
-
   @override
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);

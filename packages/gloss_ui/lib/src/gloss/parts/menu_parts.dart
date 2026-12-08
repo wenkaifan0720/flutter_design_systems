@@ -34,14 +34,10 @@ GlossSurfaceDecoration glossPanelDecoration(
 /// panel's less [glossPanelInset]; left out, Gloss's own panel's, 12.
 GlossSurfaceDecoration glossRowPlate(
   GlossColors c, {
-  bool? highlighted,
-  @Deprecated('Use highlighted. This was deprecated in gloss_ui 4.1.0.')
-  bool? lit,
+  required bool highlighted,
   required bool pressed,
   double? radius = 16 - glossPanelInset,
 }) {
-  assert(highlighted != null || lit != null);
-  highlighted ??= lit!;
   final light = c.brightness == Brightness.light;
   if (pressed) {
     return GlossSurfaceDecoration.well(c, radius: radius).copyWith(lift: -0.8);
@@ -75,15 +71,11 @@ GlossSurfaceDecoration glossRowPlate(
 /// corner [radius], or its [corners].
 GlossSurfaceDecoration glossRowGlaze(
   GlossColors c, {
-  double? highlight,
-  @Deprecated('Use highlight. This was deprecated in gloss_ui 4.1.0.')
-  double? lit,
+  required double highlight,
   double keyed = 0,
   double? radius,
   BorderRadius? corners,
 }) {
-  assert(highlight != null || lit != null);
-  highlight ??= lit!;
   final day = c.brightness == Brightness.light;
   final shown = highlight.clamp(0.0, 1.0);
   final rim = keyed.clamp(0.0, 1.0);

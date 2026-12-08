@@ -4,7 +4,6 @@
 // clearing the controllers empties the form, with no error showing.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   testWidgets('reset() and then clear() empties a form after a save', (
@@ -16,8 +15,7 @@ void main() {
     late StateSetter rebuild;
     var check = AutovalidateMode.disabled;
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => GlossHost(child: child!),
+      GlossApp(
         home: StatefulBuilder(
           builder: (context, setState) {
             rebuild = setState;
@@ -77,8 +75,7 @@ void main() {
     final name = TextEditingController(text: 'Soup');
     addTearDown(name.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => GlossHost(child: child!),
+      GlossApp(
         home: GlossScreen(
           body: Form(
             key: form,

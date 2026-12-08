@@ -7,7 +7,6 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 double _lum(int r, int g, int b) {
   double lin(int v) {
@@ -39,14 +38,11 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: _shot,
-          child: MaterialApp(
+          child: GlossApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, app) => GlossHost(
-              theme: GlossThemeData.light(),
-              darkTheme: GlossThemeData.dark(),
-              brightness: brightness,
-              child: app!,
-            ),
+            theme: GlossThemeData.light(),
+            darkTheme: GlossThemeData.dark(),
+            brightness: brightness,
             home: GlossScreen(
               scroll: false,
               fullBleed: true,

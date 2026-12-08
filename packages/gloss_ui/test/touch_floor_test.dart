@@ -7,7 +7,6 @@
 // breadcrumb's places lay out in RawChipGroup.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 const _floor48 = RawTapTargets.material;
@@ -24,13 +23,10 @@ Future<void> _show(
   // Gloss's theme declares the look's floors; an app raises them under it,
   // round its pages.
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) => GlossHost(
-        theme: GlossThemeData.light(),
-        darkTheme: GlossThemeData.dark(),
-        brightness: Brightness.light,
-        child: app!,
-      ),
+    GlossApp(
+      theme: GlossThemeData.light(),
+      darkTheme: GlossThemeData.dark(),
+      brightness: Brightness.light,
       home: Builder(
         builder: (context) {
           final body = Align(

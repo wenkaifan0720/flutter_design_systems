@@ -6,7 +6,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _books = [
   ('Pride and Prejudice', 'Jane Austen', 'Done'),
@@ -24,7 +23,7 @@ const _titles = [
   'Reminders',
 ];
 
-Widget _app(double scale, TextDirection direction) => MaterialApp(
+Widget _app(double scale, TextDirection direction) => GlossApp(
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
     child: GlossHost(

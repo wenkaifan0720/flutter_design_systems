@@ -2,7 +2,6 @@
 // the picker asks its popover for the month's full height before it picks a
 // side, so the calendar stands above the field rather than running off the
 // screen's foot, and shrinks and scrolls only where neither side holds it.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
@@ -36,7 +35,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            GlossApp(
               home: GlossTheme(
                 data: GlossThemeData.light(),
                 child: Padding(

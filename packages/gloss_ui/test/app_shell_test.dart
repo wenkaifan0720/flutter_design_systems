@@ -6,8 +6,6 @@
 // keeps its own width and words the act; a toast stands clear of the bar.
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -15,9 +13,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _act = ValueKey<String>('act');
 
-Widget _app() => MaterialApp(
+Widget _app() => GlossApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, child) => GlossHost(child: child!),
   home: GlossAppShell(
     header: const GlossBrand('Shelf'),
     action: GlossActKey(
@@ -45,7 +42,7 @@ Widget _app() => MaterialApp(
             GlossButton(
               child: const Text('Open'),
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                GlossPageRoute<void>(
                   builder: (context) => GlossScreen(
                     topBar: GlossTopBar(
                       title: const Text('Dune'),

@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<GlobalKey> _pump(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -14,7 +13,7 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   final page = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    GlossApp(
       builder: (context, navigator) => GlossTheme(
         data: GlossThemeData.light(),
         child: GlossToaster(child: navigator!),

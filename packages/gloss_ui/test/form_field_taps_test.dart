@@ -2,7 +2,6 @@
 // actions, including individual chips, segments and stepper buttons.
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,9 +138,8 @@ Future<List<String>> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   final log = <String>[];
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          GlossHost(brightness: Brightness.light, child: app!),
+    GlossApp(
+      brightness: Brightness.light,
       home: Align(
         alignment: Alignment.topCenter,
         child: SizedBox(width: 440, child: _Form(log: log)),

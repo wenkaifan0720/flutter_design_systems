@@ -5,7 +5,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   setUpAll(glossLoadFonts);
@@ -13,7 +12,7 @@ void main() {
   for (final brightness in Brightness.values) {
     testWidgets('a unit reads as an add-on, $brightness', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        GlossApp(
           debugShowCheckedModeBanner: false,
           builder: (context, app) => GlossHost(
             theme: GlossThemeData.light(),
@@ -59,14 +58,11 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: shot,
-          child: MaterialApp(
+          child: GlossApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, app) => GlossHost(
-              theme: GlossThemeData.light(),
-              darkTheme: GlossThemeData.dark(),
-              brightness: brightness,
-              child: app!,
-            ),
+            theme: GlossThemeData.light(),
+            darkTheme: GlossThemeData.dark(),
+            brightness: brightness,
             home: GlossScreen(
               scroll: false,
               fullBleed: true,

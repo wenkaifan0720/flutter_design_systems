@@ -5,14 +5,13 @@ library;
 
 import 'dart:ui' show CheckedState, Tristate;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawSegmentedButton;
 import 'package:gloss_ui/gloss_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => GlossApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, route) => GlossHost(child: route!),
+
   home: Center(child: SizedBox(width: 390, child: child)),
 );
 

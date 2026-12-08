@@ -5,10 +5,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
-Widget _page(ScrollController controller) => MaterialApp(
-  builder: (context, child) => GlossHost(child: child!),
+Widget _page(ScrollController controller) => GlossApp(
   home: GlossScreen(
     scrollController: controller,
     topBar: const GlossTopBar(title: Text('Books'), large: true),

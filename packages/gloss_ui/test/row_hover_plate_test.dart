@@ -11,7 +11,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _frame = ValueKey('frame');
 
@@ -83,7 +82,7 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 Widget _app(Brightness brightness, TextDirection direction, Widget body) =>
-    MaterialApp(
+    GlossApp(
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: GlossHost(brightness: brightness, child: child!),

@@ -5,7 +5,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   setUpAll(glossLoadFonts);
@@ -19,7 +18,7 @@ void main() {
       for (var width = 120.0; width <= 420; width += 6) {
         tester.view.physicalSize = Size(width + 48, 600);
         await tester.pumpWidget(
-          MaterialApp(
+          GlossApp(
             debugShowCheckedModeBanner: false,
             builder: (context, app) => GlossHost(
               theme: GlossThemeData.light(),

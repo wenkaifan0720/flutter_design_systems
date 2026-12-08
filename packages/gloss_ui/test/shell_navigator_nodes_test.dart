@@ -3,7 +3,6 @@
 // pages: the combobox's field keeps the node path it had before the tap, so
 // on the web its input is not moved, and blurred, by the tap that opened the
 // list (a second tap was needed to type).
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -49,7 +48,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
+          GlossApp(
             home: GlossTheme(
               data: GlossThemeData.light(),
               child: GlossAppShell(

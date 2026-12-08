@@ -13,7 +13,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 const _shotKey = ValueKey('shot');
@@ -51,7 +50,7 @@ Future<void> _show(
   // A fresh tree: nothing left open from the last part.
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
-    MaterialApp(
+    GlossApp(
       builder: (context, app) => GlossHost(
         theme: GlossThemeData.light(),
         darkTheme: GlossThemeData.dark(),
@@ -725,8 +724,8 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) => GlossHost(theme: theme, child: app!),
+      GlossApp(
+        theme: theme,
         home: Center(
           child: SizedBox(
             width: 260,
@@ -871,9 +870,8 @@ void main() {
       expect(thumb().topLeft, Radius.zero);
       expect(thumb().topRight, Radius.zero);
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, app) =>
-              GlossHost(theme: GlossThemeData.light(), child: app!),
+        GlossApp(
+          theme: GlossThemeData.light(),
           home: Center(
             child: RepaintBoundary(
               key: _shotKey,

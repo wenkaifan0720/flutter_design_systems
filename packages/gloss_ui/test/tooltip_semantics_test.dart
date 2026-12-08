@@ -1,7 +1,6 @@
 // A tooltip's message joins the tipped control's own semantics node, as
 // the published tooltip made it: a screen reader hears the tip with the
 // control, and no node around it takes the tip instead.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -12,11 +11,11 @@ void main() {
   testWidgets('the tipped key\'s own node carries the tip', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            GlossHost(brightness: Brightness.light, child: app!),
-        home: Scaffold(
-          body: Center(
+      GlossApp(
+        brightness: Brightness.light,
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

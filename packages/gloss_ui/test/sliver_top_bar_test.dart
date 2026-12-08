@@ -2,7 +2,6 @@
 // large title collapses into the bar as the list scrolls.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   testWidgets('a sliver bar collapses over its list', (tester) async {
@@ -12,8 +11,7 @@ void main() {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => GlossHost(child: child!),
+      GlossApp(
         home: GlossScreen(
           scroll: false,
           fullBleed: true,
@@ -59,8 +57,7 @@ void main() {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => GlossHost(child: child!),
+      GlossApp(
         home: GlossScreen(
           scroll: false,
           fullBleed: true,

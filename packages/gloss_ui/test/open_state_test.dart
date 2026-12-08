@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:gloss_ui/gloss_parts.dart' show GlossDialBead;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // The words of the widget the keys are on.
 Finder _focused(String text) => find.descendant(
@@ -22,7 +21,7 @@ Future<void> _pump(WidgetTester tester, Widget field) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    GlossApp(
       home: GlossTheme(
         data: GlossThemeData.light(),
         child: Align(

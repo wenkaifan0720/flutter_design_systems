@@ -3,18 +3,15 @@
 /// every app installs once in its `builder:`.
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
 export 'finish.dart';
 import 'fonts.dart';
-import 'parts/platform_words.dart';
 import 'page_transitions.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
@@ -113,17 +110,9 @@ abstract final class GlossMetrics {
   /// it: enough for the border's light and shade to show between them.
   static const double borderPadding = 2;
 
-  /// The same as [borderPadding].
-  @Deprecated('Use borderPadding. This was deprecated in gloss_ui 4.1.0.')
-  static const double rimRoom = borderPadding;
-
   /// A sunken frame's border (a carousel's, a picture's, a colour area's, the
   /// menu bar's strip): what the frame shows of itself round what it holds.
   static const double frameBorderWidth = 3;
-
-  /// The same as [frameBorderWidth].
-  @Deprecated('Use frameBorderWidth. This was deprecated in gloss_ui 4.1.0.')
-  static const double frameRim = frameBorderWidth;
 
   /// The seam between two halves of one moulding (a split key's): a key's
   /// travel wide, so the halves read as one part with a cut in it.
@@ -2325,37 +2314,6 @@ class GlossTheme extends StatelessWidget {
     under = RawTypefaceScope.merge(typefaces: [data.typeface], child: under);
     if (data.motion == GlossMotion.none) {
       under = RawMotionScope(mode: RawMotionMode.off, child: under);
-    }
-    // Material's and Cupertino's words, for an app's own Material and
-    // Cupertino widgets under it. An app with neither gets
-    // Gloss's own (English), never a throw; an app that has them keeps its
-    // own. A Localizations sets the direction from its locale, so the app's
-    // own direction is kept.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              glossMaterialWords,
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              glossCupertinoWords,
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
     }
     return under;
   }

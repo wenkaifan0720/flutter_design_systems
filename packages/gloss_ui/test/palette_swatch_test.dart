@@ -3,14 +3,13 @@
 /// by night.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import 'palette_fixtures.dart';
 
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    GlossApp(
       debugShowCheckedModeBanner: false,
       builder: (context, route) =>
           GlossTheme(data: testTheme('jade', brightness), child: route!),

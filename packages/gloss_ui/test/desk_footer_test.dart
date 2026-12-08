@@ -4,7 +4,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   for (final direction in TextDirection.values) {
@@ -15,7 +14,7 @@ void main() {
       addTearDown(tester.view.reset);
       const field = ValueKey('field');
       await tester.pumpWidget(
-        MaterialApp(
+        GlossApp(
           builder: (context, child) => Directionality(
             textDirection: direction,
             child: GlossHost(child: child!),

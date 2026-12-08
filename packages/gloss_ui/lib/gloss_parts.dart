@@ -26,7 +26,6 @@ export 'src/gloss/parts/key_paint.dart';
 export 'src/gloss/parts/label_stride.dart';
 export 'src/gloss/parts/menu_parts.dart';
 export 'src/gloss/parts/part_style.dart';
-export 'src/gloss/parts/platform_words.dart';
 export 'src/gloss/parts/socket_rim.dart';
 export 'src/gloss/popovers.dart';
 export 'src/gloss/surface.dart';

@@ -7,11 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _titles = ['Jane Eyre', 'Middlemarch', 'Beloved'];
 
-Widget _app(TextDirection direction) => MaterialApp(
+Widget _app(TextDirection direction) => GlossApp(
   builder: (context, child) => Directionality(
     textDirection: direction,
     child: GlossHost(child: child!),

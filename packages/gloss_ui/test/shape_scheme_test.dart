@@ -2,7 +2,6 @@
 // where it still reads as moulded porcelain; keys stay pills.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'palette_fixtures.dart';
@@ -141,7 +140,7 @@ void main() {
   ) async {
     Future<Map<String, double?>> radii(RawShapeScheme? scheme) async {
       await tester.pumpWidget(
-        MaterialApp(
+        GlossApp(
           home: GlossTheme(
             data: GlossThemeData(
               colors: const GlossColors.light(),

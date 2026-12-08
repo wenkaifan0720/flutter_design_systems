@@ -1,7 +1,6 @@
 // A radio group whose rows show something after their words (a palette's
 // swatches) keeps it in one column: every row's words take the widest
 // words' room, so what follows them starts on one line, right to left too.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
@@ -12,8 +11,7 @@ Future<void> _show(WidgetTester tester, TextDirection direction) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) => GlossHost(child: app!),
+    GlossApp(
       home: Directionality(
         textDirection: direction,
         child: Padding(

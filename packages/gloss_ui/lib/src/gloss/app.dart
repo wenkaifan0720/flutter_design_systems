@@ -5,17 +5,15 @@
 /// `GlossSheetPage`).
 library;
 
-import 'package:ui_core/ui_core.dart';
-
-import 'parts/part_style.dart';
-
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'display.dart';
 import 'navigation.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
+import 'parts/part_style.dart';
 import 'theme.dart';
 
 /// A Gloss app: a [WidgetsApp] with Gloss installed, as `CupertinoApp`
@@ -24,8 +22,11 @@ import 'theme.dart';
 /// It mounts a [GlossHost] over its navigator (the theme in light and
 /// dark mode, the porcelain page, the toasts), pushes its [routes] and named
 /// routes on a [GlossPageRoute] (Gloss's page motion), and gives every part
-/// its text: ui_core's [RawWidgetsLocalizations], and the text a text
-/// field's copy and paste menu reads. An app adds its languages through
+/// its text: ui_core's words and Flutter's widget words in ui_core's
+/// languages ([RawWidgetsLocalizations.delegates]), each read in its own
+/// direction. It installs no Material or Cupertino words: an app with
+/// Material or Cupertino widgets of its own adds their delegates to
+/// [localizationsDelegates]. An app adds its languages through
 /// [localizationsDelegates] and [supportedLocales]
 /// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
 ///
@@ -442,15 +443,11 @@ class _GlossAppState extends State<GlossApp> {
     super.dispose();
   }
 
-  // The app's words first, so its own override ui_core's; then
-  // each language's reading direction (Flutter's widget words are English
-  // alone, and read left to right in any language). The platform's own
-  // words, for a text field's copy and paste menu, the theme gives where the
-  // app gives none.
+  // The app's words first, so its own override ui_core's; then ui_core's
+  // and Flutter's widget words in ui_core's languages.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    _ReadingDirection.delegate,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   // Gloss over the app's navigator: the app's own builder under the
@@ -536,40 +533,6 @@ class _GlossAppState extends State<GlossApp> {
           );
     return HeroControllerScope(controller: _heroes, child: app);
   }
-}
-
-// Flutter's English widget words, read in the language's own direction.
-class _ReadingDirection extends DefaultWidgetsLocalizations {
-  const _ReadingDirection(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
-
-  static const Set<String> _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur'};
-
-  static const LocalizationsDelegate<WidgetsLocalizations> delegate =
-      _ReadingDirectionDelegate();
-}
-
-class _ReadingDirectionDelegate
-    extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _ReadingDirectionDelegate();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _ReadingDirection(
-          _ReadingDirection._rightToLeft.contains(locale.languageCode)
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-        ),
-      );
-
-  @override
-  bool shouldReload(_ReadingDirectionDelegate old) => false;
 }
 
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`):

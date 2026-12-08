@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _shot = GlobalKey();
 
@@ -25,7 +24,7 @@ Future<void> _show(
   await tester.pumpWidget(
     RepaintBoundary(
       key: _shot,
-      child: MaterialApp(
+      child: GlossApp(
         debugShowCheckedModeBanner: false,
         builder: (context, app) => GlossHost(
           theme: theme ?? GlossThemeData.light(),
