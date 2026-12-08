@@ -4,5 +4,6 @@
   "title": "Text area",
   "examples": {
     "write-note": "Write a note"
-  }
+  },
+  "phonePreviewHeight": 640
 }

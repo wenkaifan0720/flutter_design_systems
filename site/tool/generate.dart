@@ -119,6 +119,7 @@ class Component {
       group = data['group'] as String,
       title = data['title'] as String,
       previewHeight = data['previewHeight'] as int?,
+      phonePreviewHeight = data['phonePreviewHeight'] as int?,
       examples = (data['examples'] as Json).cast<String, String>();
 
   final String slug;
@@ -127,6 +128,10 @@ class Component {
   final String group;
   final String title;
   final int? previewHeight;
+
+  /// The preview's height at phone width: a phone's screen, so a field's touch menu opens below the field as it does
+  /// on a phone.
+  final int? phonePreviewHeight;
   final Map<String, String> examples;
   late final api = {
     for (final look in looks.keys)
@@ -160,6 +165,9 @@ Map<String, Component> discoverComponents() {
     }
     if (component.previewHeight case final height? when height <= 0) {
       throw StateError('$slug needs a positive previewHeight');
+    }
+    if (component.phonePreviewHeight case final height? when height <= 0) {
+      throw StateError('$slug needs a positive phonePreviewHeight');
     }
     for (final entry in component.api.entries) {
       final config = entry.value;
@@ -389,7 +397,7 @@ String bodyFor(
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
     </div>
-    <div class="stage"><div class="viewport"${component.previewHeight == null ? '' : ' data-height="${component.previewHeight}"'}><div class="frame"><iframe loading="lazy" title="${escape(look['name'])} ${escape(component.title)} interactive example"></iframe></div></div></div>
+    <div class="stage"><div class="viewport"${component.previewHeight == null ? '' : ' data-height="${component.previewHeight}"'}${component.phonePreviewHeight == null ? '' : ' data-phone-height="${component.phonePreviewHeight}"'}><div class="frame"><iframe loading="lazy" title="${escape(look['name'])} ${escape(component.title)} interactive example"></iframe></div></div></div>
     <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="source" role="tabpanel" id="$example-code" aria-labelledby="$example-code-tab" hidden>

@@ -4,5 +4,6 @@
   "title": "Input group",
   "examples": {
     "weigh-parcel": "Weigh a parcel"
-  }
+  },
+  "phonePreviewHeight": 640
 }

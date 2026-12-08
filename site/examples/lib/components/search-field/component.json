@@ -4,5 +4,6 @@
   "title": "Search field",
   "examples": {
     "find-title": "Find a title"
-  }
+  },
+  "phonePreviewHeight": 640
 }

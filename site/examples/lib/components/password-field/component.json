@@ -4,5 +4,6 @@
   "title": "Password field",
   "examples": {
     "check-secret": "Check your typing"
-  }
+  },
+  "phonePreviewHeight": 640
 }

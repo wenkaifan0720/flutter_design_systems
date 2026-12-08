@@ -4,5 +4,6 @@
   "title": "Number field",
   "examples": {
     "count-copies": "Choose a quantity"
-  }
+  },
+  "phonePreviewHeight": 640
 }
