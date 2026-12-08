@@ -1,10 +1,10 @@
 // A date field low on a phone's form brings itself up the page so its
 // calendar opens under it, never over the form's title above.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -17,7 +17,9 @@ void main() {
     addTearDown(tester.view.reset);
     DateTime? day;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: TermTheme(
           data: TermThemeData.dark(),
           child: StatefulBuilder(

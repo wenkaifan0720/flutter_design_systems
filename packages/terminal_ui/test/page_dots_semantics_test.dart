@@ -3,13 +3,15 @@
 // rail's destinations do. Both directions.
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _host(TextDirection direction, Widget child) => MaterialApp(
+Widget _host(TextDirection direction, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: TermTheme(
     data: TermThemeData.dark(),

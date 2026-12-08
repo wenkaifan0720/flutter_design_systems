@@ -4,13 +4,13 @@
 // click there becomes) brings no pointer down to stop the tip a resting
 // pointer had asked for.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -53,7 +53,9 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: termPages,
             debugShowCheckedModeBanner: false,
             builder: (context, app) =>
                 TermTheme(data: TermThemeData.dark(), child: app!),

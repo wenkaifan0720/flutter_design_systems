@@ -3,9 +3,10 @@
 // the nested part's own `style:` overrides that. Rows in a pane, a side
 // bar's rows, a menu's rows, a pane in a pane (a well) and a toggle group's
 // chosen end, in both reading directions.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+
+import 'support/plain_page.dart';
 
 const double _r = 12;
 const double _w = 2;
@@ -33,7 +34,9 @@ TermThemeData _theme() {
 }
 
 Widget _host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       home: TermTheme(
         data: _theme(),
         child: Directionality(

@@ -2,14 +2,16 @@
 // phone in a browser) stacks its subtitle under its title; a wide one under a
 // finger keeps the subtitle beside it, two lines tall. The words at the end
 // take at most half the row.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _row(RawInput input, double width, {String end = '4m'}) => MaterialApp(
+Widget _row(RawInput input, double width, {String end = '4m'}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Builder(

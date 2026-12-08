@@ -3,12 +3,12 @@
 // docs' meter page showed about 9 px after a part block against 5 between
 // dots. The dots follow the fill at the cells' pitch, one for each whole
 // cell the fill leaves, inside the bar.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart' show TermBlocksPainter;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 class _Recorder implements Canvas {
   final rects = <Rect>[];
@@ -42,7 +42,9 @@ void main() {
             tester.view.devicePixelRatio = 1;
             addTearDown(tester.view.reset);
             await tester.pumpWidget(
-              MaterialApp(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: termPages,
                 home: Directionality(
                   textDirection: direction,
                   child: TermTheme(

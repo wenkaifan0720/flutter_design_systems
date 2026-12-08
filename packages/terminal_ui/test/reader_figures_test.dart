@@ -3,19 +3,19 @@
 // them; the number field one keyboard stop.
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'support/plain_page.dart';
+
 // An app in [locale], with ui_core's words and Flutter's for it.
-Widget _host(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
+Widget _host(Widget child, {Locale locale = const Locale('en')}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   locale: locale,
   supportedLocales: const [Locale('en'), Locale('ar')],
-  localizationsDelegates: const [
-    RawWidgetsLocalizations.delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ],
+  localizationsDelegates: const [...RawWidgetsLocalizations.delegates],
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Directionality(

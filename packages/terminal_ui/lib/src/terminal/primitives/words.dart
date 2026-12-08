@@ -29,10 +29,6 @@ Widget? termResolveHint(BuildContext context, Widget? label) =>
     ? Text(TermLocalizations.of(context).closeKeyHint)
     : label;
 
-/// The same as [termTextOf].
-@Deprecated('Use termTextOf. This was deprecated in terminal_ui 4.1.0.')
-String? termWordsOf(Widget? widget) => termTextOf(widget);
-
 /// The plain text of [widget] when it is a [Text] (its data, or its span's plain text); null for any other widget.
 /// What a part reads out, matches typing against, or measures in cells.
 String? termTextOf(Widget? widget) => switch (widget) {

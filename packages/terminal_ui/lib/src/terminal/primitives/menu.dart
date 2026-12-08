@@ -464,24 +464,6 @@ class TermCellLabel extends StatelessWidget {
   }
 }
 
-/// The same as [TermCellLabel].
-@Deprecated('Use TermCellLabel. This was deprecated in terminal_ui 4.1.0.')
-class TermCellFace extends TermCellLabel {
-  /// The same as [TermCellLabel.new].
-  const TermCellFace({
-    super.key,
-    required super.label,
-    required super.on,
-    required super.enabled,
-    required super.press,
-    required super.focus,
-    super.padCols = 1,
-    super.fill,
-    super.foreground,
-    super.style,
-  });
-}
-
 /// A button's surface: [label] in brackets one line tall, [padCols] either
 /// side, filled in the accent when [filled], the press filling in, the
 /// keyboard's focus the cursor over it, its brackets cut out (hollow when
@@ -638,25 +620,4 @@ class TermBracketLabel extends StatelessWidget {
     );
     return sized ? termConstrained(own, face) : face;
   }
-}
-
-/// The same as [TermBracketLabel].
-@Deprecated('Use TermBracketLabel. This was deprecated in terminal_ui 4.1.0.')
-class TermBracketFace extends TermBracketLabel {
-  /// The same as [TermBracketLabel.new].
-  const TermBracketFace({
-    super.key,
-    required super.label,
-    required super.enabled,
-    required super.press,
-    required super.focus,
-    super.filled = false,
-    super.padCols = 2,
-    super.danger = false,
-    super.fill,
-    super.foreground,
-    super.edge,
-    super.textStyle,
-    super.style,
-  });
 }

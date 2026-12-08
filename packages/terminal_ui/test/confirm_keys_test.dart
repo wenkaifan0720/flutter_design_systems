@@ -2,13 +2,13 @@
 // focus and the yes is an ordinary key, in the danger ink when it destroys.
 // The question names its keys once, in its `[y/N]`, and the line under it
 // says what Escape does. y and n still answer it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -18,7 +18,9 @@ void main() {
     testWidgets('$kind y/N question names its keys once', (tester) async {
       bool? answer;
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           debugShowCheckedModeBanner: false,
           home: TermTheme(
             data: TermThemeData.light(),

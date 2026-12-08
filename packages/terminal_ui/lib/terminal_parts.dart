@@ -21,7 +21,6 @@ export 'src/terminal/primitives/face_align.dart';
 export 'src/terminal/primitives/field_cursor.dart';
 export 'src/terminal/primitives/field_frame.dart';
 export 'src/terminal/primitives/frame_edge.dart';
-export 'src/terminal/primitives/key_focus.dart';
 export 'src/terminal/primitives/list_open.dart';
 export 'src/terminal/primitives/menu.dart';
 export 'src/terminal/primitives/menu_marks.dart';

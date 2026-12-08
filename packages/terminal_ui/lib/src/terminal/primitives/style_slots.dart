@@ -8,11 +8,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../style.dart';
 
-/// The same as [termControlSize].
-@Deprecated('Use termControlSize. This was deprecated in terminal_ui 4.1.0.')
-Size termFaceSize(RawStyleOf own, Size fallback) =>
-    termControlSize(own, fallback);
-
 /// The size of a part's surface: [fallback] (Terminal's cells), each finite
 /// side of [own]'s `fixedSize` in its place, then held between
 /// `minimumSize` and `maximumSize`.
@@ -270,12 +265,6 @@ OutlinedBorder? termOutlineOf(RawStyleOf own) {
 
 const Set<WidgetState> _signals = {WidgetState.error, WidgetState.disabled};
 
-/// The same as [termKeepsStateColor].
-@Deprecated(
-  'Use termKeepsStateColor. This was deprecated in terminal_ui 4.1.0.',
-)
-bool termKeepsStateInk(RawStyleOf own) => termKeepsStateColor(own);
-
 /// Whether a part in an error or turned off keeps its own text colour on the line
 /// [own] gives it: when the app's side and edge colours are the same with
 /// and without those states (a plain side), the app gives the line's width
@@ -372,11 +361,6 @@ void termPaintShadows(Canvas canvas, Path path, List<BoxShadow> shadows) {
   canvas.restore();
 }
 
-/// The same as [termBackground].
-@Deprecated('Use termBackground. This was deprecated in terminal_ui 4.1.0.')
-Widget termGround(RawStyleOf own, Color color, Widget child) =>
-    termBackground(own, color, child);
-
 /// [child] on a background of [color]: Terminal's square cells, or [own]'s
 /// outline (its `shape`, `borderRadius` or `corners`) with its `side`
 /// drawn round it, as a Material chip's shape holds its fill.
@@ -410,15 +394,6 @@ Widget termBackgroundAs(
     child: child,
   );
 }
-
-/// The same as [termBackgroundAs].
-@Deprecated('Use termBackgroundAs. This was deprecated in terminal_ui 4.1.0.')
-Widget termGroundAs(
-  OutlinedBorder? outline,
-  BorderSide? side,
-  Color color,
-  Widget child,
-) => termBackgroundAs(outline, side, color, child);
 
 /// Whether [own] gives an outline or a line: the part draws [termBackground].
 bool termOutlined(RawStyleOf own) =>

@@ -2,7 +2,6 @@
 // in every palette: in a one-ink palette (mono, phosphor, amber) the danger
 // ink is the words' ink, so the glyph is what tells "delete" from "keep".
 // A screen reader hears the words alone.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
     show TermBracketLabel, TermMenuRow;
@@ -10,8 +9,11 @@ import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
-Widget _in(String palette, Widget child) => MaterialApp(
+Widget _in(String palette, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: TermTheme(
     data: termPreset(palette, Brightness.dark),
     child: Align(alignment: Alignment.topLeft, child: child),

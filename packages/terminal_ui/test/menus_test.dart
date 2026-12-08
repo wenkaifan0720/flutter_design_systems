@@ -8,14 +8,17 @@
 // by the keys it lights the first.
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, kSecondaryMouseButton;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
     show RawMenuEntry, RawSplitAction, TermCursorPainter, TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
-Widget _host(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Align(

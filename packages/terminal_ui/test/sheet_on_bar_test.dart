@@ -2,15 +2,17 @@
 // sheets on ui_core's bottom sheet route do: the bar shows under the dimmed
 // screen, a tap on it closes the sheet, and the y/N question at the foot is
 // still an alert to a screen reader.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _app() => MaterialApp(
+Widget _app() => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
       TermHost(brightness: Brightness.dark, child: child!),

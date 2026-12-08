@@ -1,14 +1,16 @@
 // TermScreen: a screen's title line (a back key when its route can go back),
 // then its body, scrolling, on a column at most maxCols cells wide at the
 // screen's start; the whole width when null.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Widget _app(Widget home, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: TermTheme(data: TermThemeData.dark(), child: child!),
@@ -33,7 +35,7 @@ void main() {
             body: TermButton(
               label: const Text('open'),
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                TermPageRoute<void>(
                   builder: (context) => const TermScreen(
                     title: Text('Middlemarch'),
                     subtitle: Text('books'),
@@ -65,7 +67,7 @@ void main() {
           builder: (context) => TermButton(
             label: const Text('open'),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              TermPageRoute<void>(
                 builder: (context) =>
                     const TermScreen(title: Text('book'), body: SizedBox()),
               ),

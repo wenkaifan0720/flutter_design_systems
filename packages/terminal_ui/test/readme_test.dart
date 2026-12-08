@@ -4,9 +4,10 @@
 // analysis compiles; 12 lines or fewer, a TermApp importing Terminal alone.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+
+import 'support/plain_page.dart';
 
 // "Mount Terminal".
 class Deploy extends StatelessWidget {
@@ -169,7 +170,9 @@ void main() {
 
   testWidgets('under a MaterialApp the host still mounts', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         builder: (context, child) => TermHost(child: child!),
         home: Center(
           child: TermButton.filled(
@@ -185,7 +188,9 @@ void main() {
 
   testWidgets('the theme setup builds', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         builder: (context, child) =>
             TermTheme(data: TermThemeData.dark(), child: child!),
         home: const Deploy(),
@@ -207,7 +212,9 @@ void main() {
   testWidgets('one button takes its own colours', (tester) async {
     final (theme, button) = makeItYours();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: TermTheme(
           data: theme,
           child: Center(child: button),

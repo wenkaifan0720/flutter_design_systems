@@ -3,12 +3,12 @@
 // so a phone at large text reads the author whole (it had kept 6 to 8
 // characters beside the status); a subtitle longer than its line wraps.
 // Where both fit, they share the line.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Future<void> _list(
   WidgetTester tester,
@@ -22,7 +22,9 @@ Future<void> _list(
   tester.view.physicalSize = const Size(390, 844);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       home: MediaQuery(
         data: MediaQueryData(
           size: const Size(390, 844),

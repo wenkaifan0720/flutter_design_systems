@@ -6,11 +6,11 @@
 // platform measures its glyph (Linux sets the face's advance a hair wider:
 // 9.00006 px at 15 px), so the strip stays on whole cells and right to left
 // draws it mirrored.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -21,7 +21,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: MediaQuery(
           data: const MediaQueryData(
             size: Size(1440, 900),
@@ -67,7 +69,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: TermTheme(
           data: TermThemeData.dark(),
           child: Align(

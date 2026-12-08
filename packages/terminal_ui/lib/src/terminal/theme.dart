@@ -22,7 +22,6 @@ import 'glyphs.dart';
 import 'cursor.dart';
 import 'progress_glyphs.dart';
 import 'component_themes.dart';
-import 'platform_words.dart';
 
 /// One of the sixteen ANSI slots of a [TermPalette]: which one is the
 /// accent ([TermThemeData.from]'s `accentSlot`).
@@ -145,9 +144,7 @@ class TermThemeData with Diagnosticable {
     Color? dimOnFill,
     this.tapTargets,
     TermGrid grid = const TermGrid(),
-    TermFont font = TermFont.jetBrainsMono,
-    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
-    TermFace? face,
+    this.font = TermFont.jetBrainsMono,
     this.box = TermBoxSet.light,
     this.brackets = TermBracketSet.standard,
     this.cursor = TermCursor.block,
@@ -158,8 +155,7 @@ class TermThemeData with Diagnosticable {
     this.motion = TermMotion.standard,
     this.extensions = RawThemeExtensions.empty,
     this.components = const TermComponentThemes(),
-  }) : font = face ?? font,
-       // The public names read past the fields: grid reads the face, the
+  }) : // The public names read past the fields: grid reads the font, the
        // two dim inks fall back to dim.
        // ignore: prefer_initializing_formals
        _grid = grid,
@@ -181,8 +177,6 @@ class TermThemeData with Diagnosticable {
     Color? accent,
     TermGrid grid = const TermGrid(),
     TermFont font = TermFont.jetBrainsMono,
-    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
-    TermFont? face,
     TermBoxSet box = TermBoxSet.light,
     TermBracketSet brackets = TermBracketSet.standard,
   }) {
@@ -236,7 +230,7 @@ class TermThemeData with Diagnosticable {
       dimOnShade: dimOnShade,
       dimOnFill: dimOnFill,
       grid: grid,
-      font: face ?? font,
+      font: font,
       box: box,
       brackets: brackets,
     );
@@ -248,8 +242,6 @@ class TermThemeData with Diagnosticable {
     Color? accent,
     TermGrid grid = const TermGrid(),
     TermFont font = TermFont.jetBrainsMono,
-    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
-    TermFont? face,
     TermBoxSet box = TermBoxSet.light,
     TermBracketSet brackets = TermBracketSet.standard,
   }) => TermThemeData.from(
@@ -257,7 +249,7 @@ class TermThemeData with Diagnosticable {
     accentSlot: accentSlot,
     accent: accent,
     grid: grid,
-    font: face ?? font,
+    font: font,
     box: box,
     brackets: brackets,
   );
@@ -268,8 +260,6 @@ class TermThemeData with Diagnosticable {
     Color? accent,
     TermGrid grid = const TermGrid(),
     TermFont font = TermFont.jetBrainsMono,
-    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
-    TermFont? face,
     TermBoxSet box = TermBoxSet.light,
     TermBracketSet brackets = TermBracketSet.standard,
   }) => TermThemeData.from(
@@ -278,7 +268,7 @@ class TermThemeData with Diagnosticable {
     accentSlot: accentSlot,
     accent: accent,
     grid: grid,
-    font: face ?? font,
+    font: font,
     box: box,
     brackets: brackets,
   );
@@ -402,10 +392,6 @@ class TermThemeData with Diagnosticable {
   /// The monospace font every word is set in, with its advance.
   final TermFont font;
 
-  /// The same as [font].
-  @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
-  TermFace get face => font;
-
   /// The box drawing every frame and rule is drawn in: its weight, single,
   /// doubled or dashed lines, square or rounded corners, or characters.
   final TermBoxSet box;
@@ -505,8 +491,6 @@ class TermThemeData with Diagnosticable {
     RawTapTargets? tapTargets,
     TermGrid? grid,
     TermFont? font,
-    @Deprecated('Use font. This was deprecated in terminal_ui 4.1.0.')
-    TermFace? face,
     TermBoxSet? box,
     TermBracketSet? brackets,
     TermCursor? cursor,
@@ -594,7 +578,7 @@ class TermThemeData with Diagnosticable {
     dimOnFill: dimOnFill ?? _dimOnFill,
     tapTargets: tapTargets ?? this.tapTargets,
     grid: grid ?? _grid,
-    font: font ?? face ?? this.font,
+    font: font ?? this.font,
     box: box ?? this.box,
     brackets: brackets ?? this.brackets,
     cursor: cursor ?? this.cursor,
@@ -1045,9 +1029,6 @@ class _TermFontsState extends State<_TermFonts> {
 /// on the other's background. That background is a box: put such a [TermTheme]
 /// inside an `Expanded` or a `Positioned`, not around one.
 ///
-/// Until 5.0 it also gives an app's own Material widgets Material's English
-/// words where the app gives none; 5.0 leaves them to the app's delegates.
-///
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) =>
@@ -1078,9 +1059,7 @@ class TermTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Until 5.0, Material's English words for the app's own Material widgets
-    // where the app gives none, as 4.0.0 gave them.
-    final given = termPlatformWordsUnder(context, child);
+    final given = child;
     // The text scale alone: a resize or a keyboard rebuilds none of it.
     final scaler = MediaQuery.maybeTextScalerOf(context);
     final around = maybeOf(context);

@@ -4,7 +4,7 @@ import 'package:terminal_ui/terminal_parts.dart';
 dynamic any;
 
 void constructors(BuildContext context, TermThemeData theme, RawStyleOf own) {
-  const TermFace(family: 'IBMPlexMono', advance: 0.6);
+  TermFace(family: 'IBMPlexMono', advance: 0.6);
   TermThemeData.from(TermPalette.night, face: any);
   TermThemeData.dark(face: any);
   TermThemeData.light(face: any);

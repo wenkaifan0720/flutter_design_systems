@@ -4,18 +4,20 @@
 // the blank cell before each name, then the longest names are cut after a
 // whole letter with "…". Each window stays
 // a target 40 dp or more each way, and a screen reader hears every name whole.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Widget _app(
   Widget home, {
   required double scale,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),

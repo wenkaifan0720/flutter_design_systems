@@ -9,13 +9,16 @@
 // edited, the keys on the chosen one (else the first that can be taken);
 // Down or Up on a closed list only opens it; a disabled option is passed
 // over and never taken; done takes the one the keys are on.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart' show RawMenuEntry, TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
-Widget _host(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Align(

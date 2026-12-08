@@ -1,11 +1,11 @@
 // A description list's lines stay on the grid whatever face draws a glyph:
 // one the bundled face lacks (★) comes from a fallback, and its row is still
 // one line tall.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -16,7 +16,9 @@ void main() {
     ) async {
       final theme = TermThemeData.dark();
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           home: TermTheme(
             data: theme,
             child: Align(

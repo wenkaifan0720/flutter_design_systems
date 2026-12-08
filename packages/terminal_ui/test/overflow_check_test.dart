@@ -1,8 +1,8 @@
 // Every gallery page lays out at twice the text on a phone with nothing
 // standing past its row or its column, as ui_core_test's
 // DesignOverflowCheck reads them.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 // The example's pages are the ones under test.

@@ -1,9 +1,10 @@
 // A time field's value: a TermTime, typed `hh:mm` or stepped by the arrows,
 // round midnight either way.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   test('a TermTime is a value', () {
@@ -22,7 +23,9 @@ void main() {
     Future<void> pump(WidgetTester tester, TermTime? value) {
       heard = [];
       return tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           home: TermTheme(
             data: TermThemeData.dark(),
             child: Center(

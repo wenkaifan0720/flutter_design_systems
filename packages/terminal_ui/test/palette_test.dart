@@ -4,7 +4,6 @@
 // phone and a dialog on a desk; the desk's panes switch on [ and ].
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
@@ -15,6 +14,7 @@ import 'package:terminal_ui/terminal_ui.dart';
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/kit_gallery/slipway.dart';
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void _size(WidgetTester tester, Size size) {
   tester.view.devicePixelRatio = 1;
@@ -30,7 +30,9 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-Widget _host(Widget home) => MaterialApp(
+Widget _host(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   builder: (context, child) =>
       TermTheme(data: TermThemeData.dark(), child: child!),
   home: home,

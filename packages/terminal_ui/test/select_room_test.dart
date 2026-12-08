@@ -1,13 +1,15 @@
 // A select low on a phone opens its list on the side with the room: above
 // the field when the room under it is less than the list wants, rather than
 // a sliver of list scrolling under the field.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _app(Widget page) => MaterialApp(
+Widget _app(Widget page) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => TermTheme(data: TermThemeData.dark(), child: app!),
   home: page,

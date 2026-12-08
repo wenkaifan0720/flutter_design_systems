@@ -4,7 +4,6 @@
 // to twice and to its width (all six cells on screen), a bar chart's names
 // and values to 1.3 times (the values on screen). Each at 100%, 200% and
 // 300%.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
@@ -12,10 +11,13 @@ import 'package:terminal_ui/terminal_parts.dart'
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _width = 390.0;
 
-Widget _host(double scale, Widget child) => MaterialApp(
+Widget _host(double scale, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),

@@ -1,19 +1,21 @@
 // A dialog's stacked actions keep their words whole at twice the text on a
 // phone: a label longer than its key wraps onto another line, as a Material
 // button's does, and is never cut with an ellipsis.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Widget _host(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   // Round the navigator, so a dialog's route has the scale and the theme too.
   builder: (context, app) => Directionality(
     textDirection: direction,

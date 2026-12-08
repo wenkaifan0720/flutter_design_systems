@@ -1,12 +1,12 @@
 // A field's add-ons stay whole at twice the text on a phone while they fit
 // the line, the words having the rest, as Material's InputDecorator lays
 // out its prefixText and suffixText.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 String _plain(RenderParagraph p) =>
     p.text.toPlainText(includeSemanticsLabels: false);
@@ -28,7 +28,9 @@ void main() {
         final words = TextEditingController(text: 'pr-1482');
         addTearDown(words.dispose);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: termPages,
             home: Directionality(
               textDirection: direction,
               child: MediaQuery.withClampedTextScaling(

@@ -2,11 +2,11 @@
 // short title or long (a long one wraps), so the ends keep one column. On a
 // line they share they take at most half the row; on a line of their own
 // they may take all of it, and end in an ellipsis at the row's edge.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -15,7 +15,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: TermTheme(
           data: TermThemeData.dark(),
           child: Align(
@@ -63,7 +65,9 @@ void main() {
 
   const long = 'waiting at the library since the spring, then lent twice';
   Future<void> row(WidgetTester tester, double width) => tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       home: TermTheme(
         data: TermThemeData.dark(),
         child: Align(

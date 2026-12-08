@@ -5,7 +5,7 @@
 // list steps away under a pushed screen, so its places are read on the list.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import '../example/lib/main.dart';

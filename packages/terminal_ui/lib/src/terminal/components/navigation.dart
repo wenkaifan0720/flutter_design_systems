@@ -52,10 +52,6 @@ class TermNavigationDestination {
   /// [semanticLabel], or [label]'s text.
   String get labelText => semanticLabel ?? termTextOf(label) ?? '';
 
-  /// The same as [labelText].
-  @Deprecated('Use labelText. This was deprecated in terminal_ui 4.1.0.')
-  String get words => labelText;
-
   /// The key that goes there, written beside it.
   final SingleActivator? shortcut;
 

@@ -68,7 +68,7 @@ TermThemeData lighthouse(Brightness brightness) {
     motion: TermMotion.standard.copyWith(
       screen: const Duration(milliseconds: 60),
     ),
-    extensions: RawThemeExtensions([const _Brand(Color(0xFFB4442A))]),
+    extensions: RawThemeExtensions(const [_Brand(Color(0xFFB4442A))]),
     buttonStyle: TermStyle.from(
       shape: _round,
       side: side,

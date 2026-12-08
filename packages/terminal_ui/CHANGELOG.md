@@ -1,3 +1,51 @@
+## 5.0.0
+
+Terminal stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its
+parts. Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on terminal_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take `terminal_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** terminal_ui depends on ui_core alone. An app that uses Material or Cupertino
+  widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`TermApp` and `TermTheme` no longer install Material's and Cupertino's English words.** Terminal's parts need
+  none. An app that puts Material or Cupertino widgets under the look gives their words itself, in its languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  TermApp(
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const DeployPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each):
+  - `TermFace` (`TermFont`, now the class itself), `TermThemeData`'s `face` parameters and getter (`font`),
+    `TermGrid.forFace` (`forFont`), `TermNavigationDestination.words` (`labelText`).
+  - In `terminal_parts.dart`: `TermFaceAlign`, `TermShellFace`, `TermFaceStates`, `TermCellFace` and
+    `TermBracketFace` (`TermTapTargetAlign`, `TermShellDestinationBuilder`, `TermPressableStates`,
+    `TermCellLabel` and `TermBracketLabel`, the first three now the classes themselves);
+    `TermShellDestinationBuilder`'s `face` (`builder`, now required); `TermFramePainter.wordGround`
+    (`textBackground`); `TermCursorCells.inkOf` and `TermFieldCursor.inkOf` (`textColorOf`); `termWordsOf`,
+    `termHoverInk`, `termTapFloor`, `termCursorInk`, `termFrameGround`, `termFaceSize`, `termKeepsStateInk`,
+    `termGround` and `termGroundAs` (`termTextOf`, `termHoverTextColor`, `termMinTapTargetSize`,
+    `termCursorTextColor`, `termFrameBackground`, `termControlSize`, `termKeepsStateColor`, `termBackground`
+    and `termBackgroundAs`).
+  - `TermKeyFocus` (in `terminal_parts.dart`): read ui_core's `RawFocusShown`, as Terminal's own parts have
+    since 4.1.0. `dart fix` has no rename for it: the two are different shapes.
+
+### Also in 5.0.0
+
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
+  ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
+- Needs ui_core ^3.3.0-dev.3.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

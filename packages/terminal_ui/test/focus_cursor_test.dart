@@ -21,7 +21,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +41,7 @@ import 'package:terminal_ui/terminal_ui.dart';
 import 'faces.dart';
 import 'palettes.dart';
 import 'flutter_test_config.dart' show longWalkLeakTesting;
+import 'support/plain_page.dart';
 
 final _proof = Platform.environment['TERM_FOCUS_PROOF'] == '1';
 
@@ -403,7 +403,9 @@ Widget _host(
   double scale,
   TextDirection direction,
   Widget part,
-) => MaterialApp(
+) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: Builder(
     builder: (context) => MediaQuery(

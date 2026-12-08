@@ -11,11 +11,6 @@ import '../theme.dart';
 import 'feedback.dart';
 import 'route.dart';
 
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialLocalizations;
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
-
 /// The theme [TermHost] and [TermApp] put in force: in dark mode [darkTheme] or
 /// [palette]'s, in light mode [theme] or [palette]'s.
 TermThemeData _themeOf(
@@ -161,12 +156,12 @@ class TermHost extends StatelessWidget {
 ///   `TermScrollArea`'s);
 /// * the text Terminal and ui_core say ([TermLocalizations],
 ///   [RawWidgetsLocalizations], which words a text field's copy and paste
-///   menu in 30 languages), and each language's reading direction (Arabic,
-///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left);
-/// * until 5.0, Material's and Cupertino's English words, for the app's own
-///   Material or Cupertino widgets: 5.0 leaves them to the app's delegates.
+///   menu in 30 languages), with Flutter's widgets words in the same
+///   languages and each language's reading direction (Arabic, Persian,
+///   Hebrew, Pashto, Sindhi and Urdu right to left).
 ///
-/// An app's own [localizationsDelegates] come first and win. List the
+/// An app with Material or Cupertino widgets of its own gives their words
+/// itself. An app's own [localizationsDelegates] come first and win. List the
 /// languages the app speaks in [supportedLocales]; Flutter resolves the
 /// device's language to one of them.
 ///
@@ -417,21 +412,13 @@ class _TermAppState extends State<TermApp> {
     super.dispose();
   }
 
-  // The app's own first, then Terminal's, ui_core's (the copy and paste
-  // menu's words among them), and each language's direction.
+  // The app's own first, then Terminal's and ui_core's (the copy and paste
+  // menu's words among them, and Flutter's widgets words in each language's
+  // direction).
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     TermLocalizations.delegate,
-    RawWidgetsLocalizations.delegate,
-    // Material's and Cupertino's English words, for the app's own Material
-    // or Cupertino widgets: given until 5.0, which leaves them to the app.
-    const _EveryLocale<MaterialLocalizations>(
-      DefaultMaterialLocalizations.load,
-    ),
-    const _EveryLocale<CupertinoLocalizations>(
-      DefaultCupertinoLocalizations.load,
-    ),
-    _ReadingDirection.delegate,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   Widget _host(BuildContext context, Widget? child) {
@@ -578,45 +565,6 @@ class _TermScrollBehavior extends ScrollBehavior {
     ),
     _ => child,
   };
-}
-
-// Loads [T] for every language: English words where Flutter's own delegate
-// speaks English alone, so a text field's menu is never without words.
-class _EveryLocale<T> extends LocalizationsDelegate<T> {
-  const _EveryLocale(this._load);
-
-  final Future<T> Function(Locale locale) _load;
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<T> load(Locale locale) => _load(locale);
-
-  @override
-  bool shouldReload(_EveryLocale<T> old) => false;
-}
-
-// Flutter's English widget words, read in the language's own direction.
-class _ReadingDirection extends DefaultWidgetsLocalizations {
-  const _ReadingDirection(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
-
-  static const Set<String> _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur'};
-
-  static Future<WidgetsLocalizations> _load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _ReadingDirection(
-          _rightToLeft.contains(locale.languageCode)
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-        ),
-      );
-
-  static const LocalizationsDelegate<WidgetsLocalizations> delegate =
-      _EveryLocale<WidgetsLocalizations>(_load);
 }
 
 /// [child] seen on a cathode-ray screen: [crt], or the theme's [TermThemeData.crt]. Draws nothing over it when

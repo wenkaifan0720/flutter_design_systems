@@ -5,21 +5,20 @@
 // English as before, grouped past 999 as the number field groups.
 import 'package:flutter/rendering.dart' show RenderParagraph, SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _locales = [Locale('en'), Locale('ar'), Locale('de')];
 
-Widget _host(Widget child, Locale locale) => MaterialApp(
+Widget _host(Widget child, Locale locale) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   locale: locale,
   supportedLocales: _locales,
-  localizationsDelegates: const [
-    RawWidgetsLocalizations.delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ],
+  localizationsDelegates: const [...RawWidgetsLocalizations.delegates],
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Builder(

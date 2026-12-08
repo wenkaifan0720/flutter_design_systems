@@ -2,13 +2,16 @@
 // IconButton(isSelected:) does, a button that is selected or not, never a
 // switch. TermIconButton with `selected`, and the password field's show and
 // hide.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show IconButton;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: TermTheme(
     data: TermThemeData.dark(),

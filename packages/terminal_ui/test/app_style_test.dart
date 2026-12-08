@@ -6,12 +6,12 @@
 // keep one centre with it: the frame's corners less the inset.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 final bool _recorded =
     autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
@@ -256,7 +256,9 @@ class _Parts extends StatelessWidget {
 Widget _app(
   TermThemeData theme, {
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: Directionality(
     textDirection: direction,
@@ -297,7 +299,7 @@ void main() {
         expect(tester.takeException(), isNull);
         if (!_recorded) return;
         await expectLater(
-          find.byType(MaterialApp),
+          find.byType(WidgetsApp),
           matchesGoldenFile(
             'goldens/options/slots/every_part_${name}_$mode.png',
           ),

@@ -3,12 +3,12 @@
 // shows, collapsed again after Escape.
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _branches = ['main', 'feat/main-menu', 'fix/retry'];
 
@@ -35,7 +35,9 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           debugShowCheckedModeBanner: false,
           builder: (context, app) =>
               TermTheme(data: TermThemeData.dark(), child: app!),

@@ -4,7 +4,6 @@
 // pointer's mark is the accent's ink and nothing more, lighter than the
 // keyboard's cursor, in a menu too until a key is pressed.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
@@ -18,10 +17,13 @@ import 'package:terminal_ui/terminal_parts.dart'
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 final _themes = {'paper': TermThemeData.light, 'night': TermThemeData.dark};
 
-Widget _host(TermThemeData theme, Widget child) => MaterialApp(
+Widget _host(TermThemeData theme, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: TermTheme(
     data: theme,

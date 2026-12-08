@@ -4,14 +4,16 @@
 // its tone's glyph before its words, a success, warning or error badge
 // before its count, and a meter past its warning `!` (past full `✗`)
 // after its reading.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
-Widget _in(String palette, Widget child) => MaterialApp(
+Widget _in(String palette, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: TermTheme(
     data: termPreset(palette, Brightness.dark),
     child: Align(alignment: Alignment.topLeft, child: child),

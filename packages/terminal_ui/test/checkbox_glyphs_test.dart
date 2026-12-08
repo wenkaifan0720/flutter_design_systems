@@ -1,17 +1,19 @@
 // A theme's checkbox glyphs stand in every checkbox mark: a checkbox on and
 // mixed, a data table's chosen row and its heading when some or all rows are
 // chosen. Terminal's own are `x` and `-`.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 final _theme = TermThemeData.light().copyWith(
   glyphs: TermGlyphs.standard.copyWith(checkbox: '✓', checkboxMixed: '~'),
 );
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: TermTheme(
     data: _theme,
     child: Align(alignment: Alignment.topLeft, child: child),

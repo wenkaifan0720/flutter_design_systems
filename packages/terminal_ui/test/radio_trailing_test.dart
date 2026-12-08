@@ -1,14 +1,17 @@
 // A radio's trailing cells stand a cell after its label, on its line, in
 // either direction, out of its name.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _cells = ValueKey('cells');
 
 Future<void> _pump(WidgetTester tester, TextDirection direction) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       home: Directionality(
         textDirection: direction,
         child: TermTheme(

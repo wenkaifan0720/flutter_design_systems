@@ -1,12 +1,15 @@
 // A field is its whole frame: the input covers the three lines (over a
 // finger's 44), so a tap on the label line reaches it, and the select on one
 // line opens from its label too.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _host(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Align(
@@ -62,7 +65,9 @@ void main() {
   testWidgets('under Reduce Motion the caret holds still', (tester) async {
     Future<EditableText> field({required bool still}) async {
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           home: MediaQuery(
             data: MediaQueryData(disableAnimations: still),
             child: TermTheme(

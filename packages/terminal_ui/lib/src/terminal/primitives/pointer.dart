@@ -11,15 +11,6 @@ bool termHovered(Set<WidgetState> states) =>
     states.contains(WidgetState.hovered) &&
     !states.contains(WidgetState.disabled);
 
-/// The same as [termHoverTextColor].
-@Deprecated('Use termHoverTextColor. This was deprecated in terminal_ui 4.1.0.')
-Color termHoverInk(
-  TermThemeData theme,
-  Color rest,
-  Set<WidgetState> states, {
-  Color? to,
-}) => termHoverTextColor(theme, rest, states, to: to);
-
 /// [rest], or [to] (the accent when null) while a pointer is over an
 /// enabled control: the colour a control's edge takes under the pointer (its
 /// brackets, a slider's block, a tab's text).

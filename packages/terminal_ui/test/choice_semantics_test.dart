@@ -4,14 +4,16 @@
 // is selected or not). The census: TermToggleGroup's one choice (its own
 // radios), its many and its one-or-none (RawToggleGroup), and TermChip (a
 // toggle of its own, as one of many).
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: TermTheme(
     data: TermThemeData.dark(),

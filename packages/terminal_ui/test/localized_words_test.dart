@@ -7,9 +7,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph, SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 const _locales = [Locale('en'), Locale('ar'), Locale('de')];
 
@@ -20,14 +21,12 @@ Widget _host(
   required Locale locale,
   List<LocalizationsDelegate<Object>> extra = const [],
   double width = 600,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   locale: locale,
   supportedLocales: _locales,
-  localizationsDelegates: [
-    ...extra,
-    RawWidgetsLocalizations.delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ],
+  localizationsDelegates: [...extra, ...RawWidgetsLocalizations.delegates],
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Builder(

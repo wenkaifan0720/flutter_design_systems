@@ -3,14 +3,16 @@
 // cursor's block, edged by the row's ink so it stands apart from the ground
 // it sits on, on all six palettes by day and by night (the palette's own
 // ground included); silent to a screen reader, whose row names it.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
-Widget _host(TermThemeData theme, Widget child) => MaterialApp(
+Widget _host(TermThemeData theme, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: TermTheme(
     data: theme,

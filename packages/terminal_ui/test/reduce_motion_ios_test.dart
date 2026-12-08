@@ -7,10 +7,11 @@
 // changes, with no app rebuild.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart' show TermSpring, TermStepper;
 import 'package:terminal_ui/terminal_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _bouncy = (dampingRatio: 0.4, stiffness: 400.0);
 
@@ -126,7 +127,9 @@ void main() {
   ) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: TermTheme(
           data: TermThemeData.dark(),
           child: const Align(

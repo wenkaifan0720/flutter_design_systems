@@ -1,13 +1,13 @@
 // A dialog's title stays whole in its top line at twice the text on a
 // phone, left to right and right to left: the cells it is measured in are
 // the face's, grown with the reader's text scale.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -20,7 +20,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           home: Directionality(
             textDirection: direction,
             child: MediaQuery.withClampedTextScaling(

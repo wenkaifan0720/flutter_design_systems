@@ -2,10 +2,11 @@
 // font, each glyph a whole em, where the grid counts 0.6 em) ends in an
 // ellipsis by its drawn width, never cut mid-letter at the frame, and is read
 // whole.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
@@ -13,7 +14,9 @@ void main() {
         '${direction.name}: an ellipsis, read whole', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           home: Directionality(
             textDirection: direction,
             child: MediaQuery.withClampedTextScaling(

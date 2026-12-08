@@ -5,7 +5,6 @@
 // enough to read, and longer with an action.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart'
@@ -13,6 +12,7 @@ import 'package:terminal_ui/terminal_parts.dart'
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Finder _groundOf(Color colour) =>
     find.byWidgetPredicate((w) => w is ColoredBox && w.color == colour);
@@ -44,7 +44,9 @@ void main() {
   ) async {
     final paper = TermThemeData.light();
     final night = TermThemeData.dark();
-    Widget page(TermThemeData inner) => MaterialApp(
+    Widget page(TermThemeData inner) => WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       builder: (context, child) => TermTheme(data: paper, child: child!),
       home: Center(
         child: TermTheme(
@@ -151,7 +153,9 @@ void main() {
 
     // A raised pane and a field build in rounded frames.
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         builder: (context, child) => TermTheme(
           data: TermThemeData.dark(box: TermBoxSet.rounded),
           child: child!,
@@ -177,7 +181,9 @@ void main() {
   ) async {
     late BuildContext at;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         builder: (context, child) => TermTheme(
           data: TermThemeData.dark(),
           child: TermToaster(child: child!),
@@ -217,7 +223,9 @@ void main() {
     (tester) async {
       Future<Size> boxOf(TermThemeData theme) async {
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: termPages,
             home: TermTheme(
               data: theme,
               child: Center(

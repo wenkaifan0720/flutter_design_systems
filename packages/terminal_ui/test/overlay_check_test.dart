@@ -3,15 +3,17 @@
 // calendar, a combobox's and a tag input's suggestions, a menu, a menu bar's
 // menu, a context menu and a popover, each opened from an anchor high, in
 // the middle and low on a 390 x 844 screen; and each dialog and sheet.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _app(Widget page) => MaterialApp(
+Widget _app(Widget page) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => TermTheme(data: TermThemeData.dark(), child: app!),
   home: page,

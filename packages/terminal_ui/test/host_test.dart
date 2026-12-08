@@ -2,13 +2,13 @@
 // platform's, or pinned), a palette by day and by night, the toasts, and a
 // change of palette or brightness blended over 200 ms (cut under Reduce
 // Motion).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 RawNamedPalette _palette(String id) =>
     termPalettes.firstWhere((p) => p.id == id);
@@ -17,7 +17,9 @@ Widget _app({
   Brightness? brightness,
   RawNamedPalette? palette,
   bool still = false,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: still),
     child: TermHost(brightness: brightness, palette: palette, child: child!),

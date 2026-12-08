@@ -1,12 +1,12 @@
 // A toggle group's brackets keep clear of a chosen end cell's fill: the
 // stem stands at the cell's outer third, its arms a third of a cell short of
 // the fill, as the rule between two cells is.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart' show TermBracketPainter;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -15,7 +15,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: TermTheme(
           data: TermThemeData.light(),
           child: Center(

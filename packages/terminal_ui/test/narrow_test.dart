@@ -4,11 +4,11 @@
 // whole (the words to type) shows whole.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void _phone(WidgetTester tester) {
   tester.view.devicePixelRatio = 1;
@@ -16,7 +16,9 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Widget _app(Widget home, {double scale = 2}) => MaterialApp(
+Widget _app(Widget home, {double scale = 2}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),

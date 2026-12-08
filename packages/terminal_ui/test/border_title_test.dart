@@ -1,19 +1,21 @@
 // A pane's title longer than its top line ends in an ellipsis, never cut
 // mid-letter at the frame, and is read whole: in the look's face at twice the
 // text, and with signs the face lacks (emoji), set in a wider fallback.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Widget _host(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: Directionality(
     textDirection: direction,
     child: MediaQuery.withClampedTextScaling(

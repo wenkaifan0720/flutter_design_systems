@@ -3,12 +3,12 @@
 // opening them; a word longer than the line is cut after its last whole
 // letter, with "…", and a screen reader hears the words whole. The row's
 // action stands on the title's first line.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _books = [
   ('Middlemarch', 'George Eliot', 'reading'),
@@ -29,7 +29,9 @@ void main() {
     tester.view.physicalSize = const Size(390, 1800);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context)

@@ -3,19 +3,18 @@
 // window list reads "١:اليوم", not "1:اليوم" beside its "٢٠ نوفمبر".
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   locale: const Locale('ar'),
   supportedLocales: const [Locale('en'), Locale('ar')],
-  localizationsDelegates: [
-    RawWidgetsLocalizations.delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ],
+  localizationsDelegates: [...RawWidgetsLocalizations.delegates],
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Align(alignment: Alignment.bottomCenter, child: child),

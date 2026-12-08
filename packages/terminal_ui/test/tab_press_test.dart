@@ -4,16 +4,18 @@
 // left.
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _shot = ValueKey('tabs');
 
-Widget _host(TermThemeData theme, TextDirection direction) => MaterialApp(
+Widget _host(TermThemeData theme, TextDirection direction) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: TermTheme(
     data: theme,

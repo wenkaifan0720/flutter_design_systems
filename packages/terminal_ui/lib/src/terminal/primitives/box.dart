@@ -34,24 +34,6 @@ double termDoubleGap(TermGrid grid, double stroke) =>
 double termFrameRadius(TermGrid grid) =>
     math.min(grid.cellWidth, grid.lineHeight) / 2;
 
-/// The same as [termFrameBackground].
-@Deprecated(
-  'Use termFrameBackground. This was deprecated in terminal_ui 4.1.0.',
-)
-Widget termFrameGround(
-  Color color, {
-  required bool rounded,
-  required TermGrid grid,
-  required double inset,
-  ShapeBorder? outline,
-}) => termFrameBackground(
-  color,
-  rounded: rounded,
-  grid: grid,
-  inset: inset,
-  outline: outline,
-);
-
 /// A background in [color] out to a frame's outer edge, [inset] in from the
 /// frame's box at its sides: square, or for a [rounded] frame on [grid]
 /// with its corners following the arcs.
@@ -96,16 +78,14 @@ class TermFramePainter extends CustomPainter {
     this.bottomGapsEndInset,
     this.bottomEndGaps = const [],
     this.fill,
-    Color? textBackground,
-    @Deprecated('Use textBackground. This was deprecated in terminal_ui 4.1.0.')
-    Color? wordGround,
+    this.textBackground,
     this.shadow,
     this.textDirection = TextDirection.ltr,
     this.box = TermBoxSet.light,
     this.glyphStyle,
     this.outline,
     this.shadows,
-  }) : textBackground = textBackground ?? wordGround;
+  });
 
   /// The box drawing it is drawn in: doubled lines stand doubled at rest,
   /// dashed lines are broken, a set of glyphs is set cell by cell in place
@@ -166,10 +146,6 @@ class TermFramePainter extends CustomPainter {
   /// With it, the text blank what is under them as a terminal's cells do,
   /// and no tab of [fill] stands out past the line.
   final Color? textBackground;
-
-  /// The same as [textBackground].
-  @Deprecated('Use textBackground. This was deprecated in terminal_ui 4.1.0.')
-  Color? get wordGround => textBackground;
 
   /// A shade one cell right and half a line down, as a raised window casts
   /// in a text-mode program, or null.

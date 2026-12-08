@@ -5,12 +5,12 @@
 // reaches it apart from the row's words.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -27,7 +27,9 @@ void main() {
     tester.view.physicalSize = const Size(600, 200);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         debugShowCheckedModeBanner: false,
         home: TermTheme(
           data: brightness == Brightness.dark

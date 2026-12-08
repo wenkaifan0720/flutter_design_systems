@@ -1,10 +1,10 @@
 // A text field's add-ons give way to its words at large text on a phone,
 // but each keeps its rule, two letters and the ellipsis: cut, never gone.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -16,7 +16,9 @@ void main() {
       tester.view.physicalSize = Size(width, 600);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           debugShowCheckedModeBanner: false,
           builder: (context, app) => MediaQuery.withClampedTextScaling(
             minScaleFactor: 2,

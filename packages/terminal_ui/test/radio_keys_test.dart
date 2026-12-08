@@ -6,7 +6,6 @@
 // with ui_core's RawRadioGroupTraversal inside it; each radio keeps the node
 // its caller gave it. Every single choice in the gallery is checked with
 // ui_core_test's DesignRadioGroupCheck: its radios, its segments.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
@@ -18,6 +17,7 @@ import 'package:ui_core_test/ui_core_test.dart' show DesignRadioGroupCheck;
 import '../example/lib/gallery_pages.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _options = ['A', 'B', 'C', 'D'];
 
@@ -33,7 +33,9 @@ Widget _group({
   ValueChanged<String>? onChosen,
 }) {
   var chosen = initial;
-  return MaterialApp(
+  return WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: termPages,
     debugShowCheckedModeBanner: false,
     home: TermTheme(
       data: TermThemeData.dark(),
@@ -184,7 +186,9 @@ void main() {
       'and its onChanged null turns it off', (t) async {
     final heard = <String?>[];
     await t.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: TermTheme(
           data: TermThemeData.dark(),
           child: Column(
@@ -300,7 +304,9 @@ void main() {
     void Function(Set<String>)? onChosen,
   }) {
     var chosen = initial;
-    return MaterialApp(
+    return WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       debugShowCheckedModeBanner: false,
       home: TermTheme(
         data: TermThemeData.dark(),

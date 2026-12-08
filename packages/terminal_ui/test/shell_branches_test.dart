@@ -3,11 +3,11 @@
 // a phone's window list steps away; back pops it; choosing the place again
 // goes back to its first screen. At 390, 800 and 1440 wide, left to right
 // and right to left.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 class _Shell extends StatefulWidget {
   const _Shell();
@@ -34,7 +34,7 @@ class _ShellState extends State<_Shell> {
         child: TermButton(
           label: const Text('open dune'),
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            TermPageRoute<void>(
               builder: (context) => const Center(child: Text('Frank Herbert')),
             ),
           ),
@@ -51,7 +51,9 @@ Future<void> _show(WidgetTester tester, double width, TextDirection d) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       builder: (context, child) => Directionality(
         textDirection: d,
         child: TermHost(brightness: Brightness.dark, child: child!),

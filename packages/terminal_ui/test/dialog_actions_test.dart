@@ -3,12 +3,12 @@
 // the foot: never two on a line and the third alone under them, never a
 // stack of ragged widths. Phones from 320 to 390, at their text size and
 // larger, and a desk; ui_core_test's DesignDialogActionsCheck reads each.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _keys = ['cancel', 'discard', 'save changes'];
 
@@ -31,7 +31,9 @@ void main() {
       tester.view.physicalSize = Size(width, 844);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           debugShowCheckedModeBanner: false,
           home: MediaQuery.withClampedTextScaling(
             minScaleFactor: scale,

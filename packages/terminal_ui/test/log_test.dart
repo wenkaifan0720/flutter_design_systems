@@ -1,7 +1,6 @@
 // The run's log wraps a line longer than its pane on the grid rather than
 // cutting it: every row's words fit, and every line keeps its number. In
 // the real faces, so a word is as wide as its cells.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -11,6 +10,7 @@ import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/kit_gallery/slipway.dart';
 import '../example/lib/kit_gallery/slipway_pages.dart';
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadFaces);
@@ -20,7 +20,9 @@ void main() {
   ) async {
     late TermGrid grid;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: termPages,
         home: TermTheme(
           data: TermThemeData.dark(),
           child: Builder(

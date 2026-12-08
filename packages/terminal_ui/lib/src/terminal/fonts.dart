@@ -33,24 +33,19 @@ const String _termFallbackFontFamily = 'LiberationMono';
 /// const plex = TermFont(family: 'IBMPlexMono', advance: 0.6);
 /// final theme = TermThemeData.dark(font: plex);
 /// ```
-// ignore: deprecated_member_use_from_same_package
-typedef TermFont = TermFace;
-
-/// The same as [TermFont].
-@Deprecated('Use TermFont. This was deprecated in terminal_ui 4.1.0.')
 @immutable
-class TermFace with Diagnosticable {
+class TermFont with Diagnosticable {
   /// The monospace [family], each character [advance] em wide.
-  const TermFace({
+  const TermFont({
     required this.family,
     required this.advance,
     this.package,
     this.fallback = const [],
-  }) : assert(advance > 0, "A TermFace's advance is a width: above 0.");
+  }) : assert(advance > 0, "A TermFont's advance is a width: above 0.");
 
   /// JetBrains Mono NL, Terminal's own (600/1000 em), with Liberation Mono
   /// for the Hebrew it lacks; the `terminal_ui` package bundles both.
-  static const jetBrainsMono = TermFace(
+  static const jetBrainsMono = TermFont(
     family: _termFontFamily,
     advance: 0.6,
     package: _termFontPackage,
@@ -72,7 +67,7 @@ class TermFace with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is TermFace &&
+      other is TermFont &&
       other.family == family &&
       other.advance == advance &&
       other.package == package &&

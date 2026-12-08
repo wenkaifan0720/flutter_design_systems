@@ -35,10 +35,6 @@ class TermGrid with Diagnosticable {
 
   const TermGrid._(this.fontSize, this.lineHeight, this.advance, this._face);
 
-  /// The same as [forFont].
-  @Deprecated('Use forFont. This was deprecated in terminal_ui 4.1.0.')
-  TermGrid forFace(TermFace face) => forFont(face);
-
   /// This grid set in [face]: its cell as wide as the font's advance, and
   /// the text [widthOf] measures set in the font and its fallbacks.
   TermGrid forFont(TermFont face) => face == _face

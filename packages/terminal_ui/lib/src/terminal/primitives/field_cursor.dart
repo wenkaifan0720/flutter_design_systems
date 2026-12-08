@@ -22,11 +22,6 @@ class TermFieldCursor extends StatelessWidget {
   /// The value line.
   final Widget child;
 
-  /// The same as [textColorOf].
-  @Deprecated('Use textColorOf. This was deprecated in terminal_ui 4.1.0.')
-  static Color inkOf(BuildContext context, Color rest) =>
-      textColorOf(context, rest);
-
   /// The colour of text at [rest] inside the value line, under the cursor
   /// as far as it has come at [context].
   static Color textColorOf(BuildContext context, Color rest) {

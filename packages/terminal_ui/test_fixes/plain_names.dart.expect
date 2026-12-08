@@ -4,7 +4,7 @@ import 'package:terminal_ui/terminal_parts.dart';
 dynamic any;
 
 void constructors(BuildContext context, TermThemeData theme, RawStyleOf own) {
-  const TermFont(family: 'IBMPlexMono', advance: 0.6);
+  TermFont(family: 'IBMPlexMono', advance: 0.6);
   TermThemeData.from(TermPalette.night, font: any);
   TermThemeData.dark(font: any);
   TermThemeData.light(font: any);

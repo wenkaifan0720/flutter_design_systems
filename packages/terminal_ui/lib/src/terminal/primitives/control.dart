@@ -14,12 +14,6 @@ import '../theme.dart';
 import 'box.dart';
 import 'spring.dart';
 
-/// The same as [termMinTapTargetSize].
-@Deprecated(
-  'Use termMinTapTargetSize. This was deprecated in terminal_ui 4.1.0.',
-)
-Size termTapFloor(BuildContext context) => termMinTapTargetSize(context);
-
 /// The minimum tap target where [context] stands: Terminal's own (two lines for a
 /// finger, one for a pointer) rounded up to whole cells and lines, so a
 /// target padded to it still ends on the lattice; an app's tap areas
@@ -118,17 +112,6 @@ double termCursorMarkWidth(TermThemeData theme, TermGrid grid) =>
 double termStrokeWidth(TermThemeData theme, TermGrid grid) =>
     theme.strokeWidth * grid.fontSize / theme.grid.fontSize;
 
-/// The same as [termCursorTextColor].
-@Deprecated(
-  'Use termCursorTextColor. This was deprecated in terminal_ui 4.1.0.',
-)
-Color termCursorInk(
-  TermThemeData theme,
-  Color rest,
-  double focus, {
-  bool hollow = false,
-}) => termCursorTextColor(theme, rest, focus, hollow: hollow);
-
 /// The text's colour as the keyboard's focus comes ([focus], 0 to 1): from
 /// [rest] towards the text colour text takes on the cursor's accent, or on a part
 /// the cursor hollows ([hollow]: one in inverse video already, its fill
@@ -168,15 +151,6 @@ class TermCursorCells extends StatelessWidget {
 
   /// The cells.
   final Widget child;
-
-  /// The same as [textColorOf].
-  @Deprecated('Use textColorOf. This was deprecated in terminal_ui 4.1.0.')
-  static Color inkOf(
-    BuildContext context,
-    Color rest,
-    double focus, {
-    bool hollow = false,
-  }) => textColorOf(context, rest, focus, hollow: hollow);
 
   /// The text's colour at [rest] under the cursor, [focus] of the way in.
   static Color textColorOf(

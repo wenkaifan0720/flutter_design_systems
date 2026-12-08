@@ -3,12 +3,12 @@
 // records them; untagged, each option builds without an exception.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 final bool _recorded =
     autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
@@ -304,7 +304,9 @@ Widget _app(
   bool progress = false,
   bool marks = false,
   FocusNode? button,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: TermTheme(
     data: theme,
@@ -370,7 +372,7 @@ void main() {
         expect(tester.takeException(), isNull);
         if (!_recorded) return;
         await expectLater(
-          find.byType(MaterialApp),
+          find.byType(WidgetsApp),
           matchesGoldenFile(
             'goldens/options/${_slug(o.group)}/${_slug(o.name)}_$mode.png',
           ),

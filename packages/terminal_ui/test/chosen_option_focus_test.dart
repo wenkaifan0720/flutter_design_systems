@@ -1,15 +1,17 @@
 // A list opens with the keys on what is chosen, from its first frame: a
 // select's chosen option; a date field's calendar, its cursor on the chosen
 // day. No frame shows the keys elsewhere before they move.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
-Widget _app(Widget page) => MaterialApp(
+Widget _app(Widget page) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => TermTheme(data: TermThemeData.dark(), child: app!),
   home: Align(

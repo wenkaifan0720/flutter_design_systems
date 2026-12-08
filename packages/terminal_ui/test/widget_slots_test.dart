@@ -3,12 +3,12 @@
 // from its own semantics. By day and by night at 2x, the slots sheet.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_parts.dart' show TermCellSnap;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 final bool _recorded =
     autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
@@ -162,7 +162,9 @@ class _Fields extends StatelessWidget {
   );
 }
 
-Widget _app(TermThemeData theme, {bool fields = false}) => MaterialApp(
+Widget _app(TermThemeData theme, {bool fields = false}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   home: TermTheme(
     data: theme,
@@ -291,7 +293,7 @@ void main() {
       expect(tester.takeException(), isNull);
       if (!_recorded) return;
       await expectLater(
-        find.byType(MaterialApp),
+        find.byType(WidgetsApp),
         matchesGoldenFile('goldens/options/slots/fields_$mode.png'),
       );
     }, tags: const ['goldens']);
@@ -313,7 +315,7 @@ void main() {
       expect(tester.takeException(), isNull);
       if (!_recorded) return;
       await expectLater(
-        find.byType(MaterialApp),
+        find.byType(WidgetsApp),
         matchesGoldenFile('goldens/options/slots/widgets_$mode.png'),
       );
     }, tags: const ['goldens']);

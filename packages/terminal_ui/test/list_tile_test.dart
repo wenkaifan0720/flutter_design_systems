@@ -1,16 +1,18 @@
 // Under a pointer a row's subtitle stands beside its title as a column:
 // three fifths of the row in, or where the list says with titleCols, the
 // same for every row so the column holds.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _message = 'wait for the token cache before the first call';
 
-Widget _rows({int? titleCols}) => MaterialApp(
+Widget _rows({int? titleCols}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: TermTheme(
     data: TermThemeData.dark(),
     child: Builder(

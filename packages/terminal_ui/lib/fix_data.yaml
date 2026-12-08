@@ -224,7 +224,7 @@ transforms:
     element:
       uris: ['terminal_parts.dart', 'terminal_ui.dart']
       getter: 'face'
-      inClass: 'TermShellFace'
+      inClass: 'TermShellDestinationBuilder'
     changes:
       - kind: 'rename'
         newName: 'builder'
@@ -435,7 +435,7 @@ transforms:
     element:
       uris: ['terminal_parts.dart', 'terminal_ui.dart']
       constructor: ''
-      inClass: 'TermShellFace'
+      inClass: 'TermShellDestinationBuilder'
     changes:
       - kind: 'renameParameter'
         oldName: 'face'

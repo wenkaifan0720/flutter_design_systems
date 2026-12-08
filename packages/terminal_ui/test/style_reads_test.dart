@@ -6,13 +6,13 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 typedef _Part = ({
   String name,
@@ -442,7 +442,9 @@ const Key _screen = Key('screen');
 // spring) from one pump to the next.
 Widget _host(Widget child, {TermThemeData? theme}) => RepaintBoundary(
   key: _screen,
-  child: MaterialApp(
+  child: WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: termPages,
     key: UniqueKey(),
     debugShowCheckedModeBanner: false,
     home: TermTheme(

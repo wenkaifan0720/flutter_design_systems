@@ -2,13 +2,13 @@
 // Material's DataTable does: the heading and its arrow are laid out whole
 // however narrow its column was given, and its words stay over its rows'
 // words, the arrow after them, or before them over numbers.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 String _plain(RenderParagraph p) =>
     p.text.toPlainText(includeSemanticsLabels: false);
@@ -49,7 +49,9 @@ Future<RawDataTableController<List<String>>> _pump(
   final table = _runs();
   addTearDown(table.dispose);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       home: Directionality(
         textDirection: direction,
         child: MediaQuery.withClampedTextScaling(

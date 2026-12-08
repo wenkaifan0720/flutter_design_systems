@@ -1,12 +1,12 @@
 // A tooltip's message joins the tipped key's own semantics node, as the
 // published tooltip made it: a screen reader hears the key's name, its tip
 // and that it is a button together, and no node round it takes the tip.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 /// The nodes under [root] whose tooltip or label says [words].
 List<SemanticsNode> _saying(SemanticsNode root, String words) {
@@ -49,7 +49,9 @@ void main() {
       final semantics = t.ensureSemantics();
       const tip = 'run it again (r)';
       await t.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: termPages,
           debugShowCheckedModeBanner: false,
           home: TermTheme(
             data: TermThemeData.dark(),

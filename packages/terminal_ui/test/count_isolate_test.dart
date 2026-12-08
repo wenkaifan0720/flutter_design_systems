@@ -1,17 +1,19 @@
 // An avatar group's count of the rest reads `+3` in a right-to-left app
 // too: the count is isolated, so the line's direction doesn't move its sign.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Widget _host(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: Directionality(
     textDirection: direction,
     child: MediaQuery.withClampedTextScaling(

@@ -2,12 +2,12 @@
 // flagged as a header, wherever the look's host puts its keyboard keys
 // (the toaster's F6, the shell's): those keys add no node over the app that
 // would merge the two.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 const _heading = 'recent runs';
 const _body = 'three runs failed today';
@@ -30,7 +30,9 @@ final _pages = <String, Widget>{
   ),
 };
 
-Widget _app(Widget home, {bool toaster = true}) => MaterialApp(
+Widget _app(Widget home, {bool toaster = true}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => TermTheme(
     data: TermThemeData.dark(),

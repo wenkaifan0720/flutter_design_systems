@@ -1,17 +1,19 @@
 // A date field's value stands at the field's start, as every field's value
 // does: on the left left to right, on the right right to left.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Widget _host(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: termPages,
   home: Directionality(
     textDirection: direction,
     child: MediaQuery.withClampedTextScaling(

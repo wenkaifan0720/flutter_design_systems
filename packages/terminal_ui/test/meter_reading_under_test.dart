@@ -1,19 +1,21 @@
 // A meter too narrow for its label, a cell of its bar and its reading on
 // one line (a phone at large text) puts the reading on the line under them,
 // whole, rather than running past its edge.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'support/plain_page.dart';
 
 Future<void> _meter(WidgetTester tester, double scale, double width) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: termPages,
       home: MediaQuery(
         data: MediaQueryData(
           size: const Size(390, 844),
