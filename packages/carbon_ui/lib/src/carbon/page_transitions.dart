@@ -37,10 +37,6 @@ class CarbonPageTransitionsBuilder extends PageTransitionsBuilder {
   /// The share of the run the plain sheet takes before the text shows.
   static const double backgroundShare = 0.35;
 
-  /// The same as [backgroundShare].
-  @Deprecated('Use backgroundShare. This was deprecated in carbon_ui 0.2.1.')
-  static const double groundShare = backgroundShare;
-
   @override
   Duration get transitionDuration => const Duration(milliseconds: 300);
 

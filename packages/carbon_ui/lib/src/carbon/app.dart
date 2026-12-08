@@ -21,11 +21,12 @@ import 'theme.dart';
 /// - **Pages.** [home], [routes] and named routes change in Carbon's way
 ///   ([CarbonPageRoute], iOS's edge swipe included).
 /// - **Scrolling.** [CarbonScrollBehavior], unless [scrollBehavior] is given.
-/// - **Words.** ui_core's words ([RawWidgetsLocalizations]) in the app's
-///   [locale], its reading direction (right to left in Arabic, Hebrew,
-///   Persian, Urdu and the other languages written so), and the text a
-///   text field's selection menu says. A delegate in
-///   [localizationsDelegates] wins over these.
+/// - **Words.** ui_core's words and Flutter's widget words
+///   ([RawWidgetsLocalizations.delegates]) in the app's [locale], with its
+///   reading direction (right to left in Arabic, Hebrew, Persian and Urdu).
+///   A delegate in [localizationsDelegates] wins over these. Material or
+///   Cupertino widgets of the app's own read their own words: the app adds
+///   their delegates to [localizationsDelegates].
 ///
 /// [CarbonApp.router] takes a [RouterConfig] (go_router's, say), or a
 /// [Router]'s delegates, in place of the navigator's routes; a router's
@@ -259,11 +260,11 @@ class _CarbonAppState extends State<CarbonApp> {
     super.dispose();
   }
 
-  // The app's delegates first: the first of a type is the one loaded.
+  // The app's delegates first (the first of a type is the one loaded), then
+  // ui_core's words and Flutter's widget words, both in ui_core's languages.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    const _ReadingDirection(),
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   Color get _color =>
@@ -355,49 +356,6 @@ class _AppScroll extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_AppScroll old) => false;
-}
-
-// The reading direction in the app's language: right to left in the
-// languages written so, which Flutter's widgets layer alone reads as left
-// to right. An app's own WidgetsLocalizations delegate comes first and wins.
-class _ReadingDirection extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _ReadingDirection();
-
-  static const _rightToLeft = {
-    'ar',
-    'ckb',
-    'dv',
-    'fa',
-    'he',
-    'iw',
-    'ks',
-    'ps',
-    'sd',
-    'ug',
-    'ur',
-    'yi',
-  };
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _rightToLeft.contains(locale.languageCode)
-            ? const _RightToLeftWords()
-            : const DefaultWidgetsLocalizations(),
-      );
-
-  @override
-  bool shouldReload(_ReadingDirection old) => false;
-}
-
-class _RightToLeftWords extends DefaultWidgetsLocalizations {
-  const _RightToLeftWords();
-
-  @override
-  TextDirection get textDirection => TextDirection.rtl;
 }
 
 /// Carbon's scroll behaviour, the one [CarbonApp] installs (and

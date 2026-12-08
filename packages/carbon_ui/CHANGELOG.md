@@ -1,3 +1,56 @@
+## 5.0.0
+
+Carbon joins the family's numbering: carbon_ui goes from 0.2.2 to 5.0.0, the major every look of the family takes
+together, so a Carbon app moves with the others from here on. It is the family's one planned major: carbon_ui no longer
+depends on material_ui or cupertino_ui, `CarbonApp` and `CarbonTheme` no longer install Material's and Cupertino's
+words, and the names 0.2.1 deprecated are gone. Nothing Carbon draws changes.
+
+### Moving from 0.2.x
+
+Run `dart fix --apply` first, on 0.2 code: it moves every name 0.2.1 renamed to its 5.0 name. Run it while the app is
+still on 0.2.2: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 0.2.x's `CarbonApp` and `CarbonTheme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `CarbonApp` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const CarbonApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: NotesPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** carbon_ui depends on ui_core alone; an app that used material_ui or
+  cupertino_ui through carbon_ui names them in its own pubspec.
+- **The names 0.2.1 deprecated are gone** (`dart fix --apply` moves 0.2 code to the new ones): `CarbonInk`,
+  `CarbonInkPainter`, `CarbonInkClipper`, `CarbonWash`, `CarbonStateWash`, `CarbonRadioFace` and `CarbonSwitchFace` are
+  `CarbonDecoration`, `CarbonDecorationPainter`, `CarbonDecorationClipper`, `CarbonBackground`, `CarbonStateLayer`,
+  `CarbonRadioIndicator` and `CarbonSwitchIndicator` (classes now, no longer typedefs), and `CarbonNotificationInk` is
+  `CarbonNotificationColors`; `CarbonDecoration.wash` and `wash:` are `overlayColor`; `CarbonWallFrame.ink`,
+  `CarbonFrame.ink`, `CarbonDecorationPainter.ink` and `CarbonDecorationClipper.ink`, and `ink:`, are `decoration`;
+  `CarbonStateLayer.wash` and `wash:` are `color`; `CarbonMetrics.stateWash` is `stateLayerSize`; `CarbonMenuRow.lit` is
+  `highlighted`; `CarbonPageTransitionsBuilder.groundShare` is `backgroundShare`; `carbonSurface(wash:)` is
+  `overlayColor:`; `carbonChoiceWash`, `carbonFieldInk`, `carbonNotificationInk`, `carbonFaceSize`, `carbonInk`,
+  `carbonWords`, `carbonWordsOf`, `carbonWordsDirection` and `carbonInkOutline` are `carbonChoiceOverlay`,
+  `carbonFieldDecoration`, `carbonNotificationColors`, `carbonIndicatorSize`, `carbonStyledDecoration`, `carbonText`,
+  `carbonTextOf`, `carbonTextDirection` and `carbonDecorationOutline`.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 0.2.x gave them in English, read right to left in
+  the languages written so; a reorderable list's actions, say, are now read in the reader's language.
+- **Required again.** `CarbonStateLayer(color:)`, `CarbonFrame(decoration:)`, `CarbonWallFrame(decoration:)` and
+  `CarbonDecorationPainter(decoration:)` are required, as their old names were in 0.2.0.
+
 ## 0.2.2
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

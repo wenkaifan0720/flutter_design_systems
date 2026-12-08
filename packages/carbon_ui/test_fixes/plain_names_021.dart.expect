@@ -42,6 +42,9 @@ void calls(
   final f7 = carbonTextDirection;
   final f8 = carbonDecorationOutline;
   print(carbonSurface(a8, overlayColor: null));
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 0.2.2.
+  print(const CarbonInk());
   CarbonRadioIndicator? t9;
   CarbonSwitchIndicator? t10;
   CarbonBackground? t11;

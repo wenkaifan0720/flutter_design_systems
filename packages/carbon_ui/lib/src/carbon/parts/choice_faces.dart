@@ -23,14 +23,6 @@ Color? carbonChoiceOverlay(
   bool showsFocus = true,
 }) => null;
 
-/// The same as [carbonChoiceOverlay].
-@Deprecated('Use carbonChoiceOverlay. This was deprecated in carbon_ui 0.2.1.')
-Color? carbonChoiceWash(
-  CarbonColors c,
-  Set<WidgetState> states, {
-  bool showsFocus = true,
-}) => carbonChoiceOverlay(c, states, showsFocus: showsFocus);
-
 /// A straight tick (or a dash for mixed), drawn on as it appears.
 class CarbonChoiceTick extends StatelessWidget {
   /// A tick for [value] (null: mixed) in [color].
@@ -150,13 +142,9 @@ class CarbonOnKeyline extends StatelessWidget {
 /// ruled 1 px in `icon-primary`, an 8 dot in `icon-primary` when chosen;
 /// `icon-disabled` when off, the rule in `support-error` when wrong. Focus
 /// draws Carbon's 2 px `focus` ring 1 px out from the circle. No plate.
-typedef CarbonRadioIndicator = CarbonRadioFace;
-
-/// The same as [CarbonRadioIndicator], under its old name.
-@Deprecated('Use CarbonRadioIndicator. This was deprecated in carbon_ui 0.2.1.')
-class CarbonRadioFace extends StatelessWidget {
+class CarbonRadioIndicator extends StatelessWidget {
   /// The surface.
-  const CarbonRadioFace({
+  const CarbonRadioIndicator({
     super.key,
     required this.states,
     this.showsFocus = true,
@@ -312,15 +300,9 @@ class CarbonChoiceFocus extends StatelessWidget {
 /// [small] is Carbon's small toggle: 32 × 16, a 10 knob with Carbon's check
 /// in it when on. Focus draws Carbon's 2 px `focus` ring 1 px out from the
 /// pill. No plate.
-typedef CarbonSwitchIndicator = CarbonSwitchFace;
-
-/// The same as [CarbonSwitchIndicator], under its old name.
-@Deprecated(
-  'Use CarbonSwitchIndicator. This was deprecated in carbon_ui 0.2.1.',
-)
-class CarbonSwitchFace extends StatelessWidget {
+class CarbonSwitchIndicator extends StatelessWidget {
   /// The surface.
-  const CarbonSwitchFace({
+  const CarbonSwitchIndicator({
     super.key,
     required this.states,
     required this.value,

@@ -1,5 +1,4 @@
 // A Carbon control on its own, in a MaterialApp, by day unless asked.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
 
@@ -20,7 +19,7 @@ Future<void> pumpCarbon(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    CarbonApp(
       debugShowCheckedModeBanner: false,
       home: CarbonHost(
         brightness: brightness,

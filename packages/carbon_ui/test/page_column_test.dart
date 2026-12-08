@@ -7,7 +7,6 @@
 // Save follows its fields, and at the window's foot under a body taller
 // than the window. It had stood at the window's foot at every width, far
 // under a short form.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
 
@@ -23,9 +22,8 @@ Future<void> _page(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    CarbonApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => CarbonHost(child: child!),
       home: Directionality(
         textDirection: direction,
         child: CarbonScreen(

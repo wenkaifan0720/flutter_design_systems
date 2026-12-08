@@ -12,12 +12,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'overlayColor'
+  # 5.0 removed CarbonInk: once dart fix has renamed the type, its member is found on CarbonDecoration.
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'wash'
+      inClass: 'CarbonDecoration'
+    changes:
+      - kind: 'rename'
+        newName: 'overlayColor'
   - title: "Rename to 'overlayColor'"
     date: 2026-12-07
     element:
       uris: ['carbon_parts.dart', 'carbon_ui.dart']
       constructor: ''
       inClass: 'CarbonInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlayColor'
+  # 5.0 removed CarbonInk: once dart fix has renamed the type, its member is found on CarbonDecoration.
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonDecoration'
     changes:
       - kind: 'renameParameter'
         oldName: 'wash'
@@ -32,6 +53,17 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'wash'
         newName: 'overlayColor'
+  # 5.0 removed CarbonInk: once dart fix has renamed the type, its member is found on CarbonDecoration.
+  - title: "Rename to 'overlayColor'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      method: 'copyWith'
+      inClass: 'CarbonDecoration'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'overlayColor'
   - title: "Rename to 'decoration'"
     date: 2026-12-07
     element:
@@ -79,12 +111,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'decoration'
+  # 5.0 removed CarbonInkPainter: once dart fix has renamed the type, its member is found on CarbonDecorationPainter.
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'ink'
+      inClass: 'CarbonDecorationPainter'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
   - title: "Rename to 'decoration'"
     date: 2026-12-07
     element:
       uris: ['carbon_parts.dart', 'carbon_ui.dart']
       constructor: ''
       inClass: 'CarbonInkPainter'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'decoration'
+  # 5.0 removed CarbonInkPainter: once dart fix has renamed the type, its member is found on CarbonDecorationPainter.
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonDecorationPainter'
     changes:
       - kind: 'renameParameter'
         oldName: 'ink'
@@ -98,6 +151,16 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'decoration'
+  # 5.0 removed CarbonInkClipper: once dart fix has renamed the type, its member is found on CarbonDecorationClipper.
+  - title: "Rename to 'decoration'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'ink'
+      inClass: 'CarbonDecorationClipper'
+    changes:
+      - kind: 'rename'
+        newName: 'decoration'
   - title: "Rename to 'color'"
     date: 2026-12-07
     element:
@@ -107,12 +170,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'color'
+  # 5.0 removed CarbonStateWash: once dart fix has renamed the type, its member is found on CarbonStateLayer.
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      getter: 'wash'
+      inClass: 'CarbonStateLayer'
+    changes:
+      - kind: 'rename'
+        newName: 'color'
   - title: "Rename to 'color'"
     date: 2026-12-07
     element:
       uris: ['carbon_parts.dart', 'carbon_ui.dart']
       constructor: ''
       inClass: 'CarbonStateWash'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'wash'
+        newName: 'color'
+  # 5.0 removed CarbonStateWash: once dart fix has renamed the type, its member is found on CarbonStateLayer.
+  - title: "Rename to 'color'"
+    date: 2026-12-07
+    element:
+      uris: ['carbon_parts.dart', 'carbon_ui.dart']
+      constructor: ''
+      inClass: 'CarbonStateLayer'
     changes:
       - kind: 'renameParameter'
         oldName: 'wash'

@@ -161,11 +161,6 @@ Size carbonIndicatorSize(RawStyleOf style, Size own, {bool least = true}) {
   );
 }
 
-/// The same as [carbonIndicatorSize].
-@Deprecated('Use carbonIndicatorSize. This was deprecated in carbon_ui 0.2.1.')
-Size carbonFaceSize(RawStyleOf style, Size own, {bool least = true}) =>
-    carbonIndicatorSize(style, own, least: least);
-
 /// [decoration] for what stands [inset] inside it: its radii each less [inset]
 /// (none under zero), so a picture's corners in a framed part run with
 /// the frame's.
@@ -191,22 +186,12 @@ CarbonDecoration carbonNested(
 }
 
 /// A clip of [decoration]'s outline ([carbonDecorationOutline]).
-typedef CarbonDecorationClipper = CarbonInkClipper;
-
-/// The same as [CarbonDecorationClipper], under its old name.
-@Deprecated(
-  'Use CarbonDecorationClipper. This was deprecated in carbon_ui 0.2.1.',
-)
-class CarbonInkClipper extends CustomClipper<Path> {
+class CarbonDecorationClipper extends CustomClipper<Path> {
   /// A clip of [decoration]'s outline, read in [direction].
-  const CarbonInkClipper(this.decoration, this.direction);
+  const CarbonDecorationClipper(this.decoration, this.direction);
 
   /// The text colour whose outline is the clip.
   final CarbonDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
-  CarbonDecoration get ink => decoration;
 
   /// Which way the radii read.
   final TextDirection direction;
@@ -339,18 +324,6 @@ CarbonDecoration carbonStyledDecoration(
     shadows: style.shadows ?? own.shadows,
   );
 }
-
-/// The same as [carbonStyledDecoration].
-@Deprecated(
-  'Use carbonStyledDecoration. This was deprecated in carbon_ui 0.2.1.',
-)
-CarbonDecoration carbonInk(
-  CarbonThemeData theme,
-  RawStyleOf style,
-  CarbonDecoration own, {
-  RawCorners? corners,
-  Size size = const Size(120, 48),
-}) => carbonStyledDecoration(theme, style, own, corners: corners, size: size);
 
 /// [own] with only [style]'s outline and shadows: [RawStyle.shape], else
 /// [RawStyle.borderRadius], else [RawStyle.corners] over [corners] at

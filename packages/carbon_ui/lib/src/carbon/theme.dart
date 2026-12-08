@@ -5,10 +5,8 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'icons.dart' show CarbonGlyph;
@@ -638,10 +636,8 @@ class CarbonMetrics with Diagnosticable {
     this.labelInset = 6,
     this.chipHeight = 32,
     this.tabHeight = 48,
-    double? stateLayerSize,
-    @Deprecated('Use stateLayerSize. This was deprecated in carbon_ui 0.2.1.')
-    double? stateWash,
-  }) : stateLayerSize = stateLayerSize ?? stateWash ?? 40;
+    this.stateLayerSize = 40,
+  });
 
   /// Carbon's own measures: a phone's.
   static const CarbonMetrics standard = CarbonMetrics();
@@ -703,10 +699,6 @@ class CarbonMetrics with Diagnosticable {
   /// across; 32 at a desk), as Material's state layer.
   final double stateLayerSize;
 
-  /// The same as [stateLayerSize].
-  @Deprecated('Use stateLayerSize. This was deprecated in carbon_ui 0.2.1.')
-  double get stateWash => stateLayerSize;
-
   /// A copy with the given measures replaced.
   CarbonMetrics copyWith({
     double? buttonHeight,
@@ -723,8 +715,6 @@ class CarbonMetrics with Diagnosticable {
     double? chipHeight,
     double? tabHeight,
     double? stateLayerSize,
-    @Deprecated('Use stateLayerSize. This was deprecated in carbon_ui 0.2.1.')
-    double? stateWash,
   }) => CarbonMetrics(
     buttonHeight: buttonHeight ?? this.buttonHeight,
     smallButtonHeight: smallButtonHeight ?? this.smallButtonHeight,
@@ -739,7 +729,7 @@ class CarbonMetrics with Diagnosticable {
     labelInset: labelInset ?? this.labelInset,
     chipHeight: chipHeight ?? this.chipHeight,
     tabHeight: tabHeight ?? this.tabHeight,
-    stateLayerSize: stateLayerSize ?? stateWash ?? this.stateLayerSize,
+    stateLayerSize: stateLayerSize ?? this.stateLayerSize,
   );
 
   /// Between [a] and [b] at [t].
@@ -1995,9 +1985,10 @@ class CarbonThemeData with Diagnosticable {
 }
 
 /// Installs [data] for [child], as Material's `Theme` does, with ui_core's
-/// spacing and minimum tap targets, the default words and icons. It installs
-/// no Material theme: Material widgets of an app's own under it wear
-/// Material's defaults.
+/// spacing and minimum tap targets, the default text style and icons. It
+/// installs no Material theme and no Material or Cupertino words: Material
+/// widgets of an app's own under it wear Material's defaults, and read the
+/// words the app gives them.
 ///
 /// ```dart
 /// CarbonTheme(data: CarbonThemeData.dark(), child: page)
@@ -2075,7 +2066,7 @@ class CarbonTheme extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolved = resolve(data, context);
     final colors = resolved.colors;
-    Widget under = _InheritedCarbonTheme(
+    return _InheritedCarbonTheme(
       theme: this,
       data: resolved,
       child: RawSpacingScope(
@@ -2099,33 +2090,6 @@ class CarbonTheme extends StatelessWidget {
         ),
       ),
     );
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              const _MaterialWords(),
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              const _CupertinoWords(),
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
-    return under;
   }
 
   @override
@@ -2245,32 +2209,4 @@ class _AnimatedCarbonThemeState extends State<AnimatedCarbonTheme>
 extension CarbonThemeContext on BuildContext {
   /// [CarbonTheme.of] this context.
   CarbonThemeData get carbonTheme => CarbonTheme.of(this);
-}
-
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
 }

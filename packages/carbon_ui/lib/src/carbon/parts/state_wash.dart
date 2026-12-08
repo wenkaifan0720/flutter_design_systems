@@ -9,28 +9,18 @@ import '../theme.dart';
 /// Material's state layer stands: a pointer's or a finger's, under 3:1. The
 /// keyboard's focus shows here too, as the same quiet plate: a small
 /// control carries no rule.
-typedef CarbonStateLayer = CarbonStateWash;
-
-/// The same as [CarbonStateLayer], under its old name.
-@Deprecated('Use CarbonStateLayer. This was deprecated in carbon_ui 0.2.1.')
-class CarbonStateWash extends StatelessWidget {
+class CarbonStateLayer extends StatelessWidget {
   /// A plate round [child].
-  const CarbonStateWash({
+  const CarbonStateLayer({
     super.key,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in carbon_ui 0.2.1.')
-    Color? wash,
+    required this.color,
     required this.child,
     this.extent,
     this.size,
-  }) : color = color ?? wash;
+  });
 
   /// The overlay; null draws none.
   final Color? color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in carbon_ui 0.2.1.')
-  Color? get wash => color;
 
   /// The control.
   final Widget child;

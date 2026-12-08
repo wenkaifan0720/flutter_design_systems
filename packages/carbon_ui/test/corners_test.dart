@@ -3,7 +3,6 @@
 // while its foot stays square; the shape stays the same right to left; a
 // scale an app opens inside Carbon's ranges gives each step; and a part
 // with no override keeps its own.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -44,7 +43,7 @@ Future<BorderRadius> _radiiOf(
   RawShapeScheme? shapes,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    CarbonApp(
       builder: (context, app) => CarbonHost(
         theme: shapes == null
             ? null

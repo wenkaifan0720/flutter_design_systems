@@ -187,26 +187,6 @@ CarbonDecoration carbonFieldDecoration(
   );
 }
 
-/// The same as [carbonFieldDecoration].
-@Deprecated(
-  'Use carbonFieldDecoration. This was deprecated in carbon_ui 0.2.1.',
-)
-CarbonDecoration carbonFieldInk(
-  BuildContext context,
-  RawStyleOf style,
-  Set<WidgetState> states, {
-  required double height,
-  RawCorners? corners,
-  bool readOnly = false,
-}) => carbonFieldDecoration(
-  context,
-  style,
-  states,
-  height: height,
-  corners: corners,
-  readOnly: readOnly,
-);
-
 /// A field that opens a choice when pressed (a select, a date): its text
 /// or a lighter [hint], a glyph at its end, in a [CarbonFieldBox]. A
 /// screen reader hears a button named [semanticLabel] with [text] as its

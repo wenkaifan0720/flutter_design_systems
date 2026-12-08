@@ -11,7 +11,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,7 +192,7 @@ Future<void> _shoot(
   tester.view.devicePixelRatio = 2;
   final key = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    CarbonApp(
       debugShowCheckedModeBanner: false,
       home: CarbonHost(
         brightness: b,

@@ -139,9 +139,7 @@ class CarbonMenuRow extends StatelessWidget {
     super.key,
     required this.label,
     this.enabled = true,
-    bool? highlighted,
-    @Deprecated('Use highlighted. This was deprecated in carbon_ui 0.2.1.')
-    bool? lit,
+    this.highlighted = false,
     this.hovered = false,
     this.focused = false,
     this.selected = false,
@@ -151,7 +149,7 @@ class CarbonMenuRow extends StatelessWidget {
     this.trailing,
     this.content,
     this.styles = const [],
-  }) : highlighted = highlighted ?? lit ?? false;
+  });
 
   /// Its text.
   final String label;
@@ -164,10 +162,6 @@ class CarbonMenuRow extends StatelessWidget {
 
   /// Whether the keys or the pointer are on it.
   final bool highlighted;
-
-  /// The same as [highlighted].
-  @Deprecated('Use highlighted. This was deprecated in carbon_ui 0.2.1.')
-  bool get lit => highlighted;
 
   /// Whether the pointer alone is on it, where the keys may stand on another
   /// row (a command palette's): a lighter overlay than [highlighted]'s.

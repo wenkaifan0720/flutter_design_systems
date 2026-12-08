@@ -27,34 +27,12 @@ Widget carbonText(
   child: child,
 );
 
-/// The same as [carbonText].
-@Deprecated('Use carbonText. This was deprecated in carbon_ui 0.2.1.')
-Widget carbonWords(
-  Widget child, {
-  TextStyle? style,
-  int? maxLines,
-  TextOverflow? overflow,
-  TextAlign? textAlign,
-  bool? softWrap,
-}) => carbonText(
-  child,
-  style: style,
-  maxLines: maxLines,
-  overflow: overflow,
-  textAlign: textAlign,
-  softWrap: softWrap,
-);
-
 /// The text [slot] holds when it is a [Text] (its data, or its span as
 /// plain text), else null: what seeds a part's line, or names it to a
 /// screen reader when the part speaks for its text.
 String? carbonTextOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
-
-/// The same as [carbonTextOf].
-@Deprecated('Use carbonTextOf. This was deprecated in carbon_ui 0.2.1.')
-String? carbonWordsOf(Widget? slot) => carbonTextOf(slot);
 
 /// The direction [text] read in, by their first strong letter (Latin
 /// and the like left to right, Arabic and Hebrew right to left), else
@@ -77,11 +55,6 @@ TextDirection carbonTextDirection(String text, TextDirection fallback) {
   }
   return fallback;
 }
-
-/// The same as [carbonTextDirection].
-@Deprecated('Use carbonTextDirection. This was deprecated in carbon_ui 0.2.1.')
-TextDirection carbonWordsDirection(String text, TextDirection fallback) =>
-    carbonTextDirection(text, fallback);
 
 /// [icon] drawn as a glyph slot at [size] in [color] ([carbonIconSlot]),
 /// unless it sets its own.

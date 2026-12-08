@@ -14,19 +14,12 @@ class CarbonWallFrame extends StatelessWidget {
   /// A plane of [decoration] under [child].
   const CarbonWallFrame({
     super.key,
-    CarbonDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
-    CarbonDecoration? ink,
+    required this.decoration,
     required this.child,
-  }) : assert((decoration ?? ink) != null, 'CarbonWallFrame needs decoration.'),
-       decoration = decoration ?? ink ?? const CarbonDecoration();
+  });
 
   /// What to paint.
   final CarbonDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in carbon_ui 0.2.1.')
-  CarbonDecoration get ink => decoration;
 
   /// The rows.
   final Widget child;
@@ -79,13 +72,9 @@ class _Outline extends CustomClipper<Path> {
 
 /// An overlay of [color] behind [child], square unless [radius] rounds it; it
 /// reaches [bleed] past [child]'s box on each side.
-typedef CarbonBackground = CarbonWash;
-
-/// The same as [CarbonBackground], under its old name.
-@Deprecated('Use CarbonBackground. This was deprecated in carbon_ui 0.2.1.')
-class CarbonWash extends StatelessWidget {
+class CarbonBackground extends StatelessWidget {
   /// An overlay of [color] behind [child].
-  const CarbonWash({
+  const CarbonBackground({
     super.key,
     required this.color,
     required this.child,

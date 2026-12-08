@@ -4,7 +4,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
@@ -58,7 +57,7 @@ Future<CarbonColors> _pump(
   addTearDown(tester.view.reset);
   final theme = CarbonThemeData.light();
   await tester.pumpWidget(
-    MaterialApp(
+    CarbonApp(
       debugShowCheckedModeBanner: false,
       home: CarbonTheme(
         data: theme,

@@ -2,7 +2,6 @@
 // phone's bottom bar and is the dialog on a desk; the side sheet; the
 // action sheet; the bar, rail and side column of places. Buttons are found
 // by what a screen reader hears, not by their painted capitals.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
 
@@ -19,8 +18,7 @@ Future<void> _shell(WidgetTester tester, double width) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => CarbonHost(child: child!),
+    CarbonApp(
       home: CarbonScaffold(
         destinations: _places,
         selectedIndex: 0,
