@@ -107,6 +107,9 @@ document.addEventListener('keydown', handleShortcut);
 
 // Flutter's initial Navigator focuses its view as it mounts. Preserve the
 // reader's place in the documentation until they enter a preview themselves.
+let lastTab = -Infinity;
+document.addEventListener('keydown', event => { if (event.key === 'Tab') lastTab = performance.now(); }, true);
+
 function followFrame(iframe) {
   if (iframe.dataset.observed) return;
   iframe.dataset.observed = 'true';
@@ -119,11 +122,17 @@ function followFrame(iframe) {
       handleShortcut(event);
     }, true);
     const restore = () => requestAnimationFrame(() => {
-      if (iframe.returnFocus && document.activeElement === iframe &&
-          doc.activeElement?.tagName === 'FLUTTER-VIEW') {
-        iframe.returnFocus.focus({preventScroll: true});
-      }
+      if (!iframe.returnFocus || document.activeElement !== iframe) return;
+      // The visitor tabbed in: the preview keeps the focus.
+      if (performance.now() - lastTab < 1000) { iframe.returnFocus = null; return; }
+      const active = doc.activeElement;
+      // As a route appears, Flutter's web engine focuses its first text field, which would take the page's keys
+      // (PageDown, Space, typing) until the visitor clicks elsewhere.
+      if (active?.matches('input, textarea')) active.blur();
+      else if (active?.tagName !== 'FLUTTER-VIEW') return;
+      iframe.returnFocus.focus({preventScroll: true});
     });
+    doc.addEventListener('focusin', restore, true);
     new MutationObserver(restore).observe(doc.head, {childList: true, subtree: true, characterData: true});
     iframe.contentWindow.addEventListener('flutter-first-frame', restore, {once: true});
   });
