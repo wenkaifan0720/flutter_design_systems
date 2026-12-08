@@ -161,6 +161,11 @@ class _PreviewState extends State<Preview> {
                 : example != null
                 ? Semantics(
                     container: true,
+                    // The specimen's nodes stay its own: a text field's node
+                    // keeps the field's bounds instead of taking the whole
+                    // specimen's, so a click beside the field is a tap
+                    // outside it, as in an app.
+                    explicitChildNodes: true,
                     identifier: 'specimen-$_lookId-$path',
                     child: (path.startsWith('media/')
                         ? DefaultAssetBundle(
