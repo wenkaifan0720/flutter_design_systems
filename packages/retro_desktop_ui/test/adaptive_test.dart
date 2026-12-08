@@ -17,7 +17,8 @@ import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
 
 import 'palettes.dart';
 
-import 'package:ui_core/ui_core.dart' show RawTextSelectionMenuBar;
+import 'package:ui_core/ui_core.dart'
+    show RawPlatformScope, RawTextSelectionMenuBar;
 
 Widget _host(
   Widget child, {
@@ -27,6 +28,10 @@ Widget _host(
   RetroDesktopThemeData? look,
 }) => MaterialApp(
   theme: ThemeData(platform: platform),
+  // The look follows ui_core's platform scope, which a host puts in force.
+  builder: platform == null
+      ? null
+      : (context, app) => RawPlatformScope(platform: platform, child: app!),
   home: RetroDesktopTheme(
     data: look ?? RetroDesktopThemeData.classic(),
     child: Builder(

@@ -538,18 +538,13 @@ void main() {
         TargetPlatform.windows,
       ]) {
         await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(platform: platform),
-            // Apply each platform immediately in this per-platform fixture.
-            themeAnimationDuration: Duration.zero,
-            home: RetroDesktopTheme(
-              data: RetroDesktopThemeData.classic(),
-              child: Center(
-                child: RetroDesktopPressable(
-                  label: 'Small face',
-                  onPressed: () {},
-                  child: const SizedBox.square(dimension: 8),
-                ),
+          RetroDesktopApp(
+            platform: platform,
+            home: Center(
+              child: RetroDesktopPressable(
+                label: 'Small face',
+                onPressed: () {},
+                child: const SizedBox.square(dimension: 8),
               ),
             ),
           ),
@@ -568,9 +563,8 @@ void main() {
     },
   );
 
-  testWidgets('host scroll platform controls targets across theme boundaries', (
-    tester,
-  ) async {
+  testWidgets('the platform scope controls targets, not a Material theme or '
+      "the scroll behaviour's platform", (tester) async {
     for (final platform in TargetPlatform.values) {
       final other = platform == TargetPlatform.android
           ? TargetPlatform.windows
@@ -578,7 +572,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(platform: other),
-          scrollBehavior: const ScrollBehavior().copyWith(platform: platform),
+          scrollBehavior: const ScrollBehavior().copyWith(platform: other),
+          builder: (context, app) =>
+              RawPlatformScope(platform: platform, child: app!),
           home: RetroDesktopTheme(
             data: RetroDesktopThemeData.classic(),
             child: Builder(
