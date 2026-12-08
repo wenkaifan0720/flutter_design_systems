@@ -57,7 +57,7 @@ Run `dart fix --apply` on material_expressive_ui 4.1.1 first: it renames what 4.
   does: the same colours from the same seed.
 - Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
   ui_core's 30 languages; `ExpressiveApp` lists ui_core's delegates where it listed Material's.
-- Needs ui_core ^3.3.0-dev.3.
+- Needs ui_core ^3.3.0-dev.4.
 
 ## 4.1.1
 

@@ -161,7 +161,7 @@ StudioKnob(
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.3.0-dev.3 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
+^3.3.0-dev.4 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
 as the 5.0.0 changelog shows.
 
 ## Licence and notices

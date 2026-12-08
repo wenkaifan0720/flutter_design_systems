@@ -56,7 +56,7 @@ Run `dart fix --apply` on minimal_ui 4.1.1 first: it renames what 4.1.0 renamed.
   come in ui_core's 30 languages, where 4.x gave them in English.
 - **Deprecated:** `minimalWidgetsLocalizationsDelegate`, now ui_core's `RawWidgetsLocalizations.widgetsDelegate`
   (`MinimalApp` gives it). `dart fix --apply` moves it; it goes in 6.0.
-- Needs ui_core ^3.3.0-dev.3.
+- Needs ui_core ^3.3.0-dev.4.
 
 ## 4.1.1
 

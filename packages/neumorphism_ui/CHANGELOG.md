@@ -65,7 +65,7 @@ Run `dart fix --apply` on neumorphism_ui 4.1.1 first: it renames what 4.1.0 rena
   ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
 - **Deprecated:** `neumorphicWidgetsLocalizationsDelegate`, which ui_core's `RawWidgetsLocalizations.widgetsDelegate`
   now covers (`NeumorphicApp` gives it); `dart fix --apply` replaces it. It goes in 6.0.
-- Needs ui_core ^3.3.0-dev.3.
+- Needs ui_core ^3.3.0-dev.4.
 
 ## 4.1.1
 
