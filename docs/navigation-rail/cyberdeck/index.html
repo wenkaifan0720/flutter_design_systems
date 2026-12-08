@@ -70,7 +70,7 @@
     <div class="source" role="tabpanel" id="switch-destination-code" aria-labelledby="switch-destination-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;navigation-rail&#47;cyberdeck&#47;switch_destination.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SwitchDestination</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
@@ -82,8 +82,8 @@
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SwitchDestinationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SwitchDestination</span>&gt; </span>{
   <span class="hljs-built_in">int</span> selected = <span class="hljs-number">0</span>;
   <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> destinations = [
-    CyberdeckDestination(icon: Icon(Icons.home_outlined), label: Text(<span class="hljs-string">'Home'</span>)),
-    CyberdeckDestination(icon: Icon(Icons.search), label: Text(<span class="hljs-string">'Search'</span>)),
+    CyberdeckDestination(icon: Icon(LucideIcons.house), label: Text(<span class="hljs-string">'Home'</span>)),
+    CyberdeckDestination(icon: Icon(LucideIcons.search), label: Text(<span class="hljs-string">'Search'</span>)),
   ];
 
   <span class="hljs-comment">// Cyberdeck's places stand in its scaffold, which picks the rail for the</span>
@@ -110,7 +110,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;4.1.0&#47;cyberdeck_ui&#47;CyberdeckScaffold-class.html">CyberdeckScaffold API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;5.0.0&#47;cyberdeck_ui&#47;CyberdeckScaffold-class.html">CyberdeckScaffold API ↗</a></div>
   <dl><div><dt><code>destinations</code></dt><dd>The destinations.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The current place.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Called with the place chosen.</dd></div><div><dt><code>header</code></dt><dd>The side column&#39;s header (from 1024): the app&#39;s name.</dd></div><div><dt><code>action</code></dt><dd>The main action, over the rail&#39;s destinations and under the side column&#39;s header.</dd></div><div><dt><code>sideFooter</code></dt><dd>The side column&#39;s foot.</dd></div><div><dt><code>showNavigation</code></dt><dd>Whether the navigation bar shows on a phone.</dd></div><div><dt><code>modeForWidth</code></dt><dd>How the destinations show at the shell&#39;s width.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>

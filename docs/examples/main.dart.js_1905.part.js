@@ -1,9 +1,10 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
 $__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
 A=c[0]
-B=c[505]
-var z=a.updateTypes([]);(function constants(){B.a04=new A.at(24,16,12,12)
-B.a7I=new A.y(44,52)
-B.a8w=new A.R("Choose file",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a8u=new A.R("Esc",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
-(a=>{a["MCi8TsHHrTAOGVfzzeZGUhriNZM="]=a.current})($__dart_deferred_initializers__);
+B=c[520]
+var z=a.updateTypes([]);(function constants(){B.DH=new A.Q("Reset example",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.DJ=new A.Q("Commands",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.DK=new A.Q("Restore note",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.DL=new A.Q("Sharing details",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.DO=new A.Q("Count one",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
+(a=>{a["rq5hhipzYCg0v6Z+OvkiSR9Yz0U="]=a.current})($__dart_deferred_initializers__);

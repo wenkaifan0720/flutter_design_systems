@@ -57,16 +57,14 @@
   ),
 );</code></pre><pre class="setup" data-setup="carbon" hidden tabindex="0" aria-label="Carbon setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
 
-<span class="hljs-keyword">void</span> main() {
-  runApp(
-    <span class="hljs-keyword">const</span> CarbonApp(
-      home: CarbonScreen(
-        topBar: CarbonAppBar(title: Text(<span class="hljs-string">'Books'</span>)),
-        body: CarbonListTile(title: Text(<span class="hljs-string">'Stoner'</span>)),
-      ),
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> CarbonApp(
+    home: CarbonScreen(
+      topBar: CarbonAppBar(title: Text(<span class="hljs-string">'Books'</span>)),
+      body: CarbonListTile(title: Text(<span class="hljs-string">'Stoner'</span>)),
     ),
-  );
-}</code></pre><pre class="setup" data-setup="civic" hidden tabindex="0" aria-label="Civic setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
+  ),
+);</code></pre><pre class="setup" data-setup="civic" hidden tabindex="0" aria-label="Civic setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/civic_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
   <span class="hljs-keyword">const</span> CivicApp(

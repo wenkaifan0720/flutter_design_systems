@@ -23,7 +23,6 @@
     <div class="source" role="tabpanel" id="add-a-day-code" aria-labelledby="add-a-day-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;icon-button&#47;sketch&#47;add_a_day.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/cupertino.dart'</span> <span class="hljs-keyword">show</span> CupertinoIcons;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AddADay</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> AddADay({<span class="hljs-keyword">super</span>.key});
@@ -40,7 +39,7 @@
     mainAxisSize: MainAxisSize.min,
     children: [
       SketchIconButton(
-        icon: <span class="hljs-keyword">const</span> Icon(CupertinoIcons.plus),
+        icon: <span class="hljs-keyword">const</span> SketchIcon(SketchIcons.plus),
         semanticLabel: <span class="hljs-string">'Add a day'</span>,
         onPressed: () =&gt; setState(() =&gt; days++),
       ),
@@ -59,6 +58,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;4.1.0&#47;sketch_ui&#47;SketchIconButton-class.html">SketchIconButton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;5.0.0&#47;sketch_ui&#47;SketchIconButton-class.html">SketchIconButton API ↗</a></div>
   <dl><div><dt><code>icon</code></dt><dd>The icon.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>onPressed</code></dt><dd>Called on a press; null turns it off.</dd></div><div><dt><code>selected</code></dt><dd>Whether it is held down (a toggle), or null when it is not a toggle.</dd></div><div><dt><code>focusNode</code></dt><dd>Its focus node.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.iconButtonStyle</code>: <code>RawStyle.foregroundColor</code> the icon&#39;s colour, <code>RawStyle.minimumSize</code> its side, <code>RawStyle.iconSize</code>.</dd></div></dl>
 </section>

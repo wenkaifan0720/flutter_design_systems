@@ -23,7 +23,7 @@
     <div class="source" role="tabpanel" id="read-messages-code" aria-labelledby="read-messages-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;badge&#47;brutal&#47;read_messages.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/brutal_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadMessages({<span class="hljs-keyword">super</span>.key});
@@ -45,7 +45,7 @@
         BrutalBadge(
           count: unread,
           semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$unread</span> unread messages'</span>,
-          child: <span class="hljs-keyword">const</span> Icon(Icons.mail_outline),
+          child: <span class="hljs-keyword">const</span> Icon(LucideIcons.mail),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         BrutalButton(
@@ -67,6 +67,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;4.1.0&#47;brutal_ui&#47;BrutalBadge-class.html">BrutalBadge API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;brutal_ui&#47;5.0.0&#47;brutal_ui&#47;BrutalBadge-class.html">BrutalBadge API ↗</a></div>
   <dl><div><dt><code>count</code></dt><dd>The count.</dd></div><div><dt><code>child</code></dt><dd>Supplies the content inside the component.</dd></div><div><dt><code>maxCount</code></dt><dd>The highest count it shows.</dd></div><div><dt><code>semanticLabel</code></dt><dd>Names what the badge counts for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Its style, over BrutalThemeData.badgeStyle.</dd></div></dl>
 </section>

@@ -69,8 +69,8 @@
     </div>
     <div class="source" role="tabpanel" id="inspect-booking-code" aria-labelledby="inspect-booking-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;description-list&#47;minimal&#47;inspect_booking.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">InspectBooking</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> InspectBooking({<span class="hljs-keyword">super</span>.key});
@@ -91,12 +91,12 @@
           MinimalDescriptionList(
             properties: [
               MinimalProperty(
-                icon: Icon(Icons.place_outlined),
+                icon: Icon(LucideIcons.mapPin),
                 label: <span class="hljs-string">'Room'</span>,
                 value: second ? <span class="hljs-string">'Loft'</span> : <span class="hljs-string">'Hall'</span>,
               ),
               MinimalProperty(
-                icon: Icon(Icons.event_outlined),
+                icon: Icon(LucideIcons.calendar),
                 label: <span class="hljs-string">'Day'</span>,
                 value: second ? <span class="hljs-string">'Friday'</span> : <span class="hljs-string">'Monday'</span>,
               ),
@@ -122,7 +122,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;4.1.0&#47;minimal_ui&#47;MinimalDescriptionList-class.html">MinimalDescriptionList API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;5.0.0&#47;minimal_ui&#47;MinimalDescriptionList-class.html">MinimalDescriptionList API ↗</a></div>
   <dl><div><dt><code>properties</code></dt><dd>The rows, top to bottom.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>

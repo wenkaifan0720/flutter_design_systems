@@ -69,8 +69,7 @@
     </div>
     <div class="source" role="tabpanel" id="switch-destination-code" aria-labelledby="switch-destination-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;navigation-bar&#47;sketch&#47;switch_destination.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SwitchDestination</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SwitchDestination({<span class="hljs-keyword">super</span>.key});
@@ -81,8 +80,8 @@
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SwitchDestinationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SwitchDestination</span>&gt; </span>{
   <span class="hljs-built_in">int</span> selected = <span class="hljs-number">0</span>;
   <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> destinations = [
-    SketchDestination(icon: Icon(Icons.home_outlined), label: <span class="hljs-string">'Home'</span>),
-    SketchDestination(icon: Icon(Icons.search), label: <span class="hljs-string">'Search'</span>),
+    SketchDestination(icon: SketchIcon(SketchIcons.house), label: <span class="hljs-string">'Home'</span>),
+    SketchDestination(icon: SketchIcon(SketchIcons.search), label: <span class="hljs-string">'Search'</span>),
   ];
 
   <span class="hljs-meta">@override</span>
@@ -109,7 +108,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;4.1.0&#47;sketch_ui&#47;SketchNavigationBar-class.html">SketchNavigationBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;5.0.0&#47;sketch_ui&#47;SketchNavigationBar-class.html">SketchNavigationBar API ↗</a></div>
   <dl><div><dt><code>destinations</code></dt><dd>The destinations.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The current place.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Called with the place chosen.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>SketchThemeData.navigationStyle</code>: <code>RawStyle.backgroundColor</code> the bar&#39;s paper.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>

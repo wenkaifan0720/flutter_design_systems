@@ -23,7 +23,7 @@
     <div class="source" role="tabpanel" id="adjust-zoom-code" aria-labelledby="adjust-zoom-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;button-group&#47;cyberdeck&#47;adjust_zoom.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/cupertino.dart'</span> <span class="hljs-keyword">show</span> CupertinoIcons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AdjustZoom</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> AdjustZoom({<span class="hljs-keyword">super</span>.key});
@@ -42,12 +42,12 @@
       CyberdeckButtonGroup(
         children: [
           CyberdeckIconButton(
-            icon: <span class="hljs-keyword">const</span> Icon(CupertinoIcons.minus),
+            icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.minus),
             semanticLabel: <span class="hljs-string">'Zoom out'</span>,
             onPressed: zoom &gt; <span class="hljs-number">10</span> ? () =&gt; setState(() =&gt; zoom -= <span class="hljs-number">10</span>) : <span class="hljs-keyword">null</span>,
           ),
           CyberdeckIconButton(
-            icon: <span class="hljs-keyword">const</span> Icon(CupertinoIcons.plus),
+            icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.plus),
             semanticLabel: <span class="hljs-string">'Zoom in'</span>,
             onPressed: () =&gt; setState(() =&gt; zoom += <span class="hljs-number">10</span>),
           ),
@@ -68,6 +68,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;4.1.0&#47;cyberdeck_ui&#47;CyberdeckButtonGroup-class.html">CyberdeckButtonGroup API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;5.0.0&#47;cyberdeck_ui&#47;CyberdeckButtonGroup-class.html">CyberdeckButtonGroup API ↗</a></div>
   <dl><div><dt><code>children</code></dt><dd>The action controls in the group.</dd></div><div><dt><code>spacing</code></dt><dd>Horizontal and vertical gap between controls.</dd></div><div><dt><code>framed</code></dt><dd>Whether to wrap the strip in a flat cut tray.</dd></div><div><dt><code>style</code></dt><dd>Overrides for the optional tray, over <code>CyberdeckThemeData.cardStyle</code>.</dd></div></dl>
 </section>

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="switch-destination-code" aria-labelledby="switch-destination-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;navigation-bar&#47;carbon&#47;switch_destination.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SwitchDestination</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SwitchDestination({<span class="hljs-keyword">super</span>.key});
@@ -34,8 +33,8 @@
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SwitchDestinationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SwitchDestination</span>&gt; </span>{
   <span class="hljs-built_in">int</span> selected = <span class="hljs-number">0</span>;
   <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> destinations = [
-    CarbonDestination(icon: Icon(Icons.home_outlined), label: <span class="hljs-string">'Home'</span>),
-    CarbonDestination(icon: Icon(Icons.search), label: <span class="hljs-string">'Search'</span>),
+    CarbonDestination(icon: Icon(CarbonIcons.home), label: <span class="hljs-string">'Home'</span>),
+    CarbonDestination(icon: Icon(CarbonIcons.search), label: <span class="hljs-string">'Search'</span>),
   ];
 
   <span class="hljs-meta">@override</span>
@@ -62,6 +61,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.2.1&#47;carbon_ui&#47;CarbonNavigationBar-class.html">CarbonNavigationBar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;5.0.0&#47;carbon_ui&#47;CarbonNavigationBar-class.html">CarbonNavigationBar API ↗</a></div>
   <dl><div><dt><code>destinations</code></dt><dd>The destinations.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The current place.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Called with the place chosen.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CarbonThemeData.navigationStyle</code>: the bar&#39;s background (<code>RawStyle.backgroundColor</code>), the hairline along it (<code>RawStyle.side</code>, else <code>RawStyle.sideColor</code>) and the padding round its destinations (<code>RawStyle.padding</code>, over the safe area at its foot); each destination, for its state (selected for the current one, hovered, pressed, focused): its overlay (<code>RawStyle.overlayColor</code>), its icon (<code>RawStyle.iconColor</code>, <code>RawStyle.iconSize</code>), its name (<code>RawStyle.foregroundColor</code>, <code>RawStyle.textStyle</code>), its height (<code>RawStyle.minimumSize</code>), its pointer (<code>RawStyle.mouseCursor</code>) and the mark round the current place: its line (<code>RawStyle.side</code>, else <code>RawStyle.sideColor</code>, for the selected state), its outline (<code>RawStyle.shape</code>, <code>RawStyle.borderRadius</code> or <code>RawStyle.corners</code>) and <code>RawStyle.shadows</code>.</dd></div></dl>
 </section>

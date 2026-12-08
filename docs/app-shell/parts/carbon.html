@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="navigate-workspace-code" aria-labelledby="navigate-workspace-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;app-shell&#47;carbon&#47;navigate_workspace.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/carbon_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NavigateWorkspace</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> NavigateWorkspace({<span class="hljs-keyword">super</span>.key});
@@ -38,8 +37,8 @@
   Widget build(BuildContext context) =&gt; CarbonScaffold.branches(
     header: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Workspace'</span>),
     destinations: <span class="hljs-keyword">const</span> [
-      CarbonDestination(icon: Icon(Icons.home_outlined), label: <span class="hljs-string">'Home'</span>),
-      CarbonDestination(icon: Icon(Icons.search), label: <span class="hljs-string">'Search'</span>),
+      CarbonDestination(icon: Icon(CarbonIcons.home), label: <span class="hljs-string">'Home'</span>),
+      CarbonDestination(icon: Icon(CarbonIcons.search), label: <span class="hljs-string">'Search'</span>),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
@@ -59,6 +58,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;0.2.1&#47;carbon_ui&#47;CarbonScaffold-class.html">CarbonScaffold API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;carbon_ui&#47;5.0.0&#47;carbon_ui&#47;CarbonScaffold-class.html">CarbonScaffold API ↗</a></div>
   <dl><div><dt><code>destinations</code></dt><dd>The destinations.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The current place.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Called with the place chosen.</dd></div><div><dt><code>body</code></dt><dd>The app&#39;s own pages (<code>CarbonScaffold</code>); null for <code>CarbonScaffold.branches</code>.</dd></div><div><dt><code>header</code></dt><dd>The side column&#39;s header (from 1024): the app&#39;s name, one line, such as <code>const Text(&#39;Shelf&#39;)</code>. Its text uses <code>CarbonTextTheme.headingCompact01</code> unless it sets its own style, its baseline on the page&#39;s <code>CarbonAppBar</code> title beside it (<code>CarbonSideNavigation.header</code>).</dd></div><div><dt><code>action</code></dt><dd>A key over the rail&#39;s destinations (600 to 1024): the main action.</dd></div><div><dt><code>wideAction</code></dt><dd>The same action as a button with a label, under the side column&#39;s header.</dd></div><div><dt><code>sideFooter</code></dt><dd>The side column&#39;s foot.</dd></div><div><dt><code>showNavigation</code></dt><dd>Whether the navigation bar shows on a phone.</dd></div><div><dt><code>modeForWidth</code></dt><dd>How the destinations show at the shell&#39;s width: <code>modeFor</code> by default.</dd></div><div><dt><code>style</code></dt><dd>Overrides for its destinations and the bar, rail or side column they sit in, over <code>CarbonThemeData.scaffoldStyle</code> (then <code>CarbonThemeData.navigationStyle</code>), as <code>CarbonNavigationBar.style</code> reads them; and the spring the shell moves on (<code>RawStyle.motion</code>).</dd></div></dl>
 </section>

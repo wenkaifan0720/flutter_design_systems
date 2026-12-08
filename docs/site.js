@@ -41,14 +41,15 @@ function renderSettings() {
     const target = new URL(page.root + 'examples/', location.href);
     const iframe = example.querySelector('iframe');
     const viewport = example.querySelector('.viewport');
+    const phone = state.width === '390';
+    // At phone width a text entry page shows a phone's screen, so a field's touch menu opens below the field as
+    // it does on a phone.
+    const height = Math.max(Number(viewport.dataset.height ?? 0), phone ? Number(viewport.dataset.phoneHeight ?? 0) : 0);
     const query = new URLSearchParams(state);
-    if (viewport.dataset.height) query.set('align', 'top');
+    if (height) query.set('align', 'top');
     target.hash = '/' + [select.value, page.page, example.dataset.example].join('/') + '?' + query;
-    viewport.classList.toggle('phone-frame', state.width === '390');
-    if (viewport.dataset.height) {
-      const extra = state.scale === '2' ? 160 : 0;
-      viewport.style.height = (Number(viewport.dataset.height) + extra) + 'px';
-    }
+    viewport.classList.toggle('phone-frame', phone);
+    viewport.style.height = height ? (height + (state.scale === '2' ? 160 : 0)) + 'px' : '';
     if (iframe.src !== target.href) iframe.src = target;
     example.querySelector('.open-preview').href = target;
     for (const button of example.querySelectorAll('[data-width]')) {

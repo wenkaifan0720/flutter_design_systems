@@ -23,7 +23,7 @@
     <div class="source" role="tabpanel" id="read-messages-code" aria-labelledby="read-messages-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;badge&#47;clay&#47;read_messages.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadMessages({<span class="hljs-keyword">super</span>.key});
@@ -45,7 +45,7 @@
         ClayBadge(
           count: unread,
           semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$unread</span> unread messages'</span>,
-          child: <span class="hljs-keyword">const</span> Icon(Icons.mail_outline),
+          child: <span class="hljs-keyword">const</span> Icon(LucideIcons.mail),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         ClayButton(
@@ -67,6 +67,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;4.1.0&#47;clay_ui&#47;ClayBadge-class.html">ClayBadge API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;5.0.0&#47;clay_ui&#47;ClayBadge-class.html">ClayBadge API ↗</a></div>
   <dl><div><dt><code>count</code></dt><dd>The number.</dd></div><div><dt><code>child</code></dt><dd>What it sits on.</dd></div><div><dt><code>maxCount</code></dt><dd>The most it shows before &quot;+&quot;.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader says; null: &quot;count new&quot;.</dd></div><div><dt><code>style</code></dt><dd>This badge&#39;s own style, over ClayThemeData.badgeStyle: <code>backgroundColor</code> the pill.</dd></div></dl>
 </section>

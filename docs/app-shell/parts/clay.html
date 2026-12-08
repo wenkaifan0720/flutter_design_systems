@@ -22,8 +22,8 @@
     </div>
     <div class="source" role="tabpanel" id="navigate-workspace-code" aria-labelledby="navigate-workspace-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;app-shell&#47;clay&#47;navigate_workspace.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_ui/material_ui.dart'</span> <span class="hljs-keyword">show</span> Icons;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NavigateWorkspace</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> NavigateWorkspace({<span class="hljs-keyword">super</span>.key});
@@ -37,8 +37,8 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ClayScaffold.branches(
     destinations: <span class="hljs-keyword">const</span> [
-      ClayDestination(icon: Icon(Icons.home_outlined), label: Text(<span class="hljs-string">'Home'</span>)),
-      ClayDestination(icon: Icon(Icons.search), label: Text(<span class="hljs-string">'Search'</span>)),
+      ClayDestination(icon: Icon(LucideIcons.house), label: Text(<span class="hljs-string">'Home'</span>)),
+      ClayDestination(icon: Icon(LucideIcons.search), label: Text(<span class="hljs-string">'Search'</span>)),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
@@ -64,6 +64,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;4.1.0&#47;clay_ui&#47;ClayScaffold-class.html">ClayScaffold API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;5.0.0&#47;clay_ui&#47;ClayScaffold-class.html">ClayScaffold API ↗</a></div>
   <dl><div><dt><code>destinations</code></dt><dd>The destinations, each an icon and a label, in reading order.</dd></div><div><dt><code>selectedIndex</code></dt><dd>The place on screen.</dd></div><div><dt><code>onDestinationSelected</code></dt><dd>Receives the place the reader chooses.</dd></div><div><dt><code>branches</code></dt><dd>Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.</dd></div></dl>
 </section>

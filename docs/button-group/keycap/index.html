@@ -70,7 +70,7 @@
     <div class="source" role="tabpanel" id="adjust-zoom-code" aria-labelledby="adjust-zoom-code-tab" hidden>
       <div class="source-head"><span class="filename">components&#47;button-group&#47;keycap&#47;adjust_zoom.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/keycap_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/cupertino.dart'</span> <span class="hljs-keyword">show</span> CupertinoIcons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AdjustZoom</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> AdjustZoom({<span class="hljs-keyword">super</span>.key});
@@ -90,12 +90,12 @@
         semanticLabel: <span class="hljs-string">'Zoom'</span>,
         children: [
           KeycapIconButton(
-            icon: <span class="hljs-keyword">const</span> Icon(CupertinoIcons.minus),
+            icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.minus),
             semanticLabel: <span class="hljs-string">'Zoom out'</span>,
             onPressed: zoom &gt; <span class="hljs-number">10</span> ? () =&gt; setState(() =&gt; zoom -= <span class="hljs-number">10</span>) : <span class="hljs-keyword">null</span>,
           ),
           KeycapIconButton(
-            icon: <span class="hljs-keyword">const</span> Icon(CupertinoIcons.plus),
+            icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.plus),
             semanticLabel: <span class="hljs-string">'Zoom in'</span>,
             onPressed: () =&gt; setState(() =&gt; zoom += <span class="hljs-number">10</span>),
           ),
@@ -116,7 +116,7 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;4.1.0&#47;keycap_ui&#47;KeycapToolbar-class.html">KeycapToolbar API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;keycap_ui&#47;5.0.0&#47;keycap_ui&#47;KeycapToolbar-class.html">KeycapToolbar API ↗</a></div>
   <dl><div><dt><code>semanticLabel</code></dt><dd>The cluster&#39;s name, for a screen reader.</dd></div><div><dt><code>children</code></dt><dd>The keys.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
