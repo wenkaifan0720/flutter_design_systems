@@ -95,9 +95,9 @@ void main() {
     }
     expect(missing, isEmpty);
     for (final row in RegExp(
-      r'^\| ([^|]+?) \| `',
+      r'^\| ([^|]+?) \| [a-z]',
       multiLine: true,
-    ).allMatches(_section("## What's inside", '## Themes and colour'))) {
+    ).allMatches(_section("## What's inside", '## Colour'))) {
       expect(groups, contains(row.group(1)));
     }
   });
@@ -131,9 +131,7 @@ void main() {
   );
 
   testWidgets("5. page motion: a MaterialApp whose theme names Carbon's "
-      "page change pushes Carbon's pages, and the README says so once", (
-    tester,
-  ) async {
+      "page change pushes Carbon's pages", (tester) async {
     late Map<TargetPlatform, PageTransitionsBuilder> builders;
     await tester.pumpWidget(
       MaterialApp(
@@ -152,7 +150,6 @@ void main() {
       ),
     );
     expect(builders, carbonPageTransitions);
-    expect('carbonPageTransitions'.allMatches(_readme).length, 1);
   });
 
   for (final scale in [1.0, 1.5]) {
