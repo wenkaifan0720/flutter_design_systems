@@ -5,6 +5,7 @@ import 'color_picker.dart' show RawColorChannel;
 import 'data_table.dart' show RawSortDirection;
 import 'date_field.dart' show RawDateSegmentType, RawTimeOfDay;
 import 'internal/decimal.dart' as decimal;
+import 'internal/flutter_widgets_words.dart';
 import 'internal/localizations_data.dart';
 import 'internal/segments.dart';
 import 'platform.dart' show RawPlatformScope;
@@ -34,9 +35,11 @@ bool get _onApple => _isApple(defaultTargetPlatform);
 /// ([DefaultRawWidgetsLocalizations]) when there is none, so nothing needs
 /// setting up.
 ///
-/// ui_core speaks 30 languages ([supportedLocales]): an app adds [delegate]
-/// to its `localizationsDelegates`, beside `GlobalMaterialLocalizations`'
-/// or its own, and its parts speak the app's language, with its dates, its
+/// ui_core speaks 30 languages ([supportedLocales]): an app adds [delegates]
+/// to its `localizationsDelegates` (this text's [delegate], and
+/// [widgetsDelegate], Flutter's `WidgetsLocalizations` in the same
+/// languages), beside `GlobalMaterialLocalizations`' or its own, and its
+/// parts speak the app's language, with its dates, its
 /// digits and its plurals. The labels ui_core shares with
 /// `MaterialLocalizations` (Cancel, Today, Next month, …) are Flutter's own
 /// translations; the rest are ui_core's, awaiting review by native speakers
@@ -164,6 +167,34 @@ abstract class RawWidgetsLocalizations {
   /// does).
   static const LocalizationsDelegate<RawWidgetsLocalizations> delegate =
       _RawLocalizationsDelegate();
+
+  /// Loads Flutter's [WidgetsLocalizations] in ui_core's languages, Flutter's
+  /// own translations (flutter_localizations'): the words of a reorderable
+  /// list's moves, of a text field's menu and of a search's results, and the
+  /// reading direction, right to left in Arabic, Persian, Hebrew and Urdu.
+  /// An app without flutter_localizations adds it to its
+  /// `localizationsDelegates` (or adds [delegates]), and `WidgetsApp`'s own
+  /// English is left for the languages ui_core does not speak. An app's
+  /// `GlobalWidgetsLocalizations.delegate` listed before it still wins, as
+  /// the first delegate for a type does.
+  static const LocalizationsDelegate<WidgetsLocalizations> widgetsDelegate =
+      _FlutterWidgetsWordsDelegate();
+
+  /// [delegate] and [widgetsDelegate], for an app's
+  /// `localizationsDelegates`.
+  ///
+  /// ```dart
+  /// WidgetsApp(
+  ///   color: const Color(0xFF000000),
+  ///   localizationsDelegates: RawWidgetsLocalizations.delegates,
+  ///   supportedLocales: RawWidgetsLocalizations.supportedLocales,
+  ///   builder: (context, child) => const Text('App'),
+  /// )
+  /// ```
+  static const List<LocalizationsDelegate<dynamic>> delegates = [
+    delegate,
+    widgetsDelegate,
+  ];
 
   static String _key(Locale locale) => switch (locale.languageCode) {
     'zh'
@@ -1445,6 +1476,133 @@ extension RawPickerWords on RawWidgetsLocalizations {
     final DefaultRawWidgetsLocalizations words => words.timePickerDialHelpText,
     _ => const DefaultRawWidgetsLocalizations().timePickerDialHelpText,
   };
+}
+
+// Flutter's WidgetsLocalizations in ui_core's languages: flutter_localizations'
+// words (internal/flutter_widgets_words.dart), found for a locale as its
+// GlobalWidgetsLocalizations.delegate finds them.
+class _FlutterWidgetsWordsDelegate
+    extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _FlutterWidgetsWordsDelegate();
+
+  // Filipino's older code, which Locale keeps (it turns iw and in into he and
+  // id itself), as ui_core's own words take it.
+  static String _language(Locale locale) =>
+      locale.languageCode == 'tl' ? 'fil' : locale.languageCode;
+
+  // The words' locale, as getWidgetsTranslation picks it: Chinese by its
+  // script, then by Hong Kong's or Taiwan's region; any other language by
+  // its region where Flutter words that region apart.
+  static String _tag(Locale locale) {
+    final language = _language(locale);
+    final region = locale.countryCode;
+    if (language == 'zh') {
+      final traditional = region == 'HK' || region == 'TW';
+      return switch (locale.scriptCode) {
+        'Hans' => 'zh_Hans',
+        'Hant' => traditional ? 'zh_Hant_$region' : 'zh_Hant',
+        _ => traditional ? 'zh_Hant_$region' : 'zh',
+      };
+    }
+    final regional = '${language}_$region';
+    return flutterWidgetsWords.containsKey(regional) ? regional : language;
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      flutterWidgetsWords.containsKey(_language(locale));
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      SynchronousFuture<WidgetsLocalizations>(
+        _FlutterWidgetsWords(_tag(locale)),
+      );
+
+  @override
+  bool shouldReload(_FlutterWidgetsWordsDelegate old) => false;
+}
+
+// One locale's WidgetsLocalizations. It extends Flutter's English, so a word a
+// later Flutter adds is English until the tool copies its translations.
+class _FlutterWidgetsWords extends DefaultWidgetsLocalizations {
+  const _FlutterWidgetsWords(this._tag);
+
+  final String _tag;
+
+  // The word in this locale, else in the locale it words apart from, else in
+  // English.
+  String? _wordIn(String tag, String name) =>
+      flutterWidgetsWords[tag]?[name] ??
+      switch (flutterWidgetsParents[tag]) {
+        final String parent => _wordIn(parent, name),
+        null => null,
+      };
+
+  String _word(String name, String english) => _wordIn(_tag, name) ?? english;
+
+  @override
+  TextDirection get textDirection =>
+      flutterWidgetsRtl.contains(_tag.split('_').first)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
+
+  @override
+  String get reorderItemToStart =>
+      _word('reorderItemToStart', super.reorderItemToStart);
+
+  @override
+  String get reorderItemToEnd =>
+      _word('reorderItemToEnd', super.reorderItemToEnd);
+
+  @override
+  String get reorderItemUp => _word('reorderItemUp', super.reorderItemUp);
+
+  @override
+  String get reorderItemDown => _word('reorderItemDown', super.reorderItemDown);
+
+  @override
+  String get reorderItemLeft => _word('reorderItemLeft', super.reorderItemLeft);
+
+  @override
+  String get reorderItemRight =>
+      _word('reorderItemRight', super.reorderItemRight);
+
+  @override
+  String get searchResultsFound =>
+      _word('searchResultsFound', super.searchResultsFound);
+
+  @override
+  String get noResultsFound => _word('noResultsFound', super.noResultsFound);
+
+  @override
+  String get copyButtonLabel => _word('copyButtonLabel', super.copyButtonLabel);
+
+  @override
+  String get cutButtonLabel => _word('cutButtonLabel', super.cutButtonLabel);
+
+  @override
+  String get pasteButtonLabel =>
+      _word('pasteButtonLabel', super.pasteButtonLabel);
+
+  @override
+  String get selectAllButtonLabel =>
+      _word('selectAllButtonLabel', super.selectAllButtonLabel);
+
+  @override
+  String get lookUpButtonLabel =>
+      _word('lookUpButtonLabel', super.lookUpButtonLabel);
+
+  @override
+  String get searchWebButtonLabel =>
+      _word('searchWebButtonLabel', super.searchWebButtonLabel);
+
+  @override
+  String get shareButtonLabel =>
+      _word('shareButtonLabel', super.shareButtonLabel);
+
+  @override
+  String get radioButtonUnselectedLabel =>
+      _word('radioButtonUnselectedLabel', super.radioButtonUnselectedLabel);
 }
 
 class _RawLocalizationsDelegate

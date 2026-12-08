@@ -48,6 +48,7 @@ export 'src/pagination.dart';
 export 'src/paint.dart';
 export 'src/palette.dart';
 export 'src/platform.dart';
+export 'src/status_bar.dart';
 export 'src/pressable.dart';
 export 'src/progress.dart';
 export 'src/pull_to_refresh.dart';

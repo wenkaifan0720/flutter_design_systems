@@ -1,3 +1,16 @@
+## Unreleased
+
+### Added
+
+- `RawWidgetsLocalizations.widgetsDelegate`: Flutter's `WidgetsLocalizations` (a reorderable list's moves, a text
+  field's menu, search results, the reading direction) in ui_core's 30 languages, `flutter_localizations`' own
+  translations, so an app on `WidgetsApp` needs no `flutter_localizations`. `RawWidgetsLocalizations.delegates` lists
+  it with `RawWidgetsLocalizations.delegate`. An app's `GlobalWidgetsLocalizations.delegate` listed first still wins.
+  `tool/ui_core_widgets_words.dart` copies the words after a Flutter upgrade.
+- `RawStatusBarScrollToTop`: on iOS and macOS a status-bar tap scrolls the screen's primary scroll view to its top, in
+  a second on `Curves.easeOutCirc`, as Material's `Scaffold` does, and only for the screen in front (its hit test at
+  the window's origin). A design system's screen puts it round its body.
+
 ## 3.3.0-dev.1
 
 A pre-release of 3.3.0: what the design systems need to leave Material. Nothing breaks.

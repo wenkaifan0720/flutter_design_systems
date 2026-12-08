@@ -288,6 +288,7 @@ const List<Type> rawTypes = [
   RawSplitView,
   RawSpringMotion,
   RawStateTones,
+  RawStatusBarScrollToTop,
   RawStyle,
   RawStyleOf,
   RawStyleSlot,

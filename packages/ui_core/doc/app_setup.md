@@ -6,14 +6,12 @@ then lists the conventions every ui_core widget follows.
 
 ## Start a new app
 
-An app with a design of its own needs neither Material nor Cupertino. Start from an empty project and add ui_core
-and Flutter's localizations:
+An app with a design of its own needs neither Material nor Cupertino. Start from an empty project and add ui_core:
 
 ```sh
 flutter create --empty notes
 cd notes
 flutter pub add ui_core
-flutter pub add flutter_localizations --sdk=flutter
 ```
 
 Then take Material out:
@@ -21,13 +19,12 @@ Then take Material out:
 - In `pubspec.yaml`, delete `uses-material-design: true` under `flutter:`. It bundles the Material Icons font, which
   a design of its own never draws.
 - `lib/main.dart` starts as a `MaterialApp`. Host the app in Flutter's `WidgetsApp` instead, the host Material and
-  Cupertino build theirs on. `RawWidgetsLocalizations.delegate` gives it the words ui_core says itself, in 30
-  languages, and `GlobalWidgetsLocalizations.delegate` each language's reading direction; `pageRouteBuilder` gives
+  Cupertino build theirs on. `RawWidgetsLocalizations.delegates` give it the words ui_core says itself and
+  Flutter's widgets' words, in 30 languages, with each language's reading direction; `pageRouteBuilder` gives
   every page pushed by name the design's transition.
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'first_screen.dart';
@@ -45,12 +42,9 @@ class NotesApp extends StatelessWidget {
       child: WidgetsApp(
         color: const Color(0xFF2563EB),
         textStyle: const TextStyle(fontSize: 16, color: Color(0xFF0F172A)),
-        // The words ui_core says itself (Close, Today, "Slide 2 of 5") in 30
-        // languages, and each language's reading direction.
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
+        // The words ui_core says itself (Close, Today, "Slide 2 of 5") and
+        // Flutter's widgets' in 30 languages, and each one's reading direction.
+        localizationsDelegates: RawWidgetsLocalizations.delegates,
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
         // Every page the app pushes by name plays the design's transition.
         pageRouteBuilder: <T>(settings, builder) => RawPageRoute<T>(

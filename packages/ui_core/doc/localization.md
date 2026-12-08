@@ -8,22 +8,21 @@ is the default, with nothing to set up under `MaterialApp`, `CupertinoApp` or `W
 
 ui_core speaks 30 languages (`RawWidgetsLocalizations.supportedLocales`): its dates, plurals and digits come from
 Unicode CLDR, as Flutter's do, and its words are Material's own translations where Material has the word. Opt in
-with its delegate beside Flutter's, from `flutter_localizations` (add `flutter_localizations: sdk: flutter` to your
-pubspec):
+with its delegates, which also give Flutter's own widgets (`WidgetsLocalizations`) their words and each language its
+reading direction, so an app needs no `flutter_localizations`:
 
 ```dart
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:ui_core/ui_core.dart';
 
-const localizationsDelegates = [
-  RawWidgetsLocalizations.delegate,
-  GlobalWidgetsLocalizations.delegate,
-];
+const localizationsDelegates = RawWidgetsLocalizations.delegates;
 const supportedLocales = RawWidgetsLocalizations.supportedLocales;
 ```
 
 Pass them to your app's `localizationsDelegates` and `supportedLocales` (`WidgetsApp`, `CupertinoApp` or
-`MaterialApp`). `GlobalWidgetsLocalizations` gives Arabic, Hebrew, Persian and Urdu their direction. A Material app
+`MaterialApp`). Of the two, `RawWidgetsLocalizations.widgetsDelegate` is Flutter's `WidgetsLocalizations` in ui_core's
+languages, `flutter_localizations`' own translations: Arabic, Hebrew, Persian and Urdu read right to left, and a
+reorderable list's moves and a text field's menu are worded. An app that has `flutter_localizations` may list
+`GlobalWidgetsLocalizations.delegate` before it, for its other languages; the first listed wins. A Material app
 adds `material_ui`'s `GlobalMaterialLocalizations.delegates` too (the Material, Cupertino and Widgets delegates for
 your app's own Flutter widgets), without which a Material `TextField` under a language other than English asserts.
 A design system supplies its own Material and Cupertino text in the app's language: it is drawn with `material_ui` and

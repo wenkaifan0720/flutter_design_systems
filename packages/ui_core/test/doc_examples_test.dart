@@ -754,6 +754,12 @@ final Map<String, DocExample> _examples = {
           Text(RawWidgetsLocalizations.of(context).carouselLabel),
     ),
   ),
+  'RawWidgetsLocalizations.delegates': (context) => WidgetsApp(
+    color: const Color(0xFF000000),
+    localizationsDelegates: RawWidgetsLocalizations.delegates,
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
+    builder: (context, child) => const Text('App'),
+  ),
   'rawReduceMotionOf': (context) => rawReduceMotionOf(context)
       ? Duration.zero
       : const Duration(milliseconds: 200),
@@ -819,6 +825,13 @@ final Map<String, DocExample> _examples = {
       behavior: ScrollConfiguration.of(context)
           .copyWith(platform: TargetPlatform.iOS),
       child: const Text('Preview'),
+    ),
+  ),
+  'RawStatusBarScrollToTop': (context) => RawStatusBarScrollToTop(
+    child: ListView.builder(
+      primary: true,
+      itemCount: 50,
+      itemBuilder: (context, index) => Text('Row $index'),
     ),
   ),
   'RawHapticsScope': (context) =>

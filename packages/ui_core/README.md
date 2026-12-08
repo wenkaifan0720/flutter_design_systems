@@ -59,8 +59,8 @@ class SaveButton extends StatelessWidget {
 }
 ```
 
-Host the app in Flutter's `WidgetsApp` with `RawWidgetsLocalizations.delegate`, which gives ui_core's own text in
-30 languages. [Start an app](doc/app_setup.md) builds a whole app from an empty project.
+Host the app in Flutter's `WidgetsApp` with `RawWidgetsLocalizations.delegates`, which give ui_core's own text and
+Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) builds a whole app from an empty project.
 
 ## The behaviours
 
@@ -101,6 +101,7 @@ Host the app in Flutter's `WidgetsApp` with `RawWidgetsLocalizations.delegate`, 
 | Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
 | The platform the parts behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
+| A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
 | Overlay padding (a design system's chrome a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
 | An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |

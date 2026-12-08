@@ -1,4 +1,4 @@
-flutter_localizations (Flutter 3.47.0): the translations ui_core shares with MaterialLocalizations, and the date data, in internal/localizations_data.dart.
+flutter_localizations (Flutter 3.47.0): the translations ui_core shares with MaterialLocalizations, and the date data, in internal/localizations_data.dart; Flutter's WidgetsLocalizations translations, in internal/flutter_widgets_words.dart.
 
 Copyright 2014 The Flutter Authors. All rights reserved.
 

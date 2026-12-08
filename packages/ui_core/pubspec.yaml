@@ -28,7 +28,8 @@ dev_dependencies:
   cupertino_ui: ^1.0.0
   material_ui: ^1.9.0
   flutter_lints: ^6.0.0
-  # GlobalWidgetsLocalizations, which the README's new app names.
+  # GlobalWidgetsLocalizations, which widgets_words_test checks
+  # RawWidgetsLocalizations.widgetsDelegate against.
   flutter_localizations:
     sdk: flutter
   flutter_test:
