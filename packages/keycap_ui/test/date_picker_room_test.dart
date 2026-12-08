@@ -3,7 +3,8 @@
 // above the field rather than below in a sliver or off the screen's foot.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 void main() {
   final pickers = <String, Widget>{
@@ -32,7 +33,9 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: keycapPages,
               builder: (context, app) =>
                   KeycapHost(brightness: Brightness.light, child: app!),
               home: Padding(

@@ -2,12 +2,12 @@
 // tone prints in the words' own ink (a warning), by its glyph.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
@@ -98,7 +98,9 @@ void main() {
           t.platformDispatcher.platformBrightnessTestValue = b;
           addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
           await t.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: keycapPages,
               builder: (context, app) => KeycapHost(
                 theme: testTheme(palette.id),
                 darkTheme: testTheme(palette.id, Brightness.dark),

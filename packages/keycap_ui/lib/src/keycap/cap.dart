@@ -13,20 +13,13 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// A cap at one moment: its colours, its legend, how far it has travelled down onto its switch and the light round
-/// its foot, as a [BoxDecoration] describes a box. Parts compute one per state; [AnimatedKeycapCap] animates between
-/// them. Until keycap_ui 5.0 this names [KeycapCapDecoration], the class's 4.0 name.
-// ignore: deprecated_member_use_from_same_package
-typedef KeycapCapDecoration = KeycapFace;
-
 /// A cap at one moment: its plastic, its legend, how far it has travelled
 /// down onto its switch, and the light round its foot. Parts compute one per
 /// state; [AnimatedKeycapCap] springs between them.
-@Deprecated('Use KeycapCapDecoration. This was deprecated in keycap_ui 4.1.0.')
 @immutable
-class KeycapFace with Diagnosticable {
+class KeycapCapDecoration with Diagnosticable {
   /// A cap's every quality given.
-  const KeycapFace({
+  const KeycapCapDecoration({
     required this.top,
     required this.wall,
     required this.front,
@@ -54,17 +47,18 @@ class KeycapFace with Diagnosticable {
   /// ```dart
   /// final face = KeycapCapDecoration.of(theme.colors.alpha, theme.colors);
   /// ```
-  factory KeycapFace.of(KeycapCapColors cap, KeycapColors colors) => KeycapFace(
-    top: cap.top,
-    wall: cap.wall,
-    front: cap.front,
-    legend: cap.legend,
-    back: keycapGivenBack(cap),
-    edge: colors.edge,
-    shadow: colors.shadow.withValues(
-      alpha: colors.brightness == Brightness.light ? 0.22 : 0.55,
-    ),
-  );
+  factory KeycapCapDecoration.of(KeycapCapColors cap, KeycapColors colors) =>
+      KeycapCapDecoration(
+        top: cap.top,
+        wall: cap.wall,
+        front: cap.front,
+        legend: cap.legend,
+        back: keycapGivenBack(cap),
+        edge: colors.edge,
+        shadow: colors.shadow.withValues(
+          alpha: colors.brightness == Brightness.light ? 0.22 : 0.55,
+        ),
+      );
 
   /// The dished top face.
   final Color top;
@@ -137,7 +131,7 @@ class KeycapFace with Diagnosticable {
   final List<BoxShadow>? shadows;
 
   /// A copy with the given qualities replaced.
-  KeycapFace copyWith({
+  KeycapCapDecoration copyWith({
     Color? top,
     Color? wall,
     Color? front,
@@ -157,7 +151,7 @@ class KeycapFace with Diagnosticable {
     double? sculpt,
     double? depth,
     List<BoxShadow>? shadows,
-  }) => KeycapFace(
+  }) => KeycapCapDecoration(
     top: top ?? this.top,
     wall: wall ?? this.wall,
     front: front ?? this.front,
@@ -183,7 +177,7 @@ class KeycapFace with Diagnosticable {
   /// [background], with no moulding, no shadow and no travel, its legend [text].
   /// It keeps its shape and its size, and is never brighter than a cap in
   /// use.
-  KeycapFace disabled(Color background, Color text) {
+  KeycapCapDecoration disabled(Color background, Color text) {
     final plate = Color.lerp(top, background, 0.55)!;
     return copyWith(
       top: plate,
@@ -200,10 +194,14 @@ class KeycapFace with Diagnosticable {
   }
 
   /// Between [a] and [b] by [t].
-  static KeycapFace lerp(KeycapFace a, KeycapFace b, double t) {
+  static KeycapCapDecoration lerp(
+    KeycapCapDecoration a,
+    KeycapCapDecoration b,
+    double t,
+  ) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
-    return KeycapFace(
+    return KeycapCapDecoration(
       top: c(a.top, b.top),
       wall: c(a.wall, b.wall),
       front: c(a.front, b.front),
@@ -234,7 +232,7 @@ class KeycapFace with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is KeycapFace &&
+      other is KeycapCapDecoration &&
       other.top == top &&
       other.wall == wall &&
       other.front == front &&
@@ -299,10 +297,7 @@ BorderSide? keycapStateSide(
   RawStyleOf style, {
   Color? errorColor,
   Color? background,
-  @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
-  Color? ground,
 }) {
-  background ??= ground;
   final side = style.side;
   final edge = style.sideColor;
   final ordinary = side?.color ?? edge;
@@ -410,20 +405,13 @@ class KeycapCap extends StatelessWidget {
   /// A cap at [decoration], [child] on its top face.
   const KeycapCap({
     super.key,
-    KeycapCapDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in keycap_ui 4.1.0.')
-    KeycapFace? face,
+    required this.decoration,
     required this.walls,
     this.child,
-  }) : assert(decoration != null || face != null, 'decoration is required'),
-       decoration = (decoration ?? face) as KeycapCapDecoration;
+  });
 
   /// The cap's look at this moment.
   final KeycapCapDecoration decoration;
-
-  /// The cap's look at this moment.
-  @Deprecated('Use decoration. This was deprecated in keycap_ui 4.1.0.')
-  KeycapFace get face => decoration;
 
   /// How much of each wall shows at rest.
   final KeycapWalls walls;
@@ -471,7 +459,7 @@ class KeycapCap extends StatelessWidget {
   }
 }
 
-// [walls] standing [depth] of their height ([KeycapFace.depth]).
+// [walls] standing [depth] of their height ([KeycapCapDecoration.depth]).
 KeycapWalls _deep(KeycapWalls walls, double depth) => depth == 1
     ? walls
     : (
@@ -493,21 +481,14 @@ class AnimatedKeycapCap extends StatefulWidget {
   /// A cap moving to [decoration].
   const AnimatedKeycapCap({
     super.key,
-    KeycapCapDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in keycap_ui 4.1.0.')
-    KeycapFace? face,
+    required this.decoration,
     required this.walls,
     this.motion,
     this.child,
-  }) : assert(decoration != null || face != null, 'decoration is required'),
-       decoration = (decoration ?? face) as KeycapCapDecoration;
+  });
 
   /// Where the cap is going.
   final KeycapCapDecoration decoration;
-
-  /// Where the cap is going.
-  @Deprecated('Use decoration. This was deprecated in keycap_ui 4.1.0.')
-  KeycapFace get face => decoration;
 
   /// How much of each wall shows at rest.
   final KeycapWalls walls;
@@ -947,26 +928,15 @@ class KeycapWell extends StatelessWidget {
     super.key,
     this.child,
     this.radius,
-    Color? backgroundColor,
-    @Deprecated('Use backgroundColor. This was deprecated in keycap_ui 4.1.0.')
-    Color? floor,
-    Color? borderColor,
-    @Deprecated('Use borderColor. This was deprecated in keycap_ui 4.1.0.')
-    Color? rim,
-    double borderWidth = KeycapMetrics.focusWidth,
-    @Deprecated('Use borderWidth. This was deprecated in keycap_ui 4.1.0.')
-    double? rimWidth,
-    RawStyleOf? outlineStyle,
-    @Deprecated('Use outlineStyle. This was deprecated in keycap_ui 4.1.0.')
-    RawStyleOf? rimStyle,
+    this.backgroundColor,
+    this.borderColor,
+    this.borderWidth = KeycapMetrics.focusWidth,
+    this.outlineStyle,
     this.padding = EdgeInsets.zero,
     this.style,
     this.clip = true,
     this.page = false,
-  }) : outlineStyle = outlineStyle ?? rimStyle,
-       borderWidth = rimWidth ?? borderWidth,
-       borderColor = borderColor ?? rim,
-       backgroundColor = backgroundColor ?? floor;
+  });
 
   /// What sits in the well.
   final Widget? child;
@@ -989,30 +959,14 @@ class KeycapWell extends StatelessWidget {
   /// The background's colour; the theme's well when null.
   final Color? backgroundColor;
 
-  /// The floor's colour; the theme's well when null.
-  @Deprecated('Use backgroundColor. This was deprecated in keycap_ui 4.1.0.')
-  Color? get floor => backgroundColor;
-
   /// A band inside the well's edge (a focused field's), or none.
   final Color? borderColor;
-
-  /// A band inside the well's edge (a focused field's), or none.
-  @Deprecated('Use borderColor. This was deprecated in keycap_ui 4.1.0.')
-  Color? get rim => borderColor;
 
   /// The enclosing control's style and states for its outline.
   final RawStyleOf? outlineStyle;
 
-  /// The enclosing control's style and states for its outline.
-  @Deprecated('Use outlineStyle. This was deprecated in keycap_ui 4.1.0.')
-  RawStyleOf? get rimStyle => outlineStyle;
-
   /// The band's width.
   final double borderWidth;
-
-  /// The band's width.
-  @Deprecated('Use borderWidth. This was deprecated in keycap_ui 4.1.0.')
-  double get rimWidth => borderWidth;
 
   /// The space between the well's edge and [child].
   final EdgeInsetsGeometry padding;
@@ -1432,10 +1386,6 @@ class KeycapPanel extends StatelessWidget {
   }
 }
 
-/// The same as [keycapTextOf].
-@Deprecated('Use keycapTextOf. This was deprecated in keycap_ui 4.1.0.')
-String? keycapWordsOf(Widget? slot) => keycapTextOf(slot);
-
 /// The text of [slot] when it is a [Text]: its string, or its span's plain
 /// text. Parts read it for a screen reader's label when a slot's text is
 /// a [Text]; any other widget speaks for itself.
@@ -1475,24 +1425,6 @@ Widget keycapCaps(Widget child) {
     selectionColor: child.selectionColor,
   );
 }
-
-/// The same as [keycapText].
-@Deprecated('Use keycapText. This was deprecated in keycap_ui 4.1.0.')
-Widget keycapWords(
-  Widget child, {
-  TextStyle? style,
-  int? maxLines,
-  TextOverflow? overflow,
-  TextAlign? textAlign,
-  bool? softWrap,
-}) => keycapText(
-  child,
-  style: style,
-  maxLines: maxLines,
-  overflow: overflow,
-  textAlign: textAlign,
-  softWrap: softWrap,
-);
 
 /// [child], a slot's text, set in [style] over the text's style around it,
 /// with [maxLines], [overflow], [textAlign] and [softWrap] as its defaults:
@@ -1537,26 +1469,6 @@ enum KeycapKind {
 /// How far down a latched key sits: below its neighbours, above a pressed
 /// one.
 const double keycapLatchTravel = 0.55;
-
-/// The same as [keycapKeyDecoration].
-@Deprecated('Use keycapKeyDecoration. This was deprecated in keycap_ui 4.1.0.')
-KeycapFace keycapKeyFace(
-  KeycapThemeData theme,
-  KeycapKind kind,
-  Set<WidgetState> states, {
-  bool latched = false,
-  bool backlit = true,
-  double? radius,
-  RawCorner corner = RawCorner.small,
-}) => keycapKeyDecoration(
-  theme,
-  kind,
-  states,
-  latched: latched,
-  backlit: backlit,
-  radius: radius,
-  corner: corner,
-);
 
 /// The surface of a [kind] key in [theme] at [states]: pressed, it travels down
 /// onto its switch; [latched], it sits part way down and is moulded in the
@@ -1751,11 +1663,6 @@ BoxConstraints keycapConstraints(
     maxHeight: high(fixed?.height, most?.height, maxHeight),
   ).normalize();
 }
-
-/// The same as [keycapControlSize].
-@Deprecated('Use keycapControlSize. This was deprecated in keycap_ui 4.1.0.')
-Size keycapFaceSize(RawStyleOf style, Size own) =>
-    keycapControlSize(style, own);
 
 /// A drawn surface's size ([own]: a checkbox's key, a switch's slot, a row
 /// key's height) as [style] gives it: its `fixedSize` in each direction it

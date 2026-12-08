@@ -4,14 +4,17 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 Future<void> _show(WidgetTester tester, Widget field) async {
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = const Size(390 * 2, 844 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       builder: (context, app) => MediaQuery.withClampedTextScaling(
         minScaleFactor: 2,
         maxScaleFactor: 2,

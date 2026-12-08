@@ -5,16 +5,19 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _frame = ValueKey('frame');
 
 void _none() {}
 
-Widget _host(Brightness brightness, Widget child) => MaterialApp(
+Widget _host(Brightness brightness, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: keycapPages,
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => KeycapHost(
     brightness: brightness,

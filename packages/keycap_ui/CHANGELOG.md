@@ -1,3 +1,51 @@
+## 5.0.0
+
+Keycap stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its
+parts. Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on keycap_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take `keycap_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** keycap_ui depends on ui_core and lucide_icons_flutter alone. An app that uses
+  Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`KeycapApp` and `KeycapTheme` no longer install Material's and Cupertino's words.** Keycap's parts need none.
+  An app that puts Material or Cupertino widgets under the look gives their words itself, in its languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  KeycapApp(
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const NotesPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each):
+  - `KeycapColors`: `ground`, `ink`, `inkMuted`, `inkDisabled`, `accentInk`, `dangerInk` and `inkOutside`
+    (`background`, `text`, `textMuted`, `textDisabled`, `accentText`, `dangerText` and `textOutsideMonth`);
+    `ground:` on `KeycapColors.from`, `KeycapThemeData.from` and `keycapStateSide` (`background:`). The
+    `KeycapColors` constructor takes `background`, `text`, `textMuted`, `textDisabled`, `accentText` and
+    `dangerText` as required, as 4.1 asserted one of each pair.
+  - `KeycapFace` (`KeycapCapDecoration`, now the class itself), and `face:` on `KeycapCap` and
+    `AnimatedKeycapCap` (`decoration:`, now required).
+  - `KeycapWell`'s `floor`, `rim`, `rimWidth` and `rimStyle` (`backgroundColor`, `borderColor`, `borderWidth`
+    and `outlineStyle`).
+  - `KeycapMenuRow.lit` (`highlighted`), `words` on `KeycapSelectItem` and `KeycapDestination` (`labelText`),
+    `KeycapTone.inkIn` (`colorIn`) and `KeycapRadioFace` (`KeycapRadioBuilder`).
+  - In `keycap_parts.dart`: `keycapKeyFace`, `keycapFaceSize`, `keycapWordsOf` and `keycapWords`
+    (`keycapKeyDecoration`, `keycapControlSize`, `keycapTextOf` and `keycapText`).
+
+### Also in 5.0.0
+
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
+  ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
+- Needs ui_core ^3.3.0-dev.3.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

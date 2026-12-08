@@ -8,7 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 const _name = 'Task actions';
 
@@ -49,7 +50,9 @@ void main() {
       tester.view.physicalSize = const Size(390, 844);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: keycapPages,
           builder: (context, app) =>
               KeycapHost(brightness: Brightness.dark, child: app!),
           home: Align(alignment: const Alignment(0.8, 0.2), child: opener),
@@ -114,7 +117,9 @@ void main() {
       'the key keeps its focus as its $kind opens and closes by the keys',
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: keycapPages,
             builder: (context, app) =>
                 KeycapHost(brightness: Brightness.dark, child: app!),
             home: Align(alignment: const Alignment(0.8, 0.2), child: opener),
@@ -145,7 +150,9 @@ void main() {
         tester.view.physicalSize = const Size(390, 844);
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: keycapPages,
             builder: (context, app) =>
                 KeycapHost(brightness: Brightness.dark, child: app!),
             home: Align(alignment: const Alignment(0.8, 0.2), child: opener),
@@ -190,7 +197,9 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: keycapPages,
           builder: (context, app) =>
               KeycapHost(brightness: Brightness.dark, child: app!),
           home: Align(alignment: const Alignment(0.8, 0.2), child: opener),
@@ -208,7 +217,9 @@ void main() {
 
     testWidgets('a press on the key closes its open $kind', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: keycapPages,
           builder: (context, app) =>
               KeycapHost(brightness: Brightness.dark, child: app!),
           home: Align(alignment: const Alignment(0.8, 0.2), child: opener),

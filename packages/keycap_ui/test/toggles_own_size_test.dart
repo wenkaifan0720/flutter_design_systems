@@ -1,9 +1,10 @@
 // A switch, a checkbox and a radio keep their own size in any parent, as Material's do: under a field in a stretching
 // column (the README's form) each stands at the column's start, and a switch's key slides to its own slot's end.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _form(
   WidgetTester tester, {
@@ -15,7 +16,9 @@ Future<void> _form(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => Directionality(
         textDirection: direction,
@@ -122,7 +125,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: keycapPages,
         builder: (context, page) =>
             KeycapHost(brightness: Brightness.light, child: page!),
         home: KeycapScreen(
@@ -155,7 +160,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: keycapPages,
           builder: (context, page) =>
               KeycapHost(brightness: Brightness.light, child: page!),
           home: KeycapScreen(

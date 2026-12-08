@@ -5,14 +5,17 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 // How far the toast's cast shadow stands below it: a panel's ambient shadow,
 // cast 8 down.
 const _shadow = 8.0;
 
 Widget _app({required TextDirection direction, required Widget home}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       builder: (context, navigator) => Directionality(
         textDirection: direction,
         child: KeycapHost(

@@ -2,7 +2,7 @@
 // Keycap's gallery overflows its row or column, down the page
 // (DesignOverflowCheck), and nothing throws.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 

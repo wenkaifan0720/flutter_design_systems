@@ -4,7 +4,6 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show Material;
 
 import '../example/lib/kit_gallery/kit.dart';
 
@@ -21,28 +20,26 @@ void main() {
     await tester.pumpWidget(
       kitApp(
         brightness: Brightness.light,
-        home: Material(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                KeycapSelect<String>(
-                  labelText: 'Folder',
-                  value: 'Work',
-                  items: const [
-                    KeycapSelectItem(value: 'Work', label: Text('Work')),
-                    KeycapSelectItem(value: 'Home', label: Text('Home')),
-                  ],
-                  onChanged: (_) {},
-                ),
-                const SizedBox(height: 24),
-                KeycapCombobox<String>(
-                  labelText: 'Tag',
-                  options: const ['Draft', 'Recipe'],
-                  onSelected: (_) {},
-                ),
-              ],
-            ),
+        home: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              KeycapSelect<String>(
+                labelText: 'Folder',
+                value: 'Work',
+                items: const [
+                  KeycapSelectItem(value: 'Work', label: Text('Work')),
+                  KeycapSelectItem(value: 'Home', label: Text('Home')),
+                ],
+                onChanged: (_) {},
+              ),
+              const SizedBox(height: 24),
+              KeycapCombobox<String>(
+                labelText: 'Tag',
+                options: const ['Draft', 'Recipe'],
+                onSelected: (_) {},
+              ),
+            ],
           ),
         ),
       ),

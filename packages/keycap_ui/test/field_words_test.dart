@@ -5,13 +5,16 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'support/plain_page.dart';
 
 const _help = 'Shown in the sidebar';
 const _error = 'Give the folder a name';
 
-Widget _app(Widget field) => MaterialApp(
+Widget _app(Widget field) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: keycapPages,
   builder: (context, app) =>
       KeycapHost(brightness: Brightness.light, child: app!),
   home: Center(child: SizedBox(width: 360, child: field)),

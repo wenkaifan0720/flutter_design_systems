@@ -4,7 +4,8 @@
 // At the top, the bar stands on the case with no rule.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(keycapLoadFonts);
@@ -56,7 +57,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: keycapPages,
           builder: (context, child) =>
               KeycapHost(brightness: Brightness.light, child: child!),
           home: page,

@@ -5,10 +5,10 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
+import 'support/plain_page.dart';
 
 final _latin = RegExp('[0-9]');
 final _arabic = RegExp('[٠-٩]');
@@ -18,7 +18,9 @@ Future<void> _show(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(780, 1400);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       builder: (context, app) =>
           KeycapTheme(data: kitTheme(Brightness.light), child: app!),
       home: Localizations(
@@ -29,9 +31,7 @@ Future<void> _show(WidgetTester tester, Widget child) async {
         ],
         child: Directionality(
           textDirection: TextDirection.rtl,
-          child: Material(
-            child: Padding(padding: const EdgeInsets.all(24), child: child),
-          ),
+          child: Padding(padding: const EdgeInsets.all(24), child: child),
         ),
       ),
     ),

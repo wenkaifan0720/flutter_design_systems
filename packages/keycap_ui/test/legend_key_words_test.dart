@@ -5,7 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 const _shot = Key('shot');
 
@@ -18,7 +19,9 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390, 844);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       builder: (context, app) =>
           KeycapHost(brightness: brightness, child: app!),
       home: Align(
@@ -81,7 +84,9 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: keycapPages,
         builder: (context, app) =>
             KeycapHost(brightness: Brightness.light, child: app!),
         home: Align(

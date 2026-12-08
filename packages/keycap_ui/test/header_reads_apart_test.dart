@@ -6,7 +6,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 const _heading = 'Pinned';
 const _body = 'Two notes pinned to the top';
@@ -34,10 +35,22 @@ Widget _host(Widget child) =>
     KeycapHost(brightness: Brightness.light, child: child);
 
 final _mountings = <String, Widget Function()>{
-  'over the app, round the frame': () =>
-      MaterialApp(builder: (context, app) => _host(app!), home: _frame()),
-  'as the page, round the frame': () => MaterialApp(home: _host(_frame())),
-  'as the page, round the words': () => MaterialApp(home: _host(_words())),
+  'over the app, round the frame': () => WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: keycapPages,
+    builder: (context, app) => _host(app!),
+    home: _frame(),
+  ),
+  'as the page, round the frame': () => WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: keycapPages,
+    home: _host(_frame()),
+  ),
+  'as the page, round the words': () => WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: keycapPages,
+    home: _host(_words()),
+  ),
 };
 
 void _expectApart(WidgetTester tester) {

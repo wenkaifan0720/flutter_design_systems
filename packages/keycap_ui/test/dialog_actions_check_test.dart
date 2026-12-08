@@ -3,8 +3,9 @@
 // text (DesignDialogActionsCheck); a sheet's footer keys the same.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'support/plain_page.dart';
 
 Widget _keys(List<String> actions) => KeycapDialog(
   title: const Text('Leave without saving?'),
@@ -37,7 +38,9 @@ void main() {
               tester.platformDispatcher.clearTextScaleFactorTestValue,
             );
             await tester.pumpWidget(
-              MaterialApp(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: keycapPages,
                 builder: (context, app) =>
                     KeycapHost(brightness: Brightness.light, child: app!),
                 home: Builder(

@@ -1,12 +1,15 @@
 // Keycap's fields in one column: every field takes the column's width, a select and a date key too; a text field
 // checks itself in a form, as TextFormField does; a footer's keys stand on the page's column; a date with its year, as the
 // date key shows it.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _app(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: keycapPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       KeycapHost(brightness: Brightness.light, child: page!),

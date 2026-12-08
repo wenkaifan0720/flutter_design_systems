@@ -10,7 +10,6 @@ import 'package:ui_core/ui_core.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
-import 'platform_words.dart';
 
 /// A Keycap app: a [WidgetsApp] with Keycap installed, as `CupertinoApp`
 /// is Cupertino's. One import draws an app, with no Material app around it.
@@ -18,10 +17,9 @@ import 'platform_words.dart';
 /// It mounts a [KeycapHost] over its navigator (the theme in light and dark
 /// mode, the case under every page, the toasts), pushes its [routes] and
 /// named routes on a [KeycapPageRoute] (Keycap's page change), and gives every
-/// part its localized strings: ui_core's [RawWidgetsLocalizations]. Until
-/// 5.0 it also gives the app's own Material or Cupertino widgets Material's
-/// and Cupertino's English words; 5.0 leaves them to the app's delegates.
-/// An app adds its
+/// part its localized strings: ui_core's [RawWidgetsLocalizations] and
+/// Flutter's widgets words, in ui_core's 30 languages. An app with Material or
+/// Cupertino widgets of its own gives their words itself. An app adds its
 /// languages through [localizationsDelegates] and [supportedLocales]
 /// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
 ///
@@ -442,18 +440,12 @@ class _KeycapAppState extends State<KeycapApp> {
     super.dispose();
   }
 
-  // The app's words first, so its own override ui_core's; then
-  // each language's reading direction (Flutter's widget words are English
-  // alone, and read left to right in any language). ui_core's words the
-  // copy and paste menu in the app's language.
+  // The app's words first, so its own override ui_core's; then ui_core's
+  // and Flutter's widgets words (each language's reading direction among
+  // them) in ui_core's languages.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    // Material's and Cupertino's English words, for the app's own Material
-    // or Cupertino widgets: given until 5.0, which leaves them to the app.
-    keycapMaterialEnglish,
-    keycapCupertinoEnglish,
-    _ReadingDirection.delegate,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   // Keycap over the app's navigator: the app's own builder under the
@@ -543,39 +535,6 @@ class _KeycapAppState extends State<KeycapApp> {
 }
 
 // Flutter's English widget words, read in the language's own direction.
-class _ReadingDirection extends DefaultWidgetsLocalizations {
-  const _ReadingDirection(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
-
-  static const Set<String> _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur'};
-
-  static const LocalizationsDelegate<WidgetsLocalizations> delegate =
-      _ReadingDirectionDelegate();
-}
-
-class _ReadingDirectionDelegate
-    extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _ReadingDirectionDelegate();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _ReadingDirection(
-          _ReadingDirection._rightToLeft.contains(locale.languageCode)
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-        ),
-      );
-
-  @override
-  bool shouldReload(_ReadingDirectionDelegate old) => false;
-}
-
 /// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
 /// Keycap's theme for the brightness asked for, its toasts, its porcelain page
 /// and the text colour an app's own text reads in. [KeycapApp] mounts one; under a

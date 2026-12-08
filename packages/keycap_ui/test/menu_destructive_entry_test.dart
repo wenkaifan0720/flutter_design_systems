@@ -6,7 +6,6 @@ import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show Material;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
@@ -35,9 +34,7 @@ Future<void> _show(
   await tester.pumpWidget(
     kitApp(
       brightness: brightness,
-      home: Material(
-        child: Align(alignment: Alignment.topCenter, child: menu),
-      ),
+      home: Align(alignment: Alignment.topCenter, child: menu),
     ),
   );
   await tester.pumpAndSettle();

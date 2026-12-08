@@ -2,8 +2,9 @@
 // bordered grid closes up, and read in the app's digits.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _show(
   WidgetTester tester, {
@@ -21,7 +22,9 @@ Future<void> _show(
   );
   addTearDown(controller.dispose);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       home: Localizations(
         locale: locale,
         delegates: const [

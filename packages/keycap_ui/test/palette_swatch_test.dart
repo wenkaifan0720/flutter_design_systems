@@ -5,12 +5,12 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 double _luminance(Color c) {
   double ch(double v) =>
@@ -24,23 +24,22 @@ double _contrast(Color a, Color b) {
 }
 
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         RawWidgetsLocalizations.delegate,
-        DefaultMaterialLocalizations.delegate,
         DefaultWidgetsLocalizations.delegate,
       ],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       builder: (context, route) =>
           KeycapTheme(data: KeycapThemeData.of(brightness), child: route!),
-      home: Material(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: const EdgeInsets.all(40),
-            child: SizedBox(width: 320, child: child),
-          ),
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(40),
+          child: SizedBox(width: 320, child: child),
         ),
       ),
     );

@@ -3,11 +3,12 @@
 // each row sharing the line's width below 600; a row that fits stays one
 // row. A Density row at 390 (Auto, Compact, Comfortable,
 // Standard) wrapped three and one, the first row short of the edge.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_parts.dart' show KeycapRowKey;
 import 'package:keycap_ui/keycap_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _density = ['Auto', 'Compact', 'Comfortable', 'Standard'];
 const _mode = ['System', 'Light', 'Dark'];
@@ -22,7 +23,9 @@ Future<void> _phone(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context)

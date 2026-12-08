@@ -12,7 +12,6 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
-import 'platform_words.dart';
 
 /// How one part of Keycap looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
@@ -160,9 +159,7 @@ class KeycapColors with Diagnosticable {
   /// Every role given.
   const KeycapColors({
     required this.brightness,
-    Color? background,
-    @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
-    Color? ground,
+    required this.background,
     required this.well,
     required this.wellPressed,
     required this.wellShade,
@@ -176,20 +173,11 @@ class KeycapColors with Diagnosticable {
     required this.accent,
     required this.danger,
     required this.latchedLegend,
-    Color? text,
-    @Deprecated('Use text. This was deprecated in keycap_ui 4.1.0.') Color? ink,
-    Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in keycap_ui 4.1.0.')
-    Color? inkMuted,
-    Color? textDisabled,
-    @Deprecated('Use textDisabled. This was deprecated in keycap_ui 4.1.0.')
-    Color? inkDisabled,
-    Color? accentText,
-    @Deprecated('Use accentText. This was deprecated in keycap_ui 4.1.0.')
-    Color? accentInk,
-    Color? dangerText,
-    @Deprecated('Use dangerText. This was deprecated in keycap_ui 4.1.0.')
-    Color? dangerInk,
+    required this.text,
+    required this.textMuted,
+    required this.textDisabled,
+    required this.accentText,
+    required this.dangerText,
     required this.success,
     required this.hairline,
     required this.edge,
@@ -201,33 +189,10 @@ class KeycapColors with Diagnosticable {
     required this.onToast,
     this._info,
     this._dangerOnKey,
-    Color? textOutsideMonth,
-    @Deprecated('Use textOutsideMonth. This was deprecated in keycap_ui 4.1.0.')
-    Color? inkOutside,
+    this._textOutsideMonth,
     this._hintOnKey,
     this._toastAction,
-  }) : _textOutsideMonth = textOutsideMonth ?? inkOutside,
-       assert(
-         dangerText != null || dangerInk != null,
-         'dangerText is required',
-       ),
-       dangerText = (dangerText ?? dangerInk) as Color,
-       assert(
-         accentText != null || accentInk != null,
-         'accentText is required',
-       ),
-       accentText = (accentText ?? accentInk) as Color,
-       assert(
-         textDisabled != null || inkDisabled != null,
-         'textDisabled is required',
-       ),
-       textDisabled = (textDisabled ?? inkDisabled) as Color,
-       assert(textMuted != null || inkMuted != null, 'textMuted is required'),
-       textMuted = (textMuted ?? inkMuted) as Color,
-       assert(text != null || ink != null, 'text is required'),
-       text = (text ?? ink) as Color,
-       assert(background != null || ground != null, 'background is required'),
-       background = (background ?? ground) as Color;
+  });
 
   /// The classic colourway in daylight: light cool-grey alphas, slate
   /// modifiers, a cobalt accent, on a cool slate case whose wells are cut a
@@ -370,10 +335,7 @@ class KeycapColors with Diagnosticable {
     Color? alpha,
     Color? modifier,
     Color? background,
-    @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
-    Color? ground,
   }) {
-    background ??= ground;
     final night = brightness == Brightness.dark;
     final base = night ? dark : light;
     var colors = base;
@@ -400,10 +362,6 @@ class KeycapColors with Diagnosticable {
 
   /// The case: the app's background, under everything.
   final Color background;
-
-  /// The case: the app's ground, under everything.
-  @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
-  Color get ground => background;
 
   /// A well's background: an opening cut into the case, where a group of rows, a
   /// card or a field's text sits.
@@ -454,37 +412,17 @@ class KeycapColors with Diagnosticable {
   /// The colour of text on the case, in a well or on a panel.
   final Color text;
 
-  /// Words on the case, in a well or on a panel.
-  @Deprecated('Use text. This was deprecated in keycap_ui 4.1.0.')
-  Color get ink => text;
-
   /// The colour of supporting text.
   final Color textMuted;
-
-  /// Supporting words.
-  @Deprecated('Use textMuted. This was deprecated in keycap_ui 4.1.0.')
-  Color get inkMuted => textMuted;
 
   /// The colour of a disabled part's text.
   final Color textDisabled;
 
-  /// The words of a part that is off.
-  @Deprecated('Use textDisabled. This was deprecated in keycap_ui 4.1.0.')
-  Color get inkDisabled => textDisabled;
-
   /// The accent as a text colour (a link, a text action).
   final Color accentText;
 
-  /// The accent as words (a link, a text action).
-  @Deprecated('Use accentText. This was deprecated in keycap_ui 4.1.0.')
-  Color get accentInk => accentText;
-
   /// The colour of text that says what is wrong.
   final Color dangerText;
-
-  /// What is wrong, as words.
-  @Deprecated('Use dangerText. This was deprecated in keycap_ui 4.1.0.')
-  Color get dangerInk => dangerText;
 
   /// What went right, as text or a mark.
   final Color success;
@@ -506,11 +444,6 @@ class KeycapColors with Diagnosticable {
   /// days, still a day to tap. Unset, [textDisabled].
   Color get textOutsideMonth => _textOutsideMonth ?? textDisabled;
   final Color? _textOutsideMonth;
-
-  /// A neighbouring month's day in a calendar: quieter than the month's own
-  /// days, still a day to tap. Unset, [textDisabled].
-  @Deprecated('Use textOutsideMonth. This was deprecated in keycap_ui 4.1.0.')
-  Color get inkOutside => textOutsideMonth;
 
   /// A picker key's hint, with nothing chosen (a date, a time). Unset,
   /// [textMuted].
@@ -549,8 +482,6 @@ class KeycapColors with Diagnosticable {
   KeycapColors copyWith({
     Brightness? brightness,
     Color? background,
-    @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
-    Color? ground,
     Color? well,
     Color? wellPressed,
     Color? wellShade,
@@ -565,25 +496,14 @@ class KeycapColors with Diagnosticable {
     KeycapCapColors? danger,
     Color? latchedLegend,
     Color? text,
-    @Deprecated('Use text. This was deprecated in keycap_ui 4.1.0.') Color? ink,
     Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in keycap_ui 4.1.0.')
-    Color? inkMuted,
     Color? textDisabled,
-    @Deprecated('Use textDisabled. This was deprecated in keycap_ui 4.1.0.')
-    Color? inkDisabled,
     Color? accentText,
-    @Deprecated('Use accentText. This was deprecated in keycap_ui 4.1.0.')
-    Color? accentInk,
     Color? dangerText,
-    @Deprecated('Use dangerText. This was deprecated in keycap_ui 4.1.0.')
-    Color? dangerInk,
     Color? success,
     Color? info,
     Color? dangerOnKey,
     Color? textOutsideMonth,
-    @Deprecated('Use textOutsideMonth. This was deprecated in keycap_ui 4.1.0.')
-    Color? inkOutside,
     Color? hintOnKey,
     Color? toastAction,
     Color? hairline,
@@ -596,7 +516,7 @@ class KeycapColors with Diagnosticable {
     Color? onToast,
   }) => KeycapColors(
     brightness: brightness ?? this.brightness,
-    background: background ?? ground ?? this.background,
+    background: background ?? this.background,
     well: well ?? this.well,
     wellPressed: wellPressed ?? this.wellPressed,
     wellShade: wellShade ?? this.wellShade,
@@ -610,15 +530,15 @@ class KeycapColors with Diagnosticable {
     accent: accent ?? this.accent,
     danger: danger ?? this.danger,
     latchedLegend: latchedLegend ?? this.latchedLegend,
-    text: text ?? ink ?? this.text,
-    textMuted: textMuted ?? inkMuted ?? this.textMuted,
-    textDisabled: textDisabled ?? inkDisabled ?? this.textDisabled,
-    accentText: accentText ?? accentInk ?? this.accentText,
-    dangerText: dangerText ?? dangerInk ?? this.dangerText,
+    text: text ?? this.text,
+    textMuted: textMuted ?? this.textMuted,
+    textDisabled: textDisabled ?? this.textDisabled,
+    accentText: accentText ?? this.accentText,
+    dangerText: dangerText ?? this.dangerText,
     success: success ?? this.success,
     info: info ?? _info,
     dangerOnKey: dangerOnKey ?? _dangerOnKey,
-    textOutsideMonth: textOutsideMonth ?? inkOutside ?? _textOutsideMonth,
+    textOutsideMonth: textOutsideMonth ?? _textOutsideMonth,
     hintOnKey: hintOnKey ?? _hintOnKey,
     toastAction: toastAction ?? _toastAction,
     hairline: hairline ?? this.hairline,
@@ -1926,12 +1846,9 @@ class KeycapThemeData with Diagnosticable {
     Color? alpha,
     Color? modifier,
     Color? background,
-    @Deprecated('Use background. This was deprecated in keycap_ui 4.1.0.')
-    Color? ground,
     RawTypeface? typeface,
     RawDensity? density,
   }) {
-    background ??= ground;
     final colors = KeycapColors.from(
       brightness: brightness,
       accent: accent,
@@ -2637,10 +2554,6 @@ class KeycapThemeData with Diagnosticable {
 /// declares the look's 4 px grid ([RawSpacingScope]) and its minimum tap targets
 /// ([KeycapThemeData.tapTargets]).
 ///
-/// Until 5.0 it also gives an app's own Material or Cupertino widgets
-/// Material's and Cupertino's English words where the app gives none; 5.0
-/// leaves them to the app's delegates.
-///
 /// ```dart
 /// KeycapTheme(data: KeycapThemeData.dark(), child: const NotesHome())
 /// ```
@@ -2685,10 +2598,7 @@ class KeycapTheme extends StatelessWidget {
                 style: data.textTheme.body,
                 child: RawTypefaceScope.merge(
                   typefaces: [data.textTheme.typeface],
-                  // Until 5.0, Material's and Cupertino's English words for the app's
-                  // own Material or Cupertino widgets where the app gives none, as
-                  // 4.0.0 gave them.
-                  child: keycapPlatformWordsUnder(context, child),
+                  child: child,
                 ),
               ),
             ),

@@ -10,7 +10,6 @@ export 'keycap/cap.dart'
         keycapCaps,
         keycapConstraints,
         keycapControlSize,
-        keycapFaceSize,
         keycapInset,
         keycapLatchTravel,
         KeycapNest,
@@ -21,9 +20,7 @@ export 'keycap/cap.dart'
         KeycapStyleFace,
         keycapText,
         keycapTextOf,
-        keycapWellStyle,
-        keycapWords,
-        keycapWordsOf;
+        keycapWellStyle;
 export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;
 export 'keycap/containers.dart';
 export 'keycap/dates.dart';

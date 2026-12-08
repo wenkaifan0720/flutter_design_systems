@@ -4,14 +4,15 @@
 // the field still looks focused.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
-Widget _app() => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app() => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: keycapPages,
   localizationsDelegates: const [
     RawWidgetsLocalizations.delegate,
-    DefaultMaterialLocalizations.delegate,
     DefaultWidgetsLocalizations.delegate,
   ],
   builder: (context, app) =>

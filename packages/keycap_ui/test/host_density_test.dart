@@ -2,10 +2,10 @@
 // builds stand at that density, and a theme the app gives keeps its own.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 void main() {
   Future<KeycapThemeData> themeUnder(
@@ -14,7 +14,9 @@ void main() {
   ) async {
     late KeycapThemeData seen;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: keycapPages,
         builder: (context, child) => KeycapHost(
           theme: host.theme,
           darkTheme: host.darkTheme,

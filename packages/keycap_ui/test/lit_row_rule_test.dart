@@ -4,7 +4,8 @@
 // rule keeps its inset.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(keycapLoadFonts);
@@ -18,7 +19,9 @@ void main() {
         addTearDown(tester.view.reset);
         const names = ['Classic', 'Retro', 'Sage', 'Rose', 'Lilac'];
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: keycapPages,
             builder: (context, child) => Directionality(
               textDirection: dir,
               child: KeycapHost(brightness: Brightness.light, child: child!),

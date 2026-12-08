@@ -1,15 +1,18 @@
 // A select or a date picker in a labelled field, named in the label's words,
 // is heard saying them once: the field adds no name of its own.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _at = ValueKey('at');
 
 Future<void> _pump(WidgetTester t, Widget child) async {
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       builder: (context, app) => KeycapHost(child: app!),
       home: Align(
         alignment: Alignment.topCenter,

@@ -1,20 +1,22 @@
 // A tooltip reads on the control it explains: one node, the control's role
 // and name with the tooltip's words, as Flutter's IconButton(tooltip:) reads.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'support/plain_page.dart';
+
 void main() {
   testWidgets('a tooltip reads on its key, one node', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: keycapPages,
         debugShowCheckedModeBanner: false,
         localizationsDelegates: const [
           RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
           DefaultWidgetsLocalizations.delegate,
         ],
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
@@ -22,15 +24,13 @@ void main() {
           data: KeycapThemeData.of(Brightness.light),
           child: child ?? const SizedBox.shrink(),
         ),
-        home: Material(
-          child: Center(
-            child: KeycapTooltip(
-              message: 'Copy a link to share',
-              child: KeycapIconButton(
-                icon: const Icon(LucideIcons.share),
-                semanticLabel: 'Share',
-                onPressed: () {},
-              ),
+        home: Center(
+          child: KeycapTooltip(
+            message: 'Copy a link to share',
+            child: KeycapIconButton(
+              icon: const Icon(LucideIcons.share),
+              semanticLabel: 'Share',
+              onPressed: () {},
             ),
           ),
         ),

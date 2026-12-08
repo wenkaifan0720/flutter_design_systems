@@ -4,7 +4,6 @@
 // into one number (the gallery's card printed "14131211109").
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   setUpAll(keycapLoadFonts);
@@ -22,7 +21,8 @@ void main() {
     );
     addTearDown(controller.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
         builder: (context, app) => MediaQuery.withClampedTextScaling(
           minScaleFactor: 2,
           maxScaleFactor: 2,

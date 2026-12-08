@@ -622,10 +622,6 @@ enum KeycapTone {
   /// Something went wrong.
   danger;
 
-  /// The same as [colorIn].
-  @Deprecated('Use colorIn. This was deprecated in keycap_ui 4.1.0.')
-  Color inkIn(KeycapColors colors) => colorIn(colors);
-
   /// The tone's colour in [colors]: what a banner's glyph and text, a status
   /// view's glyph and a tag's text prints in. The four stay apart in every
   /// colourway, in light and dark mode.

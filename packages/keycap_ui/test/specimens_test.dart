@@ -1,7 +1,6 @@
 // Every live specimen of the gallery builds and lays out on a phone, by day
 // and by night, in both reading directions, without a throw; and at 200%
 // text, no words are cut short.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
@@ -9,13 +8,16 @@ import 'package:keycap_ui/keycap_ui.dart';
 // The gallery's specimens: the example's own.
 // ignore: avoid_relative_lib_imports
 import '../example/lib/kit_gallery/specimens.dart';
+import 'support/plain_page.dart';
 
 Widget _app(
   Brightness brightness,
   TextDirection direction,
   Widget child, {
   double text = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: keycapPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(text)),

@@ -1,7 +1,6 @@
 // Keycap's names and reach: a select and a date key read their label once; a row's menu at its end keeps a node of its
 // own, and on a phone it opens inside the page margin; tags', segments' and keys' glyphs and a person's monogram grow
 // with text; the host moves between palettes.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_parts.dart' show KeycapMenuPanel;
@@ -9,6 +8,7 @@ import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -20,7 +20,9 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context)

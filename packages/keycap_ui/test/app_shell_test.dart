@@ -3,12 +3,12 @@
 // bar steps away, and back pops it.
 import 'dart:ui' show SemanticsRole, Tristate;
 
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const _places = [
   KeycapDestination(icon: Icon(LucideIcons.notebook), label: Text('Notes')),
@@ -37,7 +37,7 @@ class _BranchesState extends State<_Branches> {
           topBar: KeycapAppBar(title: Text('${p.labelText} home')),
           body: KeycapButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              KeycapPageRoute<void>(
                 builder: (context) => KeycapScreen(
                   topBar: KeycapAppBar(title: Text('${p.labelText} page')),
                   body: const Text('Deep'),
@@ -56,7 +56,9 @@ Future<void> _pump(WidgetTester tester, double width) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) =>
           KeycapHost(brightness: Brightness.light, child: page!),

@@ -9,12 +9,11 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:keycap_ui/keycap_ui.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/main.dart';
+import 'support/plain_page.dart';
 
 const _shot = ValueKey('shot');
 
@@ -131,7 +130,7 @@ void main() {
           await probe(tester, 'a page pushed', () async {
             unawaited(
               Navigator.of(tester.element(form)).push(
-                MaterialPageRoute<void>(
+                KeycapPageRoute<void>(
                   builder: (context) => BookPage(book: book, onRemove: (_) {}),
                 ),
               ),
@@ -230,7 +229,9 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: _shot,
-          child: MaterialApp(
+          child: WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: keycapPages,
             debugShowCheckedModeBanner: false,
             builder: (context, child) => KeycapHost(child: child!),
             home: const KeycapScreen(body: _Parts()),

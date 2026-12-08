@@ -3,9 +3,9 @@
 // 60 ms, the field below it showing through its words.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, MaterialApp;
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 /// How much of [of] shows: the product of the opacities above it.
 double _shown(WidgetTester tester, Finder of) {
@@ -23,10 +23,11 @@ void main() {
 
   testWidgets("a select's list is opaque from its first frame", (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: keycapPages,
         localizationsDelegates: const [
           RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
           DefaultWidgetsLocalizations.delegate,
         ],
         builder: (context, app) =>

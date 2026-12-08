@@ -805,7 +805,7 @@ class KeycapDateRangePicker extends StatelessWidget {
   final Widget? error;
 
   /// What the key says before days are chosen; null says "Choose the days"
-  /// in English and Material's `dateRangePickerHelpText` in another language.
+  /// in English and ui_core's `dateRangePickerHelpText` in another language.
   final String? hintText;
 
   /// Help under it.

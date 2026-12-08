@@ -4,7 +4,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 /// Whether the row's chevron is drawn pointing left on the screen.
 bool _pointsLeft(WidgetTester tester) {
@@ -41,7 +42,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: keycapPages,
           builder: (context, app) =>
               KeycapHost(brightness: Brightness.light, child: app!),
           home: Directionality(

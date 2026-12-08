@@ -5,7 +5,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show Material;
 
 import '../example/lib/kit_gallery/kit.dart';
 
@@ -48,15 +47,13 @@ Future<List<double>> _cap(
   await tester.pumpWidget(
     kitApp(
       brightness: brightness,
-      home: Material(
-        child: Center(
-          child: RepaintBoundary(
-            key: _key,
-            child: KeycapButton(
-              onPressed: enabled ? () {} : null,
-              // No legend: only the plastic is measured.
-              child: const SizedBox(width: 72, height: 12),
-            ),
+      home: Center(
+        child: RepaintBoundary(
+          key: _key,
+          child: KeycapButton(
+            onPressed: enabled ? () {} : null,
+            // No legend: only the plastic is measured.
+            child: const SizedBox(width: 72, height: 12),
           ),
         ),
       ),

@@ -1,18 +1,21 @@
 // What ui_core 0.8.8 puts right for Keycap: a slid row is cut at the row's
 // start, so its title doesn't show on the well's wall, and a phone's date
 // sheet covers the page's foot (the dimmed Save key showed under it).
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _phone(WidgetTester tester, Widget page) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: keycapPages,
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>
           KeycapHost(brightness: Brightness.light, child: child!),

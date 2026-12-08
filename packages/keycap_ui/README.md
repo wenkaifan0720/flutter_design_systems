@@ -134,16 +134,16 @@ Every value Keycap draws is open.
   and a lit band inside a field's well.
 - **Touch and motion.** Every control takes at least 40 by 40, for a finger and a pointer alike (ui_core's minimum).
 - **Languages and right to left.** In a right-to-left locale keys, menus, charts and the side column read from the
-  right. `KeycapApp` carries ui_core's localized strings and each language's reading direction: give it `supportedLocales:
+  right. `KeycapApp` carries ui_core's localized strings and Flutter's widgets words: give it `supportedLocales:
   RawWidgetsLocalizations.supportedLocales` for the controls' own strings (a pager's "next page", a tag's "remove", a
   search's "no results") in ui_core's 30 languages, Arabic and Hebrew right to left, and your own delegates in
   `localizationsDelegates`.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core and
-lucide_icons_flutter, and until 5.0 on material_ui and cupertino_ui for the words `KeycapApp` and `KeycapTheme` give an
-app's own Material or Cupertino widgets (material_ui also for one word of a date range field, until ui_core has it).
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0-dev.3
+and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself
+(`localizationsDelegates: GlobalMaterialLocalizations.delegates`).
 
 ## Licence and notices
 

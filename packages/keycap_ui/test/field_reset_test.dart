@@ -2,10 +2,11 @@
 // field's saved value, the text stays the controller's; clearing the
 // controller empties the field. As the README's "clear the form after a save"
 // snippet does it.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   testWidgets('reset() clears the error and keeps the controller\'s text; '
@@ -17,7 +18,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: keycapPages,
         debugShowCheckedModeBanner: false,
         builder: (context, page) =>
             KeycapHost(brightness: Brightness.light, child: page!),

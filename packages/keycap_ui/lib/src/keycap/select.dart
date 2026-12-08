@@ -47,10 +47,6 @@ class KeycapSelectItem<T> {
   final bool enabled;
 
   /// What a screen reader and typing ahead read it as.
-  @Deprecated('Use labelText. This was deprecated in keycap_ui 4.1.0.')
-  String get words => labelText;
-
-  /// What a screen reader and typing ahead read it as.
   String get labelText => semanticLabel ?? keycapTextOf(label) ?? '';
 }
 
@@ -483,15 +479,13 @@ class KeycapMenuRow extends StatelessWidget {
     required this.label,
     required this.height,
     this.chosen = false,
-    bool highlighted = false,
-    @Deprecated('Use highlighted. This was deprecated in keycap_ui 4.1.0.')
-    bool? lit,
+    this.highlighted = false,
     this.enabled = true,
     this.leading,
     this.trailing,
     this.isDestructiveAction = false,
     this.inset = KeycapSpacing.medium,
-  }) : highlighted = lit ?? highlighted;
+  });
 
   /// The row's text.
   final Widget label;
@@ -510,10 +504,6 @@ class KeycapMenuRow extends StatelessWidget {
 
   /// Whether it is the one highlighted row.
   final bool highlighted;
-
-  /// Whether it is the one lit row.
-  @Deprecated('Use highlighted. This was deprecated in keycap_ui 4.1.0.')
-  bool get lit => highlighted;
 
   /// Whether it can be chosen.
   final bool enabled;

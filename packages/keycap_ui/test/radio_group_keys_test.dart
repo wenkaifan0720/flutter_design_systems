@@ -4,7 +4,6 @@
 // is turned off is no Tab stop, and a press anywhere in a radio's box
 // chooses it.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:material_ui/material_ui.dart' show Material;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
@@ -67,36 +66,34 @@ class _Page {
     await tester.pumpWidget(
       kitApp(
         brightness: Brightness.light,
-        home: Material(
-          child: Directionality(
-            textDirection: direction,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: StatefulBuilder(
-                builder: (context, setState) => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 24,
-                  children: [
-                    KeycapButton(
-                      focusNode: before,
-                      onPressed: () {},
-                      child: const Text('Before'),
+        home: Directionality(
+          textDirection: direction,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: StatefulBuilder(
+              builder: (context, setState) => Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 24,
+                children: [
+                  KeycapButton(
+                    focusNode: before,
+                    onPressed: () {},
+                    child: const Text('Before'),
+                  ),
+                  SizedBox(
+                    width: 358,
+                    child: _group(
+                      kind,
+                      value,
+                      inert ? null : (next) => setState(() => value = next),
                     ),
-                    SizedBox(
-                      width: 358,
-                      child: _group(
-                        kind,
-                        value,
-                        inert ? null : (next) => setState(() => value = next),
-                      ),
-                    ),
-                    KeycapButton(
-                      focusNode: after,
-                      onPressed: () {},
-                      child: const Text('After'),
-                    ),
-                  ],
-                ),
+                  ),
+                  KeycapButton(
+                    focusNode: after,
+                    onPressed: () {},
+                    child: const Text('After'),
+                  ),
+                ],
               ),
             ),
           ),

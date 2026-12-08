@@ -210,10 +210,6 @@ class KeycapDestination {
   final String? semanticLabel;
 
   /// What a screen reader calls it.
-  @Deprecated('Use labelText. This was deprecated in keycap_ui 4.1.0.')
-  String get words => labelText;
-
-  /// What a screen reader calls it.
   String get labelText => semanticLabel ?? keycapTextOf(label) ?? '';
 
   /// A key for its legend, for a test to find it by.

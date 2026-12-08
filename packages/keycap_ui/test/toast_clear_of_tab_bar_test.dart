@@ -5,7 +5,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 void _phone(WidgetTester tester) {
   tester.view.physicalSize = const Size(390, 844);
@@ -26,7 +27,9 @@ Widget _shell({required bool tabs}) {
       ),
     ),
   );
-  return MaterialApp(
+  return WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: keycapPages,
     builder: (context, app) => KeycapHost(
       brightness: Brightness.light,
       child: KeycapToaster(child: app!),

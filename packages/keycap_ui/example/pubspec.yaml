@@ -13,10 +13,12 @@ dependencies:
   keycap_ui:
     path: ../
   # An example imports the foundation itself too.
-  ui_core: ^3.2.1
+  ui_core: ^3.3.0-dev.3
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
+  # The tests of an app that keeps Material or Cupertino widgets beside the look.
+  cupertino_ui: ^1.0.0
   flutter_driver:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -24,3 +26,4 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  material_ui: ^1.9.0
