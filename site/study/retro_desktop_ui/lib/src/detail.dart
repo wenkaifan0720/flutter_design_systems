@@ -66,11 +66,16 @@ class _TaskEditorState extends State<_TaskEditor> {
                 icon: Icon(RetroDesktopGlyphs.fileText),
                 child: RetroDesktopSections(
                   children: [
-                    RetroDesktopTextField(
-                      labelText: w.title,
-                      controller: title,
-                      errorText: e['title'],
-                      onChanged: (v) => draft.title(v, w.language),
+                    // Its own node, as the notes': a window takes a lone
+                    // field's semantics into its own node.
+                    Semantics(
+                      container: true,
+                      child: RetroDesktopTextField(
+                        labelText: w.title,
+                        controller: title,
+                        errorText: e['title'],
+                        onChanged: (v) => draft.title(v, w.language),
+                      ),
                     ),
                     Semantics(
                       container: true,

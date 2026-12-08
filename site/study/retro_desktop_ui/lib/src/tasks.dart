@@ -91,11 +91,16 @@ extension _TaskDesk on _WorkspaceState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 9,
             children: [
-              RetroDesktopSearchField(
-                hintText: w.search,
-                controller: search,
-                clearLabel: w.clear,
-                onChanged: (s) => c.filter((f) => f.search = s),
+              // Its own node: a window takes a lone field's semantics into
+              // its own node.
+              Semantics(
+                container: true,
+                child: RetroDesktopSearchField(
+                  hintText: w.search,
+                  controller: search,
+                  clearLabel: w.clear,
+                  onChanged: (s) => c.filter((f) => f.search = s),
+                ),
               ),
               LayoutBuilder(
                 builder: (ctx, b) {
