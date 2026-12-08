@@ -4,7 +4,6 @@
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _page = GlobalKey();
 final _shot = GlobalKey();
@@ -26,7 +25,7 @@ void main() {
         await tester.pumpWidget(
           RepaintBoundary(
             key: _shot,
-            child: MaterialApp(
+            child: ComicApp(
               builder: (context, child) => Directionality(
                 textDirection: direction,
                 child: ComicHost(

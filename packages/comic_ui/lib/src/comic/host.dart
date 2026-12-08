@@ -3,12 +3,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import 'app.dart' show ComicPageRoute;
 import 'chrome.dart';
 import 'nav.dart';
-import 'parts/material_text.dart';
+import 'parts/sheet_text.dart';
 import 'raised.dart' show ComicBottomSheetRoute, ComicDialogRoute;
 import 'theme.dart';
 
@@ -184,9 +183,8 @@ class ComicSheetPage<T> extends Page<T> {
                   ),
                 ),
               ),
-              child: Material(
-                type: MaterialType.transparency,
-                textStyle: comicMaterialBody(t),
+              child: DefaultTextStyle(
+                style: comicSheetTextStyle(t),
                 child: current(sheetContext),
               ),
             ),

@@ -2,7 +2,6 @@
 // whole (light:, dark:) keeps its own.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'palettes.dart';
 
@@ -12,7 +11,7 @@ Future<ComicThemeData> _theme(
 ) async {
   late ComicThemeData seen;
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       builder: (context, child) => host(child!),
       home: Builder(
         builder: (context) {

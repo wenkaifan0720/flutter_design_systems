@@ -1,7 +1,6 @@
 // A toast or a snack bar raised under ComicHost stands in the app's one toaster, above the navigator: it outlives a
 // switch of place, and wherever it was raised from (a place, the root, a page with a footer) it stands above the tab
 // bar, the page's footer and the keyboard.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -63,7 +62,7 @@ class _ShelfState extends State<_Shelf> {
               ComicButton(
                 key: const ValueKey('Open'),
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
+                  ComicPageRoute<void>(
                     builder: (context) => ComicScaffold(
                       topBar: const ComicAppBar(title: Text('Stoner')),
                       footer: ComicButton.filled(
@@ -100,10 +99,9 @@ Future<void> _pump(WidgetTester tester, {double width = 390}) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       navigatorKey: _root,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => ComicHost(child: child!),
       home: const _Shelf(),
     ),
   );

@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -10,7 +9,7 @@ import 'palettes.dart';
 
 const _shot = ValueKey('feedback-shot');
 
-Widget _host(ComicThemeData theme, Widget child) => MaterialApp(
+Widget _host(ComicThemeData theme, Widget child) => ComicApp(
   builder: (context, home) => ComicTheme(data: theme, child: home!),
   home: RepaintBoundary(
     key: _shot,

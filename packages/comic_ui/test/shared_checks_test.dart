@@ -10,7 +10,6 @@ library;
 
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -40,7 +39,7 @@ Future<void> _pumpLive(
   tester.view.physicalSize = Size(width, 900);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       key: ValueKey('${page.id}/$width/$density/${brightness.name}'),
       debugShowCheckedModeBanner: false,
       home: ComicHost(

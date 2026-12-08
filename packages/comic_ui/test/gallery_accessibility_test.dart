@@ -3,7 +3,7 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../example/lib/kit_gallery/gate_screens.dart';
 import 'support.dart';
@@ -265,19 +265,23 @@ void main() {
             ComicNavItem(
               label: 'Today',
               short: 'Today',
-              icon: Icon(Icons.home),
+              icon: Icon(LucideIcons.house),
             ),
             ComicNavItem(
               label: 'Places',
               short: 'Places',
-              icon: Icon(Icons.map),
+              icon: Icon(LucideIcons.map),
             ),
             ComicNavItem(
               label: 'Figures',
               short: 'Figures',
-              icon: Icon(Icons.star),
+              icon: Icon(LucideIcons.star),
             ),
-            ComicNavItem(label: 'You', short: 'You', icon: Icon(Icons.person)),
+            ComicNavItem(
+              label: 'You',
+              short: 'You',
+              icon: Icon(LucideIcons.user),
+            ),
           ],
         ),
         scale: 2,

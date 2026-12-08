@@ -5,7 +5,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_parts.dart';
@@ -293,7 +292,7 @@ void main() {
       final theme = ComicThemeData.offset().copyWith(shapes: shapes);
       const shot = ValueKey('thumb-pixels');
       await tester.pumpWidget(
-        MaterialApp(
+        ComicApp(
           home: ComicTheme(
             data: theme,
             child: Center(

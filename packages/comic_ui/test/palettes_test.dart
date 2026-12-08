@@ -1,6 +1,5 @@
 // The six print runs as RawNamedPalettes (offset the package's own, the other five fixtures, palettes.dart): their
 // swatches are the runs' own inks, and the host builds and blends to the palette it is given, by day and by night.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -18,7 +17,7 @@ Color _ground(WidgetTester tester) => tester
     )
     .color;
 
-Widget _app(RawNamedPalette? palette, Brightness brightness) => MaterialApp(
+Widget _app(RawNamedPalette? palette, Brightness brightness) => ComicApp(
   builder: (context, child) =>
       ComicHost(palette: palette, brightness: brightness, child: child!),
   home: const SizedBox.expand(),

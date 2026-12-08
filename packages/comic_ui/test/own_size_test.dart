@@ -8,9 +8,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/press.dart' show ComicStateDecoration;
 
@@ -87,7 +87,7 @@ final _fixed = <String, _Fixed>{
   ),
   'ComicIconButton': _Fixed(
     RawTapTargets.fallback.touch,
-    () => const ComicIconButton(Icon(Icons.add), semanticLabel: 'Add'),
+    () => const ComicIconButton(Icon(LucideIcons.plus), semanticLabel: 'Add'),
     faceWide: true,
   ),
   'ComicPerson': _Fixed(

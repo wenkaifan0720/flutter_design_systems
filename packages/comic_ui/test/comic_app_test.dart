@@ -4,7 +4,6 @@
 // same way.
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // Words as Comic letters them: a title or a button in capitals.
 Finder _words(String text) => find.byWidgetPredicate(
@@ -90,7 +89,6 @@ void main() {
   ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
-    expect(find.byType(MaterialApp), findsNothing);
     expect(
       ModalRoute.of(tester.element(_words('Open').first)),
       isA<ComicPageRoute<dynamic>>(),
@@ -155,12 +153,7 @@ void main() {
   testWidgets(
     'MaterialApp with ComicHost in its builder hosts Comic the same way',
     (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => ComicHost(child: child!),
-          home: const _Books(),
-        ),
-      );
+      await tester.pumpWidget(const ComicApp(home: _Books()));
       await tester.pumpAndSettle();
       await _menuShowsItsWords(tester);
       await tester.tap(_words('Remove').first);

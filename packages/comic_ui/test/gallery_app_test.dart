@@ -1,5 +1,4 @@
 // The example's controls change the mounted gallery at phone and desktop widths.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart' show JSONMethodCodec, MethodCall;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -227,7 +226,7 @@ void main() {
             preset: 'offset',
             brightness: Brightness.light,
           );
-          return embedded ? MaterialApp(home: child) : child;
+          return embedded ? ComicApp(home: child) : child;
         }
 
         await tester.pumpWidget(deck('first'));

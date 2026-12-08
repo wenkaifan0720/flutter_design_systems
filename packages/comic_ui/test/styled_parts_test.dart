@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -250,7 +249,7 @@ final _cases = <String, _Case>{
     const Offset(0.5, 0.1),
   ),
 };
-Widget _host(ComicThemeData theme, Widget child) => MaterialApp(
+Widget _host(ComicThemeData theme, Widget child) => ComicApp(
   localizationsDelegates: const [ComicLocalizations.delegate],
   home: ComicTheme(
     data: theme,
@@ -469,7 +468,7 @@ void main() {
       await tester.pumpAndSettle();
       expect((outline().borderRadius as BorderRadius).topLeft.x, 0);
       await tester.pumpWidget(
-        MaterialApp(
+        ComicApp(
           home: MediaQuery(
             data: const MediaQueryData(disableAnimations: true),
             child: ComicTheme(

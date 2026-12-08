@@ -1,6 +1,5 @@
 import 'dart:ui' show CheckedState, SemanticsAction;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +11,7 @@ Widget _host(
   Widget child, {
   bool still = true,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => ComicApp(
   builder: (context, home) => ComicTheme(
     data: ComicThemeData.offset(),
     child: MediaQuery(
@@ -20,7 +19,10 @@ Widget _host(
       child: Directionality(textDirection: direction, child: home!),
     ),
   ),
-  home: Scaffold(body: SingleChildScrollView(child: child)),
+  home: Align(
+    alignment: Alignment.topLeft,
+    child: SingleChildScrollView(child: child),
+  ),
 );
 
 void main() {

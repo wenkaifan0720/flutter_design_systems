@@ -1,7 +1,6 @@
 // Each everyday part mirrors right to left (ui_core's shared check, world_checks.dart): its words and icons stand where
 // their left-to-right twins stand, reflected across the screen, at the same height and size. The words themselves
 // still read in their own direction; only their places mirror.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -150,7 +149,7 @@ void main() {
       const home = SizedBox(key: ValueKey('home'));
       await tester.pumpWidget(
         material
-            ? MaterialApp(builder: wrap, home: home)
+            ? ComicApp(builder: wrap, home: home)
             : WidgetsApp(
                 color: const Color(0xFF000000),
                 builder: (context, _) => wrap(context, home),

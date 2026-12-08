@@ -6,7 +6,6 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 import 'package:ui_core/ui_core.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
@@ -185,7 +184,7 @@ void main() {
       final book = tester.widget<BookForm>(form).book;
       unawaited(
         Navigator.of(tester.element(form)).push(
-          MaterialPageRoute<void>(
+          ComicPageRoute<void>(
             builder: (context) => BookPage(book: book, onRemove: (_) {}),
           ),
         ),

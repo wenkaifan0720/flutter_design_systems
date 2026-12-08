@@ -2,7 +2,6 @@
 // semantics container round its Navigator, as Flutter's own did, so an app or Navigator nested in a page brings a
 // modal barrier whose semantics hide everything painted before it in the same container (Minimal's Navigation page
 // lost its bars this way). On each page every section heading is in the semantics tree.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

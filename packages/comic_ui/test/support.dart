@@ -2,7 +2,6 @@
 // overflows at a phone and a desktop width, in both modes and both directions.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -46,13 +45,13 @@ Widget comicApp(
   double width = 390,
 }) {
   final base = printRunTheme(preset, dark ? Brightness.dark : Brightness.light);
-  return MaterialApp(
+  return ComicApp(
     debugShowCheckedModeBanner: false,
     builder: (context, child) => ComicTheme(
       data: base.atWidth(MediaQuery.sizeOf(context).width),
       child: Directionality(textDirection: direction, child: child!),
     ),
-    home: Scaffold(body: home),
+    home: Align(alignment: Alignment.topLeft, child: home),
   );
 }
 

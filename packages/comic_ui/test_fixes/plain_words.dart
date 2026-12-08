@@ -47,4 +47,5 @@ void calls(
   );
   print(beside.minWords);
   const delegate = comicWidgetsWordsDelegate;
+  const delegate2 = comicWidgetsLocalizationsDelegate;
 }

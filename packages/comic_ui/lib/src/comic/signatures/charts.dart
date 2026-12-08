@@ -2038,10 +2038,6 @@ class ComicSegments extends StatelessWidget {
   /// The space a number keeps from the rules each side of it, in the bar.
   static const double labelPadding = 4;
 
-  /// The same as [labelPadding].
-  @Deprecated('Use labelPadding. This was deprecated in comic_ui 4.1.0.')
-  static const double air = labelPadding;
-
   /// The rule between two blocks.
   static const double _rule = 2.5;
 

@@ -10,7 +10,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void _drop(Object? _) {}
 void _none() {}
@@ -36,7 +35,7 @@ Future<Uint8List> _draw(
   addTearDown(tester.view.reset);
   final own = ComicThemeData.offset();
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       debugShowCheckedModeBanner: false,
       home: ComicTheme(
         data: slots == null
@@ -323,7 +322,7 @@ void main() {
     ];
     for (final (name, part) in parts) {
       await tester.pumpWidget(
-        MaterialApp(
+        ComicApp(
           debugShowCheckedModeBanner: false,
           home: ComicTheme(
             data: own.copyWith(

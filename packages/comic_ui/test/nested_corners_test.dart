@@ -4,7 +4,6 @@
 // continuous or superellipse one stood inside at the frame's own radius, its corners off the frame's line.
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void _drop(Object? _) {}
 
@@ -102,7 +101,7 @@ Future<void> _pump(
 ) async {
   final own = ComicThemeData.offset();
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       debugShowCheckedModeBanner: false,
       home: ComicTheme(
         data: slots == null

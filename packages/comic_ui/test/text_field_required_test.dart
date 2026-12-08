@@ -4,16 +4,14 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _pump(WidgetTester tester, Widget field) async {
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       localizationsDelegates: const [
         RawWidgetsLocalizations.delegate,
         ComicLocalizations.delegate,
       ],
-      builder: (context, child) => ComicHost(child: child!),
       home: ComicScaffold(body: ComicColumn(children: [field])),
     ),
   );

@@ -10,7 +10,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
@@ -489,7 +488,7 @@ void main() {
           for (final part in _parts()) {
             const key = ValueKey('part');
             await tester.pumpWidget(
-              MaterialApp(
+              ComicApp(
                 home: ComicTheme(
                   data: custom.theme('offset', Brightness.light),
                   child: Builder(

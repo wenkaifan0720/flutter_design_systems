@@ -3,7 +3,6 @@
 // own. It never strays to the window's far corner.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void _none() {}
 
@@ -24,7 +23,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       builder: (context, app) => Directionality(
         textDirection: direction,
         child: ComicHost(brightness: Brightness.light, child: app!),

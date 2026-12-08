@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -246,7 +245,7 @@ final _parts = <String, _Part>{
 };
 
 // A fresh app each time: no focus or shape carried over from the last drawing.
-Widget _host(TextDirection direction, Widget child) => MaterialApp(
+Widget _host(TextDirection direction, Widget child) => ComicApp(
   key: UniqueKey(),
   localizationsDelegates: const [ComicLocalizations.delegate],
   home: Directionality(

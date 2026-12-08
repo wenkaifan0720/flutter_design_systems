@@ -1,7 +1,6 @@
 // A rating always has a name. Inside a labelled form field it needs none of its
 // own: the field's label is its name. Alone, with no semanticLabel, it is named
 // with ui_core's ratingLabel, the reader's word for "Rating".
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -10,7 +9,7 @@ const _at = ValueKey('at');
 
 Future<void> _pump(WidgetTester t, Widget child) async {
   await t.pumpWidget(
-    MaterialApp(
+    ComicApp(
       builder: (context, app) => ComicHost(child: app!),
       home: Align(
         alignment: Alignment.topCenter,

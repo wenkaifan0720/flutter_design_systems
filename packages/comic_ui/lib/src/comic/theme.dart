@@ -11,14 +11,12 @@ import 'knobs.dart';
 import 'ink.dart';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'glyphs.dart' show ComicGlyphs;
 import 'press.dart' show comicTapTargets;
 import 'parts/lettered.dart';
-import 'parts/platform_words.dart';
 
 /// The width where the phone layout becomes the 12-column desktop layout.
 const double comicDeskWidth = 1024;
@@ -273,11 +271,7 @@ class ComicColors with Diagnosticable {
     required this.onPrimary,
     required this.primaryText,
     required this.primaryLargeText,
-    Color? currentUserBackground,
-    @Deprecated(
-      'Use currentUserBackground. This was deprecated in comic_ui 4.1.0.',
-    )
-    Color? currentUserTint,
+    required this.currentUserBackground,
     required this.shade,
     required this.onShade,
     required this.shadeText,
@@ -315,12 +309,7 @@ class ComicColors with Diagnosticable {
     required this.check,
     required this.ray,
     this._scene,
-  }) : assert(
-         currentUserBackground != null || currentUserTint != null,
-         'ComicColors needs a currentUserBackground.',
-       ),
-       currentUserBackground =
-           currentUserBackground ?? currentUserTint ?? const Color(0x00000000);
+  });
 
   /// The colour of the Ben-Day screen over the page behind an open surface, its alpha the share of the page the dots
   /// cover, a quarter. Denser, the dots run together into a checker.
@@ -383,12 +372,6 @@ class ComicColors with Diagnosticable {
 
   /// The pale background of the current user's own items (a sent message, your row).
   final Color currentUserBackground;
-
-  /// The pale background of the current user's own items.
-  @Deprecated(
-    'Use currentUserBackground. This was deprecated in comic_ui 4.1.0.',
-  )
-  Color get currentUserTint => currentUserBackground;
 
   /// You, as big lettering: stays lit on dots, where [primaryText] gives way to the colour. Large type only, its bar is 3.
   final Color primaryLargeText;
@@ -518,10 +501,6 @@ class ComicColors with Diagnosticable {
     Color? primaryText,
     Color? primaryLargeText,
     Color? currentUserBackground,
-    @Deprecated(
-      'Use currentUserBackground. This was deprecated in comic_ui 4.1.0.',
-    )
-    Color? currentUserTint,
     Color? shade,
     Color? onShade,
     Color? shadeText,
@@ -575,8 +554,7 @@ class ComicColors with Diagnosticable {
     onPrimary: onPrimary ?? this.onPrimary,
     primaryText: primaryText ?? this.primaryText,
     primaryLargeText: primaryLargeText ?? this.primaryLargeText,
-    currentUserBackground:
-        currentUserBackground ?? currentUserTint ?? this.currentUserBackground,
+    currentUserBackground: currentUserBackground ?? this.currentUserBackground,
     shade: shade ?? this.shade,
     onShade: onShade ?? this.onShade,
     shadeText: shadeText ?? this.shadeText,
@@ -1769,10 +1747,6 @@ class ComicThemeData with Diagnosticable {
   /// every line heavier, each as much as the next).
   double borderWidth([double own = 2.5]) => own * stroke / 2.5;
 
-  /// A border's width: [own] scaled by [stroke].
-  @Deprecated('Use borderWidth. This was deprecated in comic_ui 4.1.0.')
-  double rim([double own = 2.5]) => borderWidth(own);
-
   /// A rule's width inside a part: [own] at a 2.5 [stroke], in proportion to it, as [borderWidth].
   double rule([double own = 2]) => own * stroke / 2.5;
 
@@ -2201,13 +2175,11 @@ class ComicTheme extends InheritedTheme {
   static ComicThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicTheme>()?.data;
 
-  /// What an overlay entry or a route carries over: the whole install but Material's words. Those come in a
-  /// `Localizations`, whose box would stand between the overlay and an entry placed by a `Positioned` (a reorderable
-  /// row's lifted copy) and break it; Comic's own routes add the localizations where they open ([comicMaterialWords]).
+  /// What an overlay entry or a route carries over: the whole install.
   @override
   Widget wrap(BuildContext context, Widget child) => ComicTheme._scope(
     data: data,
-    child: _ComicInstall(data: data, words: false, child: child),
+    child: _ComicInstall(data: data, child: child),
   );
   @override
   bool updateShouldNotify(ComicTheme oldWidget) {
@@ -2244,55 +2216,13 @@ class _FieldTrouble extends InheritedWidget {
   bool updateShouldNotify(_FieldTrouble oldWidget) => error != oldWidget.error;
 }
 
-/// Supplies missing Material and Cupertino localizations to an overlay route.
-@Deprecated(
-  'ComicApp and ComicTheme install the localizations Comic\'s parts need; an app\'s own Material and Cupertino widgets '
-  'take flutter_localizations\' delegates. This was deprecated in comic_ui 4.1.0 and goes in 5.0.',
-)
-List<LocalizationsDelegate<dynamic>> comicMaterialWords(BuildContext context) {
-  if (Localizations.maybeLocaleOf(context) == null) return const [];
-  return [
-    if (Localizations.of<MaterialLocalizations>(
-          context,
-          MaterialLocalizations,
-        ) ==
-        null)
-      comicMaterialWordsDelegate,
-    if (Localizations.of<CupertinoLocalizations>(
-          context,
-          CupertinoLocalizations,
-        ) ==
-        null)
-      comicCupertinoWordsDelegate,
-  ];
-}
-
 class _ComicInstall extends StatelessWidget {
-  const _ComicInstall({
-    required this.data,
-    required this.child,
-    this.words = true,
-  });
+  const _ComicInstall({required this.data, required this.child});
   final ComicThemeData data;
   final Widget child;
-  final bool words;
   @override
   Widget build(BuildContext context) {
     Widget under = child;
-    final List<LocalizationsDelegate<dynamic>> material = words
-        ? comicMaterialWords(context)
-        : const [];
-    if (material.isNotEmpty) {
-      // Localizations sets a direction from its words; the app's own direction, in force here, stands under it.
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: material,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     // The theme's tap floors; with none given, Comic's (40 for a finger and a pointer alike) unless the app declares its
     // own above.
     if (data.tapTargets case final targets?) {
@@ -2799,13 +2729,6 @@ const Map<int, Color> _ownNightWords = {
   0xFFFFD83A: Color(0xFFA0A1AC),
   0xFFFFA7AB: Color(0xFF9C9DA8),
 };
-
-/// The same as [comicDisabledTextColors].
-@Deprecated(
-  'Use comicDisabledTextColors. This was deprecated in comic_ui 4.1.0.',
-)
-Map<int, Color>? comicOwnWords(ComicColors colors) =>
-    comicDisabledTextColors(colors);
 
 /// The colours [colors] keeps for its disabled words by the fill under them, keyed by the fill's ARGB: Comic's own
 /// palette's, else none. Hidden from the barrel.

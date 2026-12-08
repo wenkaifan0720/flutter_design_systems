@@ -32,15 +32,11 @@ class ComicTrack extends StatelessWidget {
   const ComicTrack({
     super.key,
     required this.shape,
-    BorderSide? side,
-    @Deprecated('Use side. This was deprecated in comic_ui 4.1.0.')
-    BorderSide? rim,
+    required this.side,
     required this.fill,
     required this.cells,
     this.thumb,
-    int? selectedIndex,
-    @Deprecated('Use selectedIndex. This was deprecated in comic_ui 4.1.0.')
-    int? lit,
+    this.selectedIndex,
     this.gap = ComicTrack.inset,
     this.equal = true,
     this.stackWhenNarrow = false,
@@ -48,9 +44,7 @@ class ComicTrack extends StatelessWidget {
     this.cellWidth,
     this.grow = const {},
     this.minHeight,
-  }) : assert(side != null || rim != null, 'A ComicTrack needs a side.'),
-       side = side ?? rim ?? BorderSide.none,
-       selectedIndex = selectedIndex ?? lit;
+  });
 
   /// The gap between the thumb and the inside of the track's border.
   static const double inset = 2;
@@ -61,10 +55,6 @@ class ComicTrack extends StatelessWidget {
   /// The trough's border.
   final BorderSide side;
 
-  /// The trough's border.
-  @Deprecated('Use side. This was deprecated in comic_ui 4.1.0.')
-  BorderSide get rim => side;
-
   /// The trough's fill.
   final Color fill;
 
@@ -73,10 +63,6 @@ class ComicTrack extends StatelessWidget {
 
   /// The chosen cell, from zero; null draws no thumb.
   final int? selectedIndex;
-
-  /// The chosen cell, from zero; null draws no thumb.
-  @Deprecated('Use selectedIndex. This was deprecated in comic_ui 4.1.0.')
-  int? get lit => selectedIndex;
 
   /// The space between the border and a cell's surface.
   final double gap;
@@ -172,15 +158,12 @@ class ComicTrough extends StatelessWidget {
   const ComicTrough({
     super.key,
     required this.shape,
-    BorderSide? side,
-    @Deprecated('Use side. This was deprecated in comic_ui 4.1.0.')
-    BorderSide? rim,
+    required this.side,
     required this.fill,
     required this.child,
     this.clip = false,
     this.thumb,
-  }) : assert(side != null || rim != null, 'A ComicTrough needs a side.'),
-       side = side ?? rim ?? BorderSide.none;
+  });
 
   /// The chosen cell's fill, which a focused chosen cell pops on.
   final Color? thumb;
@@ -190,10 +173,6 @@ class ComicTrough extends StatelessWidget {
 
   /// The trough's border, drawn over the child.
   final BorderSide side;
-
-  /// The trough's border, drawn over the child.
-  @Deprecated('Use side. This was deprecated in comic_ui 4.1.0.')
-  BorderSide get rim => side;
 
   /// The trough's fill.
   final Color fill;
@@ -848,17 +827,9 @@ class _RenderCells extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// The same as [comicFieldTextStart].
-@Deprecated('Use comicFieldTextStart. This was deprecated in comic_ui 4.1.0.')
-const double comicFieldWords = comicFieldTextStart;
-
 /// Where a boxed control's words start inside its box, before density: a text field's 16 inside its 2.5 border. Fields,
 /// selects and choices stacked in a panel share it, so their words stand on one inner keyline.
 const double comicFieldTextStart = 16 + 2.5;
-
-/// The same as [comicFieldTextStartAt].
-@Deprecated('Use comicFieldTextStartAt. This was deprecated in comic_ui 4.1.0.')
-double comicFieldWordsAt(ComicThemeData t) => comicFieldTextStartAt(t);
 
 /// [comicFieldTextStart] under [t]'s density.
 double comicFieldTextStartAt(ComicThemeData t) => t.density
@@ -934,13 +905,6 @@ class ComicButtonWidthLimit extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The same as [ComicButtonWidthLimit].
-@Deprecated('Use ComicButtonWidthLimit. This was deprecated in comic_ui 4.1.0.')
-class ComicButtonRoom extends ComicButtonWidthLimit {
-  /// Creates a [ComicButtonRoom].
-  const ComicButtonRoom({super.key, required super.child});
-}
-
 class _RenderButtonRoom extends RenderShiftedBox {
   _RenderButtonRoom(this._wide, this._direction) : super(null);
 
@@ -1002,15 +966,6 @@ class _RenderButtonRoom extends RenderShiftedBox {
 /// A one-line field's words: what [ComicTrack.fieldHeight] makes space for.
 TextStyle comicFieldText(ComicThemeData t) =>
     t.type.text(16, 1.3, weight: FontWeight.w600);
-
-/// The same as [comicOneLineHeight].
-@Deprecated('Use comicOneLineHeight. This was deprecated in comic_ui 4.1.0.')
-double comicWordsRoom(
-  BuildContext context,
-  TextStyle style,
-  double rim, {
-  double capHeight = 0.7,
-}) => comicOneLineHeight(context, style, rim, capHeight: capHeight);
 
 /// The height a one-line part takes for its text in [style], at the text size in force at [context], to keep their
 /// glyphs [ComicSpace.tight] clear of an outline [borderWidth] wide, with their capitals ([capHeight] of the size) on its

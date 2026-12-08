@@ -7,11 +7,7 @@ import 'package:flutter/widgets.dart';
 
 /// Which rows of a group are highlighted, so the rules beside them stand aside. A rule reads the highlighted rows' places as it
 /// paints, after every row has its place, and repaints when a row is highlighted or stops being.
-typedef ComicRowHighlights = ComicRowLights;
-
-/// The same as [ComicRowHighlights], under its old name.
-@Deprecated('Use ComicRowHighlights. This was deprecated in comic_ui 4.1.0.')
-class ComicRowLights extends ChangeNotifier {
+class ComicRowHighlights extends ChangeNotifier {
   RenderBox? _anchor;
   final Set<RenderBox> _highlighted = {};
   bool _disposed = false;
@@ -64,11 +60,9 @@ class ComicRowFrame extends InheritedWidget {
     super.key,
     required this.shape,
     this.reach = EdgeInsets.zero,
-    ComicRowHighlights? highlights,
-    @Deprecated('Use highlights. This was deprecated in comic_ui 4.1.0.')
-    ComicRowLights? lights,
+    this.highlights,
     required super.child,
-  }) : highlights = highlights ?? lights;
+  });
 
   /// Leaves [child] out of the group's frame: a row inside another row's layout keeps its own.
   const ComicRowFrame.off({super.key, required super.child})
@@ -85,10 +79,6 @@ class ComicRowFrame extends InheritedWidget {
   /// The group's highlighted rows.
   final ComicRowHighlights? highlights;
 
-  /// The group's highlighted rows.
-  @Deprecated('Use highlights. This was deprecated in comic_ui 4.1.0.')
-  ComicRowLights? get lights => highlights;
-
   static ComicRowFrame? _of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicRowFrame>();
 
@@ -102,11 +92,6 @@ class ComicRowFrame extends InheritedWidget {
   /// The nearest group's highlighted rows.
   static ComicRowHighlights? highlightsOf(BuildContext context) =>
       _of(context)?.highlights;
-
-  /// The nearest group's highlighted rows.
-  @Deprecated('Use highlightsOf. This was deprecated in comic_ui 4.1.0.')
-  static ComicRowLights? lightsOf(BuildContext context) =>
-      highlightsOf(context);
 
   /// Whether the row stands in another row's layout, beside that row's action ([ComicRowFrame.off]).
   static bool besideAction(BuildContext context) {
@@ -492,26 +477,6 @@ class ComicRowHighlight extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The same as [ComicRowHighlight].
-@Deprecated('Use ComicRowHighlight. This was deprecated in comic_ui 4.1.0.')
-class ComicRowLit extends ComicRowHighlight {
-  /// Marks [child] highlighted in [lights] while [lit].
-  const ComicRowLit({
-    super.key,
-    required ComicRowLights lights,
-    required bool lit,
-    required super.child,
-  }) : super(highlights: lights, highlighted: lit);
-
-  /// The group's highlighted rows.
-  @Deprecated('Use highlights. This was deprecated in comic_ui 4.1.0.')
-  ComicRowLights get lights => highlights;
-
-  /// Whether the row is highlighted.
-  @Deprecated('Use highlighted. This was deprecated in comic_ui 4.1.0.')
-  bool get lit => highlighted;
-}
-
 /// The render object of [ComicRowHighlight].
 class RenderComicRowHighlight extends RenderProxyBox {
   /// Marks its row highlighted in [highlights] while [highlighted].
@@ -565,21 +530,4 @@ class RenderComicRowHighlight extends RenderProxyBox {
     _marked = null;
     super.detach();
   }
-}
-
-/// The same as [RenderComicRowHighlight].
-@Deprecated(
-  'Use RenderComicRowHighlight. This was deprecated in comic_ui 4.1.0.',
-)
-class RenderComicRowLit extends RenderComicRowHighlight {
-  /// Marks its row highlighted in [lights] while [lit].
-  RenderComicRowLit(super.lights, super.lit);
-
-  /// The group's highlighted rows.
-  @Deprecated('Use highlights. This was deprecated in comic_ui 4.1.0.')
-  set lights(ComicRowLights value) => highlights = value;
-
-  /// Whether the row is highlighted.
-  @Deprecated('Use highlighted. This was deprecated in comic_ui 4.1.0.')
-  set lit(bool value) => highlighted = value;
 }

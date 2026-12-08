@@ -2,13 +2,12 @@
 // in the theme's text face, so a typeface an app gives reaches them; the dials 0.2.0 deprecates
 // (rounded corners, a free motion, a type scale, free stroke widths) still do what they did until they go; and a part
 // whose style resolves a see-through fill or overlay draws it as given (Comic's own inks stay flat and opaque).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart' show comicRounded;
 
-Widget _under(ComicThemeData data, Widget child) => MaterialApp(
+Widget _under(ComicThemeData data, Widget child) => ComicApp(
   home: ComicTheme(
     data: data,
     child: Center(child: child),

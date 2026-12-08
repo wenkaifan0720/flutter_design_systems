@@ -1,7 +1,6 @@
 // A segmented choice hugs its segments, or with expandedInsets (Material's SegmentedButton's name) fills its row less
 // those insets: the Appearance and Density choices of one settings column end on one edge, where Appearance hugged its
 // three short labels and Density filled the column.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 // ignore: implementation_imports
@@ -41,7 +40,7 @@ Future<void> _settings(
         size: Size(width, 900),
         textScaler: TextScaler.linear(scale),
       ),
-      child: MaterialApp(
+      child: ComicApp(
         localizationsDelegates: const [
           RawWidgetsLocalizations.delegate,
           ComicLocalizations.delegate,
@@ -192,7 +191,7 @@ void main() {
   testWidgets('in an unbounded row it hugs', (tester) async {
     await tester.runAsync(comicLoadFonts);
     await tester.pumpWidget(
-      MaterialApp(
+      ComicApp(
         localizationsDelegates: const [
           RawWidgetsLocalizations.delegate,
           ComicLocalizations.delegate,

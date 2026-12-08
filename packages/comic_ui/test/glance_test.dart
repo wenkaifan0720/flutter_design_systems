@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/raised.dart'
     show ComicRaisedFrame, ComicMenuRowBox;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +24,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       builder: (context, child) => RepaintBoundary(
         key: _root,
         child: Directionality(

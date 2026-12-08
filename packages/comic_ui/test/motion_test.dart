@@ -9,8 +9,6 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:comic_ui/comic_ui.dart';
 
 // ignore_for_file: avoid_relative_lib_imports
@@ -131,7 +129,7 @@ void main() {
           await probe(tester, 'a page pushed', () async {
             unawaited(
               Navigator.of(tester.element(form)).push(
-                MaterialPageRoute<void>(
+                ComicPageRoute<void>(
                   builder: (context) => BookPage(book: book, onRemove: (_) {}),
                 ),
               ),
@@ -221,12 +219,11 @@ void main() {
       tester.view.physicalSize = const Size(390, 600);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        RepaintBoundary(
+        const RepaintBoundary(
           key: _shot,
-          child: MaterialApp(
+          child: ComicApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, child) => ComicHost(child: child!),
-            home: const ComicScaffold(body: _Parts()),
+            home: ComicScaffold(body: _Parts()),
           ),
         ),
       );

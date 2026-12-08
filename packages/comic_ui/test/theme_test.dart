@@ -2,7 +2,6 @@
 // review, as for every look in 2.0: no contrast number here, and an app's own colours print as given.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -20,16 +19,16 @@ final _custom = <String, ComicThemeData Function(Brightness)>{
   ),
   'custom-pale': (b) => ComicThemeData.from(
     primary: const Color(0xffeeeeee),
-    caption: Colors.white,
+    caption: const Color(0xFFFFFFFF),
     shade: const Color(0xffdddddd),
-    background: Colors.white,
+    background: const Color(0xFFFFFFFF),
     brightness: b,
   ),
   'custom-dark': (b) => ComicThemeData.from(
     primary: const Color(0xff170e29),
     caption: const Color(0xff271933),
     shade: const Color(0xff121212),
-    background: Colors.black,
+    background: const Color(0xFF000000),
     brightness: b,
   ),
   'custom-grey': (b) => ComicThemeData.from(

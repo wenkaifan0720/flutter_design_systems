@@ -5,7 +5,6 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 class _Part {
@@ -695,7 +694,7 @@ Future<Uint8List> _capture(
     child: SizedBox(width: 390, child: child),
   );
   final page = row == null
-      ? MaterialApp(home: _host(night, style, content))
+      ? ComicApp(home: _host(night, style, content))
       : _app(night, style, content);
   await t.pumpWidget(RepaintBoundary(key: key, child: page));
   await t.pump(const Duration(milliseconds: 700));
@@ -1044,7 +1043,7 @@ void main() {
           ),
         ),
       ]) {
-        await t.pumpWidget(MaterialApp(home: _host(night, style, field)));
+        await t.pumpWidget(ComicApp(home: _host(night, style, field)));
         await t.pump(const Duration(milliseconds: 700));
         final sides = <BorderSide>[
           for (final widget in t.widgetList<DecoratedBox>(

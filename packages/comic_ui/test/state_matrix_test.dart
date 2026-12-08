@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -36,7 +35,7 @@ Future<_Shot> _take(WidgetTester tester) async {
 
 Future<_Shot> _paint(WidgetTester tester, MatrixRow row, Widget child) async {
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       home: ComicHost(
         brightness: Brightness.light,
         child: Align(

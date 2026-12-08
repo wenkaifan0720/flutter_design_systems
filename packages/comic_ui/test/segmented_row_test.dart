@@ -1,7 +1,6 @@
 // A segmented choice stands in one row while its labels fit side by side whole: the room beside each label gives
 // (down to 8 a side) before the segments stack. Compact / Comfortable / Standard at 390 is one row, where it
 // once became a stack of three full-width rows though "Standard" is shorter than "Comfortable". Labels that don't fit even with that least room still stack, at the reader's text size.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -25,7 +24,7 @@ Future<void> _settings(
         size: Size(width, 900),
         textScaler: TextScaler.linear(scale),
       ),
-      child: MaterialApp(
+      child: ComicApp(
         localizationsDelegates: const [
           RawWidgetsLocalizations.delegate,
           ComicLocalizations.delegate,

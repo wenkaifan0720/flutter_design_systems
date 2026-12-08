@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -28,13 +27,11 @@ Widget _list(_Kind kind, List<FocusNode> nodes) {
         trailing: const ComicTag(Text('Done')),
         onTap: () => Navigator.of(context).push(
           PageRouteBuilder<void>(
-            pageBuilder: (context, _, _) => Scaffold(
-              body: Center(
-                child: ComicButton(
-                  autofocus: true,
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Save'),
-                ),
+            pageBuilder: (context, _, _) => Center(
+              child: ComicButton(
+                autofocus: true,
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Save'),
               ),
             ),
           ),

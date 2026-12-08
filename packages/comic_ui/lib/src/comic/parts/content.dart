@@ -2,10 +2,6 @@
 // does so for a Text child, and lays out any other widget as given under the same text style.
 import 'package:flutter/widgets.dart';
 
-/// The same as [comicTextOf].
-@Deprecated('Use comicTextOf. This was deprecated in comic_ui 4.1.0.')
-String? comicWordsOf(Widget? child) => comicTextOf(child);
-
 /// The text [child] spells: a Text's own, a rich Text's plain text, or null for any other widget.
 String? comicTextOf(Widget? child) => switch (child) {
   Text(data: final data?) => data,

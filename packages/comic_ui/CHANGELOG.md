@@ -1,3 +1,65 @@
+## 5.0.0
+
+Comic on ui_core alone, without Material: comic_ui no longer depends on material_ui or cupertino_ui, `ComicApp` and
+`ComicTheme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated are gone. Nothing Comic
+draws changes. Comic joins the family's 5.0, its one planned major: every breaking change is here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `ComicApp` and `ComicTheme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `ComicApp` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const ComicApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: PanelsPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** comic_ui depends on ui_core and lucide_icons_flutter; an app that used
+  material_ui or cupertino_ui through comic_ui names them in its own pubspec.
+- **A `ComicSheetPage` lays no Material under its screen.** 4.x put a transparent Material round the screen a sheet
+  raises, so a Material widget there (an `InkWell`, a `ListTile`) found one; 5.0 gives the screen the same text style
+  and nothing else. A sheet whose screen holds such widgets puts its own `Material(type: MaterialType.transparency)`
+  round them.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones):
+  `ComicColors.currentUserTint` is `currentUserBackground`; `ComicThemeData.rim()` is `borderWidth()`; `comicRim` and
+  `comicFilledRim` are `comicBorderSide` and `comicFilledBorderSide`; `rim` on `ComicTrack` and `ComicTrough` is `side`,
+  and `ComicTrack.lit` is `selectedIndex`; `wordsAt` on `ComicCaption`, `ComicMenu` and `ComicChoiceBox` is `textStart`;
+  `ComicBeside.minWords` is `minTextWidth`; `comicDisabledRowSide(ink:)` is `color:`; `ComicBalloon.room` is
+  `reserveTailSpace`; `ComicSegments.air` is `labelPadding`. In `comic_parts.dart`, `comicWordsStyle`, `comicWordsOf`,
+  `comicBalloonFormRoom`, `comicFieldListWords`, `comicFieldWords`, `comicFieldWordsAt`, `comicWordsRoom`,
+  `comicOwnWords` and `comicScaleWordsMost` are `comicTextStyle`, `comicTextOf`, `comicBalloonFormPadding`,
+  `comicFieldListTextStart`, `comicFieldTextStart`, `comicFieldTextStartAt`, `comicOneLineHeight`,
+  `comicDisabledTextColors` and `comicScaleLabelsMost`; `ComicButtonRoom` is `ComicButtonWidthLimit`; `ComicRowLit`,
+  `RenderComicRowLit` and `ComicRowLights` are `ComicRowHighlight`, `RenderComicRowHighlight` and `ComicRowHighlights`
+  (a class now, no longer a typedef), `lit` is `highlighted` and `lights` is `highlights`, also on `ComicRowFrame`,
+  whose `lightsOf` is `highlightsOf`; and `comicWidgetsWordsDelegate` is ui_core's
+  `RawWidgetsLocalizations.widgetsDelegate` (below).
+- **`comicMaterialWordsDelegate`, `comicCupertinoWordsDelegate` and `comicMaterialWords` are gone** (deprecated in
+  4.1.0), with no replacement: the delegates above are what an app with Material or Cupertino widgets gives.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x gave them in English, read right to left in
+  Arabic, Persian, Hebrew and Urdu; a reorderable list's actions, say, are now read in the reader's language.
+  `comicWidgetsLocalizationsDelegate` is now ui_core's `RawWidgetsLocalizations.widgetsDelegate` and is deprecated for
+  it (`dart fix --apply` moves it); it goes in 6.0.
+- **Required again.** `ComicColors(currentUserBackground:)`, `ComicTrack(side:)`, `ComicTrough(side:)` and
+  `ComicRowHighlight(highlights:, highlighted:)` are required, as their old names were in 4.0.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

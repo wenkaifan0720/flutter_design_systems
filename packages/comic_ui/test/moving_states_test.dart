@@ -2,7 +2,6 @@
 // hover and a keyboard focus on each everyday control, by day and by night, and a sheet halfway up. No shadow, glow
 // or rim is cut flat by a clip round it in any of them; the check reads only the casts that reach the control
 // (near:), so a long page costs nothing.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -32,7 +31,7 @@ void main() {
     'link': () => ComicLink(const Text('Read the issue'), onPressed: () {}),
   };
 
-  Widget app(Brightness brightness, Widget child) => MaterialApp(
+  Widget app(Brightness brightness, Widget child) => ComicApp(
     home: ComicHost(
       light: ComicThemeData.offset(),
       dark: ComicThemeData.offset(Brightness.dark),

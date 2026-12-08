@@ -3,7 +3,6 @@
 // words: "Changes saved" and its dismiss made a tall box.
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _page = GlobalKey();
 
@@ -18,7 +17,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: ComicHost(

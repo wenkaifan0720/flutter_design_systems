@@ -1415,23 +1415,16 @@ class ComicBeside extends MultiChildRenderObjectWidget {
     required Widget object,
     required Widget child,
     this.gap = 16,
-    double minTextWidth = 140,
-    @Deprecated('Use minTextWidth. This was deprecated in comic_ui 4.1.0.')
-    double? minWords,
+    this.minTextWidth = 140,
     this.maxObject = .42,
     this.objectAtEnd = false,
-  }) : minTextWidth = minWords ?? minTextWidth,
-       super(children: [object, child]);
+  }) : super(children: [object, child]);
 
   /// Space between adjacent children in logical pixels.
   final double gap;
 
   /// The minimum width kept for the text before the object moves above it.
   final double minTextWidth;
-
-  /// The minimum width kept for the text.
-  @Deprecated('Use minTextWidth. This was deprecated in comic_ui 4.1.0.')
-  double get minWords => minTextWidth;
 
   /// The maximum width reserved for the object beside its text.
   final double maxObject;

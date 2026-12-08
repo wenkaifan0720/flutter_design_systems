@@ -9,7 +9,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -38,7 +37,7 @@ Future<void> _pumpLive(
   addTearDown(tester.view.reset);
   final page = livePages.firstWhere((p) => p.id == id);
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       key: ValueKey('$id/$width/${brightness.name}'),
       debugShowCheckedModeBanner: false,
       home: ComicHost(

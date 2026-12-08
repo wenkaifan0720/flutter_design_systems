@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -51,7 +50,7 @@ Widget _host(
   bool accessible = false,
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
-}) => MaterialApp(
+}) => ComicApp(
   localizationsDelegates: const [_Delegate(), _SharedDelegate()],
   builder: (context, home) => ComicTheme(
     data: ComicThemeData.offset(),
@@ -64,7 +63,7 @@ Widget _host(
       child: Directionality(textDirection: direction, child: home!),
     ),
   ),
-  home: Scaffold(body: child),
+  home: Align(alignment: Alignment.topLeft, child: child),
 );
 
 void main() {
@@ -236,9 +235,10 @@ void main() {
             builder: (context) => ComicButton(
               onPressed: () => unawaited(
                 Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => Scaffold(
-                      body: ComicButton(
+                  ComicPageRoute<void>(
+                    builder: (context) => Align(
+                      alignment: Alignment.topLeft,
+                      child: ComicButton(
                         onPressed: () => raise(context),
                         child: const Text('Raise'),
                       ),

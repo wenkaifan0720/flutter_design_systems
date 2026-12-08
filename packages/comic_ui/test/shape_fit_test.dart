@@ -1,5 +1,4 @@
 // Every shipped shape set must contain the painted content it surrounds.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -165,7 +164,7 @@ void main() {
                   density: density,
                 )).copyWith(shapes: shapes);
                 await tester.pumpWidget(
-                  MaterialApp(
+                  ComicApp(
                     home: ComicTheme(
                       data: theme,
                       child: MediaQuery(

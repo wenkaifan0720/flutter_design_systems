@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -48,22 +47,23 @@ void main() {
     () {
       final own = ComicStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.pressed) ? Colors.red : null,
+          (s) =>
+              s.contains(WidgetState.pressed) ? const Color(0xFFF44336) : null,
         ),
       );
       const component = ComicStyle(
-        backgroundColor: WidgetStatePropertyAll(Colors.blue),
+        backgroundColor: WidgetStatePropertyAll(Color(0xFF2196F3)),
       );
       expect(
         ComicStyleOf([own, component], const {}).backgroundColor,
-        Colors.blue,
+        const Color(0xFF2196F3),
       );
       expect(
         ComicStyleOf(
           [own, component],
           const {WidgetState.pressed},
         ).backgroundColor,
-        Colors.red,
+        const Color(0xFFF44336),
       );
       expect(own.copyWith(), own);
       expect(own.merge(component).backgroundColor, own.backgroundColor);
@@ -74,14 +74,16 @@ void main() {
     () {
       final pressed = ComicStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.pressed) ? Colors.red : null,
+          (states) => states.contains(WidgetState.pressed)
+              ? const Color(0xFFF44336)
+              : null,
         ),
       );
       const fallback = ComicStyle(
-        backgroundColor: WidgetStatePropertyAll(Colors.blue),
-        foregroundColor: WidgetStatePropertyAll(Colors.white),
-        sideColor: WidgetStatePropertyAll(Colors.black),
-        overlayColor: WidgetStatePropertyAll(Colors.transparent),
+        backgroundColor: WidgetStatePropertyAll(Color(0xFF2196F3)),
+        foregroundColor: WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+        sideColor: WidgetStatePropertyAll(Color(0xFF000000)),
+        overlayColor: WidgetStatePropertyAll(Color(0x00000000)),
         side: WidgetStatePropertyAll(BorderSide(width: 3)),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
@@ -97,10 +99,10 @@ void main() {
       final forwarded = ComicStyle.layered(layers);
       layers.clear();
       final rest = ComicStyleOf([forwarded], const {});
-      expect(rest.backgroundColor, Colors.blue);
-      expect(rest.foregroundColor, Colors.white);
-      expect(rest.sideColor, Colors.black);
-      expect(rest.overlayColor!.resolve({}), Colors.transparent);
+      expect(rest.backgroundColor, const Color(0xFF2196F3));
+      expect(rest.foregroundColor, const Color(0xFFFFFFFF));
+      expect(rest.sideColor, const Color(0xFF000000));
+      expect(rest.overlayColor!.resolve({}), const Color(0x00000000));
       expect(rest.side, const BorderSide(width: 3));
       expect(
         rest.shape,
@@ -112,7 +114,10 @@ void main() {
       expect(rest.minimumSize, const Size(56, 48));
       expect(rest.textStyle, const TextStyle(fontSize: 18));
       expect(rest.iconSize, 20);
-      expect(rest.at({WidgetState.pressed}).backgroundColor, Colors.red);
+      expect(
+        rest.at({WidgetState.pressed}).backgroundColor,
+        const Color(0xFFF44336),
+      );
       expect(ComicStyle.layered([null]).isEmpty, isTrue);
       expect(
         ComicStyle.layered([pressed]).backgroundColor,
@@ -127,7 +132,7 @@ void main() {
   test('style and stroke interpolation preserves unset endpoint slots', () {
     const unset = ComicStyle();
     const styled = ComicStyle(
-      backgroundColor: WidgetStatePropertyAll(Colors.red),
+      backgroundColor: WidgetStatePropertyAll(Color(0xFFF44336)),
     );
     expect(ComicStyle.lerp(unset, styled, 0), same(unset));
     expect(ComicStyle.lerp(unset, styled, 1), same(styled));
@@ -135,7 +140,7 @@ void main() {
     expect(ComicStyle.lerp(styled, null, 1), isNull);
     expect(
       ComicStyle.lerp(unset, styled, .75)!.backgroundColor!.resolve({}),
-      Colors.red,
+      const Color(0xFFF44336),
     );
     final own = ComicThemeData.offset();
     final heavy = own.copyWith(
@@ -163,7 +168,7 @@ void main() {
           ),
           components: const ComicComponentThemes(
             chipStyle: ComicStyle(
-              backgroundColor: WidgetStatePropertyAll(Colors.red),
+              backgroundColor: WidgetStatePropertyAll(Color(0xFFF44336)),
             ),
           ),
         )).copyWith(
@@ -175,7 +180,7 @@ void main() {
     for (final derived in [
       theme.atWidth(1200),
       theme.dotted,
-      theme.lettersOn(Colors.white),
+      theme.lettersOn(const Color(0xFFFFFFFF)),
     ]) {
       expect(derived.shapes, theme.shapes);
       expect(derived.shapeScheme, theme.shapeScheme);
@@ -206,9 +211,9 @@ void main() {
     (
       'pale',
       const Color(0xffeeeeee),
-      Colors.white,
+      const Color(0xFFFFFFFF),
       const Color(0xffdddddd),
-      Colors.white,
+      const Color(0xFFFFFFFF),
     ),
     (
       'grey',
@@ -256,7 +261,7 @@ void main() {
       final theme = ComicTheme(data: data, child: const SizedBox());
       expect(theme, isA<InheritedTheme>());
       await tester.pumpWidget(
-        MaterialApp(
+        ComicApp(
           home: ComicTheme(
             data: data,
             child: Builder(

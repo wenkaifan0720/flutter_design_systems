@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'app_host.dart';
-import 'parts/platform_words.dart';
 import 'knobs.dart' show ComicDensity;
 import 'localizations.dart';
 import 'theme.dart';
@@ -13,8 +12,9 @@ import 'theme.dart';
 /// [ComicHost] (the theme for the brightness in force, the toaster, the page's background and its text), raises each route
 /// and named route in Comic's panel wipe ([ComicPageRoute], the iOS swipe back included), gives Hero flights their
 /// controller, scrolls with Comic's bar ([ComicScrollBehavior], which the theme installs), and gives the parts their
-/// words: ui_core's [RawWidgetsLocalizations] and [ComicLocalizations] in the reader's language, and the Material and
-/// Cupertino words a text field's selection menu reads. An app needs no other app widget and no Material import.
+/// words: ui_core's words and Flutter's widget words ([RawWidgetsLocalizations.delegates]) and [ComicLocalizations], in
+/// the reader's language. An app needs no other app widget and no Material import. Material or Cupertino widgets of
+/// the app's own under it read their own words: the app adds their delegates to [localizationsDelegates].
 ///
 /// [theme] and [darkTheme] are the themes in light and dark mode; either left out is [palette] in that brightness
 /// (Comic's own print run when [palette] is null). [brightness] pins one; null follows the device. [density], when
@@ -193,7 +193,7 @@ class ComicApp extends StatefulWidget {
   final Locale? locale;
 
   /// The app's own delegates, ahead of Comic's: one for a type Comic also
-  /// gives (Material's words, say) is the one used.
+  /// gives (Flutter's widget words, say) is the one used.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -293,15 +293,10 @@ class _ComicAppState extends State<ComicApp> {
       widget.routerDelegate != null || widget.routerConfig != null;
 
   // The app's delegates first (the first of a type is the one loaded), then
-  // ui_core's words, Comic's own and the Material and Cupertino words Comic's
-  // text field and its selection menu read.
+  // ui_core's words and Flutter's widget words, both in ui_core's languages.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    ComicLocalizations.delegate,
-    comicWidgetsLocalizationsDelegate,
-    comicMaterialWordsDelegate,
-    comicCupertinoWordsDelegate,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   Color get _color =>

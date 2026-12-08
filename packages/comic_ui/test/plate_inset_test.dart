@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
@@ -73,7 +72,7 @@ void main() {
         );
         const shot = ValueKey('stacked segments');
         await t.pumpWidget(
-          MaterialApp(
+          ComicApp(
             home: ComicTheme(
               data: theme,
               child: MediaQuery(
@@ -144,7 +143,7 @@ void main() {
             const shot = ValueKey('print');
             final rtl = direction == TextDirection.rtl;
             await t.pumpWidget(
-              MaterialApp(
+              ComicApp(
                 home: ComicTheme(
                   data: theme,
                   child: Directionality(

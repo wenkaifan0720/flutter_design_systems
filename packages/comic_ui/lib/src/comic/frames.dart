@@ -67,18 +67,12 @@ class ComicCaption extends StatelessWidget {
     this.tone = ComicSpeaker.narrator,
     this.free = false,
     this.tight = false,
-    double? textStart,
-    @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
-    double? wordsAt,
-  }) : textStart = textStart ?? wordsAt;
+    this.textStart,
+  });
 
   /// How far in from the caption's start edge its text begins. A panel sets it to its own inset, so the caption's text
   /// lines up with its rows' text. Null keeps the caption's own padding.
   final double? textStart;
-
-  /// How far in from the caption's start edge its text begins.
-  @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
-  double? get wordsAt => textStart;
 
   /// Surface appearance above the badge theme.
   ///

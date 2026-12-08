@@ -1,8 +1,8 @@
 import 'dart:ui' show Tristate, SemanticsValidationResult;
 
 // Public call shapes used by a generated app, including runtime adapters.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';
@@ -19,13 +19,13 @@ void main() {
       ComicNavItem(
         label: 'Home',
         short: 'Home',
-        icon: const Icon(Icons.home),
+        icon: const Icon(LucideIcons.house),
         onPressed: () => itemPresses++,
       ),
       ComicNavItem(
         label: 'Saved',
         short: 'Saved',
-        icon: const Icon(Icons.bookmark),
+        icon: const Icon(LucideIcons.bookmark),
         onPressed: () => itemPresses++,
       ),
     ];
@@ -83,13 +83,17 @@ void main() {
   ) async {
     var calls = 0;
     final action = ComicAppAction(
-      icon: const Icon(Icons.add),
+      icon: const Icon(LucideIcons.plus),
       label: 'New',
       onPressed: () => calls++,
     );
     const destinations = [
-      ComicNavItem(label: 'Home', short: 'Home', icon: Icon(Icons.home)),
-      ComicNavItem(label: 'Saved', short: 'Saved', icon: Icon(Icons.bookmark)),
+      ComicNavItem(label: 'Home', short: 'Home', icon: Icon(LucideIcons.house)),
+      ComicNavItem(
+        label: 'Saved',
+        short: 'Saved',
+        icon: Icon(LucideIcons.bookmark),
+      ),
     ];
     for (var count = 0; count <= destinations.length; count++) {
       await tester.pumpWidget(

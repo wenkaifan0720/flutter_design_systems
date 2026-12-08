@@ -62,13 +62,6 @@ enum ComicBalloonForm {
   jagged,
 }
 
-/// The same as [comicBalloonFormPadding].
-@Deprecated(
-  'Use comicBalloonFormPadding. This was deprecated in comic_ui 4.1.0.',
-)
-EdgeInsets comicBalloonFormRoom(ComicBalloonForm form) =>
-    comicBalloonFormPadding(form);
-
 /// Space inside [form]'s body that words keep clear of, past a rounded box's: an oval's and a cloud's curve, a shout's
 /// points.
 EdgeInsets comicBalloonFormPadding(ComicBalloonForm form) => switch (form) {
@@ -445,13 +438,11 @@ class ComicBalloon extends StatelessWidget {
     this.tail = ComicTail.bottomStart,
     this.tailAt,
     bool? reserveTailSpace,
-    @Deprecated('Use reserveTailSpace. This was deprecated in comic_ui 4.1.0.')
-    bool? room,
     this.fill = false,
     this.small = false,
     this.form,
     this.child,
-  }) : reserveTailSpace = reserveTailSpace ?? room ?? true;
+  }) : reserveTailSpace = reserveTailSpace ?? true;
 
   /// The body's form: a rounded box (Comic's own), an oval, a thought's cloud or a shout's points. Null takes the form
   /// of a [ComicBalloonBorder] the balloon's style or [ComicComponentThemes.balloonStyle] gives as its shape, else the
@@ -479,10 +470,6 @@ class ComicBalloon extends StatelessWidget {
 
   /// Reserves layout space for the balloon's tail.
   final bool reserveTailSpace;
-
-  /// Reserves layout space for the balloon's tail.
-  @Deprecated('Use reserveTailSpace. This was deprecated in comic_ui 4.1.0.')
-  bool get room => reserveTailSpace;
 
   /// Whether or how the component fills its available space.
   final bool fill;

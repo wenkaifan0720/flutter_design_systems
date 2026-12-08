@@ -2,7 +2,6 @@
 // step and both bottom corners another, never a diagonal or one-corner cut.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/kit_gallery/live_pages.dart';
@@ -14,7 +13,7 @@ void main() {
     tester.view.physicalSize = const Size(1440, 2400);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      ComicApp(
         home: ComicHost(
           brightness: Brightness.light,
           child: livePageBody(livePages.firstWhere((p) => p.id == 'overview')),

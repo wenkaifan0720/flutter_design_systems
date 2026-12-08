@@ -3,7 +3,6 @@
 // pushed on a place keeps the masthead while the tab bar steps away, and back pops it; a toast stands above the bar.
 import 'dart:ui' show SemanticsRole;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -47,7 +46,7 @@ Widget _root(String name) => Builder(
       children: [
         ComicButton.filled(
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            ComicPageRoute<void>(
               builder: (context) => const ComicScaffold(
                 topBar: ComicAppBar(title: Text('Detail')),
                 body: Text('Detail body'),

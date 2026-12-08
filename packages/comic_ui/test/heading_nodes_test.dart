@@ -3,7 +3,6 @@
 // set round the app and its panes (F6 between panes) add no node of their own
 // for the two to merge into.
 import 'package:comic_ui/comic_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,7 +45,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         await tester.pumpWidget(
-          MaterialApp(
+          ComicApp(
             builder: (context, child) =>
                 ComicHost(light: ComicThemeData.offset(), child: child!),
             home: ComicScaffold(

@@ -1,7 +1,7 @@
 name: comic_ui
 description: >-
   A Flutter design system drawn as a printed comic page: inked panels, speech balloons and Ben-Day dots in flat inks, every change of state a quick cut or pop.
-version: 4.1.1
+version: 5.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/comic/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/comic_ui
@@ -31,16 +31,16 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.2.1
-  material_ui: ^1.9.0
-  cupertino_ui: ^1.0.0
+  ui_core: ^3.3.0-dev.3
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
+  cupertino_ui: ^1.0.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
+  material_ui: ^1.9.0
   ui_core_test: ^2.2.0
 
 flutter:

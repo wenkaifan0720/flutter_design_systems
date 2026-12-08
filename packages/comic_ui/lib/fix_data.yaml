@@ -3783,14 +3783,29 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'minTextWidth'
-  - title: "Rename to 'comicWidgetsLocalizationsDelegate'"
-    date: 2026-12-06
+  # 5.0: comicWidgetsLocalizationsDelegate is ui_core's RawWidgetsLocalizations.widgetsDelegate, deprecated for it.
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
     element:
-      uris: ['comic_parts.dart']
+      uris: ['comic_parts.dart', 'comic_ui.dart']
       variable: 'comicWidgetsWordsDelegate'
     changes:
-      - kind: 'rename'
-        newName: 'comicWidgetsLocalizationsDelegate'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['comic_parts.dart', 'package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
+    element:
+      uris: ['comic_parts.dart', 'comic_ui.dart']
+      variable: 'comicWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['comic_parts.dart', 'package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
   - title: "Rename to 'comicTextStyle'"
     date: 2026-12-07
     element:
@@ -3893,6 +3908,20 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'lit'
         newName: 'highlighted'
+  # 5.0 removed ComicRowLit: once dart fix has renamed the type, its member is found on ComicRowHighlight.
+  - title: "Rename to 'highlights'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicRowHighlight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lights'
+        newName: 'highlights'
+      - kind: 'renameParameter'
+        oldName: 'lit'
+        newName: 'highlighted'
   - title: "Rename to 'highlights'"
     date: 2026-12-07
     element:
@@ -3902,12 +3931,32 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'highlights'
+  # 5.0 removed ComicRowLit: once dart fix has renamed the type, its member is found on ComicRowHighlight.
+  - title: "Rename to 'highlights'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'lights'
+      inClass: 'ComicRowHighlight'
+    changes:
+      - kind: 'rename'
+        newName: 'highlights'
   - title: "Rename to 'highlighted'"
     date: 2026-12-07
     element:
       uris: ['comic_parts.dart']
       getter: 'lit'
       inClass: 'ComicRowLit'
+    changes:
+      - kind: 'rename'
+        newName: 'highlighted'
+  # 5.0 removed ComicRowLit: once dart fix has renamed the type, its member is found on ComicRowHighlight.
+  - title: "Rename to 'highlighted'"
+    date: 2026-12-07
+    element:
+      uris: ['comic_parts.dart']
+      getter: 'lit'
+      inClass: 'ComicRowHighlight'
     changes:
       - kind: 'rename'
         newName: 'highlighted'

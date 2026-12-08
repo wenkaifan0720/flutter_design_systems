@@ -192,29 +192,12 @@ BorderSide comicBorderSide(
   double own = 2.5,
 ]) => _comicBorderSide(theme, look, fallback, own, comicDisabledScreen);
 
-/// A part's border.
-@Deprecated('Use comicBorderSide. This was deprecated in comic_ui 4.1.0.')
-BorderSide comicRim(
-  ComicThemeData theme,
-  ComicStyleOf look,
-  Color fallback, [
-  double own = 2.5,
-]) => comicBorderSide(theme, look, fallback, own);
-
 /// The border of a filled action. Disabled, its line fades like the fill beneath it.
 BorderSide comicFilledBorderSide(
   ComicThemeData theme,
   ComicStyleOf look,
   Color fallback,
 ) => _comicBorderSide(theme, look, fallback, 2.5, comicDisabledFillScreen);
-
-/// The border of a filled action.
-@Deprecated('Use comicFilledBorderSide. This was deprecated in comic_ui 4.1.0.')
-BorderSide comicFilledRim(
-  ComicThemeData theme,
-  ComicStyleOf look,
-  Color fallback,
-) => comicFilledBorderSide(theme, look, fallback);
 
 BorderSide _comicBorderSide(
   ComicThemeData theme,
@@ -253,17 +236,12 @@ BorderSide? comicDisabledRowSide(
   ComicThemeData theme,
   ComicStyleOf look, {
   Color? color,
-  @Deprecated('Use color. This was deprecated in comic_ui 4.1.0.') Color? ink,
 }) {
   if (!look.states.contains(WidgetState.disabled) ||
       (look.side == null && look.sideColor == null)) {
     return null;
   }
-  return comicBorderSide(
-    theme,
-    look,
-    color ?? ink ?? theme.colors.textSecondary,
-  );
+  return comicBorderSide(theme, look, color ?? theme.colors.textSecondary);
 }
 
 /// Extra inset that keeps a rectangular content box clear of a rounded corner.

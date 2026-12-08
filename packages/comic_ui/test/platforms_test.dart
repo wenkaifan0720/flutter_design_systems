@@ -4,7 +4,6 @@
 // turns to a hand over what presses and to a text cursor over a field, and the controls stand on Comic's one floor, a
 // finger's and a pointer's alike. (iOS's edge swipe: page_motion_test.dart.)
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,14 +17,14 @@ const _desks = TargetPlatformVariant({
   TargetPlatform.linux,
 });
 
-Widget _app(GlobalKey<NavigatorState> navigator) => MaterialApp(
+Widget _app(GlobalKey<NavigatorState> navigator) => ComicApp(
   navigatorKey: navigator,
   builder: (context, child) =>
       ComicTheme(data: ComicThemeData.offset(), child: child!),
   home: const ComicScaffold(body: Text('The first page')),
 );
 
-Route<void> _second() => MaterialPageRoute<void>(
+Route<void> _second() => ComicPageRoute<void>(
   builder: (context) => const ComicScaffold(
     topBar: ComicAppBar(title: Text('The second page')),
     body: Text('Its words'),
@@ -189,7 +188,7 @@ void main() {
       await tester.pumpWidget(_app(navigator));
       navigator.currentState!
           .push(
-            MaterialPageRoute<void>(
+            ComicPageRoute<void>(
               builder: (context) => ComicScaffold(
                 topBar: const ComicAppBar(title: Text('The second page')),
                 body: ComicColumn(

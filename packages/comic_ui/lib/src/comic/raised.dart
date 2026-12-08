@@ -62,8 +62,7 @@ class _Carried {
   Widget wrap(BuildContext context, Widget child) => Localizations.override(
     context: context,
     locale: locale,
-    // The carried themes leave Material's words behind (see ComicTheme.wrap); a raised field still asks for them.
-    delegates: [_WordsDelegate(words), ...comicMaterialWords(context)],
+    delegates: [_WordsDelegate(words)],
     child: themes.wrap(Directionality(textDirection: direction, child: child)),
   );
 }
@@ -847,11 +846,8 @@ class ComicMenu<T> extends StatefulWidget {
     required this.items,
     this.onSelected,
     this.autofocus = false,
-    double? textStart,
-    @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
-    double? wordsAt,
-  }) : textStart = textStart ?? wordsAt,
-       _raised = false,
+    this.textStart,
+  }) : _raised = false,
        _quiet = false;
 
   /// The menu [showComicMenu] raises: standing on its plate over the page, scrolling inside its border.
@@ -876,10 +872,6 @@ class ComicMenu<T> extends StatefulWidget {
   /// Where each row's text starts, from the menu's outer edge. A menu opened from a field lines it up with the field's
   /// text ([showComicMenu] does, with `matchAnchorWidth`); null keeps the menu's own inset.
   final double? textStart;
-
-  /// Where each row's text starts, from the menu's outer edge.
-  @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
-  double? get wordsAt => textStart;
 
   /// Called for an enabled option; absent means the whole menu is disabled.
   final ValueChanged<T>? onSelected;
@@ -2864,13 +2856,6 @@ class ComicRaisedFrame extends StatelessWidget {
       );
   }
 }
-
-/// The same as [comicFieldListTextStart].
-@Deprecated(
-  'Use comicFieldListTextStart. This was deprecated in comic_ui 4.1.0.',
-)
-double comicFieldListWords(ComicThemeData t, [ComicStyle? style]) =>
-    comicFieldListTextStart(t, style);
 
 /// Where a row's words start inside a list that opens from a field : on the field's words, less
 /// the frame's border and the 4 its rows stand in. Never under 6.

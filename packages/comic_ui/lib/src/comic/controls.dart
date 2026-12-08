@@ -2612,9 +2612,7 @@ class ComicChoiceBox extends StatelessWidget {
     required this.child,
     this.selected = false,
     this.padding = EdgeInsets.zero,
-    double? textStart,
-    @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
-    double? wordsAt,
+    this.textStart,
     this.onPressed,
     this.semanticLabel,
     this.focusNode,
@@ -2623,7 +2621,7 @@ class ComicChoiceBox extends StatelessWidget {
     this.many = false,
     this.inGroup = false,
     this.autofocus = false,
-  }) : textStart = textStart ?? wordsAt;
+  });
 
   /// Supporting accessibility information.
   final String? hint;
@@ -2646,10 +2644,6 @@ class ComicChoiceBox extends StatelessWidget {
   /// Where the text starts from the box's outer edges, on either side: a text field's in a stack of fields
   /// (ComicChoices sets it). Null keeps [padding] inside the border.
   final double? textStart;
-
-  /// Where the text starts from the box's outer edges.
-  @Deprecated('Use textStart. This was deprecated in comic_ui 4.1.0.')
-  double? get wordsAt => textStart;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;

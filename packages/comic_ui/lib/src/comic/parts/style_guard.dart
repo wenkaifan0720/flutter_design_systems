@@ -11,11 +11,6 @@ import 'package:ui_core/ui_core.dart';
 RawStyleOf comicStyleOf(List<RawStyle?> layers, Set<WidgetState> states) =>
     RawStyleOf(layers, states);
 
-/// The same as [comicTextStyle].
-@Deprecated('Use comicTextStyle. This was deprecated in comic_ui 4.1.0.')
-TextStyle comicWordsStyle(TextStyle base, RawStyleOf look) =>
-    comicTextStyle(base, look);
-
 /// [base] with [look]'s text style over it and its foreground as the colour, where it gives them.
 TextStyle comicTextStyle(TextStyle base, RawStyleOf look) =>
     base.merge(look.textStyle).copyWith(color: look.foregroundColor);

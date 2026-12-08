@@ -2,7 +2,6 @@
 // phone and a desktop width: icons centre on the words beside them in rows, fields, buttons, the app bar, the nav bar,
 // the rail, the tab bar and the pager; words in a row of buttons, tabs or segments share one baseline; the buttons,
 // tabs and segments of one row share one height.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -113,12 +112,13 @@ void main() {
         addTearDown(tester.view.reset);
         final theme = custom.theme('offset', Brightness.light).atWidth(width);
         await tester.pumpWidget(
-          MaterialApp(
+          ComicApp(
             debugShowCheckedModeBanner: false,
             home: ComicTheme(
               data: theme,
-              child: Scaffold(
-                body: SingleChildScrollView(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: child,

@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -20,7 +19,7 @@ Widget _app(
   TextDirection direction,
   double value,
   FocusNode node,
-) => MaterialApp(
+) => ComicApp(
   debugShowCheckedModeBanner: false,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
@@ -29,8 +28,9 @@ Widget _app(
       child: ComicHost(child: child!),
     ),
   ),
-  home: Scaffold(
-    body: RepaintBoundary(
+  home: Align(
+    alignment: Alignment.topLeft,
+    child: RepaintBoundary(
       key: _frame,
       child: Padding(
         padding: const EdgeInsets.all(24),

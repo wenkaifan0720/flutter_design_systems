@@ -3,14 +3,13 @@
 // start keeps to its box's start in both.
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';
 
-Widget _shell(int selected) => MaterialApp(
+Widget _shell(int selected) => ComicApp(
   debugShowCheckedModeBanner: false,
   home: ComicHost(
     child: ComicAppShell(

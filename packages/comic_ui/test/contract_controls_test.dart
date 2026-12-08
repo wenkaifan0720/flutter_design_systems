@@ -1,14 +1,16 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => ComicApp(
   builder: (context, home) =>
       ComicTheme(data: ComicThemeData.offset(), child: home!),
-  home: Scaffold(body: SingleChildScrollView(child: child)),
+  home: Align(
+    alignment: Alignment.topLeft,
+    child: SingleChildScrollView(child: child),
+  ),
 );
 
 void main() {

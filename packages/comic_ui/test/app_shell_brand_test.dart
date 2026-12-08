@@ -1,6 +1,5 @@
 // ComicAppShell.brand shows where its doc says: at the masthead's start from 1024 wide, and on a phone or a tablet on
 // the bar of a page whose ComicAppBar has no title; a titled page letters its own title there, as Material's AppBar.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -10,7 +9,7 @@ Future<void> _shell(WidgetTester tester, double width, {String? title}) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ComicApp(
       localizationsDelegates: const [
         RawWidgetsLocalizations.delegate,
         ComicLocalizations.delegate,

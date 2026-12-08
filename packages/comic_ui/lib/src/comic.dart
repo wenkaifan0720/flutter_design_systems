@@ -40,11 +40,9 @@ export 'comic/theme.dart'
     hide
         ComicDarkPage,
         ComicDarkTheme,
-        comicOwnWords,
         comicDisabledTextColors,
         comicLightTones,
         comicDarkTones,
-        comicMaterialWords,
         comicFieldTrouble,
         comicFieldInError;
 
@@ -57,7 +55,6 @@ export 'comic/raised.dart'
         comicCarryTo,
         ComicBottomSheetRoute,
         ComicDialogRoute,
-        comicFieldListWords,
         comicFieldListTextStart,
         comicRaisedPlate,
         comicSearchFailed,
@@ -144,8 +141,7 @@ export 'comic/styled.dart'
         comicCornerInset,
         comicInsetShape,
         comicOutsetShape,
-        comicBorderSide,
-        comicRim;
+        comicBorderSide;
 export 'comic/shapes.dart';
 export 'comic/knobs.dart';
 export 'comic/fonts.dart';
