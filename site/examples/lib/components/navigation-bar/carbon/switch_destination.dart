@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:carbon_ui/carbon_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -10,8 +9,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    CarbonDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-    CarbonDestination(icon: Icon(Icons.search), label: 'Search'),
+    CarbonDestination(icon: Icon(CarbonIcons.home), label: 'Home'),
+    CarbonDestination(icon: Icon(CarbonIcons.search), label: 'Search'),
   ];
 
   @override

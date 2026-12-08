@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:civic_ui/civic_parts.dart' show CivicRailScope;
 import 'package:civic_ui/civic_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SwitchDestination extends StatefulWidget {
   const SwitchDestination({super.key});
@@ -11,8 +11,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    CivicNavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-    CivicNavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+    CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+    CivicNavigationDestination(icon: Icon(LucideIcons.search), label: 'Search'),
   ];
 
   @override

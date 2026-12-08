@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class NavigateWorkspace extends StatefulWidget {
   const NavigateWorkspace({super.key});
@@ -14,8 +14,8 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => GlossAppShell(
     header: const GlossBrand('Workspace'),
     destinations: const [
-      GlossDestination(label: Text('Home'), icon: Icon(Icons.home_outlined)),
-      GlossDestination(label: Text('Search'), icon: Icon(Icons.search)),
+      GlossDestination(label: Text('Home'), icon: Icon(LucideIcons.house)),
+      GlossDestination(label: Text('Search'), icon: Icon(LucideIcons.search)),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

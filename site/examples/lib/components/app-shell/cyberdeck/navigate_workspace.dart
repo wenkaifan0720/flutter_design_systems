@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class NavigateWorkspace extends StatefulWidget {
   const NavigateWorkspace({super.key});
@@ -14,11 +14,11 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => CyberdeckScaffold.branches(
     header: const Text('Workspace'),
     destinations: const [
+      CyberdeckDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
       CyberdeckDestination(
-        icon: Icon(Icons.home_outlined),
-        label: Text('Home'),
+        icon: Icon(LucideIcons.search),
+        label: Text('Search'),
       ),
-      CyberdeckDestination(icon: Icon(Icons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

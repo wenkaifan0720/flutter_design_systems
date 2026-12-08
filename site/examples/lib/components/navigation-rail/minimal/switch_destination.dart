@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -10,8 +10,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    MinimalNavItem(Icon(Icons.home_outlined), 'Home'),
-    MinimalNavItem(Icon(Icons.search), 'Search'),
+    MinimalNavItem(Icon(LucideIcons.house), 'Home'),
+    MinimalNavItem(Icon(LucideIcons.search), 'Search'),
   ];
 
   @override

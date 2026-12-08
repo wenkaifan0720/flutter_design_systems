@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:appliance_ui/appliance_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -14,11 +13,11 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => ApplianceScaffold.branches(
     header: const Text('Workspace'),
     destinations: const [
+      ApplianceDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
       ApplianceDestination(
-        icon: Icon(Icons.home_outlined),
-        label: Text('Home'),
+        icon: Icon(LucideIcons.search),
+        label: Text('Search'),
       ),
-      ApplianceDestination(icon: Icon(Icons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onSelected: (next) => setState(() => selected = next),

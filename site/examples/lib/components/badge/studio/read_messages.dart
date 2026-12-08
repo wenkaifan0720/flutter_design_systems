@@ -1,5 +1,4 @@
 import 'package:studio_ui/studio_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 class ReadMessages extends StatefulWidget {
   const ReadMessages({super.key});
@@ -21,7 +20,7 @@ class _ReadMessagesState extends State<ReadMessages> {
         StudioBadge(
           count: unread,
           semanticLabel: '$unread unread messages',
-          child: const Icon(Icons.mail_outline),
+          child: const Icon(LucideIcons.mail),
         ),
         const SizedBox(height: 12),
         StudioButton(

@@ -1,5 +1,5 @@
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AdjustZoom extends StatefulWidget {
   const AdjustZoom({super.key});
@@ -18,12 +18,12 @@ class _AdjustZoomState extends State<AdjustZoom> {
       CyberdeckButtonGroup(
         children: [
           CyberdeckIconButton(
-            icon: const Icon(CupertinoIcons.minus),
+            icon: const Icon(LucideIcons.minus),
             semanticLabel: 'Zoom out',
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
           ),
           CyberdeckIconButton(
-            icon: const Icon(CupertinoIcons.plus),
+            icon: const Icon(LucideIcons.plus),
             semanticLabel: 'Zoom in',
             onPressed: () => setState(() => zoom += 10),
           ),

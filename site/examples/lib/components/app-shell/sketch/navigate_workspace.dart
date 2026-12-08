@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:sketch_ui/sketch_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -14,8 +13,8 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => SketchScaffold.branches(
     header: const Text('Workspace'),
     destinations: const [
-      SketchDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-      SketchDestination(icon: Icon(Icons.search), label: 'Search'),
+      SketchDestination(icon: SketchIcon(SketchIcons.house), label: 'Home'),
+      SketchDestination(icon: SketchIcon(SketchIcons.search), label: 'Search'),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

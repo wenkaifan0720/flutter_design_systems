@@ -1,5 +1,5 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 
 class AddADay extends StatefulWidget {
   const AddADay({super.key});
@@ -16,7 +16,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       MinimalIconButton(
-        Icon(CupertinoIcons.plus),
+        Icon(LucideIcons.plus),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

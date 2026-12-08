@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class SortFiles extends StatefulWidget {
@@ -15,7 +15,7 @@ class _SortFilesState extends State<SortFiles> {
     mainAxisSize: MainAxisSize.min,
     children: [
       MinimalMenu.button(
-        Icon(Icons.sort),
+        Icon(LucideIcons.arrowUpDown),
         text: Text(order),
         semanticLabel: 'Sort files',
         items: [

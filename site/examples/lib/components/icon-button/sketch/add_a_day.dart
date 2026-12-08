@@ -1,5 +1,4 @@
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 
 class AddADay extends StatefulWidget {
   const AddADay({super.key});
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       SketchIconButton(
-        icon: const Icon(CupertinoIcons.plus),
+        icon: const SketchIcon(SketchIcons.plus),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

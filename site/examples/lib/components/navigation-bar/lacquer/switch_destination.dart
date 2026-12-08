@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SwitchDestination extends StatefulWidget {
   const SwitchDestination({super.key});
@@ -10,8 +10,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    LacquerDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
-    LacquerDestination(icon: Icon(Icons.search), label: Text('Search')),
+    LacquerDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    LacquerDestination(icon: Icon(LucideIcons.search), label: Text('Search')),
   ];
 
   @override

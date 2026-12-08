@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -14,8 +14,8 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => MinimalAppShell.branches(
     header: const Text('Workspace'),
     destinations: const [
-      MinimalNavItem(Icon(Icons.home_outlined), 'Home'),
-      MinimalNavItem(Icon(Icons.search), 'Search'),
+      MinimalNavItem(Icon(LucideIcons.house), 'Home'),
+      MinimalNavItem(Icon(LucideIcons.search), 'Search'),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

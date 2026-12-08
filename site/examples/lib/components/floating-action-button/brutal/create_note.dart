@@ -1,5 +1,5 @@
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class CreateNote extends StatefulWidget {
   const CreateNote({super.key});
@@ -25,7 +25,7 @@ class _CreateNoteState extends State<CreateNote> {
           Align(
             alignment: AlignmentDirectional.bottomEnd,
             child: BrutalFloatingButton(
-              icon: const Icon(CupertinoIcons.plus),
+              icon: const Icon(LucideIcons.plus),
               tooltip: 'Add note',
               label: Text('Add note'),
               onPressed: () => setState(() => notes++),

@@ -1,5 +1,5 @@
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -11,8 +11,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    CyberdeckDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
-    CyberdeckDestination(icon: Icon(Icons.search), label: Text('Search')),
+    CyberdeckDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    CyberdeckDestination(icon: Icon(LucideIcons.search), label: Text('Search')),
   ];
 
   // Cyberdeck's places stand in its scaffold, which picks the rail for the

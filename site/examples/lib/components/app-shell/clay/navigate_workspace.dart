@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:clay_ui/clay_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class NavigateWorkspace extends StatefulWidget {
   const NavigateWorkspace({super.key});
@@ -13,8 +13,8 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   @override
   Widget build(BuildContext context) => ClayScaffold.branches(
     destinations: const [
-      ClayDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
-      ClayDestination(icon: Icon(Icons.search), label: Text('Search')),
+      ClayDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+      ClayDestination(icon: Icon(LucideIcons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

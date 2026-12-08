@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 class ArchiveNote extends StatefulWidget {
@@ -30,7 +30,7 @@ class _ArchiveNoteState extends State<ArchiveNote> {
               // A delete marks itself destructive: the danger tone and a bin.
               MinimalSwipeAction(
                 'Delete',
-                icon: Icon(Icons.delete_outline),
+                icon: Icon(LucideIcons.trash2),
                 destructive: true,
                 onPressed: () => setState(() => archived = true),
               ),

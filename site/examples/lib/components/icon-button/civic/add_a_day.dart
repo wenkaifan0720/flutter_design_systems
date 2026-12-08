@@ -1,5 +1,5 @@
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AddADay extends StatefulWidget {
   const AddADay({super.key});
@@ -16,7 +16,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       CivicIconButton(
-        icon: Icon(CupertinoIcons.plus),
+        icon: Icon(LucideIcons.plus),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

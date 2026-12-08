@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:carbon_ui/carbon_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
@@ -14,8 +13,8 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => CarbonScaffold.branches(
     header: const Text('Workspace'),
     destinations: const [
-      CarbonDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-      CarbonDestination(icon: Icon(Icons.search), label: 'Search'),
+      CarbonDestination(icon: Icon(CarbonIcons.home), label: 'Home'),
+      CarbonDestination(icon: Icon(CarbonIcons.search), label: 'Search'),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

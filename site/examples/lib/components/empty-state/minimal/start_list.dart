@@ -1,5 +1,5 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 class StartList extends StatefulWidget {
   const StartList({super.key});
@@ -27,7 +27,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : MinimalEmptyState(
-              icon: Icon(Icons.inbox_outlined),
+              icon: Icon(LucideIcons.inbox),
               title: Text('No books yet'),
               body: Text('Books you save will appear here.'),
               actionLabel: Text('Add book'),

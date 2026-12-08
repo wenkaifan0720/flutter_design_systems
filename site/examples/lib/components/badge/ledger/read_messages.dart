@@ -1,5 +1,5 @@
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ReadMessages extends StatefulWidget {
   const ReadMessages({super.key});
@@ -20,7 +20,7 @@ class _ReadMessagesState extends State<ReadMessages> {
         const SizedBox(height: 12),
         LedgerBadge(
           count: unread,
-          child: const LedgerGlyph(Icon(Icons.mail_outline)),
+          child: const LedgerGlyph(Icon(LucideIcons.mail)),
         ),
         const SizedBox(height: 12),
         LedgerButton(

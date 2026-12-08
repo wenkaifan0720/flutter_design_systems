@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:studio_ui/studio_ui.dart';
 
 class SwitchDestination extends StatefulWidget {
@@ -10,8 +9,8 @@ class SwitchDestination extends StatefulWidget {
 class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
   static const destinations = [
-    StudioDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
-    StudioDestination(icon: Icon(Icons.search), label: Text('Search')),
+    StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    StudioDestination(icon: Icon(LucideIcons.search), label: Text('Search')),
   ];
 
   @override

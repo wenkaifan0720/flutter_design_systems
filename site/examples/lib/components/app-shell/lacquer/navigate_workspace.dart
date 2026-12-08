@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class NavigateWorkspace extends StatefulWidget {
   const NavigateWorkspace({super.key});
@@ -14,8 +14,8 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
   Widget build(BuildContext context) => LacquerScaffold.branches(
     header: const Text('Workspace'),
     destinations: const [
-      LacquerDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
-      LacquerDestination(icon: Icon(Icons.search), label: Text('Search')),
+      LacquerDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+      LacquerDestination(icon: Icon(LucideIcons.search), label: Text('Search')),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

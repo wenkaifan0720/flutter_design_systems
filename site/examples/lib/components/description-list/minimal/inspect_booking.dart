@@ -1,5 +1,5 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 class InspectBooking extends StatefulWidget {
   const InspectBooking({super.key});
@@ -20,12 +20,12 @@ class _InspectBookingState extends State<InspectBooking> {
           MinimalDescriptionList(
             properties: [
               MinimalProperty(
-                icon: Icon(Icons.place_outlined),
+                icon: Icon(LucideIcons.mapPin),
                 label: 'Room',
                 value: second ? 'Loft' : 'Hall',
               ),
               MinimalProperty(
-                icon: Icon(Icons.event_outlined),
+                icon: Icon(LucideIcons.calendar),
                 label: 'Day',
                 value: second ? 'Friday' : 'Monday',
               ),

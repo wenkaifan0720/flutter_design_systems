@@ -1,5 +1,4 @@
 import 'package:carbon_ui/carbon_ui.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 
 class AddADay extends StatefulWidget {
   const AddADay({super.key});
@@ -16,7 +15,7 @@ class _AddADayState extends State<AddADay> {
     mainAxisSize: MainAxisSize.min,
     children: [
       CarbonIconButton(
-        icon: const Icon(CupertinoIcons.plus),
+        icon: const Icon(CarbonIcons.add),
         semanticLabel: 'Add a day',
         onPressed: () => setState(() => days++),
       ),

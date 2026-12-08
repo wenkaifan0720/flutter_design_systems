@@ -1,5 +1,5 @@
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ReadMessages extends StatefulWidget {
   const ReadMessages({super.key});
@@ -21,7 +21,7 @@ class _ReadMessagesState extends State<ReadMessages> {
         GlossBadge(
           count: unread,
           semanticLabel: '$unread unread messages',
-          child: const Icon(Icons.mail_outline),
+          child: const Icon(LucideIcons.mail),
         ),
         const SizedBox(height: 12),
         GlossButton(
