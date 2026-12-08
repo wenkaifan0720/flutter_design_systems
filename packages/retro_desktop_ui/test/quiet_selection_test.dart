@@ -3,12 +3,12 @@
 // pressed grey it took is the paper's own, and the row read as unselected.
 import 'dart:typed_data';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 const _shot = ValueKey('shot');
 
@@ -39,7 +39,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: retroDesktopPages,
           debugShowCheckedModeBanner: false,
           builder: (context, app) =>
               RetroDesktopHost(brightness: brightness, child: app!),

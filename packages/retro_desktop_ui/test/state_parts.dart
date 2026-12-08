@@ -3,13 +3,14 @@
 // apply: a field or a slider has no pressed look of its own, and a part with
 // no disabled or error state leaves that cell blank.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
+
+import 'support/plain_page.dart';
 
 void _noop() {}
 void _take<T>(T _) {}
@@ -280,7 +281,7 @@ final Map<String, Widget? Function(String)> stateParts = {
       : RetroDesktopSplitButton(
           label: const Text('Save'),
           onPressed: s == 'disabled' ? null : _noop,
-          actions: [const RawSplitAction(label: 'Save as', onPressed: _noop)],
+          actions: const [RawSplitAction(label: 'Save as', onPressed: _noop)],
         ),
   'Text area': (s) => s == 'selected' || s == 'pressed'
       ? null
@@ -567,7 +568,9 @@ Future<GlobalKey> pumpStateHost(
 ) async {
   final key = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => RetroDesktopTheme(data: theme, child: app!),
       home: Builder(

@@ -1,12 +1,14 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 final _navigator = GlobalKey<NavigatorState>();
 
-Widget _app(Widget home) => MaterialApp(
+Widget _app(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   navigatorKey: _navigator,
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>

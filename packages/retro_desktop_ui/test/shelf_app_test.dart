@@ -4,7 +4,6 @@
 // At a phone's width the places are the strip at the foot, on a desk the menu bar.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -108,7 +107,7 @@ void main() {
     final book = tester.widget<BookForm>(form).book;
     unawaited(
       Navigator.of(tester.element(form)).push(
-        MaterialPageRoute<void>(
+        RetroDesktopPageRoute<void>(
           builder: (context) => BookPage(book: book, onRemove: (_) {}),
         ),
       ),

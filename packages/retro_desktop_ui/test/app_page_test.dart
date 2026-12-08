@@ -1,7 +1,6 @@
 // An app's pages on a desk and a phone: a description list's glyphs in one column, a desk footer's buttons at the end
 // of the page's window, a page's title said once on a desk, fields kept to a line that reads (a search to its list), a settings
 // page's group headings in one face, and a form's reset taking its fields back for the next entry.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -138,7 +137,7 @@ void main() {
                   const Text('Open'),
                   key: const ValueKey('open'),
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    RetroDesktopPageRoute<void>(
                       builder: (context) => const RetroDesktopScaffold(
                         appBar: RetroDesktopAppBar(title: Text('Piranesi')),
                         body: Text('Susanna Clarke'),

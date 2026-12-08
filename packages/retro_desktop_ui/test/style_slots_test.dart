@@ -1,15 +1,18 @@
 // ui_core 2.0's style slots on the look's faces: each slot a style sets is drawn, and a style that sets none leaves
 // the face as it was.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart'
     show RawCorner, RawCornerBorder, RawCornerStyle, RawCorners;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
+import 'support/plain_page.dart';
+
 Widget host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       home: RetroDesktopTheme(
         data: RetroDesktopThemeData.classic(),
         child: Directionality(
@@ -297,7 +300,9 @@ void main() {
   ) async {
     const drawn = Key('drawn');
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         home: RetroDesktopTheme(
           data: RetroDesktopThemeData.classic().copyWith(
             glyphs: RawGlyphs({

@@ -148,16 +148,15 @@ Widget kitScreen({
   ),
 );
 
-/// The app's own Material, Cupertino and Widgets words for the gallery's apps: the published example sets Flutter's
-/// (`GlobalMaterialLocalizations.delegates`, from material_ui), as an ordinary app does. Without them the
-/// look's theme still gives its parts' Material and Cupertino words.
+/// The app's own words for the gallery's apps (an app's Material or Cupertino widgets' words, say): none in the
+/// example, whose apps hold the look's parts alone.
 List<LocalizationsDelegate<dynamic>> kitHostWords = const [];
 
 /// The words the gallery's apps load: [words] (a page's own) first, then ui_core's in the app's language, one of 30
 /// ([RawWidgetsLocalizations.supportedLocales]), then the app's own ([kitHostWords]).
 List<LocalizationsDelegate<dynamic>> kitWords([
   List<LocalizationsDelegate<Object>>? words,
-]) => [...?words, RawWidgetsLocalizations.delegate, ...kitHostWords];
+]) => [...?words, ...RawWidgetsLocalizations.delegates, ...kitHostWords];
 
 /// A screen that is a whole application: [home] draws its own menu bar, so
 /// the gallery's sample bar of places stays out. [words] load the look's own

@@ -3,14 +3,17 @@
 // there, as the period's menus did; never two lit rows. Opened by the pointer a menu lights no row until the pointer or
 // the keys move; opened by the keys it lights the first. A row is lit when it stands on the look's highlight bar.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
+import 'support/plain_page.dart';
+
 const _rows = ['New', 'Open', 'Print', 'Close', 'Quit'];
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   builder: (context, child) =>
       RetroDesktopTheme(data: RetroDesktopThemeData.classic(), child: child!),
   home: Align(

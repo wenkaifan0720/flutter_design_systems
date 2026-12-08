@@ -783,7 +783,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     // Flutter's text field's decoration.
     return RawTextFormField(
       selectionControls: RetroDesktopTextSelectionControls.of(
-        defaultTargetPlatform,
+        RawPlatformScope.of(context),
       ),
       contextMenuBuilder: RetroDesktopTextContextMenu.editable,
       magnifierConfiguration: RetroDesktopTextSelectionControls.magnifier(
@@ -1058,13 +1058,6 @@ class RetroDesktopKbd extends StatelessWidget {
       );
   }
 }
-
-/// The same as [retroDesktopCheckSurface].
-@Deprecated(
-  'Use retroDesktopCheckSurface. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-Widget retroDesktopCheckFace(BuildContext context, bool? value) =>
-    retroDesktopCheckSurface(context, value);
 
 /// A checkbox's surface alone, live and at rest: for a row that takes the press and carries the box's meaning itself.
 /// Internal: hidden from the package's exports.
@@ -2875,7 +2868,7 @@ class _NumberInputState extends State<_NumberInput>
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final input = widget.input;
-    final platform = defaultTargetPlatform;
+    final platform = RawPlatformScope.of(context);
     return _gestures.buildGestureDetector(
       behavior: HitTestBehavior.translucent,
       child: MouseRegion(

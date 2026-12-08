@@ -2,10 +2,10 @@
 // language (ui_core's RawWidgetsLocalizations): "Abbrechen" in German,
 // "Cancel" where no words are registered; a label given is said as given.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart'
-    show GlobalMaterialLocalizations, MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _open(
   WidgetTester t, {
@@ -16,7 +16,9 @@ Future<void> _open(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       locale: locale,
       supportedLocales: locale == null
@@ -24,10 +26,7 @@ Future<void> _open(
           : RawWidgetsLocalizations.supportedLocales,
       localizationsDelegates: locale == null
           ? null
-          : const [
-              RawWidgetsLocalizations.delegate,
-              ...GlobalMaterialLocalizations.delegates,
-            ],
+          : const [...RawWidgetsLocalizations.delegates],
       builder: (context, page) =>
           RetroDesktopHost(brightness: Brightness.light, child: page!),
       home: Builder(

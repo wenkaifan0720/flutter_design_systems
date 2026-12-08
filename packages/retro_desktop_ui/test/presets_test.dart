@@ -3,7 +3,6 @@
 // same screen. `flutter test --update-goldens --tags goldens test/presets_test.dart` records them.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -13,6 +12,7 @@ import '../example/lib/presets/presets.dart';
 import 'pages/home_page.dart';
 import 'palettes.dart';
 import 'support.dart';
+import 'support/plain_page.dart';
 
 /// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
 final bool _recorded =
@@ -41,14 +41,16 @@ final List<(String, RetroDesktopThemeData Function(Brightness))> _shown = [
 /// The palettes each preset's style is also shot in: the default's and one other of the look's own.
 const _palettesWorn = ['classic', 'berry'];
 
-Widget _app(RetroDesktopThemeData theme) => MaterialApp(
+Widget _app(RetroDesktopThemeData theme) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) => RetroDesktopTheme(
     data: theme.atWidth(MediaQuery.sizeOf(context).width),
     child: child!,
   ),
-  home: const Scaffold(
-    body: RetroDesktopChromeScope(
+  home: plainPage(
+    const RetroDesktopChromeScope(
       brand: 'Your name',
       nav: _nav,
       active: 0,
@@ -93,7 +95,7 @@ void main() {
           await tester.pumpWidget(_app(build(b)));
           await tester.pump();
           await expectLater(
-            find.byType(MaterialApp),
+            find.byType(WidgetsApp),
             matchesGoldenFile(
               'goldens/presets/${_slug(name)}_${width.toInt()}_$mode.png',
             ),
@@ -119,7 +121,7 @@ void main() {
           );
           await tester.pump();
           await expectLater(
-            find.byType(MaterialApp),
+            find.byType(WidgetsApp),
             matchesGoldenFile(
               'goldens/presets/${_slug(p.name)}_in_${id}_390_$mode.png',
             ),
@@ -143,7 +145,7 @@ void main() {
         expect(tester.takeException(), isNull);
         if (!_recorded) return;
         await expectLater(
-          find.byType(MaterialApp),
+          find.byType(WidgetsApp),
           matchesGoldenFile('goldens/presets/parts_${_slug(name)}_$mode.png'),
         );
       }, tags: const ['goldens']);
@@ -161,7 +163,7 @@ void main() {
       expect(tester.takeException(), isNull);
       if (!_recorded) return;
       await expectLater(
-        find.byType(MaterialApp),
+        find.byType(WidgetsApp),
         matchesGoldenFile('goldens/presets/app_style_$mode.png'),
       );
     }, tags: const ['goldens']);
@@ -296,13 +298,15 @@ Future<void> _strip(WidgetTester tester, RetroDesktopThemeData theme) async {
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => RetroDesktopTheme(
         data: theme.atWidth(MediaQuery.sizeOf(context).width),
         child: child!,
       ),
-      home: const Scaffold(body: _Parts()),
+      home: plainPage(const _Parts()),
     ),
   );
   await tester.pump();

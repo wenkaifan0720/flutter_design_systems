@@ -24,10 +24,6 @@ class RetroDesktopArtPainter extends RetroDesktopPixelPainter {
   /// The colour each character stands for; a character without one is left empty.
   final Map<String, Color> colors;
 
-  /// The same as [colors].
-  @Deprecated('Use colors. This was deprecated in retro_desktop_ui 4.1.0.')
-  Map<String, Color> get inks => colors;
-
   @override
   void paint(RetroDesktopPixelGrid px, Size size) {
     final n = rows.length;

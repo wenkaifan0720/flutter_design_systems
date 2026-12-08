@@ -4,7 +4,6 @@
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -12,6 +11,7 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import '../example/lib/kit_gallery/demos/coverage.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -22,16 +22,16 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => RetroDesktopTheme(
         data: RetroDesktopThemeData.classic(Brightness.light)
             .copyWith(appearance: appearance),
         child: app!,
       ),
-      home: Scaffold(
-        body: Padding(padding: const EdgeInsets.all(20), child: child),
-      ),
+      home: plainPage(Padding(padding: const EdgeInsets.all(20), child: child)),
     ),
   );
   await tester.pumpAndSettle();

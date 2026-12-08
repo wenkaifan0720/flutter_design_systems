@@ -3,11 +3,11 @@
 // words' centre line; labels that stand side by side share one centre line;
 // an action row's buttons stand equally tall. In both appearances, at a phone's
 // width and a desktop's.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 /// The look's two appearances; each brings its own corners and edges.
 const appearances = <String, RetroDesktopAppearance>{
@@ -43,7 +43,9 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: retroDesktopPages,
             builder: (context, app) => RetroDesktopTheme(
               data: RetroDesktopThemeData.classic().copyWith(
                 appearance: appearances[family.key]!,

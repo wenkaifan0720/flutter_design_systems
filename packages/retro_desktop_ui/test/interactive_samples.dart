@@ -72,10 +72,10 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     child: const Text('Today'),
   ),
   'RetroDesktopChoices': (hit) => RetroDesktopChoices(
-    options: [
-      const RetroDesktopChoice('Every day', subtitle: 'At nine'),
-      const RetroDesktopChoice('Every week', subtitle: 'On Monday'),
-      const RetroDesktopChoice('Never'),
+    options: const [
+      RetroDesktopChoice('Every day', subtitle: 'At nine'),
+      RetroDesktopChoice('Every week', subtitle: 'On Monday'),
+      RetroDesktopChoice('Never'),
     ],
     onChanged: hit == null ? null : (_) => hit(),
     value: 'Every week',
@@ -86,10 +86,10 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopTabBar': (hit) => RetroDesktopTabBar(
-    tabs: [const Text('Today'), const Text('Soon'), const Text('Later')],
+    tabs: const [Text('Today'), Text('Soon'), Text('Later')],
     onChanged: hit == null ? null : (_) => hit(),
     selectedIndex: 0,
-    counts: ['3', '4', '5'],
+    counts: const ['3', '4', '5'],
     child: const RetroDesktopWell(child: Text('One row')),
   ),
   'RetroDesktopWindow': (hit) => RetroDesktopWindow(
@@ -126,9 +126,9 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     onDay: hit == null ? null : (_) => hit(),
   ),
   'RetroDesktopListTableRow': (hit) => RetroDesktopListTable(
-    columns: [
-      const RetroDesktopListTableColumn('Name'),
-      const RetroDesktopListTableColumn('Edited', width: 90),
+    columns: const [
+      RetroDesktopListTableColumn('Name'),
+      RetroDesktopListTableColumn('Edited', width: 90),
     ],
     rows: [
       RetroDesktopListTableRow(
@@ -145,16 +145,13 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
   ),
   // The table as one control: a row is chosen and opened through the table.
   'RetroDesktopListTable': (hit) => RetroDesktopListTable(
-    columns: [
-      const RetroDesktopListTableColumn('Name'),
-      const RetroDesktopListTableColumn('Edited', width: 90),
+    columns: const [
+      RetroDesktopListTableColumn('Name'),
+      RetroDesktopListTableColumn('Edited', width: 90),
     ],
-    rows: [
-      const RetroDesktopListTableRow(title: 'One', cells: [('09:14', 'today')]),
-      const RetroDesktopListTableRow(
-        title: 'Two',
-        cells: [('18:05', 'yesterday')],
-      ),
+    rows: const [
+      RetroDesktopListTableRow(title: 'One', cells: [('09:14', 'today')]),
+      RetroDesktopListTableRow(title: 'Two', cells: [('18:05', 'yesterday')]),
     ],
     onSelected: hit == null ? null : (_) => hit(),
   ),

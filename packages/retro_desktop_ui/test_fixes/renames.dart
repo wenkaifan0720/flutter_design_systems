@@ -36,6 +36,8 @@ void constructors() {
   RetroDesktopTextField(label: any, hint: any, helper: any, error: any);
   RetroDesktopTextArea(label: any, hint: any, helper: any, error: any);
   RetroDesktopFormField(label: any, error: any, help: any);
+  // 5.0 renames the class alone: on RetroDesktopTextField, label and hint are 2.0.0's Widget slots. Code from before
+  // 0.5.0 runs dart fix on 4.1.1 first, which gives it labelText and hintText.
   RetroDesktopInput(label: any, hint: any);
   RetroDesktopDateRangePicker(label: any);
   showRetroDesktopDatePicker(any, first: any, last: any);

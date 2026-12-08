@@ -6,7 +6,6 @@
 // night, Platinum and Chisel.
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +15,7 @@ import '../example/lib/kit_gallery/demos/papers.dart';
 
 import 'support.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 bool _isBlock(Widget w) {
   final name = w.runtimeType.toString().split('<').first;
@@ -133,7 +133,9 @@ Future<void> _pump(
     dark ? Brightness.dark : Brightness.light,
   ).copyWith(appearance: appearance, density: density);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       key: ValueKey('$front/$width/$dark/$appearance/$density/$alone'),
       debugShowCheckedModeBanner: false,
       builder: (context, child) => RetroDesktopTheme(

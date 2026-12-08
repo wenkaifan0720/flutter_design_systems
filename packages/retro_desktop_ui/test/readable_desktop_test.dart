@@ -2,12 +2,12 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import '../example/lib/kit_gallery/demos/controls.dart';
 import '../example/lib/kit_gallery/demos/papers.dart';
 import 'support.dart';
+import 'support/plain_page.dart';
 
 Future<void> _show(
   WidgetTester tester,
@@ -20,7 +20,9 @@ Future<void> _show(
   tester.view.physicalSize = Size(width, width == 390 ? 844 : 900);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

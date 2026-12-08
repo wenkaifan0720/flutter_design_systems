@@ -4,8 +4,6 @@ import 'package:flutter/widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import 'parts/behaviour_platform.dart';
-
 /// Shared hit-target minima for desktop chrome, controls and kit composites.
 ///
 /// ```dart
@@ -20,8 +18,7 @@ abstract final class RetroDesktopChromeMetrics {
   /// Whether a finger reaches the controls at [context]: by the app's
   /// `RawTapTargets` input, else the platform the look's host keeps.
   static bool touchOf(BuildContext context) =>
-      RawTapTargets.of(context)
-          .inputOn(RetroDesktopBehaviourPlatform.of(context)) ==
+      RawTapTargets.of(context).inputOn(RawPlatformScope.of(context)) ==
       RawInput.touch;
 
   /// The least a control reaches at [context]: the finger's minimum in effect

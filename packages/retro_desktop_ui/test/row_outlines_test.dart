@@ -6,13 +6,13 @@
 // width and a desktop's, two device pixels to a point.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 const _ratio = 2.0;
 
@@ -88,7 +88,9 @@ void main() {
               tester.view.devicePixelRatio = _ratio;
               addTearDown(tester.view.reset);
               await tester.pumpWidget(
-                MaterialApp(
+                WidgetsApp(
+                  color: const Color(0xFF000000),
+                  pageRouteBuilder: retroDesktopPages,
                   debugShowCheckedModeBanner: false,
                   builder: (context, page) => RetroDesktopTheme(
                     data: paletteTheme('classic', brightness)

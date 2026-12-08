@@ -1,3 +1,71 @@
+## 5.0.0
+
+Retro Desktop stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its
+parts. Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on retro_desktop_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take
+`retro_desktop_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** retro_desktop_ui depends on ui_core and lucide_icons_flutter alone. An app that
+  uses Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`RetroDesktopApp` and `RetroDesktopTheme` no longer install Material's and Cupertino's words.** Retro Desktop's
+  parts need none. An app that puts Material or Cupertino widgets under the look gives their words itself, in its
+  languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  RetroDesktopApp(
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const ShelfPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+  `retroDesktopMaterialWords`, `retroDesktopCupertinoWords` and `retroDesktopPlatformWordsUnder` (in
+  `retro_desktop_parts.dart`) are gone with them.
+- **The host's `platform` is a ui_core `RawPlatformScope`.** `RetroDesktopHost(platform:)` and
+  `RetroDesktopApp(platform:)` put it in force below: a control's reach, a text field's handles, magnifier and menu,
+  and the page change (iOS's swipe back) follow it, as every ui_core part does. With no `platform` the parts follow the
+  `RawPlatformScope` above, else the device's. They no longer read Material's `ThemeData.platform` or the scroll
+  behaviour's platform: a preview that sets `ThemeData(platform:)` sets the host's `platform` instead. Gestures
+  (scroll physics, a drag's slop) stay the device's.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each):
+  - `RetroDesktopFaceScale` (`RetroDesktopSurfaceScale`, now the enum itself); `RetroDesktopColors`'
+    `controlFace`, `highlightFaceTop`, `highlightFaceMiddle` and `highlightFaceBottom` (`controlSurface`,
+    `highlightSurfaceTop`, `highlightSurfaceMiddle` and `highlightSurfaceBottom`, now required in its constructor);
+    `RetroDesktopTypeface.faces` (`typefaces`); `RetroDesktopPattern.ink` (`color`);
+    `RetroDesktopTitleBar.lit` (`highlighted`); `RetroDesktopBarNote.words` (`text`);
+    `RetroDesktopHatchBars.spanWords` (`spanLabel`).
+  - In `retro_desktop_parts.dart`: `RetroDesktopTooltipFace` and `RetroDesktopWords`
+    (`RetroDesktopTooltipSurface` and `RetroDesktopSlotText`); `retroDesktopWidgetsWords`
+    (`retroDesktopWidgetsLocalizationsDelegate`); `RetroDesktopReach.floor` (`minimumSize`);
+    `RetroDesktopBeside.minWords` (`minTextWidth`); `RetroDesktopArtPainter.inks` (`colors`); the `rim` of
+    `retroDesktopJoinedRing` (`outlineWidth`); the `hintWords` of the parts' text entry (`hintWidget`);
+    `retroDesktopCheckFace`, `retroDesktopWordsOr`, `retroDesktopFace`, `retroDesktopFaceRim`,
+    `retroDesktopButtonFaceHeight`, `retroDesktopSmallButtonFaceHeight`, `retroDesktopMenuRowLit`,
+    `retroDesktopLitRow` and `retroDesktopHeldGround` (`retroDesktopCheckSurface`, `retroDesktopTextOr`,
+    `retroDesktopSurface`, `retroDesktopEdgeWidth`, `retroDesktopButtonSurfaceHeight`,
+    `retroDesktopSmallButtonSurfaceHeight`, `retroDesktopMenuRowHighlighted`, `retroDesktopHighlightRow` and
+    `retroDesktopHeldWell`).
+- **Deprecated, to go in 6.0:** `retroDesktopWidgetsLocalizationsDelegate` (in `retro_desktop_parts.dart`): ui_core
+  gives the same words in its 30 languages. `dart fix --apply` replaces it with
+  `RawWidgetsLocalizations.widgetsDelegate`.
+
+### Also in 5.0.0
+
+- A `RetroDesktopPage`'s page is a new screen to a screen reader: its route scopes its semantics, as a
+  `MaterialPageRoute` and `RetroDesktopPageRoute` do. In 4.x a push or a pop of a router's page was not heard as a
+  move to another screen.
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
+  ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
+- Needs ui_core ^3.3.0-dev.3.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

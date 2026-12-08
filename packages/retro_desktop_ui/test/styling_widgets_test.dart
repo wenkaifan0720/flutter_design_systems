@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kPressTimeout;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,7 @@ import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
     show retroDesktopThemeWith;
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 Widget host(
   Widget child,
@@ -18,7 +18,9 @@ Widget host(
   double scale = 1,
   double width = 300,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   home: RetroDesktopTheme(
     data: theme,
     child: Directionality(
@@ -175,7 +177,7 @@ void main() {
             wide: true,
             onPressed: () {},
             style: RetroDesktopStyle(
-              backgroundColor: const WidgetStatePropertyAll(Colors.white),
+              backgroundColor: const WidgetStatePropertyAll(Color(0xFFFFFFFF)),
               overlayColor: WidgetStatePropertyAll(overlay),
             ),
           ),
@@ -210,7 +212,7 @@ void main() {
     final midpoint = await drawn();
     final expected = Color.alphaBlend(
       Color.lerp(const Color(0x00000000), red, .5)!,
-      Colors.white,
+      const Color(0xFFFFFFFF),
     );
     expect(midpoint.r, closeTo(expected.r, .01));
     expect(midpoint.g, closeTo(expected.g, .01));

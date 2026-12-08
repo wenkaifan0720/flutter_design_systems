@@ -4,13 +4,13 @@
 // do, short of the marks' rail. A phone, and a page with no window of its
 // own, keep them at the strip's end.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../example/lib/demo_art.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(retroDesktopLoadFonts);
@@ -26,7 +26,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         debugShowCheckedModeBanner: false,
         builder: (context, page) => Directionality(
           textDirection: direction,

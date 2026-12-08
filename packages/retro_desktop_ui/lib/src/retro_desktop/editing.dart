@@ -15,7 +15,6 @@ import 'press.dart';
 import 'theme.dart';
 import 'tokens.dart';
 import 'glyphs.dart';
-import 'parts/behaviour_platform.dart';
 
 /// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
 bool retroDesktopTouchEditing(TargetPlatform platform) => switch (platform) {
@@ -31,7 +30,7 @@ bool retroDesktopTouchEditing(TargetPlatform platform) => switch (platform) {
 /// there are none, as a pointer selects by dragging.
 ///
 /// ```dart
-/// RawTextField(selectionControls: RetroDesktopTextSelectionControls.of(defaultTargetPlatform))
+/// RawTextField(selectionControls: RetroDesktopTextSelectionControls.of(RawPlatformScope.of(context)))
 /// ```
 class RetroDesktopTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
@@ -51,7 +50,7 @@ class RetroDesktopTextSelectionControls extends TextSelectionControls
 
   /// A pixel-framed editing lens on touch platforms, using Flutter's gestures.
   static TextMagnifierConfiguration magnifier(BuildContext context) {
-    if (!retroDesktopTouchEditing(defaultTargetPlatform)) {
+    if (!retroDesktopTouchEditing(RawPlatformScope.of(context))) {
       return TextMagnifierConfiguration.disabled;
     }
     final theme = RetroDesktopTheme.of(context);
@@ -304,9 +303,7 @@ class RetroDesktopTextContextMenu extends StatelessWidget {
     if (buttonItems.isEmpty) return const SizedBox.shrink();
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
-    final touch = retroDesktopTouchEditing(
-      RetroDesktopBehaviourPlatform.of(context),
-    );
+    final touch = retroDesktopTouchEditing(RawPlatformScope.of(context));
     // Each item reaches as a control does: the finger's floor, or the desk's reach.
     final reach = RetroDesktopChromeMetrics.targetOf(context);
     final items = [

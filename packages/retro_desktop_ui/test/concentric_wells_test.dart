@@ -10,12 +10,12 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 Future<(int, int, Uint8List)> _pixels(
   WidgetTester tester,
@@ -52,7 +52,9 @@ void main() {
             final theme = RetroDesktopThemeData.classic(brightness)
                 .copyWith(appearance: RetroDesktopAppearance.platinum);
             await tester.pumpWidget(
-              MaterialApp(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: retroDesktopPages,
                 debugShowCheckedModeBanner: false,
                 builder: (context, app) =>
                     RetroDesktopTheme(data: theme, child: app!),

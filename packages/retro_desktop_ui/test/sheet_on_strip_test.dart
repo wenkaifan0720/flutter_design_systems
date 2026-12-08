@@ -4,11 +4,11 @@
 // its title names the route.
 // On a desk the same call still opens a window.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 const _places = [
   RetroDesktopNavItem(
@@ -65,7 +65,9 @@ Future<List<int>> _pump(
     ),
   );
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => RetroDesktopHost(child: child!),
       home: shell

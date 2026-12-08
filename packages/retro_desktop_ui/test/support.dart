@@ -3,12 +3,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 /// The tag of a matrix's other cases (dart_test.yaml), beside `goldens`. Every day the tests run
 /// `flutter test --exclude-tags goldens,sweep`: each matrix keeps its representative cases there (each size, each mode,
@@ -129,7 +129,9 @@ Widget retroDesktopApp(
   double scale = 1,
 }) {
   final base = paletteTheme(preset, dark ? Brightness.dark : Brightness.light);
-  return MaterialApp(
+  return WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: retroDesktopPages,
     debugShowCheckedModeBanner: false,
     builder: (context, child) => RetroDesktopTheme(
       data: base.atWidth(MediaQuery.sizeOf(context).width),
@@ -139,7 +141,7 @@ Widget retroDesktopApp(
         child: Directionality(textDirection: direction, child: child!),
       ),
     ),
-    home: Scaffold(body: home),
+    home: plainPage(home),
   );
 }
 

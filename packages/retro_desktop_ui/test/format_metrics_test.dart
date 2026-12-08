@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final (locale, number, integer, month, date, percent) in [
@@ -57,7 +58,9 @@ void main() {
   testWidgets('chrome minimum follows the host platform', (tester) async {
     late double minimum;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         builder: (context, child) => RetroDesktopTheme(
           data: RetroDesktopThemeData.classic(Brightness.light),
           child: child!,

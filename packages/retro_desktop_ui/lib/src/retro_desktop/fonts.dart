@@ -139,10 +139,6 @@ class RetroDesktopTypeface with Diagnosticable {
   /// The three typefaces, for a [RawTypefaceScope].
   List<RawTypeface> get typefaces => [chrome, body, mono];
 
-  /// The same as [typefaces].
-  @Deprecated('Use typefaces. This was deprecated in retro_desktop_ui 4.1.0.')
-  List<RawTypeface> get faces => typefaces;
-
   /// Returns a copy with the supplied values replaced.
   RetroDesktopTypeface copyWith({
     RawTypeface? chrome,

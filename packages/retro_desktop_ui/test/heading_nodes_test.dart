@@ -1,11 +1,11 @@
 // A section's heading and the words after it read as two nodes, the heading
 // flagged as a header, on a page under RetroDesktopHost and with the host
 // standing straight around them.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(loadRetroDesktopFonts);
@@ -40,7 +40,9 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         builder: (_, child) =>
             RetroDesktopHost(brightness: Brightness.light, child: child!),
         home: const RetroDesktopScaffold(body: content),
@@ -57,8 +59,13 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      const MaterialApp(
-        home: RetroDesktopHost(brightness: Brightness.light, child: content),
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
+        home: const RetroDesktopHost(
+          brightness: Brightness.light,
+          child: content,
+        ),
       ),
     );
     await tester.pump(const Duration(seconds: 1));

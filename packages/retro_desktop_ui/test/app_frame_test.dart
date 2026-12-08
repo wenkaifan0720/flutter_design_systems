@@ -3,12 +3,11 @@
 // phone's strip steps away; a page's own bar under the menu bar on a desk; a notice clear of the strip; the six
 // palettes of test/palettes.dart as named palettes; and a host that is at once by default, an app opting into a
 // cross-fade.
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 const _places = [
   RetroDesktopNavItem(
@@ -34,7 +33,9 @@ void _view(WidgetTester tester, double width, [double height = 900]) {
   addTearDown(tester.view.reset);
 }
 
-Widget _app(Widget home) => MaterialApp(
+Widget _app(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) => RetroDesktopHost(child: child!),
   home: home,
@@ -62,7 +63,7 @@ class _ShelledState extends State<_Shelled> {
             builder: (context) => RetroDesktopButton(
               Text('Open ${item.short}'),
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                RetroDesktopPageRoute<void>(
                   builder: (context) => RetroDesktopScaffold(
                     appBar: RetroDesktopAppBar(
                       title: Text('Inside ${item.short}'),
@@ -205,7 +206,9 @@ void main() {
           RetroDesktopTheme.of(tester.element(find.text('Shelf')))
               .colors
               .desktop;
-      Widget host(String id, Duration duration) => MaterialApp(
+      Widget host(String id, Duration duration) => WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         builder: (context, child) => RetroDesktopHost(
           theme: paletteTheme(id, Brightness.light),
           brightness: Brightness.light,

@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 void _noop() {}
 
@@ -64,7 +64,9 @@ class _Delegate extends LocalizationsDelegate<RetroDesktopLocalizations> {
 void main() {
   testWidgets('a part says the shared words an app translated', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         localizationsDelegates: const [_SharedDelegate()],
         home: RetroDesktopTheme(
           data: paletteTheme('classic', Brightness.light),
@@ -236,12 +238,6 @@ void main() {
           'ar': 'نسخ',
         }[locale.languageCode]!;
         expect(RetroDesktopLocalizations.of(inside).copy, copy);
-        // The Material words the look loads until 5.0, for the app's own Material widgets: English in the catalog's
-        // app, the app's language in the package (which loads material_ui's own translations).
-        expect(
-          MaterialLocalizations.of(inside).copyButtonLabel,
-          anyOf('Copy', copy),
-        );
         // The parts' own words are the app's language.
         expect(
           shared.closeButtonLabel,
@@ -420,7 +416,9 @@ void main() {
     }),
     (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: retroDesktopPages,
           home: RetroDesktopTheme(
             data: RetroDesktopThemeData.classic(),
             child: const Center(

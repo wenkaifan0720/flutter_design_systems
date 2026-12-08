@@ -60,13 +60,6 @@ abstract final class RetroDesktopLastInput {
   }
 }
 
-/// The same as [retroDesktopMenuRowHighlighted].
-@Deprecated(
-  'Use retroDesktopMenuRowHighlighted. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-bool retroDesktopMenuRowLit(Set<WidgetState> states, {required bool enabled}) =>
-    retroDesktopMenuRowHighlighted(states, enabled: enabled);
-
 /// Whether a menu's row stands lit: the keyboard's row once a key was the last input, else the row under the
 /// pointer. The look draws the two alike, in the highlight's bar, so a menu has one current row, as the period's had:
 /// with the pointer resting on one row and the keys on another, the keys' row alone. Opened by a click a menu lights
@@ -129,29 +122,6 @@ OutlinedBorder retroDesktopItemShape(RetroDesktopThemeData t) =>
       t.shapes.small,
     );
 
-/// The same as [retroDesktopHighlightRow].
-@Deprecated(
-  'Use retroDesktopHighlightRow. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-Widget retroDesktopLitRow(
-  BuildContext context, {
-  required Widget child,
-  required bool lit,
-  bool enabled = true,
-  EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
-    horizontal: 12,
-    vertical: 10,
-  ),
-  OutlinedBorder? shape,
-}) => retroDesktopHighlightRow(
-  context,
-  child: child,
-  highlighted: lit,
-  enabled: enabled,
-  padding: padding,
-  shape: shape,
-);
-
 /// A row of a menu, a list of options or a palette: lit in the highlight when
 /// [highlighted] (the keyboard's row, or the row a menu bar has open), its text in
 /// the colour on the highlight; quieter when disabled. Hover changes nothing.
@@ -194,28 +164,6 @@ Widget retroDesktopHighlightRow(
     ),
   );
 }
-
-/// The same as [retroDesktopHeldWell].
-@Deprecated(
-  'Use retroDesktopHeldWell. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-Widget retroDesktopHeldGround(
-  RetroDesktopThemeData t, {
-  required bool held,
-  required Widget child,
-  double bleed = 0,
-  OutlinedBorder? outline,
-  EdgeInsets reach = EdgeInsets.zero,
-  bool sink = true,
-}) => retroDesktopHeldWell(
-  t,
-  held: held,
-  child: child,
-  bleed: bleed,
-  outline: outline,
-  reach: reach,
-  sink: sink,
-);
 
 /// A segment's background while it is held or chosen: Platinum's darker grey, or
 /// Chisel's sunken surface over its held grey. Null draws nothing extra. Its text
@@ -520,8 +468,6 @@ Widget retroDesktopBareEditor(
   required FocusNode focusNode,
   String? hint,
   Widget? hintWidget,
-  @Deprecated('Use hintWidget. This was deprecated in retro_desktop_ui 4.1.0.')
-  Widget? hintWords,
   bool enabled = true,
   bool autofocus = false,
   bool obscure = false,
@@ -533,7 +479,6 @@ Widget retroDesktopBareEditor(
   String? semanticHint,
   bool? expanded,
 }) {
-  hintWidget ??= hintWords;
   final t = RetroDesktopTheme.of(context);
   final c = t.colors;
   // The text field's type and height: what is typed and hinted is set as the
@@ -572,7 +517,7 @@ Widget retroDesktopBareEditor(
           keyboardType: keyboardType,
           style: style,
           selectionControls: RetroDesktopTextSelectionControls.of(
-            defaultTargetPlatform,
+            RawPlatformScope.of(context),
           ),
           contextMenuBuilder: RetroDesktopTextContextMenu.editable,
           magnifierConfiguration: RetroDesktopTextSelectionControls.magnifier(
@@ -589,7 +534,7 @@ Widget retroDesktopBareEditor(
           builder: (context, field) {
             final dim = style.copyWith(color: c.textTertiary);
             final Widget? shown = hintWidget != null
-                ? RetroDesktopWords(
+                ? RetroDesktopSlotText(
                     hintWidget,
                     style: dim,
                     maxLines: 1,

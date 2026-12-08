@@ -13,7 +13,6 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +21,7 @@ import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 const appearances = <String, RetroDesktopAppearance>{
   'chisel': RetroDesktopAppearance.chisel,
@@ -74,7 +74,9 @@ Future<void> _host(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => RetroDesktopTheme(
         data: theme.atWidth(MediaQuery.sizeOf(context).width),

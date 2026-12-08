@@ -1,10 +1,9 @@
-// The look's page change on an app built on Flutter's own MaterialApp, as most apps that take the look are (and this
-// example). The look's library is on material_ui, so the PageTransitionsTheme in the Material theme it builds is
-// material_ui's: Flutter's MaterialPageRoute never reads it, and on a Mac plays the Cupertino slide. The look gives
-// its page change as a map of widgets-level PageTransitionsBuilders instead, retroDesktopPageTransitions, and the app
-// puts it in its own ThemeData (the README's setup). Copied from ui_core's example/test/page_transitions_test.dart,
-// with the look's map in place of its stand-in: Retro Desktop's page change stands in place at once, so the test
-// reads where the page stands in each frame.
+// The look's page change on an app that keeps material_ui's MaterialApp: Flutter's MaterialPageRoute reads the
+// PageTransitionsTheme in the app's ThemeData, and on a Mac plays the Cupertino slide. The look gives its page change
+// as a map of widgets-level PageTransitionsBuilders, retroDesktopPageTransitions, and the app puts it in its own
+// ThemeData. Copied from ui_core's example/test/page_transitions_test.dart, with the look's map in place of its
+// stand-in: Retro Desktop's page change stands in place at once, so the test reads where the page stands in each
+// frame.
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

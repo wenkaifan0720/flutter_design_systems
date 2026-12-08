@@ -3,13 +3,13 @@
 // declares (its floors and the input it names). A breadcrumb's places and a
 // toolbar's tools stand in chip groups (ui_core's RawChipGroup): each reach
 // takes the room between the faces, so the faces keep the look's spacing.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -30,7 +30,9 @@ Future<void> _pump(
   );
   if (targets != null) body = RawTapTargetScope(targets: targets, child: body);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => Directionality(
         textDirection: direction,

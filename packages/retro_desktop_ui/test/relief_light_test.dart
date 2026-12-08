@@ -9,13 +9,14 @@
 // the comparison: a Latin word reads left to right in either direction.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/parts/common.dart'
     show RetroDesktopSunkenPainter;
+
+import 'support/plain_page.dart';
 
 const _size = Size(480, 480);
 
@@ -69,7 +70,9 @@ Widget _app(
   TextDirection direction,
   RetroDesktopAppearance appearance,
   bool dark,
-) => MaterialApp(
+) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   debugShowCheckedModeBanner: false,
   builder: (context, home) => RetroDesktopTheme(
     data: RetroDesktopThemeData.classic(
@@ -80,14 +83,11 @@ Widget _app(
   home: RepaintBoundary(
     key: _shot,
     child: Builder(
-      builder: (context) => Material(
-        type: MaterialType.transparency,
-        child: ColoredBox(
-          color: RetroDesktopTheme.of(context).colors.platinum,
-          child: Center(
-            child: _Even(
-              child: KeyedSubtree(key: _part, child: part),
-            ),
+      builder: (context) => ColoredBox(
+        color: RetroDesktopTheme.of(context).colors.platinum,
+        child: Center(
+          child: _Even(
+            child: KeyedSubtree(key: _part, child: part),
           ),
         ),
       ),

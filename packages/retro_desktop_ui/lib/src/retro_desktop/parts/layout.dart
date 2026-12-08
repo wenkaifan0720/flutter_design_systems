@@ -53,11 +53,6 @@ class RetroDesktopReach extends StatelessWidget {
   /// The control's drawing.
   final Widget? child;
 
-  /// The same as [minimumSize].
-  @Deprecated('Use minimumSize. This was deprecated in retro_desktop_ui 4.1.0.')
-  static Size floor(BuildContext context, {bool inside = false}) =>
-      minimumSize(context, inside: inside);
-
   /// The least the reach is laid out, both ways: a finger's reach on a touch screen; on a desk the pointer's minimum
   /// across, and down the desk's reach (the pointer's minimum for a control [inside] another's surface).
   static Size minimumSize(BuildContext context, {bool inside = false}) {
@@ -1690,27 +1685,16 @@ class RetroDesktopBeside extends MultiChildRenderObjectWidget {
     required Widget object,
     required Widget child,
     this.gap = 16,
-    double minTextWidth = 140,
-    @Deprecated(
-      'Use minTextWidth. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    double? minWords,
+    this.minTextWidth = 140,
     this.maxObject = .42,
     this.objectAtEnd = false,
-  }) : minTextWidth = minWords ?? minTextWidth,
-       super(children: [object, child]);
+  }) : super(children: [object, child]);
 
   /// Space between adjacent items in logical pixels.
   final double gap;
 
   /// The minimum width reserved for readable text.
   final double minTextWidth;
-
-  /// The same as [minTextWidth].
-  @Deprecated(
-    'Use minTextWidth. This was deprecated in retro_desktop_ui 4.1.0.',
-  )
-  double get minWords => minTextWidth;
 
   /// The maximum width reserved for the object beside the text.
   final double maxObject;

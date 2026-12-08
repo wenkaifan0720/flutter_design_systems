@@ -4,7 +4,6 @@
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
@@ -15,6 +14,7 @@ import 'support.dart';
 import 'palettes.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 import '../example/lib/demo_art.dart';
+import 'support/plain_page.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -30,7 +30,9 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   final base = paletteTheme('classic', Brightness.light);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       key: ValueKey('$front/$width/$text/$moment'),
       debugShowCheckedModeBanner: false,
       builder: (context, child) => MediaQuery(
@@ -217,7 +219,9 @@ void main() {
     addTearDown(tester.view.reset);
     final base = paletteTheme('classic', Brightness.light);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         debugShowCheckedModeBanner: false,
         builder: (context, child) =>
             RetroDesktopTheme(data: base.atWidth(1440), child: child!),
@@ -441,7 +445,9 @@ void main() {
   testWidgets('a desk icon name too long for two lines stands on one, cut in '
       'its middle', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         home: RetroDesktopTheme(
           data: RetroDesktopThemeData.classic(),
           child: const Center(

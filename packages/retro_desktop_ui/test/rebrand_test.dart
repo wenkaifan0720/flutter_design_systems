@@ -5,11 +5,11 @@
 // `flutter test --update-goldens --tags goldens test/rebrand_test.dart` records them.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 /// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
 final bool _recorded =
@@ -193,7 +193,9 @@ class _SceneState extends State<_Scene> {
   );
 }
 
-Widget _app(RetroDesktopThemeData theme) => MaterialApp(
+Widget _app(RetroDesktopThemeData theme) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) => RetroDesktopTheme(
     data: theme.atWidth(MediaQuery.sizeOf(context).width),
@@ -247,7 +249,7 @@ void main() {
         if (!_recorded) return;
         await _pump(tester, b, width);
         await expectLater(
-          find.byType(MaterialApp),
+          find.byType(WidgetsApp),
           matchesGoldenFile(
             'goldens/rebrand/pebble_${width.toInt()}_$mode.png',
           ),

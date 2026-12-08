@@ -4,14 +4,17 @@
 // the item a typed letter starts. A row is lit when it stands on the look's highlight bar. The look's combobox takes no
 // disabled options, so ui_core's disabled-option keys are its own tests' alone.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
+import 'support/plain_page.dart';
+
 const _countries = ['Austria', 'Belgium', 'Chile', 'Denmark'];
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   builder: (context, child) =>
       RetroDesktopTheme(data: RetroDesktopThemeData.classic(), child: child!),
   home: Align(

@@ -287,7 +287,7 @@ class RetroDesktopPageRoute<T> extends PageRoute<T> {
             child: child,
           );
     // On iOS the swipe back from the screen's edge pops it, as it does every page there (ui_core's swipe back).
-    return defaultTargetPlatform == TargetPlatform.iOS
+    return RawPlatformScope.of(context) == TargetPlatform.iOS
         ? const SwipeBackPageTransitionsBuilder(
             _AsBuilt(),
           ).buildTransitions(this, context, animation, secondaryAnimation, page)

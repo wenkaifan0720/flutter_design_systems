@@ -20,14 +20,7 @@ import 'face_bounds.dart';
 
 /// The scale a surface is drawn at: its corners and outline follow it; public shape slots remain [OutlinedBorder]
 /// values.
-// ignore: deprecated_member_use_from_same_package
-typedef RetroDesktopSurfaceScale = RetroDesktopFaceScale;
-
-/// The same as [RetroDesktopSurfaceScale].
-@Deprecated(
-  'Use RetroDesktopSurfaceScale. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-enum RetroDesktopFaceScale {
+enum RetroDesktopSurfaceScale {
   /// A compact interactive control surface: a field, a checkbox, a stepper.
   control,
 
@@ -150,55 +143,6 @@ OutlinedBorder retroDesktopEdgeShape(
       ? const RetroDesktopBorder.square()
       : const RoundedRectangleBorder();
 }
-
-/// The same as [retroDesktopSurface].
-@Deprecated(
-  'Use retroDesktopSurface. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-Widget retroDesktopFace({
-  required Widget child,
-  required Set<WidgetState> states,
-  required RetroDesktopStyle component,
-  RetroDesktopStyle? style,
-  RetroDesktopFaceScale scale = RetroDesktopFaceScale.control,
-  bool sunken = false,
-  bool bevel = true,
-  bool dashed = false,
-  bool openBottom = false,
-  double openDepth = 0,
-  bool ringInside = false,
-  bool defaultRing = false,
-  bool ringInBox = false,
-  Color? ringColor,
-  ({Color light, Color shade})? bevelTint,
-  Gradient? gradient,
-  Color? flat,
-  List<BoxShadow>? shadows,
-  EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
-    horizontal: 12,
-    vertical: 8,
-  ),
-}) => retroDesktopSurface(
-  child: child,
-  states: states,
-  component: component,
-  style: style,
-  scale: scale,
-  sunken: sunken,
-  bevel: bevel,
-  dashed: dashed,
-  openBottom: openBottom,
-  openDepth: openDepth,
-  ringInside: ringInside,
-  defaultRing: defaultRing,
-  ringInBox: ringInBox,
-  ringColor: ringColor,
-  bevelTint: bevelTint,
-  gradient: gradient,
-  flat: flat,
-  shadows: shadows,
-  padding: padding,
-);
 
 /// Draws the shared state-resolved surface for a control or surface, in the
 /// theme's appearance: Platinum's outline and soft one-step bevel (a [gradient]
@@ -366,12 +310,6 @@ Widget retroDesktopFieldButton(
   );
 }
 
-/// The same as [retroDesktopEdgeWidth].
-@Deprecated(
-  'Use retroDesktopEdgeWidth. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-double retroDesktopFaceRim(RetroDesktopThemeData t) => retroDesktopEdgeWidth(t);
-
 /// The edge a surface draws around its content: its outline and its bevel.
 double retroDesktopEdgeWidth(RetroDesktopThemeData t) =>
     t.strokes.regular + retroDesktopBevelWidth(t);
@@ -391,10 +329,6 @@ Widget retroDesktopJoinedRing({
   required Widget child,
   bool? focused,
   double outlineWidth = 0,
-  @Deprecated(
-    'Use outlineWidth. This was deprecated in retro_desktop_ui 4.1.0.',
-  )
-  double? rim,
   Color? insideColor,
 }) => Builder(
   builder: (context) {
@@ -405,7 +339,7 @@ Widget retroDesktopJoinedRing({
       if (claim == null || !claim.claim(context, claim.states)) return child;
       on = claim.states.contains(WidgetState.focused);
     }
-    final inset = t.focus.inside ? 0.0 : (rim ?? outlineWidth);
+    final inset = t.focus.inside ? 0.0 : (outlineWidth);
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -433,13 +367,6 @@ Widget retroDesktopJoinedRing({
   },
 );
 
-/// The same as [retroDesktopButtonSurfaceHeight].
-@Deprecated(
-  'Use retroDesktopButtonSurfaceHeight. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-double retroDesktopButtonFaceHeight(BuildContext context) =>
-    retroDesktopButtonSurfaceHeight(context);
-
 /// The height a button's surface shows, a line button's: one line of its text,
 /// its padding at the theme's density, and its edge. Every control that stands
 /// in a row with buttons (a popup, an icon button, a joined strip) shows it,
@@ -460,13 +387,6 @@ double retroDesktopButtonSurfaceHeight(BuildContext context) {
       .top;
   return line + 2 * pad + 2 * retroDesktopEdgeWidth(t);
 }
-
-/// The same as [retroDesktopSmallButtonSurfaceHeight].
-@Deprecated(
-  'Use retroDesktopSmallButtonSurfaceHeight. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-double retroDesktopSmallButtonFaceHeight(BuildContext context) =>
-    retroDesktopSmallButtonSurfaceHeight(context);
 
 /// The height a small line button's surface shows: one line of its text, its
 /// small padding at the theme's density, and its edge. A small icon button that

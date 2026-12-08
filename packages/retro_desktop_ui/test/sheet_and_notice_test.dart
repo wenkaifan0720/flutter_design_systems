@@ -2,16 +2,18 @@
 // phone and its balloon's tail right to left.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/parts/marks.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 Widget _host(Widget home, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => Directionality(
         textDirection: direction,

@@ -1,15 +1,18 @@
 // A labelled select is named once: its button says the label, and the label
 // drawn over it is silent.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _at = ValueKey('at');
 
 Future<void> _pump(WidgetTester t, Widget child) async {
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       builder: (context, app) => RetroDesktopHost(child: app!),
       home: Align(
         alignment: Alignment.topCenter,

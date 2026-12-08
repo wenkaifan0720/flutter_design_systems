@@ -7,7 +7,6 @@
 // at the theme's gap, concentric (inside it for parts joined to neighbours).
 // ignore_for_file: avoid_dynamic_calls — the look's painters are private, so this test reads their fields dynamically.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
@@ -16,6 +15,7 @@ import '../example/lib/kit_gallery/kit.dart';
 
 import 'shape_fit_test.dart' show shapeSpecimens;
 import 'support.dart';
+import 'support/plain_page.dart';
 
 /// Specimens whose rows are a menu's: focus is the lit row, not a ring.
 const _litRows = {'kitSpecimenMenu'};
@@ -198,7 +198,9 @@ void main() {
       for (final specimen in shapeSpecimens.entries) {
         if (specimen.key == 'kitSpecimenScreen') continue;
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: retroDesktopPages,
             builder: (context, child) =>
                 RetroDesktopTheme(data: theme, child: child!),
             home: SingleChildScrollView(

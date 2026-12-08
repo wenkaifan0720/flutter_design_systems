@@ -3,13 +3,13 @@
 // test/options_test.dart` records them; untagged, each option builds without an exception.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart'
     show RetroDesktopColumn;
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 /// The goldens are kept beside the catalog and laid here by the package build; a published copy compares nothing.
 final bool _recorded =
@@ -180,11 +180,13 @@ class _SceneState extends State<_Scene> {
         );
 }
 
-Widget _app(RetroDesktopThemeData theme, {bool desk = false}) => MaterialApp(
+Widget _app(RetroDesktopThemeData theme, {bool desk = false}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
       RetroDesktopTheme(data: theme.atWidth(1024), child: child!),
-  home: Scaffold(body: _Scene(desk: desk)),
+  home: plainPage(_Scene(desk: desk)),
 );
 
 String _slug(String name) =>
@@ -218,7 +220,7 @@ void main() {
         await tester.pumpWidget(_app(theme, desk: o.group == 'desktop'));
         await tester.pump(const Duration(milliseconds: 300));
         await expectLater(
-          find.byType(MaterialApp),
+          find.byType(WidgetsApp),
           matchesGoldenFile(
             'goldens/options/${_slug(o.group)}/${_slug(o.name)}_$mode.png',
           ),

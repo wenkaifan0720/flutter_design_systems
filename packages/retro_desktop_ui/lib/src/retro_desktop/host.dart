@@ -122,6 +122,19 @@ class _RetroDesktopPageRoute<T> extends PageRouteBuilder<T> {
        );
   final RetroDesktopTimings motion;
   CurvedAnimation? _curve;
+
+  // A screen reader hears the page as a new screen, as on a MaterialPageRoute.
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: super.buildPage(context, animation, secondaryAnimation),
+  );
+
   @override
   Widget buildTransitions(
     BuildContext context,

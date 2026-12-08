@@ -2,10 +2,10 @@
 // settings offer both: the themes it builds from the palette stand at that
 // density, and a theme the app gives keeps its own.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 void main() {
   Future<RetroDesktopThemeData> themeUnder(
@@ -14,7 +14,9 @@ void main() {
   ) async {
     late RetroDesktopThemeData seen;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         builder: (context, child) => RetroDesktopHost(
           palette: host.palette,
           theme: host.theme,

@@ -28,7 +28,7 @@ void constructors(BuildContext context, RetroDesktopThemeData t) {
   RetroDesktopReach.minimumSize(context);
   Localizations(
     locale: const Locale('en'),
-    delegates: const [retroDesktopWidgetsLocalizationsDelegate],
+    delegates: const [RawWidgetsLocalizations.widgetsDelegate],
   );
 }
 

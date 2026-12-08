@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 class _Doc {
   const _Doc(this.name, this.size);
@@ -14,7 +14,9 @@ class _Doc {
   final int size;
 }
 
-Widget _app(RetroDesktopAppearance appearance, Widget home) => MaterialApp(
+Widget _app(RetroDesktopAppearance appearance, Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) => RetroDesktopHost(
     brightness: Brightness.light,

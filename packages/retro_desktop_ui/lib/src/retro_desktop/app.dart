@@ -7,17 +7,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
-import 'package:ui_core/ui_core.dart' show RawNamedPalette;
+import 'package:ui_core/ui_core.dart'
+    show RawNamedPalette, RawPlatformScope, RawWidgetsLocalizations;
 
 import 'behavior.dart' show RetroDesktopPageRoute;
 import 'localizations.dart' show RetroDesktopLocalizations;
-import 'parts/platform_words.dart';
 import 'raised.dart' show RetroDesktopToaster;
 import 'theme.dart';
 import 'desk.dart' show RetroDesktopDesk;
 import 'tokens.dart' show RetroDesktopDensity;
-import 'parts/behaviour_platform.dart';
 
 /// The app's one mount, around its navigator (an app's `builder:`): Retro Desktop's theme for the room's light, [theme]
 /// in light mode and [darkTheme] in dark mode (the platform's, a preview frame's, or [brightness] when given), each left out
@@ -65,9 +63,9 @@ class RetroDesktopHost extends StatelessWidget {
   /// Light or dark, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows (scroll physics, text selection, back gestures), as
-  /// `ThemeData.platform` does; null follows the device's. A preview that draws one platform's screen on another
-  /// device passes the platform it draws.
+  /// The platform whose behaviour the parts follow (a control's reach, a text field's handles and menu, the page
+  /// change), put in force as a [RawPlatformScope]; null follows the one in force above, else the device's. A preview
+  /// that draws one platform's screen on another device passes the platform it draws. Gestures stay the device's.
   final TargetPlatform? platform;
 
   /// The app.
@@ -84,10 +82,10 @@ class RetroDesktopHost extends StatelessWidget {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     final data =
         (wanted == Brightness.dark ? darkTheme : theme) ?? _built(wanted);
-    // Behaviour follows the device's platform unless the host is given one (a preview's).
-    final platform = this.platform ?? defaultTargetPlatform;
-    return RetroDesktopBehaviourPlatform(
-      platform: platform,
+    // Behaviour follows the host's platform when given one (a preview's), else the one in force above, else the
+    // device's.
+    return RawPlatformScope(
+      platform: platform ?? RawPlatformScope.of(context),
       child: AnimatedRetroDesktopTheme(
         data: data,
         duration: duration,
@@ -212,10 +210,9 @@ class RetroDesktopScrollBehavior extends ScrollBehavior {
 /// theme in light and dark mode, the desk, the toaster), builds [home], [routes] and [onGenerateRoute]'s pages as
 /// [RetroDesktopPageRoute]s (each stands in its place at once, as the period's screens changed), scrolls the app's
 /// lists by [RetroDesktopScrollBehavior], and gives the text every part reads: ui_core's (30 languages), Retro
-/// Desktop's dates and numbers in the app's locale, and the text a text field's copy and paste menu shows; until 5.0,
-/// Material's and Cupertino's words for the app's own Material or Cupertino widgets, in the app's language where
-/// material_ui and cupertino_ui translate it (5.0 leaves them to the app's delegates). An app's own
-/// [localizationsDelegates] come first.
+/// Desktop's dates and numbers in the app's locale, the text a text field's copy and paste menu shows, and Flutter's
+/// widgets words in ui_core's languages. An app with Material or Cupertino widgets of its own gives their words itself.
+/// An app's own [localizationsDelegates] come first.
 ///
 /// Light or dark follows the device, or [brightness] when given; the themes are [theme] and [darkTheme], or [palette]'s
 /// at [density] (as [RetroDesktopHost] builds them). An app already on `MaterialApp` or `CupertinoApp` keeps it and
@@ -384,7 +381,7 @@ class RetroDesktopApp extends StatefulWidget {
   /// Light or dark, whatever the device says; by the device when null.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows, as [RetroDesktopHost.platform]; null follows the device's.
+  /// The platform whose behaviour the parts follow, as [RetroDesktopHost.platform]; null follows the device's.
   final TargetPlatform? platform;
 
   /// How much space the parts take in the themes built from [palette]; by the platform when null.
@@ -654,18 +651,12 @@ class _RetroDesktopAppState extends State<RetroDesktopApp> {
   bool get _usesRouter =>
       widget.routerDelegate != null || widget.routerConfig != null;
 
-  // The app's delegates first (the first of a type is the one loaded), then ui_core's words, the look's dates and
-  // numbers, Flutter's widget words in the locale's direction, and the Material and Cupertino words a text field and
-  // its selection menu read.
+  // The app's delegates first (the first of a type is the one loaded), then ui_core's words (Flutter's widget words
+  // among them, in the locale's direction) and the look's dates and numbers.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
+    ...RawWidgetsLocalizations.delegates,
     RetroDesktopLocalizations.delegate,
-    retroDesktopWidgetsLocalizationsDelegate,
-    // ignore: deprecated_member_use_from_same_package
-    retroDesktopMaterialWords,
-    // ignore: deprecated_member_use_from_same_package
-    retroDesktopCupertinoWords,
   ];
 
   Color get _color =>

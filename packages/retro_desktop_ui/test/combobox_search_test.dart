@@ -3,13 +3,13 @@
 // runs; the options found then stand in the list.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 void main() {
   setUpAll(() async {
@@ -28,7 +28,9 @@ void main() {
     var pending = Completer<Iterable<String>>();
     String? taken;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         debugShowCheckedModeBanner: false,
         builder: (context, page) => RetroDesktopTheme(
           data: paletteTheme('classic', Brightness.light),

@@ -1,11 +1,11 @@
 // A description list's label and its value share a baseline, though the label
 // is set smaller: the words of a fact read as one line.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 /// Where [words]' first line stands: its paragraph's top and the baseline of
 /// the same text laid out at the paragraph's width.
@@ -35,7 +35,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: retroDesktopPages,
           debugShowCheckedModeBanner: false,
           builder: (context, app) =>
               RetroDesktopHost(brightness: Brightness.light, child: app!),

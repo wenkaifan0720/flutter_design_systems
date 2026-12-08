@@ -1,12 +1,17 @@
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
+import 'support/plain_page.dart';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 Widget _host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       home: RetroDesktopTheme(
         data: RetroDesktopThemeData.classic(),
         child: Directionality(
@@ -100,7 +105,7 @@ void main() {
             width: 120,
             child: RetroDesktopTextField(
               labelText: 'Document',
-              leading: const Icon(Icons.search),
+              leading: const Icon(LucideIcons.search),
               controller: controller,
               trailing: RetroDesktopButton(
                 const Text('Clear'),

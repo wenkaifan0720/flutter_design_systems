@@ -18,7 +18,6 @@ import 'glyphs.dart';
 import 'behavior.dart';
 import 'parts/common.dart' show RetroDesktopLastInput;
 import 'palette_swatch.dart' show RetroDesktopPaletteSwatch;
-import 'parts/platform_words.dart';
 
 /// The width where the phone's stack of windows becomes the 12-column tiled desktop.
 const double retroDesktopDeskWidth = 1024;
@@ -65,11 +64,7 @@ class RetroDesktopColors {
     required this.bevelDarker,
     required this.outline,
     required this.control,
-    Color? controlSurface,
-    @Deprecated(
-      'Use controlSurface. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    Color? controlFace,
+    required this.controlSurface,
     required this.paper,
     required this.paperDim,
     required this.divider,
@@ -81,21 +76,9 @@ class RetroDesktopColors {
     required this.highlightMid,
     required this.highlightContainer,
     required this.onHighlight,
-    Color? highlightSurfaceTop,
-    @Deprecated(
-      'Use highlightSurfaceTop. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    Color? highlightFaceTop,
-    Color? highlightSurfaceMiddle,
-    @Deprecated(
-      'Use highlightSurfaceMiddle. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    Color? highlightFaceMiddle,
-    Color? highlightSurfaceBottom,
-    @Deprecated(
-      'Use highlightSurfaceBottom. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    Color? highlightFaceBottom,
+    required this.highlightSurfaceTop,
+    required this.highlightSurfaceMiddle,
+    required this.highlightSurfaceBottom,
     required this.thumbTop,
     required this.thumbBottom,
     required this.hatch,
@@ -113,28 +96,7 @@ class RetroDesktopColors {
     required this.tones,
     this._chartTones,
     required this.illustration,
-  }) : assert(
-         highlightSurfaceBottom != null || highlightFaceBottom != null,
-         'highlightSurfaceBottom is required',
-       ),
-       highlightSurfaceBottom =
-           (highlightSurfaceBottom ?? highlightFaceBottom) as Color,
-       assert(
-         highlightSurfaceMiddle != null || highlightFaceMiddle != null,
-         'highlightSurfaceMiddle is required',
-       ),
-       highlightSurfaceMiddle =
-           (highlightSurfaceMiddle ?? highlightFaceMiddle) as Color,
-       assert(
-         highlightSurfaceTop != null || highlightFaceTop != null,
-         'highlightSurfaceTop is required',
-       ),
-       highlightSurfaceTop = (highlightSurfaceTop ?? highlightFaceTop) as Color,
-       assert(
-         controlSurface != null || controlFace != null,
-         'controlSurface is required',
-       ),
-       controlSurface = (controlSurface ?? controlFace) as Color;
+  });
 
   /// Light or dark: [Brightness.dark] for the dark colours.
   final Brightness brightness;
@@ -182,12 +144,6 @@ class RetroDesktopColors {
   /// The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one in dark mode too.
   final Color controlSurface;
 
-  /// The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one by night too.
-  @Deprecated(
-    'Use controlSurface. This was deprecated in retro_desktop_ui 4.1.0.',
-  )
-  Color get controlFace => controlSurface;
-
   /// Your content's background: wells, fields and the page of a document.
   final Color paper;
 
@@ -224,29 +180,11 @@ class RetroDesktopColors {
   /// The default button's surface at its top.
   final Color highlightSurfaceTop;
 
-  /// The same as [highlightSurfaceTop].
-  @Deprecated(
-    'Use highlightSurfaceTop. This was deprecated in retro_desktop_ui 4.1.0.',
-  )
-  Color get highlightFaceTop => highlightSurfaceTop;
-
   /// The default button's surface at its middle.
   final Color highlightSurfaceMiddle;
 
-  /// The same as [highlightSurfaceMiddle].
-  @Deprecated(
-    'Use highlightSurfaceMiddle. This was deprecated in retro_desktop_ui 4.1.0.',
-  )
-  Color get highlightFaceMiddle => highlightSurfaceMiddle;
-
   /// The default button's surface at its bottom.
   final Color highlightSurfaceBottom;
-
-  /// The same as [highlightSurfaceBottom].
-  @Deprecated(
-    'Use highlightSurfaceBottom. This was deprecated in retro_desktop_ui 4.1.0.',
-  )
-  Color get highlightFaceBottom => highlightSurfaceBottom;
 
   /// The scroll thumb's surface at its top.
   final Color thumbTop;
@@ -336,10 +274,6 @@ class RetroDesktopColors {
     Color? outline,
     Color? control,
     Color? controlSurface,
-    @Deprecated(
-      'Use controlSurface. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    Color? controlFace,
     Color? paper,
     Color? paperDim,
     Color? divider,
@@ -352,20 +286,8 @@ class RetroDesktopColors {
     Color? highlightContainer,
     Color? onHighlight,
     Color? highlightSurfaceTop,
-    @Deprecated(
-      'Use highlightSurfaceTop. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    Color? highlightFaceTop,
     Color? highlightSurfaceMiddle,
-    @Deprecated(
-      'Use highlightSurfaceMiddle. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    Color? highlightFaceMiddle,
     Color? highlightSurfaceBottom,
-    @Deprecated(
-      'Use highlightSurfaceBottom. This was deprecated in retro_desktop_ui 4.1.0.',
-    )
-    Color? highlightFaceBottom,
     Color? thumbTop,
     Color? thumbBottom,
     Color? hatch,
@@ -397,7 +319,7 @@ class RetroDesktopColors {
     bevelDarker: bevelDarker ?? this.bevelDarker,
     outline: outline ?? this.outline,
     control: control ?? this.control,
-    controlSurface: controlSurface ?? controlFace ?? this.controlSurface,
+    controlSurface: controlSurface ?? this.controlSurface,
     paper: paper ?? this.paper,
     paperDim: paperDim ?? this.paperDim,
     divider: divider ?? this.divider,
@@ -409,16 +331,11 @@ class RetroDesktopColors {
     highlightMid: highlightMid ?? this.highlightMid,
     highlightContainer: highlightContainer ?? this.highlightContainer,
     onHighlight: onHighlight ?? this.onHighlight,
-    highlightSurfaceTop:
-        highlightSurfaceTop ?? highlightFaceTop ?? this.highlightSurfaceTop,
+    highlightSurfaceTop: highlightSurfaceTop ?? this.highlightSurfaceTop,
     highlightSurfaceMiddle:
-        highlightSurfaceMiddle ??
-        highlightFaceMiddle ??
-        this.highlightSurfaceMiddle,
+        highlightSurfaceMiddle ?? this.highlightSurfaceMiddle,
     highlightSurfaceBottom:
-        highlightSurfaceBottom ??
-        highlightFaceBottom ??
-        this.highlightSurfaceBottom,
+        highlightSurfaceBottom ?? this.highlightSurfaceBottom,
     thumbTop: thumbTop ?? this.thumbTop,
     thumbBottom: thumbBottom ?? this.thumbBottom,
     hatch: hatch ?? this.hatch,
@@ -2329,10 +2246,6 @@ class _RetroDesktopScope extends InheritedTheme {
 /// Installs Retro Desktop under MaterialApp, CupertinoApp or WidgetsApp.
 /// Captured inherited themes preserve nested palettes across overlays and routes.
 ///
-/// Until 5.0 it also gives an app's own Material or Cupertino widgets Material's and Cupertino's words (in the app's
-/// language where material_ui and cupertino_ui translate it) where the app gives none; 5.0 leaves them to the app's
-/// delegates.
-///
 /// ```dart
 /// RetroDesktopTheme(data: RetroDesktopThemeData.classic(), child: page)
 /// ```
@@ -2368,9 +2281,7 @@ class RetroDesktopTheme extends StatelessWidget {
     // key that opens an app's first menu (Down on the bar's title, Space on a select) already counts. Followed only
     // once a menu asked, that key went by unseen and the menu opened with nothing lit.
     RetroDesktopLastInput.listen();
-    // Until 5.0, Material's and Cupertino's words for the app's own Material or Cupertino widgets where the app gives
-    // none, as 4.0.0 gave them, whatever its locale.
-    Widget under = retroDesktopPlatformWordsUnder(context, child);
+    Widget under = child;
     // The look stands on ui_core's floors (40 square under a finger, 24 under a pointer) and declares them, as it
     // declares its spacing grid, so what reads the scope reads the look's. An app's own scope above stands, unless
     // the theme gives its own (`RetroDesktopThemeData(tapTargets:)`).

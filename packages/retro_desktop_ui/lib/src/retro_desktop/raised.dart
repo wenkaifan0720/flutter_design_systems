@@ -1976,20 +1976,6 @@ class RetroDesktopTooltipSurface extends StatelessWidget {
   }
 }
 
-/// The same as [RetroDesktopTooltipSurface].
-@Deprecated(
-  'Use RetroDesktopTooltipSurface. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-class RetroDesktopTooltipFace extends RetroDesktopTooltipSurface {
-  /// The same as [RetroDesktopTooltipSurface.new].
-  const RetroDesktopTooltipFace({
-    super.key,
-    required super.message,
-    super.content,
-    super.style,
-  });
-}
-
 /// Opens a tooltip near a global rectangle without taking keyboard focus.
 ///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,

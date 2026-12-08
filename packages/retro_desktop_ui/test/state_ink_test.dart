@@ -8,10 +8,12 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+import 'support/plain_page.dart';
 
 final GlobalKey _shot = GlobalKey();
 
@@ -70,9 +72,12 @@ Future<Uint8List> _pixels(
   RetroDesktopThemeData data,
 ) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(platform: TargetPlatform.macOS),
+      builder: (context, app) =>
+          RawPlatformScope(platform: TargetPlatform.macOS, child: app!),
       home: RetroDesktopTheme(
         data: data,
         child: ColoredBox(

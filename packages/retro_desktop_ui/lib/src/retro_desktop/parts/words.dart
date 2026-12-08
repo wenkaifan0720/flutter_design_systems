@@ -167,28 +167,6 @@ class RetroDesktopSlotText extends StatelessWidget {
   }
 }
 
-/// The same as [RetroDesktopSlotText].
-@Deprecated(
-  'Use RetroDesktopSlotText. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-class RetroDesktopWords extends RetroDesktopSlotText {
-  /// The same as [RetroDesktopSlotText.new].
-  const RetroDesktopWords(
-    super.child, {
-    super.key,
-    super.style,
-    super.strutStyle,
-    super.textAlign,
-    super.softWrap,
-    super.overflow,
-    super.textScaler,
-    super.maxLines,
-    super.semanticsLabel,
-    super.textWidthBasis,
-    super.textHeightBehavior,
-  });
-}
-
 /// The plain text of a text slot: a [Text]'s data or its span's text, a [RichText]'s; null for any other widget (it
 /// reads itself to a screen reader). What a part measures, matches and names its node with.
 ///
@@ -202,13 +180,6 @@ String? retroDesktopPlainText(Widget? widget) => switch (widget) {
   RetroDesktopSlotText(:final child) => retroDesktopPlainText(child),
   _ => null,
 };
-
-/// The same as [retroDesktopTextOr].
-@Deprecated(
-  'Use retroDesktopTextOr. This was deprecated in retro_desktop_ui 4.1.0.',
-)
-Widget? retroDesktopWordsOr(Widget? words, String? text) =>
-    retroDesktopTextOr(words, text);
 
 /// The text a slot draws: [widget] when given, else [text] as a [Text], else null. A field's `label` beside its
 /// `labelText` reads through this, the widget winning.

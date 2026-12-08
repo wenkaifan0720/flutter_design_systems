@@ -4,9 +4,10 @@
 // since; clearing the controller after it empties the field. As the
 // README's "clear the form after a save" snippet does it.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   Future<(GlobalKey<RawFormState>, VoidCallback)> pumpForm(
@@ -20,7 +21,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         debugShowCheckedModeBanner: false,
         builder: (context, page) =>
             RetroDesktopHost(brightness: Brightness.light, child: page!),

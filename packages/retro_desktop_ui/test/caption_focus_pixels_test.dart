@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 class _Frame {
   const _Frame(this.bytes, this.width, this.height, this.dpr);
@@ -100,7 +100,9 @@ Future<GlobalKey> _pump(
   await tester.pumpWidget(
     RepaintBoundary(
       key: key,
-      child: MaterialApp(
+      child: WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         debugShowCheckedModeBanner: false,
         builder: (context, app) => RetroDesktopTheme(data: theme, child: app!),
         home: Directionality(

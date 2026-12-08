@@ -400,10 +400,6 @@ class RetroDesktopTitleBar with Diagnosticable {
   /// The window's controls.
   final RetroDesktopTitleControls controls;
 
-  /// The same as [highlighted].
-  @Deprecated('Use highlighted. This was deprecated in retro_desktop_ui 4.1.0.')
-  bool get lit => highlighted;
-
   /// Whether the active bar is filled with the highlight, so its title takes the colour on the highlight.
   bool get highlighted =>
       finish == RetroDesktopTitleFinish.band ||

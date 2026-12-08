@@ -6,7 +6,6 @@
 // menu's open list, opened from a card, floats over it in
 // the window's overlay, whole on the screen; a field's options start their
 // words on one x, the field's value's. And at 640, as at 390, a select spans its column.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -14,6 +13,7 @@ import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 const appearances = <String, RetroDesktopAppearance>{
   'chisel': RetroDesktopAppearance.chisel,
@@ -44,7 +44,9 @@ void main() {
         await tester.pumpWidget(
           KeyedSubtree(
             key: ValueKey(width),
-            child: MaterialApp(
+            child: WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: retroDesktopPages,
               debugShowCheckedModeBanner: false,
               builder: (context, page) => RetroDesktopTheme(
                 data: paletteTheme(
@@ -165,7 +167,9 @@ void main() {
         await tester.pumpWidget(
           KeyedSubtree(
             key: ValueKey('card $width'),
-            child: MaterialApp(
+            child: WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: retroDesktopPages,
               debugShowCheckedModeBanner: false,
               builder: (context, page) => RetroDesktopTheme(
                 data: paletteTheme(

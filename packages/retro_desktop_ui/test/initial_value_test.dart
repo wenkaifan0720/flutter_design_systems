@@ -1,12 +1,15 @@
 // A field's first words take Flutter's name, `initialValue`, on the text field and the text area. `initial`, the name
 // before 0.8.1, is gone in 1.0.0 (dart fix moves it, test_fixes/renamed_0_8_1.dart).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+import 'support/plain_page.dart';
 
 Future<String> _shown(WidgetTester tester, Widget field) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       builder: (context, app) =>
           RetroDesktopTheme(data: RetroDesktopThemeData.classic(), child: app!),
       home: Center(child: SizedBox(width: 320, child: field)),

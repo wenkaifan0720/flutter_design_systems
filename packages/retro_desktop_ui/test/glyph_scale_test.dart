@@ -1,10 +1,13 @@
 // Tags, chips, segments, chart legends and monograms: the glyph or swatch that leads words grows with the words
 // under the platform's text scaling, as the words do.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
-Widget _at(double scale, Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _at(double scale, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),

@@ -1,14 +1,16 @@
 // A combobox's text input and a select's face say whether their list is open: expanded while it shows, collapsed once
 // Escape closes it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
-Widget _host(Widget home) => MaterialApp(
+Widget _host(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) =>
       RetroDesktopHost(brightness: Brightness.light, child: app!),

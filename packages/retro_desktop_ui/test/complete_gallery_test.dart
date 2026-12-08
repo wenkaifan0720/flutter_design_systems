@@ -1,7 +1,7 @@
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 
 import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/demos/entries.dart';

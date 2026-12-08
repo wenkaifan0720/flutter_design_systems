@@ -9,14 +9,15 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 const appearances = <String, RetroDesktopAppearance>{
   'chisel': RetroDesktopAppearance.chisel,
@@ -123,15 +124,19 @@ Future<RetroDesktopThemeData> _host(
   addTearDown(tester.view.reset);
   late RetroDesktopThemeData used;
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(platform: platform),
       builder: (context, page) {
         used = paletteTheme('classic', brightness)
             .copyWith(appearance: appearance)
             .atWidth(MediaQuery.sizeOf(context).width)
             .copyWith(density: density);
-        return RetroDesktopTheme(data: used, child: page!);
+        return RawPlatformScope(
+          platform: platform,
+          child: RetroDesktopTheme(data: used, child: page!),
+        );
       },
       home: RepaintBoundary(
         key: _boundary,

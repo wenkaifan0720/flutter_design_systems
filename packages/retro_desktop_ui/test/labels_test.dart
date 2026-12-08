@@ -3,7 +3,6 @@
 // every gallery page, the ordinary screens and Papers' windows, at 390 and 1440, in Platinum and Chisel. What the
 // check misreads here is named by kind, with its reason, in misreads.dart; the rest must be empty.
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -28,6 +27,7 @@ import '../example/lib/kit_gallery/kit.dart';
 import 'misreads.dart';
 import 'support.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 final _pages = <String, Widget Function(Brightness)>{
   'foundations': kitFoundationsDemo,
@@ -132,7 +132,9 @@ void main() {
           ]) {
             await show(
               'Papers ${front.name}',
-              MaterialApp(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: retroDesktopPages,
                 debugShowCheckedModeBanner: false,
                 builder: (context, child) => RetroDesktopTheme(
                   data: theme(Brightness.light)

@@ -3,13 +3,13 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 void _take(Object? _) {}
 
@@ -98,7 +98,9 @@ void main() {
   // right to left above the theme, under an English locale, must reach its parts.
   testWidgets('the theme keeps the app\'s right to left', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         builder: (context, child) => Directionality(
           textDirection: TextDirection.rtl,
           child: RetroDesktopTheme(

@@ -2491,10 +2491,6 @@ class RetroDesktopBarNote {
 
   /// The labels describing the plotted values.
   final String text;
-
-  /// The same as [text].
-  @Deprecated('Use text. This was deprecated in retro_desktop_ui 4.1.0.')
-  String get words => text;
 }
 
 /// Hatched bars over an axis, one for each number. The first is now, in the highlight; a value of 0 is a thin line; a
@@ -2517,13 +2513,10 @@ class RetroDesktopHatchBars extends StatelessWidget
     this.notes = const [],
     this.spanFrom,
     this.spanTo,
-    Widget? spanLabel,
-    @Deprecated('Use spanLabel. This was deprecated in retro_desktop_ui 4.1.0.')
-    Widget? spanWords,
+    this.spanLabel,
     this.divider,
     this.nowAt = 0,
-  }) : spanLabel = spanLabel ?? spanWords,
-       assert(max == null || max > 0);
+  }) : assert(max == null || max > 0);
 
   /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
@@ -2560,10 +2553,6 @@ class RetroDesktopHatchBars extends StatelessWidget
 
   /// The label describing the highlighted interval.
   final Widget? spanLabel;
-
-  /// The label describing the highlighted interval.
-  @Deprecated('Use spanLabel. This was deprecated in retro_desktop_ui 4.1.0.')
-  Widget? get spanWords => spanLabel;
 
   /// The position of the current-time marker.
   final int nowAt;

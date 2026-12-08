@@ -1,10 +1,11 @@
 // A radio group's choice shows its secondary after its words, as
 // RadioListTile.secondary does (a palette's swatches): on their line, right
 // after them, silent to a screen reader, and a press on it chooses.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _at = ValueKey('at');
 const _options = ['Ember', 'Grove', 'Plain'];
@@ -35,7 +36,9 @@ Future<void> _pump(
   ValueChanged<String>? onChanged,
 }) async {
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       builder: (context, app) => RetroDesktopHost(child: app!),
       home: Directionality(
         textDirection: direction,

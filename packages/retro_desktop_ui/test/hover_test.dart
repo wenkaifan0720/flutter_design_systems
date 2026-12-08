@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -17,6 +16,7 @@ import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'shape_fit_test.dart' show shapeSpecimens;
 import 'support.dart';
+import 'support/plain_page.dart';
 
 /// Specimens a pointer may change on purpose, each with why.
 const pointerFollowing = <String, String>{
@@ -78,7 +78,9 @@ void main() {
           if (specimen.key == 'kitSpecimenScreen') continue;
           final key = GlobalKey();
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: retroDesktopPages,
               builder: (context, child) =>
                   RetroDesktopTheme(data: theme, child: child!),
               home: SingleChildScrollView(

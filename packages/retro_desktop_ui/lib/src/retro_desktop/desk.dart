@@ -31,13 +31,10 @@ class RetroDesktopPattern extends Decoration {
   /// each pixel [cell] logical pixels square (drawn on whole device pixels).
   const RetroDesktopPattern.bitmap(
     this.rows, {
-    Color? color,
-    @Deprecated('Use color. This was deprecated in retro_desktop_ui 4.1.0.')
-    Color? ink,
+    this.color,
     this.paper,
     this.cell = 1,
-  }) : color = color ?? ink,
-       assert(cell > 0),
+  }) : assert(cell > 0),
        image = null;
 
   /// A picture tiled across the desk over [paper], at its own size, drawn without smoothing.
@@ -93,10 +90,6 @@ class RetroDesktopPattern extends Decoration {
 
   /// The bitmap's colour; the theme's `desktopThreadDark` when null.
   final Color? color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in retro_desktop_ui 4.1.0.')
-  Color? get ink => color;
 
   /// The background; the theme's `desktop` when null.
   final Color? paper;

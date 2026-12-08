@@ -484,37 +484,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'helperText'
-  - title: "Use RetroDesktopInput's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopInput'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'RetroDesktopInput'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
   - title: "Rename to 'textTheme'"
     date: 2026-11-23
     element:
@@ -1211,25 +1180,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'initialValue'
-  - title: "Use RetroDesktopInput's new parameter name"
-    date: 2026-11-27
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'initial'
-        newName: 'initialValue'
-  - title: "Rename to 'initialValue'"
-    date: 2026-11-27
-    element:
-      uris: *uris
-      getter: 'initial'
-      inClass: 'RetroDesktopInput'
-    changes:
-      - kind: 'rename'
-        newName: 'initialValue'
   - title: "Use RetroDesktopTextField"
     date: 2026-11-29
     element:
@@ -1681,6 +1631,18 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'rim'
         newName: 'outlineWidth'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-07
+    element:
+      uris: ['retro_desktop_parts.dart', 'retro_desktop_ui.dart']
+      variable: 'retroDesktopWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['retro_desktop_parts.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+          static: true
   - title: "Rename to 'retroDesktopWidgetsLocalizationsDelegate'"
     date: 2026-12-06
     element:

@@ -1,13 +1,16 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
-Widget _host(Widget chart, RetroDesktopThemeData theme) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Widget chart, RetroDesktopThemeData theme) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   home: RetroDesktopTheme(
     data: theme,
     child: MediaQuery(

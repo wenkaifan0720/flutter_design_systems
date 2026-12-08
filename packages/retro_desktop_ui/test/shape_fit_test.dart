@@ -3,7 +3,6 @@
 // The specimens cover the same public components as the gallery, including raised faces.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -22,6 +21,7 @@ import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/demos/rows.dart';
 
 import 'support.dart';
+import 'support/plain_page.dart';
 
 final shapeSpecimens = <String, Widget Function()>{
   'RetroDesktopDateField': () => RetroDesktopDateField(
@@ -261,7 +261,9 @@ void main() {
               final failures = <String>[];
               for (final specimen in shapeSpecimens.entries) {
                 await tester.pumpWidget(
-                  MaterialApp(
+                  WidgetsApp(
+                    color: const Color(0xFF000000),
+                    pageRouteBuilder: retroDesktopPages,
                     builder: (context, child) => RetroDesktopTheme(
                       data: theme,
                       child: MediaQuery(

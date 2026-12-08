@@ -5,13 +5,16 @@
 // onSubmitted, and a field that gives the focus up (a text field told of a submit) keeps onSubmitted alone. Each is
 // checked the same way: after the done action the focus is where it should be, no TextInput.clearClient or
 // TextInput.setClient is sent after it (a restart), and typing edits the field again.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
+import 'support/plain_page.dart';
+
 const _countries = ['Austria', 'Belgium', 'Chile', 'Denmark'];
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: retroDesktopPages,
   builder: (context, child) =>
       RetroDesktopTheme(data: RetroDesktopThemeData.classic(), child: child!),
   home: Align(

@@ -3,10 +3,11 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _shot = Key('shot');
 
@@ -17,7 +18,9 @@ Future<(Uint8List, int, Rect)> _strip(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       home: RetroDesktopTheme(
         data: theme,
@@ -115,7 +118,9 @@ void main() {
     },
   );
 
-  Widget strip(RetroDesktopStyle style) => MaterialApp(
+  Widget strip(RetroDesktopStyle style) => WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: retroDesktopPages,
     debugShowCheckedModeBanner: false,
     home: RetroDesktopTheme(
       data: RetroDesktopThemeData.classic(),

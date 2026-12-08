@@ -1,7 +1,7 @@
 // What the example's review caught (Shelf at 390 and 1440): a date field in a form's column stands as tall as the text
 // fields above it, by finger and by pointer; a page bar's way back stands clear of its title; a page's footer puts its
 // buttons at its end on a phone as on a desk, as a dialog's.
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -37,9 +37,7 @@ void main() {
         expect(
           tester.getSize(find.byType(RetroDesktopDateField)).height,
           tester.getSize(find.byType(RetroDesktopTextField)).height,
-          reason: Theme.of(tester.element(find.byType(RetroDesktopDateField)))
-              .platform
-              .name,
+          reason: defaultTargetPlatform.name,
         );
       },
       variant: TargetPlatformVariant.only(

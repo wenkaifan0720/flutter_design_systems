@@ -4,9 +4,10 @@
 // own list scrolls with one bar, the look's. The MaterialApp + RetroDesktopHost path stays the other way in.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   testWidgets('named routes are the look\'s pages', (tester) async {
@@ -262,7 +263,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: retroDesktopPages,
         builder: (context, child) => RetroDesktopHost(child: child!),
         home: const Text('Shelf'),
       ),

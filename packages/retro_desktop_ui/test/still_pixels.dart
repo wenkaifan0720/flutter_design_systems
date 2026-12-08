@@ -4,11 +4,12 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show kPressTimeout;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
+
+import 'support/plain_page.dart';
 
 Future<Uint8List> _pixels(WidgetTester tester, GlobalKey key) async {
   final boundary =
@@ -32,7 +33,9 @@ Future<GlobalKey> _host(
   addTearDown(tester.view.reset);
   final key = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: retroDesktopPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => RetroDesktopTheme(
         data: RetroDesktopThemeData.classic(brightness)

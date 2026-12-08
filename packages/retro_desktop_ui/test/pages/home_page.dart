@@ -215,7 +215,7 @@ class HomePage extends StatelessWidget {
                         ],
                         onChanged: (_) {},
                         selectedIndex: 0,
-                        counts: ['3', '4', '5'],
+                        counts: const ['3', '4', '5'],
                         child: RetroDesktopWell(
                           child: RetroDesktopList(
                             share: true,
