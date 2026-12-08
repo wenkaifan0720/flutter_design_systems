@@ -33,6 +33,12 @@ void calls(
   print(brutalWidgetsLocalizationsDelegate);
   // After `const` or `new`, a removed class is one dart fix can't rename
   // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
-  print(const BrutalFace());
+  print(
+    const BrutalFace(
+      fill: Color(0xFFFFFFFF),
+      border: Color(0xFF000000),
+      foreground: Color(0xFF000000),
+    ),
+  );
   BrutalFace? t3;
 }
