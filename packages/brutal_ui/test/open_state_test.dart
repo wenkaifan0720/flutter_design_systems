@@ -4,7 +4,6 @@
 // select's does. A select opened from the keys puts them on its chosen
 // option, and a date picker on its chosen day.
 import 'package:brutal_ui/brutal_parts.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +20,7 @@ Future<void> _pump(WidgetTester tester, Widget field) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       home: BrutalTheme(
         data: BrutalThemeData.light(),
         child: Align(

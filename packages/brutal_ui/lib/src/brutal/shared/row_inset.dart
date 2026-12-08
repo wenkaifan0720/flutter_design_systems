@@ -21,15 +21,7 @@ class BrutalRowInset extends InheritedWidget {
 /// [row] running to its group's sides under a rule [inset] wide: a row that
 /// [keepsTextClear] keeps its text clears of the rule itself; any other stands
 /// inside the rule, as it would in a frame.
-Widget brutalToSides(
-  Widget row,
-  double inset, {
-  bool? keepsTextClear,
-  @Deprecated('Use keepsTextClear. This was deprecated in brutal_ui 4.1.0.')
-  bool? keepsRoom,
-}) {
-  assert(keepsTextClear != null || keepsRoom != null);
-  keepsTextClear ??= keepsRoom!;
+Widget brutalToSides(Widget row, double inset, {required bool keepsTextClear}) {
   return keepsTextClear
       ? BrutalRowInset(inset: inset, child: row)
       : BrutalRowInset(

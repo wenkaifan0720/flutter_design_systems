@@ -3,7 +3,6 @@
 // set round the app and its panes (F6 between panes) add no node of their own
 // for the two to merge into.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -47,7 +46,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         await tester.pumpWidget(
-          MaterialApp(
+          BrutalApp(
             builder: (context, child) =>
                 BrutalHost(theme: BrutalThemeData.light(), child: child!),
             home: BrutalScaffold(

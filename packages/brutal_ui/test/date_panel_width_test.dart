@@ -9,7 +9,6 @@
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _pump(
   WidgetTester tester,
@@ -23,7 +22,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       debugShowCheckedModeBanner: false,
       builder: (context, navigator) => Directionality(
         textDirection: direction,

@@ -2,7 +2,6 @@
 // night; ruled in the ink of the words beside it on any ground; the size of
 // an icon where it stands; silent unless given a label.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palettes.dart';
@@ -13,9 +12,8 @@ Future<void> _show(
   Brightness brightness = Brightness.light,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          BrutalHost(brightness: brightness, child: app!),
+    BrutalApp(
+      brightness: brightness,
       home: Center(child: child),
     ),
   );

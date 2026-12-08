@@ -3,7 +3,6 @@
 // phone "Changes saved" stood over the page's Save.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   for (final width in const [390.0, 900.0, 1440.0]) {
@@ -15,7 +14,7 @@ void main() {
         addTearDown(tester.view.reset);
         final page = GlobalKey();
         await tester.pumpWidget(
-          MaterialApp(
+          BrutalApp(
             builder: (context, navigator) => Directionality(
               textDirection: direction,
               child: BrutalTheme(

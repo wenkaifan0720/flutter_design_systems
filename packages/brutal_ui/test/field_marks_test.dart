@@ -4,7 +4,6 @@
 // is a rule round the row inside its edges: a bar along its foot alone reads,
 // at a list's last row, as the panel's own rule doubled.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +24,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       home: Directionality(
         textDirection: direction,
         child: BrutalTheme(

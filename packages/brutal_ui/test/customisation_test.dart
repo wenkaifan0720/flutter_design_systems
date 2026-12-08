@@ -2,13 +2,12 @@
 // lettering and focus dials open, taken as given; a fill of the caller's own takes black or white words; the brand
 // factory keeps its colours as given; the typeface reaches the parts and the Material theme under them.
 import 'package:brutal_ui/brutal_parts.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _gold = Color(0xFFFFD23F);
 const _navy = Color(0xFF1B1B6F);
 
-Widget _app(BrutalThemeData data, Widget child) => MaterialApp(
+Widget _app(BrutalThemeData data, Widget child) => BrutalApp(
   debugShowCheckedModeBanner: false,
   builder: (context, home) => BrutalTheme(data: data, child: home!),
   home: Center(child: child),

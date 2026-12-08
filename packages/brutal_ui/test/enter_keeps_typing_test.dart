@@ -5,10 +5,9 @@
 // a browser's restarted input takes no typing (the field looks focused, the
 // letters go nowhere); so these fields take Enter in onEditingComplete alone.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => BrutalApp(
   home: BrutalTheme(
     data: BrutalThemeData.light(),
     child: Builder(

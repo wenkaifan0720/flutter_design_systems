@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _ratio = 4.0;
 const _frame = ValueKey('measured control');
@@ -32,7 +31,7 @@ Future<_Pixels> _paint(
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = Size(width, 844);
   await t.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       builder: (context, child) => BrutalTheme(data: theme, child: child!),
       home: Center(
         child: RepaintBoundary(

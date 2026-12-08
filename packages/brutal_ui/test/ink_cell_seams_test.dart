@@ -9,7 +9,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -176,7 +175,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = ratio;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       home: Directionality(
         textDirection: direction,
         child: BrutalTheme(

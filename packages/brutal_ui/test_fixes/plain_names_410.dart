@@ -30,5 +30,9 @@ void calls(
   print(brutalToSides(a5, 1, keepsRoom: true));
   final f2 = brutalWordsOf;
   print(brutalWidgetsWords);
+  print(brutalWidgetsLocalizationsDelegate);
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(const BrutalFace());
   BrutalFace? t3;
 }

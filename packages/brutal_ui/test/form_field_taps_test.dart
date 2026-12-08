@@ -3,7 +3,6 @@
 import 'dart:convert';
 
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,10 +134,9 @@ Future<List<String>> _pump(WidgetTester t) async {
   addTearDown(t.view.reset);
   final log = <String>[];
   await t.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          BrutalHost(brightness: Brightness.light, child: page!),
+      brightness: Brightness.light,
       home: Align(
         alignment: AlignmentDirectional.topStart,
         child: Padding(
@@ -253,10 +251,9 @@ void main() {
     );
     for (final merge in const [null, true, false]) {
       await t.pumpWidget(
-        MaterialApp(
+        BrutalApp(
           debugShowCheckedModeBanner: false,
-          builder: (context, page) =>
-              BrutalHost(brightness: Brightness.light, child: page!),
+          brightness: Brightness.light,
           home: Center(child: field(merge: merge)),
         ),
       );

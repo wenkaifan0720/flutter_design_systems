@@ -1249,14 +1249,29 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'brutalTextOf'
-  - title: "Rename to 'brutalWidgetsLocalizationsDelegate'"
-    date: 2026-12-07
+  # 5.0: brutalWidgetsLocalizationsDelegate is ui_core's RawWidgetsLocalizations.widgetsDelegate, deprecated for it.
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
     element:
       uris: ['brutal_parts.dart', 'brutal_ui.dart']
       variable: 'brutalWidgetsWords'
     changes:
-      - kind: 'rename'
-        newName: 'brutalWidgetsLocalizationsDelegate'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['brutal_parts.dart', 'package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
+    element:
+      uris: ['brutal_parts.dart', 'brutal_ui.dart']
+      variable: 'brutalWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['brutal_parts.dart', 'package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
   - title: "Rename to 'BrutalSurfaceDecoration'"
     date: 2026-12-07
     element:

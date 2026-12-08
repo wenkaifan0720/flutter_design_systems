@@ -3,7 +3,6 @@
 // side, so the calendar stands above the field rather than running off the
 // screen's foot, and shrinks and scrolls only where neither side holds it.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -36,7 +35,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            BrutalApp(
               home: BrutalTheme(
                 data: BrutalThemeData.light(),
                 child: Padding(

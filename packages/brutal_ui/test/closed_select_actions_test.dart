@@ -1,6 +1,5 @@
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   testWidgets('a closed select and its action sheet announce each name once', (
@@ -9,7 +8,7 @@ void main() {
     final semantics = t.ensureSemantics();
     String? chosen;
     await t.pumpWidget(
-      MaterialApp(
+      BrutalApp(
         builder: (context, child) =>
             BrutalTheme(data: BrutalThemeData.light(), child: child!),
         home: Center(

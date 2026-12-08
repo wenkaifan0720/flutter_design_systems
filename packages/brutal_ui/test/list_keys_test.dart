@@ -5,11 +5,10 @@
 // Enter chooses and closes; Escape closes; the keyboard comes back to the
 // field. Opened by a press, the arrows work at once too.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => BrutalApp(
   home: BrutalTheme(
     data: BrutalThemeData.light(),
     child: Builder(

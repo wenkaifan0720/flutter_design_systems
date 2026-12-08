@@ -5,15 +5,13 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
 import 'options.dart';
 import 'shared/glyph_slot.dart' show BrutalGlyph;
-import 'shared/platform_words.dart';
 
 /// How one part of Brutal looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
@@ -230,12 +228,8 @@ class BrutalColors with Diagnosticable {
     required this.brightness,
     required this.paper,
     required this.surface,
-    Color? foreground,
-    @Deprecated('Use foreground. This was deprecated in brutal_ui 4.1.0.')
-    Color? ink,
-    Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in brutal_ui 4.1.0.')
-    Color? inkMuted,
+    required this.foreground,
+    required this.textMuted,
     required this.disabled,
     required this.signal,
     required this.onSignal,
@@ -250,11 +244,7 @@ class BrutalColors with Diagnosticable {
     List<Color>? blocks,
     Color? focusOnLight,
     Color? focusOnDark,
-  }) : assert((textMuted ?? inkMuted) != null, 'BrutalColors needs textMuted.'),
-       textMuted = textMuted ?? inkMuted ?? const Color(0x00000000),
-       assert((foreground ?? ink) != null, 'BrutalColors needs foreground.'),
-       foreground = foreground ?? ink ?? const Color(0x00000000),
-       lead = lead ?? const Color(0xFFB8F229),
+  }) : lead = lead ?? const Color(0xFFB8F229),
        // ignore: prefer_initializing_formals, the getter keeps the name.
        _blocks = blocks,
        // ignore: prefer_initializing_formals, the getter keeps the name.
@@ -320,16 +310,8 @@ class BrutalColors with Diagnosticable {
   /// Rules, shadows, words, and the fill of a chosen thing.
   final Color foreground;
 
-  /// The same as [foreground].
-  @Deprecated('Use foreground. This was deprecated in brutal_ui 4.1.0.')
-  Color get ink => foreground;
-
   /// Supporting words: a row's second line, a field's help.
   final Color textMuted;
-
-  /// The same as [textMuted].
-  @Deprecated('Use textMuted. This was deprecated in brutal_ui 4.1.0.')
-  Color get inkMuted => textMuted;
 
   /// The rule and words of a control that is off.
   final Color disabled;
@@ -408,21 +390,13 @@ class BrutalColors with Diagnosticable {
       ? const Color(0xFF000000)
       : const Color(0xFFFFFFFF);
 
-  /// The same as [textOn].
-  @Deprecated('Use textOn. This was deprecated in brutal_ui 4.1.0.')
-  static Color wordsOn(Color fill) => textOn(fill);
-
   /// A copy with the given colours replaced.
   BrutalColors copyWith({
     Brightness? brightness,
     Color? paper,
     Color? surface,
     Color? foreground,
-    @Deprecated('Use foreground. This was deprecated in brutal_ui 4.1.0.')
-    Color? ink,
     Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in brutal_ui 4.1.0.')
-    Color? inkMuted,
     Color? disabled,
     Color? signal,
     Color? onSignal,
@@ -441,8 +415,8 @@ class BrutalColors with Diagnosticable {
     brightness: brightness ?? this.brightness,
     paper: paper ?? this.paper,
     surface: surface ?? this.surface,
-    foreground: foreground ?? ink ?? this.foreground,
-    textMuted: textMuted ?? inkMuted ?? this.textMuted,
+    foreground: foreground ?? this.foreground,
+    textMuted: textMuted ?? this.textMuted,
     disabled: disabled ?? this.disabled,
     signal: signal ?? this.signal,
     onSignal: onSignal ?? this.onSignal,
@@ -729,10 +703,6 @@ class BrutalTextTheme with Diagnosticable {
       caption: f(caption),
     );
   }
-
-  /// The same as [inTypeface].
-  @Deprecated('Use inTypeface. This was deprecated in brutal_ui 4.1.0.')
-  BrutalTextTheme inFace(RawTypeface typeface) => inTypeface(typeface);
 
   /// Between [a] and [b] at [t].
   static BrutalTextTheme lerp(BrutalTextTheme a, BrutalTextTheme b, double t) {
@@ -1408,17 +1378,9 @@ class BrutalThemeData with Diagnosticable {
   /// [BrutalColors.foreground].
   Color get ruleColor => borderColor ?? colors.foreground;
 
-  /// The same as [ruleColor].
-  @Deprecated('Use ruleColor. This was deprecated in brutal_ui 4.1.0.')
-  Color get ruleInk => ruleColor;
-
   /// The shadow's colour where the look casts it in the text colour: [shadow]'s colour,
   /// else [BrutalColors.foreground].
   Color get shadowColor => shadow.color ?? colors.foreground;
-
-  /// The same as [shadowColor].
-  @Deprecated('Use shadowColor. This was deprecated in brutal_ui 4.1.0.')
-  Color get shadowInk => shadowColor;
 
   /// The keyboard focus mark's colour over [background]: [focusStyle]'s colour
   /// when set, else [BrutalColors.focusOnLight] on a background that takes black
@@ -1429,16 +1391,8 @@ class BrutalThemeData with Diagnosticable {
           ? colors.focusOnLight
           : colors.focusOnDark);
 
-  /// The same as [focusColorOn].
-  @Deprecated('Use focusColorOn. This was deprecated in brutal_ui 4.1.0.')
-  Color focusInkOn(Color ground) => focusColorOn(ground);
-
   /// The keyboard focus mark's colour on the page ([focusColorOn] the paper).
   Color get focusColor => focusColorOn(colors.paper);
-
-  /// The same as [focusColor].
-  @Deprecated('Use focusColor. This was deprecated in brutal_ui 4.1.0.')
-  Color get focusInk => focusColor;
 
   /// [words] as the look sets the text it sets in capitals ([lettering]).
   String letters(String words) =>
@@ -2033,7 +1987,7 @@ class BrutalTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    Widget under = _InheritedBrutalTheme(
+    return _InheritedBrutalTheme(
       theme: this,
       child: ScrollConfiguration(
         behavior: BrutalScrollBehavior(colors.textMuted),
@@ -2060,38 +2014,6 @@ class BrutalTheme extends StatelessWidget {
         ),
       ),
     );
-    // Material's and Cupertino's words, for an app's own Material and
-    // Cupertino widgets under it. An app with none of either (a WidgetsApp, or an app whose words are another library's type,
-    // as flutter_localizations' are) gets Brutal's own, never a throw; an app
-    // that has them keeps its own. A Localizations sets the direction from its
-    // locale: the app's own direction is kept.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              brutalMaterialWords,
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              brutalCupertinoWords,
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
-    return under;
   }
 
   @override

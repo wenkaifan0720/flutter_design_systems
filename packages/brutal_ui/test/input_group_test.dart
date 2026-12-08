@@ -3,7 +3,6 @@
 // leave it less (large text on a phone) does each cell take at most a quarter
 // and wrap its words there.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(WidgetTester tester, double textScale) async {
@@ -14,7 +13,7 @@ Future<void> _pump(WidgetTester tester, double textScale) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),

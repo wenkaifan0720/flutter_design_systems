@@ -3,14 +3,14 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:brutal_ui/brutal_parts.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _gold = Color(0xFFFFD23F);
 const _navy = Color(0xFF1B1B6F);
 
-Widget _app(BrutalThemeData data, Widget child) => MaterialApp(
+Widget _app(BrutalThemeData data, Widget child) => BrutalApp(
   debugShowCheckedModeBanner: false,
   builder: (context, home) => BrutalTheme(data: data, child: home!),
   home: Center(child: child),
@@ -43,13 +43,13 @@ void main() {
     testWidgets("a glyph given by role replaces the look's", (tester) async {
       final data = BrutalThemeData.light().copyWith(
         glyphs: BrutalThemeData.lucide.merge(
-          const RawGlyphs.icons({RawGlyph.search: Icons.travel_explore}),
+          const RawGlyphs.icons({RawGlyph.search: LucideIcons.compass}),
         ),
       );
       await tester.pumpWidget(
         _app(data, const SizedBox(width: 320, child: BrutalSearchField())),
       );
-      expect(find.byIcon(Icons.travel_explore), findsOneWidget);
+      expect(find.byIcon(LucideIcons.compass), findsOneWidget);
     });
 
     test("the look's own roles are in the default set", () {
@@ -110,7 +110,10 @@ void main() {
         const Color(0xFF000000),
       );
       final half = BrutalThemeData.lerp(day, night, .5).extension<_Glow>()!;
-      expect(half.glow, Color.lerp(Colors.black, Colors.white, .5));
+      expect(
+        half.glow,
+        Color.lerp(const Color(0xFF000000), const Color(0xFFFFFFFF), .5),
+      );
       expect(BrutalThemeData.light().extension<_Glow>(), isNull);
     });
   });
@@ -224,7 +227,7 @@ void main() {
             ),
             tooltip: 'Share',
             onPressed: () => taps++,
-            icon: const Icon(Icons.share),
+            icon: const Icon(LucideIcons.share2),
           ),
         ),
       );
@@ -242,7 +245,7 @@ void main() {
   testWidgets("a tab's label widget reaches ui_core's tab", (tester) async {
     const starred = Row(
       mainAxisSize: MainAxisSize.min,
-      children: [Icon(Icons.star), Text('Starred')],
+      children: [Icon(LucideIcons.star), Text('Starred')],
     );
     await tester.pumpWidget(
       _app(
@@ -260,7 +263,7 @@ void main() {
     final bar = tester.widget<RawTabBar>(find.byType(RawTabBar));
     expect(bar.tabs.first.labelWidget, same(starred));
     expect(bar.tabs.first.label, '');
-    expect(find.byIcon(Icons.star), findsOneWidget);
+    expect(find.byIcon(LucideIcons.star), findsOneWidget);
   });
 
   group('form fields', () {

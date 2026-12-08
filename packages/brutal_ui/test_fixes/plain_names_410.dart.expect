@@ -29,6 +29,10 @@ void calls(
   print(AnimatedBrutalSurface(decoration: a4.decoration));
   print(brutalToSides(a5, 1, keepsTextClear: true));
   final f2 = brutalTextOf;
-  print(brutalWidgetsLocalizationsDelegate);
+  print(RawWidgetsLocalizations.widgetsDelegate);
+  print(RawWidgetsLocalizations.widgetsDelegate);
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(const BrutalFace());
   BrutalSurfaceDecoration? t3;
 }

@@ -2,7 +2,6 @@
 // slider's track); a text field checks itself in a form, as TextFormField does; a hint reads lighter than typed words
 // in every preset; a date with its year in Brutal's formats.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -12,7 +11,7 @@ Widget _column(
   List<Widget> children, {
   BrutalThemeData? theme,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => BrutalApp(
   debugShowCheckedModeBanner: false,
   home: BrutalTheme(
     data: theme ?? BrutalThemeData.light(),
@@ -229,9 +228,8 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        BrutalApp(
           debugShowCheckedModeBanner: false,
-          builder: (context, child) => BrutalHost(child: child!),
           home: BrutalScreen(
             topBar: const BrutalAppBar(title: Text('Book')),
             footer: BrutalButton.filled(

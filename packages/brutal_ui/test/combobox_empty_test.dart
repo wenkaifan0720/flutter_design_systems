@@ -1,7 +1,6 @@
 // A combobox whose typing matches nothing says so in a panel the field's width,
 // as its list stands: not a scrap the size of its words.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,7 +11,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      BrutalApp(
         home: BrutalTheme(
           data: BrutalThemeData.light(),
           child: Align(

@@ -1,3 +1,55 @@
+## 5.0.0
+
+Brutal on ui_core alone, without Material: brutal_ui no longer depends on material_ui or cupertino_ui, `BrutalApp` and
+`BrutalTheme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated are gone. Nothing
+Brutal draws changes. Brutal joins the family's 5.0, its one planned major: every breaking change is here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `BrutalApp` and `BrutalTheme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `BrutalApp` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const BrutalApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: EventsPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** brutal_ui depends on ui_core and lucide_icons_flutter; an app that used
+  material_ui or cupertino_ui through brutal_ui names them in its own pubspec.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `BrutalFace` is
+  `BrutalSurfaceDecoration` (a class now, no longer a typedef); `BrutalColors.ink` and `inkMuted`, and their parameters,
+  are `foreground` and `textMuted`; `BrutalColors.wordsOn` is `textOn`; `BrutalThemeData.ruleInk`, `shadowInk`,
+  `focusInk` and `focusInkOn` are `ruleColor`, `shadowColor`, `focusColor` and `focusColorOn`; `BrutalTextTheme.inFace`
+  is `inTypeface`; `BrutalSurface.face` and `AnimatedBrutalSurface.face`, and `face:`, are `decoration`;
+  `brutalToSides(keepsRoom:)` is `keepsTextClear:`; `brutalWordsOf` is `brutalTextOf`; `brutalWidgetsWords` is ui_core's
+  `RawWidgetsLocalizations.widgetsDelegate` (below).
+- **`brutalMaterialWords` and `brutalCupertinoWords` are gone** (deprecated in 4.1.0), with no replacement: the
+  delegates above are what an app with Material or Cupertino widgets gives.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x gave them in English, read right to left in
+  Arabic, Persian, Hebrew and Urdu; a reorderable list's actions, say, are now read in the reader's language.
+  `brutalWidgetsLocalizationsDelegate` is now ui_core's `RawWidgetsLocalizations.widgetsDelegate` and is deprecated for
+  it (`dart fix --apply` moves it); it goes in 6.0.
+- **Required again.** `BrutalColors(foreground:, textMuted:)`, `BrutalSurface(decoration:)`,
+  `AnimatedBrutalSurface(decoration:)` and `brutalToSides(keepsTextClear:)` are required, as their old names were in
+  4.0.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

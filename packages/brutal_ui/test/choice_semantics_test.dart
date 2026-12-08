@@ -5,11 +5,10 @@
 // BrutalToggleGroup's one choice, its one-or-none and its many, and
 // BrutalChip (a filter of its own, as one of many).
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => BrutalApp(
   debugShowCheckedModeBanner: false,
   builder: (context, app) => BrutalHost(child: app!),
   home: Center(child: child),

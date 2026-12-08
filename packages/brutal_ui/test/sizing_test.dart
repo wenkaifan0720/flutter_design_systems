@@ -2,7 +2,6 @@
 // Center on a whole screen (loose constraints, the screen's height bounded) it
 // is a control's height, not the screen's.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -29,7 +28,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        BrutalApp(
           home: BrutalTheme(
             data: BrutalThemeData.light(),
             child: Center(child: button),

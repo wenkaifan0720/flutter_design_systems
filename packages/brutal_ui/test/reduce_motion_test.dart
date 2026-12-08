@@ -5,7 +5,6 @@
 // chevron cut, and the loops stop and start again as the flag flips while they
 // run (the flip reaches them as a build).
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Sets iOS's Reduce Motion, and only it, until the test ends.
@@ -15,7 +14,7 @@ void _iosReduceMotion(WidgetTester tester, bool on) {
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
-Widget _app(Widget child, {BrutalThemeData? theme}) => MaterialApp(
+Widget _app(Widget child, {BrutalThemeData? theme}) => BrutalApp(
   home: AnimatedBrutalTheme(
     data: theme ?? BrutalThemeData.light(),
     child: Center(child: child),

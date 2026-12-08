@@ -2,8 +2,6 @@
 // palettes, and a host that moves between them; a page's title and its footer's action on the page's column on a wide
 // desk; a large app bar in one band, its rule on the rule under a side list's head.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palettes.dart';
@@ -20,11 +18,8 @@ void _view(WidgetTester tester, double width, [double height = 900]) {
   addTearDown(tester.view.reset);
 }
 
-Widget _app(Widget home) => MaterialApp(
-  debugShowCheckedModeBanner: false,
-  builder: (context, child) => BrutalHost(child: child!),
-  home: home,
-);
+Widget _app(Widget home) =>
+    BrutalApp(debugShowCheckedModeBanner: false, home: home);
 
 class _Shelled extends StatefulWidget {
   const _Shelled();
@@ -52,7 +47,7 @@ class _ShelledState extends State<_Shelled> {
           body: Builder(
             builder: (context) => BrutalButton.filled(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                BrutalPageRoute<void>(
                   builder: (context) => BrutalScreen(
                     topBar: BrutalAppBar(
                       title: Text('Inside ${(tab.label as Text).data}'),

@@ -4,7 +4,6 @@
 import 'dart:convert';
 
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,7 +65,7 @@ Future<void> _buildThenLoad(
   var fresh = false;
   late StateSetter rebuild;
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       home: BrutalTheme(
         data: theme,
         child: StatefulBuilder(

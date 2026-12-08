@@ -12,10 +12,6 @@ String? brutalTextOf(Widget? slot) => switch (slot) {
   _ => null,
 };
 
-/// The same as [brutalTextOf].
-@Deprecated('Use brutalTextOf. This was deprecated in brutal_ui 4.1.0.')
-String? brutalWordsOf(Widget? slot) => brutalTextOf(slot);
-
 /// Draws a content slot in a part's words.
 ///
 /// A [Text] of plain words is drawn by [words]: the part's own line (its

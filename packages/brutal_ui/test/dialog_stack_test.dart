@@ -3,7 +3,6 @@
 // reverse, as Material's dialog's actions overflow: the confirming act is
 // the first the eye and the thumb find.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -16,7 +15,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
           await tester.pumpWidget(
-            MaterialApp(
+            BrutalApp(
               home: MediaQuery(
                 data: MediaQueryData(
                   size: const Size(390, 844),

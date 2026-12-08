@@ -3,7 +3,6 @@
 // rather than rebuilding both themes for it. Left out, each theme keeps its
 // own.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palettes.dart';
@@ -14,7 +13,7 @@ Future<BrutalThemeData> _hosted(
 ) async {
   late BrutalThemeData seen;
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       builder: (context, child) => host(child!),
       home: Builder(
         builder: (context) {

@@ -3,7 +3,6 @@
 import 'dart:convert';
 
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +37,7 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context)

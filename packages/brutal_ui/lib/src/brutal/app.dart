@@ -6,13 +6,12 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'lists.dart';
 import 'navigation.dart';
 import 'overlays.dart';
-import 'shared/platform_words.dart';
 import 'theme.dart';
 
 /// The widest a page's content stands, inside its margins.
@@ -131,15 +130,16 @@ class BrutalHost extends StatelessWidget {
 }
 
 /// A Brutal app: Flutter's [WidgetsApp] with what Brutal asks of it, as
-/// `CupertinoApp` is Cupertino's. It hosts the app in [BrutalHost] (the
-/// theme for the brightness in force, the layer toasts show in, the page),
-/// raises each route and named route in Brutal's page change (the iOS swipe
-/// back included), gives Hero flights their controller, scrolls with
-/// Brutal's square bar ([BrutalScrollBehavior]), and gives the parts their
-/// words: ui_core's
-/// [RawWidgetsLocalizations] in the reader's language, and the Material and
-/// Cupertino words a text field's selection menu reads. An app needs no
-/// other app widget and no Material import.
+/// `CupertinoApp` is Cupertino's. It hosts the app in [BrutalHost] (the theme
+/// for the brightness in force, the layer toasts show in, the page), raises
+/// each route and named route in Brutal's page change (the iOS swipe back
+/// included), gives Hero flights their controller, scrolls with Brutal's square
+/// bar ([BrutalScrollBehavior]), and gives the parts their words: ui_core's
+/// [RawWidgetsLocalizations.delegates], its own words and Flutter's widget
+/// words in the reader's language. An app needs no other app widget and no
+/// Material import. Material or Cupertino widgets of the app's own under it
+/// read their own words: the app adds their delegates to
+/// [localizationsDelegates].
 ///
 /// [theme] and [darkTheme] are the themes in light and dark mode; either left
 /// out is [palette] in that brightness (Brutal's own palette when [palette]
@@ -319,7 +319,7 @@ class BrutalApp extends StatefulWidget {
   final Locale? locale;
 
   /// The app's own delegates, ahead of Brutal's: one for a type Brutal also
-  /// gives (Material's words, say) is the one used.
+  /// gives (Flutter's widget words, say) is the one used.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -416,14 +416,10 @@ class _BrutalAppState extends State<BrutalApp> {
       widget.routerDelegate != null || widget.routerConfig != null;
 
   // The app's delegates first (the first of a type is the one loaded), then
-  // ui_core's words and the Material and Cupertino words Brutal's text field
-  // and its selection menu read.
+  // ui_core's words and Flutter's widget words, both in ui_core's languages.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    brutalWidgetsLocalizationsDelegate,
-    brutalMaterialWords,
-    brutalCupertinoWords,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   Color get _color =>
@@ -743,9 +739,8 @@ class BrutalPage<T> extends Page<T> {
 /// its side bar) is no page change: the shell swaps them in place.
 ///
 /// [BrutalPage] changes this way on every platform, on iOS with iOS's swipe
-/// back from the leading edge round it, and so does a `MaterialPageRoute`
-/// under a [BrutalTheme] in the app's `builder:`, from the material library
-/// Brutal is built on. An app's own theme gives it [brutalPageTransitions].
+/// back from the leading edge round it. A `MaterialPageRoute` changes this
+/// way under a Material theme that gives it [brutalPageTransitions].
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: brutalPageTransitions))

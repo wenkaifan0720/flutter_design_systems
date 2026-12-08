@@ -5,7 +5,6 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 class _Part {
@@ -456,7 +455,7 @@ Future<Uint8List> _draw(
     paginationStyle: (base.paginationStyle ?? const RawStyle()).merge(style),
   );
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       home: BrutalTheme(
         data: theme,
         child: Align(

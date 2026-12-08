@@ -3,11 +3,10 @@
 // the rules between rows reach under the end column. A chip's, a segment's and a button's glyph grow with the words
 // beside it; a person's monogram grows with text up to 2x, its letters inside its square.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _page(Widget child, {double scale = 1}) => MaterialApp(
+Widget _page(Widget child, {double scale = 1}) => BrutalApp(
   debugShowCheckedModeBanner: false,
   home: BrutalTheme(
     data: BrutalThemeData.light(),

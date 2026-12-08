@@ -9,14 +9,13 @@ import 'dart:ui' as ui;
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The direction over the whole app, the overlay a drag lifts a row into
 // among it, as a right-to-left locale sets it.
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    BrutalApp(
       builder: (context, page) => Directionality(
         textDirection: direction,
         child: BrutalTheme(data: BrutalThemeData.light(), child: page!),

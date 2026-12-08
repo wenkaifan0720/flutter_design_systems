@@ -6,11 +6,10 @@
 // place for the pointer and the keys too.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => BrutalApp(
   home: BrutalTheme(
     data: BrutalThemeData.light(),
     child: Builder(

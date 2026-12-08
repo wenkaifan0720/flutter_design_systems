@@ -4,7 +4,6 @@
 // then clear the controllers) empties the form with no error showing, and
 // the next edit checks nothing until the next submit.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -15,9 +14,8 @@ Widget _app(
   TextEditingController title, {
   VoidCallback? onSubmit,
   ValueChanged<String>? onSaved,
-}) => MaterialApp(
+}) => BrutalApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, child) => BrutalHost(child: child!),
   home: BrutalScreen(
     body: RawForm(
       key: form,

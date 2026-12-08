@@ -28,16 +28,10 @@ const brutalShadowSlot = RawStyleSlot<BrutalShadow>(
 
 /// How a surface looks at one moment: what [BrutalSurface] paints and what
 /// [AnimatedBrutalSurface] moves between.
-typedef BrutalSurfaceDecoration = BrutalFace;
-
-/// The same as [BrutalSurfaceDecoration], under its old name.
-@Deprecated(
-  'Use BrutalSurfaceDecoration. This was deprecated in brutal_ui 4.1.0.',
-)
 @immutable
-class BrutalFace with Diagnosticable {
+class BrutalSurfaceDecoration with Diagnosticable {
   /// A surface of [fill] in a rule of [border].
-  const BrutalFace({
+  const BrutalSurfaceDecoration({
     required this.fill,
     required this.border,
     required this.foreground,
@@ -294,27 +288,13 @@ class BrutalSurface extends StatelessWidget {
   /// [child] on [decoration].
   const BrutalSurface({
     super.key,
-    BrutalSurfaceDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in brutal_ui 4.1.0.')
-    BrutalSurfaceDecoration? face,
+    required this.decoration,
     this.child,
     this.clipBehavior = Clip.none,
-  }) : assert((decoration ?? face) != null, 'BrutalSurface needs decoration.'),
-       decoration =
-           decoration ??
-           face ??
-           const BrutalSurfaceDecoration(
-             fill: Color(0x00000000),
-             border: Color(0x00000000),
-             foreground: Color(0x00000000),
-           );
+  });
 
   /// How it looks.
   final BrutalSurfaceDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in brutal_ui 4.1.0.')
-  BrutalSurfaceDecoration get face => decoration;
 
   /// What stands on the surface, inside its rule.
   final Widget? child;
@@ -762,31 +742,14 @@ class AnimatedBrutalSurface extends StatefulWidget {
   /// [child] on a surface that moves to [decoration].
   const AnimatedBrutalSurface({
     super.key,
-    BrutalSurfaceDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in brutal_ui 4.1.0.')
-    BrutalSurfaceDecoration? face,
+    required this.decoration,
     this.motion,
     this.child,
     this.clipBehavior = Clip.none,
-  }) : assert(
-         (decoration ?? face) != null,
-         'AnimatedBrutalSurface needs decoration.',
-       ),
-       decoration =
-           decoration ??
-           face ??
-           const BrutalSurfaceDecoration(
-             fill: Color(0x00000000),
-             border: Color(0x00000000),
-             foreground: Color(0x00000000),
-           );
+  });
 
   /// The surface to arrive at.
   final BrutalSurfaceDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in brutal_ui 4.1.0.')
-  BrutalSurfaceDecoration get face => decoration;
 
   /// How it moves: null for the theme's [BrutalMotion.press].
   final RawMotion? motion;

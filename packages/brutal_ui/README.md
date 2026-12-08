@@ -116,9 +116,10 @@ Every value Brutal draws is open.
   types the parts take, so a page needs no other import; name icons from
   `package:lucide_icons_flutter/lucide_icons.dart`. `package:brutal_ui/brutal_parts.dart` carries what a part is built
   from, for parts of your own.
-- **The app and the host.** `BrutalApp` is the one mount: `BrutalHost` (Brutal's theme by day and by night, the
-  palette, the page, the toasts), Brutal's page change, Brutal's scroll bar on a desktop (`BrutalScrollBehavior`), the
-  default text style, ui_core's words and the Material and Cupertino words a text field's menu needs.
+- **The app and the host.** `BrutalApp` is the one mount: `BrutalHost` (Brutal's theme by day and by night, the palette,
+  the page, the toasts), Brutal's page change, Brutal's scroll bar on a desktop (`BrutalScrollBehavior`), the default
+  text style, ui_core's words and Flutter's widget words in the reader's language. Material or Cupertino widgets of your
+  own under it read their own words: give `BrutalApp` their localization delegates.
 - **The shell.** `BrutalAppShell` puts its places (`BrutalDestination`s, each an `icon` widget and a `label`) in a bar
   at a phone's foot, in a rail down the start from 600 wide and in a side list from 1024, with the app's `brand` (a
   `BrutalBrand`) at its head.
@@ -136,8 +137,8 @@ Every value Brutal draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
-builds on material_ui, cupertino_ui and lucide_icons_flutter.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0 and
+lucide_icons_flutter.
 
 ## Licence and notices
 

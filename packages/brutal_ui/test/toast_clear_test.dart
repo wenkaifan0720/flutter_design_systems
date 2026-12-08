@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -14,7 +13,7 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   final page = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       builder: (context, navigator) => BrutalTheme(
         data: BrutalThemeData.light(),
         child: BrutalToaster(child: navigator!),

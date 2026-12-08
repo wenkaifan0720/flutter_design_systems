@@ -7,7 +7,6 @@
 import 'dart:async';
 
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -20,7 +19,7 @@ void _view(WidgetTester tester, {double width = 390, double height = 844}) {
   addTearDown(tester.view.reset);
 }
 
-Widget _app(Widget home, {double scale = 1}) => MaterialApp(
+Widget _app(Widget home, {double scale = 1}) => BrutalApp(
   home: BrutalTheme(
     data: BrutalThemeData.light(),
     child: Builder(

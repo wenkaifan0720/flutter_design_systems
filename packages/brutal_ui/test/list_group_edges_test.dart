@@ -9,7 +9,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +20,7 @@ Future<void> _pump(WidgetTester tester, double ratio, List<Widget> rows) async {
   tester.view.devicePixelRatio = ratio;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    BrutalApp(
       home: BrutalTheme(
         data: BrutalThemeData.light(),
         child: RepaintBoundary(
