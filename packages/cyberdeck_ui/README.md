@@ -103,8 +103,7 @@ Every value Cyberdeck draws is open.
 - **Imports.** `package:cyberdeck_ui/cyberdeck_ui.dart` holds every part and re-exports Flutter's widgets and the
   ui_core types the parts take, so a page needs no other import; name icons from
   `package:lucide_icons_flutter/lucide_icons.dart`. `package:cyberdeck_ui/cyberdeck_parts.dart` carries what a part is
-  built from, for parts of your own. The package builds on material_ui and cupertino_ui for its text field's copy and
-  paste menu and re-exports neither, so an app on `CyberdeckApp` imports neither.
+  built from, for parts of your own.
 - **Icons.** Cyberdeck draws no icons of its own, so every part that shows one takes a `Widget` (an `Icon`, an SVG, a
   painted glyph), sized and coloured by the part, as Material's parts do. The parts are drawn for Lucide's glyphs: add
   lucide_icons_flutter (`flutter pub add lucide_icons_flutter`) for `LucideIcons.library`, `LucideIcons.settings` and
@@ -123,16 +122,16 @@ Every value Cyberdeck draws is open.
   never after a tap or a click.
 - **Touch.** Every target is at least 40 by 40 for a finger and 24 by 24 for a pointer by default.
 - **Languages and right to left.** Give `CyberdeckApp` the locales it speaks in `supportedLocales`: it brings
-  ui_core's words, dates and digits in 30 languages and each language's reading direction.
+  ui_core's words, dates and digits and Flutter's widget words in 30 languages, each read in its own direction.
 - **Reading the theme.** Under the app or the host, `context.cyberdeckTheme` (or `CyberdeckTheme.of(context)`) is the
-  theme in force: `colors` holds the colours (`fill`, `line`, `mark`, `ink` and the rest) and `colors.brightness` says
+  theme in force: `colors` holds the colours (`fill`, `line`, `mark`, `text` and the rest) and `colors.brightness` says
   night or day; `textTheme` holds the type (`title`, `heading`, `body`, `mono`, `caption` and the rest) for an app's
   own widgets, and `effects` the HUD layers.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
-builds on material_ui, cupertino_ui and lucide_icons_flutter.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0 and
+lucide_icons_flutter.
 
 ## Licence and notices
 

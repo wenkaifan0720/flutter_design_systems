@@ -76,40 +76,10 @@ Widget cyberdeckText(
   );
 }
 
-/// The same as [cyberdeckText].
-@Deprecated('Use cyberdeckText. This was deprecated in cyberdeck_ui 4.1.0.')
-Widget cyberdeckWords(
-  BuildContext context,
-  Widget child, {
-  required TextStyle style,
-  bool caps = false,
-  bool inherit = true,
-  int? maxLines,
-  TextOverflow? overflow,
-  TextAlign? textAlign,
-  bool? softWrap,
-}) => cyberdeckText(
-  context,
-  child,
-  style: style,
-  caps: caps,
-  inherit: inherit,
-  maxLines: maxLines,
-  overflow: overflow,
-  textAlign: textAlign,
-  softWrap: softWrap,
-);
-
 /// The text of [slot] when it is a [Text], for a screen reader's label.
 String? cyberdeckSemanticLabelOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
-
-/// The same as [cyberdeckSemanticLabelOf].
-@Deprecated(
-  'Use cyberdeckSemanticLabelOf. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-String? cyberdeckWordsOf(Widget? slot) => cyberdeckSemanticLabelOf(slot);
 
 /// [base] with a part's own text style over it ([RawStyle.textStyle]).
 TextStyle cyberdeckTextOf(TextStyle base, TextStyle? own) =>

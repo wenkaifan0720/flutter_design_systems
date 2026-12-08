@@ -8,7 +8,6 @@ import 'dart:convert';
 import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -260,7 +259,7 @@ void main() {
 
   testWidgets('single-node screen suppresses orphan bus spine', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      CyberdeckApp(
         home: CyberdeckTheme(
           data: cyberdeckPreset('acid', Brightness.dark),
           child: const CyberdeckScreen(

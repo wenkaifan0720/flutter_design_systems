@@ -1,3 +1,61 @@
+## 5.0.0
+
+Cyberdeck on ui_core alone, without Material: cyberdeck_ui no longer depends on material_ui or cupertino_ui,
+`CyberdeckApp` and `CyberdeckTheme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated
+are gone. Nothing Cyberdeck draws changes. Cyberdeck joins the family's 5.0, its one planned major: every breaking
+change is here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `CyberdeckApp` and `CyberdeckTheme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `CyberdeckApp` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const CyberdeckApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: ShelfHome(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** cyberdeck_ui depends on ui_core and lucide_icons_flutter; an app that used
+  material_ui or cupertino_ui through cyberdeck_ui names them in its own pubspec.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `CyberdeckColors.ground`,
+  `ink`, `inkMuted`, `inkFaint` and `lineInk` are `background`, `text`, `textMuted`, `textFaint` and `lineText`;
+  `CyberdeckInsideClipper.rim` is `borderWidth`; `CyberdeckPipSpec.faceInset` is `surfaceInset`;
+  `CyberdeckPips.onFaceColor` is `onSurfaceColor`; `CyberdeckSelectItem.words` is `effectiveSemanticLabel`;
+  `cyberdeckChosen(restInk:)` is `restColor:`; `cyberdeckStateEdge(ground:)` and `cyberdeckStateSide(ground:)` are
+  `background:`; `cyberdeckAppRim`, `cyberdeckFaceSize`, `cyberdeckFocusOnFace`, `cyberdeckButtonFace`, `cyberdeckWords`
+  and `cyberdeckWordsOf` are `cyberdeckAppBorder`, `cyberdeckIndicatorSize`, `cyberdeckFocusColorOn`,
+  `cyberdeckButtonColors`, `cyberdeckText` and `cyberdeckSemanticLabelOf`; `CyberdeckButtonFace` is
+  `CyberdeckButtonColors`; and `CyberdeckCheckFace`, `CyberdeckRadioFace`, `CyberdeckSwitchFace`, `CyberdeckTabFace` and
+  `CyberdeckFace` are `CyberdeckCheckIndicator`, `CyberdeckRadioIndicator`, `CyberdeckSwitchIndicator`,
+  `CyberdeckTabSurface` and `CyberdeckSurface` (classes now, no longer typedefs).
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x gave them in English, read right to left in
+  Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu; a reorderable list's actions, say, are now read in the reader's
+  language.
+- **Required again.** `CyberdeckColors(background:, text:, textMuted:, textFaint:, lineText:)` and
+  `cyberdeckChosen(restColor:)` are required, as their old names were in 4.0.
+
+### Also
+
+- A page a `CyberdeckPageRoute` or a `CyberdeckPage` raises is a route scope for screen readers, as a
+  `MaterialPageRoute`'s is; in 4.x it was not.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

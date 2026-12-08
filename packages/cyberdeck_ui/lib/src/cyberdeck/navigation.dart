@@ -1916,15 +1916,9 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
 /// ```dart
 /// CyberdeckTabSurface(label: const Text('Notes'), states: states, selected: true)
 /// ```
-typedef CyberdeckTabSurface = CyberdeckTabFace;
-
-/// The same as [CyberdeckTabSurface], under its old name.
-@Deprecated(
-  'Use CyberdeckTabSurface. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-class CyberdeckTabFace extends StatelessWidget {
+class CyberdeckTabSurface extends StatelessWidget {
   /// A tab reading [label].
-  const CyberdeckTabFace({
+  const CyberdeckTabSurface({
     super.key,
     required this.label,
     required this.states,

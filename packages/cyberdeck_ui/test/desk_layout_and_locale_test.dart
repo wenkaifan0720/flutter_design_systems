@@ -10,7 +10,6 @@ import 'dart:convert';
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
     show RawMotion, cyberdeckRegisteredFamily;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -565,7 +564,7 @@ void main() {
       (tester) async {
         var value = 20.0;
         await tester.pumpWidget(
-          MaterialApp(
+          CyberdeckApp(
             home: CyberdeckHost(
               brightness: Brightness.dark,
               child: Center(
@@ -657,7 +656,7 @@ void main() {
             List<double>? baseline;
             for (final selected in const [null, 0, 1, 2]) {
               await tester.pumpWidget(
-                MaterialApp(
+                CyberdeckApp(
                   key: ValueKey('rows_${width}_${b.name}_$selected'),
                   home: CyberdeckHost(
                     brightness: b,
@@ -760,7 +759,7 @@ void main() {
       var value = false;
       late StateSetter setLocal;
       await tester.pumpWidget(
-        MaterialApp(
+        CyberdeckApp(
           home: CyberdeckHost(
             brightness: Brightness.dark,
             child: Center(

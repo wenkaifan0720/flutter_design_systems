@@ -1,6 +1,5 @@
 // A control in a labelled form field is named once, as a select or a date
 // picker with its own label is: the drawn words are silent.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
@@ -10,7 +9,7 @@ const _at = ValueKey('at');
 
 Future<void> _pump(WidgetTester t, Widget child) async {
   await t.pumpWidget(
-    MaterialApp(
+    CyberdeckApp(
       builder: (context, app) => CyberdeckHost(child: app!),
       home: Align(
         alignment: Alignment.topCenter,

@@ -182,15 +182,9 @@ class CyberdeckCheckbox extends StatelessWidget {
 
 /// A checkbox's surface for [states], for a row that is a checkbox (a list
 /// row, a table's row) to draw at its end.
-typedef CyberdeckCheckIndicator = CyberdeckCheckFace;
-
-/// The same as [CyberdeckCheckIndicator], under its old name.
-@Deprecated(
-  'Use CyberdeckCheckIndicator. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-class CyberdeckCheckFace extends StatelessWidget {
+class CyberdeckCheckIndicator extends StatelessWidget {
   /// The surface of a checkbox showing [value].
-  const CyberdeckCheckFace({
+  const CyberdeckCheckIndicator({
     super.key,
     required this.value,
     required this.states,
@@ -477,15 +471,9 @@ class CyberdeckRadio<T> extends StatelessWidget {
 
 /// A radio's surface for [states] (chosen when they hold
 /// [WidgetState.selected]), for a row that is a radio to draw.
-typedef CyberdeckRadioIndicator = CyberdeckRadioFace;
-
-/// The same as [CyberdeckRadioIndicator], under its old name.
-@Deprecated(
-  'Use CyberdeckRadioIndicator. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-class CyberdeckRadioFace extends StatelessWidget {
+class CyberdeckRadioIndicator extends StatelessWidget {
   /// A radio's surface.
-  const CyberdeckRadioFace({super.key, required this.states, this.style});
+  const CyberdeckRadioIndicator({super.key, required this.states, this.style});
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
@@ -856,15 +844,9 @@ class CyberdeckSwitch extends StatelessWidget {
 
 /// A switch's surface for [states] (on when they hold [WidgetState.selected]),
 /// for a row that is a switch to draw at its end.
-typedef CyberdeckSwitchIndicator = CyberdeckSwitchFace;
-
-/// The same as [CyberdeckSwitchIndicator], under its old name.
-@Deprecated(
-  'Use CyberdeckSwitchIndicator. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-class CyberdeckSwitchFace extends StatelessWidget {
+class CyberdeckSwitchIndicator extends StatelessWidget {
   /// A switch's surface.
-  const CyberdeckSwitchFace({super.key, required this.states, this.style});
+  const CyberdeckSwitchIndicator({super.key, required this.states, this.style});
 
   /// The states it is drawn in.
   final Set<WidgetState> states;

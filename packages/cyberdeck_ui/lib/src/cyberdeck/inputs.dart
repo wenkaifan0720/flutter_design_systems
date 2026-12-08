@@ -952,12 +952,6 @@ class CyberdeckSelectItem<T> {
   /// The text a screen reader hears for it.
   String get effectiveSemanticLabel =>
       semanticLabel ?? cyberdeckSemanticLabelOf(label) ?? '';
-
-  /// The same as [effectiveSemanticLabel].
-  @Deprecated(
-    'Use effectiveSemanticLabel. This was deprecated in cyberdeck_ui 4.1.0.',
-  )
-  String get words => effectiveSemanticLabel;
 }
 
 /// A cut dropdown select control on ui_core's [RawPopover], matching the

@@ -5,7 +5,6 @@ import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 class _Part {
@@ -621,7 +620,7 @@ Future<Uint8List> _capture(
     child: SizedBox(width: 390, child: child),
   );
   final page = row == null
-      ? MaterialApp(home: _host(night, style, content))
+      ? CyberdeckApp(home: _host(night, style, content))
       : _app(night, style, content);
   await t.pumpWidget(RepaintBoundary(key: key, child: page));
   await t.pump(const Duration(milliseconds: 700));
@@ -864,7 +863,7 @@ void main() {
       );
       for (final night in [false, true]) {
         const field = CyberdeckPasswordField(errorText: 'Invalid');
-        await t.pumpWidget(MaterialApp(home: _host(night, appSide, field)));
+        await t.pumpWidget(CyberdeckApp(home: _host(night, appSide, field)));
         await t.pumpAndSettle();
         final theme = CyberdeckTheme.of(
           t.element(find.byType(CyberdeckPasswordField)),

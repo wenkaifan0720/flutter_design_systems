@@ -295,7 +295,12 @@ class CyberdeckPageRoute<T> extends PageRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => builder(context);
+  ) => Semantics(
+    // A route scope for screen readers, as Material's page routes give.
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: builder(context),
+  );
 
   @override
   Widget buildTransitions(
@@ -341,7 +346,11 @@ class _CyberdeckPageRoute<T> extends PageRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => (settings as CyberdeckPage<T>).child;
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: (settings as CyberdeckPage<T>).child,
+  );
 
   @override
   Widget buildTransitions(

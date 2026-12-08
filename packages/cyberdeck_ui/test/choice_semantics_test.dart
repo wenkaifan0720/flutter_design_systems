@@ -11,10 +11,9 @@ import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => CyberdeckApp(
   debugShowCheckedModeBanner: false,
   home: CyberdeckHost(child: Center(child: child)),
 );

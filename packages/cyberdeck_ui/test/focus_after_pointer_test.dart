@@ -5,9 +5,8 @@ import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => CyberdeckApp(
   debugShowCheckedModeBanner: false,
   home: CyberdeckHost(
     child: Center(child: SizedBox(width: 390, child: child)),

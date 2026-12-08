@@ -6,10 +6,8 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -54,32 +52,22 @@ class CyberdeckColors with Diagnosticable {
   /// Every text colour given.
   const CyberdeckColors({
     required this.brightness,
-    Color? background,
-    @Deprecated('Use background. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? ground,
+    required this.background,
     required this.surface,
     required this.raised,
     required this.well,
     required this.rule,
     required this.edge,
-    Color? text,
-    @Deprecated('Use text. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? ink,
-    Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? inkMuted,
-    Color? textFaint,
-    @Deprecated('Use textFaint. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? inkFaint,
+    required this.text,
+    required this.textMuted,
+    required this.textFaint,
     required this.disabled,
     required this.scrim,
     required this.fill,
     required this.onFill,
     required this.fillEdge,
     required this.line,
-    Color? lineText,
-    @Deprecated('Use lineText. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? lineInk,
+    required this.lineText,
     required this.mark,
     required this.focus,
     required this.info,
@@ -90,48 +78,18 @@ class CyberdeckColors with Diagnosticable {
     Color? focusMark,
     Color? focusOnFill,
     Color? onFocus,
-  }) : assert((lineText ?? lineInk) != null, 'CyberdeckColors needs lineText.'),
-       lineText = lineText ?? lineInk ?? const Color(0x00000000),
-       assert((text ?? ink) != null, 'CyberdeckColors needs text.'),
-       text = text ?? ink ?? const Color(0x00000000),
-       assert(
-         (textFaint ?? inkFaint) != null,
-         'CyberdeckColors needs textFaint.',
-       ),
-       textFaint = textFaint ?? inkFaint ?? const Color(0x00000000),
-       assert(
-         (textMuted ?? inkMuted) != null,
-         'CyberdeckColors needs textMuted.',
-       ),
-       textMuted = textMuted ?? inkMuted ?? const Color(0x00000000),
-       assert(
-         (background ?? ground) != null,
-         'CyberdeckColors needs background.',
-       ),
-       background = background ?? ground ?? const Color(0x00000000),
-       focusMark =
-           focusMark ??
-           (brightness == Brightness.dark
-               ? (text ?? ink ?? const Color(0x00000000))
-               : focus),
+  }) : focusMark = focusMark ?? (brightness == Brightness.dark ? text : focus),
        focusOnFill =
            focusOnFill ??
            (brightness == Brightness.dark ? onFill : (focusMark ?? focus)),
        onFocus =
-           onFocus ??
-           (brightness == Brightness.dark
-               ? (background ?? ground ?? const Color(0x00000000))
-               : raised);
+           onFocus ?? (brightness == Brightness.dark ? background : raised);
 
   /// Night or day.
   final Brightness brightness;
 
   /// The page.
   final Color background;
-
-  /// The same as [background].
-  @Deprecated('Use background. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color get ground => background;
 
   /// A card or a panel on the page.
   final Color surface;
@@ -151,23 +109,11 @@ class CyberdeckColors with Diagnosticable {
   /// The text.
   final Color text;
 
-  /// The same as [text].
-  @Deprecated('Use text. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color get ink => text;
-
   /// Supporting words: a row's second line, a field's label.
   final Color textMuted;
 
-  /// The same as [textMuted].
-  @Deprecated('Use textMuted. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color get inkMuted => textMuted;
-
   /// Words that step back: a hint, a disabled part's words.
   final Color textFaint;
-
-  /// The same as [textFaint].
-  @Deprecated('Use textFaint. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color get inkFaint => textFaint;
 
   /// A disabled part's surface.
   final Color disabled;
@@ -191,10 +137,6 @@ class CyberdeckColors with Diagnosticable {
 
   /// The line text colour as words: a text button, a link.
   final Color lineText;
-
-  /// The same as [lineText].
-  @Deprecated('Use lineText. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color get lineInk => lineText;
 
   /// The mark text colour: a chart's second series.
   final Color mark;
@@ -292,22 +234,14 @@ class CyberdeckColors with Diagnosticable {
   CyberdeckColors copyWith({
     Brightness? brightness,
     Color? background,
-    @Deprecated('Use background. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? ground,
     Color? surface,
     Color? raised,
     Color? well,
     Color? rule,
     Color? edge,
     Color? text,
-    @Deprecated('Use text. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? ink,
     Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? inkMuted,
     Color? textFaint,
-    @Deprecated('Use textFaint. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? inkFaint,
     Color? disabled,
     Color? scrim,
     Color? fill,
@@ -315,8 +249,6 @@ class CyberdeckColors with Diagnosticable {
     Color? fillEdge,
     Color? line,
     Color? lineText,
-    @Deprecated('Use lineText. This was deprecated in cyberdeck_ui 4.1.0.')
-    Color? lineInk,
     Color? mark,
     Color? focus,
     Color? info,
@@ -329,22 +261,22 @@ class CyberdeckColors with Diagnosticable {
     Color? onFocus,
   }) => CyberdeckColors(
     brightness: brightness ?? this.brightness,
-    background: background ?? ground ?? this.background,
+    background: background ?? this.background,
     surface: surface ?? this.surface,
     raised: raised ?? this.raised,
     well: well ?? this.well,
     rule: rule ?? this.rule,
     edge: edge ?? this.edge,
-    text: text ?? ink ?? this.text,
-    textMuted: textMuted ?? inkMuted ?? this.textMuted,
-    textFaint: textFaint ?? inkFaint ?? this.textFaint,
+    text: text ?? this.text,
+    textMuted: textMuted ?? this.textMuted,
+    textFaint: textFaint ?? this.textFaint,
     disabled: disabled ?? this.disabled,
     scrim: scrim ?? this.scrim,
     fill: fill ?? this.fill,
     onFill: onFill ?? this.onFill,
     fillEdge: fillEdge ?? this.fillEdge,
     line: line ?? this.line,
-    lineText: lineText ?? lineInk ?? this.lineText,
+    lineText: lineText ?? this.lineText,
     mark: mark ?? this.mark,
     focus: focus ?? this.focus,
     info: info ?? this.info,
@@ -2937,7 +2869,7 @@ class CyberdeckTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    Widget under = _InheritedCyberdeckTheme(
+    return _InheritedCyberdeckTheme(
       theme: this,
       child: RawSpacingScope(
         spacing: RawSpacing.fallback,
@@ -2960,36 +2892,6 @@ class CyberdeckTheme extends StatelessWidget {
         ),
       ),
     );
-    // Material's and Cupertino's words, for an app's own Material and
-    // Cupertino widgets under it: an app with none gets English, never a
-    // throw; an app that has them keeps its own.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              const _MaterialWords(),
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              const _CupertinoWords(),
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
-    return under;
   }
 
   @override
@@ -3095,34 +2997,4 @@ class _AnimatedCyberdeckThemeState extends State<AnimatedCyberdeckTheme>
 extension CyberdeckThemeContext on BuildContext {
   /// [CyberdeckTheme.of] this context.
   CyberdeckThemeData get cyberdeckTheme => CyberdeckTheme.of(this);
-}
-
-// The words of the Material and Cupertino libraries Cyberdeck is built on,
-// which CyberdeckTheme gives its parts when the app gives none: English.
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
 }

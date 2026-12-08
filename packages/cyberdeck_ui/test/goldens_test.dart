@@ -9,7 +9,6 @@ import 'dart:io';
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
     show RawWidgetsLocalizations, cyberdeckRegisteredFamily;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -147,11 +146,10 @@ void main() {
     (
       name: 'states_1440_night',
       size: const Size(1440, 900),
-      build: () => MaterialApp(
+      build: () => CyberdeckApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: const [
           RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
           DefaultWidgetsLocalizations.delegate,
         ],
         home: CyberdeckHost(

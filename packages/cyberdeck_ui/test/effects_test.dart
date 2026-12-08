@@ -16,7 +16,6 @@ import 'package:flutter/foundation.dart'
         DiagnosticPropertiesBuilder,
         TargetPlatform,
         debugDefaultTargetPlatformOverride;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -149,7 +148,7 @@ class _LayerAudit {
 Widget _probeApp(
   CyberdeckEffects effects, {
   Brightness brightness = Brightness.dark,
-}) => MaterialApp(
+}) => CyberdeckApp(
   debugShowCheckedModeBanner: false,
   home: CyberdeckHost(
     brightness: brightness,
@@ -308,7 +307,7 @@ void main() {
     (tester) async {
       for (final dir in TextDirection.values) {
         await tester.pumpWidget(
-          MaterialApp(
+          CyberdeckApp(
             home: Directionality(
               textDirection: dir,
               child: CyberdeckTheme(
@@ -632,7 +631,7 @@ void main() {
               expect(r.height, greaterThanOrEqualTo(40));
             }
 
-            // Identity core stays on even in plain: beveled CyberdeckFace + CyberdeckPips present
+            // Identity core stays on even in plain: beveled CyberdeckSurface + CyberdeckPips present
             expect(find.byType(CyberdeckSurface), findsWidgets);
             expect(find.byType(CyberdeckPips), findsWidgets);
           }

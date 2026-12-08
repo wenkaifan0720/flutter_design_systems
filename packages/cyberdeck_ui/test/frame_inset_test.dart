@@ -12,7 +12,6 @@ import 'package:cyberdeck_ui/cyberdeck_parts.dart'
         CyberdeckRadioIndicator;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // The least room between a frame's edge and what it holds.
 const double _clear = CyberdeckSpacing.medium;
@@ -106,7 +105,7 @@ void main() {
           t.view.devicePixelRatio = 1;
           addTearDown(t.view.reset);
           await t.pumpWidget(
-            MaterialApp(
+            CyberdeckApp(
               debugShowCheckedModeBanner: false,
               home: CyberdeckHost(
                 child: Directionality(
@@ -162,7 +161,7 @@ void main() {
     t,
   ) async {
     await t.pumpWidget(
-      MaterialApp(
+      CyberdeckApp(
         debugShowCheckedModeBanner: false,
         home: CyberdeckHost(
           child: Align(

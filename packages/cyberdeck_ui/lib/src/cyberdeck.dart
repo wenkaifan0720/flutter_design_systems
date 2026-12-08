@@ -12,18 +12,15 @@ export 'cyberdeck/charts.dart';
 export 'cyberdeck/choices.dart'
     hide
         CyberdeckCheckIndicator,
-        CyberdeckCheckFace,
         CyberdeckRadioIndicator,
-        CyberdeckRadioFace,
-        CyberdeckSwitchIndicator,
-        CyberdeckSwitchFace;
+        CyberdeckSwitchIndicator;
 export 'cyberdeck/containers.dart';
 export 'cyberdeck/cut.dart' show CyberdeckCutBorder, CyberdeckDiamondBorder;
 export 'cyberdeck/feedback.dart';
 export 'cyberdeck/fonts.dart' hide cyberdeckRegisteredFamily;
 export 'cyberdeck/inputs.dart';
 export 'cyberdeck/lists.dart';
-export 'cyberdeck/navigation.dart' hide CyberdeckTabSurface, CyberdeckTabFace;
+export 'cyberdeck/navigation.dart' hide CyberdeckTabSurface;
 export 'cyberdeck/overlays.dart' hide cyberdeckMenuRowColors, cyberdeckMenuSide;
 export 'cyberdeck/page_transitions.dart';
 export 'cyberdeck/pickers.dart';

@@ -17,7 +17,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'palettes.dart';
 
@@ -44,7 +43,7 @@ Widget _app(
   Widget child, {
   Brightness brightness = Brightness.dark,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => CyberdeckApp(
   debugShowCheckedModeBanner: false,
   home: Directionality(
     textDirection: direction,

@@ -200,17 +200,10 @@ OutlinedBorder cyberdeckEdged(
 ({Color fill, Color ink, CustomPainter? mark}) cyberdeckChosen(
   CyberdeckThemeData theme, {
   required Color rest,
-  Color? restColor,
-  @Deprecated('Use restColor. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color? restInk,
+  required Color restColor,
   Color? block,
   Color? onBlock,
 }) {
-  assert(
-    restColor != null || restInk != null,
-    'cyberdeckChosen needs restColor.',
-  );
-  restColor ??= restInk!;
   final c = theme.colors;
   final kind = theme.selection;
   if (kind == CyberdeckSelection.invert) {
@@ -319,10 +312,7 @@ Color cyberdeckStateEdge(
   Color fallback, {
   Color? errorColor,
   Color? background,
-  @Deprecated('Use background. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color? ground,
 }) {
-  background ??= ground;
   final side = style.side, edge = style.sideColor;
   if (side?.style == BorderStyle.none) return const Color(0x00000000);
   final ink = side?.color ?? edge;
@@ -352,10 +342,7 @@ BorderSide cyberdeckStateSide(
   Color fallback,
   double width, {
   Color? background,
-  @Deprecated('Use background. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color? ground,
 }) {
-  background ??= ground;
   return (style.side ?? BorderSide(width: width)).copyWith(
     color: cyberdeckStateEdge(style, fallback, background: background),
   );
@@ -371,16 +358,6 @@ OutlinedBorder cyberdeckAppBorder(
     : border.copyWith(
         side: cyberdeckStateSide(style, border.side.color, width),
       );
-
-/// The same as [cyberdeckAppBorder].
-@Deprecated(
-  'Use cyberdeckAppBorder. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-OutlinedBorder cyberdeckAppRim(
-  OutlinedBorder border,
-  RawStyleOf style,
-  double width,
-) => cyberdeckAppBorder(border, style, width);
 
 /// A surface's fill in [states]: the look's own [stated] tone, or, where a
 /// part's own overlay ([RawStyle.overlayColor]) has one for the states, that over
@@ -496,13 +473,6 @@ Size cyberdeckIndicatorSize(RawStyleOf style, Size own) {
   );
 }
 
-/// The same as [cyberdeckIndicatorSize].
-@Deprecated(
-  'Use cyberdeckIndicatorSize. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-Size cyberdeckFaceSize(RawStyleOf style, Size own) =>
-    cyberdeckIndicatorSize(style, own);
-
 /// [child], a control's surface, kept at least the minimum touch target to a finger
 /// when [style] sizes it (its `fixedSize` or `maximumSize`): the surface
 /// draws as small as given, its target never under the base. Untouched by
@@ -582,10 +552,6 @@ class CyberdeckInsideClipper extends CustomClipper<Path> {
 
   /// Its border's width.
   final double borderWidth;
-
-  /// The same as [borderWidth].
-  @Deprecated('Use borderWidth. This was deprecated in cyberdeck_ui 4.1.0.')
-  double get rim => borderWidth;
 
   /// How start and end corners land.
   final TextDirection direction;
@@ -965,11 +931,9 @@ class CyberdeckPipSpec {
     required this.legs,
     this.gap = const Offset(CyberdeckMetrics.pipGap, CyberdeckMetrics.pipGap),
     EdgeInsets? surfaceInset,
-    @Deprecated('Use surfaceInset. This was deprecated in cyberdeck_ui 4.1.0.')
-    EdgeInsets? faceInset,
     this.corners = cyberdeckAllCorners,
     this.clipToBox = false,
-  }) : surfaceInset = surfaceInset ?? faceInset ?? const EdgeInsets.all(-1);
+  }) : surfaceInset = surfaceInset ?? const EdgeInsets.all(-1);
 
   /// For a cut block, size every triangle from the part's default cut.
   const CyberdeckPipSpec.cut(
@@ -1017,10 +981,6 @@ class CyberdeckPipSpec {
 
   /// How far the resolved surface keeps clear of the pip. Negative is outward.
   final EdgeInsets surfaceInset;
-
-  /// The same as [surfaceInset].
-  @Deprecated('Use surfaceInset. This was deprecated in cyberdeck_ui 4.1.0.')
-  EdgeInsets get faceInset => surfaceInset;
 
   /// The corners that carry a mark.
   final Set<CyberdeckCorner> corners;
@@ -1106,13 +1066,6 @@ Color cyberdeckFocusColorOn(CyberdeckColors colors, Color fill) =>
     ? colors.focusOnFill
     : colors.focusMark;
 
-/// The same as [cyberdeckFocusColorOn].
-@Deprecated(
-  'Use cyberdeckFocusColorOn. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-Color cyberdeckFocusOnFace(CyberdeckColors colors, Color fill) =>
-    cyberdeckFocusColorOn(colors, fill);
-
 // Whether [a] is [b] or a hover or press tone of it (within a tenth of a
 // channel's range on each channel), as a chosen row's block is.
 bool _near(Color a, Color b) =>
@@ -1152,13 +1105,9 @@ class CyberdeckPips extends StatefulWidget {
     required this.color,
     required this.border,
     required this.spec,
-    Color? onSurfaceColor,
-    @Deprecated(
-      'Use onSurfaceColor. This was deprecated in cyberdeck_ui 4.1.0.',
-    )
-    Color? onFaceColor,
+    this.onSurfaceColor,
     required this.child,
-  }) : onSurfaceColor = onSurfaceColor ?? onFaceColor;
+  });
 
   /// Whether they show: the keyboard's focus.
   final bool shown;
@@ -1168,10 +1117,6 @@ class CyberdeckPips extends StatefulWidget {
 
   /// The text colour for the portion of a pip that sits over the surface.
   final Color? onSurfaceColor;
-
-  /// The same as [onSurfaceColor].
-  @Deprecated('Use onSurfaceColor. This was deprecated in cyberdeck_ui 4.1.0.')
-  Color? get onFaceColor => onSurfaceColor;
 
   /// The part's resolved shape.
   final OutlinedBorder border;
@@ -1375,13 +1320,9 @@ class _PipPainter extends CustomPainter {
 /// the block standing off the page as a plate; its `backgroundBuilder`
 /// around what stands on it, inside the fill, and its `foregroundBuilder`
 /// around [builder]'s widget.
-typedef CyberdeckSurface = CyberdeckFace;
-
-/// The same as [CyberdeckSurface], under its old name.
-@Deprecated('Use CyberdeckSurface. This was deprecated in cyberdeck_ui 4.1.0.')
-class CyberdeckFace extends ImplicitlyAnimatedWidget {
+class CyberdeckSurface extends ImplicitlyAnimatedWidget {
   /// A block in [border].
-  const CyberdeckFace({
+  const CyberdeckSurface({
     super.key,
     required this.border,
     required this.fill,
@@ -1572,12 +1513,6 @@ typedef CyberdeckButtonColors = ({
   Color foreground,
 });
 
-/// The same as [CyberdeckButtonColors].
-@Deprecated(
-  'Use CyberdeckButtonColors. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-typedef CyberdeckButtonFace = CyberdeckButtonColors;
-
 /// The text colours of a button of the given kind in [states].
 CyberdeckButtonColors cyberdeckButtonColors(
   CyberdeckThemeData theme,
@@ -1646,26 +1581,6 @@ CyberdeckButtonColors cyberdeckButtonColors(
     foreground: ink,
   );
 }
-
-/// The same as [cyberdeckButtonColors].
-@Deprecated(
-  'Use cyberdeckButtonColors. This was deprecated in cyberdeck_ui 4.1.0.',
-)
-CyberdeckButtonColors cyberdeckButtonFace(
-  CyberdeckThemeData theme,
-  Set<WidgetState> states, {
-  bool primary = false,
-  bool text = false,
-  bool destructive = false,
-  bool selected = false,
-}) => cyberdeckButtonColors(
-  theme,
-  states,
-  primary: primary,
-  text: text,
-  destructive: destructive,
-  selected: selected,
-);
 
 /// The contrasting partner text colour for stepped plinths, corner locks and trace
 /// lines: each palette's `line` text colour in both In dark and light mode (falling back to
