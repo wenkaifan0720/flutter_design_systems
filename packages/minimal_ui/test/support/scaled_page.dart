@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'palettes.dart';
+import 'plain_page.dart';
 
 /// Minimal's standard preset by day.
 final MinimalThemeData dayTheme = minimalPaletteTheme(
@@ -18,7 +18,9 @@ final MinimalThemeData nightTheme = minimalPaletteTheme(
 
 /// [child] on a full-bleed page [width] wide at [scale].
 Widget scaledPage(Widget child, {double width = 390, double scale = 1}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, navigator) => MinimalHost(
         light: dayTheme,
         dark: nightTheme,

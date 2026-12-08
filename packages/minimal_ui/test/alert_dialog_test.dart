@@ -2,7 +2,6 @@
 // alert to a screen reader (ui_core's RawModalDialogRoute, SemanticsRole.
 // alertDialog), and a tap on the scrim leaves it standing; a plain dialog
 // is a dialog and the scrim closes it; barrierDismissible overrides either.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,8 +14,7 @@ Future<Future<bool?>> _raise(
 }) async {
   late Future<bool?> answer;
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => MinimalHost(child: child!),
+    MinimalApp(
       home: Builder(
         builder: (context) => Center(
           child: MinimalButton(

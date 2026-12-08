@@ -2,7 +2,6 @@
 // control a node of its own, as a ListTile's trailing IconButton does: a
 // screen reader hears the row by its words, and reaches and presses the
 // control alone.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -14,13 +13,10 @@ void main() {
     final semantics = tester.ensureSemantics();
     var opened = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, navigator) => MinimalHost(
-          light: MinimalThemeData.standard(Brightness.light),
-          dark: MinimalThemeData.standard(Brightness.dark),
-          brightness: Brightness.light,
-          child: navigator!,
-        ),
+      MinimalApp(
+        light: MinimalThemeData.standard(Brightness.light),
+        dark: MinimalThemeData.standard(Brightness.dark),
+        brightness: Brightness.light,
         home: MinimalScaffold(
           padding: EdgeInsets.zero,
           body: Column(

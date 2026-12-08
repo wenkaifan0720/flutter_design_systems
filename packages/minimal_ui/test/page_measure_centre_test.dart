@@ -1,7 +1,6 @@
 // On a wide window the page's measure stands in the middle of its pane: the
 // bar, the body and the footer share one column, centred beside the
 // sidebar, and a toast centres on that column.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -17,9 +16,8 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            MinimalHost(brightness: Brightness.light, child: app!),
+      MinimalApp(
+        brightness: Brightness.light,
         home: MinimalAppShell.branches(
           destinations: [
             const MinimalNavItem(Icon(LucideIcons.libraryBig), 'Books'),

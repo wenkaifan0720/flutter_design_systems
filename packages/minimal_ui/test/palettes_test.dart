@@ -2,7 +2,6 @@
 // preset ids, their swatches are each theme's accent and ground by day and by
 // night, the host builds a palette's themes, and a change of palette or of
 // appearance blends rather than snapping.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -10,17 +9,14 @@ import 'support/palettes.dart';
 
 const _probe = Key('probe');
 
-Widget _host({RawNamedPalette? palette, Brightness? brightness}) => MaterialApp(
-  builder: (context, app) => MinimalHost(
-    light: palette == null
-        ? null
-        : minimalPaletteTheme(palette.id, Brightness.light),
-    dark: palette == null
-        ? null
-        : minimalPaletteTheme(palette.id, Brightness.dark),
-    brightness: brightness,
-    child: app!,
-  ),
+Widget _host({RawNamedPalette? palette, Brightness? brightness}) => MinimalApp(
+  light: palette == null
+      ? null
+      : minimalPaletteTheme(palette.id, Brightness.light),
+  dark: palette == null
+      ? null
+      : minimalPaletteTheme(palette.id, Brightness.dark),
+  brightness: brightness,
   home: const SizedBox(key: _probe),
 );
 

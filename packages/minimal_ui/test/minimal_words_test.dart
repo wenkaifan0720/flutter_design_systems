@@ -2,9 +2,10 @@
 // (English built in): an app's own words reach a date picker's pill, a
 // table's sort action and a stat's change, where they were English in every
 // language.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 class _Words extends MinimalLocalizationsEn {
   const _Words();
@@ -23,11 +24,12 @@ class _Words extends MinimalLocalizationsEn {
       '${up ? 'gestiegen' : 'gefallen'} $change';
 }
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   localizationsDelegates: [
     MinimalLocalizations.delegateOf(const _Words()),
     RawWidgetsLocalizations.delegate,
-    DefaultMaterialLocalizations.delegate,
     DefaultWidgetsLocalizations.delegate,
   ],
   builder: (context, app) => MinimalHost(
@@ -36,9 +38,7 @@ Widget _app(Widget child) => MaterialApp(
     brightness: Brightness.light,
     child: app!,
   ),
-  home: Scaffold(
-    body: Padding(padding: const EdgeInsets.all(24), child: child),
-  ),
+  home: plainPage(Padding(padding: const EdgeInsets.all(24), child: child)),
 );
 
 void main() {

@@ -11,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _shot = GlobalKey();
 
@@ -28,10 +27,9 @@ Future<Uint8List> _pixels(WidgetTester t) async {
 
 Widget _page({VoidCallback? onDelete}) => RepaintBoundary(
   key: _shot,
-  child: MaterialApp(
+  child: MinimalApp(
+    brightness: Brightness.light,
     debugShowCheckedModeBanner: false,
-    builder: (context, app) =>
-        MinimalHost(brightness: Brightness.light, child: app!),
     home: MinimalScaffold(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

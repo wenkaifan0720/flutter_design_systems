@@ -1,11 +1,12 @@
 // A tooltip's message joins the tipped key's own semantics node: a screen
 // reader hears the key's name, its tip and that it is a button together,
 // and no node round it takes the tip.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 /// The nodes under [root] whose tooltip or label says [words].
 List<SemanticsNode> _saying(SemanticsNode root, String words) {
@@ -46,18 +47,18 @@ void main() {
       final semantics = tester.ensureSemantics();
       const tip = 'Anyone with the link can view';
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: minimalPages,
           home: MinimalTheme(
             data: MinimalThemeData.standard(),
-            child: Material(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Share'),
-                    MinimalTooltip(message: tip, child: key),
-                  ],
-                ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Share'),
+                  MinimalTooltip(message: tip, child: key),
+                ],
               ),
             ),
           ),

@@ -2,14 +2,12 @@
 // from ui_core's RawWidgetsLocalizations (English with nothing registered, an
 // app's language with a DefaultRawWidgetsLocalizations subclass registered),
 // and Minimal's own words are English.
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 class _German extends DefaultRawWidgetsLocalizations {
   const _German();
@@ -43,43 +41,14 @@ class _GermanDelegate extends LocalizationsDelegate<RawWidgetsLocalizations> {
   bool shouldReload(_GermanDelegate old) => false;
 }
 
-/// Flutter's English Material words for any locale, as an app's
-/// flutter_localizations would give German: a field's own menu needs them.
-class _AnyMaterial extends LocalizationsDelegate<MaterialLocalizations> {
-  const _AnyMaterial();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(locale);
-
-  @override
-  bool shouldReload(_AnyMaterial old) => false;
-}
-
-/// The same for Cupertino's words.
-class _AnyCupertino extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _AnyCupertino();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(locale);
-
-  @override
-  bool shouldReload(_AnyCupertino old) => false;
-}
-
 final MinimalThemeData _look = minimalPaletteTheme(
   'standard',
   Brightness.light,
 );
 
-Widget _app(Widget child, {bool german = false}) => MaterialApp(
+Widget _app(Widget child, {bool german = false}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   locale: german ? const Locale('de') : null,
   supportedLocales: const [Locale('en'), Locale('de')],
   localizationsDelegates: [
@@ -87,8 +56,6 @@ Widget _app(Widget child, {bool german = false}) => MaterialApp(
       const _GermanDelegate()
     else
       DefaultRawWidgetsLocalizations.delegate,
-    const _AnyMaterial(),
-    const _AnyCupertino(),
     DefaultWidgetsLocalizations.delegate,
   ],
   builder: (context, navigator) => MinimalHost(
@@ -97,7 +64,7 @@ Widget _app(Widget child, {bool german = false}) => MaterialApp(
     brightness: Brightness.light,
     child: navigator!,
   ),
-  home: Scaffold(body: Center(child: child)),
+  home: plainPage(Center(child: child)),
 );
 
 void main() {
@@ -105,14 +72,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, navigator) => MinimalHost(
-          light: _look,
-          dark: _look,
-          brightness: Brightness.light,
-          child: navigator!,
-        ),
-        home: const Scaffold(body: Center(child: MinimalLoadingState())),
+      MinimalApp(
+        light: _look,
+        dark: _look,
+        brightness: Brightness.light,
+        home: plainPage(const Center(child: MinimalLoadingState())),
       ),
     );
     expect(find.text('Loading'), findsOneWidget);

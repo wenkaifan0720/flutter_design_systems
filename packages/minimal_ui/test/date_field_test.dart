@@ -1,18 +1,18 @@
 // A date picker in a form of boxed fields stands as one of them: the label
 // over a box, the box at the text field's
 // edges, height and rim, the label in the text field's ink and place.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _field = Key('field');
 const _date = Key('date');
 
-Widget _app(Widget child, {double width = 800}) => MaterialApp(
-  builder: (context, app) =>
-      MinimalHost(brightness: Brightness.light, child: app!),
-  home: Scaffold(
-    body: Center(
+Widget _app(Widget child, {double width = 800}) => MinimalApp(
+  brightness: Brightness.light,
+  home: plainPage(
+    Center(
       child: SizedBox(
         width: width,
         child: Padding(

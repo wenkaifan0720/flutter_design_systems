@@ -3,14 +3,17 @@
 // With showLabel its words stand after the track.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final rtl in [false, true]) {
     testWidgets('a switch in a stretched column keeps its size '
         '(${rtl ? 'rtl' : 'ltr'})', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: minimalPages,
           builder: (context, app) => Directionality(
             textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
             child: MinimalHost(brightness: Brightness.light, child: app!),

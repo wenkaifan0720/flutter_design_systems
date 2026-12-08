@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 /// The mono register's word gap, measured with the real faces: a date or a
 /// stamp set in Geist Mono reads as one space (`25 Sep`, not `25  Sep`),
@@ -105,14 +106,11 @@ void main() {
   ) async {
     const code = 'if (a) {\n  go();\n}';
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => MinimalHost(
-          light: t,
-          dark: MinimalThemeData.standard(Brightness.dark),
-          brightness: Brightness.light,
-          child: child!,
-        ),
-        home: const Scaffold(body: MinimalCodeBlock(code, copyable: false)),
+      MinimalApp(
+        light: t,
+        dark: MinimalThemeData.standard(Brightness.dark),
+        brightness: Brightness.light,
+        home: plainPage(const MinimalCodeBlock(code, copyable: false)),
       ),
     );
     final text = tester.widget<Text>(find.text(code));

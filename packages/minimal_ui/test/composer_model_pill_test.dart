@@ -1,19 +1,15 @@
 // The comment box's model pill shows the caller's own words: with no
 // `model` it shows no pill, and no default label of its own.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _host(Widget child) => MaterialApp(
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    body: Center(child: SizedBox(width: 360, child: child)),
-  ),
+import 'support/plain_page.dart';
+
+Widget _host(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
+  home: plainPage(Center(child: SizedBox(width: 360, child: child))),
 );
 
 final Finder _pill = find.byWidgetPredicate(

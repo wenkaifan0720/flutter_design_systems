@@ -1,11 +1,12 @@
 // MinimalAppShell: the rail and the sidebar stay in the semantics tree with a
 // page pushed, both ways; the phone's bar steps away while a page is pushed
 // and comes back when it pops.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const _places = [
   MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'),
@@ -36,7 +37,7 @@ class _ShellState extends State<_Shell> {
           children: [
             MinimalButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                MinimalPageRoute<void>(
                   builder: (context) => const MinimalScaffold(
                     topBar: MinimalAppBar(title: 'Stoner', parent: 'Books'),
                     body: Text('Detail body'),
@@ -70,12 +71,9 @@ Future<void> _pump(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: minimalPageTransitions,
-        ),
-      ),
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, app) => MinimalHost(
         light: MinimalThemeData.standard(Brightness.light),
         dark: MinimalThemeData.standard(Brightness.dark),

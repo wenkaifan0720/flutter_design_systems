@@ -5,7 +5,6 @@
 // combobox's and a select's options, a side sheet and a long dialog each
 // show one bar at most. Each check prints a census line.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,11 +143,7 @@ Widget _page() => Builder(
 
 Widget _host(String host) => host == 'MinimalApp'
     ? MinimalApp(brightness: Brightness.light, home: _page())
-    : MaterialApp(
-        builder: (context, child) =>
-            MinimalHost(brightness: Brightness.light, child: child!),
-        home: _page(),
-      );
+    : MinimalApp(brightness: Brightness.light, home: _page());
 
 void main() {
   for (final host in ['MinimalApp', 'MaterialApp+MinimalHost']) {

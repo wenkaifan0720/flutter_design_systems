@@ -3,8 +3,9 @@
 // the breadcrumb is the documented barCrumbGap, measured from its face.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 Finder _face(int i) => find
     .descendant(
@@ -20,7 +21,9 @@ Future<void> _pushed(WidgetTester tester, TextDirection direction) async {
   addTearDown(tester.view.reset);
   final nav = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       navigatorKey: nav,
       builder: (context, app) => Directionality(
         textDirection: direction,

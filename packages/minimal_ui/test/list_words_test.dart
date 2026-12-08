@@ -9,7 +9,6 @@
 // tag's words.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -37,30 +36,24 @@ Future<void> _pump(
   tester.view.physicalSize = Size(width, 900);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    MinimalApp(
+      light: minimalPaletteTheme(
+        'standard',
+        Brightness.light,
+      ).copyWith(density: density),
+      dark: minimalPaletteTheme(
+        'standard',
+        Brightness.dark,
+      ).copyWith(density: density),
+      brightness: Brightness.light,
       debugShowCheckedModeBanner: false,
-      builder: (context, navigator) => MinimalHost(
-        light: minimalPaletteTheme(
-          'standard',
-          Brightness.light,
-        ).copyWith(density: density),
-        dark: minimalPaletteTheme(
-          'standard',
-          Brightness.dark,
-        ).copyWith(density: density),
-        brightness: Brightness.light,
-        child: navigator!,
-      ),
-      home: Material(
-        type: MaterialType.transparency,
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: SizedBox(
-              width: width < 600 ? width - 36 : math.min(320, width - 36),
-              child: field,
-            ),
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: SizedBox(
+            width: width < 600 ? width - 36 : math.min(320, width - 36),
+            child: field,
           ),
         ),
       ),

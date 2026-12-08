@@ -1,26 +1,23 @@
 // A palette and the app's own changes together:
 // MinimalHost(light:, dark:, customize:) takes the palette's themes and hands
 // both through customize; the blend between appearances still runs.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 final _iris = minimalPalettes.firstWhere((p) => p.id == 'iris');
 
 MinimalThemeData _round(MinimalThemeData t) =>
     t.copyWith(shapeScheme: const MinimalShapes(radius: 12).scheme);
 
-Widget _app(Brightness b, {RawNamedPalette? palette}) => MaterialApp(
-  builder: (context, app) => MinimalHost(
-    light: minimalPaletteTheme((palette ?? _iris).id, Brightness.light),
-    dark: minimalPaletteTheme((palette ?? _iris).id, Brightness.dark),
-    brightness: b,
-    customize: _round,
-    child: app!,
-  ),
-  home: const Scaffold(body: SizedBox()),
+Widget _app(Brightness b, {RawNamedPalette? palette}) => MinimalApp(
+  light: minimalPaletteTheme((palette ?? _iris).id, Brightness.light),
+  dark: minimalPaletteTheme((palette ?? _iris).id, Brightness.dark),
+  brightness: b,
+  customize: _round,
+  home: plainPage(const SizedBox()),
 );
 
 MinimalThemeData _theme(WidgetTester tester) =>
@@ -40,15 +37,12 @@ void main() {
 
   testWidgets('given themes take the change too', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) => MinimalHost(
-          light: minimalPaletteTheme('ember', Brightness.light),
-          dark: minimalPaletteTheme('ember', Brightness.dark),
-          brightness: Brightness.dark,
-          customize: _round,
-          child: app!,
-        ),
-        home: const Scaffold(body: SizedBox()),
+      MinimalApp(
+        light: minimalPaletteTheme('ember', Brightness.light),
+        dark: minimalPaletteTheme('ember', Brightness.dark),
+        brightness: Brightness.dark,
+        customize: _round,
+        home: plainPage(const SizedBox()),
       ),
     );
     await tester.pumpAndSettle();

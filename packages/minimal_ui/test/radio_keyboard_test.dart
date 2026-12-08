@@ -8,12 +8,13 @@
 // their callers' own focus nodes.
 import 'dart:ui' show CheckedState, SemanticsFlags, Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _group = ValueKey('group');
 
@@ -35,46 +36,46 @@ class _Harness {
     addTearDown(before.dispose);
     addTearDown(after.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: minimalPages,
         home: Directionality(
           textDirection: textDirection,
           child: MinimalTheme(
             data: MinimalThemeData.standard(),
-            child: Material(
-              child: SizedBox(
-                width: 420,
-                child: StatefulBuilder(
-                  builder: (context, setState) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextButton(
-                        focusNode: before,
-                        onPressed: () {},
-                        child: const Text('Before'),
+            child: SizedBox(
+              width: 420,
+              child: StatefulBuilder(
+                builder: (context, setState) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MinimalButton(
+                      focusNode: before,
+                      onPressed: () {},
+                      child: const Text('Before'),
+                    ),
+                    SizedBox(
+                      key: _group,
+                      child: MinimalRadioGroup<String>(
+                        value: chosen,
+                        direction: direction,
+                        onChanged: (v) => setState(() => chosen = v),
+                        options: [
+                          for (final v in const ['A', 'B', 'C'])
+                            MinimalRadioOption<String>(
+                              value: v,
+                              label: Text(v),
+                              enabled: !disabled.contains(v),
+                            ),
+                        ],
                       ),
-                      SizedBox(
-                        key: _group,
-                        child: MinimalRadioGroup<String>(
-                          value: chosen,
-                          direction: direction,
-                          onChanged: (v) => setState(() => chosen = v),
-                          options: [
-                            for (final v in const ['A', 'B', 'C'])
-                              MinimalRadioOption<String>(
-                                value: v,
-                                label: Text(v),
-                                enabled: !disabled.contains(v),
-                              ),
-                          ],
-                        ),
-                      ),
-                      TextButton(
-                        focusNode: after,
-                        onPressed: () {},
-                        child: const Text('After'),
-                      ),
-                    ],
-                  ),
+                    ),
+                    MinimalButton(
+                      focusNode: after,
+                      onPressed: () {},
+                      child: const Text('After'),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -632,12 +633,14 @@ Future<void> _pressEverywhere<V>(
 }
 
 /// [child] in Minimal's light theme, read in [textDirection].
-Widget _app(TextDirection textDirection, Widget child) => MaterialApp(
+Widget _app(TextDirection textDirection, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   home: Directionality(
     textDirection: textDirection,
     child: MinimalTheme(
       data: MinimalThemeData.standard(),
-      child: Material(child: SizedBox(width: 420, child: child)),
+      child: SizedBox(width: 420, child: child),
     ),
   ),
 );

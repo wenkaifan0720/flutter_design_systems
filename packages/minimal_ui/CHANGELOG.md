@@ -1,3 +1,58 @@
+## 5.0.0
+
+Minimal stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words or widgets
+under its parts. Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on minimal_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take `minimal_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** minimal_ui depends on ui_core and lucide_icons_flutter alone. An app that uses
+  Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`MinimalApp` and `MinimalTheme` no longer install Material's and Cupertino's words.** Minimal's parts need
+  none. An app that puts Material or Cupertino widgets under the look gives their words itself, in its languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  MinimalApp(
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const InboxPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+- **No Material under Minimal's surfaces.** `MinimalScaffold` is no longer a Material `Scaffold`, and Minimal's
+  sheets, dialogs, menus and toasts are no longer `Material`s: a Material widget that needs a `Material` above it
+  (`TextField`, `InkWell`, `ListTile`) on a Minimal page brings its own,
+  `Material(type: MaterialType.transparency, child: ...)`. `Scaffold.of`, a `ScaffoldMessenger`'s snack bars and a
+  `Scaffold`'s drawers don't reach a `MinimalScaffold`: use `showMinimalSnackBar` and `MinimalAppShell`. A
+  `MinimalScaffold` keeps what the Material one gave it: the page's background, the room above the keyboard and, on
+  iOS and macOS, a tap on the status bar scrolling the page to its top.
+- **`MinimalPageRoute` is a `PageRoute`,** no longer Material's `MaterialRouteTransitionMixin`. It moves as before.
+  A `MinimalScaffold` in Material's `showModalBottomSheet` lays out as a page; show it with `showMinimalSheet`.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each):
+  - `MinimalColors` and `MinimalThemeData`: `primaryInk`, `successInk`, `warningInk`, `destructiveInk` and `rim`
+    (`primaryText`, `successText`, `warningText`, `destructiveText` and `borderWidth`);
+    `MinimalTextTheme.reinked` (`recolored`).
+  - `MinimalGround` and `MinimalGroundScope` (`MinimalBackground`, `MinimalBackgroundScope`), `ground:` on
+    `MinimalPage` and `MinimalNavItem.iconOnly` (`background:`), `MinimalCard.groundOf` (`backgroundOf`).
+  - In `minimal_parts.dart`: `MinimalTableGround`, `MinimalTableGroundRow`, `MinimalFace`, `MinimalTabFace`,
+    `MinimalRailFace`, `MinimalSidebarFace`, `MinimalRingRoom` and `MinimalGroundFill`; `minimalGround`,
+    `minimalTapFloor`, `minimalBandFloor`, `minimalFieldWordsStart`, `minimalWords`, `minimalLineAir`,
+    `minimalPressInk`, `minimalDirectionWords` and `minimalMissingWords`; the `face`, `ink`, `ground` and `wash`
+    parameters (`backgroundColor`, `foregroundColor`, `gapColor` and `overlayColor`).
+  A removed class named after `const` or `new` is one `dart fix` can't rename on 5.0: run it on 4.1.1.
+
+### Also in 5.0.0
+
+- Minimal's push, a field's selection handles and lens, and the status bar's tap follow the platform an app puts in
+  force with ui_core's `RawPlatformScope`, as ui_core's own parts do; with none, the device's.
+- Needs ui_core ^3.3.0-dev.1.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

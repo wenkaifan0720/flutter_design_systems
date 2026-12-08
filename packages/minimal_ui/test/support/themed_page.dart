@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'palettes.dart';
@@ -20,13 +19,10 @@ Widget themedPage(
   Widget child, {
   double width = 390,
   MinimalThemeData? theme,
-}) => MaterialApp(
-  builder: (context, navigator) => MinimalHost(
-    light: theme ?? dayTheme,
-    dark: nightTheme,
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
+}) => MinimalApp(
+  light: theme ?? dayTheme,
+  dark: nightTheme,
+  brightness: Brightness.light,
   home: MinimalScaffold(
     padding: EdgeInsets.zero,
     body: Align(

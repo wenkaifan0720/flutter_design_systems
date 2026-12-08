@@ -6,7 +6,8 @@ import 'dart:math' as math;
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 const _below = Key('below');
 
@@ -17,7 +18,9 @@ Future<ValueNotifier<String?>> _show(
   final error = ValueNotifier<String?>(null);
   addTearDown(error.dispose);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: still),
         child: MinimalHost(brightness: Brightness.light, child: app!),

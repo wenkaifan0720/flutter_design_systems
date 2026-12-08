@@ -10,11 +10,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 /// Shows [part] by day in a phone (or [view]), under a declared [touch]
 /// floor (ui_core's own when null), in [theme] (the standard preset).
@@ -31,7 +32,9 @@ Future<void> _show(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, app) => MinimalTheme(
         data: theme ?? MinimalThemeData.standard(),
         child: touch == null

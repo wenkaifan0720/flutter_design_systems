@@ -1,20 +1,16 @@
 // A date picker opened from the keys holds the focus on its chosen day, in its
 // popover and in its sheet: the arrow keys step from that day.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
-  builder: (context, app) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: app!,
-  ),
-  home: Scaffold(
-    body: Padding(padding: const EdgeInsets.all(24), child: child),
-  ),
+import 'support/plain_page.dart';
+
+Widget _app(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
+  home: plainPage(Padding(padding: const EdgeInsets.all(24), child: child)),
 );
 
 // Tabs to the date and opens it with Enter.

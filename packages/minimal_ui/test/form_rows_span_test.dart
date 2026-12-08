@@ -1,17 +1,13 @@
 // A form's rows end on one edge: a select, a date and a time row span their
 // column at every width, as a text field and every other form row do, so on a
 // laptop they never stop half way beside full-width fields.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _app(Widget child, {required double width}) => MaterialApp(
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
+Widget _app(Widget child, {required double width}) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   home: MinimalScaffold(
     padding: EdgeInsets.zero,
     body: Align(

@@ -4,11 +4,12 @@
 // with the reader's text, and the controller-free form keeps working.
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 class _Tabs extends StatefulWidget {
   const _Tabs({this.scale = 1});
@@ -65,12 +66,7 @@ Future<_TabsState> _pump(WidgetTester tester, {double scale = 1}) async {
     ..physicalSize = const Size(390, 700)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => MinimalHost(child: child!),
-      home: Scaffold(body: _Tabs(scale: scale)),
-    ),
-  );
+  await tester.pumpWidget(MinimalApp(home: plainPage(_Tabs(scale: scale))));
   await tester.pumpAndSettle();
   return tester.state<_TabsState>(find.byType(_Tabs));
 }
@@ -133,10 +129,9 @@ void main() {
   testWidgets('without a controller the page holds the choice', (tester) async {
     var tab = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => MinimalHost(child: child!),
-        home: Scaffold(
-          body: StatefulBuilder(
+      MinimalApp(
+        home: plainPage(
+          StatefulBuilder(
             builder: (context, setState) => MinimalTabBar(
               tabs: const [Text('One'), Text('Two')],
               selectedIndex: tab,

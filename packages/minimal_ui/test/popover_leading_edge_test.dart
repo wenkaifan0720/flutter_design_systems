@@ -2,13 +2,16 @@
 // page, its right in a right-to-left one, as a field's list starts where the
 // field does. With almost no room left (a keyboard up on a short screen) it
 // still opens, in what room there is.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-Widget _host(TextDirection direction) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(TextDirection direction) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
     light: MinimalThemeData.standard(Brightness.light),

@@ -2,9 +2,11 @@
 // overlay, above a theme placed under `home` rather than in the app's
 // builder: there MinimalTheme.of gives the standard theme rather than
 // throwing, so selecting text never throws.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+
+import 'support/plain_page.dart';
 
 void main() {
   testWidgets(
@@ -18,7 +20,9 @@ void main() {
       final controller = TextEditingController(text: 'Hallo Welt');
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: minimalPages,
           home: MinimalHost(
             light: MinimalThemeData.standard(),
             dark: MinimalThemeData.standard(Brightness.dark),
@@ -67,7 +71,9 @@ void main() {
       addTearDown(nameFocus.dispose);
       addTearDown(noteFocus.dispose);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: minimalPages,
           home: MinimalHost(
             light: MinimalThemeData.standard(),
             dark: MinimalThemeData.standard(Brightness.dark),
@@ -122,25 +128,26 @@ void main() {
     },
   );
 
-  // Minimal's Material bridge is kept per theme; it takes the platform of
-  // the theme it stands under each time, never the one it was first built
-  // on (the handles of the test before this one were iOS's).
-  testWidgets('a field under Minimal follows the app theme\'s platform', (
+  // Minimal's host keeps the platform the app puts in force above it each
+  // time (ui_core's RawPlatformScope), never the one it was first built on
+  // (the handles of the test before this one were iOS's).
+  testWidgets('a field under Minimal follows the platform in force', (
     tester,
   ) async {
     for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
       late TargetPlatform seen;
       await tester.pumpWidget(
-        MaterialApp(
-          // No animated change from the last pump's theme.
-          themeAnimationDuration: Duration.zero,
-          theme: ThemeData(platform: platform),
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: minimalPages,
+          builder: (context, app) =>
+              RawPlatformScope(platform: platform, child: app!),
           home: MinimalHost(
             light: MinimalThemeData.standard(),
             dark: MinimalThemeData.standard(Brightness.dark),
             child: Builder(
               builder: (context) {
-                seen = Theme.of(context).platform;
+                seen = RawPlatformScope.of(context);
                 return const SizedBox.shrink();
               },
             ),

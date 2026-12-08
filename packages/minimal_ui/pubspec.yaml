@@ -43,6 +43,7 @@ dev_dependencies:
   leak_tracker_flutter_testing: any
   ui_core_test: ^2.2.0
 
+  cupertino_ui: any
 flutter:
   assets:
     - assets/logos/

@@ -1,6 +1,5 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -8,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/scrolling_host.dart';
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 void main() {
   group('MinimalMenu', () {
@@ -151,16 +151,11 @@ void main() {
   });
 
   group('menu placement and triggers', () {
-    Widget bottomHost(Widget child) => MaterialApp(
-      builder: (context, navigator) => MinimalHost(
-        light: MinimalThemeData.standard(Brightness.light),
-        dark: MinimalThemeData.standard(Brightness.dark),
-        brightness: Brightness.light,
-        child: navigator!,
-      ),
-      home: Scaffold(
-        body: Align(alignment: Alignment.bottomLeft, child: child),
-      ),
+    Widget bottomHost(Widget child) => MinimalApp(
+      light: MinimalThemeData.standard(Brightness.light),
+      dark: MinimalThemeData.standard(Brightness.dark),
+      brightness: Brightness.light,
+      home: plainPage(Align(alignment: Alignment.bottomLeft, child: child)),
     );
 
     testWidgets('near the bottom the card opens above its control', (
@@ -234,7 +229,9 @@ void main() {
       (tester) async {
         final t = minimalPaletteTheme('ember', Brightness.dark);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: minimalPages,
             home: MinimalHost(
               light: minimalPaletteTheme('ember', Brightness.light),
               dark: t,

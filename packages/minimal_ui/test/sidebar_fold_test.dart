@@ -3,10 +3,11 @@
 // at the sidebar's head and at the folded rail's top asks for the other,
 // heard as the navigation menu, expanded or collapsed; the card's width
 // eases between the two; narrower widths keep their own rail and bar.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 class _Counter extends StatefulWidget {
   const _Counter();
@@ -76,7 +77,9 @@ Future<void> _pump(
   await tester.pumpWidget(
     MediaQuery(
       data: MediaQueryData(size: Size(width, 900), disableAnimations: still),
-      child: MaterialApp(
+      child: WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: minimalPages,
         builder: (context, child) => Directionality(
           textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
           child: MinimalHost(child: child!),

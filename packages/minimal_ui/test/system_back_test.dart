@@ -7,25 +7,24 @@
 // button's menu and a popover are no routes (they stand in the page's
 // overlay, on their field or button): ui_core's surface holds the page's pop
 // while it shows, and closes instead.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 /// A page one push deep, with a control for each overlay.
-Widget _app() => MaterialApp(
+Widget _app() => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
   home: Builder(
-    builder: (context) => Scaffold(
-      body: Center(
+    builder: (context) => plainPage(
+      Center(
         child: MinimalButton(
           onPressed: () => Navigator.of(context)
-              .push(MaterialPageRoute<void>(builder: (_) => const _PageTwo())),
+              .push(MinimalPageRoute<void>(builder: (_) => const _PageTwo())),
           child: const Text('Page one'),
         ),
       ),
@@ -37,8 +36,8 @@ class _PageTwo extends StatelessWidget {
   const _PageTwo();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Padding(
+  Widget build(BuildContext context) => plainPage(
+    Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +45,7 @@ class _PageTwo extends StatelessWidget {
         children: [
           const Text('Page two'),
           MinimalMenu.button(
-            const Icon(Icons.more_horiz),
+            const Icon(LucideIcons.ellipsis),
             semanticLabel: 'Actions',
             items: [
               MinimalMenuItem('Rename', onPressed: () {}),
@@ -202,20 +201,17 @@ void main() {
       "page's overlay); the next back pops the page",
       (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
-            builder: (context, navigator) => MinimalHost(
-              light: MinimalThemeData.standard(Brightness.light),
-              dark: MinimalThemeData.standard(Brightness.dark),
-              brightness: Brightness.light,
-              child: navigator!,
-            ),
+          MinimalApp(
+            light: MinimalThemeData.standard(Brightness.light),
+            dark: MinimalThemeData.standard(Brightness.dark),
+            brightness: Brightness.light,
             home: Builder(
-              builder: (context) => Scaffold(
-                body: MinimalButton(
+              builder: (context) => plainPage(
+                MinimalButton(
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => Scaffold(
-                        body: Padding(
+                    MinimalPageRoute<void>(
+                      builder: (_) => plainPage(
+                        Padding(
                           padding: const EdgeInsets.all(18),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

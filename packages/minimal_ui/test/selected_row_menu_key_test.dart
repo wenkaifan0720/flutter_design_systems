@@ -4,11 +4,12 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 Future<(ByteData, int)> _pixels(WidgetTester tester) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -40,7 +41,9 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: const ValueKey('screen'),
-          child: MaterialApp(
+          child: WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: minimalPages,
             debugShowCheckedModeBanner: false,
             builder: (context, navigator) => MinimalTheme(
               data: MinimalThemeData.standard(brightness),

@@ -6,14 +6,17 @@
 // its middle beside a pause button; a badge's count is centred on its
 // host's corner; a stack's faces are cut apart by the ground alone; and
 // today wears one ink rim, inside its square, on any day of a heatmap.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/plain_page.dart';
+
 final MinimalThemeData _light = MinimalThemeData.standard(Brightness.light);
 
-Widget _app(TextDirection direction, Widget part) => MaterialApp(
+Widget _app(TextDirection direction, Widget part) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) => Directionality(
     textDirection: direction,
     child: MinimalHost(
@@ -23,9 +26,7 @@ Widget _app(TextDirection direction, Widget part) => MaterialApp(
       child: navigator!,
     ),
   ),
-  home: Scaffold(
-    body: Center(child: SizedBox(width: 360, child: part)),
-  ),
+  home: plainPage(Center(child: SizedBox(width: 360, child: part))),
 );
 
 void main() {

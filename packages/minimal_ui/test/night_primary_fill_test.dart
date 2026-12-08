@@ -1,22 +1,24 @@
 // By night the standard preset's solid accent is a crisp fill under light
 // words, as it is by day: the filled button and a dialog's main action read
 // as the act to take, never as a pastel that looks switched off.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 final MinimalThemeData _night = minimalPaletteTheme(
   'standard',
   Brightness.dark,
 );
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) =>
       MinimalTheme(data: _night, child: navigator!),
-  home: Scaffold(body: Center(child: child)),
+  home: plainPage(Center(child: child)),
 );
 
 /// The fill of the nearest painted box behind [label]: the face it sits on.

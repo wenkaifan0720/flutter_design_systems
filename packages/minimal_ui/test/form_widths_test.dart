@@ -5,16 +5,14 @@
 // stops at MinimalLayout.controlMax from the compact width up, as it does
 // standing alone (a view switch): across an 800 px column its three words
 // stood far apart (found in 1.0.0's adopter tests).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 const _column = Key('column');
 
-Widget _form() => MaterialApp(
-  builder: (context, app) =>
-      MinimalHost(brightness: Brightness.light, child: app!),
+Widget _form() => MinimalApp(
+  brightness: Brightness.light,
   home: Builder(
     builder: (context) => MinimalScaffold(
       maxWidth: MinimalLayout.contentWidth(context),
@@ -153,9 +151,8 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            MinimalHost(brightness: Brightness.light, child: app!),
+      MinimalApp(
+        brightness: Brightness.light,
         home: Builder(
           builder: (context) => MinimalScaffold(
             maxWidth: MinimalLayout.contentWidth(context),

@@ -2,18 +2,14 @@
 // field says it is required, MinimalTextFormField validates in a MinimalForm
 // as Flutter's TextFormField does in a Form, and the date field takes an
 // unset value and prints the year.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
-  builder: (context, app) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: app!,
-  ),
+Widget _app(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   home: MinimalScaffold(body: child),
 );
 

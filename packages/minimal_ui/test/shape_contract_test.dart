@@ -20,12 +20,13 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 final MinimalThemeData _look = MinimalThemeData.standard(Brightness.light);
 
@@ -41,15 +42,12 @@ void _tap() {}
 
 const Key _part = Key('part');
 
-Widget _host(Widget child, MinimalThemeData theme) => MaterialApp(
-  builder: (context, navigator) => MinimalHost(
-    light: theme,
-    dark: theme,
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    body: Center(
+Widget _host(Widget child, MinimalThemeData theme) => MinimalApp(
+  light: theme,
+  dark: theme,
+  brightness: Brightness.light,
+  home: plainPage(
+    Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: KeyedSubtree(key: _part, child: child),
@@ -910,7 +908,7 @@ void main() {
       Future<void> check(String what) async {
         await tester.pumpAndSettle();
         expect(
-          _fallbackText(tester.renderObject(find.byType(MaterialApp))),
+          _fallbackText(tester.renderObject(find.byType(WidgetsApp))),
           isEmpty,
           reason: what,
         );

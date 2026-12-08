@@ -1,7 +1,6 @@
 // An icon button out of use fades as a button out of use does: its square
 // takes the muted fill and the ink, and stands at the same strength, by day
 // and by night, in every variant.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -17,14 +16,11 @@ void main() {
     testWidgets('an icon button out of use fades as a button does '
         '(${brightness.name})', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        MinimalApp(
+          light: MinimalThemeData.standard(Brightness.light),
+          dark: MinimalThemeData.standard(Brightness.dark),
+          brightness: brightness,
           debugShowCheckedModeBanner: false,
-          builder: (context, navigator) => MinimalHost(
-            light: MinimalThemeData.standard(Brightness.light),
-            dark: MinimalThemeData.standard(Brightness.dark),
-            brightness: brightness,
-            child: navigator!,
-          ),
           home: MinimalScaffold(
             padding: EdgeInsets.zero,
             body: Wrap(

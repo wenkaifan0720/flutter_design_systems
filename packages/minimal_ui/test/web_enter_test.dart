@@ -1,10 +1,11 @@
 // Enter in a browser: Flutter maps it there to a button's press alone
 // (ButtonActivateIntent), not every control's (ActivateIntent), as the web
 // does. Minimal's buttons take it; a checkbox keeps to Space.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 /// The keys as a browser maps them.
 final Map<ShortcutActivator, Intent> _webShortcuts = {
@@ -14,16 +15,13 @@ final Map<ShortcutActivator, Intent> _webShortcuts = {
       const ButtonActivateIntent(),
 };
 
-Widget _page(Widget child) => MaterialApp(
+Widget _page(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
   shortcuts: _webShortcuts,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(body: Center(child: child)),
+  home: plainPage(Center(child: child)),
 );
 
 Future<void> _key(WidgetTester tester, LogicalKeyboardKey key) async {

@@ -3,28 +3,25 @@
 // `style:` beats its component theme, which beats the knobs, which beat
 // the look; and a hovering pointer changes nothing but a switch's ring.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 final MinimalThemeData _look = minimalPaletteTheme(
   'standard',
   Brightness.light,
 );
 
-Widget _host(Widget child, [MinimalThemeData? theme]) => MaterialApp(
-  builder: (context, navigator) => MinimalHost(
-    light: theme ?? _look,
-    dark: theme ?? _look,
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    body: Center(
+Widget _host(Widget child, [MinimalThemeData? theme]) => MinimalApp(
+  light: theme ?? _look,
+  dark: theme ?? _look,
+  brightness: Brightness.light,
+  home: plainPage(
+    Center(
       child: Padding(padding: const EdgeInsets.all(24), child: child),
     ),
   ),

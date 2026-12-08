@@ -1,14 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 /// [child] at the top left of a page [width] wide, under a MinimalHost.
-Widget pageApp(Widget child, {double width = 390}) => MaterialApp(
-  builder: (context, child) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: child!,
-  ),
+Widget pageApp(Widget child, {double width = 390}) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   home: MinimalScaffold(
     padding: EdgeInsets.zero,
     body: Align(

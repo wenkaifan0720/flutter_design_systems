@@ -3,20 +3,18 @@
 // field and the swatches tell a screen reader they are disabled.
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _host(Widget child) => MaterialApp(
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    body: Center(
+import 'support/plain_page.dart';
+
+Widget _host(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
+  home: plainPage(
+    Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: SizedBox(width: 320, child: child),

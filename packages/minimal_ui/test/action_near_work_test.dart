@@ -3,14 +3,12 @@
 // the compact width up a footer follows the content and docks only once the
 // content fills the pane; a segmented control stops at the control measure
 // in a form field as anywhere. A phone keeps both as they were.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _app(Widget page) => MaterialApp(
+Widget _app(Widget page) => MinimalApp(
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
-  builder: (context, app) =>
-      MinimalHost(brightness: Brightness.light, child: app!),
   home: page,
 );
 

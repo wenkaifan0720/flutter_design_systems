@@ -1,13 +1,16 @@
 // A count Minimal speaks with a noun goes through MinimalLocalizations with
 // the counts as numbers, so English says "1 day" and "2 days", and a
 // translation says them in its own plural forms (Arabic's six, below).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/plain_page.dart';
+
 /// The app, its Minimal words [words] when given (the platform's own stay
 /// English: the count is Minimal's to say).
-Widget _app(Widget child, {MinimalLocalizations? words}) => MaterialApp(
+Widget _app(Widget child, {MinimalLocalizations? words}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   debugShowCheckedModeBanner: false,
   localizationsDelegates: [
     if (words != null) MinimalLocalizations.delegateOf(words),
@@ -19,7 +22,7 @@ Widget _app(Widget child, {MinimalLocalizations? words}) => MaterialApp(
     brightness: Brightness.light,
     child: navigator!,
   ),
-  home: Scaffold(body: Center(child: child)),
+  home: plainPage(Center(child: child)),
 );
 
 /// What a screen reader hears for the heatmap of [levels].

@@ -1,14 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _app(void Function(BuildContext context) onPress) => MaterialApp(
-  builder: (context, child) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: child!,
-  ),
+Widget _app(void Function(BuildContext context) onPress) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   home: MinimalScaffold(
     body: Builder(
       builder: (context) => MinimalButton(

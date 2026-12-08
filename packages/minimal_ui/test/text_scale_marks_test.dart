@@ -2,12 +2,15 @@
 // text size, as the words do: at 200% a tag's words, its glyph and its pill,
 // an avatar's initials and a status mark beside a row's title are larger
 // than at 100%.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-Widget _at(double scale, Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _at(double scale, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
     child: MinimalHost(brightness: Brightness.light, child: app!),

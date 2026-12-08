@@ -2,7 +2,6 @@
 // that is itself a place keeps its Save in the footer, docked above a
 // phone's tab bar and under the form's body beside the sidebar, in both
 // shell forms; a floating control floats above the bar.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -21,11 +20,8 @@ Widget _form(VoidCallback save) => MinimalScaffold(
   ),
 );
 
-Widget _app(Widget home) => MaterialApp(
-  builder: (context, app) =>
-      MinimalHost(brightness: Brightness.light, child: app!),
-  home: home,
-);
+Widget _app(Widget home) =>
+    MinimalApp(brightness: Brightness.light, home: home);
 
 Widget _shell(bool branches, Widget root) => branches
     ? MinimalAppShell.branches(

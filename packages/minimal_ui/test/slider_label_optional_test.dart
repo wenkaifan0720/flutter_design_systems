@@ -1,6 +1,5 @@
 // Inside a labelled form field a slider needs no name of its own: the field's
 // label is its name.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -9,8 +8,7 @@ const _at = ValueKey('at');
 
 Future<void> _pump(WidgetTester t, Widget child) async {
   await t.pumpWidget(
-    MaterialApp(
-      builder: (context, app) => MinimalHost(child: app!),
+    MinimalApp(
       home: Align(
         alignment: Alignment.topCenter,
         child: Padding(

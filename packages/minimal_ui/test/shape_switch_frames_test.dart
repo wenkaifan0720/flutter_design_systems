@@ -1,16 +1,17 @@
 // A theme switch that moves the corners eases them through every frame, as
 // the rest of the theme blends; under reduced motion it switches at once.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/plain_page.dart';
+
 const _card = Key('card');
 
-Widget _app(MinimalThemeData t) => MaterialApp(
-  builder: (context, app) =>
-      MinimalHost(light: t, brightness: Brightness.light, child: app!),
-  home: const Scaffold(
-    body: Center(
+Widget _app(MinimalThemeData t) => MinimalApp(
+  light: t,
+  brightness: Brightness.light,
+  home: plainPage(
+    const Center(
       child: MinimalCard(key: _card, child: Text('Plan')),
     ),
   ),

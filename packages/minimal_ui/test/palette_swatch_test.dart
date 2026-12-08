@@ -3,7 +3,6 @@
 // ground a choice stands on, in all six palettes by day and by night.
 // It goes in a radio's secondary place and a row's leading one, and stays
 // silent beside the words that name the palette.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -16,10 +15,9 @@ double _contrast(Color a, Color b) {
 }
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    MinimalApp(
+      brightness: brightness,
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          MinimalHost(brightness: brightness, child: page!),
       home: MinimalScaffold(
         body: Align(alignment: AlignmentDirectional.topStart, child: child),
       ),

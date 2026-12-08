@@ -2,10 +2,11 @@
 // Save changes) takes a list of actions, as Material's AlertDialog does: in a
 // row at the end when they fit, stacked with the main one on top when they
 // don't, each answering the route itself, raised or in place.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 List<RawDialogAction> _actions(BuildContext context, {VoidCallback? save}) => [
   RawDialogAction(
@@ -24,7 +25,9 @@ List<RawDialogAction> _actions(BuildContext context, {VoidCallback? save}) => [
   ),
 ];
 
-Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
+Widget _app(Widget home, {double textScale = 1}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MediaQuery(
     data: MediaQuery.of(context)
@@ -56,7 +59,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         Builder(
-          builder: (context) => TextButton(
+          builder: (context) => MinimalButton(
             onPressed: () async {
               answer = await showMinimalDialog<String>(
                 context,
@@ -106,7 +109,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           Builder(
-            builder: (context) => TextButton(
+            builder: (context) => MinimalButton(
               onPressed: () => showMinimalDialog<String>(
                 context,
                 builder: (context) => MinimalDialog(

@@ -1,7 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui_example/kit_gallery/apps/habits_app.dart';
 import 'package:minimal_ui_example/kit_gallery/demos/orders_page.dart';
@@ -21,7 +20,10 @@ Future<void> _screen(
   t.view.physicalSize = Size(width, 844);
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: <T>(settings, builder) =>
+          MinimalPageRoute<T>(settings: settings, builder: builder),
       builder: (context, child) => MinimalTheme(
         data: MinimalThemeData.standard(Brightness.light),
         child: MediaQuery(

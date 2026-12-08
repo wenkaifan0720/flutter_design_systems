@@ -1,7 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+// An app on Flutter's own MaterialApp, with Minimal's push in its theme.
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, MaterialPageRoute, PageTransitionsTheme, ThemeData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 /// The contract emitters' behaviour: the screen's insets, the action bar,
 /// the render states, the route motion switches, the field owner's swaps,
@@ -9,7 +13,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 MinimalThemeData get _light => MinimalThemeData.standard(Brightness.light);
 
-Widget _app(Widget home, {MediaQueryData? media}) => MaterialApp(
+Widget _app(Widget home, {MediaQueryData? media}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) {
     final host = MinimalHost(
       light: _light,
@@ -24,11 +30,8 @@ Widget _app(Widget home, {MediaQueryData? media}) => MaterialApp(
 
 void _ignore(int _) {}
 
-Widget _page(Widget child) => _app(
-  Scaffold(
-    body: Padding(padding: const EdgeInsets.all(18), child: child),
-  ),
-);
+Widget _page(Widget child) =>
+    _app(plainPage(Padding(padding: const EdgeInsets.all(18), child: child)));
 
 void main() {
   group('MinimalScaffold insets', () {
@@ -47,7 +50,7 @@ void main() {
           media: device,
         ),
       );
-      final screen = tester.getSize(find.byType(Scaffold));
+      final screen = tester.getSize(find.byType(MinimalScaffold));
       final footer = tester.getRect(find.text('Footer'));
       // The footer's own 12 px band, then the home indicator's 34.
       expect(screen.height - footer.bottom, closeTo(12 + 34, 0.01));
@@ -83,7 +86,7 @@ void main() {
             MinimalChromeMetrics.floatingAllowance,
       );
       final fab = tester.getRect(find.text('Fab'));
-      final screen = tester.getSize(find.byType(Scaffold));
+      final screen = tester.getSize(find.byType(MinimalScaffold));
       expect(
         screen.height - fab.bottom,
         closeTo(34 + MinimalChromeMetrics.floatingGap, 0.01),
@@ -108,7 +111,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      final screen = tester.getSize(find.byType(Scaffold));
+      final screen = tester.getSize(find.byType(MinimalScaffold));
       final footer = tester.getRect(find.text('Footer'));
       expect(screen.height - footer.bottom, 90 + MinimalSpacing.s12);
     });
@@ -174,8 +177,8 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _app(
-          Scaffold(
-            body: MediaQuery.withClampedTextScaling(
+          plainPage(
+            MediaQuery.withClampedTextScaling(
               minScaleFactor: 1.3,
               maxScaleFactor: 1.3,
               child: Padding(
@@ -470,7 +473,7 @@ void main() {
                 topBar: const MinimalAppBar(title: 'Habits'),
                 body: MinimalButton(
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    MinimalPageRoute<void>(
                       builder: (_) => const MinimalScaffold(
                         topBar: MinimalAppBar(parent: 'Habits', title: 'Run'),
                         body: Text('Run page'),
@@ -719,7 +722,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('First'), findsNothing);
       expect(find.text('Second'), findsOneWidget);
-      final screen = tester.getSize(find.byType(MaterialApp));
+      final screen = tester.getSize(find.byType(WidgetsApp));
       expect(
         screen.height - tester.getRect(find.text('Second')).bottom,
         greaterThan(300),

@@ -1,14 +1,17 @@
 // A page held to a measure (MinimalScaffold.maxWidth): the bar's actions
 // and the footer end where the body ends, on the start edge, both ways.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'support/plain_page.dart';
+
 const _body = Key('body');
 const _foot = Key('foot');
 
-Widget _page(TextDirection direction) => MaterialApp(
+Widget _page(TextDirection direction) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, app) => MinimalHost(
     light: MinimalThemeData.standard(Brightness.light),
     dark: MinimalThemeData.standard(Brightness.dark),
@@ -72,13 +75,10 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) => MinimalHost(
-          light: MinimalThemeData.standard(Brightness.light),
-          dark: MinimalThemeData.standard(Brightness.dark),
-          brightness: Brightness.light,
-          child: app!,
-        ),
+      MinimalApp(
+        light: MinimalThemeData.standard(Brightness.light),
+        dark: MinimalThemeData.standard(Brightness.dark),
+        brightness: Brightness.light,
         home: MinimalScaffold(
           topBar: MinimalAppBar(
             title: 'Books',

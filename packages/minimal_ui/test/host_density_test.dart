@@ -1,7 +1,6 @@
 // MinimalHost(density:) sets both appearances' density at every window
 // width, with any palette; null keeps each theme's own, the platform's.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/palettes.dart';
@@ -20,19 +19,16 @@ Future<MinimalThemeData> _theme(
   addTearDown(tester.view.reset);
   late MinimalThemeData theme;
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => MinimalHost(
-        light: palette == null
-            ? null
-            : minimalPaletteTheme(palette.id, Brightness.light),
-        dark: palette == null
-            ? null
-            : minimalPaletteTheme(palette.id, Brightness.dark),
-        brightness: brightness,
-        density: density,
-        customize: customize,
-        child: child!,
-      ),
+    MinimalApp(
+      light: palette == null
+          ? null
+          : minimalPaletteTheme(palette.id, Brightness.light),
+      dark: palette == null
+          ? null
+          : minimalPaletteTheme(palette.id, Brightness.dark),
+      brightness: brightness,
+      density: density,
+      customize: customize,
       home: Builder(
         builder: (context) {
           theme = context.minimalTheme;

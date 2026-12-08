@@ -4,15 +4,18 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/plain_page.dart';
+
 final MinimalThemeData _light = MinimalThemeData.standard(Brightness.light);
 const Key _frame = Key('frame');
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
     light: _light,
@@ -20,8 +23,8 @@ Widget _host(Widget child) => MaterialApp(
     brightness: Brightness.light,
     child: RepaintBoundary(key: _frame, child: navigator!),
   ),
-  home: Scaffold(
-    body: Center(
+  home: plainPage(
+    Center(
       child: Padding(padding: const EdgeInsets.all(16), child: child),
     ),
   ),

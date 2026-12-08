@@ -10,7 +10,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _shot = GlobalKey();
 
@@ -31,9 +30,8 @@ Future<TestGesture> _show(WidgetTester tester, Widget part) async {
   await tester.pumpWidget(
     RepaintBoundary(
       key: _shot,
-      child: MaterialApp(
-        builder: (context, app) =>
-            MinimalHost(brightness: Brightness.light, child: app!),
+      child: MinimalApp(
+        brightness: Brightness.light,
         home: Align(
           alignment: Alignment.topLeft,
           child: Padding(

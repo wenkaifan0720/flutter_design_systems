@@ -1,8 +1,10 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _page(
   WidgetTester tester,
@@ -14,7 +16,9 @@ Future<void> _page(
   tester.view.physicalSize = const Size(390, 620);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, navigator) => MinimalTheme(
         data: MinimalThemeData.standard(Brightness.light),
         child: Directionality(
@@ -146,8 +150,8 @@ void main() {
           height: 400,
           child: MinimalNavigationRail(
             destinations: [
-              const MinimalNavItem(Icon(Icons.home), 'Home'),
-              const MinimalNavItem(Icon(Icons.search), 'Search'),
+              const MinimalNavItem(Icon(LucideIcons.house), 'Home'),
+              const MinimalNavItem(Icon(LucideIcons.search), 'Search'),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},

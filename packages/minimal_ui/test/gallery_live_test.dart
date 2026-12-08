@@ -7,7 +7,6 @@
 
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -64,13 +63,10 @@ void main() {
           addTearDown(tester.view.reset);
           kitEmbedded = true;
           await tester.pumpWidget(
-            MaterialApp(
-              builder: (context, child) => MinimalHost(
-                light: kitTheme(Brightness.light),
-                dark: kitTheme(Brightness.dark),
-                brightness: Brightness.light,
-                child: child!,
-              ),
+            MinimalApp(
+              light: kitTheme(Brightness.light),
+              dark: kitTheme(Brightness.dark),
+              brightness: Brightness.light,
               home: ExamplePageView(
                 page: page,
                 brightness: Brightness.light,

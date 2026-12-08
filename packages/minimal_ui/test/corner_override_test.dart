@@ -3,13 +3,13 @@
 // scale; start and end turn with the reading direction; composites take them
 // on their outer corners only, their keys concentric; a sheet's foot and a
 // side sheet's outer edge stay square; a style's `shape` wins.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 final MinimalThemeData _look = minimalPaletteTheme(
   'standard',
@@ -24,7 +24,9 @@ Widget _host(
   Widget child, {
   MinimalThemeData? theme,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) => Directionality(
     textDirection: direction,
     child: MinimalHost(
@@ -34,8 +36,8 @@ Widget _host(
       child: navigator!,
     ),
   ),
-  home: Scaffold(
-    body: Center(
+  home: plainPage(
+    Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: KeyedSubtree(key: _part, child: child),

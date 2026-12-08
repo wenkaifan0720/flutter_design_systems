@@ -1,12 +1,17 @@
 // A toggle button stays a button: MinimalIconButton with `selected` reads as
 // Flutter's IconButton(isSelected:) does, a button that is selected or not,
 // never a switch or a checkbox.
-import 'package:material_ui/material_ui.dart';
+// Material's IconButton, the reading Minimal's toggle matches.
+import 'package:material_ui/material_ui.dart' show IconButton, Material;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-Widget _host(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   debugShowCheckedModeBanner: false,
   home: MinimalTheme(
     data: MinimalThemeData.standard(),

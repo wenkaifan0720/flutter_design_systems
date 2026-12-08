@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -129,13 +128,10 @@ void main() {
           .whereType<ShapeDecoration>()
           .firstWhere((d) => d.shape is CircleBorder)
           .color!;
-      Widget host(String preset, Brightness b) => MaterialApp(
-        builder: (context, navigator) => MinimalHost(
-          light: minimalPaletteTheme(preset, Brightness.light),
-          dark: minimalPaletteTheme(preset, Brightness.dark),
-          brightness: b,
-          child: navigator!,
-        ),
+      Widget host(String preset, Brightness b) => MinimalApp(
+        light: minimalPaletteTheme(preset, Brightness.light),
+        dark: minimalPaletteTheme(preset, Brightness.dark),
+        brightness: b,
         home: Center(child: MinimalSwitch(value: true, onChanged: (_) {})),
       );
       for (final preset in [

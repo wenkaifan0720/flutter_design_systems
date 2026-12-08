@@ -5,12 +5,12 @@
 // lighter red ink.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 final MinimalThemeData _night = minimalPaletteTheme(
   'standard',
@@ -23,10 +23,12 @@ double _contrast(Color a, Color b) {
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }
 
-Widget _host(Widget child, {MinimalThemeData? theme}) => MaterialApp(
+Widget _host(Widget child, {MinimalThemeData? theme}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) =>
       MinimalTheme(data: theme ?? _night, child: navigator!),
-  home: Scaffold(body: Center(child: child)),
+  home: plainPage(Center(child: child)),
 );
 
 /// The fill of the nearest painted box behind [label]: the face it sits on.

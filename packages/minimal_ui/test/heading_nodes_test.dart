@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   const content = Column(
@@ -28,7 +29,9 @@ void main() {
       'header flagged as one, on a page under MinimalHost', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: minimalPages,
         builder: (_, child) => host(child!),
         home: const MinimalScaffold(body: content),
       ),
@@ -40,7 +43,13 @@ void main() {
   testWidgets('a section header and the text after it read as two nodes, the '
       'header flagged as one, held straight by MinimalHost', (tester) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(MaterialApp(home: host(content)));
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: minimalPages,
+        home: host(content),
+      ),
+    );
     expectApart(tester);
     semantics.dispose();
   });

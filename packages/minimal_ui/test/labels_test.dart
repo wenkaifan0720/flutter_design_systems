@@ -3,18 +3,13 @@
 // label once, not twice; in a list
 // row a monogram (the avatar repeating the title) stays out of the row's
 // name, and a status tag stays in it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
-  builder: (context, app) =>
-      MinimalHost(brightness: Brightness.light, child: app!),
-  home: Material(
-    type: MaterialType.transparency,
-    child: Padding(padding: const EdgeInsets.all(16), child: child),
-  ),
+Widget _app(Widget child) => MinimalApp(
+  brightness: Brightness.light,
+  home: Padding(padding: const EdgeInsets.all(16), child: child),
 );
 
 /// How many times [words] is said across the live semantics tree.

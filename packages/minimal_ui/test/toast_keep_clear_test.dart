@@ -1,6 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 Widget _host(Widget child) => MinimalHost(
   light: MinimalThemeData.standard(Brightness.light),
@@ -25,7 +27,9 @@ void main() {
     final bar = ValueNotifier<bool>(true);
     addTearDown(bar.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: minimalPages,
         builder: (_, child) => _host(child!),
         home: ValueListenableBuilder<bool>(
           valueListenable: bar,
@@ -36,12 +40,12 @@ void main() {
                 MinimalNavigationBar(
                   items: [
                     const MinimalNavItem(
-                      Icon(Icons.today),
+                      Icon(LucideIcons.calendar),
                       'Today',
                       ValueKey<String>('today'),
                     ),
                     const MinimalNavItem(
-                      Icon(Icons.settings),
+                      Icon(LucideIcons.settings),
                       'Settings',
                       ValueKey<String>('settings'),
                     ),
@@ -73,7 +77,9 @@ void main() {
     _phone(tester);
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: minimalPages,
         navigatorKey: navigator,
         builder: (_, child) => _host(child!),
         home: Column(
@@ -82,12 +88,12 @@ void main() {
             MinimalNavigationBar(
               items: [
                 const MinimalNavItem(
-                  Icon(Icons.today),
+                  Icon(LucideIcons.calendar),
                   'Today',
                   ValueKey<String>('today'),
                 ),
                 const MinimalNavItem(
-                  Icon(Icons.settings),
+                  Icon(LucideIcons.settings),
                   'Settings',
                   ValueKey<String>('settings'),
                 ),
@@ -101,7 +107,7 @@ void main() {
     );
     final barTop = tester.getRect(find.byType(MinimalNavigationBar)).top;
     navigator.currentState!.push(
-      MaterialPageRoute<void>(
+      MinimalPageRoute<void>(
         builder: (context) => const MinimalScaffold(body: Text('Detail')),
       ),
     );
@@ -126,14 +132,16 @@ void main() {
     _phone(tester);
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: minimalPages,
         navigatorKey: navigator,
         builder: (_, child) => _host(child!),
         home: const MinimalScaffold(body: Text('List')),
       ),
     );
     navigator.currentState!.push(
-      MaterialPageRoute<void>(
+      MinimalPageRoute<void>(
         builder: (context) => MinimalScaffold(
           footer: MinimalButton(
             expand: true,

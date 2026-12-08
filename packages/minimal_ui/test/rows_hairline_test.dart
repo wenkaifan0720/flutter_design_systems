@@ -5,15 +5,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:minimal_ui/minimal_ui.dart';
 
 // The example app is the adopter's copy, tested where it stands.
 // ignore: avoid_relative_lib_imports
 import '../example/lib/main.dart';
+import 'support/plain_page.dart';
 
 Widget _page(Widget body, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, app) => Directionality(
         textDirection: direction,
         child: MinimalHost(brightness: Brightness.light, child: app!),

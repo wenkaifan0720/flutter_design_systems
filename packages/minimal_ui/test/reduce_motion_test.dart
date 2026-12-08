@@ -4,21 +4,17 @@
 // context.minimalStill reads ui_core's rawReduceMotionOf. Its change comes
 // as a build, so each loop starts and stops from build, not once in
 // didChangeDependencies.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _page(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _page(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    body: Center(child: SizedBox(width: 320, child: child)),
-  ),
+  home: plainPage(Center(child: SizedBox(width: 320, child: child))),
 );
 
 /// iOS's Reduce Motion, and nothing else.

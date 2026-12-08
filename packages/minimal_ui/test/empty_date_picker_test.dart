@@ -2,21 +2,17 @@
 // RawCalendarDatePicker does: today is marked as today, not as the choice,
 // and Done with no day picked leaves the value unset. (minimal_ui 0.10 seeded
 // its draft with today, so the calendar drew today chosen and Done set it.)
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
-  builder: (context, app) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: app!,
-  ),
-  home: Scaffold(
-    body: Padding(padding: const EdgeInsets.all(24), child: child),
-  ),
+import 'support/plain_page.dart';
+
+Widget _app(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
+  home: plainPage(Padding(padding: const EdgeInsets.all(24), child: child)),
 );
 
 final DateTime _today = DateTime(2026, 3, 2);
@@ -85,7 +81,11 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(picked, hasLength(1));
-    expect(DateUtils.isSameDay(picked.single, _today), isTrue);
+    final day = picked.single;
+    expect(
+      (day.year, day.month, day.day),
+      (_today.year, _today.month, _today.day),
+    );
     semantics.dispose();
   });
 }

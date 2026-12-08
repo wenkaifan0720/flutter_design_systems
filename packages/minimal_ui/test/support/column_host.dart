@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'plain_page.dart';
 
 /// Minimal's standard preset by day.
 final MinimalThemeData lightTheme = MinimalThemeData.standard(Brightness.light);
@@ -11,7 +12,9 @@ Widget columnHost(
   Widget child, {
   bool disableAnimations = false,
   MinimalThemeData? theme,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) => MinimalHost(
     light: theme ?? lightTheme,
     dark: MinimalThemeData.standard(Brightness.dark),
@@ -22,8 +25,8 @@ Widget columnHost(
       child: navigator!,
     ),
   ),
-  home: Scaffold(
-    body: Align(
+  home: plainPage(
+    Align(
       alignment: Alignment.topCenter,
       child: SizedBox(width: 390, child: child),
     ),

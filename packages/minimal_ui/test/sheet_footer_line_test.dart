@@ -2,9 +2,10 @@
 // line while they fit, the switch at the leading edge and the actions at the
 // trailing one, in both reading directions; on a phone at twice the text they
 // stack, the actions under the switch.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _footer(
   WidgetTester tester, {
@@ -17,7 +18,9 @@ Future<void> _footer(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(text)),
@@ -31,8 +34,8 @@ Future<void> _footer(
           ),
         ),
       ),
-      home: Scaffold(
-        body: Align(
+      home: plainPage(
+        Align(
           alignment: Alignment.topCenter,
           child: SizedBox(
             width: width,

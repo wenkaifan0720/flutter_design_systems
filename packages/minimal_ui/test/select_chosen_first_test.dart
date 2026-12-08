@@ -1,10 +1,11 @@
 // A select opened from the keys lands on its chosen option: with its third
 // option chosen, Enter opens it and that option holds the focus, in the menu
 // and in the sheet.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 // Whether the focus is on the option that reads [label].
 bool _focusOn(String label) {
@@ -30,15 +31,12 @@ void main() {
     testWidgets('a ${presentation.name} select opened from the keys focuses '
         'its chosen option', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, app) => MinimalHost(
-            light: MinimalThemeData.standard(Brightness.light),
-            dark: MinimalThemeData.standard(Brightness.dark),
-            brightness: Brightness.light,
-            child: app!,
-          ),
-          home: Scaffold(
-            body: Padding(
+        MinimalApp(
+          light: MinimalThemeData.standard(Brightness.light),
+          dark: MinimalThemeData.standard(Brightness.dark),
+          brightness: Brightness.light,
+          home: plainPage(
+            Padding(
               padding: const EdgeInsets.all(24),
               child: MinimalSelect<int>(
                 labelText: 'Repeat every',

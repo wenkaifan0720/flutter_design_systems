@@ -7,11 +7,12 @@
 // two cannot drift.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _options = ['Alpha', 'Bravo', 'Charlie'];
 
@@ -31,12 +32,11 @@ Future<void> _pump(WidgetTester t, Widget part) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    MinimalApp(
+      brightness: Brightness.light,
       debugShowCheckedModeBanner: false,
-      builder: (context, app) =>
-          MinimalHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Padding(
+      home: plainPage(
+        Padding(
           padding: const EdgeInsets.all(20),
           child: Align(alignment: Alignment.topLeft, child: part),
         ),

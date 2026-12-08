@@ -1,7 +1,7 @@
 // A toggle that is off mutes its glyph in every register.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/scaled_page.dart';
 
@@ -31,14 +31,14 @@ void main() {
               MinimalIconButtonVariant.ghost,
             ]) ...[
               MinimalIconButton(
-                const Icon(Icons.star_border),
+                const Icon(LucideIcons.star),
                 semanticLabel: 'Pin',
                 variant: variant,
                 selected: true,
                 onPressed: doNothing,
               ),
               MinimalIconButton(
-                const Icon(Icons.star_border),
+                const Icon(LucideIcons.star),
                 semanticLabel: 'Pin',
                 variant: variant,
                 selected: false,
@@ -46,7 +46,7 @@ void main() {
               ),
             ],
             const MinimalIconButton(
-              Icon(Icons.search),
+              Icon(LucideIcons.search),
               semanticLabel: 'Search',
               variant: MinimalIconButtonVariant.outline,
               onPressed: doNothing,

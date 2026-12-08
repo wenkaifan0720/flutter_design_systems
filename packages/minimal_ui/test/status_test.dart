@@ -1,13 +1,14 @@
 import 'dart:ui' show CheckedState, Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'faces.dart';
 import 'support/display_host.dart';
+import 'support/plain_page.dart';
 
 void main() {
   group('status', () {
@@ -166,7 +167,9 @@ void main() {
     testWidgets('every glyph paints in light and dark', (tester) async {
       for (final brightness in Brightness.values) {
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: minimalPages,
             home: MinimalHost(
               light: lightTheme,
               dark: MinimalThemeData.standard(Brightness.dark),
@@ -272,7 +275,7 @@ void main() {
           MinimalSectionHeader(
             'Evening',
             trailing: MinimalIconButton(
-              const Icon(Icons.add),
+              const Icon(LucideIcons.plus),
               semanticLabel: 'Add habit',
               size: MinimalButtonSize.small,
               onPressed: () => adds += 1,

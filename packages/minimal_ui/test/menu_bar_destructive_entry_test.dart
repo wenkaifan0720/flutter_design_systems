@@ -1,21 +1,19 @@
 // A menu bar command that destroys something (Delete) stands in the
 // destructive ink, as a menu button's destructive item does; the commands
 // beside it keep the foreground ink.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _host(Brightness brightness) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Brightness brightness) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: brightness,
   debugShowCheckedModeBanner: false,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: brightness,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    body: Align(
+  home: plainPage(
+    Align(
       alignment: Alignment.topLeft,
       child: MinimalMenuBar(
         menus: [

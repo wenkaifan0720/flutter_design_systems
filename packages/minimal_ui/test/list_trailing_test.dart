@@ -2,14 +2,17 @@
 // (the row menu is reachable by a screen reader, in a swipe row too), the
 // slot is bounded so a long tag ellipsizes instead of pushing the title
 // out, and the group's rules run on to the trailing column's edge.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/plain_page.dart';
+
 Widget _page(Widget body, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, app) => Directionality(
         textDirection: direction,
         child: MinimalHost(brightness: Brightness.light, child: app!),

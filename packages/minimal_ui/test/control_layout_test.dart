@@ -15,7 +15,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -25,6 +24,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../example/lib/gallery.dart';
 import 'flutter_test_config.dart' show longWalkLeakTesting;
 import 'keylines_test.dart' show keylineScreens, loadKeylineFonts;
+import 'support/plain_page.dart';
 
 const Map<String, MinimalDensity> _densities = {
   'standard': MinimalDensity.standard,
@@ -58,7 +58,9 @@ Widget _host(
   MinimalDensity density,
   Widget child, {
   Brightness brightness = Brightness.light,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   debugShowCheckedModeBanner: false,
   builder: (context, navigator) => MinimalHost(
     light: MinimalThemeData.standard(Brightness.light)
@@ -67,8 +69,8 @@ Widget _host(
     brightness: brightness,
     child: RepaintBoundary(key: _frame, child: navigator!),
   ),
-  home: Scaffold(
-    body: Center(
+  home: plainPage(
+    Center(
       child: Padding(padding: const EdgeInsets.all(24), child: child),
     ),
   ),

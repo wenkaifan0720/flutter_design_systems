@@ -9,11 +9,13 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const _labels = ['Rename', 'Duplicate', 'Archive', 'Delete'];
 
@@ -24,16 +26,13 @@ List<MinimalMenuItem> _items() => [
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
     RepaintBoundary(
       key: const ValueKey('screen'),
-      child: MaterialApp(
+      child: MinimalApp(
+        light: MinimalThemeData.standard(Brightness.light),
+        dark: MinimalThemeData.standard(Brightness.dark),
+        brightness: brightness,
         debugShowCheckedModeBanner: false,
-        builder: (context, navigator) => MinimalHost(
-          light: MinimalThemeData.standard(Brightness.light),
-          dark: MinimalThemeData.standard(Brightness.dark),
-          brightness: brightness,
-          child: navigator!,
-        ),
-        home: Scaffold(
-          body: Padding(
+        home: plainPage(
+          Padding(
             padding: const EdgeInsets.all(18),
             child: Align(alignment: Alignment.topLeft, child: child),
           ),
@@ -43,7 +42,7 @@ Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
 
 /// The menu button the first three groups open.
 Widget _button() => MinimalMenu.button(
-  const Icon(Icons.more_horiz),
+  const Icon(LucideIcons.ellipsis),
   text: const Text('More'),
   semanticLabel: 'Habit actions',
   items: _items(),

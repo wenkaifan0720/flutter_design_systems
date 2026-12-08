@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/centred_host.dart';
 
@@ -11,8 +11,8 @@ void main() {
       centredHost(
         MinimalNavigationBar(
           items: [
-            const MinimalNavItem(Icon(Icons.today), 'Today'),
-            const MinimalNavItem(Icon(Icons.list), 'Habits'),
+            const MinimalNavItem(Icon(LucideIcons.calendar), 'Today'),
+            const MinimalNavItem(Icon(LucideIcons.list), 'Habits'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},

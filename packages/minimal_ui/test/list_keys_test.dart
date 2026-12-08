@@ -12,24 +12,22 @@
 // opened by the pointer it lights none (the first arrow lands on the first
 // row), and the pointer moves the place.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
+import 'support/plain_page.dart';
+
 const _fruit = ['Apple', 'Apricot', 'Banana', 'Blueberry', 'Cherry'];
 const _colours = ['Red', 'Green', 'Blue', 'Black'];
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    body: Padding(
+  home: plainPage(
+    Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

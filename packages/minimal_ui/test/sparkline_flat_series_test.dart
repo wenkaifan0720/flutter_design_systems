@@ -1,20 +1,16 @@
 // A sparkline of zeros lies along its foot: nothing happened, so the line
 // sits where nothing is. Any other flat series runs through the middle,
 // steady at whatever it holds.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 const double _height = 40;
 
-Widget _host(List<double> data) => MaterialApp(
+Widget _host(List<double> data) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
   home: Center(
     child: SizedBox(width: 120, child: MinimalSparkline(data, height: _height)),
   ),

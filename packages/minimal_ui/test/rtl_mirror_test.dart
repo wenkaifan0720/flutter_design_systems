@@ -2,14 +2,16 @@
 // left to right (a glyph, the first segment, a count at the end) stands as
 // far from the screen's other edge right to left, through the shared world
 // checks. A slider fills from the start side.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'world_checks.dart';
+import 'support/plain_page.dart';
 
-Widget _app(TextDirection direction, Widget part) => MaterialApp(
+Widget _app(TextDirection direction, Widget part) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) => Directionality(
     textDirection: direction,
     child: MinimalHost(
@@ -19,9 +21,7 @@ Widget _app(TextDirection direction, Widget part) => MaterialApp(
       child: navigator!,
     ),
   ),
-  home: Scaffold(
-    body: Center(child: SizedBox(width: 360, child: part)),
-  ),
+  home: plainPage(Center(child: SizedBox(width: 360, child: part))),
 );
 
 void _ignore(Object? _) {}

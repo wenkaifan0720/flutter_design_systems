@@ -157,7 +157,8 @@ Widget saveButton(VoidCallback onSave) => MinimalButton(
 - **The app.** `MinimalApp` is the app, as `CupertinoApp` is Cupertino's.
 - **On MaterialApp or CupertinoApp.** An app that keeps `MaterialApp` (from material_ui), `CupertinoApp` (from
   cupertino_ui) or a bare `WidgetsApp` mounts the host in its builder: `builder: (context, child) =>
-  MinimalHost(child: child!)`.
+  MinimalHost(child: child!)`. Minimal needs no Material or Cupertino words; an app with Material or Cupertino
+  widgets gives theirs (`localizationsDelegates: GlobalMaterialLocalizations.delegates`).
 - **The shell.** `MinimalAppShell` puts its destinations (`MinimalNavItem`s) in a tab bar at a phone's foot, in a rail
   from 600 wide and in a sidebar from 960.
 - **Pages and rows.** A `MinimalScaffold` is a top bar, a body and a `footer` for the page's buttons.
@@ -175,8 +176,8 @@ Widget saveButton(VoidCallback onSave) => MinimalButton(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
-builds on material_ui, cupertino_ui and lucide_icons_flutter.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0-dev.1 and
+lucide_icons_flutter.
 
 ## Licence and notices
 

@@ -3,10 +3,11 @@
 // starts and ends on one line; a captionless code block's copy action on its
 // first line; a sideways table's band and rules reaching the frame's edge
 // under the faded words; a reorderable row with no ground of its own.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 /// [child] on a full-bleed page [width] wide, read [direction] at [scale].
 Widget _app(
@@ -14,7 +15,9 @@ Widget _app(
   double width = 390,
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) => MinimalHost(
     light: MinimalThemeData.standard(Brightness.light),
     dark: MinimalThemeData.standard(Brightness.dark),

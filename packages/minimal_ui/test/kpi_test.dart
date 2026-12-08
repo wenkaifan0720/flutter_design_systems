@@ -1,10 +1,10 @@
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/display_host.dart';
+import 'support/plain_page.dart';
 
 void main() {
   group('kpi', () {
@@ -82,7 +82,9 @@ void main() {
       for (final brightness in Brightness.values) {
         final t = MinimalThemeData.standard(brightness);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: minimalPages,
             home: MinimalHost(
               light: lightTheme,
               dark: MinimalThemeData.standard(Brightness.dark),

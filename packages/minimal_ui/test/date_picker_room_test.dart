@@ -1,18 +1,14 @@
 // A date field low on a phone opens its calendar where the whole month fits:
 // the calendar stands below the field when it fits there whole, else above
 // it, never running off the screen's foot or cut to part of a month.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _host(double above, Widget picker) => MaterialApp(
+Widget _host(double above, Widget picker) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
   home: MinimalScaffold(
     padding: EdgeInsets.zero,
     body: Padding(

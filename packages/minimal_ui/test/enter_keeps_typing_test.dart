@@ -5,21 +5,19 @@
 // nowhere. So a field that stays (a combobox's, a tag input's, the command
 // palette's search) takes Enter in onEditingComplete, with no onSubmitted;
 // a field that gives the focus up keeps onSubmitted alone.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _page(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _page(Widget child) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    body: Align(
+  home: plainPage(
+    Align(
       alignment: Alignment.topCenter,
       child: Padding(
         padding: const EdgeInsets.all(24),

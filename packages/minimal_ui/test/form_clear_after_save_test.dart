@@ -2,7 +2,6 @@
 // text from the field's last build, and reset() then clearing the
 // controllers empties the form after a save, errors and all.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 Future<BuildContext> _pump(
@@ -11,8 +10,7 @@ Future<BuildContext> _pump(
 ) async {
   late BuildContext form;
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => MinimalHost(child: child!),
+    MinimalApp(
       home: MinimalScaffold(
         body: MinimalForm(
           child: Builder(

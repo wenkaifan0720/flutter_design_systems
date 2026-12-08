@@ -2,10 +2,11 @@
 // one at least 4 s, one with an action at least 10 s, in the host's toaster and
 // in the root overlay's (a page with no MinimalHost above it). Printed (TOAST)
 // for the READY: how long each stays on screen, in 100 ms steps.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final alone in [false, true]) {
@@ -26,7 +27,9 @@ void main() {
           final theme = MinimalThemeData.standard(Brightness.light);
           await tester.pumpWidget(
             alone
-                ? MaterialApp(
+                ? WidgetsApp(
+                    color: const Color(0xFF000000),
+                    pageRouteBuilder: minimalPages,
                     builder: (_, app) => MinimalTheme(data: theme, child: app!),
                     home: page,
                   )

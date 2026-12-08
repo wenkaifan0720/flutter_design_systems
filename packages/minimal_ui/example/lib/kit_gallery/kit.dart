@@ -374,9 +374,9 @@ Widget _kitApp({required Brightness brightness, required Widget home}) =>
         // A demo's own app stands in a semantics container of its own (as
         // KitRouteFrame's navigator does): the route under it stands a modal
         // barrier, which hides from a screen reader whatever painted before
-        // it in its container. Without one, on material_ui's MaterialApp then,
-        // the Navigation page's shell window took the top bars and the menu
-        // bar above it out of the page's semantics.
+        // it in its container. Without one, the Navigation page's shell
+        // window took the top bars and the menu bar above it out of the
+        // page's semantics.
         return Semantics(
           container: true,
           child: MinimalApp(

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/column_host.dart';
 
@@ -11,8 +11,12 @@ void main() {
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            MinimalIconTile(Icon(Icons.settings), key: Key('a')),
-            MinimalIconTile(Icon(Icons.settings), size: 40, key: Key('b')),
+            MinimalIconTile(Icon(LucideIcons.settings), key: Key('a')),
+            MinimalIconTile(
+              Icon(LucideIcons.settings),
+              size: 40,
+              key: Key('b'),
+            ),
           ],
         ),
       ),

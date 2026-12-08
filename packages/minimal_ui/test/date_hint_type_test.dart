@@ -2,13 +2,11 @@
 // it says so in the sans at the same size, words not being figures.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<TextStyle> _styleOf(WidgetTester tester, DateTime? value) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          MinimalHost(brightness: Brightness.light, child: app!),
+    MinimalApp(
+      brightness: Brightness.light,
       home: Align(
         alignment: Alignment.topCenter,
         child: SizedBox(

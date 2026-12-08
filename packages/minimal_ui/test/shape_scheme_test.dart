@@ -2,12 +2,12 @@
 // given (the bands are advice), read by every part, eased with the theme.
 // MinimalShapes(radius:) is the one-knob way to a scheme.
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 List<double> _steps(RawShapeScheme s) => [
   s.corners.extraSmall,
@@ -118,11 +118,11 @@ void main() {
       shapeScheme: const MinimalShapes(radius: 12).scheme,
     );
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            MinimalHost(light: t, brightness: Brightness.light, child: app!),
-        home: Scaffold(
-          body: Column(
+      MinimalApp(
+        light: t,
+        brightness: Brightness.light,
+        home: plainPage(
+          Column(
             children: [
               MinimalButton(onPressed: () {}, child: const Text('Save')),
               const MinimalCard(child: Text('Plan')),

@@ -12,10 +12,12 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const _labels = ['Every day', 'Weekdays', 'Weekends', 'Monthly', 'Custom…'];
 
@@ -59,7 +61,7 @@ final List<_Kind> _kinds = [
   (
     name: 'property pill',
     build: (value, onChanged) => MinimalPropertyPill(
-      icon: const Icon(Icons.repeat),
+      icon: const Icon(LucideIcons.repeat),
       label: value ?? 'Repeats',
       name: 'Repeats',
       hasValue: value != null,
@@ -71,7 +73,7 @@ final List<_Kind> _kinds = [
   (
     name: 'property',
     build: (value, onChanged) => MinimalProperty(
-      icon: const Icon(Icons.repeat),
+      icon: const Icon(LucideIcons.repeat),
       label: 'Repeats',
       value: value,
       items: _items(value, onChanged),
@@ -82,7 +84,7 @@ final List<_Kind> _kinds = [
   (
     name: "an app bar's menu button",
     build: (value, onChanged) => MinimalMenu.button(
-      const Icon(Icons.filter_list),
+      const Icon(LucideIcons.listFilter),
       text: Text(value ?? 'Any'),
       semanticLabel: 'Filter',
       items: _items(value, onChanged),
@@ -108,18 +110,15 @@ Widget _page(
   String? initial,
   List<String> chosen, {
   bool web = false,
-}) => MaterialApp(
+}) => MinimalApp(
+  light: MinimalThemeData.standard(Brightness.light),
+  dark: MinimalThemeData.standard(Brightness.dark),
+  brightness: Brightness.light,
   debugShowCheckedModeBanner: false,
   shortcuts: web ? _webShortcuts : null,
-  builder: (context, navigator) => MinimalHost(
-    light: MinimalThemeData.standard(Brightness.light),
-    dark: MinimalThemeData.standard(Brightness.dark),
-    brightness: Brightness.light,
-    child: navigator!,
-  ),
-  home: Scaffold(
-    // At the top, as a form's first row: the menu opens below it, with room.
-    body: Padding(
+  // At the top, as a form's first row: the menu opens below it, with room.
+  home: plainPage(
+    Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,7 +351,7 @@ void main() {
         (
           name: 'actions',
           build: (value, onChanged) => MinimalMenu.button(
-            const Icon(Icons.more_horiz),
+            const Icon(LucideIcons.ellipsis),
             semanticLabel: 'Actions',
             items: [
               const MinimalMenuItem('Rename'),
@@ -411,8 +410,8 @@ void main() {
     expect(
       tester.renderObject(
         find
-            .ancestor(
-              of: find.byIcon(Icons.more_horiz),
+            .descendant(
+              of: find.byType(MinimalMenu),
               matching: find.byType(MinimalPressable),
             )
             .first,

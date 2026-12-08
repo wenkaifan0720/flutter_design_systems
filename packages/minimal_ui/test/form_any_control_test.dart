@@ -5,10 +5,11 @@
 // picker's and the radio group's focusNode, new in 0.8.0); a date in error
 // draws its pill's edge in the danger colour; after that each error
 // follows its control; a submit with every field fine saves each value.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 class _Form extends StatefulWidget {
   const _Form();
@@ -139,12 +140,7 @@ Future<_FormState> _pump(WidgetTester tester) async {
     ..physicalSize = const Size(390, 1200)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => MinimalHost(child: child!),
-      home: const Scaffold(body: _Form()),
-    ),
-  );
+  await tester.pumpWidget(MinimalApp(home: plainPage(const _Form())));
   await tester.pumpAndSettle();
   return tester.state<_FormState>(find.byType(_Form));
 }

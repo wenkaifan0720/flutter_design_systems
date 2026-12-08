@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 // ignore: unnecessary_import
@@ -8,6 +7,7 @@ import 'package:minimal_ui/src/minimal/helpers/fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 /// WCAG contrast ratio between two opaque colours.
 double _contrast(Color a, Color b) {
@@ -67,6 +67,9 @@ MinimalThemeData _theme(String id, Brightness brightness) {
     brightness: brightness,
   );
 }
+
+/// A glyph from a font other than Lucide's.
+const IconData _notLucide = IconData(0xe145, fontFamily: 'OtherIcons');
 
 void main() {
   group('MinimalThemeData.preset', () {
@@ -289,7 +292,9 @@ void main() {
 
   group('MinimalHost', () {
     Widget host({Brightness? brightness, required WidgetBuilder builder}) =>
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: minimalPages,
           home: MinimalHost(
             light: MinimalThemeData.standard(Brightness.light),
             dark: MinimalThemeData.standard(Brightness.dark),
@@ -432,7 +437,7 @@ void main() {
       MinimalIcon.stroked(LucideIcons.bell, 1.75),
       cut(LucideIcons.bell, 300),
     );
-    expect(MinimalIcon.stroked(Icons.add, 1.75), Icons.add);
+    expect(MinimalIcon.stroked(_notLucide, 1.75), same(_notLucide));
     // A stroke nearer the face's own keeps the glyph as given.
     expect(MinimalIcon.stroked(LucideIcons.bell, 2.5), same(LucideIcons.bell));
   });

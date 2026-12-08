@@ -4,13 +4,14 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawTextField;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 // The host stands above the Navigator, as an app mounts it.
 Widget _host(
@@ -19,7 +20,9 @@ Widget _host(
   bool still = false,
   double width = 800,
   double scale = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) => MinimalHost(
     light: MinimalThemeData.standard(Brightness.light),
     dark: MinimalThemeData.standard(Brightness.dark),
@@ -32,8 +35,8 @@ Widget _host(
       child: Directionality(textDirection: direction, child: navigator!),
     ),
   ),
-  home: Scaffold(
-    body: Center(
+  home: plainPage(
+    Center(
       child: SizedBox(
         width: width,
         child: Padding(padding: const EdgeInsets.all(24), child: child),
@@ -564,9 +567,9 @@ void main() {
 
   group('MinimalNavigationRail and MinimalNavigationDrawer', () {
     const items = [
-      MinimalNavItem(Icon(Icons.home), 'Home'),
-      MinimalNavItem(Icon(Icons.inbox), 'Inbox'),
-      MinimalNavItem(Icon(Icons.settings), 'Settings'),
+      MinimalNavItem(Icon(LucideIcons.house), 'Home'),
+      MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'),
+      MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
     ];
 
     testWidgets('the rail selects by tap and announces the current one', (
@@ -634,8 +637,8 @@ void main() {
                 MinimalNavigationSection(
                   title: Text('Account'),
                   destinations: [
-                    MinimalNavItem(Icon(Icons.person), 'Profile'),
-                    MinimalNavItem(Icon(Icons.logout), 'Sign out'),
+                    MinimalNavItem(Icon(LucideIcons.user), 'Profile'),
+                    MinimalNavItem(Icon(LucideIcons.logOut), 'Sign out'),
                   ],
                 ),
               ],
@@ -967,7 +970,9 @@ void main() {
       for (final brightness in Brightness.values) {
         final t = MinimalThemeData.standard(brightness);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: minimalPages,
             home: MinimalHost(
               light: MinimalThemeData.standard(Brightness.light),
               dark: MinimalThemeData.standard(Brightness.dark),
@@ -1478,9 +1483,9 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     const nav = [
-      MinimalNavItem(Icon(Icons.home), 'Home'),
-      MinimalNavItem(Icon(Icons.inbox), 'Inbox'),
-      MinimalNavItem(Icon(Icons.settings), 'Settings'),
+      MinimalNavItem(Icon(LucideIcons.house), 'Home'),
+      MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'),
+      MinimalNavItem(Icon(LucideIcons.settings), 'Settings'),
     ];
     const runs = MinimalChartSeries('Runs', [3, 5, 2, 6]);
     const walks = MinimalChartSeries('Walks', [1, 2, 4, 3]);
@@ -1596,7 +1601,7 @@ void main() {
         valueLabel: '7.2 of 10 GB',
       ),
       'MinimalBadge': () =>
-          const MinimalBadge(count: 120, child: Icon(Icons.inbox)),
+          const MinimalBadge(count: 120, child: Icon(LucideIcons.inbox)),
       'MinimalStatusView': () => SizedBox(
         height: 600,
         child: MinimalStatusView.success(

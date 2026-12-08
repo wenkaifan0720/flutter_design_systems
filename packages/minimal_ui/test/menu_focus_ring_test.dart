@@ -9,11 +9,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const _shot = ValueKey('screen');
 
@@ -42,7 +43,9 @@ void main() {
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: minimalPages,
             builder: (context, app) => RepaintBoundary(
               key: _shot,
               child: MinimalHost(brightness: Brightness.light, child: app!),
@@ -62,7 +65,7 @@ void main() {
                           MinimalMenuItem(
                             'Edit',
                             onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
+                              MinimalPageRoute<void>(
                                 builder: (context) => const MinimalScaffold(
                                   topBar: MinimalAppBar(title: 'Edit'),
                                   body: SizedBox(),

@@ -4,7 +4,6 @@
 // named, at a phone's width.
 import 'dart:ui' show CheckedState, Tristate;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -38,13 +37,10 @@ void main() {
         (p) => GalleryApp.pageSlug(p.name) == slug,
       );
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => MinimalHost(
-            light: kitTheme(Brightness.light),
-            dark: kitTheme(Brightness.dark),
-            brightness: Brightness.light,
-            child: child!,
-          ),
+        MinimalApp(
+          light: kitTheme(Brightness.light),
+          dark: kitTheme(Brightness.dark),
+          brightness: Brightness.light,
           home: ExamplePageView(
             page: page,
             brightness: Brightness.light,

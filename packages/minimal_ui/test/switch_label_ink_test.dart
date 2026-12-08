@@ -1,14 +1,14 @@
 // A labelled switch prints its words in the ink, on or off: the quiet ink
 // beside an off switch read as a disabled row. Disabled, the
 // words take the quiet ink.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
-  builder: (context, app) =>
-      MinimalHost(brightness: Brightness.light, child: app!),
-  home: Scaffold(body: Center(child: child)),
+import 'support/plain_page.dart';
+
+Widget _app(Widget child) => MinimalApp(
+  brightness: Brightness.light,
+  home: plainPage(Center(child: child)),
 );
 
 Color? _ink(WidgetTester tester) =>

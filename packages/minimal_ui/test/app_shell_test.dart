@@ -2,11 +2,12 @@
 // selected, a rail from 600 and a sidebar from 960, each place keeps its own
 // stack (a pushed page keeps the sidebar, back pops it, choosing the place
 // again returns to its first page), and a toast stands above the bar.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const _places = [
   MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'),
@@ -37,7 +38,7 @@ class _ShellState extends State<_Shell> {
           children: [
             MinimalButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                MinimalPageRoute<void>(
                   builder: (context) => const MinimalScaffold(
                     topBar: MinimalAppBar(title: 'Stoner', parent: 'Books'),
                     body: Text('Detail body'),
@@ -71,12 +72,9 @@ Future<void> _pump(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: minimalPageTransitions,
-        ),
-      ),
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, app) => MinimalHost(
         light: MinimalThemeData.standard(Brightness.light),
         dark: MinimalThemeData.standard(Brightness.dark),

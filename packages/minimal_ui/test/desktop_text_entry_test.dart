@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:material_ui/material_ui.dart';
+// An app's own Material theme between the look and a part.
+import 'package:material_ui/material_ui.dart'
+    show InputDecorationThemeData, OutlineInputBorder, Theme, VisualDensity;
 import 'package:flutter/rendering.dart' show RenderEditable, RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';

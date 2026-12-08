@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'palettes.dart';
+import 'plain_page.dart';
 
 /// [child] centred on a page with 18 px round it, under a MinimalHost in
 /// [preset] that stands above the Navigator, at [brightness], read
@@ -12,7 +12,9 @@ Widget chartHost(
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
   String preset = 'standard',
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: minimalPages,
   builder: (context, navigator) => MinimalHost(
     light: minimalPaletteTheme(preset, Brightness.light),
     dark: minimalPaletteTheme(preset, Brightness.dark),
@@ -23,8 +25,8 @@ Widget chartHost(
       child: Directionality(textDirection: direction, child: navigator!),
     ),
   ),
-  home: Scaffold(
-    body: Center(
+  home: plainPage(
+    Center(
       child: Padding(padding: const EdgeInsets.all(18), child: child),
     ),
   ),

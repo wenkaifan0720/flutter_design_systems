@@ -3,8 +3,9 @@
 // centred in the pane. Right to left the act stands at the column's other
 // end. On a phone the footer keeps the screen's gutters.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _save = ValueKey('save');
 const _last = ValueKey('last');
@@ -20,7 +21,9 @@ Future<void> _at(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: minimalPages,
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: MinimalHost(child: child!),

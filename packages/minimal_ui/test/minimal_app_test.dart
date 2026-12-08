@@ -4,7 +4,6 @@
 // words, and a dialog and a toast work. The MaterialApp + MinimalHost path
 // still gives a field's menu its words.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:minimal_ui/minimal_ui.dart';
 
 Future<void> _expectMenuWords(WidgetTester tester) async {
@@ -149,8 +148,7 @@ void main() {
       final controller = TextEditingController(text: 'Middlemarch');
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => MinimalHost(child: child!),
+        MinimalApp(
           home: Center(
             child: MinimalTextField(labelText: 'Title', controller: controller),
           ),

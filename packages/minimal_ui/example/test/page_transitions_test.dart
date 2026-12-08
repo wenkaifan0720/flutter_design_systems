@@ -1,11 +1,9 @@
-// Minimal's push on an app built on Flutter's own MaterialApp, as most apps
-// that take Minimal are (and this example). Minimal's library is on
-// material_ui, so the PageTransitionsTheme MinimalTheme installs in the
-// Material theme it builds is material_ui's: Flutter's MaterialPageRoute
-// never reads it, and on a Mac plays the Cupertino slide. Minimal exposes
-// its push as a map of widgets-level PageTransitionsBuilders instead,
-// minimalPageTransitions, one map for both Materials, and the app puts it in
-// its own ThemeData.
+// Minimal's push on an app built on Flutter's own MaterialApp, which keeps
+// its Material widgets beside the look. Flutter's MaterialPageRoute plays the
+// push its own Material theme names, and on a Mac that is the Cupertino
+// slide. Minimal exposes its push as a map of widgets-level
+// PageTransitionsBuilders, minimalPageTransitions, and the app puts it in its
+// own ThemeData.
 //
 // ui_core's example/test/page_transitions_test.dart, with Minimal's map in
 // place of its stand-in.
@@ -15,7 +13,8 @@
 // tests drag from the page's leading edge.
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, MaterialPageRoute, PageTransitionsTheme, ThemeData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

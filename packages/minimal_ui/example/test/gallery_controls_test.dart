@@ -1,7 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui_example/kit_gallery/demos/toggle_check.dart';
 import 'package:minimal_ui_example/kit_gallery/kit.dart' show kitEmbedded;
@@ -12,7 +11,10 @@ Future<void> _show(WidgetTester t, Widget child) async {
   t.view.physicalSize = const Size(390, 844);
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: <T>(settings, builder) =>
+          MinimalPageRoute<T>(settings: settings, builder: builder),
       home: MinimalTheme(
         data: MinimalThemeData.standard(Brightness.light),
         child: Builder(

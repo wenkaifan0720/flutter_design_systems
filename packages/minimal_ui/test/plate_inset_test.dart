@@ -5,10 +5,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'support/palettes.dart';
+import 'support/plain_page.dart';
 
 const _shot = ValueKey('painted control');
 const _dpr = 2;
@@ -130,7 +130,9 @@ Future<void> _stage(
   await t.pumpWidget(
     RepaintBoundary(
       key: _screen,
-      child: MaterialApp(
+      child: WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: minimalPages,
         builder: (context, child) =>
             Directionality(textDirection: direction, child: child!),
         home: MinimalTheme(
