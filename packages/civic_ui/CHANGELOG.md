@@ -9,9 +9,10 @@ Civic draws changes. Civic joins the family's 5.0, its one planned major: every 
 Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Then:
 
 - **Material or Cupertino widgets of your own read their own words.** 4.x's `CivicApp` and `CivicTheme` gave
-  material_ui's and cupertino_ui's localizations to an app that had none; 5.0 gives ui_core's words and Flutter's widget
-  words only, and a Material or Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words
-  of its own. Such an app adds their delegates:
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `CivicApp` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
 
   ```dart
   import 'package:cupertino_ui/cupertino_ui.dart'
@@ -43,9 +44,12 @@ Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to 
   is `localizations:`; `civicFloating(face:)` and `CivicTextTheme.standard(ink:)` are `color:`; `civicChartWords`,
   `civicWordsOf`, `civicFieldWords`, `civicWord`, `civicRuleInk` and `civicWidgetsWords` are
   `civicChartTextPainter`, `civicTextOf`, `civicFieldText`, `civicLocalizedText`, `civicDividerColor` and
-  `civicWidgetsLocalizationsDelegate`.
+  ui_core's `RawWidgetsLocalizations.widgetsDelegate` (below).
 - **`civicMaterialWords` and `civicCupertinoWords` are gone**, with no replacement: the delegates above are what an app
   with Material or Cupertino widgets gives.
+- **`civicWidgetsLocalizationsDelegate` is ui_core's `RawWidgetsLocalizations.widgetsDelegate`** (`dart fix --apply`
+  moves it). Civic's gave Flutter's widget words in English, read right to left in Arabic, Persian, Hebrew and Urdu;
+  ui_core's gives them in its 30 languages, so a reorderable list's actions, say, are read in the reader's language.
 - **Required again.** `CivicThemeData(scaffoldBackground:)`, `CivicTextTheme.standard(color:)`,
   `CivicAmount.show(localizations:)` and `civicFloating(color:)` are required, as their old names were in 4.0.
 

@@ -13,7 +13,6 @@ library;
 import 'package:ui_core/ui_core.dart';
 import 'package:civic_ui/civic_ui.dart';
 
-import 'gallery_words.dart';
 import 'theme.dart';
 
 /// The theme [preset] stands for by [brightness]; the published gallery
@@ -46,7 +45,6 @@ Widget kitApp({
           (direction ?? Directionality.maybeOf(context)) == TextDirection.rtl
           ? const Locale('ar')
           : const Locale('en'),
-      localizationsDelegates: galleryDelegates,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       theme: kitTheme(brightness),
       darkTheme: kitTheme(brightness),
@@ -89,7 +87,6 @@ Widget kitSpecimenStage({
   container: true,
   child: CivicApp(
     debugShowCheckedModeBanner: false,
-    localizationsDelegates: galleryDelegates,
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
     theme: kitPresetTheme(style, brightness),
     darkTheme: kitPresetTheme(style, brightness),

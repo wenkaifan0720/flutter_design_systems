@@ -22,7 +22,7 @@ void calls(
   print(civicFloating(color: a3, hairline: a3, dark: true, shape: a4));
   final f3 = civicLocalizedText;
   final f4 = civicDividerColor;
-  print(civicWidgetsLocalizationsDelegate);
+  print(RawWidgetsLocalizations.widgetsDelegate);
   CivicSurface? t5;
   CivicButtonSurface? t6;
   CivicChoiceSurface? t7;

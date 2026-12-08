@@ -35,7 +35,6 @@ export 'src/civic/parts/option.dart';
 export 'src/civic/parts/overhang.dart';
 export 'src/civic/parts/paint.dart';
 export 'src/civic/parts/places.dart';
-export 'src/civic/parts/platform_words.dart';
 export 'src/civic/parts/row_hover.dart';
 export 'src/civic/parts/segment_well.dart';
 export 'src/civic/parts/slider_parts.dart';

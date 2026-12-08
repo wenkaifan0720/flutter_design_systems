@@ -386,14 +386,29 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'civicDividerColor'
-  - title: "Rename to 'civicWidgetsLocalizationsDelegate'"
-    date: 2026-12-07
+  # 5.0: Civic's English stand-in for Flutter's widget words is gone; ui_core gives them in its 30 languages.
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
     element:
       uris: ['civic_parts.dart', 'civic_ui.dart']
       variable: 'civicWidgetsWords'
     changes:
-      - kind: 'rename'
-        newName: 'civicWidgetsLocalizationsDelegate'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      variable: 'civicWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
   - title: "Rename to 'CivicSurface'"
     date: 2026-12-07
     element:

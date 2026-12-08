@@ -111,7 +111,7 @@ final app = CivicApp(
   from, for parts of your own.
 - **The app and the host.** `CivicApp` is the one mount: `CivicHost` (the theme for the brightness in force, the
   palette, the page, words, the toaster `CivicToast.show` needs), Civic's page change, Civic's square scroll bar on a
-  desktop (`CivicScrollBehavior`), ui_core's words and Flutter's widget words in the reader's direction. Material or
+  desktop (`CivicScrollBehavior`), ui_core's words and Flutter's widget words in the reader's language. Material or
   Cupertino widgets of your own under it read their own words: give `CivicApp` their localization delegates.
 - **The shell.** `CivicAppShell` puts its destinations (`CivicNavigationDestination`s, each an `icon` widget and a
   `label`) along a phone's foot, in a rail from 600 wide and in a side navigation from 1024, with the app's `brand`.

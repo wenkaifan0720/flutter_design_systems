@@ -10,7 +10,6 @@ import 'package:ui_core/ui_core.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../gallery_words.dart';
 import '../kit.dart';
 import 'account.dart';
 import 'flow.dart';
@@ -484,7 +483,6 @@ class _PermitsAppState extends State<PermitsApp> {
             ? permitsArabic['Brindlemere parking permits']!
             : 'Brindlemere parking permits',
         locale: rtl ? const Locale('ar') : const Locale('en'),
-        localizationsDelegates: galleryDelegates,
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
         color: kitTheme(brightness).action,
         navigatorKey: _state.navigator,
