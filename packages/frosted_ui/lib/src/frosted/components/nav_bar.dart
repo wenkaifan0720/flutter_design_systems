@@ -522,7 +522,7 @@ class _Tab extends StatelessWidget {
 
 /// The text colour pill in the tab bar's middle: the app's main act, 40 tall, its glyph
 /// 5 before its word on the text colour with a light along its top and its own lift;
-/// ringed in white and text colour while [current]. Unlit ([lit] false) it is a pill of
+/// ringed in white and text colour while [selected]. Unlit ([lit] false) it is a pill of
 /// the brighter glass with its glyph and word in the text colour. Read as a button
 /// named [label]. The tab bar stands its middle tab or the shell's act as one.
 ///

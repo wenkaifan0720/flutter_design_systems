@@ -209,7 +209,7 @@ class FrostedNavigationDrawer extends StatelessWidget {
 }
 
 /// The sidebar's main act: the text colour button 40 tall across the sidebar, its glyph
-/// 8 before its word, both on the text colour; ringed in white and text colour while [current]
+/// 8 before its word, both on the text colour; ringed in white and text colour while [selected]
 /// (Move money).
 ///
 /// ```dart

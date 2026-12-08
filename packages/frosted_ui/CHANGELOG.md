@@ -37,6 +37,11 @@ still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` c
   Material under what they hold.** 4.x put a transparent Material round it, so a Material widget there (an `InkWell`, a
   `ListTile`) found one; 5.0 gives it the same text style and nothing else. Put a `Material(type:
   MaterialType.transparency)` round such widgets.
+- **`FrostedPageRoute` and `FrostedPage`'s route are no longer Material routes** (`MaterialRouteTransitionMixin`). They
+  move as before, and a Frosted page still moves out under a `MaterialPageRoute`, which hands its motion down; but a
+  Material page under a Frosted push now stays still, where 4.x moved it out because the Frosted route counted as a
+  Material one. An app that pushes Material routes beside Frosted's pushes `FrostedPageRoute` for its pages instead
+  (`FrostedApp` already pushes it for every page it builds).
 - **`FrostedHost(platform:)` and `FrostedApp(platform:)` are Frosted's own.** 4.x put a Material `Theme` with the
   platform round the app, and Frosted's parts read Material's `ThemeData.platform`, so an app's `MaterialApp(theme:
   ThemeData(platform: ...))` moved them too; 5.0 puts ui_core's `RawPlatformScope`, and Frosted's parts follow it alone:

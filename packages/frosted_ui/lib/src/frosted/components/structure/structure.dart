@@ -824,7 +824,7 @@ class FrostedSectionHeader extends StatelessWidget {
 /// its [meta] taking the space, a [mid] column the desktop adds, and its
 /// [trailing] (an amount, a chevron, a [FrostedRowEnd]); 52 tall at least. With
 /// [onPressed] the row is one link that says its title, its meta line and
-/// its trailing words. [current] marks the row the page is about among its neighbours.
+/// its trailing words. [selected] marks the row the page is about among its neighbours.
 ///
 /// ```dart
 /// FrostedListTile(leading: FrostedMonogram('Blue Fern Café', hue: t.hues.coral), title: Text('Blue Fern Café'), meta: Text('Dining out · 8:12 AM'), trailing: const FrostedAmount(-6.75), onPressed: open)
