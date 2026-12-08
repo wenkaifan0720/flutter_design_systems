@@ -93,30 +93,16 @@ enum Fluent2TagShape {
 /// ```dart
 /// Fluent2TagColors.of(context.fluent2Theme, Fluent2TagAppearance.brand, Fluent2Press.hover)
 /// ```
-typedef Fluent2TagColors = Fluent2TagFace;
-
-/// The same as [Fluent2TagColors], under its old name.
-@Deprecated(
-  'Use Fluent2TagColors. This was deprecated in fluent2_design_ui 4.1.0.',
-)
 @immutable
-final class Fluent2TagFace with Diagnosticable {
+final class Fluent2TagColors with Diagnosticable {
   /// A typeface of [fill], [stroke], [foreground] and [glyph].
-  const Fluent2TagFace({
+  const Fluent2TagColors({
     required this.fill,
     required this.stroke,
-    Color? foreground,
-    @Deprecated(
-      'Use foreground. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    Color? ink,
+    required this.foreground,
     required this.glyph,
     required this.divider,
-  }) : assert(
-         (foreground ?? ink) != null,
-         'Fluent2TagColors needs foreground.',
-       ),
-       foreground = foreground ?? ink ?? const Color(0x00000000);
+  });
 
   /// The surface's fill.
   final Color fill;
@@ -126,10 +112,6 @@ final class Fluent2TagFace with Diagnosticable {
 
   /// The text colour.
   final Color foreground;
-
-  /// The same as [foreground].
-  @Deprecated('Use foreground. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color get ink => foreground;
 
   /// The glyph's text colour.
   final Color glyph;

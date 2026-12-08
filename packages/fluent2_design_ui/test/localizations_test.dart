@@ -5,11 +5,10 @@
 // than a throw: English here, Material's and Cupertino's own translations in
 // the published package. ui_core's shared words still speak the app's
 // language.
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show DefaultMaterialLocalizations, MaterialLocalizations;
-import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -29,7 +28,6 @@ Widget _app(
     RawWidgetsLocalizations.delegate,
     Fluent2Localizations.delegate,
   ],
-  builder: (context, child) => Fluent2Host(child: child!),
   onGenerateRoute: (settings) => PageRouteBuilder<void>(
     settings: settings,
     pageBuilder: (context, _, _) =>
@@ -86,12 +84,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(state.textEditingValue.text, 'Hallo Welt');
           expect(state.selectionOverlay?.toolbarIsVisible, isTrue);
-          // The machinery's words are there: English in the module, the
-          // app's language in the published package (its locale test).
           final context = tester.element(find.byType(EditableText));
-          final copy = anyOf('Copy', name == 'de' ? 'Kopieren' : 'نسخ');
-          expect(MaterialLocalizations.of(context).copyButtonLabel, copy);
-          expect(CupertinoLocalizations.of(context).copyButtonLabel, copy);
           // ui_core's shared words speak the app's language under the host.
           expect(
             RawWidgetsLocalizations.of(context).closeButtonLabel,

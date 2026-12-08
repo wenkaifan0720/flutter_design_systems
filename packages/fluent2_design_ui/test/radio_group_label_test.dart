@@ -2,13 +2,11 @@
 // as the group's name; under a form field the field draws it instead.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _show(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          Fluent2Host(brightness: Brightness.light, child: app!),
+    Fluent2App(
+      brightness: Brightness.light,
       home: Align(
         alignment: Alignment.topLeft,
         child: SizedBox(width: 400, child: child),

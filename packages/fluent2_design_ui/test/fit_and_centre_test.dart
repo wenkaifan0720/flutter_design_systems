@@ -3,7 +3,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -64,13 +63,10 @@ Future<void> _stage(
   t.view.devicePixelRatio = 1;
   final theme = testTheme('lapis', Brightness.light).copyWith(density: density);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, route) => Fluent2Host(
-        light: theme,
-        brightness: Brightness.light,
-        child: route!,
-      ),
+      light: theme,
+      brightness: Brightness.light,
       home: Builder(
         builder: (context) {
           final ground = context.fluent2Theme.background;

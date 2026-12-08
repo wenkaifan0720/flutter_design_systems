@@ -230,15 +230,6 @@ Widget fluent2EasedColors(
   builder: builder,
 );
 
-/// The same as [fluent2EasedColors].
-@Deprecated(
-  'Use fluent2EasedColors. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-Widget fluent2EasedInks(
-  List<Color> inks,
-  Widget Function(BuildContext context, List<Color> inks) builder,
-) => fluent2EasedColors(inks, builder);
-
 // Material's ShapeBorderTween, without Material.
 class _ShapeTween extends Tween<ShapeBorder?> {
   _ShapeTween({super.end});
@@ -411,47 +402,22 @@ BorderSide fluent2Border(
   double? own,
 ]) => fluent2StateBorder(look, fallback, own ?? theme.strokes.thin);
 
-/// The same as [fluent2Border].
-@Deprecated(
-  'Use fluent2Border. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-BorderSide fluent2Rim(
-  Fluent2ThemeData theme,
-  Fluent2StyleOf look,
-  Color fallback, [
-  double? own,
-]) => fluent2Border(theme, look, fallback, own);
-
 /// What the nearest part's style asks of the text and icons the part sets
 /// itself (`fluent2Text`, `fluent2IconSlot`): [textStyle] over the part's own
 /// type and text colour, [iconColor] and [iconSize] over its icons'. Plumbing of
 /// [Fluent2Styled]; a part with no style of its own clears it for its text.
-typedef Fluent2PartContentStyle = Fluent2PartInk;
-
-/// The same as [Fluent2PartContentStyle], under its old name.
-@Deprecated(
-  'Use Fluent2PartContentStyle. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2PartInk extends InheritedWidget {
+class Fluent2PartContentStyle extends InheritedWidget {
   /// The style's asks over [child]'s own words and icons.
-  const Fluent2PartInk({
+  const Fluent2PartContentStyle({
     super.key,
-    TextStyle? textStyle,
-    @Deprecated(
-      'Use textStyle. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    TextStyle? words,
+    this.textStyle,
     this.iconColor,
     this.iconSize,
     required super.child,
-  }) : textStyle = textStyle ?? words;
+  });
 
   /// Over the part's own words' style.
   final TextStyle? textStyle;
-
-  /// The same as [textStyle].
-  @Deprecated('Use textStyle. This was deprecated in fluent2_design_ui 4.1.0.')
-  TextStyle? get words => textStyle;
 
   /// Over the part's own icons' text colour.
   final Color? iconColor;

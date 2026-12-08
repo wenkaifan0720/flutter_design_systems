@@ -1,6 +1,5 @@
 import 'dart:ui' show CheckedState;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +36,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      Fluent2App(
         builder: (c, home) => MediaQuery(
           data: MediaQuery.of(c)
               .copyWith(textScaler: TextScaler.linear(textScale)),

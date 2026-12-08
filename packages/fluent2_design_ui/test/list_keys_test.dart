@@ -4,7 +4,6 @@
 // once and wrap round, past an option out of use; Home and End go to the ends; a typed letter goes to the next option
 // it starts; Enter chooses and closes; Escape closes; either way the focus is back on the field. A list a pointer
 // opened takes the arrows at once too.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -26,12 +25,12 @@ Future<void> _stage(WidgetTester t, Widget body, {double width = 1440}) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, navigator) =>
-          Fluent2Host(brightness: Brightness.light, child: navigator!),
-      home: Scaffold(
-        body: Padding(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Align(
             alignment: Alignment.topLeft,

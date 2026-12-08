@@ -4,7 +4,6 @@
 // the arrows go round the list, past an option out of use, which neither the keyboard nor a press takes; Escape
 // closes it, the focus staying on the field. A multi-select's list starts on its first option in use, each time it
 // opens. A choice is made the way a keyboard's Enter reaches a field, as the text input's done action.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -50,12 +49,12 @@ Future<void> _stage(WidgetTester t, Widget body) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, navigator) =>
-          Fluent2Host(brightness: Brightness.light, child: navigator!),
-      home: Scaffold(
-        body: Padding(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Align(
             alignment: Alignment.topLeft,

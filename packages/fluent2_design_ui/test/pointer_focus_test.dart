@@ -4,14 +4,13 @@
 library;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (context, route) => Fluent2Host(child: route!),
+
   home: Builder(
     builder: (context) => ColoredBox(
       color: context.fluent2Theme.background,

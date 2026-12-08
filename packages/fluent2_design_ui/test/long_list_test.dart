@@ -1,7 +1,6 @@
 // A long list opened from a field shows its chosen option though it stands near the end, and the keys keep the option
 // they light wholly in view as they move (round the ends, to the first and the last, by a typed letter): a select's
 // popover on a large window, its sheet on a phone, and a combobox's list (ui_core's, in the look's faces).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -17,10 +16,9 @@ Future<void> _app(WidgetTester t, Size size, Widget field) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, navigator) =>
-          Fluent2Host(brightness: Brightness.light, child: navigator!),
+      brightness: Brightness.light,
       home: Align(
         alignment: Alignment.topCenter,
         child: Padding(

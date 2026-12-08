@@ -1,16 +1,14 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'colors.dart';
 import 'component_themes.dart';
 import 'fonts.dart';
 import 'knobs.dart';
-import 'parts/platform_words.dart';
 import 'parts/presets.g.dart';
 import 'tokens.dart';
 
@@ -289,13 +287,6 @@ abstract final class Fluent2Layout {
   static double controlExtent(BuildContext context, double own) =>
       padded(context) ? math.max(own, hitTargetOf(context)) : own;
 
-  /// The same as [controlExtent].
-  @Deprecated(
-    'Use controlExtent. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  static double touchFace(BuildContext context, double own) =>
-      controlExtent(context, own);
-
   /// A pressable row's least height at [context]: [own] (40 unless given, a
   /// list row's), raised to the minimum touch target ([hitTargetOf]) where an app
   /// raises it past that, under a finger and a pointer alike.
@@ -310,18 +301,12 @@ abstract final class Fluent2Layout {
       RawTapTargets.of(context)
           .sizeFor(padded(context) ? RawInput.touch : RawInput.pointer);
 
-  /// The same as [minTapTargetOf].
-  @Deprecated(
-    'Use minTapTargetOf. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  static Size tapFloorOf(BuildContext context) => minTapTargetOf(context);
-
   /// Whether a touch reaches the controls at [context] (Android, iOS and
   /// Fuchsia, where Material pads its tap targets): there a press stands at
   /// least [hitTargetOf] square, its surface at its own size ([controlExtent]) and
   /// centred.
   static bool padded(BuildContext context) =>
-      switch (Theme.of(context).platform) {
+      switch (RawPlatformScope.of(context)) {
         TargetPlatform.android ||
         TargetPlatform.iOS ||
         TargetPlatform.fuchsia => true,
@@ -641,28 +626,16 @@ enum Fluent2Tone {
 final class Fluent2ToneColors with Diagnosticable {
   /// A tone's five colours.
   const Fluent2ToneColors({
-    Color? foreground,
-    @Deprecated(
-      'Use foreground. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    Color? ink,
+    required this.foreground,
     required this.solid,
     required this.onSolid,
     required this.tint,
     required this.border,
-  }) : assert(
-         (foreground ?? ink) != null,
-         'Fluent2ToneColors needs foreground.',
-       ),
-       foreground = foreground ?? ink ?? const Color(0x00000000);
+  });
 
   /// The tone's text colour for words and glyphs, chosen to read on its [tint] and on
   /// the page's surfaces.
   final Color foreground;
-
-  /// The same as [foreground].
-  @Deprecated('Use foreground. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color get ink => foreground;
 
   /// The tone's solid fill.
   final Color solid;
@@ -747,10 +720,6 @@ final class Fluent2ThemeData with Diagnosticable {
     Fluent2Typeface typeface = Fluent2Typeface.look,
     bool solidAcrylic = false,
     bool? tintedBackground,
-    @Deprecated(
-      'Use tintedBackground. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    bool? tintedGround,
     List<String> fontFamilyFallback = const [],
     Fluent2Flavor flavor = Fluent2Flavor.web,
     RawShapeScheme shapeScheme = defaultShapeScheme,
@@ -787,7 +756,7 @@ final class Fluent2ThemeData with Diagnosticable {
          density: density,
          typeface: typeface,
          solidAcrylic: solidAcrylic,
-         tintedBackground: tintedBackground ?? tintedGround ?? false,
+         tintedBackground: tintedBackground ?? false,
          fontFamilyFallback: fontFamilyFallback,
          flavor: flavor,
          shapeScheme: shapeScheme,
@@ -943,12 +912,6 @@ final class Fluent2ThemeData with Diagnosticable {
   /// Fluent2ThemeData.lapis().copyWith(tintedBackground: true)
   /// ```
   final bool tintedBackground;
-
-  /// The same as [tintedBackground].
-  @Deprecated(
-    'Use tintedBackground. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  bool get tintedGround => tintedBackground;
 
   /// The type ramp every part sets its text in, by Fluent's names
   /// ([caption2] to [display] read it): Fluent's own in [typeface] unless
@@ -1592,10 +1555,6 @@ final class Fluent2ThemeData with Diagnosticable {
     Fluent2Flavor? flavor,
     Fluent2TypeRamp? typeRamp,
     bool? tintedBackground,
-    @Deprecated(
-      'Use tintedBackground. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    bool? tintedGround,
   }) {
     final dark = brightness == Brightness.dark;
     const white = Color(0xFFFFFFFF);
@@ -1629,7 +1588,7 @@ final class Fluent2ThemeData with Diagnosticable {
       shapeScheme: shapeScheme,
       flavor: flavor,
       typeRamp: typeRamp,
-      tintedBackground: tintedBackground ?? tintedGround,
+      tintedBackground: tintedBackground,
     );
   }
 
@@ -1662,10 +1621,6 @@ final class Fluent2ThemeData with Diagnosticable {
     List<String>? fontFamilyFallback,
     bool? solidAcrylic,
     bool? tintedBackground,
-    @Deprecated(
-      'Use tintedBackground. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    bool? tintedGround,
     RawShapeScheme? shapeScheme,
     Fluent2TypeRamp? typeRamp,
     Fluent2Typeface? monoTypeface,
@@ -1709,7 +1664,7 @@ final class Fluent2ThemeData with Diagnosticable {
     T moved<T>(T? given, T current, T Function(Fluent2Flavor) own) =>
         given ?? (now != was && current == own(was) ? own(now) : current);
     final wasTinted = this.tintedBackground;
-    final nowTinted = tintedBackground ?? tintedGround ?? wasTinted;
+    final nowTinted = tintedBackground ?? wasTinted;
     final ground =
         background ??
         ((now != was || nowTinted != wasTinted) &&
@@ -2096,41 +2051,6 @@ class Fluent2Theme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget under = child;
-    // The machinery under the look (a field's editable and its selection, a
-    // calendar's dates, a sheet's route) needs Material's and Cupertino's
-    // words, which an app may not give: under a CupertinoApp or a
-    // WidgetsApp, or in a language it gives none for (flutter_localizations'
-    // are another library's when the look runs on material_ui). It gets
-    // them from the look (platform_words.dart) rather than a throw. The
-    // override brings its locale's direction with it; the app's own stands,
-    // so a right-to-left app stays right to left.
-    final direction = Directionality.maybeOf(context);
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : [
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              fluent2MaterialWords,
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              fluent2CupertinoWords,
-          ];
-    if (missing.isNotEmpty) {
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     return _Fluent2Scope(
       data: data,
       dark: darkData ?? _darkFor(data),
@@ -2143,7 +2063,7 @@ class Fluent2Theme extends StatelessWidget {
           style: data.body1,
           child: IconTheme(
             data: IconThemeData(color: data.textPrimary, size: 20),
-            child: under,
+            child: child,
           ),
         ),
       ),

@@ -46,7 +46,6 @@ export 'src/fluent2_design/parts/message_reveal.dart';
 export 'src/fluent2_design/parts/nav_faces.dart';
 export 'src/fluent2_design/parts/one_choice.dart';
 export 'src/fluent2_design/parts/own_words.dart';
-export 'src/fluent2_design/parts/platform_words.dart';
 export 'src/fluent2_design/parts/presets.g.dart';
 export 'src/fluent2_design/parts/relief.dart';
 export 'src/fluent2_design/parts/report_height.dart';

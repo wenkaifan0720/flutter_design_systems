@@ -2,7 +2,6 @@
 // disableAnimations. Fluent 2's motion reads ui_core's rawReduceMotionOf (Fluent2Motion.on), so its durations
 // collapse, its loops stop and start again as the flag flips (the change reaches a part as a build), and a swiped row's
 // spring lands at once with that flag alone.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -18,12 +17,12 @@ Future<void> _stage(WidgetTester t, Widget body) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, navigator) =>
-          Fluent2Host(brightness: Brightness.light, child: navigator!),
-      home: Scaffold(
-        body: Padding(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Align(
             alignment: Alignment.topLeft,
@@ -39,7 +38,7 @@ Future<void> _stage(WidgetTester t, Widget body) async {
 Future<void> _themeAlone(WidgetTester t, Widget body) async {
   addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
       home: Fluent2Theme(data: Fluent2ThemeData.lapis(), child: body),
     ),

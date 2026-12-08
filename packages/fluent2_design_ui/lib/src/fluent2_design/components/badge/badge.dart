@@ -121,38 +121,20 @@ enum Fluent2BadgeShape {
 /// ```dart
 /// Fluent2BadgeColors.of(context.fluent2Theme, Fluent2BadgeAppearance.tint, Fluent2BadgeColor.success)
 /// ```
-typedef Fluent2BadgeColors = Fluent2BadgeFace;
-
-/// The same as [Fluent2BadgeColors], under its old name.
-@Deprecated(
-  'Use Fluent2BadgeColors. This was deprecated in fluent2_design_ui 4.1.0.',
-)
 @immutable
-final class Fluent2BadgeFace with Diagnosticable {
+final class Fluent2BadgeColors with Diagnosticable {
   /// A surface of [fill], [foreground] and [stroke].
-  const Fluent2BadgeFace({
+  const Fluent2BadgeColors({
     required this.fill,
-    Color? foreground,
-    @Deprecated(
-      'Use foreground. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    Color? ink,
+    required this.foreground,
     required this.stroke,
-  }) : assert(
-         (foreground ?? ink) != null,
-         'Fluent2BadgeColors needs foreground.',
-       ),
-       foreground = foreground ?? ink ?? const Color(0x00000000);
+  });
 
   /// The surface's fill.
   final Color fill;
 
   /// The text's and glyph's text colour.
   final Color foreground;
-
-  /// The same as [foreground].
-  @Deprecated('Use foreground. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color get ink => foreground;
 
   /// The surface's stroke.
   final Color stroke;

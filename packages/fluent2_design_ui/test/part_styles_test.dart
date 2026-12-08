@@ -1,19 +1,15 @@
 // Every part takes a style over its component theme, and every component
 // theme copies, merges and blends slot by slot.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _host(Widget child, {Fluent2ComponentThemes? components}) => MaterialApp(
+Widget _host(Widget child, {Fluent2ComponentThemes? components}) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (BuildContext context, Widget? page) => Fluent2Host(
-    light: components == null
-        ? null
-        : Fluent2ThemeData.lapis().copyWith(components: components),
-    brightness: Brightness.light,
-    child: page!,
-  ),
-  home: Scaffold(body: Center(child: child)),
+  light: components == null
+      ? null
+      : Fluent2ThemeData.lapis().copyWith(components: components),
+  brightness: Brightness.light,
+  home: Center(child: child),
 );
 
 const _ink = Color(0xFF123456);

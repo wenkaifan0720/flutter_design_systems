@@ -9,7 +9,6 @@ library;
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -104,7 +103,7 @@ Widget _host(
   bool still = false,
   double scale = 1,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => Fluent2App(
   debugShowCheckedModeBanner: false,
   builder: (context, page) => MediaQuery(
     data: MediaQuery.of(
@@ -115,12 +114,10 @@ Widget _host(
       child: Directionality(textDirection: direction, child: page!),
     ),
   ),
-  home: Material(
-    child: SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: KeyedSubtree(key: _part, child: child),
-      ),
+  home: SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: KeyedSubtree(key: _part, child: child),
     ),
   ),
 );

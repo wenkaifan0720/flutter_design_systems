@@ -6,7 +6,6 @@ import 'dart:math' as math;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _below = Key('below');
 
@@ -17,7 +16,7 @@ Future<ValueNotifier<String?>> _show(
   final error = ValueNotifier<String?>(null);
   addTearDown(error.dispose);
   await tester.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: still),
         child: Fluent2Host(brightness: Brightness.light, child: app!),

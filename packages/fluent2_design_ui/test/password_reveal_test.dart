@@ -1,5 +1,4 @@
 // A password field shows one reveal button: its own, never a second from the text field it is built on.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawTextField;
@@ -7,9 +6,8 @@ import 'package:ui_core/ui_core.dart' show RawTextField;
 void main() {
   testWidgets('a password field shows one reveal button', (t) async {
     await t.pumpWidget(
-      MaterialApp(
-        builder: (context, child) =>
-            Fluent2Host(brightness: Brightness.light, child: child!),
+      Fluent2App(
+        brightness: Brightness.light,
         home: Center(
           child: SizedBox(
             width: 320,
@@ -33,9 +31,8 @@ void main() {
     t,
   ) async {
     Future<void> pump(Widget? end) => t.pumpWidget(
-      MaterialApp(
-        builder: (context, child) =>
-            Fluent2Host(brightness: Brightness.light, child: child!),
+      Fluent2App(
+        brightness: Brightness.light,
         home: Center(
           child: SizedBox(
             width: 320,

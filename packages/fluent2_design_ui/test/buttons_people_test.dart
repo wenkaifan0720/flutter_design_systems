@@ -2,7 +2,6 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,10 +19,9 @@ import 'package:fluent2_design_ui/src/fluent2_design/parts/well.dart'
     show fluent2WellDisabled;
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? page) =>
-          Fluent2Host(brightness: brightness, child: page!),
+      brightness: brightness,
       home: Center(child: child),
     );
 
@@ -72,10 +70,10 @@ void main() {
   );
 
   group('styling knobs', () {
-    Widget themed(Fluent2ThemeData theme, Widget child) => MaterialApp(
+    Widget themed(Fluent2ThemeData theme, Widget child) => Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? page) =>
-          Fluent2Host(light: theme, brightness: Brightness.light, child: page!),
+      light: theme,
+      brightness: Brightness.light,
       home: Center(child: child),
     );
 

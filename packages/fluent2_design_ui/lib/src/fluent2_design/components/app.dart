@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:ui_core/ui_core.dart';
 
 import '../localizations.dart';
@@ -16,9 +15,11 @@ import 'page_motion.dart';
 /// dark mode, the background, the toasts, the tap targets, the text scale's cap),
 /// pushes its [routes] and named routes on a [Fluent2PageRoute] (Fluent 2's
 /// page motion), draws Fluent's thin scroll bar on a desktop
-/// ([Fluent2ScrollBehavior]), and gives every part its text: ui_core's
-/// [RawWidgetsLocalizations], Fluent's own [Fluent2Localizations], and the
-/// words a text field's copy and paste menu reads. An app adds its languages
+/// ([Fluent2ScrollBehavior]), and gives every part its text: ui_core's words
+/// and Flutter's widget words ([RawWidgetsLocalizations.delegates]) and
+/// Fluent's own [Fluent2Localizations]. Material or Cupertino widgets of the
+/// app's own under it read their own words: the app adds their delegates to
+/// [localizationsDelegates]. An app adds its languages
 /// through [localizationsDelegates] and [supportedLocales]
 /// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
 ///
@@ -463,15 +464,12 @@ class _Fluent2AppState extends State<Fluent2App> {
   }
 
   // The app's words first, so its own override Fluent's and ui_core's; then
-  // each language's reading direction (Flutter's widget words are English
-  // alone, and read left to right in any language). The platform's own
-  // words, for a text field's copy and paste menu, the theme gives where the
-  // app gives none.
+  // ui_core's words and Flutter's widget words, both in ui_core's languages,
+  // and Fluent's own.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
+    ...RawWidgetsLocalizations.delegates,
     Fluent2Localizations.delegate,
-    _ReadingDirection.delegate,
   ];
 
   // Fluent 2 over the app's navigator: the app's own builder under the
@@ -563,40 +561,6 @@ class _Fluent2AppState extends State<Fluent2App> {
   }
 }
 
-// Flutter's English widget words, read in the language's own direction.
-class _ReadingDirection extends DefaultWidgetsLocalizations {
-  const _ReadingDirection(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
-
-  static const Set<String> _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur'};
-
-  static const LocalizationsDelegate<WidgetsLocalizations> delegate =
-      _ReadingDirectionDelegate();
-}
-
-class _ReadingDirectionDelegate
-    extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _ReadingDirectionDelegate();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _ReadingDirection(
-          _ReadingDirection._rightToLeft.contains(locale.languageCode)
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-        ),
-      );
-
-  @override
-  bool shouldReload(_ReadingDirectionDelegate old) => false;
-}
-
 /// A page pushed as Fluent 2 pushes one: [Fluent2PageTransitionsBuilder]'s
 /// motion (on iOS with the swipe back from the screen's leading edge), the
 /// page standing on the background. [Fluent2App] pushes its routes and named
@@ -669,7 +633,7 @@ class Fluent2PageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) =>
-      (fluent2PageTransitions[Theme.of(context).platform] ??
+      (fluent2PageTransitions[RawPlatformScope.of(context)] ??
               const Fluent2PageTransitionsBuilder())
           .buildTransitions<T>(
             this,
@@ -694,11 +658,11 @@ class Fluent2ScrollBehavior extends ScrollBehavior {
   /// Fluent 2's scroll behaviour.
   const Fluent2ScrollBehavior();
 
-  /// The platform of the Material theme round Fluent 2 (the device's, or the
-  /// one its host was given), as the rest of Fluent 2 reads it.
+  /// The platform in force ([RawPlatformScope.of]: the one its host was
+  /// given, else the device's), as the rest of Fluent 2 reads it.
   @override
   TargetPlatform getPlatform(BuildContext context) =>
-      Theme.of(context).platform;
+      RawPlatformScope.of(context);
 
   @override
   Widget buildScrollbar(

@@ -1,6 +1,5 @@
 // Popover rows and message bar actions keep equal painted insets on touch
 // and pointer platforms, including when their hit targets grow.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -18,11 +17,12 @@ Future<void> _stage(WidgetTester t, Widget body, {double width = 1440}) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, navigator) => Fluent2Host(child: navigator!),
-      home: Scaffold(
-        body: Padding(
+
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Align(alignment: Alignment.topLeft, child: body),
         ),

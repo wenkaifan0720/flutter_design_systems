@@ -546,13 +546,7 @@ abstract final class Fluent2WinMetrics {
 }
 
 /// Which of WinUI's elevation borders a part draws.
-typedef Fluent2WinElevationBorder = Fluent2WinRim;
-
-/// The same as [Fluent2WinElevationBorder], under its old name.
-@Deprecated(
-  'Use Fluent2WinElevationBorder. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-enum Fluent2WinRim {
+enum Fluent2WinElevationBorder {
   /// `ControlElevationBorderBrush`: a button's, a slider thumb's.
   control,
 
@@ -573,15 +567,9 @@ enum Fluent2WinRim {
 /// strokes, flipped in both; `TextControlElevationBorderBrush` 2 px (0.5
 /// `ControlStrongStrokeColorDefault`, 1.0 `ControlStrokeColorDefault`),
 /// flipped.
-typedef Fluent2WinElevationBorderPainter = Fluent2WinRimPainter;
-
-/// The same as [Fluent2WinElevationBorderPainter], under its old name.
-@Deprecated(
-  'Use Fluent2WinElevationBorderPainter. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2WinRimPainter extends CustomPainter {
+class Fluent2WinElevationBorderPainter extends CustomPainter {
   /// The [kind] border in [t] round a box of [radius].
-  factory Fluent2WinRimPainter.of(
+  factory Fluent2WinElevationBorderPainter.of(
     Fluent2ThemeData t,
     Fluent2WinElevationBorder kind,
     BorderRadius radius,
@@ -613,7 +601,7 @@ class Fluent2WinRimPainter extends CustomPainter {
   }
 
   /// A border of [edge] with its [lip] at the [bottom] (else the top).
-  const Fluent2WinRimPainter({
+  const Fluent2WinElevationBorderPainter({
     required this.edge,
     required this.lip,
     required this.depth,
@@ -794,12 +782,6 @@ Color fluent2SolidBackground(Fluent2ThemeData t) {
     Fluent2WinColors.of(t).solidBackgroundFillColorBase,
   );
 }
-
-/// The same as [fluent2SolidBackground].
-@Deprecated(
-  'Use fluent2SolidBackground. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-Color fluent2SolidGround(Fluent2ThemeData t) => fluent2SolidBackground(t);
 
 /// A menu or list row's fill on Windows while it is not the chosen one:
 /// WinUI's `MenuFlyoutItemBackground*` and `ListViewItemBackground*`

@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -27,7 +26,7 @@ Future<void> _pump(
   addTearDown(t.view.reset);
   final theme = Fluent2ThemeData.lapis(brightness);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
       builder: (context, route) => Fluent2Theme(data: theme, child: route!),
       home: ColoredBox(

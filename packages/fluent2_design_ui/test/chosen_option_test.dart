@@ -4,7 +4,6 @@
 // selection pill; the pointer steps the neutral fill on every row alike and the keyboard's focus rings its row.
 // Windows keeps WinUI's selection fill and pill. Day and night.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -34,12 +33,12 @@ Future<Fluent2Colors> _stage(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, navigator) =>
-          Fluent2Host(brightness: brightness, child: navigator!),
-      home: Scaffold(
-        body: Padding(
+      brightness: brightness,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Align(
             alignment: Alignment.topLeft,
@@ -50,7 +49,14 @@ Future<Fluent2Colors> _stage(
     ),
   );
   await t.pumpAndSettle();
-  return t.element(find.byType(Scaffold)).fluent2Theme.colors;
+  return t
+      .element(
+        find
+            .ancestor(of: find.byWidget(body), matching: find.byType(SizedBox))
+            .first,
+      )
+      .fluent2Theme
+      .colors;
 }
 
 /// [label]'s words in the open list (not the field's).
@@ -208,15 +214,13 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      MaterialApp(
+      Fluent2App(
         debugShowCheckedModeBanner: false,
-        builder: (context, navigator) => Fluent2Host(
-          flavor: Fluent2Flavor.windows,
-          brightness: Brightness.light,
-          child: navigator!,
-        ),
-        home: Scaffold(
-          body: Padding(
+        flavor: Fluent2Flavor.windows,
+        brightness: Brightness.light,
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: Padding(
             padding: const EdgeInsets.all(24),
             child: Align(
               alignment: Alignment.topLeft,

@@ -9,7 +9,6 @@
 // drawer's inner edge.
 import 'package:flutter/foundation.dart' show debugPrint, listEquals;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -122,12 +121,9 @@ Widget _app(
   Widget part, {
   TextDirection direction = TextDirection.ltr,
   Fluent2ThemeData? theme,
-}) => MaterialApp(
-  builder: (context, app) => Fluent2Host(
-    light: theme ?? Fluent2ThemeData.lapis(),
-    brightness: Brightness.light,
-    child: app!,
-  ),
+}) => Fluent2App(
+  light: theme ?? Fluent2ThemeData.lapis(),
+  brightness: Brightness.light,
   home: Directionality(
     textDirection: direction,
     child: Center(

@@ -15,7 +15,6 @@ Widget _app(Widget page, {Fluent2Localizations? words}) => WidgetsApp(
     RawWidgetsLocalizations.delegate,
     Fluent2Localizations.delegate,
   ],
-  builder: (context, child) => Fluent2Host(child: child!),
   onGenerateRoute: (settings) => PageRouteBuilder<void>(
     settings: settings,
     pageBuilder: (context, _, _) =>

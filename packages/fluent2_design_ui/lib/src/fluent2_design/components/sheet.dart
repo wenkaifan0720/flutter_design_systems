@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -364,10 +363,9 @@ class Fluent2SheetCard extends StatelessWidget {
             _SheetPlace.side => BorderRadius.zero,
           };
     final rim = look.side?.color ?? look.sideColor;
-    return Material(
-      type: MaterialType.transparency,
+    return DefaultTextStyle(
       // What an app puts here reads Fluent 2's typeface.
-      textStyle: fluent2MaterialBodyStyle(context.fluent2Theme),
+      style: fluent2MaterialBodyStyle(context.fluent2Theme),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: look.backgroundColor ?? t.colors.neutralBackground1,

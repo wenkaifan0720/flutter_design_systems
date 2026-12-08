@@ -4,17 +4,15 @@
 // Fluent2TextFormField validates in a Fluent2Form as Flutter's TextFormField
 // does in a Form, its error read as the field's, and the date field takes an
 // unset value and prints a medium date with its year.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart'
     show Fluent2FieldButton;
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) =>
-      Fluent2Host(brightness: Brightness.light, child: page!),
+  brightness: Brightness.light,
   home: Fluent2Scaffold(
     body: Align(
       alignment: AlignmentDirectional.topStart,

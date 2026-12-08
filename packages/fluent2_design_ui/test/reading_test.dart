@@ -5,16 +5,15 @@
 // "checked" and then the part with no state).
 import 'dart:ui' show CheckedState, SemanticsAction;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _app(Widget row) => MaterialApp(
+Widget _app(Widget row) => Fluent2App(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       Fluent2Theme(data: Fluent2ThemeData.lapis(), child: page!),
-  home: Scaffold(body: row),
+  home: Align(alignment: Alignment.topLeft, child: row),
 );
 
 /// What a screen reader visits, in its order: the nodes it lands on.

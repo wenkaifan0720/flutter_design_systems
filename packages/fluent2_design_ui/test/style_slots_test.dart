@@ -5,7 +5,6 @@
 // app's plain side.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawCornerBorder;
@@ -19,19 +18,17 @@ const _shot = ValueKey('shot');
 const _plain = Color(0xFF00AA00);
 
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => Fluent2Theme(
         data: Fluent2ThemeData.lapis(),
         child: Directionality(textDirection: direction, child: page!),
       ),
-      home: Scaffold(
-        body: Align(
-          alignment: AlignmentDirectional.topStart,
-          child: RepaintBoundary(
-            key: _shot,
-            child: Padding(padding: const EdgeInsets.all(10), child: child),
-          ),
+      home: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: RepaintBoundary(
+          key: _shot,
+          child: Padding(padding: const EdgeInsets.all(10), child: child),
         ),
       ),
     );

@@ -3,7 +3,6 @@
 // (a pushed page keeps the pane, back pops it, choosing the place again
 // returns to its first page); a toast stands above the bar; the act floats
 // over a phone's first page, heads the rail and stands under the pane's head.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -45,7 +44,7 @@ class _ShellState extends State<_Shell> {
           children: [
             Fluent2Button(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                Fluent2PageRoute<void>(
                   builder: (context) => const Fluent2Scaffold(
                     topBar: Fluent2AppBar(
                       title: Text('Stoner'),
@@ -83,7 +82,7 @@ Future<void> _pump(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       builder: (context, app) => Fluent2Host(
         light: testTheme('lapis', Brightness.light),
         dark: testTheme('lapis', Brightness.dark),

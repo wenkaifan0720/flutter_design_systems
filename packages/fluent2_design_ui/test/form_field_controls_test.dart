@@ -30,7 +30,6 @@ Widget _app(
     RawWidgetsLocalizations.delegate,
     Fluent2Localizations.delegate,
   ],
-  builder: (context, child) => Fluent2Host(child: child!),
   onGenerateRoute: (settings) => PageRouteBuilder<void>(
     settings: settings,
     pageBuilder: (context, _, _) => Align(

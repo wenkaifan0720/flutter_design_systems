@@ -1,5 +1,4 @@
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,10 +6,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (BuildContext context, Widget? page) =>
-          Fluent2Host(brightness: brightness, child: page!),
+      brightness: brightness,
       home: Builder(
         builder: (context) => ColoredBox(
           color: context.fluent2Theme.background,

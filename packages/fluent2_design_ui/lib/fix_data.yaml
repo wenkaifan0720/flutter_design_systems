@@ -1311,6 +1311,16 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'foreground'
+  # 5.0 removed Fluent2BadgeFace: once dart fix has renamed the type, its member is found on Fluent2BadgeColors.
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ink'
+      inClass: 'Fluent2BadgeColors'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
   - title: "Rename to 'foreground'"
     date: 2026-12-07
     element:
@@ -1321,12 +1331,33 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'ink'
         newName: 'foreground'
+  # 5.0 removed Fluent2BadgeFace: once dart fix has renamed the type, its member is found on Fluent2BadgeColors.
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2BadgeColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
   - title: "Rename to 'foreground'"
     date: 2026-12-07
     element:
       uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
       getter: 'ink'
       inClass: 'Fluent2ButtonFace'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
+  # 5.0 removed Fluent2ButtonFace: once dart fix has renamed the type, its member is found on Fluent2ButtonColors.
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ink'
+      inClass: 'Fluent2ButtonColors'
     changes:
       - kind: 'rename'
         newName: 'foreground'
@@ -1340,6 +1371,17 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'ink'
         newName: 'foreground'
+  # 5.0 removed Fluent2ButtonFace: once dart fix has renamed the type, its member is found on Fluent2ButtonColors.
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2ButtonColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
   - title: "Rename to 'foreground'"
     date: 2026-12-07
     element:
@@ -1349,12 +1391,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'foreground'
+  # 5.0 removed Fluent2TagFace: once dart fix has renamed the type, its member is found on Fluent2TagColors.
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'ink'
+      inClass: 'Fluent2TagColors'
+    changes:
+      - kind: 'rename'
+        newName: 'foreground'
   - title: "Rename to 'foreground'"
     date: 2026-12-07
     element:
       uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
       constructor: ''
       inClass: 'Fluent2TagFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'ink'
+        newName: 'foreground'
+  # 5.0 removed Fluent2TagFace: once dart fix has renamed the type, its member is found on Fluent2TagColors.
+  - title: "Rename to 'foreground'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2TagColors'
     changes:
       - kind: 'renameParameter'
         oldName: 'ink'
@@ -1514,12 +1577,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'childAlignment'
+  # 5.0 removed Fluent2PressFace: once dart fix has renamed the type, its member is found on Fluent2PressTarget.
+  - title: "Rename to 'childAlignment'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'faceAlignment'
+      inClass: 'Fluent2PressTarget'
+    changes:
+      - kind: 'rename'
+        newName: 'childAlignment'
   - title: "Rename to 'childAlignment'"
     date: 2026-12-07
     element:
       uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
       constructor: ''
       inClass: 'Fluent2PressFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'faceAlignment'
+        newName: 'childAlignment'
+  # 5.0 removed Fluent2PressFace: once dart fix has renamed the type, its member is found on Fluent2PressTarget.
+  - title: "Rename to 'childAlignment'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2PressTarget'
     changes:
       - kind: 'renameParameter'
         oldName: 'faceAlignment'
@@ -1613,12 +1697,33 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'textStyle'
+  # 5.0 removed Fluent2PartInk: once dart fix has renamed the type, its member is found on Fluent2PartContentStyle.
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      getter: 'words'
+      inClass: 'Fluent2PartContentStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'textStyle'
   - title: "Rename to 'textStyle'"
     date: 2026-12-07
     element:
       uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
       constructor: ''
       inClass: 'Fluent2PartInk'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'words'
+        newName: 'textStyle'
+  # 5.0 removed Fluent2PartInk: once dart fix has renamed the type, its member is found on Fluent2PartContentStyle.
+  - title: "Rename to 'textStyle'"
+    date: 2026-12-07
+    element:
+      uris: ['fluent2_design_parts.dart', 'fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2PartContentStyle'
     changes:
       - kind: 'renameParameter'
         oldName: 'words'

@@ -2,7 +2,6 @@
 // (its margin, spacingHorizontalS), the label 4 past it, and with the label first the words 8 in; the keyboard's focus
 // ring wraps the whole control, indicator and words. A row of tabs keeps its first tab's inset: the first word stands
 // that far in from the row's start, its indicator under it. Left to right and right to left.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -17,20 +16,16 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, route) =>
-          Fluent2Host(brightness: Brightness.light, child: route!),
+      brightness: Brightness.light,
       home: Directionality(
         textDirection: direction,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Padding(
-            padding: const EdgeInsets.all(_edge),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [part],
-            ),
+        child: Padding(
+          padding: const EdgeInsets.all(_edge),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [part],
           ),
         ),
       ),

@@ -156,16 +156,6 @@ double fluent2TextWidth(
   return widest.ceilToDouble();
 }
 
-/// The same as [fluent2TextWidth].
-@Deprecated(
-  'Use fluent2TextWidth. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-double fluent2WordsWidth(
-  BuildContext context,
-  Iterable<String> lines,
-  TextStyle style,
-) => fluent2TextWidth(context, lines, style);
-
 /// The text scale at which each of [lines] in [style] stands whole on one
 /// line in [maxWidth]: the reader's own (at [style]'s size, from [context])
 /// where they fit, else the largest that fits, never under [least]. A

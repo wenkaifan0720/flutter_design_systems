@@ -3,7 +3,6 @@
 // density and the typeface, the field's context menu, the toast with a
 // toaster and without, the dialog, the sheets, the action sheet and the menu.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -11,13 +10,13 @@ Widget _app(
   Widget home, {
   Brightness brightness = Brightness.light,
   bool toaster = false,
-}) => MaterialApp(
+}) => Fluent2App(
   debugShowCheckedModeBanner: false,
   builder: (context, child) => Fluent2Theme(
     data: Fluent2ThemeData.lapis(brightness),
     child: toaster ? Fluent2Toaster(child: child!) : child!,
   ),
-  home: Scaffold(body: home),
+  home: Align(alignment: Alignment.topLeft, child: home),
 );
 
 /// A button that runs [open] with its own context.

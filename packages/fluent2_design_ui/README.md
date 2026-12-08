@@ -115,13 +115,13 @@ Every value Fluent 2 draws is open.
   message:, actions:)` over the whole app; it completes with what it pops, null when dismissed.
 - **Keys, touch and motion.** Tab moves between controls, and the two-tone focus ring shows on light and dark
   backgrounds.
-- **Languages.** `Fluent2App` brings ui_core's shared labels in 30 languages; Fluent's own words are English in any
-  locale (extend `Fluent2LocalizationsEn` for another).
+- **Languages.** `Fluent2App` brings ui_core's shared labels and Flutter's widget words in 30 languages; Fluent's own
+  words are English in any locale (extend `Fluent2LocalizationsEn` for another).
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
-builds on material_ui, cupertino_ui and lucide_icons_flutter.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0 and
+lucide_icons_flutter.
 
 ## Licence and notices
 

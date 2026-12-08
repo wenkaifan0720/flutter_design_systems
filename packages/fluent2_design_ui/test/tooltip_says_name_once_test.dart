@@ -8,7 +8,6 @@ import 'dart:async';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 const _back = ValueKey('back');
 
@@ -22,17 +21,12 @@ Future<SemanticsData> _backNode(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   // A pushed page: its top bar stands a way back at its start.
-  await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => Fluent2Host(child: child!),
-      home: const SizedBox(),
-    ),
-  );
+  await tester.pumpWidget(const Fluent2App(home: SizedBox()));
   unawaited(
     tester
         .state<NavigatorState>(find.byType(Navigator))
         .push(
-          MaterialPageRoute<void>(
+          Fluent2PageRoute<void>(
             builder: (context) => Fluent2Scaffold(
               topBar: Fluent2AppBar(
                 title: const Text('Task'),

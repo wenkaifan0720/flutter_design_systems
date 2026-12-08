@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
@@ -26,10 +25,12 @@ import 'toast.dart';
 /// 24 at a pointer), sets the status bar's text colour, and holds text scaling at
 /// [maxTextScale] (200%), the largest size its parts are laid out for.
 ///
-/// The host follows the platform for behaviour (scroll physics, text
-/// selection, back gestures), the one of the Material theme round it, unless
-/// given a [platform]: a preview drawing one platform's screen on another
-/// device passes the one it draws.
+/// Fluent 2's parts follow the platform in force for behaviour (scroll
+/// physics, a field's selection handles and menu, the page motion and the
+/// swipe back, a finger's tap targets): ui_core's [RawPlatformScope], the
+/// device's unless the host is given a [platform]: a preview drawing one
+/// platform's screen on another device passes the one it draws. What the
+/// device does itself stays the device's.
 /// [Fluent2App] mounts one; under a `MaterialApp`, a `CupertinoApp` or a
 /// `WidgetsApp`, give it the app's `builder:`.
 ///
@@ -59,9 +60,9 @@ class Fluent2Host extends StatelessWidget {
   /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows (scroll physics, text
-  /// selection, back gestures), set on the Material theme round the look;
-  /// null follows the ambient one.
+  /// The platform whose behaviour Fluent 2's parts follow (scroll physics,
+  /// text selection, the page motion), put in a [RawPlatformScope] round
+  /// the look; null follows the ambient one.
   final TargetPlatform? platform;
 
   /// How compact the controls stand, in light and dark mode alike, whatever
@@ -189,15 +190,11 @@ class Fluent2Host extends StatelessWidget {
         ),
       ),
     );
-    // A given platform (a preview's) is the one the app behaves as: the
-    // Material theme round the look carries it to Fluent 2's parts.
+    // A given platform (a preview's) is the one Fluent 2's parts behave as.
     final platform = this.platform;
     return platform == null
         ? themed
-        : Theme(
-            data: Theme.of(context).copyWith(platform: platform),
-            child: themed,
-          );
+        : RawPlatformScope(platform: platform, child: themed);
   }
 
   @override
@@ -255,15 +252,9 @@ class _HostMark extends StatelessWidget {
 /// ```dart
 /// Fluent2MediaBackground(child: bar)
 /// ```
-typedef Fluent2MediaBackground = Fluent2MediaGround;
-
-/// The same as [Fluent2MediaBackground], under its old name.
-@Deprecated(
-  'Use Fluent2MediaBackground. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2MediaGround extends StatelessWidget {
+class Fluent2MediaBackground extends StatelessWidget {
   /// Stands [child] on the media background.
-  const Fluent2MediaGround({required this.child, super.key});
+  const Fluent2MediaBackground({required this.child, super.key});
 
   /// The chrome drawn over the media.
   final Widget child;

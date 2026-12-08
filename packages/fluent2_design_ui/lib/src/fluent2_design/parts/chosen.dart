@@ -46,13 +46,6 @@ Color fluent2ChosenColor(Fluent2Colors c, Fluent2Press press) =>
     ? c.neutralForegroundDisabled
     : c.compoundBrandForeground1;
 
-/// The same as [fluent2ChosenColor].
-@Deprecated(
-  'Use fluent2ChosenColor. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-Color fluent2ChosenInk(Fluent2Colors c, Fluent2Press press) =>
-    fluent2ChosenColor(c, press);
-
 /// [row] with the selection indicator at its leading edge while [chosen],
 /// in [color] when given (Windows' accent), else the brand's stroke and out of
 /// use the disabled text colour.
@@ -62,10 +55,7 @@ Widget fluent2ChosenRow({
   required Fluent2Colors colors,
   required Fluent2Press press,
   Color? color,
-  @Deprecated('Use color. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color? ink,
 }) {
-  color ??= ink;
   if (!chosen) return row;
   return Stack(
     children: [

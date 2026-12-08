@@ -5,13 +5,12 @@
 // right to left.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 const _save = ValueKey('save');
 const _last = ValueKey('last');
 
 Widget _app(Widget body, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
       builder: (context, child) => Directionality(
         textDirection: direction,

@@ -2,6 +2,7 @@
 // colours or the surface it names, room is padding, a rim is a border. plain_names_410.dart calls them as before
 // `dart fix --apply`, plain_names_410.dart.expect as after.
 // ignore_for_file: avoid_print, unused_local_variable, not_enough_positional_arguments, missing_required_argument
+import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_parts.dart';
 
 void calls(
@@ -21,6 +22,9 @@ void calls(
   Fluent2AreaChart a13,
   Fluent2PieChart a14,
 ) {
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(const Fluent2MediaGround(child: SizedBox()));
   print(a0.tintedBackground);
   print(a0.copyWith(tintedBackground: a0.tintedBackground));
   print(Fluent2ThemeData(tintedBackground: a0.tintedBackground));

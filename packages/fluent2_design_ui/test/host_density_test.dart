@@ -5,7 +5,6 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'palette_fixtures.dart';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 Future<Fluent2ThemeData> _theme(
@@ -22,15 +21,12 @@ Future<Fluent2ThemeData> _theme(
   addTearDown(tester.view.reset);
   late Fluent2ThemeData theme;
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => Fluent2Host(
-        light: palette == null ? null : testTheme(palette.id),
-        dark: palette == null ? null : testTheme(palette.id, Brightness.dark),
-        brightness: brightness,
-        density: density,
-        customize: customize,
-        child: child!,
-      ),
+    Fluent2App(
+      light: palette == null ? null : testTheme(palette.id),
+      dark: palette == null ? null : testTheme(palette.id, Brightness.dark),
+      brightness: brightness,
+      density: density,
+      customize: customize,
       home: Builder(
         builder: (context) {
           theme = context.fluent2Theme;

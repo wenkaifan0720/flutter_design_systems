@@ -1,7 +1,7 @@
 name: fluent2_design_ui
 description: >-
   Fluent 2 widgets and themes for Flutter: forms, navigation, data grids and charts in Fluent's colours or your brand's, by day and night, on acrylic with Fluent icons.
-version: 4.1.1
+version: 5.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/fluent2/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/fluent2_design_ui
@@ -31,16 +31,16 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.2.1
-  material_ui: ^1.9.0
-  cupertino_ui: ^1.0.0
+  ui_core: ^3.3.0-dev.3
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
+  cupertino_ui: ^1.0.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
+  material_ui: ^1.9.0
   ui_core_test: ^2.2.0
 
 flutter:

@@ -26,26 +26,6 @@ Widget fluent2Text(
   textScaler: textScaler,
 );
 
-/// The same as [fluent2Text].
-@Deprecated('Use fluent2Text. This was deprecated in fluent2_design_ui 4.1.0.')
-Widget fluent2Words(
-  Widget content, {
-  TextStyle? style,
-  int? maxLines,
-  TextOverflow? overflow,
-  TextAlign? textAlign,
-  bool? softWrap,
-  TextScaler? textScaler,
-}) => fluent2Text(
-  content,
-  style: style,
-  maxLines: maxLines,
-  overflow: overflow,
-  textAlign: textAlign,
-  softWrap: softWrap,
-  textScaler: textScaler,
-);
-
 /// [own], with what the part's style asks of its text ([Fluent2PartContentStyle])
 /// over it.
 TextStyle? fluent2OwnTextStyle(BuildContext context, TextStyle? own) {
@@ -53,13 +33,6 @@ TextStyle? fluent2OwnTextStyle(BuildContext context, TextStyle? own) {
   if (asked == null) return own;
   return own == null ? asked : own.merge(asked);
 }
-
-/// The same as [fluent2OwnTextStyle].
-@Deprecated(
-  'Use fluent2OwnTextStyle. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-TextStyle? fluent2OwnWords(BuildContext context, TextStyle? own) =>
-    fluent2OwnTextStyle(context, own);
 
 class _Words extends StatelessWidget {
   const _Words({

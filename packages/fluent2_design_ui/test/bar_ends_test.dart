@@ -5,7 +5,6 @@
 // every target stays whole on the screen (the floor, 40, under a finger), and a count
 // badge rides the bell's face, not the screen's edge.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -17,10 +16,10 @@ const _width = 390.0;
 
 Widget _screen(RawRoutePresentation presentation, TextDirection direction) {
   final theme = testTheme('lapis', Brightness.light);
-  return MaterialApp(
+  return Fluent2App(
     debugShowCheckedModeBanner: false,
-    builder: (context, route) =>
-        Fluent2Host(light: theme, brightness: Brightness.light, child: route!),
+    light: theme,
+    brightness: Brightness.light,
     home: Directionality(
       textDirection: direction,
       child: Fluent2AccountScope(
@@ -71,10 +70,10 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       try {
         await t.pumpWidget(
-          MaterialApp(
+          const Fluent2App(
             debugShowCheckedModeBanner: false,
-            builder: (context, route) => Fluent2Host(child: route!),
-            home: const Fluent2Scaffold(
+
+            home: Fluent2Scaffold(
               topBar: Fluent2AppBar(title: Text('Home')),
               body: SizedBox(key: ValueKey('column'), height: 40),
             ),

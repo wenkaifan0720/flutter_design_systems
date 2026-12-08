@@ -3,7 +3,6 @@
 // density step is roomier than Fluent's own, comfortable tighter.
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
@@ -19,15 +18,11 @@ void main() {
       final palette = testPalettes[2];
       late Fluent2ThemeData seen;
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, app) => Fluent2Host(
-            light: testTheme((palette).id),
-            dark: testTheme((palette).id, Brightness.dark),
-            brightness: brightness,
-            customize: (theme) =>
-                theme.copyWith(density: Fluent2Density.compact),
-            child: app!,
-          ),
+        Fluent2App(
+          light: testTheme((palette).id),
+          dark: testTheme((palette).id, Brightness.dark),
+          brightness: brightness,
+          customize: (theme) => theme.copyWith(density: Fluent2Density.compact),
           home: Builder(
             builder: (context) {
               seen = context.fluent2Theme;
@@ -47,14 +42,11 @@ void main() {
     tester,
   ) async {
     late Fluent2ThemeData seen;
-    Widget app(RawNamedPalette palette) => MaterialApp(
-      builder: (context, app) => Fluent2Host(
-        light: testTheme((palette).id),
-        dark: testTheme((palette).id, Brightness.dark),
-        brightness: Brightness.light,
-        customize: (theme) => theme.copyWith(density: Fluent2Density.compact),
-        child: app!,
-      ),
+    Widget app(RawNamedPalette palette) => Fluent2App(
+      light: testTheme((palette).id),
+      dark: testTheme((palette).id, Brightness.dark),
+      brightness: Brightness.light,
+      customize: (theme) => theme.copyWith(density: Fluent2Density.compact),
       home: Builder(
         builder: (context) {
           seen = context.fluent2Theme;
@@ -78,12 +70,9 @@ void main() {
     try {
       Future<double> height(Fluent2Density density) async {
         await tester.pumpWidget(
-          MaterialApp(
-            builder: (context, app) => Fluent2Host(
-              brightness: Brightness.light,
-              customize: (theme) => theme.copyWith(density: density),
-              child: app!,
-            ),
+          Fluent2App(
+            brightness: Brightness.light,
+            customize: (theme) => theme.copyWith(density: density),
             home: Center(
               child: Fluent2Button(onPressed: () {}, child: const Text('Save')),
             ),

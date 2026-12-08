@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -328,10 +327,9 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
 
     return ColoredBox(
       color: ground,
-      child: Material(
-        type: MaterialType.transparency,
+      child: DefaultTextStyle(
         // What an app puts here reads Fluent 2's typeface.
-        textStyle: fluent2MaterialBodyStyle(context.fluent2Theme),
+        style: fluent2MaterialBodyStyle(context.fluent2Theme),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -443,10 +441,9 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
       children: parts,
     );
     final pad = room.copyWith(bottom: room.bottom + inset);
-    return Material(
-      type: MaterialType.transparency,
+    return DefaultTextStyle(
       // What an app puts here reads Fluent 2's typeface.
-      textStyle: fluent2MaterialBodyStyle(context.fluent2Theme),
+      style: fluent2MaterialBodyStyle(context.fluent2Theme),
       child: widget.scroll
           ? SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

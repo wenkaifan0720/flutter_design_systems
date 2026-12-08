@@ -4,7 +4,6 @@
 // fill and takes the focus there; a key then rings its row and puts the pointer's fill out. The rows stand 5 in from
 // the menu's outer edge on all four sides (Fluent's 4 inside its 1 px stroke), so no ring or fill touches it.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -28,12 +27,12 @@ Future<void> _stage(WidgetTester t, Widget body) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, navigator) =>
-          Fluent2Host(brightness: Brightness.light, child: navigator!),
-      home: Scaffold(
-        body: Padding(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Align(alignment: Alignment.topLeft, child: body),
         ),

@@ -1,6 +1,5 @@
 // A pressable card's footer buttons keep their own nodes: a screen reader
 // reaches the card, named by its words, and each button apart from it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -36,10 +35,9 @@ void main() {
       final semantics = tester.ensureSemantics();
       final log = <String>[];
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(platform: platform),
-          builder: (context, app) =>
-              Fluent2Host(brightness: Brightness.light, child: app!),
+        Fluent2App(
+          platform: platform,
+          brightness: Brightness.light,
           home: Center(
             child: SizedBox(
               width: 360,

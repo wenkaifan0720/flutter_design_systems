@@ -11,17 +11,11 @@ import '../theme.dart';
 /// The look's own checkbox, radio and switch keep Fluent React's layout (the
 /// indicator 8 in from the start, the ring round the whole control); wrap a
 /// row of your own in this where a design hangs it instead.
-typedef Fluent2HangingIndent = Fluent2HangRoom;
-
-/// The same as [Fluent2HangingIndent], under its old name.
-@Deprecated(
-  'Use Fluent2HangingIndent. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2HangRoom extends StatelessWidget {
+class Fluent2HangingIndent extends StatelessWidget {
   /// The leading indicator's padding hangs in the gutter. When [focused]
   /// is supplied, the ring follows the surface. Set [labelFirst] when the
   /// label already starts on the column's keyline.
-  const Fluent2HangRoom({
+  const Fluent2HangingIndent({
     required this.child,
     this._focused,
     this._labelFirst = false,

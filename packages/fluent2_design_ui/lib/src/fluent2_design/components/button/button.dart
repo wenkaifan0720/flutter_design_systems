@@ -89,29 +89,15 @@ enum Fluent2ButtonShape {
 
 /// The surfaces a button wears in each state: Fluent's button styles, read
 /// from `useButtonStyles` per appearance. Plumbing of the buttons.
-typedef Fluent2ButtonColors = Fluent2ButtonFace;
-
-/// The same as [Fluent2ButtonColors], under its old name.
-@Deprecated(
-  'Use Fluent2ButtonColors. This was deprecated in fluent2_design_ui 4.1.0.',
-)
 @immutable
-final class Fluent2ButtonFace with Diagnosticable {
+final class Fluent2ButtonColors with Diagnosticable {
   /// A typeface of [fill], [stroke], [foreground] and [glyph].
-  const Fluent2ButtonFace({
+  const Fluent2ButtonColors({
     required this.fill,
     required this.stroke,
-    Color? foreground,
-    @Deprecated(
-      'Use foreground. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    Color? ink,
+    required this.foreground,
     required this.glyph,
-  }) : assert(
-         (foreground ?? ink) != null,
-         'Fluent2ButtonColors needs foreground.',
-       ),
-       foreground = foreground ?? ink ?? const Color(0x00000000);
+  });
 
   /// The surface's fill.
   final Color fill;
@@ -121,10 +107,6 @@ final class Fluent2ButtonFace with Diagnosticable {
 
   /// The text colour.
   final Color foreground;
-
-  /// The same as [foreground].
-  @Deprecated('Use foreground. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color get ink => foreground;
 
   /// The glyph's text colour.
   final Color glyph;
@@ -443,21 +425,9 @@ final class Fluent2ButtonMetrics {
   /// [Fluent2ButtonBox] draws the stroke without taking space for it.
   double get sidePadding => side + Fluent2Stroke.thin;
 
-  /// The same as [sidePadding].
-  @Deprecated(
-    'Use sidePadding. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  double get sideRoom => sidePadding;
-
   /// The space from the outer edge to the glyph of a glyph-only button
   /// (Fluent's 1, 5, 7 of padding inside the stroke): the glyph centred.
   double get iconOnlyPadding => (height - glyph) / 2;
-
-  /// The same as [iconOnlyPadding].
-  @Deprecated(
-    'Use iconOnlyPadding. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  double get glyphRoom => iconOnlyPadding;
 
   /// The down chevron a menu button ends in, Fluent's `menuIcon`: 12 on
   /// a small or medium button, 16 on a large, 4 after the text.
@@ -505,9 +475,7 @@ final class Fluent2ButtonMetrics {
 class Fluent2ButtonBox extends StatelessWidget {
   /// A button's box in [colors], [child] centred in it.
   const Fluent2ButtonBox({
-    Fluent2ButtonColors? colors,
-    @Deprecated('Use colors. This was deprecated in fluent2_design_ui 4.1.0.')
-    Fluent2ButtonColors? face,
+    required this.colors,
     required this.radius,
     required this.height,
     required this.child,
@@ -517,41 +485,17 @@ class Fluent2ButtonBox extends StatelessWidget {
     this.border,
     this.side,
     this.shape,
-    CustomPainter? elevationBorder,
-    @Deprecated(
-      'Use elevationBorder. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    CustomPainter? rim,
+    this.elevationBorder,
     super.key,
-  }) : elevationBorder = elevationBorder ?? rim,
-       assert((colors ?? face) != null, 'Fluent2ButtonBox needs colors.'),
-       colors =
-           colors ??
-           face ??
-           const Fluent2ButtonColors(
-             fill: Color(0x00000000),
-             stroke: Color(0x00000000),
-             foreground: Color(0x00000000),
-             glyph: Color(0x00000000),
-           );
+  });
 
   /// WinUI's elevation border, drawn over the box in place of its stroke
   /// (the Windows flavour's buttons at rest and under the pointer); null
   /// draws [side].
   final CustomPainter? elevationBorder;
 
-  /// The same as [elevationBorder].
-  @Deprecated(
-    'Use elevationBorder. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  CustomPainter? get rim => elevationBorder;
-
   /// The fill, stroke and text colours it draws in.
   final Fluent2ButtonColors colors;
-
-  /// The same as [colors].
-  @Deprecated('Use colors. This was deprecated in fluent2_design_ui 4.1.0.')
-  Fluent2ButtonColors get face => colors;
 
   /// The corners.
   final BorderRadiusGeometry radius;
@@ -679,12 +623,8 @@ final class Fluent2ButtonLook {
     this.icon = false,
     this.touch = false,
     double? minTapTargetSize,
-    @Deprecated(
-      'Use minTapTargetSize. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    double? touchFloor,
     this.danger = false,
-  }) : minTapTargetSize = minTapTargetSize ?? touchFloor ?? 24;
+  }) : minTapTargetSize = minTapTargetSize ?? 24;
 
   /// The theme it reads.
   final Fluent2ThemeData t;
@@ -719,12 +659,6 @@ final class Fluent2ButtonLook {
   /// `RawTapTargetScope`'s ([Fluent2Layout.hitTargetOf]), Fluent's 24 unless
   /// an app raises it.
   final double minTapTargetSize;
-
-  /// The same as [minTapTargetSize].
-  @Deprecated(
-    'Use minTapTargetSize. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  double get touchFloor => minTapTargetSize;
 
   /// A loss's button: danger's colours ([Fluent2ButtonColors.of]).
   final bool danger;
@@ -817,12 +751,6 @@ final class Fluent2ButtonLook {
         t.density.paddingDelta,
   );
 
-  /// The same as [sidePadding].
-  @Deprecated(
-    'Use sidePadding. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  double get sideRoom => sidePadding;
-
   bool get _windows => fluent2OnWindows(t);
 
   /// The surface in [states] ([checked] for a toggled button), the style's
@@ -850,11 +778,6 @@ final class Fluent2ButtonLook {
       glyph: ink ?? own.glyph,
     );
   }
-
-  /// The same as [colors].
-  @Deprecated('Use colors. This was deprecated in fluent2_design_ui 4.1.0.')
-  Fluent2ButtonColors face(Set<WidgetState> states, {bool checked = false}) =>
-      colors(states, checked: checked);
 
   /// The border in [states] on [colors]: the style's side, else the surface's
   /// stroke at the theme's regular width.
@@ -928,26 +851,22 @@ final class Fluent2ButtonLook {
   /// button's do.
   Widget box(
     Set<WidgetState> states, {
-    Fluent2ButtonColors? colors,
-    @Deprecated('Use colors. This was deprecated in fluent2_design_ui 4.1.0.')
-    Fluent2ButtonColors? face,
+    required Fluent2ButtonColors colors,
     required Widget child,
     double? minWidth,
     double? width,
     EdgeInsetsGeometry padding = EdgeInsets.zero,
   }) {
-    assert(colors != null || face != null, 'box needs colors.');
-    final drawnColors = (colors ?? face)!;
     return AnimatedFluent2Shape(
       shape: outline(states),
       builder: (context, drawn) => fluent2Sized(
         Fluent2StyleOf(layers, states),
         Fluent2ButtonBox(
-          colors: drawnColors,
+          colors: colors,
           radius: BorderRadius.circular(radius),
           shape: drawn,
           elevationBorder: _rim(states, drawn),
-          side: side(states, drawnColors),
+          side: side(states, colors),
           height: height,
           minWidth: this.minWidth(states, minWidth ?? 0),
           width: width,

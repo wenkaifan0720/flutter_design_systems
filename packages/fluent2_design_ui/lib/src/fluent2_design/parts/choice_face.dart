@@ -7,15 +7,9 @@ import '../components/pressable/pressable.dart' show Fluent2FocusRing;
 /// indicator with its text) at its own width at the start of its row, the
 /// keyboard's focus ring round the whole of it while [focused], as Fluent
 /// React's focus outline wraps the control's root.
-typedef Fluent2ChoiceFocusRing = Fluent2ChoiceFace;
-
-/// The same as [Fluent2ChoiceFocusRing], under its old name.
-@Deprecated(
-  'Use Fluent2ChoiceFocusRing. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2ChoiceFace extends StatelessWidget {
+class Fluent2ChoiceFocusRing extends StatelessWidget {
   /// [child] ringed while [focused].
-  const Fluent2ChoiceFace({
+  const Fluent2ChoiceFocusRing({
     required this.child,
     required this.focused,
     super.key,

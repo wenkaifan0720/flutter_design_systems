@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
@@ -253,10 +252,9 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
           widget.semanticLabel ??
           fluent2PlainText(head) ??
           Fluent2Localizations.of(context).menu,
-      child: Material(
-        type: MaterialType.transparency,
+      child: DefaultTextStyle(
         // What an app puts here reads Fluent 2's typeface.
-        textStyle: fluent2MaterialBodyStyle(context.fluent2Theme),
+        style: fluent2MaterialBodyStyle(context.fluent2Theme),
         child: ConstrainedBox(
           constraints: fluent2Constraints(
             look,
@@ -414,15 +412,9 @@ class _MenuRow<T> extends StatelessWidget {
 /// ([Fluent2MenuLead]: one current row), and the pointer moving over it
 /// takes the focus there. The rows of the menu, the command palette and the
 /// menu bar are this one surface.
-typedef Fluent2MenuRowSurface = Fluent2MenuRowFace;
-
-/// The same as [Fluent2MenuRowSurface], under its old name.
-@Deprecated(
-  'Use Fluent2MenuRowSurface. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2MenuRowFace extends StatelessWidget {
+class Fluent2MenuRowSurface extends StatelessWidget {
   /// A row saying [label], drawn for [states].
-  const Fluent2MenuRowFace({
+  const Fluent2MenuRowSurface({
     this.content,
     super.key,
     required this.label,

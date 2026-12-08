@@ -7,8 +7,6 @@ import 'package:fluent2_design_ui/fluent2_design_parts.dart';
 
 import 'palette_fixtures.dart';
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
-
 // microsoft-ui-xaml (MIT), controls/dev/CommonStyles/Common_themeresources_any.xaml:
 // the Light dictionary's value, then the Default (dark) one's.
 const _sourced = <String, (int, int)>{
@@ -264,9 +262,8 @@ void main() {
   testWidgets('Fluent2Host(flavor:) themes what it holds', (tester) async {
     late Fluent2ThemeData theme;
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) =>
-            Fluent2Host(flavor: Fluent2Flavor.windows, child: child!),
+      Fluent2App(
+        flavor: Fluent2Flavor.windows,
         home: Builder(
           builder: (context) {
             theme = context.fluent2Theme;
@@ -285,13 +282,10 @@ void main() {
     late Fluent2ThemeData theme;
     final id = testPalettes[1].id;
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => Fluent2Host(
-          flavor: Fluent2Flavor.windows,
-          light: testTheme(id, Brightness.light),
-          dark: testTheme(id, Brightness.dark),
-          child: child!,
-        ),
+      Fluent2App(
+        flavor: Fluent2Flavor.windows,
+        light: testTheme(id, Brightness.light),
+        dark: testTheme(id, Brightness.dark),
         home: Builder(
           builder: (context) {
             theme = context.fluent2Theme;
@@ -311,9 +305,9 @@ void main() {
     Fluent2Flavor flavor,
     Widget child,
   ) => tester.pumpWidget(
-    MaterialApp(
-      builder: (context, c) =>
-          Fluent2Host(flavor: flavor, brightness: Brightness.light, child: c!),
+    Fluent2App(
+      flavor: flavor,
+      brightness: Brightness.light,
       home: Center(child: child),
     ),
   );
@@ -505,14 +499,11 @@ void main() {
         'on the other) lays its fill over its own ground', (tester) async {
       final theme = testTheme('lapis', brightness, Fluent2Flavor.windows);
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, c) => Fluent2Host(
-            flavor: Fluent2Flavor.windows,
-            brightness: brightness == Brightness.dark
-                ? Brightness.light
-                : Brightness.dark,
-            child: c!,
-          ),
+        Fluent2App(
+          flavor: Fluent2Flavor.windows,
+          brightness: brightness == Brightness.dark
+              ? Brightness.light
+              : Brightness.dark,
           home: Center(
             child: Fluent2Theme(
               data: theme,

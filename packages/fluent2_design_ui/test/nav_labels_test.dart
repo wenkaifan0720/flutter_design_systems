@@ -3,16 +3,15 @@
 // never at the screen's edge), a row of tabs, a phone top bar's title and a
 // breadcrumb's current place. None is cut or ellipsized; each paragraph is
 // drawn at its natural width, inside its room.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 Widget _host(Widget child, double scale, {Brightness b = Brightness.light}) =>
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, route) => Fluent2Host(brightness: b, child: route!),
+      brightness: b,
       home: Builder(
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context)

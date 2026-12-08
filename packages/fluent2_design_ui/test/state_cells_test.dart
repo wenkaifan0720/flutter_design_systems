@@ -5,7 +5,6 @@ library;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -416,13 +415,13 @@ final _parts = <_Part>[
 
 const _capture = ValueKey('state-cell');
 
-Widget _stage(Brightness brightness, Widget part) => MaterialApp(
+Widget _stage(Brightness brightness, Widget part) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => Fluent2Host(brightness: brightness, child: page!),
+  brightness: brightness,
   home: Builder(
     builder: (context) {
       final ground = context.fluent2Theme.background;
-      return Material(
+      return ColoredBox(
         color: ground,
         child: Center(
           child: RepaintBoundary(

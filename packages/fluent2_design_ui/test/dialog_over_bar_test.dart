@@ -3,7 +3,6 @@
 // dialogs and Material's do (an adopter read the bar as left undimmed).
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -15,9 +14,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) =>
-            Fluent2Host(brightness: Brightness.light, child: child!),
+      Fluent2App(
+        brightness: Brightness.light,
         home: Fluent2AppShell.branches(
           header: const Text('Shelf'),
           destinations: const [

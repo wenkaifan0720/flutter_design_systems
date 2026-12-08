@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,15 +15,16 @@ Future<void> _pump(
   t.view.physicalSize = const Size(390, 844);
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.macOS),
+    Fluent2App(
+      platform: TargetPlatform.macOS,
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),
         child: Fluent2Host(brightness: brightness, child: page!),
       ),
-      home: Scaffold(
-        body: Padding(
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
           padding: const EdgeInsets.all(16),
           child: Align(alignment: Alignment.topLeft, child: child),
         ),

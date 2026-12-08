@@ -2,7 +2,6 @@
 // any scheme an app gives drawn as given, read by every part, eased across
 // with the theme.
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
@@ -19,9 +18,9 @@ const _rounder = RawShapeScheme(
   ),
 );
 
-Widget _app(Fluent2ThemeData theme, Widget child) => MaterialApp(
-  builder: (context, app) =>
-      Fluent2Host(light: theme, brightness: Brightness.light, child: app!),
+Widget _app(Fluent2ThemeData theme, Widget child) => Fluent2App(
+  light: theme,
+  brightness: Brightness.light,
   home: Center(child: child),
 );
 

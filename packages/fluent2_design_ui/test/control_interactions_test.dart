@@ -3,20 +3,20 @@ import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _host(Widget child, {double scale = 1}) => MaterialApp(
+Widget _host(Widget child, {double scale = 1}) => Fluent2App(
   debugShowCheckedModeBanner: false,
   builder: (BuildContext context, Widget? page) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
     child: Fluent2Host(child: page!),
   ),
-  home: Scaffold(
-    body: Padding(padding: const EdgeInsets.all(16), child: child),
+  home: Align(
+    alignment: Alignment.topLeft,
+    child: Padding(padding: const EdgeInsets.all(16), child: child),
   ),
 );
 

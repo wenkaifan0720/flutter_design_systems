@@ -35,12 +35,6 @@ bool fluent2KeepsBorder(Fluent2StyleOf look) => fluent2KeepsSignal(
   (s) => (s.side?.color, s.sideColor),
 );
 
-/// The same as [fluent2KeepsBorder].
-@Deprecated(
-  'Use fluent2KeepsBorder. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-bool fluent2KeepsRim(Fluent2StyleOf look) => fluent2KeepsBorder(look);
-
 /// The border a part draws under [look]: the style's `side`, else its `edge`
 /// colour, else [own], at [width]. In an error or a disabled state [own]'s
 /// colour stays on an app's plain side, at that side's width
@@ -54,10 +48,3 @@ BorderSide fluent2StateBorder(Fluent2StyleOf look, Color own, double width) {
   }
   return side ?? BorderSide(color: look.sideColor ?? own, width: width);
 }
-
-/// The same as [fluent2StateBorder].
-@Deprecated(
-  'Use fluent2StateBorder. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-BorderSide fluent2StateRim(Fluent2StyleOf look, Color own, double width) =>
-    fluent2StateBorder(look, own, width);

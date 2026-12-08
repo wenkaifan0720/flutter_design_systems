@@ -1,7 +1,6 @@
 // An app's change of corners moves across with the host's theme, as day to
 // night does: a control's corner passes through the steps between, never
 // outside Fluent's bands, and arrives; under Reduce Motion at once.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -20,7 +19,7 @@ void main() {
     testWidgets(
       "Fluent 2 to its roundest ${reduce ? 'at once under Reduce Motion' : 'through every frame'}",
       (tester) async {
-        Widget host(RawShapeScheme scheme) => MaterialApp(
+        Widget host(RawShapeScheme scheme) => Fluent2App(
           builder: (context, app) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
             child: Fluent2Host(

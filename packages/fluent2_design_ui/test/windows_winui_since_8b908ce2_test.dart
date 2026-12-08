@@ -1,7 +1,6 @@
 // The Windows flavour keeps WinUI's behaviour as of microsoft-ui-xaml main (since 8b908ce2): the nav pane's places
 // are one Tab stop, and Tab leaves them even when no place is selected (NavigationView, #12824); a press on a tree
 // leaf where a branch draws its chevron selects the leaf (TreeView, #12907).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -11,13 +10,10 @@ Future<void> _pump(WidgetTester t, Widget home) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, route) => Fluent2Host(
-        flavor: Fluent2Flavor.windows,
-        brightness: Brightness.light,
-        child: route!,
-      ),
+      flavor: Fluent2Flavor.windows,
+      brightness: Brightness.light,
       home: home,
     ),
   );

@@ -34,12 +34,6 @@ class Fluent2Layer extends InheritedWidget {
     return around(context) ? fillOf(t) : t.background;
   }
 
-  /// The same as [backgroundOf].
-  @Deprecated(
-    'Use backgroundOf. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  static Color groundOf(BuildContext context) => backgroundOf(context);
-
   @override
   bool updateShouldNotify(Fluent2Layer oldWidget) => false;
 }

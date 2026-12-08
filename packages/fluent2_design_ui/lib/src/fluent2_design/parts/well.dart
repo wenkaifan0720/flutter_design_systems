@@ -11,12 +11,6 @@ import '../theme.dart';
 bool fluent2OnTintedBackground(Fluent2ThemeData t) =>
     t.tintedBackground && t.flavor == Fluent2Flavor.web;
 
-/// The same as [fluent2OnTintedBackground].
-@Deprecated(
-  'Use fluent2OnTintedBackground. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-bool fluent2OnTintedGround(Fluent2ThemeData t) => fluent2OnTintedBackground(t);
-
 /// The fill of a neutral well: a segmented control's track, a filled tag or
 /// a filled circular tab at rest, a neutral tile, in its [press] step (out
 /// of use, [fluent2WellDisabled]).
@@ -76,13 +70,6 @@ Color fluent2WellOverlay(Fluent2ThemeData t, Fluent2Press press) {
           none,
         );
 }
-
-/// The same as [fluent2WellOverlay].
-@Deprecated(
-  'Use fluent2WellOverlay. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-Color fluent2WellWash(Fluent2ThemeData t, Fluent2Press press) =>
-    fluent2WellOverlay(t, press);
 
 /// A filled-darker field's fill: Fluent's `neutralBackground3`. On a
 /// tinted background ([fluent2OnTintedBackground]) in light mode the well a step lighter

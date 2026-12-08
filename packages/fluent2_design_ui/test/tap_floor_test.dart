@@ -6,7 +6,6 @@
 // a group stand the group's gap apart face to face, their targets reaching into the room between (ui_core's
 // RawChipGroup).
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -17,9 +16,8 @@ Future<BuildContext> _pump(WidgetTester t, Widget part) async {
   addTearDown(t.view.reset);
   late BuildContext page;
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => Fluent2Host(child: child!),
       home: Builder(
         builder: (context) {
           page = context;
@@ -238,16 +236,13 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => Fluent2Host(
-          light: Fluent2ThemeData.lapis().copyWith(
-            tapTargets: Fluent2Layout.tapTargets.copyWith(
-              touch: const Size.square(_raised),
-            ),
+      Fluent2App(
+        light: Fluent2ThemeData.lapis().copyWith(
+          tapTargets: Fluent2Layout.tapTargets.copyWith(
+            touch: const Size.square(_raised),
           ),
-          brightness: Brightness.light,
-          child: child!,
         ),
+        brightness: Brightness.light,
         home: Builder(
           builder: (context) {
             page = context;

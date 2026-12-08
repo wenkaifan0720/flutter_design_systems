@@ -1,6 +1,5 @@
 // Examine intermediate frames while controls move, drag or preview a choice.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,10 +7,9 @@ import 'palette_fixtures.dart';
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (BuildContext context, Widget? page) =>
-      Fluent2Host(brightness: Brightness.light, child: page!),
+  brightness: Brightness.light,
   home: Center(child: SizedBox(width: 360, child: child)),
 );
 

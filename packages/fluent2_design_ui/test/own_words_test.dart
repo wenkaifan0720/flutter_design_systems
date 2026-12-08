@@ -37,7 +37,6 @@ Widget _app(Widget page) => WidgetsApp(
   locale: const Locale('de'),
   supportedLocales: RawWidgetsLocalizations.supportedLocales,
   localizationsDelegates: const [_Words(), RawWidgetsLocalizations.delegate],
-  builder: (context, child) => Fluent2Host(child: child!),
   onGenerateRoute: (settings) => PageRouteBuilder<void>(
     settings: settings,
     pageBuilder: (context, _, _) => Center(

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
@@ -353,10 +352,9 @@ class Fluent2Toast extends StatelessWidget {
     final head = title;
     final label = actionLabel;
     final look = Fluent2StyleOf([style, t.toastTheme], const {});
-    return Material(
-      type: MaterialType.transparency,
+    return DefaultTextStyle(
       // What an app puts here reads Fluent 2's typeface.
-      textStyle: fluent2MaterialBodyStyle(context.fluent2Theme),
+      style: fluent2MaterialBodyStyle(context.fluent2Theme),
       child: Fluent2Plate(
         fill: look.backgroundColor ?? t.colors.neutralBackground1,
         side: fluent2Border(

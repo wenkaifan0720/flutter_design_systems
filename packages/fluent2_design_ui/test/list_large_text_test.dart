@@ -2,7 +2,6 @@
 // many lines as it needs, as its title does, rather than being cut after two
 // (a settings page's About line lost its end at 200%). At the regular size it
 // keeps to two lines, and a one-word subtitle (a path) keeps to one.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -21,7 +20,7 @@ Future<RenderParagraph> _subtitle(
   addTearDown(t.view.reset);
   final theme = Fluent2ThemeData.lapis(Brightness.light);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
       builder: (context, route) => MediaQuery(
         data: MediaQuery.of(context)

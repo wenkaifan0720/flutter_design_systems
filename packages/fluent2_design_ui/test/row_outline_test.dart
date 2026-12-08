@@ -9,7 +9,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -181,14 +180,11 @@ void main() {
                 brightness,
               ).copyWith(density: density);
               await t.pumpWidget(
-                MaterialApp(
+                Fluent2App(
                   debugShowCheckedModeBanner: false,
-                  builder: (context, route) => Fluent2Host(
-                    light: theme,
-                    dark: theme,
-                    brightness: brightness,
-                    child: route!,
-                  ),
+                  light: theme,
+                  dark: theme,
+                  brightness: brightness,
                   home: Builder(
                     builder: (context) => RepaintBoundary(
                       key: _shot,

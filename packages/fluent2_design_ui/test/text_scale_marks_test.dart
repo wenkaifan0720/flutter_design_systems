@@ -2,11 +2,10 @@
 // text size, as the words do: at 200% a tag's words, its glyph and its pill,
 // an avatar in a row's register and its initials, and a row's glyph are
 // larger than at 100%; a portrait keeps its size.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _at(double scale, Widget child) => MaterialApp(
+Widget _at(double scale, Widget child) => Fluent2App(
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
     child: Fluent2Host(brightness: Brightness.light, child: app!),

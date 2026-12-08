@@ -7,7 +7,6 @@ library;
 
 import 'dart:async' show unawaited;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawModalDialogRoute;
@@ -22,10 +21,10 @@ Widget _app(
   Widget child, {
   Fluent2Density? density,
   Brightness brightness = Brightness.light,
-}) => MaterialApp(
+}) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (context, route) =>
-      Fluent2Host(density: density, brightness: brightness, child: route!),
+  density: density,
+  brightness: brightness,
   home: Builder(
     builder: (context) => ColoredBox(
       color: context.fluent2Theme.background,
@@ -205,7 +204,7 @@ void main() {
       final t = testTheme(
         palette.id,
         Brightness.dark,
-      ).copyWith(tintedGround: true);
+      ).copyWith(tintedBackground: true);
       for (final ground in [
         t.background,
         t.colors.neutralBackground1,

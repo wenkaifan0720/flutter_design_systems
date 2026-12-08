@@ -1,7 +1,6 @@
 // Right to left: every everyday part mirrors. Each part stands at the start of a 480-wide row, once left to right
 // and once right to left. A mark inside it (its glyph, its words, its end control) must stand at the mirrored place,
 // a glyph that points the reading way must flip, and a slider must run from the reading start.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -15,7 +14,7 @@ Future<void> _pump(WidgetTester t, Widget part, TextDirection d) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
       builder: (context, child) => Directionality(
         textDirection: d,

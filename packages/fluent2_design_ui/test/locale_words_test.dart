@@ -3,10 +3,8 @@
 // no Material or Cupertino words gets material_ui's and cupertino_ui's own
 // translations where they have its language, and English where they do not.
 // A field's selection menu reads them on a phone of each platform.
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:ui_core/ui_core.dart';
 
 /// An app in [locale] with ui_core's and Fluent 2's words alone, a field on
@@ -19,7 +17,6 @@ Widget _app(Locale locale) => WidgetsApp(
     RawWidgetsLocalizations.delegate,
     Fluent2Localizations.delegate,
   ],
-  builder: (context, child) => Fluent2Host(child: child!),
   onGenerateRoute: (settings) => PageRouteBuilder<void>(
     settings: settings,
     pageBuilder: (context, _, _) => Center(
@@ -55,9 +52,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         final field = find.byType(EditableText);
-        final context = tester.element(field);
-        expect(MaterialLocalizations.of(context).copyButtonLabel, copy);
-        expect(CupertinoLocalizations.of(context).copyButtonLabel, copy);
 
         await tester.tap(field);
         await tester.pump();

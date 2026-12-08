@@ -1,15 +1,13 @@
 // A part's words are widgets: a Text draws as the part's own words did, any
 // other widget lays out in their place, and the part's style reaches them.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (BuildContext context, Widget? page) =>
-      Fluent2Host(brightness: Brightness.light, child: page!),
-  home: Scaffold(body: Center(child: child)),
+  brightness: Brightness.light,
+  home: Center(child: child),
 );
 
 const _ink = Color(0xFF123456);

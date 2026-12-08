@@ -3,7 +3,6 @@
 // controllers empties the form after a save, errors and all.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<BuildContext> _pump(
   WidgetTester tester,
@@ -11,8 +10,7 @@ Future<BuildContext> _pump(
 ) async {
   late BuildContext form;
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => Fluent2Host(child: child!),
+    Fluent2App(
       home: Fluent2Scaffold(
         body: Fluent2Form(
           child: Builder(

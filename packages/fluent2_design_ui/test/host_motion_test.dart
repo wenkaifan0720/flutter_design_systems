@@ -1,6 +1,5 @@
 // The host eases a change of palette and of day to night over Fluent's
 // durationNormal, every token at once, and cuts at once under Reduce Motion.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palette_fixtures.dart';
@@ -12,7 +11,7 @@ Widget _app({
   required RawNamedPalette palette,
   required Brightness brightness,
   bool reduceMotion = false,
-}) => MaterialApp(
+}) => Fluent2App(
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
     child: Fluent2Host(

@@ -132,13 +132,8 @@ class Fluent2Pressable extends StatelessWidget {
     this.statesController,
     this.padded = true,
     AlignmentGeometry? childAlignment,
-    @Deprecated(
-      'Use childAlignment. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    AlignmentGeometry? faceAlignment,
     this.mergeSemantics = true,
-  }) : childAlignment =
-           childAlignment ?? faceAlignment ?? AlignmentDirectional.center,
+  }) : childAlignment = childAlignment ?? AlignmentDirectional.center,
        assert(
          (child == null) != (builder == null),
          'a pressable draws a child or a builder, one of the two',
@@ -238,12 +233,6 @@ class Fluent2Pressable extends StatelessWidget {
   /// presses joined as one control (a tag and its dismiss), each against
   /// the other so no gap opens between them.
   final AlignmentGeometry childAlignment;
-
-  /// The same as [childAlignment].
-  @Deprecated(
-    'Use childAlignment. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  AlignmentGeometry get faceAlignment => childAlignment;
 
   /// Whether every node inside comes to the press's one node, as a
   /// button's should. False keeps the press a container that merges no node
@@ -429,15 +418,9 @@ class Fluent2Pressable extends StatelessWidget {
 /// What a [Fluent2Pressable] draws round its surface in [states]: Fluent's
 /// focus indicator while the keyboard holds it, and the tap target. A radio
 /// standing on Flutter's `RawRadio` draws it too, so both look alike.
-typedef Fluent2PressTarget = Fluent2PressFace;
-
-/// The same as [Fluent2PressTarget], under its old name.
-@Deprecated(
-  'Use Fluent2PressTarget. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2PressFace extends StatelessWidget {
+class Fluent2PressTarget extends StatelessWidget {
   /// [child] ringed and padded for [states].
-  const Fluent2PressFace({
+  const Fluent2PressTarget({
     super.key,
     required this.states,
     required this.child,
@@ -447,12 +430,7 @@ class Fluent2PressFace extends StatelessWidget {
     this.ring = true,
     this.padded = true,
     AlignmentGeometry? childAlignment,
-    @Deprecated(
-      'Use childAlignment. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    AlignmentGeometry? faceAlignment,
-  }) : childAlignment =
-           childAlignment ?? faceAlignment ?? AlignmentDirectional.center;
+  }) : childAlignment = childAlignment ?? AlignmentDirectional.center;
 
   /// The press's states: the ring shows while they hold
   /// [WidgetState.focused].
@@ -478,12 +456,6 @@ class Fluent2PressFace extends StatelessWidget {
 
   /// See [Fluent2Pressable.childAlignment].
   final AlignmentGeometry childAlignment;
-
-  /// The same as [childAlignment].
-  @Deprecated(
-    'Use childAlignment. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  AlignmentGeometry get faceAlignment => childAlignment;
 
   @override
   Widget build(BuildContext context) {

@@ -107,15 +107,11 @@ class Fluent2Sparkline extends StatelessWidget {
     this.area = false,
     this.height = 32,
     this.width,
-    Color? background,
-    @Deprecated(
-      'Use background. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    Color? ground,
+    this.background,
     this.semanticLabel,
     this.style,
     super.key,
-  }) : background = background ?? ground;
+  });
 
   /// The values, oldest first.
   final List<double> values;
@@ -135,10 +131,6 @@ class Fluent2Sparkline extends StatelessWidget {
   /// The colour it stands on (the ring round the last point); null is the
   /// surface.
   final Color? background;
-
-  /// The same as [background].
-  @Deprecated('Use background. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color? get ground => background;
 
   /// What it shows ("Files shared this week").
   final String? semanticLabel;

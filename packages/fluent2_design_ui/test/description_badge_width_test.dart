@@ -3,14 +3,13 @@
 // the whole row.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   for (final rtl in [false, true]) {
     testWidgets('a badge in a description keeps its width '
         '(${rtl ? 'rtl' : 'ltr'})', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        Fluent2App(
           builder: (context, app) => Directionality(
             textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
             child: Fluent2Host(brightness: Brightness.light, child: app!),

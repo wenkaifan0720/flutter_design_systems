@@ -2,7 +2,6 @@
 // danger's solid, with its hover and pressed steps; another appearance in
 // danger's ink on its own face, so a dialog's Discard beside its Save reads
 // as the loss it is. Out of use it wears the disabled greys.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/button/button.dart'
@@ -86,7 +85,7 @@ void main() {
   ) async {
     final theme = Fluent2ThemeData.lapis();
     await tester.pumpWidget(
-      MaterialApp(
+      Fluent2App(
         debugShowCheckedModeBanner: false,
         builder: (context, route) => Fluent2Theme(
           data: theme,

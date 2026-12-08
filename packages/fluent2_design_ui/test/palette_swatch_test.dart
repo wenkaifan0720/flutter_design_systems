@@ -2,7 +2,6 @@
 /// it stands, quiet to a screen reader beside its name.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
@@ -10,10 +9,9 @@ import 'palette_fixtures.dart';
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _app(Widget child, Brightness brightness) => MaterialApp(
+Widget _app(Widget child, Brightness brightness) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (context, route) =>
-      Fluent2Host(brightness: brightness, child: route!),
+  brightness: brightness,
   home: Builder(
     builder: (context) => ColoredBox(
       color: context.fluent2Theme.background,

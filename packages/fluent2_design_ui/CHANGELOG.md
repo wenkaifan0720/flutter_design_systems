@@ -1,3 +1,81 @@
+## 5.0.0
+
+Fluent 2 on ui_core alone, without Material: fluent2_design_ui no longer depends on material_ui or cupertino_ui,
+`Fluent2App` and `Fluent2Theme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated are
+gone. Nothing Fluent 2 draws changes. Fluent 2 joins the family's 5.0, its one planned major: every breaking change is
+here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `Fluent2App` and `Fluent2Theme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `Fluent2App` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const Fluent2App(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: InboxPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** fluent2_design_ui depends on ui_core and lucide_icons_flutter; an app that
+  used material_ui or cupertino_ui through fluent2_design_ui names them in its own pubspec.
+- **`Fluent2Scaffold`, `Fluent2Dialog`, `Fluent2SheetCard`, the menus and `Fluent2Toast` lay no Material under what they
+  hold.** 4.x put a transparent Material round it, so a Material widget there (an `InkWell`, a `ListTile`) found one;
+  5.0 gives it the same text style and nothing else. Put a `Material(type: MaterialType.transparency)` round such
+  widgets.
+- **`Fluent2Host(platform:)` and `Fluent2App(platform:)` are Fluent 2's own.** 4.x put a Material `Theme` with the
+  platform round the app, and Fluent 2's parts read Material's `ThemeData.platform`, so an app's `MaterialApp(theme:
+  ThemeData(platform: ...))` moved them too; 5.0 puts ui_core's `RawPlatformScope`, and Fluent 2's parts follow it
+  alone: a control's tap target (padded for a touch), the page motion of `Fluent2PageRoute` and `Fluent2Page` and their
+  swipe back on iOS, the scroll physics and a desktop's scroll bar, and a field's selection handles. An app that names
+  its platform in its `ThemeData` gives it to `Fluent2Host(platform:)` or `Fluent2App(platform:)` too. What the device
+  does itself does not follow it: the system back gesture, the soft keyboard and Flutter's text-editing shortcuts stay
+  the device's. The app's own Material widgets follow their `ThemeData.platform`.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `Fluent2ButtonFace`,
+  `Fluent2BadgeFace`, `Fluent2TagFace` and `Fluent2FieldFace` are `Fluent2ButtonColors`, `Fluent2BadgeColors`,
+  `Fluent2TagColors` and `Fluent2FieldColors`, and `face` on `Fluent2ButtonLook` and `Fluent2ButtonBox` is `colors`;
+  `fluent2FieldFace` and `fluent2FlyoutFace` are `fluent2FieldColors` and `fluent2FlyoutColors`; `Fluent2OptionFace`,
+  `Fluent2MenuRowFace`, `Fluent2TabFace` and `Fluent2PaneItemFace` end in `Surface`; `Fluent2PressFace` is
+  `Fluent2PressTarget`, `Fluent2ChoiceFace` is `Fluent2ChoiceFocusRing`, `faceAlignment` is `childAlignment`,
+  `Fluent2Layout.touchFace` is `controlExtent` and `fluent2FaceSize` is `fluent2IndicatorSize`; the `ink` of
+  `Fluent2ToneColors` and of the button, badge and tag colours is `foreground`; `Fluent2PartInk` is
+  `Fluent2PartContentStyle` (its `words` is `textStyle`); `fluent2PlaceholderInk`, `fluent2ChosenInk` and
+  `fluent2EasedInks` are `fluent2PlaceholderColor`, `fluent2ChosenColor` and `fluent2EasedColors`; `Fluent2MediaGround`
+  is `Fluent2MediaBackground`, `Fluent2ThemeData.tintedGround` is `tintedBackground`, `Fluent2Layer.groundOf` is
+  `backgroundOf`, the charts' `ground` is `background`, and `fluent2OnTintedGround` and `fluent2SolidGround` end in
+  `Background`; `fluent2Rim`, `fluent2StateRim` and `fluent2KeepsRim` are `fluent2Border`, `fluent2StateBorder` and
+  `fluent2KeepsBorder`; `Fluent2WinRim`, `Fluent2WinRimPainter` and `Fluent2ButtonBox.rim` are
+  `Fluent2WinElevationBorder`, `Fluent2WinElevationBorderPainter` and `elevationBorder`; `sideRoom` and `glyphRoom` are
+  `sidePadding` and `iconOnlyPadding`, `Fluent2HangRoom` is `Fluent2HangingIndent`, and `touchFloor` and `tapFloorOf`
+  are `minTapTargetSize` and `minTapTargetOf`; `fluent2Words`, `fluent2OwnWords`, `fluent2WordsWidth`,
+  `fluent2TouchWordsLine` and `fluent2OwnWord` are `fluent2Text`, `fluent2OwnTextStyle`, `fluent2TextWidth`,
+  `fluent2TouchTextLine` and `fluent2LocalizedString`, `menuItemWordsInset` is `menuItemTextInset`, and
+  `fluent2WellWash` is `fluent2WellOverlay`. The renamed classes are classes now, no longer typedefs.
+- **`fluent2MaterialWords` and `fluent2CupertinoWords` are gone** (deprecated in 4.1.0), with no replacement: the
+  delegates above are what an app with Material or Cupertino widgets gives.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x's `Fluent2App` gave them in English, read right
+  to left in Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu; a reorderable list's actions, say, are now read in the
+  reader's language. `Fluent2App` gives ui_core's `RawWidgetsLocalizations.delegates`; an app on a `WidgetsApp` with
+  `Fluent2Host` adds them to its `localizationsDelegates`.
+- **Required again.** `Fluent2ButtonBox(colors:)`, `Fluent2ButtonLook.box(colors:)` and `foreground:` of
+  `Fluent2ToneColors`, `Fluent2ButtonColors`, `Fluent2TagColors` and `Fluent2BadgeColors` are required, as their old
+  names were in 4.0.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

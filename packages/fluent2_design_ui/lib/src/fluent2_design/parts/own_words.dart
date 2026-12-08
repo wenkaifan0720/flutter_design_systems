@@ -17,12 +17,3 @@ String? fluent2LocalizedString(
       (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
   return english || own != word(const Fluent2LocalizationsEn()) ? own : null;
 }
-
-/// The same as [fluent2LocalizedString].
-@Deprecated(
-  'Use fluent2LocalizedString. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-String? fluent2OwnWord(
-  BuildContext context,
-  String Function(Fluent2Localizations words) word,
-) => fluent2LocalizedString(context, word);

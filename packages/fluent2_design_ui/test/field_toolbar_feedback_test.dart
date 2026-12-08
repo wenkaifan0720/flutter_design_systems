@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -17,7 +16,7 @@ Widget _host(
     size: Size(width, 844),
     textScaler: TextScaler.linear(textScale),
   ),
-  child: MaterialApp(
+  child: Fluent2App(
     debugShowCheckedModeBanner: false,
     builder: (context, page) => Directionality(
       textDirection: direction,

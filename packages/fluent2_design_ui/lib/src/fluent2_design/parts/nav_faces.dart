@@ -24,15 +24,9 @@ import 'words.dart';
 
 /// A phone tab bar's tab in [states]: its [icon] over its [label] at the
 /// bar's shared [scale], the brand's mark along the top while [selected].
-typedef Fluent2TabSurface = Fluent2TabFace;
-
-/// The same as [Fluent2TabSurface], under its old name.
-@Deprecated(
-  'Use Fluent2TabSurface. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2TabFace extends StatelessWidget {
+class Fluent2TabSurface extends StatelessWidget {
   /// The tab showing [icon] over [label].
-  const Fluent2TabFace({
+  const Fluent2TabSurface({
     this.content,
     super.key,
     required this.icon,
@@ -154,15 +148,9 @@ class Fluent2TabFace extends StatelessWidget {
 /// A nav pane's item in [states]: 40 tall, its glyph 20 and 16 before its
 /// [label], a subtle fill under the pointer and while [selected], the
 /// selection indicator at its start; [collapsed], the glyph alone.
-typedef Fluent2PaneItemSurface = Fluent2PaneItemFace;
-
-/// The same as [Fluent2PaneItemSurface], under its old name.
-@Deprecated(
-  'Use Fluent2PaneItemSurface. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2PaneItemFace extends StatelessWidget {
+class Fluent2PaneItemSurface extends StatelessWidget {
   /// The item showing [icon] and [label].
-  const Fluent2PaneItemFace({
+  const Fluent2PaneItemSurface({
     this.content,
     super.key,
     required this.icon,

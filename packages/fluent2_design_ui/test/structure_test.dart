@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,14 +8,15 @@ Widget _host(
   Widget child, {
   Brightness brightness = Brightness.light,
   double scale = 1,
-}) => MaterialApp(
+}) => Fluent2App(
   debugShowCheckedModeBanner: false,
   builder: (BuildContext context, Widget? page) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
     child: Fluent2Host(brightness: brightness, child: page!),
   ),
-  home: Scaffold(
-    body: SingleChildScrollView(
+  home: Align(
+    alignment: Alignment.topLeft,
+    child: SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: child,
     ),

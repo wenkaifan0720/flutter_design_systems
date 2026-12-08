@@ -59,15 +59,6 @@ enum Fluent2FlyoutSize {
   final double arrow;
 }
 
-/// The same as [fluent2FlyoutColors].
-@Deprecated(
-  'Use fluent2FlyoutColors. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-(Color, Color, Color) fluent2FlyoutFace(
-  Fluent2ThemeData t,
-  Fluent2FlyoutAppearance appearance,
-) => fluent2FlyoutColors(t, appearance);
-
 /// The fill and the text colour of a flyout's [appearance] in [t], and its edge
 /// (a hairline on the dark neutral surface, as the menu draws one). A
 /// neutral flyout is the menu's surface, so it takes its `fill`,

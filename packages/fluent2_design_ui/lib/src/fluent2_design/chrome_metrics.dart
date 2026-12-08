@@ -235,12 +235,6 @@ abstract final class Fluent2ChromeMetrics {
   /// The space at either side of a menu item's words.
   static const double menuItemTextInset = 2;
 
-  /// The same as [menuItemTextInset].
-  @Deprecated(
-    'Use menuItemTextInset. This was deprecated in fluent2_design_ui 4.1.0.',
-  )
-  static const double menuItemWordsInset = menuItemTextInset;
-
   // --- states -----------------------------------------------------------------
 
   /// A state's glyph (48) 16 over its title, the text 4 under the title,

@@ -1,7 +1,6 @@
 // A tooltip's message joins the tipped key's own semantics node, as the
 // published tooltip made it: a screen reader hears the key's name, its tip
 // and that it is a button together, and no node round it takes the tip.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -45,19 +44,16 @@ void main() {
       final semantics = tester.ensureSemantics();
       const tip = 'Share with your team';
       await tester.pumpWidget(
-        MaterialApp(
+        Fluent2App(
           debugShowCheckedModeBanner: false,
-          builder: (BuildContext context, Widget? page) =>
-              Fluent2Host(brightness: Brightness.light, child: page!),
-          home: Material(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Files'),
-                  Fluent2Tooltip(message: tip, child: key),
-                ],
-              ),
+          brightness: Brightness.light,
+          home: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Files'),
+                Fluent2Tooltip(message: tip, child: key),
+              ],
             ),
           ),
         ),

@@ -2,7 +2,6 @@
 // left, every gallery page lays out at text scale 2.0 (the 200% a reader may ask for), and the main gallery pages meet
 // the tap-target guidelines by day and by night.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'gallery_support.dart';
@@ -13,7 +12,7 @@ void _noop() {}
 void _drop(Object? _) {}
 
 /// [part] at the reading start of a phone's page, in [direction].
-Widget _app(TextDirection direction, Widget part) => MaterialApp(
+Widget _app(TextDirection direction, Widget part) => Fluent2App(
   debugShowCheckedModeBanner: false,
   builder: (context, child) => Directionality(
     textDirection: direction,

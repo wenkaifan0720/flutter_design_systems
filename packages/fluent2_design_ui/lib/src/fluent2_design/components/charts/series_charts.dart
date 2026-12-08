@@ -604,12 +604,8 @@ class Fluent2LineChart extends StatelessWidget {
     this.semanticLabel,
     this.height = 200,
     this.valueLabel,
-    Color? background,
-    @Deprecated(
-      'Use background. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    Color? ground,
-  }) : background = background ?? ground;
+    this.background,
+  });
 
   /// The lines.
   final List<Fluent2ChartSeries> series;
@@ -628,10 +624,6 @@ class Fluent2LineChart extends StatelessWidget {
 
   /// The colour it stands on (the marks' ring); null is the surface.
   final Color? background;
-
-  /// The same as [background].
-  @Deprecated('Use background. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color? get ground => background;
 
   /// How it looks over its component theme
   /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
@@ -697,12 +689,8 @@ class Fluent2AreaChart extends StatelessWidget {
     this.semanticLabel,
     this.height = 200,
     this.valueLabel,
-    Color? background,
-    @Deprecated(
-      'Use background. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    Color? ground,
-  }) : background = background ?? ground;
+    this.background,
+  });
 
   /// The areas.
   final List<Fluent2ChartSeries> series;
@@ -721,10 +709,6 @@ class Fluent2AreaChart extends StatelessWidget {
 
   /// The colour it stands on (the marks' ring); null is the surface.
   final Color? background;
-
-  /// The same as [background].
-  @Deprecated('Use background. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color? get ground => background;
 
   /// How it looks over its component theme
   /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
@@ -816,12 +800,8 @@ class Fluent2PieChart extends StatefulWidget {
     this.size = 160,
     this.thickness = 24,
     this.center,
-    Color? background,
-    @Deprecated(
-      'Use background. This was deprecated in fluent2_design_ui 4.1.0.',
-    )
-    Color? ground,
-  }) : background = background ?? ground;
+    this.background,
+  });
 
   /// The parts, largest first reads best.
   final List<Fluent2PieSlice> slices;
@@ -840,10 +820,6 @@ class Fluent2PieChart extends StatefulWidget {
 
   /// The colour it stands on; null is the surface.
   final Color? background;
-
-  /// The same as [background].
-  @Deprecated('Use background. This was deprecated in fluent2_design_ui 4.1.0.')
-  Color? get ground => background;
 
   /// How it looks over its component theme
   /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and

@@ -98,10 +98,3 @@ Size fluent2IndicatorSize(Fluent2StyleOf look, Size own, {bool least = true}) {
     side(own.height, fixed?.height, lowest?.height, most?.height),
   );
 }
-
-/// The same as [fluent2IndicatorSize].
-@Deprecated(
-  'Use fluent2IndicatorSize. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-Size fluent2FaceSize(Fluent2StyleOf look, Size own, {bool least = true}) =>
-    fluent2IndicatorSize(look, own, least: least);

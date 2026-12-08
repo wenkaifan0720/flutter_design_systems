@@ -10,7 +10,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
@@ -40,13 +39,6 @@ double fluent2TouchTextLine(BuildContext context, TextStyle? style) =>
     MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 14) *
         (style?.height ?? 1) +
     2 * Fluent2ChromeMetrics.hairline;
-
-/// The same as [fluent2TouchTextLine].
-@Deprecated(
-  'Use fluent2TouchTextLine. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-double fluent2TouchWordsLine(BuildContext context, TextStyle? style) =>
-    fluent2TouchTextLine(context, style);
 
 /// A field's surface, Fluent's Input `appearance`: [outline] the default (the
 /// surface inside a 1 stroke whose bottom is the accessible stroke),
@@ -418,7 +410,7 @@ class Fluent2FieldEditor extends StatelessWidget {
         keyboardAppearance: t.brightness,
         contextMenuBuilder: Fluent2FieldContextMenu.editable,
         selectionControls: Fluent2TextSelectionControls.forPlatform(
-          Theme.of(context).platform,
+          RawPlatformScope.of(context),
         ),
         magnifierConfiguration: Fluent2TextMagnifier.configuration,
         hintText: hintWidget == null ? hint : fluent2PlainText(hintWidget),
@@ -643,12 +635,6 @@ class Fluent2WebBaseline extends StatelessWidget {
 /// One field surface: its fill, its side strokes and its bottom stroke.
 typedef Fluent2FieldColors = ({Color fill, Color side, Color bottom});
 
-/// The same as [Fluent2FieldColors].
-@Deprecated(
-  'Use Fluent2FieldColors. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-typedef Fluent2FieldFace = Fluent2FieldColors;
-
 /// A field's placeholder text colour: Fluent's `neutralForeground4` on a field
 /// with a fill of its own, `neutralForeground3` on the underline field,
 /// whose words stand on the page, and on the filled-darker field, whose
@@ -666,15 +652,6 @@ Color fluent2PlaceholderColor(
           appearance == Fluent2InputAppearance.filledDarker
     ? t.colors.neutralForeground3
     : t.colors.neutralForeground4;
-
-/// The same as [fluent2PlaceholderColor].
-@Deprecated(
-  'Use fluent2PlaceholderColor. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-Color fluent2PlaceholderInk(
-  Fluent2ThemeData t,
-  Fluent2InputAppearance appearance,
-) => fluent2PlaceholderColor(t, appearance);
 
 /// The surface of a field in [appearance] at rest, under the pointer
 /// ([hover]), focused or pressed ([active]), disabled, or invalid, as
@@ -769,26 +746,6 @@ Fluent2FieldColors fluent2FieldColors(
       return (fill: fill, side: stroke, bottom: stroke);
   }
 }
-
-/// The same as [fluent2FieldColors].
-@Deprecated(
-  'Use fluent2FieldColors. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-Fluent2FieldColors fluent2FieldFace(
-  Fluent2ThemeData t,
-  Fluent2InputAppearance appearance, {
-  required bool enabled,
-  bool hover = false,
-  bool active = false,
-  bool invalid = false,
-}) => fluent2FieldColors(
-  t,
-  appearance,
-  enabled: enabled,
-  hover: hover,
-  active: active,
-  invalid: invalid,
-);
 
 /// Fluent's field frame: the surface's fill at the field's corner (4; none
 /// for [Fluent2InputAppearance.underline], which draws its bottom stroke
@@ -1845,15 +1802,9 @@ class Fluent2OptionRow extends StatelessWidget {
 /// words and the second word, the subtle fill under the pointer, the ring
 /// while it is [highlighted]; while [selected], the brand fill and pill.
 /// Plumbing of the listboxes.
-typedef Fluent2OptionSurface = Fluent2OptionFace;
-
-/// The same as [Fluent2OptionSurface], under its old name.
-@Deprecated(
-  'Use Fluent2OptionSurface. This was deprecated in fluent2_design_ui 4.1.0.',
-)
-class Fluent2OptionFace extends StatelessWidget {
+class Fluent2OptionSurface extends StatelessWidget {
   /// The surface of a listbox row for [label] in [states].
-  const Fluent2OptionFace({
+  const Fluent2OptionSurface({
     this.content,
     required this.label,
     required this.selected,

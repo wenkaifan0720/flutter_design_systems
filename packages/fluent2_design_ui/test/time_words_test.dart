@@ -24,7 +24,6 @@ Widget _app(
   locale: locale,
   supportedLocales: [locale],
   localizationsDelegates: delegates,
-  builder: (context, child) => Fluent2Host(child: child!),
   onGenerateRoute: (settings) => PageRouteBuilder<void>(
     settings: settings,
     pageBuilder: (context, _, _) => Center(

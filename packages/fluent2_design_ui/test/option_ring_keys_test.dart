@@ -2,7 +2,6 @@
 // as a select's options do: a list a press opened marks its chosen option
 // alone (pill, check and tint), never with a ring that reads as the keys'
 // place on it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -20,12 +19,13 @@ Future<void> _pump(WidgetTester t, Widget field) async {
   t.view.physicalSize = const Size(800, 600);
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    Fluent2App(
       debugShowCheckedModeBanner: false,
       builder: (context, route) =>
           Fluent2Theme(data: Fluent2ThemeData.lapis(), child: route!),
-      home: Scaffold(
-        body: Padding(
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
           padding: const EdgeInsets.all(16),
           child: Align(
             alignment: Alignment.topLeft,

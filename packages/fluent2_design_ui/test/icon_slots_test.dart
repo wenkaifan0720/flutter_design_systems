@@ -2,20 +2,16 @@
 // theme's iconFill ask.
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-Widget _host(Widget child, {Fluent2IconFill? fill}) => MaterialApp(
+Widget _host(Widget child, {Fluent2IconFill? fill}) => Fluent2App(
   debugShowCheckedModeBanner: false,
-  builder: (BuildContext context, Widget? page) => Fluent2Host(
-    light: fill == null
-        ? null
-        : Fluent2ThemeData.lapis().copyWith(iconFill: fill),
-    brightness: Brightness.light,
-    child: page!,
-  ),
-  home: Scaffold(body: Center(child: child)),
+  light: fill == null
+      ? null
+      : Fluent2ThemeData.lapis().copyWith(iconFill: fill),
+  brightness: Brightness.light,
+  home: Center(child: child),
 );
 
 IconData _drawn(WidgetTester t) => t.widget<Icon>(find.byType(Icon)).icon!;
