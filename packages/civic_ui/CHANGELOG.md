@@ -34,9 +34,11 @@ still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` c
 - **No material_ui and no cupertino_ui.** civic_ui depends on ui_core, lucide_icons_flutter and url_launcher; an app
   that used material_ui or cupertino_ui through civic_ui names them in its own pubspec.
 - **`CivicHost(platform:)` and `CivicApp(platform:)` are Civic's own.** 4.x put a Material `Theme` with the platform
-  round the app; 5.0 puts ui_core's `RawPlatformScope`, and Civic's parts follow it (scrolling and the scroll bar, a
-  field's handles and menu, the swipe back), where 4.x's followed the device. The app's own Material widgets follow
-  their `ThemeData.platform`; give it there too.
+  round the app, which only Material's widgets read; 5.0 puts ui_core's `RawPlatformScope`, and Civic's own parts follow
+  it as Material's follow `ThemeData.platform`: the scroll physics and a desktop's scroll bar, a field's selection
+  handles, menu and magnifier, and `CivicPageRoute`'s swipe back on iOS. In 4.x these followed the device. What the
+  device does itself does not follow it: the system back gesture, the soft keyboard and Flutter's text-editing
+  shortcuts stay the device's. The app's own Material widgets follow their `ThemeData.platform`; give it there too.
 - **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `CivicFace`,
   `CivicButtonFace`, `CivicChoiceFace`, `CivicOptionFace`, `CivicLinkFace`, `CivicFacePainter` and `CivicFitWords` are
   `CivicSurface`, `CivicButtonSurface`, `CivicChoiceSurface`, `CivicOptionContent`, `CivicLinkText`,

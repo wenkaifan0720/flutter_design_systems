@@ -130,7 +130,7 @@ class CivicTextSelectionMenu extends StatelessWidget {
 /// none, as a pointer selects by dragging.
 ///
 /// ```dart
-/// RawTextField(selectionControls: CivicTextSelectionControls.forPlatform(defaultTargetPlatform))
+/// RawTextField(selectionControls: CivicTextSelectionControls.forPlatform(RawPlatformScope.of(context)))
 /// ```
 abstract final class CivicTextSelectionControls {
   /// The handles for a phone or a tablet.
@@ -189,8 +189,8 @@ class CivicTextMagnifier extends StatelessWidget {
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The lens on Android and iOS, none elsewhere (the platform in force,
+  /// [RawPlatformScope.of]): a field's `magnifierConfiguration`.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -198,7 +198,7 @@ class CivicTextMagnifier extends StatelessWidget {
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) => switch (defaultTargetPlatform) {
+  ) => switch (RawPlatformScope.of(context)) {
     TargetPlatform.android || TargetPlatform.iOS => CivicTextMagnifier(
       magnifierInfo: magnifierInfo,
       controller: controller,

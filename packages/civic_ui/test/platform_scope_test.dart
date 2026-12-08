@@ -44,6 +44,20 @@ class _HomeState extends State<_Home> {
   );
 }
 
+// Whether the field's magnifier builder gives a lens at the field.
+bool _lens(WidgetTester tester) {
+  final context = tester.element(find.byType(EditableText));
+  final controller = MagnifierController();
+  final info = ValueNotifier(MagnifierInfo.empty);
+  addTearDown(info.dispose);
+  return CivicTextMagnifier.configuration.magnifierBuilder(
+        context,
+        controller,
+        info,
+      ) !=
+      null;
+}
+
 void main() {
   testWidgets('given iOS on an Android device, the parts behave as on iOS', (
     tester,
@@ -61,6 +75,7 @@ void main() {
       tester.widget<EditableText>(find.byType(EditableText)).selectionControls,
       same(CivicTextSelectionControls.forPlatform(TargetPlatform.iOS)),
     );
+    expect(_lens(tester), isTrue);
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text('Second'), findsOneWidget);
@@ -81,6 +96,7 @@ void main() {
       isNot(same(CivicTextSelectionControls.touch)),
     );
     expect(RawPlatformScope.of(list), TargetPlatform.macOS);
+    expect(_lens(tester), isFalse);
     expect(find.byType(RawScrollbar), findsWidgets);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
