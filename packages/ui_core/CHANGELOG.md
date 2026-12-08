@@ -1,3 +1,19 @@
+## 3.3.0-dev.4
+
+A pre-release of 3.3.0. Nothing breaks.
+
+### Added
+
+- `RawTextFieldDetails.style`, the style the field draws its text in, for its frame.
+
+### Fixed
+
+- `RawTextFieldHint` draws the hint in the field's text style under the hint's own, as `TextField` merges its hint
+  style on its text style and `CupertinoTextField` its placeholder style: a hint with no size of its own is the text's
+  size.
+- `RawTextField`'s diagnostics name `keyboardAppearance` and a field the user can't select as `TextField`'s do
+  (`keyboardAppearance: Brightness.dark`, `selection disabled`).
+
 ## 3.3.0-dev.3
 
 A pre-release of 3.3.0. Nothing breaks.

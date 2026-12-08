@@ -27,6 +27,7 @@ class RawTextFieldDetails {
     this.maxLength,
     this.maxLines,
     this.expands = false,
+    this.style,
     this.hintText,
     this.errorText,
     this.semanticCounterText,
@@ -82,6 +83,13 @@ class RawTextFieldDetails {
   /// [RawTextFieldHint] then does, as `TextField`'s `InputDecorator` does.
   final bool expands;
 
+  /// The style the field draws its text in: the ambient [DefaultTextStyle]
+  /// merged with [RawTextField.style] for the field's states. [RawTextFieldHint]
+  /// draws the hint in it, under the hint's own style, as `TextField` merges
+  /// its hint style on its text style and `CupertinoTextField` its
+  /// placeholder style.
+  final TextStyle? style;
+
   /// What a screen reader hears of a counter ("7 characters remaining",
   /// [RawWidgetsLocalizations.remainingTextFieldCharacterCount]), or null
   /// with no positive [maxLength]. Give it to the counter's node, as
@@ -95,13 +103,14 @@ class RawTextFieldDetails {
 /// A [RawTextField]'s typed text with its [hint] under it, laid as
 /// `TextField`'s `InputDecorator` lays its hint: on the text's baseline, at
 /// its start, as wide as the text at most; shown while the field is empty,
-/// fading over [fadeDuration]; the box as tall as the taller of the two; the
-/// hint on as many lines as the field's text at most
-/// ([RawTextFieldDetails.maxLines]), cut short with an ellipsis, unless its
-/// own [Text] says otherwise; and as tall as it is let be where the field
-/// expands ([RawTextFieldDetails.expands]). The hint is left out of the
-/// semantics tree:
-/// give its words to [RawTextField.hintText], and the field says them.
+/// fading over [fadeDuration]; the box as tall as the taller of the two, and
+/// as tall as it is let be where the field expands
+/// ([RawTextFieldDetails.expands]). The hint is drawn in the field's text
+/// style ([RawTextFieldDetails.style]) under its own, on as many lines as the
+/// field's text at most ([RawTextFieldDetails.maxLines]), cut short with an
+/// ellipsis, unless its own [Text] says otherwise. It is left out of the
+/// semantics tree: give its words to [RawTextField.hintText], and the field
+/// says them.
 ///
 /// For a [RawTextFieldBuilder], in place of [RawTextFieldDetails.editableText]:
 ///
@@ -149,8 +158,10 @@ class RawTextFieldHint extends StatelessWidget {
           opacity: field.isEmpty ? 1 : 0,
           duration: fadeDuration,
           curve: Curves.fastOutSlowIn,
-          // InputDecorator's hint: the field's lines at most, ellipsized.
+          // InputDecorator's hint: in the field's text style, the field's
+          // lines at most, ellipsized.
           child: DefaultTextStyle.merge(
+            style: field.style,
             maxLines: field.maxLines,
             overflow: field.maxLines == null ? null : TextOverflow.ellipsis,
             child: hint,
@@ -1057,7 +1068,7 @@ class RawTextField extends StatefulWidget {
         ),
       )
       ..add(
-        EnumProperty<Brightness>(
+        DiagnosticsProperty<Brightness>(
           'keyboardAppearance',
           keyboardAppearance,
           defaultValue: null,
@@ -1078,10 +1089,11 @@ class RawTextField extends StatefulWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<bool>(
+        FlagProperty(
           'enableInteractiveSelection',
-          enableInteractiveSelection,
+          value: enableInteractiveSelection,
           defaultValue: true,
+          ifFalse: 'selection disabled',
         ),
       )
       ..add(
@@ -1865,6 +1877,7 @@ class _RawTextFieldState extends State<RawTextField>
               maxLength: widget.maxLength,
               maxLines: widget.maxLines,
               expands: widget.expands,
+              style: style,
               hintText: widget.hintText,
               errorText: widget.errorText,
               semanticCounterText: _semanticCounterText,
