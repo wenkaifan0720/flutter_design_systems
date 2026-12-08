@@ -3,7 +3,7 @@
 // between the copy and the overlay: the copy is placed by a Positioned, which only the overlay can take. The review
 // sheets held a mouse on a row under a page's own ComicTheme in an app with no Material words of Comic's kind; the
 // carried theme brought them in a Localizations, whose Semantics box stood in the way and the copy failed to place.
-// Material's words now travel only with Comic's own routes, so a field in a raised dialog still has them.
+// Since 5.0 Comic carries no Material words at all; a field in a raised dialog needs none.
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,7 +98,7 @@ void main() {
   }
 
   testWidgets(
-    'a field in a dialog raised under a page\'s own theme in a CupertinoApp has Material\'s words',
+    'a field in a dialog raised under a page\'s own theme in a CupertinoApp takes text without Material\'s words',
     (tester) async {
       await tester.pumpWidget(
         _host(
@@ -122,16 +122,10 @@ void main() {
       expect(tester.takeException(), isNull);
       final field = find.byType(EditableText);
       expect(field, findsOneWidget);
-      expect(
-        Localizations.of<MaterialLocalizations>(
-          tester.element(field),
-          MaterialLocalizations,
-        ),
-        isNotNull,
-      );
       await tester.enterText(field, 'Issue 13');
       await tester.pump();
       expect(tester.takeException(), isNull);
+      expect(find.text('Issue 13'), findsOneWidget);
     },
   );
 }

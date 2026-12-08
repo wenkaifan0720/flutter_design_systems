@@ -18,8 +18,8 @@ Color _ground(WidgetTester tester) => tester
     .color;
 
 Widget _app(RawNamedPalette? palette, Brightness brightness) => ComicApp(
-  builder: (context, child) =>
-      ComicHost(palette: palette, brightness: brightness, child: child!),
+  palette: palette,
+  brightness: brightness,
   home: const SizedBox.expand(),
 );
 

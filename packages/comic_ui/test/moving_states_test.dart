@@ -32,13 +32,11 @@ void main() {
   };
 
   Widget app(Brightness brightness, Widget child) => ComicApp(
-    home: ComicHost(
-      light: ComicThemeData.offset(),
-      dark: ComicThemeData.offset(Brightness.dark),
-      brightness: brightness,
-      child: Center(
-        child: Padding(padding: const EdgeInsets.all(24), child: child),
-      ),
+    theme: ComicThemeData.offset(),
+    darkTheme: ComicThemeData.offset(Brightness.dark),
+    brightness: brightness,
+    home: Center(
+      child: Padding(padding: const EdgeInsets.all(24), child: child),
     ),
   );
 

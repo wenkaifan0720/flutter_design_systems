@@ -429,6 +429,10 @@ void main() {
   ) async {
     var calls = 0;
     ComicRaised? handle;
+    // The app's toaster stands above the app's builder: the setting comes from the platform, as it does on a device.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
       _host(
         Builder(
