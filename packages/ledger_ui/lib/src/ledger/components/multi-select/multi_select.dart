@@ -201,7 +201,7 @@ class _LedgerMultiSelectState<T extends Object>
           keyboardAppearance: t.brightness,
           contextMenuBuilder: LedgerTextContextMenu.editable,
           selectionControls: LedgerTextSelectionControls.of(
-            defaultTargetPlatform,
+            RawPlatformScope.of(context),
           ),
           magnifierConfiguration: LedgerTextMagnifier.configuration,
         ),

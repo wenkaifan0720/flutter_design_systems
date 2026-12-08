@@ -1,9 +1,10 @@
 // On a phone the top bar's strip stands over the page: a field brought into
 // view (focused after a form's check, say) stands under the strip, never
 // behind it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   testWidgets('a field focused far up the page shows under the strip', (
@@ -15,7 +16,9 @@ void main() {
     final title = FocusNode();
     addTearDown(title.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: ledgerPages,
         home: LedgerTheme(
           data: LedgerThemeData.light(),
           child: LedgerScreen(

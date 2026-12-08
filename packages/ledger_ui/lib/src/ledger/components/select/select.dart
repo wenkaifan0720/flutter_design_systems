@@ -413,7 +413,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                     // The chosen option stands on the menu's paper, its words
                     // semibold and the green tick at its end, as a menu's
                     // chosen item does; a pointer or the keyboard marks the
-                    // words alone ([LedgerOptionWords]), never the row.
+                    // words alone ([LedgerOptionLabel]), never the row.
                     LedgerPressable(
                       onTap: item.enabled ? () => onChosen(item.value) : null,
                       focusNode: _nodes[i],

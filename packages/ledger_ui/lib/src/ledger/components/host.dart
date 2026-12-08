@@ -4,7 +4,6 @@ import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
 import '../density.dart';
-import '../parts/behaviour_platform.dart';
 import '../theme.dart';
 import 'toast.dart';
 
@@ -24,9 +23,12 @@ import 'toast.dart';
 /// Navigator, so every page, dialog and menu stands inside it. A bare [LedgerTheme] gives a
 /// subtree the theme alone: no toasts, no background, no fade.
 ///
-/// The host follows the device's platform for behaviour (scroll physics, text
-/// selection, back gestures) unless given a [platform]: a preview drawing one
-/// platform's screen on another device passes the one it draws.
+/// The parts under the host behave as the platform in force
+/// ([RawPlatformScope.of]: the device's unless a scope above says otherwise):
+/// a scroll's physics and bar, a page's motion and its swipe back, a text
+/// field's handles, lens and menu. Given a [platform], the host puts that one
+/// in force below it: a preview drawing one platform's screen on another
+/// device passes the one it draws. Gestures stay the device's.
 ///
 /// How its settings combine: [brightness] (or the platform) picks light or
 /// dark. In light mode the theme is [theme]; in dark mode it is [darkTheme]. Either
@@ -67,9 +69,11 @@ class LedgerHost extends StatelessWidget {
   /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows (a scroll's physics, a
-  /// page's motion and its back gesture); null follows the device's. A text
-  /// field follows the device's.
+  /// The platform whose behaviour the app follows, put in force below the
+  /// host as ui_core's [RawPlatformScope]: a scroll's physics and bar, a
+  /// page's motion and its swipe back, a text field's handles, lens and menu.
+  /// Null follows the platform above, else the device's. Gestures stay the
+  /// device's.
   final TargetPlatform? platform;
 
   /// How tightly controls and rows are set, in light and dark mode; null keeps
@@ -209,8 +213,9 @@ class LedgerHost extends StatelessWidget {
     final t = wanted == Brightness.dark
         ? night
         : dense(theme ?? _base(Brightness.light));
-    // Behaviour follows the device's platform unless the host is given one.
-    final platform = this.platform ?? defaultTargetPlatform;
+    // The host's platform in force below it where it is given one; else the
+    // one above it, or the device's.
+    final platform = this.platform;
     final scaled = MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: AnimatedLedgerTheme(
@@ -222,34 +227,34 @@ class LedgerHost extends StatelessWidget {
         child: Builder(
           builder: (context) {
             final now = context.ledgerTheme;
-            return LedgerBehaviourPlatform(
-              platform: platform,
-              child: AnnotatedRegion<SystemUiOverlayStyle>(
-                value: systemBarsOf(t),
-                child: ColoredBox(
-                  color: now.background,
-                  child: DefaultTextStyle(
-                    style: now.body,
-                    // In an app, a field's caret is the accent and its
-                    // selection a deeper wash of it.
-                    child: DefaultSelectionStyle(
-                      cursorColor: now.accent,
-                      selectionColor: now.accent.withValues(alpha: 0.3),
-                      child: IconTheme(
-                        data: IconThemeData(color: now.textPrimary, size: 24),
-                        // Ledger's parts stand on a 2-pt grid (LedgerSpacing's
-                        // steps), declared for ui_core's spacing check.
-                        child: RawSpacingScope(
-                          spacing: _grid,
-                          // Toasts stand over the app, above its navigator.
-                          child: LedgerToaster(child: _HostMark(child: child)),
-                        ),
+            final region = AnnotatedRegion<SystemUiOverlayStyle>(
+              value: systemBarsOf(t),
+              child: ColoredBox(
+                color: now.background,
+                child: DefaultTextStyle(
+                  style: now.body,
+                  // In an app, a field's caret is the accent and its
+                  // selection a deeper wash of it.
+                  child: DefaultSelectionStyle(
+                    cursorColor: now.accent,
+                    selectionColor: now.accent.withValues(alpha: 0.3),
+                    child: IconTheme(
+                      data: IconThemeData(color: now.textPrimary, size: 24),
+                      // Ledger's parts stand on a 2-pt grid (LedgerSpacing's
+                      // steps), declared for ui_core's spacing check.
+                      child: RawSpacingScope(
+                        spacing: _grid,
+                        // Toasts stand over the app, above its navigator.
+                        child: LedgerToaster(child: _HostMark(child: child)),
                       ),
                     ),
                   ),
                 ),
               ),
             );
+            return platform == null
+                ? region
+                : RawPlatformScope(platform: platform, child: region);
           },
         ),
       ),
@@ -301,13 +306,4 @@ class LedgerMediaBackground extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The same as [LedgerMediaBackground].
-@Deprecated(
-  'Use LedgerMediaBackground. This was deprecated in ledger_ui 4.1.0.',
-)
-class LedgerMediaGround extends LedgerMediaBackground {
-  /// The same as [LedgerMediaBackground.new].
-  const LedgerMediaGround({required super.child, super.key});
 }

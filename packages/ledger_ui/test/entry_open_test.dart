@@ -2,16 +2,19 @@
 // - a combobox's and a multi-select's entry says whether its list stands
 //   open (expanded, then collapsed after Escape);
 // - a select opened from the keys focuses its chosen option, in view.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
-Widget _app(Widget home) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: child!),
-  home: Material(type: MaterialType.transparency, child: home),
+  home: home,
 );
 
 void _phone(WidgetTester tester) {

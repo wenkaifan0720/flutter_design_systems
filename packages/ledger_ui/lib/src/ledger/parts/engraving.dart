@@ -74,11 +74,6 @@ double? Function(double x) ledgerInterp(List<Offset> points) {
   };
 }
 
-/// The same as [ledgerWithOpacity].
-@Deprecated('Use ledgerWithOpacity. This was deprecated in ledger_ui 4.1.0.')
-Color ledgerInk(Color color, double opacity) =>
-    ledgerWithOpacity(color, opacity);
-
 /// [color] at [opacity] of its own alpha (an SVG `stroke-opacity`).
 Color ledgerWithOpacity(Color color, double opacity) =>
     color.withValues(alpha: color.a * opacity);
@@ -234,26 +229,6 @@ Path ledgerDashed(Path path, List<double> pattern) {
   }
   return out;
 }
-
-/// The same as [ledgerStrokedLine].
-@Deprecated('Use ledgerStrokedLine. This was deprecated in ledger_ui 4.1.0.')
-void ledgerInkedLine(
-  Canvas canvas,
-  List<Offset> points,
-  Color color,
-  Color paper, {
-  double width = 1.5,
-  double knock = 5,
-  List<double>? dash,
-}) => ledgerStrokedLine(
-  canvas,
-  points,
-  color,
-  paper,
-  width: width,
-  knock: knock,
-  dash: dash,
-);
 
 /// `art.inked_line`: the line through [points] over a paper knock-out
 /// [knock] wide (so the hatching stops short of it), [width] wide, round

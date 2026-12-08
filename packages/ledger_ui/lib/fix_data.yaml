@@ -1725,6 +1725,18 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'LedgerSheetAction'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-07
+    element:
+      uris: ['ledger_parts.dart']
+      variable: 'ledgerWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['ledger_parts.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+          static: true
   - title: "Rename to 'ledgerWidgetsLocalizationsDelegate'"
     date: 2026-12-06
     element:

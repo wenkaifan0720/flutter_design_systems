@@ -4,16 +4,19 @@
 // plain border; a side the style gives for that state is drawn as given.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _grey = Color(0xFF8A8A8A);
 const _green = Color(0xFF00AA44);
 
 Future<void> _pump(WidgetTester t, LedgerThemeData theme, Widget part) async {
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => LedgerHost(
         currency: 'USD',
@@ -22,9 +25,7 @@ Future<void> _pump(WidgetTester t, LedgerThemeData theme, Widget part) async {
         brightness: theme.brightness,
         child: child!,
       ),
-      home: Scaffold(
-        body: Padding(padding: const EdgeInsets.all(24), child: part),
-      ),
+      home: plainPage(Padding(padding: const EdgeInsets.all(24), child: part)),
     ),
   );
   // A face eases to a new theme from the frame after it changes.

@@ -4,11 +4,12 @@
 // filter; an empty field's Down opens every option at the first; Enter takes the lit one and closes the list (chosen
 // here as the platform's text input does, with its done action). Neither wrapper offers a disabled option, so
 // ui_core's passing over one has nothing of Ledger's to hold.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/src/ledger/parts/option_paper.dart';
+
+import 'support/plain_page.dart';
 
 const _payees = [
   'Corner Market',
@@ -62,7 +63,9 @@ class _SplitState extends State<_Split> {
 
 Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => LedgerHost(
         currency: 'USD',

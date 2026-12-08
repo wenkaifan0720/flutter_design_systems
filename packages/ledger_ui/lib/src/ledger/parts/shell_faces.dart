@@ -71,16 +71,3 @@ class LedgerShellDestination extends StatelessWidget {
       .dependOnInheritedWidgetOfExactType<LedgerDestinationFaces>()!
       .paint(context, index, states);
 }
-
-/// The same as [LedgerShellDestination].
-@Deprecated(
-  'Use LedgerShellDestination. This was deprecated in ledger_ui 4.1.0.',
-)
-class LedgerShellFace extends LedgerShellDestination {
-  /// The same as [LedgerShellDestination.new].
-  const LedgerShellFace({
-    required super.index,
-    required super.states,
-    super.key,
-  });
-}

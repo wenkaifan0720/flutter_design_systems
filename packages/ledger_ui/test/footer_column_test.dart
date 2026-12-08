@@ -5,7 +5,8 @@
 // mirror in a right-to-left language.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:material_ui/material_ui.dart';
+
+import 'support/plain_page.dart';
 
 Future<(Rect key, Rect field)> _rects(
   WidgetTester tester, {
@@ -21,7 +22,9 @@ Future<(Rect key, Rect field)> _rects(
   );
   final footer = LedgerButton.filled(const Text('Save book'), onPressed: () {});
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: LedgerHost(currency: 'USD', child: child!),

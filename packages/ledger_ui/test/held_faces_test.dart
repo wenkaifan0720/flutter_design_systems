@@ -5,7 +5,6 @@
 // primary act and the tab bar's Move disc are green printed on the page and
 // cast no drop in any theme.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
@@ -13,9 +12,12 @@ import 'package:ledger_ui/src/ledger/parts/face.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) =>
           LedgerHost(currency: 'USD', brightness: brightness, child: page!),

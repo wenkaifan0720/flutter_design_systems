@@ -6,8 +6,8 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/kit_gallery/quill/entry.dart';

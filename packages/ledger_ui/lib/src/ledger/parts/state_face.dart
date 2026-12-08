@@ -20,11 +20,9 @@ class LedgerStateSurface extends StatelessWidget {
     required this.child,
     this.ringInsets = EdgeInsets.zero,
     this.sinks = true,
-    bool showsOverlay = true,
-    @Deprecated('Use showsOverlay. This was deprecated in ledger_ui 4.1.0.')
-    bool? washes,
+    this.showsOverlay = true,
     super.key,
-  }) : showsOverlay = washes ?? showsOverlay;
+  });
 
   /// The surface's states, as the behaviour reports them.
   final Set<WidgetState> states;
@@ -45,12 +43,6 @@ class LedgerStateSurface extends StatelessWidget {
   /// corners [borderRadius]. False where the box holds more than the mark
   /// the press deepens, as the tab bar's disc column holds its name.
   final bool showsOverlay;
-
-  /// Whether a press also tints the bare paper of the surface's box, its
-  /// corners [borderRadius]. False where the box holds more than the mark
-  /// the press deepens, as the tab bar's disc column holds its name.
-  @Deprecated('Use showsOverlay. This was deprecated in ledger_ui 4.1.0.')
-  bool get washes => showsOverlay;
 
   /// The surface.
   final Widget child;
@@ -96,20 +88,4 @@ class LedgerStateSurface extends StatelessWidget {
           : face,
     );
   }
-}
-
-/// The same as [LedgerStateSurface].
-@Deprecated('Use LedgerStateSurface. This was deprecated in ledger_ui 4.1.0.')
-class LedgerStateFace extends LedgerStateSurface {
-  /// The same as [LedgerStateSurface.new].
-  const LedgerStateFace({
-    required super.states,
-    required super.borderRadius,
-    required super.child,
-    super.ringInsets = EdgeInsets.zero,
-    super.sinks = true,
-    super.showsOverlay,
-    super.washes,
-    super.key,
-  });
 }

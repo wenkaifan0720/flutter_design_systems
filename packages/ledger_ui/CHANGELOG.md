@@ -1,3 +1,72 @@
+## 5.0.0
+
+Ledger stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its
+parts. Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on ledger_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take `ledger_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** ledger_ui depends on ui_core, lucide_icons_flutter and intl alone. An app that
+  uses Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`LedgerApp` and `LedgerTheme` no longer install Material's and Cupertino's words.** Ledger's parts need none.
+  An app that puts Material or Cupertino widgets under the look gives their words itself, in its languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  LedgerApp(
+    currency: 'EUR',
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const NotesPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+- **`LedgerPageRoute` is no longer a `MaterialRouteTransitionMixin`.** It plays Ledger's motion as before, is a route's
+  scope to a screen reader as before, and plays the page under it out as Material's did; it no longer has the mixin's
+  `includeRouteSemantics`. A `LedgerPage`'s route is the same.
+- **The `platform` of `LedgerApp` and `LedgerHost` is ui_core's `RawPlatformScope`.** Given one, the app or the host
+  puts it in force below it, and Ledger's platform behaviour follows it: a scroll's physics and bar, a page's motion and
+  its swipe back, and now a text field's handles, lens and menu and a tooltip's height too (4.x gave those the
+  device's). Without one, the platform above it, else the device's. Gestures stay the device's. An app that read the
+  host's platform reads `RawPlatformScope.of(context)`.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each):
+  - `LedgerThemeData`: `sealInk`, `hatchInk`, `face`, `serifFace` and `monoFace` (`sealColor`, `hatchColor`,
+    `fontFamily`, `serifFontFamily` and `monoFontFamily`); on `LedgerThemeData.from`, `ink:`, `nightPaper:`, `nightInk:`
+    and `nightAccent:` (`text:`, `darkPaper:`, `darkText:` and `darkAccent:`). The constructor takes `sealColor` and
+    `hatchColor` as required and `LedgerThemeData.from` takes `text` as required, as 4.1 asserted one of each pair.
+  - `LedgerChromeMetrics`: `sideAct`, `sideActText`, `sideActRingGap`, `sideActRing`, `toastAct`, `toastActPad`,
+    `densityFloor` and `sealTurnInk` (`sideAction`, `sideActionText`, `sideActionRingGap`, `sideActionRing`,
+    `toastAction`, `toastActionPadding`, `minimumControlHeight` and `plainSealTurn`).
+  - `LedgerNavItem.act` and `actLabel` (`LedgerNavItem.action` and `actionLabel`); `LedgerSheetAct`
+    (`LedgerSheetAction`, now the class itself), and `acts` on `LedgerActionSheet` and `LedgerActionSheet.show`
+    (`actions`, now required).
+  - `LedgerMediaGround` (`LedgerMediaBackground`), `LedgerStamp.ink` (`color`), `LedgerMoreLink.words` (`child`),
+    `LedgerDelta.words` (`details`), `wordsOf` on `LedgerTextField` and `LedgerFilters` (`textStyleOf`) and
+    `ledgerWidgetsWords` (`ledgerWidgetsLocalizationsDelegate`, itself deprecated in 5.0.0).
+  - In `ledger_parts.dart`: `LedgerFace`, `LedgerStateFace`, `LedgerShellFace` and `LedgerOptionWords` (`LedgerSurface`,
+    `LedgerStateSurface`, `LedgerShellDestination` and `LedgerOptionLabel`); `LedgerFaceStyle` (`LedgerSurfaceStyle`,
+    now the class itself, with `foregroundColor` required); the `ink`, `ground`, `wash` and `washes` members
+    (`foregroundColor`, `decoration`, `borderRadius` and `showsOverlay`); `LedgerImpression.ink` (`color`, now
+    required); the `RawStyleOf` helpers `wordsOver`, `words` and `inked` (`textStyleOver`, `textStyleIn` and
+    `themeOver`); `ledgerWordsOf`, `ledgerInk` and `ledgerInkedLine` (`ledgerTextOf`, `ledgerWithOpacity` and
+    `ledgerStrokedLine`).
+  - `ledgerMaterialWords` and `ledgerCupertinoWords` (deprecated in 4.1.0 as going in 5.0; `dart fix` has no replacement
+    for them), with `ledgerPlatformWordsUnder`, which gave them: an app's own Material or Cupertino widgets take their
+    delegates from the app, as above.
+
+### Also in 5.0.0
+
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
+  ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
+- **Deprecated:** `ledgerWidgetsLocalizationsDelegate`, which ui_core's `RawWidgetsLocalizations.widgetsDelegate` now
+  covers (`LedgerApp` gives it); `dart fix --apply` replaces it. It goes in 6.0.
+- Needs ui_core ^3.3.0-dev.3.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

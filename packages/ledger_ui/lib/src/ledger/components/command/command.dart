@@ -165,7 +165,7 @@ class LedgerCommandPalette extends StatelessWidget {
                       keyboardAppearance: t.brightness,
                       contextMenuBuilder: LedgerTextContextMenu.editable,
                       selectionControls: LedgerTextSelectionControls.of(
-                        defaultTargetPlatform,
+                        RawPlatformScope.of(context),
                       ),
                       magnifierConfiguration: LedgerTextMagnifier.configuration,
                       // Enter runs the lit act and the search keeps the

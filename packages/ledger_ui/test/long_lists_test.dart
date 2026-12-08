@@ -1,11 +1,12 @@
 // A long list: a select's, a combobox's and a tag field's list opens with its value
 // in view though it stands near the end, and wherever the keyboard goes (an arrow round the ends, Home, End, a
 // letter) its option is scrolled into view.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/src/ledger/parts/option_paper.dart';
+
+import 'support/plain_page.dart';
 
 const _names = [
   'Allowance',
@@ -44,7 +45,9 @@ Future<void> _pump(WidgetTester t, Widget field) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => LedgerHost(
         currency: 'USD',

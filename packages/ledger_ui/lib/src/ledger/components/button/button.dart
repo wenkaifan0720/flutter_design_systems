@@ -311,7 +311,7 @@ class LedgerButton extends StatelessWidget {
     // Held, [LedgerPressable] deepens the face's ink in place and washes
     // its bare paper; a frameless act's words keep the ink underline. Every
     // change of fill, rim and ink moves in Ledger's one motion
-    // ([LedgerFace]).
+    // ([LedgerSurface]).
     final face = Builder(
       builder: (context) {
         final states = LedgerPressStates.of(context);

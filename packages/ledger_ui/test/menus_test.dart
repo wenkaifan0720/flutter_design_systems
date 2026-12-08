@@ -5,11 +5,12 @@
 // and the menu slip. And a split button beside the desktop's side bar opens its menu clear of the bar, which stands
 // over the page's own overlay, the menu's end at the button's end.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const _desk = Size(1440, 900);
 
@@ -28,7 +29,9 @@ Widget _split() => LedgerSplitButton(
   ],
 );
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
@@ -203,7 +206,9 @@ void main() {
           addTearDown(t.view.reset);
           // A go_router shell's way: each destination a navigator of its own under the bar.
           await t.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: ledgerPages,
               debugShowCheckedModeBanner: false,
               builder: (context, page) => Directionality(
                 textDirection: direction,
@@ -221,7 +226,7 @@ void main() {
                 selectedIndex: 0,
                 onDestinationSelected: (_) {},
                 body: Navigator(
-                  onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  onGenerateRoute: (_) => LedgerPageRoute<void>(
                     builder: (context) => Align(
                       alignment: AlignmentDirectional.topStart,
                       child: Padding(

@@ -9,10 +9,11 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 const Key _slip = ValueKey<String>('slip');
 
@@ -22,7 +23,9 @@ void _size(WidgetTester t, Size size) {
   addTearDown(t.view.reset);
 }
 
-Widget _host(Widget child, {double width = 360}) => MaterialApp(
+Widget _host(Widget child, {double width = 360}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
@@ -146,7 +149,9 @@ void main() {
         'darker knot where the two meet (${brightness.name})', (t) async {
       _size(t, const Size(390, 844));
       await t.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: ledgerPages,
           debugShowCheckedModeBanner: false,
           builder: (context, page) =>
               LedgerHost(currency: 'USD', brightness: brightness, child: page!),

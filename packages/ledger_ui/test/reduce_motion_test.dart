@@ -1,9 +1,10 @@
 // iOS's Reduce Motion alone. Flutter 3.47 sets only dart:ui's reduceMotion there, never MediaQuery's
 // disableAnimations. Ledger reads ui_core's rawReduceMotionOf (LedgerMotion.isReduced), so its steps, its loops and
 // its eases calm with that flag alone, and a flip while a loop runs reaches the loop as a build.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 /// Sets iOS's Reduce Motion, and only it, for the rest of the test.
 void _iosReduceMotion(WidgetTester t, bool on) {
@@ -11,7 +12,9 @@ void _iosReduceMotion(WidgetTester t, bool on) {
       FakeAccessibilityFeatures(reduceMotion: on);
 }
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),

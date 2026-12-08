@@ -172,10 +172,6 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
-  /// The same as [textStyleOver].
-  @Deprecated('Use textStyleOver. This was deprecated in ledger_ui 4.1.0.')
-  TextStyle wordsOver(TextStyle base) => textStyleOver(base);
-
   /// [base] with this style's text merged over it, in its `foreground`
   /// when it gives one: text that keep their own text colour otherwise.
   TextStyle textStyleOver(TextStyle base) {
@@ -190,14 +186,6 @@ extension LedgerStyled on RawStyleOf {
     final over = textStyle;
     return (over == null ? base : base.merge(over)).copyWith(color: color);
   }
-
-  /// The same as [textStyleIn].
-  @Deprecated('Use textStyleIn. This was deprecated in ledger_ui 4.1.0.')
-  TextStyle words(TextStyle base, Color ink) => textStyleIn(base, ink);
-
-  /// The same as [themeOver].
-  @Deprecated('Use themeOver. This was deprecated in ledger_ui 4.1.0.')
-  LedgerThemeData inked(LedgerThemeData t) => themeOver(t);
 
   /// [t] with this style's colours, for a part that draws in the theme's
   /// colours (a chart): [foregroundColor] its text colour, [sideColor] its rules, [backgroundColor] its

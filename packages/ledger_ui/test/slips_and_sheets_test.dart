@@ -8,12 +8,13 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 // --- The frame (as display_test.dart's) --------------------------------------
 
@@ -23,7 +24,9 @@ const Key _frame = ValueKey<String>('frame');
 
 /// A page's column: the gutter at its sides (24, 56 from 1024), the widget
 /// as wide as the column, free to grow down.
-Widget _host(Widget child, Brightness brightness) => MaterialApp(
+Widget _host(Widget child, Brightness brightness) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: brightness, child: page!),
@@ -251,7 +254,9 @@ void main() {
       await _realShadows(() async {
         _size(t, _desktop);
         await t.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: ledgerPages,
             debugShowCheckedModeBanner: false,
             builder: (context, page) => LedgerHost(
               currency: 'USD',

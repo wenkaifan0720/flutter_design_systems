@@ -4,10 +4,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The same as [ledgerTextOf].
-@Deprecated('Use ledgerTextOf. This was deprecated in ledger_ui 4.1.0.')
-String? ledgerWordsOf(Widget? slot) => ledgerTextOf(slot);
-
 /// The text [slot] spells: a Text's own, a rich Text's plain text, or null
 /// for any other widget (and for none). A part reads them where it needs
 /// text rather than a widget: a semantic label, a measure, a type-ahead.

@@ -3,24 +3,24 @@
 // read as two groups. Faces stand further apart only as far as their targets need (the floor less the face).
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
 
+import 'support/plain_page.dart';
+
 const _gap = 6.0;
 
-Widget _app(Widget group) => MaterialApp(
+Widget _app(Widget group) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: child!),
-  home: Material(
-    type: MaterialType.transparency,
-    child: Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: SizedBox(width: 260, child: group),
-      ),
+  home: Align(
+    alignment: Alignment.topCenter,
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: SizedBox(width: 260, child: group),
     ),
   ),
 );

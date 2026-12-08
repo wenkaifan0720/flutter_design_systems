@@ -368,10 +368,6 @@ class LedgerMoreLink extends StatelessWidget {
   /// The link's label, set in capitals.
   final Widget child;
 
-  /// The link's text, set in capitals.
-  @Deprecated('Use child. This was deprecated in ledger_ui 4.1.0.')
-  Widget get words => child;
-
   /// Where it goes; null draws it inert.
   final VoidCallback? onTap;
 
@@ -2070,23 +2066,17 @@ class LedgerDelta extends StatelessWidget {
   /// A change: a [rise], [details] and a [pill].
   const LedgerDelta({
     this.rise,
-    List<Widget> details = const [],
-    @Deprecated('Use details. This was deprecated in ledger_ui 4.1.0.')
-    List<Widget>? words,
+    this.details = const [],
     this.pill,
     this.style,
     super.key,
-  }) : details = words ?? details;
+  });
 
   /// The amount the figure rose by, set green after the arrow.
   final Widget? rise;
 
   /// The text after the rise, their `**strong**` runs in the text colour.
   final List<Widget> details;
-
-  /// The text after the rise, its `**strong**` runs in the text colour.
-  @Deprecated('Use details. This was deprecated in ledger_ui 4.1.0.')
-  List<Widget> get words => details;
 
   /// A pill after the text (the percentage).
   final Widget? pill;

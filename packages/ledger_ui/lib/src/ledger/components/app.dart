@@ -1,15 +1,12 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialRouteTransitionMixin;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import '../density.dart';
-import '../parts/direction_words.dart';
 import '../page_motion.dart';
 import '../theme.dart';
 import 'host.dart';
-import '../parts/behaviour_platform.dart';
-import '../parts/platform_words.dart';
+import 'route_motion.dart';
 
 /// A Ledger app, as `CupertinoApp` is Cupertino's: a [WidgetsApp] with
 /// Ledger mounted over its navigator, so an app depends on Ledger alone.
@@ -17,16 +14,15 @@ import '../parts/platform_words.dart';
 /// It mounts a [LedgerHost] (the theme in light and dark mode, the paper
 /// background, the toasts, the status bar's colour, the app's [currency]) above the
 /// app's navigator or router, and through it Ledger's scroll behaviour
-/// ([LedgerScrollBehavior]: the margin rule for a bar on a desktop), its
-/// body style for text that sets none, and, until 5.0, Material's and
-/// Cupertino's words for the app's own Material or Cupertino widgets, in the
-/// app's language where material_ui and cupertino_ui translate it (5.0 leaves
-/// them to the app's delegates). A page the navigator pushes for [routes], [onGenerateRoute] or
+/// ([LedgerScrollBehavior]: the margin rule for a bar on a desktop) and its
+/// body style for text that sets none. A page the navigator pushes for [routes], [onGenerateRoute] or
 /// [Navigator.push] is laid down in Ledger's page motion
 /// ([LedgerPageRoute]), and a [Hero] flies between pages. ui_core's text
 /// for Ledger's parts come in the language in force
-/// ([RawWidgetsLocalizations], 30 languages), and a right-to-left language
-/// lays the app out right to left.
+/// ([RawWidgetsLocalizations], 30 languages), with Flutter's widgets words
+/// in the same languages, and a right-to-left language lays the app out right
+/// to left. An app with Material or Cupertino widgets of its own gives their
+/// words itself.
 ///
 /// [LedgerApp.router] takes a [Router]'s config (a go_router) for the
 /// navigator. An app on `MaterialApp`, `CupertinoApp` or `WidgetsApp`
@@ -463,14 +459,7 @@ class _LedgerAppState extends State<LedgerApp> {
   // and paste menu.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    ledgerWidgetsLocalizationsDelegate,
-    // Material's and Cupertino's words, for the app's own Material or
-    // Cupertino widgets: given until 5.0, which leaves them to the app.
-    // ignore: deprecated_member_use_from_same_package
-    ledgerMaterialWords,
-    // ignore: deprecated_member_use_from_same_package
-    ledgerCupertinoWords,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   // Ledger over the app's navigator: the app's own builder under the host,
@@ -573,8 +562,7 @@ class _LedgerAppState extends State<LedgerApp> {
 /// ```dart
 /// Navigator.of(context).push(LedgerPageRoute<void>(builder: (context) => const AccountPage()))
 /// ```
-class LedgerPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T> {
+class LedgerPageRoute<T> extends PageRoute<T> with LedgerRouteMotion<T> {
   /// A route showing what [builder] builds.
   LedgerPageRoute({
     required this.builder,
@@ -591,40 +579,6 @@ class LedgerPageRoute<T> extends PageRoute<T>
 
   @override
   final bool maintainState;
-
-  // Ledger's motion for the host's platform, whatever Material theme stands
-  // above: the mixin would read it from the nearest one.
-  static PageTransitionsBuilder _motion(BuildContext context) =>
-      ledgerPageTransitions[LedgerBehaviourPlatform.of(context)]!;
-
-  @override
-  Duration get transitionDuration =>
-      _motion(navigator!.context).transitionDuration;
-
-  @override
-  Duration get reverseTransitionDuration =>
-      _motion(navigator!.context).reverseTransitionDuration;
-
-  @override
-  DelegatedTransitionBuilder? get delegatedTransition => _delegated;
-
-  static Widget? _delegated(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    bool allowSnapshotting,
-    Widget? child,
-  ) => _motion(context).delegatedTransition
-      ?.call(context, animation, secondaryAnimation, allowSnapshotting, child);
-
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) => _motion(context)
-      .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 
   @override
   Widget buildContent(BuildContext context) => ColoredBox(

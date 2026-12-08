@@ -6,12 +6,15 @@
 // select, the combobox; a tag field's suggestions leave the chosen out and wear the same row) and in the menu, at 390
 // and 1440, by day and by night.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
-Widget _host(Widget child, Brightness brightness) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Widget child, Brightness brightness) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: brightness, child: page!),

@@ -1,26 +1,26 @@
 // Ledger's parts stand on the tap floor in force: ui_core's (a finger's 40) unless an app declares its own with a
 // RawTapTargetScope, which every part follows, those that drew a fixed 44 or 48 before 0.7.0 too.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'support/plain_page.dart';
+
 const _declared = 52.0;
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
-  home: Material(
-    type: MaterialType.transparency,
-    child: RawTapTargetScope(
-      targets: const RawTapTargets(touch: Size.square(_declared)),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [child],
-        ),
+  home: RawTapTargetScope(
+    targets: const RawTapTargets(touch: Size.square(_declared)),
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [child],
       ),
     ),
   ),

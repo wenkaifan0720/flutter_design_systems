@@ -234,30 +234,14 @@ abstract final class LedgerChromeMetrics {
   /// past it.
   static const double sideAction = 44;
 
-  /// The same as [sideAction].
-  @Deprecated('Use sideAction. This was deprecated in ledger_ui 4.1.0.')
-  static const double sideAct = sideAction;
-
   /// The side bar action's text's size.
   static const double sideActionText = 14;
-
-  /// The same as [sideActionText].
-  @Deprecated('Use sideActionText. This was deprecated in ledger_ui 4.1.0.')
-  static const double sideActText = sideActionText;
 
   /// The gap between the current side bar action and its green ring.
   static const double sideActionRingGap = 2;
 
-  /// The same as [sideActionRingGap].
-  @Deprecated('Use sideActionRingGap. This was deprecated in ledger_ui 4.1.0.')
-  static const double sideActRingGap = sideActionRingGap;
-
   /// The green ring round the current side bar action.
   static const double sideActionRing = 1;
-
-  /// The same as [sideActionRing].
-  @Deprecated('Use sideActionRing. This was deprecated in ledger_ui 4.1.0.')
-  static const double sideActRing = sideActionRing;
 
   /// `.nav`: links 2 apart, each 40 tall, padded 12, its glyph 18 and 12
   /// from its text.
@@ -381,16 +365,8 @@ abstract final class LedgerChromeMetrics {
   /// The toast action's height.
   static const double toastAction = 36;
 
-  /// The same as [toastAction].
-  @Deprecated('Use toastAction. This was deprecated in ledger_ui 4.1.0.')
-  static const double toastAct = toastAction;
-
   /// The toast action's padding.
   static const double toastActionPadding = 14;
-
-  /// The same as [toastActionPadding].
-  @Deprecated('Use toastActionPadding. This was deprecated in ledger_ui 4.1.0.')
-  static const double toastActPad = toastActionPadding;
 
   /// How long a toast stays: 4 s, long enough to read a line twice; it
   /// rises 12 as it comes.
@@ -408,12 +384,6 @@ abstract final class LedgerChromeMetrics {
   /// No control's surface shorter than this at any density: a button's, an
   /// icon button's, a sign-in's, the desk search's.
   static const double minimumControlHeight = 28;
-
-  /// The same as [minimumControlHeight].
-  @Deprecated(
-    'Use minimumControlHeight. This was deprecated in ledger_ui 4.1.0.',
-  )
-  static const double densityFloor = minimumControlHeight;
 
   /// `.btn`: 48 tall, padded 22, its glyph 18 and 10 from its text.
   static const double button = 48;
@@ -597,10 +567,6 @@ abstract final class LedgerChromeMetrics {
 
   /// The plain seal's turn off square, in degrees.
   static const double plainSealTurn = -5;
-
-  /// The same as [plainSealTurn].
-  @Deprecated('Use plainSealTurn. This was deprecated in ledger_ui 4.1.0.')
-  static const double sealTurnInk = plainSealTurn;
 
   /// A loading ring's size.
   static const double loadingRing = 28;

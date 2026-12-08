@@ -3,10 +3,11 @@
 // last to the first, Home and End go to its ends, a typed letter to the next option it starts; Enter chooses and
 // closes, Escape closes, and either way the keyboard is back on the field. The arrows work as soon as a pointer has
 // opened it too.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _options = [
   LedgerSelectItem(value: 'USD', label: 'US dollar'),
@@ -21,7 +22,9 @@ String? _chose;
 Future<void> _pump(WidgetTester t, {String? value = 'EUR'}) async {
   _chose = null;
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => LedgerHost(
         currency: 'USD',

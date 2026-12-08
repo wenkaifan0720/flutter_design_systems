@@ -4,10 +4,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -182,7 +183,9 @@ void main() {
                 : LedgerThemeData.light();
             final theme = base.copyWith(marks: option.apply(base.marks));
             await t.pumpWidget(
-              MaterialApp(
+              WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: ledgerPages,
                 debugShowCheckedModeBanner: false,
                 builder: (context, child) => LedgerHost(
                   currency: 'USD',
@@ -199,7 +202,7 @@ void main() {
             expect(t.takeException(), isNull);
             await expectLater(
               // The whole view, at its device pixels (2x).
-              find.byType(MaterialApp),
+              find.byType(WidgetsApp),
               matchesGoldenFile('goldens/options/$name.png'),
             );
           },

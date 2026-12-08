@@ -10,7 +10,6 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +17,7 @@ import 'package:ledger_ui/ledger_parts.dart';
 
 import '../example/lib/kit_gallery/quill/quill.dart';
 import '../example/lib/presets/ledger_presets.dart';
+import 'support/plain_page.dart';
 
 final bool _recorded =
     autoUpdateGoldenFiles || Directory('test/goldens/presets').existsSync();
@@ -178,7 +178,9 @@ Future<void> _pumpStrip(
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => LedgerHost(
         currency: 'USD',
@@ -360,12 +362,12 @@ void main() {
         (t) async {
           await _pumpStrip(t, appStyle(bankBookColors(b)));
           await expectLater(
-            find.byType(MaterialApp),
+            find.byType(WidgetsApp),
             matchesGoldenFile('goldens/presets/parts_app_${b.name}.png'),
           );
           await _pumpStrip(t, appStyle(bankBookColors(b)), const NestedStrip());
           await expectLater(
-            find.byType(MaterialApp),
+            find.byType(WidgetsApp),
             matchesGoldenFile('goldens/presets/nested_app_${b.name}.png'),
           );
         },
@@ -413,7 +415,7 @@ void main() {
             await _pumpStrip(t, preset.theme(brightness));
             expect(t.takeException(), isNull);
             await expectLater(
-              find.byType(MaterialApp),
+              find.byType(WidgetsApp),
               matchesGoldenFile(
                 'goldens/presets/parts_${preset.id}_${brightness.name}.png',
               ),
@@ -428,7 +430,7 @@ void main() {
             await _pumpStrip(t, preset.theme(brightness), const NestedStrip());
             expect(t.takeException(), isNull);
             await expectLater(
-              find.byType(MaterialApp),
+              find.byType(WidgetsApp),
               matchesGoldenFile(
                 'goldens/presets/nested_${preset.id}_${brightness.name}.png',
               ),
@@ -444,7 +446,7 @@ void main() {
             (t) async {
               await _pumpStrip(t, preset.style(colorsOf(brightness)));
               await expectLater(
-                find.byType(MaterialApp),
+                find.byType(WidgetsApp),
                 matchesGoldenFile(
                   'goldens/presets/style_${preset.id}_${palette}_${brightness.name}.png',
                 ),

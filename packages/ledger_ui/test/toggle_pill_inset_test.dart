@@ -2,11 +2,12 @@
 // page's "Category" at 200% sat 3.7 px from the foot in 0.6.0), held by ui_core_test's DesignFaceInsetCheck.
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignFaceInsetCheck;
+
+import 'support/plain_page.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -35,7 +36,9 @@ void main() {
         t.view.physicalSize = const Size(390, 844);
         addTearDown(t.view.reset);
         await t.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: ledgerPages,
             debugShowCheckedModeBanner: false,
             builder: (context, page) => MediaQuery(
               data: MediaQuery.of(context)
@@ -46,19 +49,16 @@ void main() {
                 child: page!,
               ),
             ),
-            home: Material(
-              type: MaterialType.transparency,
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: LedgerToggleGroup<String>(
-                  semanticLabel: 'Columns',
-                  multiSelectionEnabled: true,
-                  emptySelectionAllowed: true,
-                  options: const ['Time', 'Payee', 'Category'],
-                  labelOf: (v) => v,
-                  selected: const {'Payee'},
-                  onSelectionChanged: (_) {},
-                ),
+            home: Padding(
+              padding: const EdgeInsets.all(24),
+              child: LedgerToggleGroup<String>(
+                semanticLabel: 'Columns',
+                multiSelectionEnabled: true,
+                emptySelectionAllowed: true,
+                options: const ['Time', 'Payee', 'Category'],
+                labelOf: (v) => v,
+                selected: const {'Payee'},
+                onSelectionChanged: (_) {},
               ),
             ),
           ),

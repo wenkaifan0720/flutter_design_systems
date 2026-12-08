@@ -1,10 +1,13 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
+
+import 'support/plain_page.dart';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<void> _show(
   WidgetTester t,
@@ -18,7 +21,9 @@ Future<void> _show(
   t.view.physicalSize = Size(width, 844);
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       builder: (context, page) => LedgerHost(
         currency: 'USD',
         brightness: Brightness.light,
@@ -28,12 +33,10 @@ Future<void> _show(
           child: Directionality(textDirection: direction, child: page!),
         ),
       ),
-      home: Material(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: child,
-          ),
+      home: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: child,
         ),
       ),
     ),
@@ -175,8 +178,8 @@ void main() {
       StatefulBuilder(
         builder: (context, set) => LedgerNavBar(
           items: const [
-            LedgerNavItem(Icon(Icons.home), 'Home'),
-            LedgerNavItem(Icon(Icons.book), 'Books'),
+            LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+            LedgerNavItem(Icon(LucideIcons.book), 'Books'),
           ],
           selectedIndex: tab,
           onDestinationSelected: (v) => set(() => tab = v),

@@ -5,15 +5,18 @@
 //   (DesignDialogActionsCheck);
 // - each picker, list, popover, sheet and dialog opens whole on a 390 x 844
 //   phone, its anchor high, in the middle or low (DesignOverlayCheck).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'support/plain_page.dart';
+
 const _look = 'Ledger';
 
-Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
+Widget _app(Widget home, {double textScale = 1}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context)
@@ -24,7 +27,7 @@ Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
       child: child!,
     ),
   ),
-  home: Material(type: MaterialType.transparency, child: home),
+  home: home,
 );
 
 void _phone(WidgetTester tester, {double width = 390}) {

@@ -359,22 +359,16 @@ class LedgerStamp with Diagnosticable {
   /// A stamp.
   const LedgerStamp({
     this.shape = LedgerStampShape.round,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
-    Color? ink,
+    this.color,
     this.wear = 0,
     this.tilt,
-  }) : color = color ?? ink;
+  });
 
   /// Its outline.
   final LedgerStampShape shape;
 
   /// Its text colour; null takes the seal's tone (green, red or the text colour).
   final Color? color;
-
-  /// Its colour; null takes the seal's tone (green, red or the text colour).
-  @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
-  Color? get ink => color;
 
   /// How worn its surface is: 0 crisp, 1 patchy.
   final double wear;
@@ -386,13 +380,11 @@ class LedgerStamp with Diagnosticable {
   LedgerStamp copyWith({
     LedgerStampShape? shape,
     Color? color,
-    @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
-    Color? ink,
     double? wear,
     double? tilt,
   }) => LedgerStamp(
     shape: shape ?? this.shape,
-    color: color ?? ink ?? this.color,
+    color: color ?? this.color,
     wear: wear ?? this.wear,
     tilt: tilt ?? this.tilt,
   );

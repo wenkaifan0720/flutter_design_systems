@@ -1,10 +1,11 @@
 // Ledger's own words in an app's language: an app that registers its
 // translation (LedgerLocalizations.delegateOf) hears it from the parts that
 // fall back on Ledger's words, and a part's own text still stands over it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 class _Words extends LedgerLocalizations {
   const _Words();
@@ -16,16 +17,17 @@ class _Words extends LedgerLocalizations {
   String get working => 'Läuft…';
 }
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   localizationsDelegates: [
     LedgerLocalizations.delegateOf(const _Words()),
     RawWidgetsLocalizations.delegate,
-    DefaultMaterialLocalizations.delegate,
     DefaultWidgetsLocalizations.delegate,
   ],
   builder: (context, page) => LedgerHost(currency: 'EUR', child: page!),
-  home: Scaffold(body: Center(child: child)),
+  home: plainPage(Center(child: child)),
 );
 
 void main() {
@@ -72,19 +74,20 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: ledgerPages,
         localizationsDelegates: [
           LedgerLocalizations.delegateOf(
             const _Words(),
             isSupported: (l) => l.languageCode == 'de',
           ),
           RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
           DefaultWidgetsLocalizations.delegate,
         ],
         builder: (context, page) => LedgerHost(currency: 'USD', child: page!),
-        home: const Scaffold(
-          body: Center(child: LedgerActionBar(label: Text('Pay'), busy: true)),
+        home: plainPage(
+          const Center(child: LedgerActionBar(label: Text('Pay'), busy: true)),
         ),
       ),
     );
@@ -96,10 +99,12 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: ledgerPages,
         builder: (context, page) => LedgerHost(currency: 'USD', child: page!),
-        home: const Scaffold(
-          body: Center(child: LedgerActionBar(label: Text('Pay'), busy: true)),
+        home: plainPage(
+          const Center(child: LedgerActionBar(label: Text('Pay'), busy: true)),
         ),
       ),
     );

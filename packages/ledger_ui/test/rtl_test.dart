@@ -4,11 +4,12 @@
 // fill and the side bar run from the reading start; chevrons turn; a figure,
 // and a sum typed after its sign, stay left to right inside a right-to-left
 // page.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const Size _phone = Size(390, 844);
 const Size _desktop = Size(1440, 900);
@@ -32,7 +33,9 @@ Future<void> _pump(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, home) => Directionality(
         textDirection: direction,

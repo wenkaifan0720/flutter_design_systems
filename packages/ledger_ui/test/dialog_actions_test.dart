@@ -5,9 +5,10 @@
 // vermilion; raised, it opens on the
 // act that is not destructive and completes with the pressed act's value;
 // the two-label form still asks as before.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 void _size(WidgetTester t, Size size) {
   t.view.physicalSize = size;
@@ -15,7 +16,9 @@ void _size(WidgetTester t, Size size) {
   addTearDown(t.view.reset);
 }
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),

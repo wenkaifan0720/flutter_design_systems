@@ -9,43 +9,21 @@ import '../theme.dart';
 /// the [quiet] text colour beside them (a count's) and the [rule] under its text
 /// (an underline's colour; null for none).
 /// Plumbing of the controls; pages never make one.
-// ignore: deprecated_member_use_from_same_package
-typedef LedgerSurfaceStyle = LedgerFaceStyle;
-
-/// The same as [LedgerSurfaceStyle].
-@Deprecated('Use LedgerSurfaceStyle. This was deprecated in ledger_ui 4.1.0.')
 @immutable
-class LedgerFaceStyle {
+class LedgerSurfaceStyle {
   /// A surface of [foregroundColor] on [decoration].
-  const LedgerFaceStyle({
-    Color? foregroundColor,
-    @Deprecated('Use foregroundColor. This was deprecated in ledger_ui 4.1.0.')
-    Color? ink,
-    BoxDecoration decoration = const BoxDecoration(),
-    @Deprecated('Use decoration. This was deprecated in ledger_ui 4.1.0.')
-    BoxDecoration? ground,
+  const LedgerSurfaceStyle({
+    required this.foregroundColor,
+    this.decoration = const BoxDecoration(),
     this.quiet,
     this.rule,
-  }) : decoration = ground ?? decoration,
-       assert(
-         foregroundColor != null || ink != null,
-         'foregroundColor is required',
-       ),
-       foregroundColor = (foregroundColor ?? ink) as Color;
+  });
 
   /// The fill, the border and the drop.
   final BoxDecoration decoration;
 
-  /// The fill, the border and the shadow.
-  @Deprecated('Use decoration. This was deprecated in ledger_ui 4.1.0.')
-  BoxDecoration get ground => decoration;
-
   /// The text's and the glyphs' colour.
   final Color foregroundColor;
-
-  /// The colour of the text and icons.
-  @Deprecated('Use foregroundColor. This was deprecated in ledger_ui 4.1.0.')
-  Color get ink => foregroundColor;
 
   /// The more muted text colour beside the text (a count's); null for none.
   final Color? quiet;
@@ -54,24 +32,27 @@ class LedgerFaceStyle {
   final Color? rule;
 
   /// The style [t] of the way from [a] to [b]: every part of it at once.
-  static LedgerFaceStyle lerp(LedgerFaceStyle a, LedgerFaceStyle b, double t) =>
-      LedgerFaceStyle(
-        ground: BoxDecoration.lerp(a.ground, b.ground, t)!,
-        ink: Color.lerp(a.ink, b.ink, t)!,
-        quiet: Color.lerp(a.quiet, b.quiet, t),
-        rule: Color.lerp(a.rule, b.rule, t),
-      );
+  static LedgerSurfaceStyle lerp(
+    LedgerSurfaceStyle a,
+    LedgerSurfaceStyle b,
+    double t,
+  ) => LedgerSurfaceStyle(
+    decoration: BoxDecoration.lerp(a.decoration, b.decoration, t)!,
+    foregroundColor: Color.lerp(a.foregroundColor, b.foregroundColor, t)!,
+    quiet: Color.lerp(a.quiet, b.quiet, t),
+    rule: Color.lerp(a.rule, b.rule, t),
+  );
 
   @override
   bool operator ==(Object other) =>
-      other is LedgerFaceStyle &&
-      other.ground == ground &&
-      other.ink == ink &&
+      other is LedgerSurfaceStyle &&
+      other.decoration == decoration &&
+      other.foregroundColor == foregroundColor &&
       other.quiet == quiet &&
       other.rule == rule;
 
   @override
-  int get hashCode => Object.hash(ground, ink, quiet, rule);
+  int get hashCode => Object.hash(decoration, foregroundColor, quiet, rule);
 }
 
 /// Ledger's one motion for a change of state. A surface resolves its
@@ -133,19 +114,6 @@ class LedgerSurface extends StatelessWidget {
   }
 }
 
-/// The same as [LedgerSurface].
-@Deprecated('Use LedgerSurface. This was deprecated in ledger_ui 4.1.0.')
-class LedgerFace extends LedgerSurface {
-  /// The same as [LedgerSurface.new].
-  const LedgerFace({
-    required super.style,
-    required super.builder,
-    super.duration,
-    super.child,
-    super.key,
-  });
-}
-
 class _AnimatedFace extends ImplicitlyAnimatedWidget {
   const _AnimatedFace({
     required this.style,
@@ -203,19 +171,12 @@ class _FaceTween extends Tween<LedgerSurfaceStyle> {
 class LedgerImpression extends SingleChildRenderObjectWidget {
   /// [child]'s marks taken [depth] of the way toward [color].
   const LedgerImpression({
-    Color? color,
-    @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
-    Color? ink,
+    required this.color,
     required this.depth,
-    BorderRadius? borderRadius,
-    @Deprecated('Use borderRadius. This was deprecated in ledger_ui 4.1.0.')
-    BorderRadius? wash,
+    this.borderRadius,
     super.child,
     super.key,
-  }) : borderRadius = borderRadius ?? wash,
-       assert(color != null || ink != null, 'color is required'),
-       color = (color ?? ink) as Color,
-       assert(depth >= 0 && depth <= 1);
+  }) : assert(depth >= 0 && depth <= 1);
 
   /// How far a held surface's marks go toward the text colour: 12%, about as deep as
   /// Material's 10% pressed state layer.
@@ -224,21 +185,12 @@ class LedgerImpression extends SingleChildRenderObjectWidget {
   /// The text colour the marks deepen toward: the theme's text text colour.
   final Color color;
 
-  /// The colour the marks deepen toward: the theme's text colour.
-  @Deprecated('Use color. This was deprecated in ledger_ui 4.1.0.')
-  Color get ink => color;
-
   /// How far, from 0 (as drawn) to 1 (all text colour).
   final double depth;
 
   /// The corners of the surface's paper, which takes the text colour under the marks
   /// as deep as they go; null leaves the paper as it is.
   final BorderRadius? borderRadius;
-
-  /// The corners of the surface's paper, which takes the colour under the marks
-  /// as deep as they go; null leaves the paper as it is.
-  @Deprecated('Use borderRadius. This was deprecated in ledger_ui 4.1.0.')
-  BorderRadius? get wash => borderRadius;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>

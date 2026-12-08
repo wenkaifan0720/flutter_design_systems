@@ -37,7 +37,6 @@ export 'src/ledger/parts/on_cheque.dart';
 export 'src/ledger/parts/option_paper.dart';
 export 'src/ledger/parts/per_line.dart';
 export 'src/ledger/parts/pixel_center.dart';
-export 'src/ledger/parts/platform_words.dart';
 export 'src/ledger/parts/plot.dart';
 export 'src/ledger/parts/position_words.dart';
 export 'src/ledger/parts/presence.dart';

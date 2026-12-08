@@ -1,9 +1,10 @@
 // A row of two acts on a desktop's form column stands side by side, each
 // its share of the column: an act that expands keeps the measure alone, but
 // in a row the row gives it its share.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final width in [390.0, 1024.0, 1440.0]) {
@@ -14,7 +15,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: ledgerPages,
           home: LedgerTheme(
             data: LedgerThemeData.light(),
             child: LedgerScreen.form(

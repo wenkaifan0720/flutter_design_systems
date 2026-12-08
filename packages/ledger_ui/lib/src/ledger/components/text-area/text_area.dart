@@ -281,7 +281,9 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
       onChanged: onChanged,
       keyboardAppearance: t.brightness,
       contextMenuBuilder: LedgerTextContextMenu.editable,
-      selectionControls: LedgerTextSelectionControls.of(defaultTargetPlatform),
+      selectionControls: LedgerTextSelectionControls.of(
+        RawPlatformScope.of(context),
+      ),
       magnifierConfiguration: LedgerTextMagnifier.configuration,
       builder: (context, details) {
         final editable = details.editableText;

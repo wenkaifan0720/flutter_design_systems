@@ -4,18 +4,21 @@
 // pointer leave no rule anywhere, the focus back on the opener; a key then
 // brings the rule.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-Widget _host(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
-  home: Scaffold(
-    body: Padding(
+  home: plainPage(
+    Padding(
       padding: const EdgeInsets.all(24),
       child: Align(alignment: Alignment.topCenter, child: child),
     ),

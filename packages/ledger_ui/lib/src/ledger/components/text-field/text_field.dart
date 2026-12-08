@@ -180,10 +180,6 @@ class LedgerTextField extends StatefulWidget {
   /// `textStyle`, `depth` and `shadows`.
   final LedgerStyle? style;
 
-  /// The same as [textStyleOf].
-  @Deprecated('Use textStyleOf. This was deprecated in ledger_ui 4.1.0.')
-  static TextStyle wordsOf(LedgerThemeData t) => textStyleOf(t);
-
   /// The text's style: the medium at 16 on a 24 line.
   static TextStyle textStyleOf(LedgerThemeData t) => t.rowTitle
       .sized(16)
@@ -441,7 +437,9 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
       onEditingComplete: widget.onEditingComplete,
       keyboardAppearance: t.brightness,
       contextMenuBuilder: LedgerTextContextMenu.editable,
-      selectionControls: LedgerTextSelectionControls.of(defaultTargetPlatform),
+      selectionControls: LedgerTextSelectionControls.of(
+        RawPlatformScope.of(context),
+      ),
       magnifierConfiguration: LedgerTextMagnifier.configuration,
       builder: (context, details) {
         final editable = details.editableText;

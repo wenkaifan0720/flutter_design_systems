@@ -8,7 +8,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -20,6 +19,7 @@ import '../example/lib/gallery_pages.dart';
 import '../example/lib/kit_gallery/wren.dart' show KitTx;
 import 'world_checks.dart';
 import 'tiers.dart';
+import 'support/plain_page.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -68,7 +68,9 @@ void _size(WidgetTester t, Size size) {
 
 /// [part] at the reading start of a page's padded column, reading [direction]; or the whole page when [page] is set.
 Widget _app(TextDirection direction, Widget part, {bool page = false}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, home) => Directionality(
         textDirection: direction,

@@ -10,8 +10,9 @@
 // controller.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 class _QuickAdd extends StatefulWidget {
   const _QuickAdd({required this.formKey, required this.title, this.onAdd});
@@ -61,7 +62,9 @@ class _QuickAddState extends State<_QuickAdd> {
 }
 
 Future<void> _pump(WidgetTester tester, Widget page) => tester.pumpWidget(
-  MaterialApp(
+  WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: ledgerPages,
     builder: (context, child) => LedgerHost(currency: 'USD', child: child!),
     home: page,
   ),

@@ -44,24 +44,6 @@ class LedgerNavItem {
     this.key,
   }) : selectedIcon = null;
 
-  /// The same as [LedgerNavItem.action].
-  @Deprecated(
-    'Use LedgerNavItem.action. This was deprecated in ledger_ui 4.1.0.',
-  )
-  const LedgerNavItem.act(
-    Widget icon,
-    String label, {
-    String? actionLabel,
-    @Deprecated('Use actionLabel. This was deprecated in ledger_ui 4.1.0.')
-    String? actLabel,
-    Key? key,
-  }) : this.action(
-         icon,
-         label,
-         actionLabel: (actionLabel ?? actLabel) as String,
-         key: key,
-       );
-
   /// The destination's glyph, usually an `Icon`: drawn at the bar's glyph
   /// size in its text colour (`IconTheme`), a left or right chevron or arrow turned
   /// in a right-to-left page.
@@ -78,10 +60,6 @@ class LedgerNavItem {
 
   /// The sidebar action's label when this item is the disc.
   final String? actionLabel;
-
-  /// The same as [actionLabel].
-  @Deprecated('Use actionLabel. This was deprecated in ledger_ui 4.1.0.')
-  String? get actLabel => actionLabel;
 }
 
 /// The app's one action beside its places, when it is not one of them (Add,

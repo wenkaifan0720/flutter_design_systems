@@ -2,9 +2,10 @@
 // the host: a section's heading is a heading node of its own, and the text
 // after it is not part of it, with the host above the app's navigator and
 // with it inside a page.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _page = Column(
   mainAxisSize: MainAxisSize.min,
@@ -24,10 +25,14 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         inPage
-            ? const MaterialApp(
-                home: LedgerHost(currency: 'USD', child: _page),
+            ? WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: ledgerPages,
+                home: const LedgerHost(currency: 'USD', child: _page),
               )
-            : MaterialApp(
+            : WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: ledgerPages,
                 builder: (context, child) =>
                     LedgerHost(currency: 'USD', child: child!),
                 home: _page,

@@ -18,15 +18,10 @@ import '../../parts/corners.dart';
 
 /// One action of a [LedgerActionSheet]: its [label], the [value] it answers
 /// with, an icon, and whether it cannot be taken back.
-// ignore: deprecated_member_use_from_same_package
-typedef LedgerSheetAction<T> = LedgerSheetAct<T>;
-
-/// The same as [LedgerSheetAction].
-@Deprecated('Use LedgerSheetAction. This was deprecated in ledger_ui 4.1.0.')
 @immutable
-class LedgerSheetAct<T> {
+class LedgerSheetAction<T> {
   /// An action labelled [label] answering [value].
-  const LedgerSheetAct(
+  const LedgerSheetAction(
     this.label, {
     required this.value,
     this.icon,
@@ -60,22 +55,15 @@ class LedgerSheetAct<T> {
 class LedgerActionSheet<T> extends StatelessWidget {
   /// The [actions], each answering [onSelected].
   const LedgerActionSheet({
-    List<LedgerSheetAction<T>>? actions,
-    @Deprecated('Use actions. This was deprecated in ledger_ui 4.1.0.')
-    List<LedgerSheetAction<T>>? acts,
+    required this.actions,
     required this.onSelected,
     this.message,
     this.style,
     super.key,
-  }) : assert(actions != null || acts != null, 'actions is required'),
-       actions = (actions ?? acts) as List<LedgerSheetAction<T>>;
+  });
 
   /// The actions, in order; the one that cannot be taken back last.
   final List<LedgerSheetAction<T>> actions;
-
-  /// The same as [actions].
-  @Deprecated('Use actions. This was deprecated in ledger_ui 4.1.0.')
-  List<LedgerSheetAction<T>> get acts => actions;
 
   /// Called with the action chosen.
   final ValueChanged<T> onSelected;
@@ -195,9 +183,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,
-    List<LedgerSheetAction<T>>? actions,
-    @Deprecated('Use actions. This was deprecated in ledger_ui 4.1.0.')
-    List<LedgerSheetAction<T>>? acts,
+    required List<LedgerSheetAction<T>> actions,
     String? message,
     String? cancelLabel,
   }) => LedgerSheet.show<T>(
@@ -206,7 +192,7 @@ class LedgerActionSheet<T> extends StatelessWidget {
     close: false,
     builder: (sheetContext) => [
       LedgerActionSheet<T>(
-        actions: (actions ?? acts)!,
+        actions: actions,
         message: message == null ? null : Text(message),
         onSelected: (v) => Navigator.of(sheetContext).pop(v),
       ),

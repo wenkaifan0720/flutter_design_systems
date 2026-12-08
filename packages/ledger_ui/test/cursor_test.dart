@@ -4,17 +4,22 @@
 // over a select's label and a tab of the phone's tab bar, the caret cursor over
 // a text field's label; an off field defers to what it stands on.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
-Widget _host(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
-  home: Scaffold(
-    body: Padding(
+  home: plainPage(
+    Padding(
       padding: const EdgeInsets.all(24),
       child: Align(alignment: Alignment.topCenter, child: child),
     ),
@@ -144,9 +149,9 @@ void main() {
         width: 390,
         child: LedgerNavBar(
           items: const [
-            LedgerNavItem(Icon(Icons.home_outlined), 'Home'),
-            LedgerNavItem(Icon(Icons.receipt_long_outlined), 'Register'),
-            LedgerNavItem(Icon(Icons.settings_outlined), 'Settings'),
+            LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+            LedgerNavItem(Icon(LucideIcons.receipt), 'Register'),
+            LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},

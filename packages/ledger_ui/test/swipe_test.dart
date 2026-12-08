@@ -1,22 +1,25 @@
 // The swipe actions, on ui_core's swipe: each row lays out on a phone and at
 // desktop width in both appearances, opens and shuts on a drag, acts and
 // closes, and offers every act to a screen reader.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'support/plain_page.dart';
 
 const Size _phone = Size(390, 844);
 const Size _desktop = Size(1440, 900);
 
 /// A page's column: the gutter at its sides, the widget as wide as the
 /// column, free to grow down.
-Widget _host(Widget child, Brightness brightness) => MaterialApp(
+Widget _host(Widget child, Brightness brightness) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: brightness, child: page!),
-  home: Scaffold(
-    body: Builder(
+  home: plainPage(
+    Builder(
       builder: (context) => SingleChildScrollView(
         padding: EdgeInsets.symmetric(
           horizontal: LedgerLayout.gutter(context),

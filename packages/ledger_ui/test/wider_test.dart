@@ -4,23 +4,26 @@
 // stack, the week strip and the counter). Each is pumped
 // on a phone and at desktop width in both appearances (nothing overflows or
 // throws), read back through its semantics, then driven.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 const Size _phone = Size(390, 844);
 const Size _desktop = Size(1440, 900);
 
 /// A page's column: the gutter at its sides, the widget as wide as the
 /// column, free to grow down.
-Widget _host(Widget child, Brightness brightness) => MaterialApp(
+Widget _host(Widget child, Brightness brightness) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: brightness, child: page!),
-  home: Scaffold(
-    body: Builder(
+  home: plainPage(
+    Builder(
       builder: (context) => SingleChildScrollView(
         padding: EdgeInsets.symmetric(
           horizontal: LedgerLayout.gutter(context),

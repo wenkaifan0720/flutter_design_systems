@@ -4,11 +4,12 @@
 // its label and, where it has one, its value.
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
+
+import 'support/plain_page.dart';
 
 // --- The frame ---------------------------------------------------------------
 
@@ -19,7 +20,9 @@ const Size _desktop = Size(1440, 900);
 double _column(bool wide) =>
     wide ? _desktop.width - 2 * 56 : _phone.width - 2 * 24;
 
-Widget _host(Widget child, Brightness brightness) => MaterialApp(
+Widget _host(Widget child, Brightness brightness) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: brightness, child: page!),

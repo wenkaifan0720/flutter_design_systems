@@ -1,14 +1,17 @@
 // A radio's leading part stands between its ring and its words, 12 from
 // each, on their line, in either direction, out of its name.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _swatch = ValueKey('swatch');
 
 Future<void> _pump(WidgetTester tester, TextDirection direction) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       home: Directionality(
         textDirection: direction,
         child: LedgerTheme(

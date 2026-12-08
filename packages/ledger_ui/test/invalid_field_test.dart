@@ -1,9 +1,10 @@
 // A field told it is invalid with no words to say why (ui_core's
 // RawInputDecorator.invalid) is ruled in the danger red, as one with an
 // error is.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final invalid in [false, true]) {
@@ -12,24 +13,23 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: ledgerPages,
           builder: (context, page) => LedgerHost(
             currency: 'USD',
             brightness: Brightness.light,
             child: page!,
           ),
-          home: Material(
-            type: MaterialType.transparency,
-            child: Center(
-              child: SizedBox(
-                width: 320,
-                child: RawInputDecorator(
-                  labelText: 'Amount',
-                  isError: invalid,
-                  builder: (context, parts) =>
-                      LedgerFieldFrame(parts: parts, line: parts.control),
-                  child: const SizedBox(height: 40),
-                ),
+          home: Center(
+            child: SizedBox(
+              width: 320,
+              child: RawInputDecorator(
+                labelText: 'Amount',
+                isError: invalid,
+                builder: (context, parts) =>
+                    LedgerFieldFrame(parts: parts, line: parts.control),
+                child: const SizedBox(height: 40),
               ),
             ),
           ),

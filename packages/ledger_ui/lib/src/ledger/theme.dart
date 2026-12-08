@@ -6,10 +6,8 @@ import 'book_marks.dart';
 import 'density.dart';
 import 'faces.dart';
 import 'fonts.dart';
-import 'parts/behaviour_platform.dart';
 import 'parts/narrow.dart';
 import 'style.dart';
-import 'parts/platform_words.dart';
 
 /// Design tokens and theme assembly: the only styling vocabulary a Ledger
 /// page may use.
@@ -435,12 +433,8 @@ final class LedgerThemeData with Diagnosticable {
     required this.pace,
     required this.seal,
     required this.sealOver,
-    Color? sealColor,
-    @Deprecated('Use sealColor. This was deprecated in ledger_ui 4.1.0.')
-    Color? sealInk,
-    Color? hatchColor,
-    @Deprecated('Use hatchColor. This was deprecated in ledger_ui 4.1.0.')
-    Color? hatchInk,
+    required this.sealColor,
+    required this.hatchColor,
     required this.hatchGreen,
     required this.hatchPale,
     required this.topBarFill,
@@ -498,11 +492,7 @@ final class LedgerThemeData with Diagnosticable {
     this.motion = LedgerMotion.standard,
     this.marks = LedgerMarks.bankBook,
     this.extensions = RawThemeExtensions.empty,
-  }) : assert(hatchColor != null || hatchInk != null, 'hatchColor is required'),
-       hatchColor = (hatchColor ?? hatchInk) as Color,
-       assert(sealColor != null || sealInk != null, 'sealColor is required'),
-       sealColor = (sealColor ?? sealInk) as Color,
-       shapeScheme = shapeScheme ?? defaultShapeScheme;
+  }) : shapeScheme = shapeScheme ?? defaultShapeScheme;
 
   /// Its palette's name: `quire` for Ledger's own book, `custom` for one
   /// [LedgerThemeData.from] built.
@@ -643,18 +633,9 @@ final class LedgerThemeData with Diagnosticable {
   /// The blank page's seal colour.
   final Color sealColor;
 
-  /// The blank page's seal colour.
-  @Deprecated('Use sealColor. This was deprecated in ledger_ui 4.1.0.')
-  Color get sealInk => sealColor;
-
   /// The three hatches Ledger tells parts apart by (it gives the
   /// categories glyphs, never hues): close text colour, open green and pale text colour.
   final Color hatchColor;
-
-  /// The three hatches Ledger tells parts apart by (it gives the
-  /// categories glyphs, never hues): a dark hatch, an open green one and a pale one.
-  @Deprecated('Use hatchColor. This was deprecated in ledger_ui 4.1.0.')
-  Color get hatchInk => hatchColor;
 
   /// The open green hatch.
   final Color hatchGreen;
@@ -933,23 +914,11 @@ final class LedgerThemeData with Diagnosticable {
   /// monograms, and Plex Mono for amounts, dates and numbers.
   static const String fontFamily = 'InterTight';
 
-  /// The same as [fontFamily].
-  @Deprecated('Use fontFamily. This was deprecated in ledger_ui 4.1.0.')
-  static const String face = fontFamily;
-
   /// The serif's family: figures, titles and monograms.
   static const String serifFontFamily = 'InstrumentSerif';
 
-  /// The same as [serifFontFamily].
-  @Deprecated('Use serifFontFamily. This was deprecated in ledger_ui 4.1.0.')
-  static const String serifFace = serifFontFamily;
-
   /// The mono's family: amounts, dates and numbers.
   static const String monoFontFamily = 'PlexMono';
-
-  /// The same as [monoFontFamily].
-  @Deprecated('Use monoFontFamily. This was deprecated in ledger_ui 4.1.0.')
-  static const String monoFace = monoFontFamily;
 
   /// Ledger's own palette, Quire, as a palette picker shows it: the seal's
   /// green and the warm paper, in light mode and by lamplight. The theme it names
@@ -1050,11 +1019,7 @@ final class LedgerThemeData with Diagnosticable {
     Color? seal,
     Color? sealOver,
     Color? sealColor,
-    @Deprecated('Use sealColor. This was deprecated in ledger_ui 4.1.0.')
-    Color? sealInk,
     Color? hatchColor,
-    @Deprecated('Use hatchColor. This was deprecated in ledger_ui 4.1.0.')
-    Color? hatchInk,
     Color? hatchGreen,
     Color? hatchPale,
     Color? topBarFill,
@@ -1158,8 +1123,8 @@ final class LedgerThemeData with Diagnosticable {
       pace: pace ?? this.pace,
       seal: seal ?? this.seal,
       sealOver: sealOver ?? this.sealOver,
-      sealColor: sealColor ?? sealInk ?? this.sealColor,
-      hatchColor: hatchColor ?? hatchInk ?? this.hatchColor,
+      sealColor: sealColor ?? this.sealColor,
+      hatchColor: hatchColor ?? this.hatchColor,
       hatchGreen: hatchGreen ?? this.hatchGreen,
       hatchPale: hatchPale ?? this.hatchPale,
       topBarFill: topBarFill ?? this.topBarFill,
@@ -1811,7 +1776,7 @@ final class LedgerThemeData with Diagnosticable {
       scheme == null ? this : copyWith(shapeScheme: scheme);
 
   /// A Ledger theme in an app's own colours: its [paper] (the page), its
-  /// [ink] (text and rules) and its [accent] (the one action, money in and the
+  /// [text] colour (text and rules) and its [accent] (the one action, money in and the
   /// seal), with [over] for amounts past a limit (Ledger's vermilion by
   /// default). The raised and sunken papers, the second, third and faint
   /// colours, the rules and the overlays follow from them as Ledger's do from
@@ -1846,20 +1811,13 @@ final class LedgerThemeData with Diagnosticable {
   /// ```
   factory LedgerThemeData.from({
     required Color paper,
-    Color? text,
-    @Deprecated('Use text. This was deprecated in ledger_ui 4.1.0.') Color? ink,
+    required Color text,
     required Color accent,
     Color? over,
     Brightness? brightness,
     Color? darkPaper,
-    @Deprecated('Use darkPaper. This was deprecated in ledger_ui 4.1.0.')
-    Color? nightPaper,
     Color? darkText,
-    @Deprecated('Use darkText. This was deprecated in ledger_ui 4.1.0.')
-    Color? nightInk,
     Color? darkAccent,
-    @Deprecated('Use darkAccent. This was deprecated in ledger_ui 4.1.0.')
-    Color? nightAccent,
     LedgerDensity? density,
     RawShapeScheme? shapeScheme,
     LedgerTypeface? typeface,
@@ -1868,13 +1826,13 @@ final class LedgerThemeData with Diagnosticable {
       _fromColors(
         'custom',
         paper: paper,
-        ink: (text ?? ink)!,
+        ink: text,
         accent: accent,
         over: over,
         brightness: brightness,
-        nightPaper: (darkPaper ?? nightPaper),
-        nightInk: (darkText ?? nightInk),
-        nightAccent: (darkAccent ?? nightAccent),
+        nightPaper: darkPaper,
+        nightInk: darkText,
+        nightAccent: darkAccent,
         faces: typeface ?? LedgerTypeface.standard,
       ).copyWith(
         density: density ?? LedgerDensity.adaptivePlatformDensity,
@@ -2247,11 +2205,6 @@ class _LedgerScope extends InheritedTheme {
 /// one restyles a part of the tree. An `InheritedTheme`, so what a route or
 /// an overlay captures keeps the Ledger it was raised in.
 ///
-/// Until 5.0 it also gives an app's own Material or Cupertino widgets
-/// Material's and Cupertino's words (in the app's language where material_ui
-/// and cupertino_ui translate it) where the app gives none; 5.0 leaves them to
-/// the app's delegates.
-///
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) => LedgerTheme(
@@ -2310,9 +2263,7 @@ class LedgerTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Until 5.0, Material's and Cupertino's words for the app's own Material
-    // or Cupertino widgets where the app gives none, as 4.0.0 gave them.
-    Widget under = ledgerPlatformWordsUnder(context, child);
+    Widget under = child;
     // ui_core's tap floors (40 by 40 for a finger), unless the app declares
     // its own above.
     if (RawTapTargets.maybeOf(context) == null) {
@@ -2368,18 +2319,19 @@ class LedgerTheme extends StatelessWidget {
 /// ```
 class LedgerScrollBehavior extends ScrollBehavior {
   /// A behaviour whose bar is a rule drawn in [thumb], for [platform] (the
-  /// host's platform when null, else the device's).
+  /// platform in force, [RawPlatformScope.of], when null).
   const LedgerScrollBehavior(this.thumb, {this.platform});
 
   /// The rule's colour.
   final Color thumb;
 
-  /// The platform the views behave as; null for the host's, else the device's.
+  /// The platform the views behave as; null for the platform in force: the
+  /// nearest [RawPlatformScope]'s (a host's `platform`), else the device's.
   final TargetPlatform? platform;
 
   @override
   TargetPlatform getPlatform(BuildContext context) =>
-      platform ?? LedgerBehaviourPlatform.of(context);
+      platform ?? RawPlatformScope.of(context);
 
   /// How wide the rule is.
   static const double thickness = 3;

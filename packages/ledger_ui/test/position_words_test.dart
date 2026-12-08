@@ -1,12 +1,15 @@
 // Where a page or a step stands, in the page's language: English keeps the source's words ("PAGE 2 OF 9", "Step 2 of
 // 3, Amount"); Arabic and Persian say ui_core's position words (RawWidgetsLocalizations.positionLabel), at the narrow
 // width where the pagination writes its page out.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _app(Locale locale, Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app(Locale locale, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
@@ -15,10 +18,7 @@ Widget _app(Locale locale, Widget child) => MaterialApp(
       context: context,
       locale: locale,
       delegates: const [RawWidgetsLocalizations.delegate],
-      child: Material(
-        type: MaterialType.transparency,
-        child: Center(child: SizedBox(width: 200, child: child)),
-      ),
+      child: Center(child: SizedBox(width: 200, child: child)),
     ),
   ),
 );

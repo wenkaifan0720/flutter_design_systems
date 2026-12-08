@@ -204,7 +204,7 @@ class LedgerMenu<T> extends StatelessWidget {
         : () => choose(item.value);
     final amount = item.amount;
     // The chosen item's words are semibold; a pointer or the keyboard marks
-    // the words alone, under them on their own row ([LedgerOptionWords]).
+    // the words alone, under them on their own row ([LedgerOptionLabel]).
     Widget words(Set<WidgetState> states, {int? maxLines}) => LedgerOptionLabel(
       Text(item.label),
       states: {...states, if (on) WidgetState.selected},

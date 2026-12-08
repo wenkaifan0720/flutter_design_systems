@@ -8,13 +8,12 @@ environment:
 resolution: workspace
 
 dependencies:
-  material_ui: ^1.9.0
   flutter:
     sdk: flutter
   ledger_ui:
     path: ../
   # An example imports the foundation itself too.
-  ui_core: ^3.2.1
+  ui_core: ^3.3.0-dev.3
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -26,3 +25,4 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  material_ui: ^1.9.0

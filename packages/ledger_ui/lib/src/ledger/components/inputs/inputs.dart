@@ -298,10 +298,6 @@ class LedgerFilters<T> extends StatelessWidget {
   /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final LedgerStyle? style;
 
-  /// The same as [textStyleOf].
-  @Deprecated('Use textStyleOf. This was deprecated in ledger_ui 4.1.0.')
-  String wordsOf(T option) => textStyleOf(option);
-
   /// The text of [option].
   String textStyleOf(T option) => labelOf?.call(option) ?? '$option';
 
@@ -1231,7 +1227,7 @@ class LedgerSearchField extends StatelessWidget {
           keyboardAppearance: t.brightness,
           contextMenuBuilder: LedgerTextContextMenu.editable,
           selectionControls: LedgerTextSelectionControls.of(
-            defaultTargetPlatform,
+            RawPlatformScope.of(context),
           ),
           magnifierConfiguration: LedgerTextMagnifier.configuration,
           onChanged: onChanged,
@@ -2049,7 +2045,7 @@ class _StepperFieldState extends State<_StepperField> {
           keyboardAppearance: t.brightness,
           contextMenuBuilder: LedgerTextContextMenu.editable,
           selectionControls: LedgerTextSelectionControls.of(
-            defaultTargetPlatform,
+            RawPlatformScope.of(context),
           ),
           magnifierConfiguration: LedgerTextMagnifier.configuration,
         );

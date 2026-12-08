@@ -6,12 +6,13 @@
 // reference is read off RawSegmentedButton itself, so the two cannot drift.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 const _options = ['Alpha', 'Bravo', 'Charlie'];
 
@@ -31,15 +32,17 @@ Future<void> _pump(WidgetTester t, Widget part) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => LedgerHost(
         currency: 'USD',
         brightness: Brightness.light,
         child: app!,
       ),
-      home: Scaffold(
-        body: Padding(
+      home: plainPage(
+        Padding(
           padding: const EdgeInsets.all(20),
           child: Align(alignment: Alignment.topLeft, child: part),
         ),

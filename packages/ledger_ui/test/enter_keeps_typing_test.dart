@@ -6,13 +6,16 @@
 // take Enter in onEditingComplete with no onSubmitted. Each here: focus, type, the done action (the composer's send),
 // then the focus is still the field's, no TextInput.clearClient or setClient went to the platform after it, and typing
 // edits the field again.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import 'support/plain_page.dart';
+
 Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) => LedgerHost(
         currency: 'USD',

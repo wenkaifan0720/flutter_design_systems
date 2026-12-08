@@ -2,12 +2,12 @@
 // never reads as an overdraft; and a plain mark from an unread or a paid one, a paid pill from an overdrawn one.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
@@ -117,7 +117,9 @@ void main() {
           t.platformDispatcher.platformBrightnessTestValue = b;
           addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
           await t.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: ledgerPages,
               builder: (context, app) => LedgerHost(
                 currency: 'USD',
                 theme: testTheme(palette.id, Brightness.light),

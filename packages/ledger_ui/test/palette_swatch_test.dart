@@ -2,18 +2,20 @@
 // middle, ruled round in the second ink.
 // It goes in a radio's and a row's leading place, and stays
 // silent beside the words that name the palette.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, page) =>
           LedgerHost(currency: 'USD', brightness: brightness, child: page!),
-      home: Scaffold(body: Center(child: child)),
+      home: plainPage(Center(child: child)),
     );
 
 void main() {

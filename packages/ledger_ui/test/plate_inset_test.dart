@@ -5,7 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'support/plain_page.dart';
 
 const _ratio = 4.0;
 const _frame = ValueKey('measured control');
@@ -33,7 +34,9 @@ Future<_Pixels> _paint(
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = Size(width, 844);
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       builder: (context, child) => LedgerTheme(data: theme, child: child!),
       home: Center(
         child: RepaintBoundary(

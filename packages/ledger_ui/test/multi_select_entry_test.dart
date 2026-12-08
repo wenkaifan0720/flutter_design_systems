@@ -2,11 +2,12 @@
 // tall as a tag (the touch floor), as each run of the line is: its node and
 // a tap reach a target's size. Beside a tag, and with no tags, its line keeps
 // its place.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 const _categories = ['Rent', 'Groceries', 'Transit', 'Utilities'];
 
@@ -14,18 +15,17 @@ const _categories = ['Rent', 'Groceries', 'Transit', 'Utilities'];
 // desktop alike.
 final _floor = RawTapTargets.fallback.touch.height;
 
-Widget _app(Widget field) => MaterialApp(
+Widget _app(Widget field) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: ledgerPages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
       LedgerHost(currency: 'USD', brightness: Brightness.light, child: child!),
-  home: Material(
-    type: MaterialType.transparency,
-    child: Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: SizedBox(width: 340, child: field),
-      ),
+  home: Align(
+    alignment: Alignment.topCenter,
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: SizedBox(width: 340, child: field),
     ),
   ),
 );

@@ -47,7 +47,7 @@ void theme(LedgerThemeData t, RawStyleOf style, Canvas canvas) {
     t.sealColor,
     t.sealColor,
   );
-  final delegates = [ledgerWidgetsLocalizationsDelegate];
+  final delegates = [RawWidgetsLocalizations.widgetsDelegate];
 }
 
 Future<void> sheet(BuildContext context) async {

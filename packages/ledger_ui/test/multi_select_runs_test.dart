@@ -4,9 +4,10 @@
 // floor) and on touch (the floor already parts them). The last run keeps
 // the same room above the rule whatever the count, as one run does.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _categories = ['Rent', 'Groceries', 'Transit', 'Utilities'];
 
@@ -25,27 +26,26 @@ void main() {
       tester.view.physicalSize = const Size(1440, 900);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: ledgerPages,
           debugShowCheckedModeBanner: false,
           builder: (context, child) => LedgerHost(
             currency: 'USD',
             brightness: Brightness.light,
             child: child!,
           ),
-          home: Material(
-            type: MaterialType.transparency,
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: SizedBox(
-                  width: 340,
-                  child: LedgerMultiSelect<String>(
-                    labelText: 'Categories',
-                    values: _categories.take(tags).toList(),
-                    options: _categories,
-                    onChanged: (_) {},
-                  ),
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: SizedBox(
+                width: 340,
+                child: LedgerMultiSelect<String>(
+                  labelText: 'Categories',
+                  values: _categories.take(tags).toList(),
+                  options: _categories,
+                  onChanged: (_) {},
                 ),
               ),
             ),

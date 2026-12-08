@@ -4,10 +4,11 @@
 // picker and its sheet build, focus, open their menus and speak ui_core's
 // words in the app's language, never throwing for want of Material's.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 Widget _app(Locale locale, TextDirection direction, Widget page) => WidgetsApp(
   color: const Color(0xFF000000),
@@ -200,8 +201,10 @@ void main() {
       debugDefaultTargetPlatformOverride = platform;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       await t.pumpWidget(
-        const MaterialApp(
-          home: LedgerHost(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: ledgerPages,
+          home: const LedgerHost(
             currency: 'USD',
             brightness: Brightness.light,
             child: Center(

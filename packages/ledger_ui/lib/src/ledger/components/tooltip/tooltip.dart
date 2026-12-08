@@ -78,7 +78,9 @@ class LedgerTooltip extends StatelessWidget {
             // At least 32 tall on a phone and 24 on a desktop, the words centred
             // (as Material's tooltip held Ledger's slip before 0.3.0).
             child: ConstrainedBox(
-              constraints: so.sized(BoxConstraints(minHeight: _leastHeight)),
+              constraints: so.sized(
+                BoxConstraints(minHeight: _leastHeightOf(context)),
+              ),
               child: DecoratedBox(
                 decoration: corners != null
                     ? ShapeDecoration(
@@ -122,12 +124,13 @@ class LedgerTooltip extends StatelessWidget {
     );
   }
 
-  static double get _leastHeight => switch (defaultTargetPlatform) {
-    TargetPlatform.macOS ||
-    TargetPlatform.linux ||
-    TargetPlatform.windows => 24,
-    _ => 32,
-  };
+  static double _leastHeightOf(BuildContext context) =>
+      switch (RawPlatformScope.of(context)) {
+        TargetPlatform.macOS ||
+        TargetPlatform.linux ||
+        TargetPlatform.windows => 24,
+        _ => 32,
+      };
 
   // Above the control and centred on it, 6 from it (Material's 28 from a 44
   // control's middle, as Ledger's tip stood before 0.3.0), 16 in from the

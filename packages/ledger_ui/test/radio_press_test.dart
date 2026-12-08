@@ -2,9 +2,10 @@
 // did: a LedgerRadio's row, a segmented control's chip and a pill of a
 // toggle group of one choice, the gap between a radio's ring and its words
 // too. RawRadio's own detector takes a press only where the face paints.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 /// Presses each of [radios] (a group's RawRadios, saying [values] in turn)
 /// at its start, its middle, its end, its top and its bottom, each time from
@@ -53,10 +54,12 @@ void main() {
       addTearDown(when.dispose);
       addTearDown(pill.dispose);
       await t.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: ledgerPages,
           builder: (context, app) => LedgerHost(currency: 'USD', child: app!),
-          home: Scaffold(
-            body: Directionality(
+          home: plainPage(
+            Directionality(
               textDirection: direction,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

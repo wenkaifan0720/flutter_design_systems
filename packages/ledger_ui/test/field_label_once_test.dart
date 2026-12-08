@@ -1,15 +1,18 @@
 // A control that names itself in its field's words, and a compact date
 // picker, are heard saying their label once.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _at = ValueKey('at');
 
 Future<void> _pump(WidgetTester t, Widget child) async {
   await t.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       builder: (context, app) => LedgerHost(currency: 'USD', child: app!),
       home: Align(
         alignment: Alignment.topCenter,

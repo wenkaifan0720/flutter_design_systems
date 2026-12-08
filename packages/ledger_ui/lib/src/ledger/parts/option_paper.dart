@@ -217,19 +217,6 @@ class LedgerOptionLabel extends StatelessWidget {
   static const double _heldRule = 2;
 }
 
-/// The same as [LedgerOptionLabel].
-@Deprecated('Use LedgerOptionLabel. This was deprecated in ledger_ui 4.1.0.')
-class LedgerOptionWords extends LedgerOptionLabel {
-  /// The same as [LedgerOptionLabel.new].
-  const LedgerOptionWords(
-    super.label, {
-    required super.states,
-    required super.style,
-    super.maxLines = 1,
-    super.key,
-  });
-}
-
 /// The paper's line when nothing matches: the text in the tertiary text colour.
 class LedgerNoOption extends StatelessWidget {
   /// The line worded [label].

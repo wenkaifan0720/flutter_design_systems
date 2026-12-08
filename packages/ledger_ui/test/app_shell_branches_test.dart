@@ -10,7 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _keys = ['books', 'add', 'settings'];
 
@@ -49,7 +50,7 @@ class _ShellState extends State<_Shell> {
             LedgerButton(
               const Text('Open Dune'),
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                LedgerPageRoute<void>(
                   builder: (context) => const LedgerScreen(
                     topBar: LedgerTopBar(
                       title: Text('Dune'),
@@ -90,7 +91,9 @@ Future<void> _show(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: ledgerPages,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => Directionality(
         textDirection: direction,
@@ -231,7 +234,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: ledgerPages,
         debugShowCheckedModeBanner: false,
         builder: (context, child) => LedgerHost(
           currency: 'USD',
