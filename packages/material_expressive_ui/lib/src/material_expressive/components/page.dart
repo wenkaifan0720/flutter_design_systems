@@ -3,18 +3,19 @@ library;
 
 import 'dart:ui' show lerpDouble;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoPageTransition, CupertinoRouteTransitionMixin;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawPlatformScope, SwipeBackPageTransitionsBuilder;
 
+import '../internal/flutter/cupertino_page_transition.dart'
+    show CupertinoPageTransition, CupertinoSlidePageTransitionsBuilder;
 import '../parts/gesture_focus.dart';
 import '../motion.dart';
 import '../theme.dart';
 import 'overlays.dart' show ExpressiveBackHandleRoute;
 import 'page_transitions.dart';
-import '../parts/behaviour_platform.dart';
 
 /// A [Page] for a route pushed off a root, for `Navigator.pages` or a
 /// router's page builder. The page's chrome is derived, never authored: a screen inside
@@ -45,7 +46,7 @@ class ExpressivePage<T> extends Page<T> {
   /// The iOS push and pop clock: the Cupertino page slide, 500 ms
   /// (`CupertinoRouteTransitionMixin.kTransitionDuration`).
   static const Duration cupertinoDuration =
-      CupertinoRouteTransitionMixin.kTransitionDuration;
+      CupertinoSlidePageTransitionsBuilder.duration;
 
   /// Compose's `PredictiveBack.transform` (material3
   /// `internal/BackHandler.kt`): `CubicBezierEasing(0.1f, 0.1f, 0f, 1f)`,
@@ -57,7 +58,7 @@ class ExpressivePage<T> extends Page<T> {
   @override
   Route<T> createRoute(BuildContext context) => _ExpressivePageRoute<T>(
     page: this,
-    platform: ExpressiveBehaviourPlatform.of(context),
+    platform: RawPlatformScope.of(context),
   );
 }
 
@@ -129,7 +130,7 @@ class ExpressivePageRoute<T> extends PageRoute<T>
 
   @override
   void install() {
-    _platform ??= ExpressiveBehaviourPlatform.of(navigator!.context);
+    _platform ??= RawPlatformScope.of(navigator!.context);
     super.install();
   }
 
@@ -178,9 +179,12 @@ class ExpressivePageRoute<T> extends PageRoute<T>
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final platform = _platform = ExpressiveBehaviourPlatform.of(context);
+    final platform = _platform = RawPlatformScope.of(context);
     if (_slides(platform)) {
-      return CupertinoRouteTransitionMixin.buildPageTransitions<T>(
+      // The Cupertino slide, with ui_core's edge swipe round it.
+      return const SwipeBackPageTransitionsBuilder(
+        CupertinoSlidePageTransitionsBuilder(),
+      ).buildTransitions<T>(
         this,
         context,
         animation,
@@ -244,7 +248,7 @@ mixin ExpressivePredictiveBackRoute<T> on PageRoute<T> {
   /// The platform whose back the route follows: never iOS, whose back is
   /// the edge swipe.
   TargetPlatform get predictiveBackPlatform =>
-      ExpressiveBehaviourPlatform.of(navigator!.context);
+      RawPlatformScope.of(navigator!.context);
 
   @override
   void install() {
@@ -384,7 +388,7 @@ Widget? _delegatedPageTransition(
   Animation<double> secondaryAnimation,
   bool allowSnapshotting,
   Widget? child,
-) => _slides(ExpressiveBehaviourPlatform.of(context))
+) => _slides(RawPlatformScope.of(context))
     ? CupertinoPageTransition.delegatedTransition(
         context,
         animation,

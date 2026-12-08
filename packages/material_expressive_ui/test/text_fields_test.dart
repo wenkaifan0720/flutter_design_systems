@@ -7,19 +7,21 @@ library;
 
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
+
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
-/// An app around [child]: Material's localizations and overlay (the text
-/// handles' and edit menu's), the Expressive host, the text scale and
+/// An app around [child]: its overlay (the text handles' and edit menu's),
+/// the platform asked for, the Expressive host, the text scale and
 /// direction asked for, [child] centred and left free.
 Widget _app(
   Widget child, {
@@ -27,8 +29,10 @@ Widget _app(
   TextDirection direction = TextDirection.ltr,
   TargetPlatform platform = TargetPlatform.android,
   bool stretch = false,
-}) => MaterialApp(
-  theme: ThemeData(platform: platform),
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
+  builder: (context, app) => RawPlatformScope(platform: platform, child: app!),
   home: ExpressiveHost(
     theme: _theme,
     brightness: Brightness.light,
@@ -65,10 +69,10 @@ void main() {
         textFieldTheme: ExpressiveComponentThemeData(
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.disabled)
-                ? Colors.grey
+                ? const Color(0xFF9E9E9E)
                 : states.contains(WidgetState.hovered)
-                ? Colors.teal
-                : Colors.green,
+                ? const Color(0xFF009688)
+                : const Color(0xFF4CAF50),
           ),
         ),
       );
@@ -77,7 +81,7 @@ void main() {
           (states) =>
               !states.contains(WidgetState.disabled) &&
                   states.contains(WidgetState.focused)
-              ? Colors.blue
+              ? const Color(0xFF2196F3)
               : null,
         ),
       );
@@ -104,18 +108,18 @@ void main() {
       }
 
       await tester.pumpWidget(app());
-      expect(fill().toARGB32(), Colors.green.toARGB32());
+      expect(fill().toARGB32(), const Color(0xFF4CAF50).toARGB32());
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(tester.getCenter(find.byType(ExpressiveTextField)));
       await tester.pumpAndSettle();
-      expect(fill().toARGB32(), Colors.teal.toARGB32());
+      expect(fill().toARGB32(), const Color(0xFF009688).toARGB32());
       focus.requestFocus();
       await tester.pumpAndSettle();
-      expect(fill().toARGB32(), Colors.blue.toARGB32());
+      expect(fill().toARGB32(), const Color(0xFF2196F3).toARGB32());
       await tester.pumpWidget(app(enabled: false));
       await tester.pumpAndSettle();
-      expect(fill().toARGB32(), Colors.grey.toARGB32());
+      expect(fill().toARGB32(), const Color(0xFF9E9E9E).toARGB32());
       await mouse.removePointer();
       await tester.pumpWidget(const SizedBox());
       focus.dispose();

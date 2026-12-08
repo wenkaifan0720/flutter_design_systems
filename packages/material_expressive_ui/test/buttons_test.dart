@@ -2,7 +2,6 @@
 /// and links.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +11,8 @@ import 'support/brand_shapes.dart';
 
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/connected_button_group_small_tokens.g.dart';
+
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
@@ -23,7 +24,9 @@ Widget _app(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   home: ExpressiveHost(
     theme: _theme,
     brightness: Brightness.light,

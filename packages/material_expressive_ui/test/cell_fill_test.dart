@@ -6,17 +6,19 @@ library;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'gallery_support.dart';
+import 'support/plain_page.dart';
 
 const _capture = ValueKey('capture');
 const _paper = Color(0xFFFFFFFF);
 
-Widget _host(Widget child, ExpressiveDensity density) => MaterialApp(
+Widget _host(Widget child, ExpressiveDensity density) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   home: ExpressiveHost(
     theme: ExpressiveThemeData.baseline(Brightness.light)

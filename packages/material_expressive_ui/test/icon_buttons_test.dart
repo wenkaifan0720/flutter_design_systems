@@ -5,11 +5,11 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'support/brand_shapes.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
@@ -17,7 +17,9 @@ final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
 
 ExpressiveColorScheme get _c => _theme.colors;
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   home: ExpressiveHost(
     theme: _theme,
     brightness: Brightness.light,

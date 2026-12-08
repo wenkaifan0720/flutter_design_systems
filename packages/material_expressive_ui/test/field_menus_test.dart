@@ -7,16 +7,18 @@
 /// state changes, and a tooltip is on its control's own node.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
-Widget host(Widget child) => MaterialApp(
+Widget host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) =>
       ExpressiveHost(theme: bloom, brightness: Brightness.light, child: app!),
   home: Padding(

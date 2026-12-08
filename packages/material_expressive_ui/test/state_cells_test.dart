@@ -6,10 +6,11 @@ library;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 void _noop() {}
 
@@ -430,7 +431,9 @@ const _capture = ValueKey('state-cell');
 
 Widget _stage(Brightness brightness, Widget part) {
   final theme = ExpressiveThemeData.baseline(brightness);
-  return MaterialApp(
+  return WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: expressivePages,
     home: ExpressiveHost(
       theme: theme,
       darkTheme: theme,

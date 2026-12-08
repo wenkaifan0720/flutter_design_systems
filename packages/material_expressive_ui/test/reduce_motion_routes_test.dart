@@ -4,11 +4,14 @@
 /// once.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   home: Builder(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context).copyWith(disableAnimations: true),

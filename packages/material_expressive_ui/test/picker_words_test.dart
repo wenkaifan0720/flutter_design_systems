@@ -6,12 +6,10 @@
 /// under Material's names: `RawWidgetsLocalizations.delegate`, which
 /// ExpressiveApp installs), as Material's own pickers read Material's; an
 /// app's own words still win, and over ui_core's English the look keeps its
-/// own. The look no longer reads `MaterialLocalizations`: the theme's, given
-/// until 5.0 for an app's own Material widgets, leave its words as they are.
+/// own. The look reads no `MaterialLocalizations`.
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawPickerWords;
@@ -236,28 +234,6 @@ void main() {
             : word(shared),
         reason: name,
       );
-    }
-  });
-
-  testWidgets("the theme's Material words, given until 5.0, leave the look's "
-      'as they are', (tester) async {
-    late MaterialLocalizations material;
-    final words = await _words(
-      tester,
-      const Locale('ar'),
-      const [ExpressiveLocalizations.delegate],
-      body: (context) {
-        material = MaterialLocalizations.of(context);
-        return const SizedBox();
-      },
-    );
-    // The theme gives an app's own Material widgets Material's Arabic.
-    expect(
-      material.datePickerHelpText,
-      isNot(const DefaultMaterialLocalizations().datePickerHelpText),
-    );
-    for (final (name, look, _) in _pairs) {
-      expect(look(words), look(ExpressiveLocalizations.english), reason: name);
     }
   });
 }

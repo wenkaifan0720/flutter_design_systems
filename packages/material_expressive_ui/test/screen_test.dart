@@ -5,17 +5,19 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'support/pressable.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
-Widget _app(Widget home) => MaterialApp(
+Widget _app(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) =>
       ExpressiveHost(theme: _theme, brightness: Brightness.light, child: app!),
   home: home,

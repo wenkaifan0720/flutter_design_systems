@@ -5,11 +5,11 @@
 // red) and grove's success green is its own, not turned onto the seed.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
@@ -108,7 +108,9 @@ void main() {
 
       testWidgets('$where: the filled tags stay apart', (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: expressivePages,
             debugShowCheckedModeBanner: false,
             builder: (context, child) => ExpressiveHost(
               brightness: b,

@@ -5,15 +5,18 @@
 /// `DropdownMenuPositionProvider` places a popup.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData baseline = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
-Widget _host(double top) => MaterialApp(
+Widget _host(double top) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => ExpressiveHost(
     theme: baseline,

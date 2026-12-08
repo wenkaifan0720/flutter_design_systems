@@ -42,7 +42,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
 import '../parts/corners.dart';
-import '../parts/behaviour_platform.dart';
 import 'text_editing.dart';
 
 // ---------------------------------------------------------------------------
@@ -1665,7 +1664,7 @@ class ExpressiveSearchBarState extends State<ExpressiveSearchBar> {
           .spring(ExpressiveSearchBarBehavior.expandMotion),
       collapse: ExpressiveMotion.of(context)
           .spring(ExpressiveSearchBarBehavior.collapseMotion),
-      platform: ExpressiveBehaviourPlatform.of(context),
+      platform: RawPlatformScope.of(context),
     );
     setState(() => _route = route);
     widget.onOpen?.call();
@@ -2241,7 +2240,7 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
                       selectionControls: ExpressiveTextSelectionControls.of(
-                        defaultTargetPlatform,
+                        RawPlatformScope.of(context),
                       ),
                       magnifierConfiguration:
                           ExpressiveTextMagnifier.configuration,

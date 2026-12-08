@@ -6,9 +6,10 @@
 /// headed its columns "Su Mo" where the picker heads them "S M".
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _app(
   WidgetTester tester,
@@ -20,7 +21,9 @@ Future<void> _app(
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => Directionality(
         textDirection: direction,

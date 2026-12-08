@@ -4,19 +4,19 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/ui_core.dart' show RawMotionMode, RawMotionScope;
+import 'package:ui_core/ui_core.dart'
+    show RawMotionMode, RawMotionScope, RawPlatformScope;
 
 import '../color.dart';
 import '../parts/snack_host.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../motion.dart';
 import '../theme.dart';
-import '../parts/behaviour_platform.dart';
 
 /// The app's host: mounts the Expressive theme in force (light or dark by
 /// [brightness], or by the platform's when null) on an
-/// [ExpressiveTheme]; the platform its parts behave as ([platform], or the
-/// device's); the background (the `surface` role); the text and icon defaults (Compose's
+/// [ExpressiveTheme]; the platform its parts behave as ([platform], as a
+/// ui_core `RawPlatformScope`; else the scope's above, else the device's); the background (the `surface` role); the text and icon defaults (Compose's
 /// `bodyLarge` in `onSurface`); the text-selection colours (primary, its
 /// background at `ExpressiveHostBehavior.textSelectionBackgroundOpacity`); and on
 /// Android, edge-to-edge system bars: transparent, their icons contrasting
@@ -82,11 +82,13 @@ class ExpressiveHost extends StatefulWidget {
   /// The brightness to wear; null follows the platform's.
   final Brightness? brightness;
 
-  /// The platform whose behaviour Expressive's parts follow — a page's motion
-  /// and back gesture, a sheet's swipe, a ripple — as `ThemeData.platform`
-  /// does for Material's; null follows the device's (`defaultTargetPlatform`).
-  /// A text field follows the device's. A preview that draws one
-  /// platform's phone on another device passes the platform it draws.
+  /// The platform Expressive's parts and ui_core's follow below the host — a
+  /// page's motion and back gesture, a sheet's swipe, a ripple, a text
+  /// field's handles, lens and menu — put in force as a ui_core
+  /// `RawPlatformScope`; null follows the `RawPlatformScope` above, else the
+  /// device's (`defaultTargetPlatform`). Gestures (scroll physics, a drag's
+  /// slop) stay the device's. A preview that draws one platform's phone on
+  /// another device passes the platform it draws.
   /// The system bars are the device's, not the drawn platform's: the
   /// outermost host asks for edge-to-edge whenever the device is Android,
   /// whatever this says, and a host inside another (a preview in an app)
@@ -281,9 +283,9 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
                 widget.theme ??
                 fallback(Brightness.light),
           );
-    // Behaviour follows the device's platform unless the host is given one
-    // (a preview's register).
-    final platform = widget.platform ?? defaultTargetPlatform;
+    // Behaviour follows the platform in force (the device's) unless the host
+    // is given one (a preview's register).
+    final platform = widget.platform ?? RawPlatformScope.of(context);
     // Reduce Motion cuts, as Compose does when the platform turns
     // animations off and as Material's parts take no time under
     // MediaQuery.disableAnimations: below the host every spring lands at
@@ -305,7 +307,7 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
           lerp: ExpressiveThemeData.lerp,
           builder: (context, theme, child) {
             final c = theme.colors;
-            return ExpressiveBehaviourPlatform(
+            return RawPlatformScope(
               platform: platform,
               child: ExpressiveTheme(
                 data: theme,

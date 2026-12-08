@@ -10,7 +10,6 @@ library;
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,11 +17,14 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/state_container.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 /// Expressive's host round a page holding [child] at its start.
-Widget host(Widget child, {ExpressiveThemeData? theme}) => MaterialApp(
+Widget host(Widget child, {ExpressiveThemeData? theme}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) => ExpressiveHost(
     theme: theme ?? bloom,
     brightness: Brightness.light,

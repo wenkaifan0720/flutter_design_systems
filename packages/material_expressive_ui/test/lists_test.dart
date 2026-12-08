@@ -2,9 +2,10 @@
 /// actions, accordions and semantic states.
 library;
 
-import 'package:material_ui/material_ui.dart' show InkResponse, NoSplash, Theme;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/ink.dart'
+    show InkResponse, NoSplash;
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/divider_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/list_tokens.g.dart';
 
@@ -353,13 +354,12 @@ void main() {
         matching: find.byType(ExpressivePressable),
       );
       expect(pressable, findsOneWidget);
-      // The one ink is the pressable's, on the host's splash factory:
-      // nothing suppresses its ripple to paint another.
+      // The one ink is the pressable's, with its ripple: nothing suppresses
+      // it to paint another.
       final ink = find.descendant(of: item, matching: find.byType(InkResponse));
       expect(ink, findsOneWidget);
       expect(find.descendant(of: pressable, matching: ink), findsOneWidget);
-      final splash = Theme.of(tester.element(ink)).splashFactory;
-      expect(splash, Theme.of(tester.element(item)).splashFactory);
+      final splash = tester.widget<InkResponse>(ink).splashFactory;
       expect(splash, isNot(NoSplash.splashFactory));
       // Held, the item paints no press layer of its own: nothing it hands
       // the pressable paints.

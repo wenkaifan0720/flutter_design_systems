@@ -4,8 +4,9 @@
 // empties it; with a validator it is one of the Form's fields. The README's
 // Forms advice empties the form after a save by clearing the controller.
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/plain_page.dart';
 
 // The README's Forms advice: check on save, the problem in errorText, the
 // controller cleared after a save.
@@ -58,9 +59,11 @@ class _AddBookState extends State<_AddBook> {
   );
 }
 
-Widget _app(Widget home) => MaterialApp(
+Widget _app(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, child) => ExpressiveHost(child: child!),
-  home: Material(child: home),
+  home: home,
 );
 
 String _shown(WidgetTester tester) =>

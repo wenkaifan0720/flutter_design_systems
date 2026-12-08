@@ -1,11 +1,15 @@
-/// A theme supplies missing primitive words without replacing app resources.
+/// ExpressiveTheme gives no Material or Cupertino words (5.0): an app's own
+/// words, locale and direction stay as they are, and a field and its context
+/// menu work without Material's or Cupertino's.
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 class _AppWords {
   const _AppWords();
@@ -24,32 +28,11 @@ class _AppWordsDelegate extends LocalizationsDelegate<_AppWords> {
   bool shouldReload(_AppWordsDelegate old) => false;
 }
 
-class _TranslatedMaterial extends DefaultMaterialLocalizations {
-  const _TranslatedMaterial();
-
-  @override
-  String get pasteButtonLabel => 'App translation';
-}
-
-class _TranslatedDelegate extends LocalizationsDelegate<MaterialLocalizations> {
-  const _TranslatedDelegate();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      SynchronousFuture(const _TranslatedMaterial());
-
-  @override
-  bool shouldReload(_TranslatedDelegate old) => false;
-}
-
 void main() {
   final theme = ExpressiveThemeData.baseline(Brightness.light);
   for (final locale in [const Locale('en'), const Locale('ar')]) {
     testWidgets(
-      'WidgetsApp primitive fallback preserves $locale app words and direction',
+      'a WidgetsApp in $locale keeps its words and direction, with no Material words',
       (tester) async {
         final controller = TextEditingController();
         addTearDown(controller.dispose);
@@ -99,35 +82,12 @@ void main() {
         expect(readLocale, locale);
         expect(readDirection, direction);
         expect(words, isA<_AppWords>());
-        expect(primitives, isNotNull);
+        expect(primitives, isNull);
         await tester.enterText(find.byType(EditableText), 'Ada');
         expect(controller.text, 'Ada');
       },
     );
   }
-
-  testWidgets('a supplied primitive translation wins over the fallback', (
-    tester,
-  ) async {
-    String? paste;
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: const [_TranslatedDelegate()],
-        home: ExpressiveTheme(
-          data: theme,
-          child: Builder(
-            builder: (context) {
-              paste = MaterialLocalizations.of(context).pasteButtonLabel;
-              return const SizedBox();
-            },
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(paste, 'App translation');
-    expect(tester.takeException(), isNull);
-  });
 
   // An app in another language whose delegates give no Material or
   // Cupertino words of the primitives' own types (a MaterialApp's load
@@ -179,7 +139,9 @@ void _fieldInApp(
         },
       );
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           locale: locale,
           supportedLocales: const [Locale('en'), Locale('de'), Locale('ar')],
           localizationsDelegates: const [_AppWordsDelegate()],
@@ -199,8 +161,9 @@ void _fieldInApp(
         reason: '$notice',
       );
       expect(Localizations.localeOf(tester.element(find.text('Name'))), locale);
-      expect(material, isNotNull);
-      expect(cupertino, isNotNull);
+      // No Material or Cupertino words: the field needs none.
+      expect(material, isNull);
+      expect(cupertino, isNull);
       final field = find.byType(EditableText);
       await tester.tap(field);
       await tester.pumpAndSettle();

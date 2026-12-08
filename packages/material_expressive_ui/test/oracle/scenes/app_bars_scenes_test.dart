@@ -15,7 +15,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart' show DefaultMaterialLocalizations;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
@@ -240,7 +239,6 @@ final OracleGroup appBarsScenes = OracleGroup(
     return Localizations(
       locale: const Locale('en', 'US'),
       delegates: const <LocalizationsDelegate<Object>>[
-        DefaultMaterialLocalizations.delegate,
         DefaultWidgetsLocalizations.delegate,
       ],
       child: ExpressiveHost(

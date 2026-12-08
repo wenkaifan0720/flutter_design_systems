@@ -2,11 +2,11 @@
 /// size where it stands, quiet to a screen reader beside its name.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
@@ -18,7 +18,9 @@ Widget _app(
   Widget child,
   Brightness brightness, {
   String palette = 'baseline',
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   home: ExpressiveHost(
     theme: testTheme(palette, brightness),
     brightness: brightness,

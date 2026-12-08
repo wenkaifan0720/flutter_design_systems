@@ -3,12 +3,15 @@
 /// field), its own text style, and its place in a Form.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-Widget _app(Widget child) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) => ExpressiveHost(
     theme: ExpressiveThemeData.baseline(),
     brightness: Brightness.light,

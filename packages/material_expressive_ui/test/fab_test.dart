@@ -4,8 +4,6 @@ library;
 
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart'
-    show Material, MaterialApp, MaterialType;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
@@ -17,6 +15,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/f
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/fab_menu_baseline_tokens.g.dart';
 
 import 'support/pressable.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
@@ -29,12 +28,8 @@ Widget _app(Widget child) => ExpressiveHost(
     textDirection: TextDirection.ltr,
     child: MediaQuery(
       data: const MediaQueryData(size: Size(800, 600)),
-      child: Material(
-        type: MaterialType.transparency,
-        // The FAB menu opens its items in the overlay.
-        child: Overlay.wrap(
-          child: Align(alignment: Alignment.bottomRight, child: child),
-        ),
+      child: Overlay.wrap(
+        child: Align(alignment: Alignment.bottomRight, child: child),
       ),
     ),
   ),
@@ -496,7 +491,9 @@ void main() {
         List<bool> asked,
       ) async {
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: expressivePages,
             builder: (context, app) => ExpressiveHost(
               theme: _theme,
               brightness: Brightness.light,

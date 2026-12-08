@@ -6,12 +6,12 @@ library;
 
 import 'dart:ui' show BoxHeightStyle, Paragraph;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'support/tiers.dart';
+import 'support/plain_page.dart';
 
 final _theme = ExpressiveThemeData.baseline(Brightness.light);
 const _densities = [
@@ -147,7 +147,9 @@ void main() {
           for (final width in [120.0, 240.0, 390.0]) {
             for (final scale in [1.0, 1.3]) {
               await tester.pumpWidget(
-                MaterialApp(
+                WidgetsApp(
+                  color: const Color(0xFF000000),
+                  pageRouteBuilder: expressivePages,
                   home: ExpressiveHost(
                     theme: _theme.copyWith(density: density),
                     brightness: Brightness.light,
@@ -197,7 +199,9 @@ void main() {
       for (final width in [120.0, 240.0, 390.0]) {
         for (final scale in [1.0, 1.3]) {
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: expressivePages,
               home: ExpressiveHost(
                 theme: _theme.copyWith(density: density),
                 brightness: Brightness.light,
@@ -734,7 +738,9 @@ void main() {
                   continue;
                 }
                 await tester.pumpWidget(
-                  MaterialApp(
+                  WidgetsApp(
+                    color: const Color(0xFF000000),
+                    pageRouteBuilder: expressivePages,
                     home: ExpressiveHost(
                       theme: _theme.copyWith(density: density),
                       brightness: Brightness.light,

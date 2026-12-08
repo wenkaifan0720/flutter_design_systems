@@ -1,6 +1,5 @@
 // Exercise the actual example, including the formerly fixed enabled controls.
 import 'package:flutter/rendering.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -12,6 +11,7 @@ import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/kit_gallery/kit_frame.dart';
 import '../example/lib/kit_gallery/trip.dart';
 import 'gallery_support.dart';
+import 'support/plain_page.dart';
 
 Future<void> _pump(WidgetTester tester, String page) async {
   tester.view.devicePixelRatio = 1;
@@ -509,7 +509,9 @@ void main() {
                     ? ['Archive', 'Keep project']
                     : ['Save', 'Preview', 'Cancel'];
                 await tester.pumpWidget(
-                  MaterialApp(
+                  WidgetsApp(
+                    color: const Color(0xFF000000),
+                    pageRouteBuilder: expressivePages,
                     builder: (context, child) => ExpressiveTheme(
                       data: ExpressiveThemeData.baseline(brightness)
                           .copyWith(density: density),

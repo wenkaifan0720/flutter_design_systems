@@ -7,13 +7,13 @@
 /// tests stay in content_test.dart, unchanged.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/components/chart.dart'
     show expressiveSparseTicks;
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 /// [child] in Expressive's host at [scale], [width] wide.
 Widget _kit(
@@ -22,7 +22,9 @@ Widget _kit(
   Brightness brightness = Brightness.light,
   double scale = 1,
   double width = 390,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   home: ExpressiveHost(
     theme: testTheme(preset, Brightness.light),
     darkTheme: testTheme(preset, Brightness.dark),

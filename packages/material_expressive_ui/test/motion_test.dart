@@ -4,11 +4,12 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/expressive_motion_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/standard_motion_tokens.g.dart';
+
+import 'support/plain_page.dart';
 
 /// Damping ratio and stiffness for each motion scheme and key.
 const Map<ExpressiveMotionScheme, Map<ExpressiveMotionKey, (double, double)>>
@@ -411,7 +412,9 @@ void main() {
     late RawMotionMode mode;
     late ExpressiveMotion motion;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: expressivePages,
         home: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: true),

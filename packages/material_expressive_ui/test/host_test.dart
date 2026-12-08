@@ -3,10 +3,10 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
@@ -215,7 +215,7 @@ void main() {
         ExpressiveHost(
           child: Builder(
             builder: (context) {
-              read = Theme.of(context).platform;
+              read = RawPlatformScope.of(context);
               return const SizedBox.shrink();
             },
           ),

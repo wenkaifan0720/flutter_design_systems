@@ -8,11 +8,12 @@
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/ink.dart'
+    show InkResponse;
 import 'package:material_expressive_ui/src/material_expressive/parts/owned.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/state_container.dart'
     show ExpressiveBareField;
@@ -20,6 +21,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/b
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/list_tokens.g.dart';
 
 import 'support/tiers.dart';
+import 'support/plain_page.dart';
 
 /// One interactive part: [build] wires its main callback to `hit`, or none when `hit` is null.
 class _Part {
@@ -842,11 +844,12 @@ Widget _host(
   bool still = false,
   double scale = 1,
   TextDirection direction = TextDirection.ltr,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   localizationsDelegates: const [
     DefaultRawWidgetsLocalizations.delegate,
-    DefaultMaterialLocalizations.delegate,
     DefaultWidgetsLocalizations.delegate,
   ],
   builder: (context, page) => MediaQuery(
@@ -984,12 +987,15 @@ void main() {
       'sheet.dart': 2,
       'sliders.dart': 2,
       'text_fields.dart': 1,
+      // The ripple's InkResponse: Flutter's own, under the pressable.
+      'ink.dart': 1,
     };
     for (final file in Directory(
       'lib/src/material_expressive',
     ).listSync(recursive: true).whereType<File>()) {
       final name = file.uri.pathSegments.last;
-      final n = RegExp(r'GestureDetector\(')
+      // Flutter's widget, not a class named after it (the predictive back's).
+      final n = RegExp(r'\bGestureDetector\(')
           .allMatches(file.readAsStringSync())
           .length;
       expect(

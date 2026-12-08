@@ -4,12 +4,12 @@
 // rail and the phone's bar steps away; choosing the place again goes back to
 // its first page; the action stands above the bar at the end on a phone and
 // heads the rail from 600dp.
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 const _places = [
   ExpressiveNavItem(
@@ -55,7 +55,7 @@ class _ShellState extends State<_Shell> {
         child: ExpressiveFilledButton(
           child: const Text('Open Dune'),
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            ExpressivePageRoute<void>(
               builder: (context) => const Center(child: Text('Dune')),
             ),
           ),
@@ -76,7 +76,9 @@ Future<void> _show(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         RawWidgetsLocalizations.delegate,

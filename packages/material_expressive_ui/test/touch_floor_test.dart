@@ -8,8 +8,9 @@
 // meet.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 const _floor56 = RawTapTargets(
   touch: Size.square(56),
@@ -27,7 +28,9 @@ Future<void> _show(
   // Expressive's theme declares the look's floors; an app raises them under
   // it, round its pages.
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       builder: (context, app) => ExpressiveHost(
         theme: ExpressiveThemeData.baseline(),
         brightness: Brightness.light,

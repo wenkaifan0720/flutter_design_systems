@@ -4,9 +4,10 @@
 // look's medium date with the year; a select takes its column's width; a
 // radio option's leading part (a palette's swatch) stands between its radio
 // and its label, not read out.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -17,7 +18,9 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         RawWidgetsLocalizations.delegate,

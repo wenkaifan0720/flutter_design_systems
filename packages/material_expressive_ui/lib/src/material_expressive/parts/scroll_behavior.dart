@@ -1,10 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import '../theme.dart';
-import 'behaviour_platform.dart';
-
-import 'package:flutter/foundation.dart';
 
 /// [ExpressiveApp]'s scrolling: Material's on the host's platform (a stretch
 /// past the end on Android, a glow on Fuchsia, a scrollbar on a desktop), in
@@ -15,7 +13,7 @@ class ExpressiveAppScrollBehavior extends ScrollBehavior {
 
   @override
   TargetPlatform getPlatform(BuildContext context) =>
-      ExpressiveBehaviourPlatform.maybeOf(context) ?? defaultTargetPlatform;
+      RawPlatformScope.of(context);
 
   @override
   Widget buildScrollbar(

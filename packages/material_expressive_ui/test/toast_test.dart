@@ -5,7 +5,6 @@ library;
 
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -14,6 +13,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/b
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/snackbar_tokens.g.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
@@ -22,7 +22,9 @@ Widget host(
   TextDirection direction = TextDirection.ltr,
   double allowance = 0,
   double textScale = 1,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context)
         .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -265,7 +267,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           builder: (context, app) => ExpressiveHost(
             theme: bloom,
             brightness: Brightness.light,
@@ -345,7 +349,9 @@ void main() {
       testWidgets('stretched past 600dp, the action keeps to the end '
           '(${direction.name})', (tester) async {
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: expressivePages,
             home: Directionality(
               textDirection: direction,
               child: ExpressiveHost(
@@ -450,7 +456,9 @@ void main() {
       final footer = GlobalKey();
       late BuildContext page;
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           builder: (context, app) => ExpressiveHost(
             theme: bloom,
             brightness: Brightness.light,
@@ -501,7 +509,9 @@ void main() {
       final fab = GlobalKey();
       late BuildContext page;
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           builder: (context, app) => ExpressiveHost(
             theme: bloom,
             brightness: Brightness.light,
@@ -765,7 +775,9 @@ void main() {
     ) async {
       late BuildContext page;
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           home: Builder(
             builder: (context) {
               page = context;
@@ -798,7 +810,9 @@ void main() {
     ) async {
       late BuildContext page;
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           builder: (context, app) => ExpressiveHost(
             theme: bloom,
             brightness: Brightness.light,

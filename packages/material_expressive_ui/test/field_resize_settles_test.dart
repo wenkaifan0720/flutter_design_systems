@@ -14,9 +14,10 @@
 /// text scale.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
@@ -170,7 +171,9 @@ class _Prefixes extends StatelessWidget {
   );
 }
 
-Widget _app(double scale, {Widget fields = const _Fields()}) => MaterialApp(
+Widget _app(double scale, {Widget fields = const _Fields()}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) =>
       ExpressiveHost(theme: _theme, brightness: Brightness.light, child: app!),

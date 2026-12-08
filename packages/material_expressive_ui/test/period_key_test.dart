@@ -4,10 +4,10 @@
 // now scale down to keep 4dp at either side.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart' show DesignFaceInsetCheck;
 
 import 'gallery_support.dart' show loadExpressiveFonts;
+import 'support/plain_page.dart';
 
 const _picker = ValueKey<String>('picker');
 
@@ -30,7 +30,9 @@ void main() {
           final time = ExpressiveTimePickerController(hour: 9, minute: 30);
           addTearDown(time.dispose);
           await tester.pumpWidget(
-            MaterialApp(
+            WidgetsApp(
+              color: const Color(0xFF000000),
+              pageRouteBuilder: expressivePages,
               builder: (context, app) => MediaQuery(
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: TextScaler.linear(scale)),

@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 void main() {
   for (final width in [240.0, 700.0]) {
@@ -21,7 +22,9 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           home: ExpressiveHost(
             theme: theme,
             brightness: Brightness.light,

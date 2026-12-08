@@ -8,13 +8,15 @@
 /// that gives the focus up keeps `onSubmitted` alone.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
-Widget _page(Widget child) => MaterialApp(
+Widget _page(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   builder: (context, app) => ExpressiveHost(
     theme: testTheme('bloom', Brightness.light),

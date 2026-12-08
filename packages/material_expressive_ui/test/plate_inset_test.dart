@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'gallery_support.dart';
+import 'support/plain_page.dart';
 
 const _boundary = ValueKey('painted control');
 const _paper = Color(0xff192c39);
@@ -101,7 +101,9 @@ Widget _host(
   ExpressiveThemeData theme,
   TextDirection direction,
   Widget child,
-) => MaterialApp(
+) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   home: ExpressiveHost(
     theme: theme,
     darkTheme: theme,

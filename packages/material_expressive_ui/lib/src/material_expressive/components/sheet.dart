@@ -30,7 +30,6 @@ import 'page.dart'
         ExpressivePage,
         ExpressivePredictiveBackRoute,
         ExpressivePredictiveBackTransition;
-import '../parts/behaviour_platform.dart';
 
 // --- The sheet ---------------------------------------------------------------
 
@@ -1363,7 +1362,7 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
         // A vetoed dismissal is not previewed: the gesture falls through
         // to the navigator, whose refused pop tells the pop entries.
         (_popVetoed && !_collapsesOnBack) ||
-        _isApple(ExpressiveBehaviourPlatform.of(navigator.context))) {
+        _isApple(RawPlatformScope.of(navigator.context))) {
       return false;
     }
     _back
@@ -1626,7 +1625,7 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final swipes = _isApple(ExpressiveBehaviourPlatform.of(context));
+    final swipes = _isApple(RawPlatformScope.of(context));
     return ExpressivePredictiveBackTransition(
       route: this,
       animation: animation,

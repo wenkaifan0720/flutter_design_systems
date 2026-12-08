@@ -5,11 +5,11 @@
 /// and on a dialog as wide as its actions (its words shorter than they are).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
@@ -20,7 +20,9 @@ void _size(WidgetTester tester, Size size) {
 }
 
 Widget host(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       debugShowCheckedModeBanner: false,
       builder: (context, app) => Directionality(
         textDirection: direction,

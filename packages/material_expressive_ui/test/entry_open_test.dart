@@ -2,16 +2,19 @@
 // - a combobox's and a multi-select's entry says whether its list stands
 //   open (expanded, then collapsed after Escape);
 // - a select opened from the keys focuses its chosen option.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-Widget _app(Widget home) => MaterialApp(
+import 'support/plain_page.dart';
+
+Widget _app(Widget home) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
       ExpressiveHost(brightness: Brightness.light, child: child!),
-  home: Material(type: MaterialType.transparency, child: home),
+  home: home,
 );
 
 void _phone(WidgetTester tester) {

@@ -5,11 +5,11 @@
 // orange palette's tag is orange.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 double _apart(Color a, Color b) => math.sqrt(
   math.pow((a.r - b.r) * 255, 2) +
@@ -24,7 +24,9 @@ void main() {
         tester,
       ) async {
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: expressivePages,
             debugShowCheckedModeBanner: false,
             builder: (context, child) => ExpressiveHost(
               brightness: b,

@@ -12,9 +12,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, PageTransitionsTheme, ThemeData;
 import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/parts/corners.dart';
@@ -22,6 +23,7 @@ import 'package:material_expressive_ui/src/material_expressive/parts/part_style.
 
 import 'doc_examples.dart';
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 /// What the caller made for an example, disposed once its tree is gone.
 final List<VoidCallback> _disposers = [];
@@ -675,7 +677,7 @@ final Map<String, DocExample> _examples = {
   ),
   'ExpressiveTextSelectionControls': (context) => RawTextField(
     selectionControls: ExpressiveTextSelectionControls.of(
-      defaultTargetPlatform,
+      RawPlatformScope.of(context),
     ),
   ),
   'ExpressiveTextMagnifier': (context) => RawTextField(
@@ -1325,7 +1327,9 @@ const Set<String> _heads = {
 };
 
 /// An Expressive app, its animations held still (a loader turns for ever).
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) => ExpressiveHost(child: app!),
   home: ExpressiveScaffold(body: TickerMode(enabled: false, child: child)),
 );
@@ -1340,7 +1344,9 @@ void main() {
 
   testWidgets('the French words load for French', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: expressivePages,
         locale: const Locale('fr'),
         supportedLocales: const [Locale('en'), Locale('fr')],
         localizationsDelegates: frenchDelegates,

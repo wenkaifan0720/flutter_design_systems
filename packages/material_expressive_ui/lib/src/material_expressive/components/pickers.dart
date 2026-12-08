@@ -5049,7 +5049,7 @@ class _TimeFieldState extends State<_TimeField> {
                           }
                         },
                         selectionControls: ExpressiveTextSelectionControls.of(
-                          defaultTargetPlatform,
+                          RawPlatformScope.of(context),
                         ),
                         magnifierConfiguration:
                             ExpressiveTextMagnifier.configuration,

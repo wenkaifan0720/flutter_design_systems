@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// A stack of locations an app without a router keeps: the page each one
 /// stands for goes on one `Navigator`'s pages ([PageStackApp]), the root
@@ -100,7 +100,8 @@ class _PageStackAppState extends State<PageStackApp>
         for (final location in widget.stack._locations)
           widget.page(location, ValueKey<String>(location)),
       ];
-      return MaterialApp(
+      return WidgetsApp(
+        color: const Color(0xFF000000),
         debugShowCheckedModeBanner: false,
         builder: (context, _) => widget.builder(
           context,

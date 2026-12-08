@@ -5,12 +5,12 @@
 /// long press says no collapsed state.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
@@ -27,7 +27,9 @@ Widget host(
       child: Align(alignment: AlignmentDirectional.topStart, child: child),
     ),
   );
-  return MaterialApp(
+  return WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: expressivePages,
     builder: (context, app) =>
         ExpressiveHost(theme: bloom, brightness: Brightness.light, child: app!),
     home: inner == null
@@ -36,7 +38,7 @@ Widget host(
         : Navigator(
             key: inner,
             onGenerateRoute: (settings) =>
-                MaterialPageRoute<void>(settings: settings, builder: page),
+                ExpressivePageRoute<void>(settings: settings, builder: page),
           ),
   );
 }
@@ -163,7 +165,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           builder: (context, app) => ExpressiveHost(
             theme: bloom,
             brightness: Brightness.light,

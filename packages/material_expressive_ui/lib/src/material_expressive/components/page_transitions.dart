@@ -4,33 +4,33 @@
 /// [ExpressivePage] and its builder stay in the host layer.
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoPageTransitionsBuilder;
 import 'package:flutter/foundation.dart' show TargetPlatform;
-import 'package:material_ui/material_ui.dart'
-    show PageTransitionsBuilder, PredictiveBackPageTransitionsBuilder;
+import 'package:flutter/widgets.dart' show PageTransitionsBuilder;
+import 'package:ui_core/ui_core.dart' show SwipeBackPageTransitionsBuilder;
 
+import '../internal/flutter/cupertino_page_transition.dart'
+    show CupertinoSlidePageTransitionsBuilder;
+import '../internal/flutter/predictive_back.dart'
+    show SharedElementPredictiveBackBuilder;
 import 'page.dart' show ExpressivePage, ExpressivePageTransitionsBuilder;
 
 /// Material Expressive's push and pop for every platform, as a map of
 /// widgets-level [PageTransitionsBuilder]s that fits the `PageTransitionsTheme`
-/// of both Materials, Flutter's and material_ui's:
+/// of both Materials, Flutter's and material_ui's: what an [ExpressivePage]
+/// plays, for an app's own page routes.
 ///
 /// - macOS, Windows, Linux and Fuchsia (and the web on any of them):
 ///   [ExpressivePageTransitionsBuilder], the fade-forwards an
 ///   [ExpressivePage] pushes with;
-/// - Android: Flutter's predictive back builder, whose push is
-///   fade-forwards and whose back gesture is the platform's predictive back;
-/// - iOS: the Cupertino slide, which carries the edge swipe-back itself, so
-///   the entry needs no ui_core `rawSwipeBack` round it (that is for a
-///   look whose own push replaces the slide; round this one it would add a
-///   second edge gesture).
+/// - Android: the same fade-forwards, with Android's predictive back (its
+///   shared element transition, as Material's predictive back builder draws
+///   it) while the system's back gesture lasts;
+/// - iOS: the Cupertino slide, with ui_core's edge swipe back round it.
 ///
-/// The look's own Material theme (`ExpressiveHost`'s) names it, which an app
-/// on material_ui's `MaterialApp` reads. An app on Flutter's own
-/// `MaterialApp`, as most are, pushes Flutter's `MaterialPageRoute`, which
-/// reads only Flutter's theme (on a Mac it would play the Cupertino slide
-/// across the window), so the app names the map in its own `ThemeData`:
+/// An app on `MaterialApp`, Flutter's or material_ui's, pushes a
+/// `MaterialPageRoute`, which reads only the app's own `ThemeData` (on a
+/// Mac it would play the Cupertino slide across the window), so the app names
+/// the map there:
 ///
 /// ```dart
 /// MaterialApp(
@@ -47,8 +47,12 @@ import 'page.dart' show ExpressivePage, ExpressivePageTransitionsBuilder;
 /// ```
 const Map<TargetPlatform, PageTransitionsBuilder> expressivePageTransitions =
     <TargetPlatform, PageTransitionsBuilder>{
-      TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.android: SharedElementPredictiveBackBuilder(
+        ExpressivePageTransitionsBuilder(),
+      ),
+      TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(
+        CupertinoSlidePageTransitionsBuilder(),
+      ),
       TargetPlatform.macOS: ExpressivePageTransitionsBuilder(),
       TargetPlatform.windows: ExpressivePageTransitionsBuilder(),
       TargetPlatform.linux: ExpressivePageTransitionsBuilder(),

@@ -1,16 +1,19 @@
 /// Text roles, icons, counters, ratings, charts and message bubbles.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
 /// [child] in Expressive's host, started in a column as a page starts it.
-Widget _kit(Widget child) => MaterialApp(
+Widget _kit(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   home: ExpressiveHost(
     theme: _theme,
     brightness: Brightness.light,

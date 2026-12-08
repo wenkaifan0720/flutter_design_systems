@@ -5,21 +5,24 @@
 //   (DesignDialogActionsCheck);
 // - each picker, menu, sheet and dialog opens whole on a 390 x 844 phone,
 //   its anchor high, in the middle or low (DesignOverlayCheck).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'support/plain_page.dart';
+
 const _look = 'Material Expressive';
 
-Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
+Widget _app(Widget home, {double textScale = 1}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context)
         .copyWith(textScaler: TextScaler.linear(textScale)),
     child: ExpressiveHost(brightness: Brightness.light, child: child!),
   ),
-  home: Material(type: MaterialType.transparency, child: home),
+  home: home,
 );
 
 void _phone(WidgetTester tester, {double width = 390}) {

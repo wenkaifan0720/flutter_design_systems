@@ -7,16 +7,18 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/ink.dart'
+    show InkResponse;
 import 'package:ui_core/ui_core.dart';
 
 import 'support/page_stack.dart';
 import 'support/pressable.dart';
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 // The pinned Compose values, restated.
 
@@ -924,7 +926,9 @@ void main() {
 
     final inner = GlobalKey();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: expressivePages,
         builder: (context, app) => ExpressiveHost(child: app!),
         home: ExpressiveTheme(
           data: bloom,

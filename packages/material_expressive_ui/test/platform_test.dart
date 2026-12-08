@@ -2,18 +2,14 @@
 /// Material Expressive host.
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoNavigationBarBackButton;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _app(Widget home) => MaterialApp(
-  builder: (context, app) => ExpressiveHost(child: app!),
-  home: home,
-);
+// The look's app: its scroll behaviour is the platform's (a stretch on
+// Android), as MaterialApp's is.
+Widget _app(Widget home) => ExpressiveApp(home: home);
 
 Widget _rows() => Column(
   children: <Widget>[
@@ -140,10 +136,6 @@ void main() {
             );
         await tester.pumpAndSettle();
         expect(find.byIcon(ExpressiveSymbols.arrowBack), findsOneWidget);
-        expect(find.byIcon(Icons.arrow_back_ios), findsNothing);
-        expect(find.byIcon(Icons.arrow_back_ios_new), findsNothing);
-        expect(find.byType(BackButtonIcon), findsNothing);
-        expect(find.byType(CupertinoNavigationBarBackButton), findsNothing);
       });
     });
   }

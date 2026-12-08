@@ -1988,7 +1988,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       onEditingComplete: widget.onEditingComplete,
       onTap: widget.onTap,
       selectionControls: ExpressiveTextSelectionControls.of(
-        defaultTargetPlatform,
+        RawPlatformScope.of(context),
       ),
       magnifierConfiguration: ExpressiveTextMagnifier.configuration,
       keyboardAppearance: ExpressiveTheme.of(context).brightness,

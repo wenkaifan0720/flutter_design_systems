@@ -7,7 +7,6 @@
 library;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,11 +15,14 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 Widget host(WidgetBuilder builder, {bool nested = false}) {
-  final app = MaterialApp(
+  final app = WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: expressivePages,
     builder: (context, app) =>
         ExpressiveHost(theme: bloom, brightness: Brightness.light, child: app!),
     home: Builder(
@@ -32,7 +34,13 @@ Widget host(WidgetBuilder builder, {bool nested = false}) {
       ),
     ),
   );
-  return nested ? MaterialApp(home: app) : app;
+  return nested
+      ? WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
+          home: app,
+        )
+      : app;
 }
 
 Finder get dialog => find.byType(ExpressiveDialog);
@@ -641,7 +649,9 @@ void main() {
   });
 
   group('the action slot', () {
-    Widget tooltip({String? actionLabel, Widget? action}) => MaterialApp(
+    Widget tooltip({String? actionLabel, Widget? action}) => WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       builder: (context, app) => ExpressiveHost(
         theme: bloom,
         brightness: Brightness.light,
@@ -750,7 +760,7 @@ void main() {
           (context) => ExpressiveTextButton(
             child: const Text('Open'),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              ExpressivePageRoute<void>(
                 builder: (context) => Align(
                   alignment: Alignment.topCenter,
                   child: Padding(
@@ -906,7 +916,9 @@ void main() {
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: expressivePages,
         builder: (context, app) => ExpressiveHost(
           theme: ExpressiveThemeData.baseline(Brightness.light),
           brightness: Brightness.light,

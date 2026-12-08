@@ -482,7 +482,7 @@ class ExpressiveBareField extends StatelessWidget {
       style: style,
       cursorColor: c.role(ExpressiveOutlinedTextFieldTokens.caretColor),
       selectionControls: ExpressiveTextSelectionControls.of(
-        defaultTargetPlatform,
+        RawPlatformScope.of(context),
       ),
       magnifierConfiguration: ExpressiveTextMagnifier.configuration,
       keyboardAppearance: ExpressiveTheme.of(context).brightness,

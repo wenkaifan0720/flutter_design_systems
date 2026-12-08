@@ -4,12 +4,12 @@
 /// Space.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 /// The keys as a browser maps them.
 final Map<ShortcutActivator, Intent> _webShortcuts = {
@@ -19,7 +19,9 @@ final Map<ShortcutActivator, Intent> _webShortcuts = {
       const ButtonActivateIntent(),
 };
 
-Widget _page(Widget child) => MaterialApp(
+Widget _page(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   shortcuts: _webShortcuts,
   builder: (context, app) => ExpressiveHost(

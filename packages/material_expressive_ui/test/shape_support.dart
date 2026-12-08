@@ -3,9 +3,10 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart' show InkResponse;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/ink.dart'
+    show InkResponse;
 
 /// The four corner radii of [shape] laid on [rect], read from its outer path
 /// (so any border, custom or not, is measured the same way): the distance

@@ -1,11 +1,11 @@
 // Checks vertical alignment of input values and hints on Android and macOS at
 // both look densities and larger text sizes.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'support/tiers.dart';
+import 'support/plain_page.dart';
 
 /// One text-entry part: [build] it empty (its hint showing) or holding
 /// text; [box] is the container its line is centred in, or null when the
@@ -211,7 +211,9 @@ void main() {
               debugDefaultTargetPlatformOverride = platform;
               for (final typed in [false, true]) {
                 await tester.pumpWidget(
-                  MaterialApp(
+                  WidgetsApp(
+                    color: const Color(0xFF000000),
+                    pageRouteBuilder: expressivePages,
                     key: ValueKey('$platform/$typed'),
                     home: ExpressiveHost(
                       theme: theme,

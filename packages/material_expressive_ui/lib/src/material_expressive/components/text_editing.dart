@@ -241,7 +241,7 @@ class ExpressiveTextContextMenu extends StatelessWidget {
 /// which a tap leaves alone. A desktop has none: a pointer selects.
 ///
 /// ```dart
-/// RawTextField(selectionControls: ExpressiveTextSelectionControls.of(defaultTargetPlatform))
+/// RawTextField(selectionControls: ExpressiveTextSelectionControls.of(RawPlatformScope.of(context)))
 /// ```
 abstract final class ExpressiveTextSelectionControls {
   /// The handles for [platform].
@@ -439,7 +439,7 @@ abstract final class ExpressiveTextMagnifier {
           final c = ExpressiveTheme.of(context).colors;
           final faint = c.shadow.withValues(alpha: 25 / 255);
           final MagnifierDecoration decoration;
-          switch (defaultTargetPlatform) {
+          switch (RawPlatformScope.of(context)) {
             case TargetPlatform.android || TargetPlatform.fuchsia:
               decoration = MagnifierDecoration(
                 shape: const RoundedRectangleBorder(

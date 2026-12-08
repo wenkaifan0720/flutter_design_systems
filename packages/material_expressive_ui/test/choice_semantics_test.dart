@@ -5,17 +5,19 @@
 /// say it on the web), never a bare "selected" a browser reads as current.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
-
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
+import 'support/plain_page.dart';
+
 final _theme = ExpressiveThemeData.baseline(Brightness.light);
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   home: ExpressiveHost(
     theme: _theme,
     brightness: Brightness.light,

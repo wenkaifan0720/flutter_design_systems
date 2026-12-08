@@ -42,7 +42,6 @@ export 'src/material_expressive/parts/styled_content.dart';
 export 'src/material_expressive/parts/token_types.dart';
 export 'src/material_expressive/parts/whole_words.dart';
 export 'src/material_expressive/parts/width_probe.dart';
-export 'src/material_expressive/parts/word_scope.dart';
 export 'src/material_expressive/shape.dart';
 export 'src/material_expressive/internal/shape/library_shapes.g.dart';
 export 'src/material_expressive/internal/spacing/spacing.g.dart';

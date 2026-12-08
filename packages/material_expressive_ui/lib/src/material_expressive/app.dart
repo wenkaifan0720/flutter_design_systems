@@ -3,8 +3,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter/widgets.dart';
 
 import 'components/host.dart';
@@ -480,16 +478,13 @@ class _ExpressiveAppState extends State<ExpressiveApp> {
     super.dispose();
   }
 
-  // The app's words first, so its own override the look's; then ui_core's,
-  // Expressive's, and Material's in each of its languages (the pickers' and
-  // the fields' words, and each language's reading direction), English
-  // where Material has none.
+  // The app's words first, so its own override the look's; then ui_core's
+  // (the parts' words, and Flutter's widgets words with each language's
+  // reading direction) and Expressive's.
   Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
+    ...RawWidgetsLocalizations.delegates,
     ExpressiveLocalizations.delegate,
-    ...GlobalMaterialLocalizations.delegates,
-    DefaultMaterialLocalizations.delegate,
   ];
 
   // Expressive over the app's navigator: the app's own builder under the

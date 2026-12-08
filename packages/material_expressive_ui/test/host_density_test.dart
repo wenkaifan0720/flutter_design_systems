@@ -3,8 +3,9 @@
 // Baseline's or the app's own, by day and by night; null leaves each
 // theme's own. An adopter had to copyWith every theme to set it.
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/plain_page.dart';
 
 Future<ExpressiveThemeData> _worn(
   WidgetTester tester,
@@ -12,7 +13,9 @@ Future<ExpressiveThemeData> _worn(
 ) async {
   late ExpressiveThemeData worn;
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       builder: (context, child) => ExpressiveHost(
         theme: host.theme,
         darkTheme: host.darkTheme,

@@ -114,12 +114,14 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
-material_color_utilities, on material_ui for its seed scheme, page transitions and ripple, and on cupertino_ui for the iOS page transition. Until 5.0 `ExpressiveTheme` also gives your own Material and
-Cupertino widgets their words where the app gives none.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0-dev.3
+and material_color_utilities alone. An app that puts Material or Cupertino widgets under the look gives them their words
+itself (`GlobalMaterialLocalizations.delegates` in `ExpressiveApp(localizationsDelegates:)`).
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. It is an independent implementation of Material 3 Expressive. Roboto Flex
+The package uses the BSD 3-Clause License. It is an independent implementation of Material 3 Expressive. Its ripple,
+iOS page slide and predictive back are copied from Flutter's Material and Cupertino libraries, under Flutter's BSD
+license (in `LICENSE`). Roboto Flex
 and Jost use the SIL Open Font License 1.1. Material Symbols Rounded and the AndroidX graphics-shapes port use the
 Apache License 2.0, and the material_new_shapes port the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.

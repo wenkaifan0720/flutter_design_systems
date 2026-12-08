@@ -4,22 +4,21 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show
-        InkResponse,
-        InkRipple,
-        InkSparkle,
-        InteractiveInkFeatureFactory,
-        Material,
-        MaterialType,
-        NoSplash,
-        RectCallback;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
+import 'internal/flutter/ink.dart'
+    show
+        InkLayer,
+        InkResponse,
+        InkRipple,
+        InkSparkle,
+        InteractiveInkFeatureFactory,
+        NoSplash,
+        RectCallback;
 import 'internal/tokens/behavior.g.dart' show ExpressiveHostBehavior;
 import 'elevation.dart';
 import 'parts/focus_ring.dart';
@@ -33,7 +32,6 @@ import 'motion.dart';
 import 'shape.dart';
 import 'theme.dart';
 import 'parts/style_layers.dart';
-import 'parts/behaviour_platform.dart';
 
 /// A pressable's shapes (Compose's `ButtonShapes`, plus a toggle's
 /// `checkedShape`): at rest, while pressed, and while selected. Pressed
@@ -959,9 +957,9 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         : null;
   }
 
-  /// The ripple layer over the content: Flutter's colour (the host's splash
-  /// factory) on a transparent material, drawing the ripple and the hover
-  /// and focus layers in the content colour.
+  /// The ripple layer over the content: Material's ripple on an ink layer of
+  /// its own (Material's transparent material), drawing the ripple and the
+  /// hover and focus layers in the content colour.
   Widget _ink(
     ExpressiveStateLayers layers,
     Color content,
@@ -974,8 +972,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
       // No layer and no ripple: an explicit transparent overlay, since a
       // null one falls back to the host theme's hover and focus colours.
       final none = content.withValues(alpha: 0);
-      return Material(
-        type: MaterialType.transparency,
+      return InkLayer(
         child: InkResponse(
           onTap: widget.busy ? _wait : widget.onPressed,
           onLongPress: widget.busy ? null : widget.onLongPress,
@@ -996,7 +993,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     final ripple =
         customOverlay?.resolve({..._states, WidgetState.pressed}) ??
         content.withValues(alpha: layers.pressedOpacity);
-    final splash = _splashFactory(ExpressiveBehaviourPlatform.of(context));
+    final splash = _splashFactory(RawPlatformScope.of(context));
     // The pressed layer is the ripple itself, held while the press lasts
     // (Compose's ripple draws no separate pressed state layer). Flutter's
     // ripple holds; its sparkle (Android) fades on its own 617 ms in, so
@@ -1016,8 +1013,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
       // An unbounded ripple about a part of the pressable ([rippleRect]), or about
       // its centre in a halo of the part's own corner-family shape.
       final radius = widget.rippleRadius!;
-      return Material(
-        type: MaterialType.transparency,
+      return InkLayer(
         child: _CentredInkResponse(
           rect: (box) {
             final own = (Offset.zero & box).deflate(overhang);
@@ -1045,8 +1041,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         ),
       );
     }
-    return Material(
-      type: MaterialType.transparency,
+    return InkLayer(
       child: InkResponse(
         onTap: widget.busy ? _wait : widget.onPressed,
         onLongPress: widget.busy ? null : widget.onLongPress,
@@ -1185,7 +1180,7 @@ InteractiveInkFeatureFactory _splashFactory(TargetPlatform platform) =>
     ? InkSparkle.splashFactory
     : InkRipple.splashFactory;
 
-/// Flutter's [InkResponse], its unbounded ripple centred on [rect] of its box
+/// Material's [InkResponse], its unbounded ripple centred on [rect] of its box
 /// ([ExpressivePressable.rippleRect]).
 class _CentredInkResponse extends InkResponse {
   const _CentredInkResponse({

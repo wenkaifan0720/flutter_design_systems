@@ -5,8 +5,9 @@
 // column of the form it saves, `expand` or not. A phone's footer still takes
 // the page's width.
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _page(
   WidgetTester tester, {
@@ -18,7 +19,9 @@ Future<void> _page(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: ExpressiveHost(child: child!),

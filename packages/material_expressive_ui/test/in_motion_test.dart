@@ -5,18 +5,21 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _capture = ValueKey('capture');
 const _paper = Color(0xFFFFFFFF);
 const _slide = Color(0xFFD00000);
 
 Widget _host(Widget child, {double width = 360, double height = 420}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       debugShowCheckedModeBanner: false,
       home: ExpressiveHost(
         theme: ExpressiveThemeData.baseline(Brightness.light),

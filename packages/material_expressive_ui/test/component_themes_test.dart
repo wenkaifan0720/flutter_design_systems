@@ -4,14 +4,15 @@
 /// Compose defaults.
 library;
 
-import 'package:material_ui/material_ui.dart' show ButtonStyle, MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show ButtonStyle;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/component_themes.dart'
     show expressiveComponentStates;
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _base = ExpressiveThemeData.baseline(
   Brightness.light,
@@ -71,18 +72,19 @@ final ExpressiveThemeData _themed = _base.copyWith(
   textFieldTheme: _field.data,
 );
 
-Widget _host(WidgetBuilder builder, {ExpressiveThemeData? theme}) =>
-    MaterialApp(
-      builder: (context, app) => ExpressiveHost(
-        theme: theme ?? _themed,
-        brightness: Brightness.light,
-        child: app!,
-      ),
-      home: Builder(
-        builder: (context) =>
-            Center(child: SizedBox(width: 360, child: builder(context))),
-      ),
-    );
+Widget _host(WidgetBuilder builder, {ExpressiveThemeData? theme}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
+  builder: (context, app) => ExpressiveHost(
+    theme: theme ?? _themed,
+    brightness: Brightness.light,
+    child: app!,
+  ),
+  home: Builder(
+    builder: (context) =>
+        Center(child: SizedBox(width: 360, child: builder(context))),
+  ),
+);
 
 ExpressivePressable _pressable(WidgetTester tester, String text) =>
     tester.widget<ExpressivePressable>(

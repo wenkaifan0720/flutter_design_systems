@@ -7,15 +7,18 @@
 //
 // ui_core's example/test/page_transitions_test.dart, with the look's map in
 // place of its stand-in. The map's push: the look's fade-forwards (96dp of
-// travel and a fade) on macOS, Windows, Linux and Fuchsia; Flutter's
-// predictive back on Android, whose push is Flutter's fade-forwards (a
-// quarter of the window's travel); the Cupertino slide on iOS, which carries
-// the edge swipe-back.
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
+// travel and a fade) on every platform but iOS, with Android's predictive
+// back on Android; the Cupertino slide on iOS, with ui_core's edge
+// swipe-back.
+import 'package:cupertino_ui/cupertino_ui.dart'
+    as cupertino
+    show CupertinoPageTransition;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/cupertino_page_transition.dart'
+    show CupertinoPageTransition;
 
 // Fade-forwards' travel, in logical pixels.
 const double _fadeForwardsTravel = 96;
@@ -49,7 +52,10 @@ Future<({double ahead, bool slide})> _push(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
   final moving = tester.getTopLeft(find.text('Second')).dx;
-  final slide = find.byType(CupertinoPageTransition).evaluate().isNotEmpty;
+  // The look's copy of the slide, or Flutter's own (a MaterialApp's default).
+  final slide =
+      find.byType(CupertinoPageTransition).evaluate().isNotEmpty ||
+      find.byType(cupertino.CupertinoPageTransition).evaluate().isNotEmpty;
   await tester.pumpAndSettle();
   expect(find.text('Second'), findsOneWidget);
   return (
@@ -75,11 +81,6 @@ void main() {
           // The Cupertino slide, across the window.
           expect(slide, isTrue);
           expect(ahead, greaterThan(window / 2));
-        case TargetPlatform.android:
-          // Flutter's fade-forwards: a quarter of the window at most.
-          expect(slide, isFalse);
-          expect(ahead, greaterThan(0));
-          expect(ahead, lessThanOrEqualTo(window / 4));
         case _:
           // The look's fade-forwards: 96dp at most, never across the window.
           expect(slide, isFalse);

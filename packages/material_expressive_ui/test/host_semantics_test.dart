@@ -2,9 +2,10 @@
 // without the host: a title is a heading node of its own, and the text after
 // it is not part of it, with the host above the app's navigator and with it
 // inside a page.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 const _page = Column(
   mainAxisSize: MainAxisSize.min,
@@ -24,8 +25,14 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         inPage
-            ? const MaterialApp(home: ExpressiveHost(child: _page))
-            : MaterialApp(
+            ? WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: expressivePages,
+                home: const ExpressiveHost(child: _page),
+              )
+            : WidgetsApp(
+                color: const Color(0xFF000000),
+                pageRouteBuilder: expressivePages,
                 builder: (context, child) => ExpressiveHost(child: child!),
                 home: _page,
               ),

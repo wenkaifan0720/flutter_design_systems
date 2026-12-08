@@ -89,9 +89,15 @@ Future<void> pumpGalleryPage(
         '${page.id}/$preset/${brightness.name}'
         '${direction == null ? '' : '/${direction.name}'}',
       ),
-      child: direction == null
-          ? built
-          : Directionality(textDirection: direction, child: built),
+      // English words and direction, as an app gives the page.
+      child: Localizations(
+        locale: const Locale('en'),
+        delegates: RawWidgetsLocalizations.delegates,
+        isApplicationLevel: true,
+        child: direction == null
+            ? built
+            : Directionality(textDirection: direction, child: built),
+      ),
     ),
   );
   await settle(tester);

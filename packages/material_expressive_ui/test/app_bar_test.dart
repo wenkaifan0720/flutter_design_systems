@@ -2,16 +2,18 @@
 /// Expressive app bars.
 library;
 
-import 'package:material_ui/material_ui.dart' show InkResponse, MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/ink.dart'
+    show InkResponse;
 import 'package:material_expressive_ui/src/material_expressive/components/overlays.dart'
     show expressiveSettleTime;
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/search_bar_tokens.g.dart';
 
 import 'support/pressable.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
@@ -20,7 +22,9 @@ final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
 ExpressiveColorScheme get _c => _theme.colors;
 
 /// [child] at the top of an Expressive app, [width] wide.
-Widget _app(Widget child, {double width = 412}) => MaterialApp(
+Widget _app(Widget child, {double width = 412}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) =>
       ExpressiveHost(theme: _theme, brightness: Brightness.light, child: app!),
   home: Align(

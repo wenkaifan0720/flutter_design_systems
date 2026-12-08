@@ -1,3 +1,64 @@
+## 5.0.0
+
+Material Expressive stands on ui_core and material_color_utilities alone: no material_ui or cupertino_ui in the
+package, and none of their words under its parts. Its ripple, its iOS page slide and Android's predictive back are
+Material's and Cupertino's own code, copied into the look. Every name deprecated in 4.x is gone; `dart fix --apply` on
+4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on material_expressive_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take
+`material_expressive_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** material_expressive_ui depends on ui_core and material_color_utilities alone. An
+  app that uses Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`ExpressiveApp` and `ExpressiveTheme` no longer install Material's and Cupertino's words.** Expressive's parts
+  need none. An app that puts Material or Cupertino widgets under the look gives their words itself, in its languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  ExpressiveApp(
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const BooksPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+  `expressiveWithPlatformWords` (in `material_expressive_parts.dart`), which gave them, is gone with them. With them
+  goes the English and left-to-right a host outside any app got from them: an `ExpressiveHost` goes under an app (a
+  `WidgetsApp` or `ExpressiveApp`), or under a `Directionality` and `Localizations` of your own, for its snackbars
+  and its parts' direction.
+- **The `platform` of `ExpressiveApp` and `ExpressiveHost` is ui_core's `RawPlatformScope`.** Given one, the app or
+  the host puts it in force below it, and Expressive's platform behaviour follows it: a page's motion and back gesture,
+  a sheet's swipe, a ripple, the scrolling, and now a text field's handles, lens and menu too (4.x gave those the
+  device's). Without one, the platform above it, else the device's. Parts outside a host no longer read the scroll
+  behaviour's platform, which a `MaterialApp`'s `ThemeData(platform:)` set: a preview that set it gives the host its
+  `platform` instead. Gestures (scroll physics, a drag's slop) stay the device's.
+- **`expressivePageTransitions` holds none of Material's or Cupertino's builders.** It is the same map of widgets-level
+  `PageTransitionsBuilder`s. On Android a `MaterialPageRoute` under it now pushes with the look's fade-forwards (96dp
+  of travel, what an `ExpressivePage` plays), with Android's predictive back as before; 4.x's entry was Material's
+  predictive back builder, whose push was Flutter's fade-forwards (a quarter of the screen). On iOS it is the Cupertino
+  slide with ui_core's edge swipe; elsewhere the look's fade-forwards, as before.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each): `ExpressiveMenu.wordsStart`
+  (`textStart`), and in `material_expressive_parts.dart` `expressiveContextMenu`
+  (`ExpressiveTextContextMenu.editable`).
+
+### Also in 5.0.0
+
+- The ripple (Material's `InkResponse`, `InkRipple` and `InkSparkle` with its shader), iOS's page slide
+  (`CupertinoPageTransition`) and Android's predictive back (Material's shared element transition) are Flutter's code in
+  the look, under Flutter's license (`LICENSE` carries its notice), drawn as before. A pressable's ripple draws on an ink
+  layer of its own, where it stood in a transparent `Material`.
+- `ExpressiveThemeData.from` builds its scheme with material_color_utilities, as Material's `ColorScheme.fromSeed`
+  does: the same colours from the same seed.
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
+  ui_core's 30 languages; `ExpressiveApp` lists ui_core's delegates where it listed Material's.
+- Needs ui_core ^3.3.0-dev.3.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

@@ -5,18 +5,20 @@
 /// and a radio row's highlight inside its column.
 library;
 
-import 'package:material_ui/material_ui.dart' show HSVColor, MaterialApp;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final _theme = ExpressiveThemeData.baseline(Brightness.light);
 
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       home: ExpressiveHost(
         theme: _theme,
         brightness: Brightness.light,

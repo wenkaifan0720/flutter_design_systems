@@ -9,16 +9,20 @@ import 'dart:io';
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart' show InkResponse, MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/ink.dart'
+    show InkResponse;
 
 import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_support.dart';
 import 'support/tiers.dart';
+import 'support/plain_page.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   debugShowCheckedModeBanner: false,
   home: ExpressiveHost(
     theme: ExpressiveThemeData.baseline(Brightness.light),

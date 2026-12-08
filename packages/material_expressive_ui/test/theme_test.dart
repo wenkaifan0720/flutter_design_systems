@@ -8,8 +8,6 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'palette_fixtures.dart';
 
-import 'package:material_expressive_ui/src/material_expressive/parts/behaviour_platform.dart';
-
 void main() {
   testWidgets('a root scope replaces the fallback text style; a nested one '
       'keeps the style it is given', (tester) async {
@@ -287,7 +285,7 @@ void main() {
             platform: platform,
             child: Builder(
               builder: (context) {
-                read = ExpressiveBehaviourPlatform.of(context);
+                read = RawPlatformScope.of(context);
                 return const SizedBox.shrink();
               },
             ),

@@ -3,10 +3,10 @@
 library;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/display_format.dart';
 
@@ -19,10 +19,13 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/t
 import 'support/pressable.dart';
 import 'world_checks.dart' show floorTapTargetGuideline;
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
-Widget host(WidgetBuilder builder, {double scale = 1}) => MaterialApp(
+Widget host(WidgetBuilder builder, {double scale = 1}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) =>
       ExpressiveHost(theme: bloom, brightness: Brightness.light, child: app!),
   home: Builder(
@@ -409,8 +412,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
+          home: WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: expressivePages,
             builder: (context, app) => ExpressiveHost(
               theme: bloom,
               brightness: Brightness.light,
@@ -1145,8 +1152,8 @@ void main() {
         addTearDown(time.dispose);
         await tester.pumpWidget(
           host(
-            (context) => Theme(
-              data: Theme.of(context).copyWith(platform: platform),
+            (context) => RawPlatformScope(
+              platform: platform,
               child: ExpressiveTimeInput(controller: time),
             ),
           ),

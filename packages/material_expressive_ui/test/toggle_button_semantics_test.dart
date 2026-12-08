@@ -2,9 +2,11 @@
 /// button that is selected or not, never a switch.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show IconButton, Icons;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
@@ -28,29 +30,29 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: expressivePages,
         builder: (context, app) => ExpressiveHost(
           theme: _theme,
           brightness: Brightness.light,
           child: app!,
         ),
-        home: Material(
-          child: Row(
-            children: [
-              IconButton(
-                isSelected: true,
-                onPressed: () {},
-                icon: const Icon(Icons.star, semanticLabel: 'Flutter'),
+        home: Row(
+          children: [
+            IconButton(
+              isSelected: true,
+              onPressed: () {},
+              icon: const Icon(Icons.star, semanticLabel: 'Flutter'),
+            ),
+            for (final on in [true, false])
+              ExpressiveIconToggleButton(
+                const Icon(ExpressiveSymbols.gridView),
+                value: on,
+                onChanged: (_) {},
+                semanticLabel: on ? 'Grid on' : 'Grid off',
               ),
-              for (final on in [true, false])
-                ExpressiveIconToggleButton(
-                  const Icon(ExpressiveSymbols.gridView),
-                  value: on,
-                  onChanged: (_) {},
-                  semanticLabel: on ? 'Grid on' : 'Grid off',
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -77,20 +79,20 @@ void main() {
     final handle = tester.ensureSemantics();
     var on = true;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: expressivePages,
         builder: (context, app) => ExpressiveHost(
           theme: _theme,
           brightness: Brightness.light,
           child: app!,
         ),
-        home: Material(
-          child: Center(
-            child: StatefulBuilder(
-              builder: (context, setState) => ExpressiveToggleButton(
-                label: const Text('Bold'),
-                value: on,
-                onChanged: (value) => setState(() => on = value),
-              ),
+        home: Center(
+          child: StatefulBuilder(
+            builder: (context, setState) => ExpressiveToggleButton(
+              label: const Text('Bold'),
+              value: on,
+              onChanged: (value) => setState(() => on = value),
             ),
           ),
         ),

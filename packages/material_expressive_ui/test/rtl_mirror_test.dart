@@ -7,12 +7,12 @@
 /// contrast guidelines.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import 'world_checks.dart';
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final _preset = testThemeIds.first;
 
@@ -24,7 +24,9 @@ Widget _app(
   Brightness brightness = Brightness.light,
 }) => KeyedSubtree(
   key: ValueKey<(TextDirection, Brightness)>((direction, brightness)),
-  child: MaterialApp(
+  child: WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: expressivePages,
     debugShowCheckedModeBanner: false,
     builder: (context, home) => Directionality(
       textDirection: direction,

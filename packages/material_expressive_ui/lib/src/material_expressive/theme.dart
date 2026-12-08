@@ -4,12 +4,24 @@ library;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart'
-    show ColorScheme, DynamicSchemeVariant;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:material_color_utilities/material_color_utilities.dart'
-    show Blend;
+    show
+        Blend,
+        DynamicColor,
+        DynamicScheme,
+        Hct,
+        MaterialDynamicColors,
+        SchemeContent,
+        SchemeExpressive,
+        SchemeFidelity,
+        SchemeFruitSalad,
+        SchemeMonochrome,
+        SchemeNeutral,
+        SchemeRainbow,
+        SchemeTonalSpot,
+        SchemeVibrant;
 
 import 'color.dart';
 import 'component_themes.dart';
@@ -20,7 +32,6 @@ import 'parts/themes/baked_theme.dart';
 import 'internal/themes/registry.g.dart';
 import 'internal/tokens/behavior.g.dart';
 import 'internal/tokens/state_tokens.g.dart';
-import 'parts/word_scope.dart';
 import 'motion.dart';
 import 'shape.dart';
 import 'states.dart';
@@ -668,72 +679,190 @@ class ExpressiveThemeData with Diagnosticable {
     double contrastLevel, [
     ExpressiveSchemeVariant variant = ExpressiveSchemeVariant.tonalSpot,
   ]) {
-    final palette = ColorScheme.fromSeed(
-      seedColor: seed,
-      brightness: brightness,
-      dynamicSchemeVariant: DynamicSchemeVariant.values.byName(variant.name),
-      contrastLevel: contrastLevel,
-    );
+    final scheme = _dynamicScheme(seed, brightness, contrastLevel, variant);
+    Color c(DynamicColor role) => Color(role.getArgb(scheme));
     return ExpressiveColorScheme.fromRoles(
       (role) => switch (role) {
-        ExpressiveColorRole.background => palette.surface,
-        ExpressiveColorRole.error => palette.error,
-        ExpressiveColorRole.errorContainer => palette.errorContainer,
-        ExpressiveColorRole.inverseOnSurface => palette.onInverseSurface,
-        ExpressiveColorRole.inversePrimary => palette.inversePrimary,
-        ExpressiveColorRole.inverseSurface => palette.inverseSurface,
-        ExpressiveColorRole.onBackground => palette.onSurface,
-        ExpressiveColorRole.onError => palette.onError,
-        ExpressiveColorRole.onErrorContainer => palette.onErrorContainer,
-        ExpressiveColorRole.onPrimary => palette.onPrimary,
-        ExpressiveColorRole.onPrimaryContainer => palette.onPrimaryContainer,
-        ExpressiveColorRole.onPrimaryFixed => palette.onPrimaryFixed,
-        ExpressiveColorRole.onPrimaryFixedVariant =>
-          palette.onPrimaryFixedVariant,
-        ExpressiveColorRole.onSecondary => palette.onSecondary,
-        ExpressiveColorRole.onSecondaryContainer =>
-          palette.onSecondaryContainer,
-        ExpressiveColorRole.onSecondaryFixed => palette.onSecondaryFixed,
-        ExpressiveColorRole.onSecondaryFixedVariant =>
-          palette.onSecondaryFixedVariant,
-        ExpressiveColorRole.onSurface => palette.onSurface,
-        ExpressiveColorRole.onSurfaceVariant => palette.onSurfaceVariant,
-        ExpressiveColorRole.onTertiary => palette.onTertiary,
-        ExpressiveColorRole.onTertiaryContainer => palette.onTertiaryContainer,
-        ExpressiveColorRole.onTertiaryFixed => palette.onTertiaryFixed,
-        ExpressiveColorRole.onTertiaryFixedVariant =>
-          palette.onTertiaryFixedVariant,
-        ExpressiveColorRole.outline => palette.outline,
-        ExpressiveColorRole.outlineVariant => palette.outlineVariant,
-        ExpressiveColorRole.primary => palette.primary,
-        ExpressiveColorRole.primaryContainer => palette.primaryContainer,
-        ExpressiveColorRole.primaryFixed => palette.primaryFixed,
-        ExpressiveColorRole.primaryFixedDim => palette.primaryFixedDim,
-        ExpressiveColorRole.scrim => palette.scrim,
-        ExpressiveColorRole.secondary => palette.secondary,
-        ExpressiveColorRole.secondaryContainer => palette.secondaryContainer,
-        ExpressiveColorRole.secondaryFixed => palette.secondaryFixed,
-        ExpressiveColorRole.secondaryFixedDim => palette.secondaryFixedDim,
-        ExpressiveColorRole.surface => palette.surface,
-        ExpressiveColorRole.surfaceBright => palette.surfaceBright,
-        ExpressiveColorRole.surfaceContainer => palette.surfaceContainer,
-        ExpressiveColorRole.surfaceContainerHigh =>
-          palette.surfaceContainerHigh,
-        ExpressiveColorRole.surfaceContainerHighest =>
-          palette.surfaceContainerHighest,
-        ExpressiveColorRole.surfaceContainerLow => palette.surfaceContainerLow,
-        ExpressiveColorRole.surfaceContainerLowest =>
-          palette.surfaceContainerLowest,
-        ExpressiveColorRole.surfaceDim => palette.surfaceDim,
-        ExpressiveColorRole.surfaceTint => palette.surfaceTint,
-        ExpressiveColorRole.surfaceVariant => palette.surfaceContainerHighest,
-        ExpressiveColorRole.tertiary => palette.tertiary,
-        ExpressiveColorRole.tertiaryContainer => palette.tertiaryContainer,
-        ExpressiveColorRole.tertiaryFixed => palette.tertiaryFixed,
-        ExpressiveColorRole.tertiaryFixedDim => palette.tertiaryFixedDim,
+        ExpressiveColorRole.background => c(MaterialDynamicColors.surface),
+        ExpressiveColorRole.error => c(MaterialDynamicColors.error),
+        ExpressiveColorRole.errorContainer => c(
+          MaterialDynamicColors.errorContainer,
+        ),
+        ExpressiveColorRole.inverseOnSurface => c(
+          MaterialDynamicColors.inverseOnSurface,
+        ),
+        ExpressiveColorRole.inversePrimary => c(
+          MaterialDynamicColors.inversePrimary,
+        ),
+        ExpressiveColorRole.inverseSurface => c(
+          MaterialDynamicColors.inverseSurface,
+        ),
+        ExpressiveColorRole.onBackground => c(MaterialDynamicColors.onSurface),
+        ExpressiveColorRole.onError => c(MaterialDynamicColors.onError),
+        ExpressiveColorRole.onErrorContainer => c(
+          MaterialDynamicColors.onErrorContainer,
+        ),
+        ExpressiveColorRole.onPrimary => c(MaterialDynamicColors.onPrimary),
+        ExpressiveColorRole.onPrimaryContainer => c(
+          MaterialDynamicColors.onPrimaryContainer,
+        ),
+        ExpressiveColorRole.onPrimaryFixed => c(
+          MaterialDynamicColors.onPrimaryFixed,
+        ),
+        ExpressiveColorRole.onPrimaryFixedVariant => c(
+          MaterialDynamicColors.onPrimaryFixedVariant,
+        ),
+        ExpressiveColorRole.onSecondary => c(MaterialDynamicColors.onSecondary),
+        ExpressiveColorRole.onSecondaryContainer => c(
+          MaterialDynamicColors.onSecondaryContainer,
+        ),
+        ExpressiveColorRole.onSecondaryFixed => c(
+          MaterialDynamicColors.onSecondaryFixed,
+        ),
+        ExpressiveColorRole.onSecondaryFixedVariant => c(
+          MaterialDynamicColors.onSecondaryFixedVariant,
+        ),
+        ExpressiveColorRole.onSurface => c(MaterialDynamicColors.onSurface),
+        ExpressiveColorRole.onSurfaceVariant => c(
+          MaterialDynamicColors.onSurfaceVariant,
+        ),
+        ExpressiveColorRole.onTertiary => c(MaterialDynamicColors.onTertiary),
+        ExpressiveColorRole.onTertiaryContainer => c(
+          MaterialDynamicColors.onTertiaryContainer,
+        ),
+        ExpressiveColorRole.onTertiaryFixed => c(
+          MaterialDynamicColors.onTertiaryFixed,
+        ),
+        ExpressiveColorRole.onTertiaryFixedVariant => c(
+          MaterialDynamicColors.onTertiaryFixedVariant,
+        ),
+        ExpressiveColorRole.outline => c(MaterialDynamicColors.outline),
+        ExpressiveColorRole.outlineVariant => c(
+          MaterialDynamicColors.outlineVariant,
+        ),
+        ExpressiveColorRole.primary => c(MaterialDynamicColors.primary),
+        ExpressiveColorRole.primaryContainer => c(
+          MaterialDynamicColors.primaryContainer,
+        ),
+        ExpressiveColorRole.primaryFixed => c(
+          MaterialDynamicColors.primaryFixed,
+        ),
+        ExpressiveColorRole.primaryFixedDim => c(
+          MaterialDynamicColors.primaryFixedDim,
+        ),
+        ExpressiveColorRole.scrim => c(MaterialDynamicColors.scrim),
+        ExpressiveColorRole.secondary => c(MaterialDynamicColors.secondary),
+        ExpressiveColorRole.secondaryContainer => c(
+          MaterialDynamicColors.secondaryContainer,
+        ),
+        ExpressiveColorRole.secondaryFixed => c(
+          MaterialDynamicColors.secondaryFixed,
+        ),
+        ExpressiveColorRole.secondaryFixedDim => c(
+          MaterialDynamicColors.secondaryFixedDim,
+        ),
+        ExpressiveColorRole.surface => c(MaterialDynamicColors.surface),
+        ExpressiveColorRole.surfaceBright => c(
+          MaterialDynamicColors.surfaceBright,
+        ),
+        ExpressiveColorRole.surfaceContainer => c(
+          MaterialDynamicColors.surfaceContainer,
+        ),
+        ExpressiveColorRole.surfaceContainerHigh => c(
+          MaterialDynamicColors.surfaceContainerHigh,
+        ),
+        ExpressiveColorRole.surfaceContainerHighest => c(
+          MaterialDynamicColors.surfaceContainerHighest,
+        ),
+        ExpressiveColorRole.surfaceContainerLow => c(
+          MaterialDynamicColors.surfaceContainerLow,
+        ),
+        ExpressiveColorRole.surfaceContainerLowest => c(
+          MaterialDynamicColors.surfaceContainerLowest,
+        ),
+        ExpressiveColorRole.surfaceDim => c(MaterialDynamicColors.surfaceDim),
+        ExpressiveColorRole.surfaceTint => c(MaterialDynamicColors.primary),
+        ExpressiveColorRole.surfaceVariant => c(
+          MaterialDynamicColors.surfaceContainerHighest,
+        ),
+        ExpressiveColorRole.tertiary => c(MaterialDynamicColors.tertiary),
+        ExpressiveColorRole.tertiaryContainer => c(
+          MaterialDynamicColors.tertiaryContainer,
+        ),
+        ExpressiveColorRole.tertiaryFixed => c(
+          MaterialDynamicColors.tertiaryFixed,
+        ),
+        ExpressiveColorRole.tertiaryFixedDim => c(
+          MaterialDynamicColors.tertiaryFixedDim,
+        ),
       },
-      shadow: palette.shadow,
+      shadow: c(MaterialDynamicColors.shadow),
     );
+  }
+
+  /// [seed]'s dynamic scheme of [variant] in [brightness] at [contrastLevel]:
+  /// what Material's `ColorScheme.fromSeed` builds, from
+  /// material_color_utilities.
+  static DynamicScheme _dynamicScheme(
+    Color seed,
+    Brightness brightness,
+    double contrastLevel,
+    ExpressiveSchemeVariant variant,
+  ) {
+    assert(
+      contrastLevel + precisionErrorTolerance >= -1.0 &&
+          contrastLevel - precisionErrorTolerance <= 1.0,
+      'contrastLevel must be between -1.0 and 1.0 inclusive.',
+    );
+    final isDark = brightness == Brightness.dark;
+    final source = Hct.fromInt(seed.toARGB32());
+    return switch (variant) {
+      ExpressiveSchemeVariant.tonalSpot => SchemeTonalSpot(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+      ExpressiveSchemeVariant.neutral => SchemeNeutral(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+      ExpressiveSchemeVariant.vibrant => SchemeVibrant(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+      ExpressiveSchemeVariant.expressive => SchemeExpressive(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+      ExpressiveSchemeVariant.fidelity => SchemeFidelity(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+      ExpressiveSchemeVariant.content => SchemeContent(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+      ExpressiveSchemeVariant.rainbow => SchemeRainbow(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+      ExpressiveSchemeVariant.fruitSalad => SchemeFruitSalad(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+      ExpressiveSchemeVariant.monochrome => SchemeMonochrome(
+        sourceColorHct: source,
+        isDark: isDark,
+        contrastLevel: contrastLevel,
+      ),
+    };
   }
 
   /// Expressive's own theme: Compose's default scheme, what
@@ -2077,9 +2206,7 @@ class ExpressiveTheme extends StatelessWidget {
         ),
       ),
     );
-    // The words the primitives read, when the app supplies none.
-    // ignore: deprecated_member_use_from_same_package
-    return expressiveWithPlatformWords(context, themed);
+    return themed;
   }
 }
 
@@ -2150,8 +2277,7 @@ class ExpressiveSystemBarColor {
 
 /// [ExpressiveTheme]'s inherited half: what `maybeOf` finds, and what
 /// a route or overlay that captures themes carries over. [wrap] mounts the
-/// theme and the strings the primitives read, and no render object of its
-/// own: the scope's text colour, selection colours and tap targets are themes
+/// theme and its typefaces, and no render object of its own: the scope's text colour, selection colours and tap targets are themes
 /// captured on their own.
 class _ExpressiveThemeMount extends InheritedTheme {
   const _ExpressiveThemeMount({required this.data, required super.child});
@@ -2161,11 +2287,7 @@ class _ExpressiveThemeMount extends InheritedTheme {
   @override
   Widget wrap(BuildContext context, Widget child) => _ExpressiveThemeMount(
     data: data,
-    child: RawTypefaceScope.merge(
-      typefaces: data.type.typefaces,
-      // ignore: deprecated_member_use_from_same_package
-      child: expressiveWithPlatformWords(context, child, overlay: true),
-    ),
+    child: RawTypefaceScope.merge(typefaces: data.type.typefaces, child: child),
   );
 
   @override

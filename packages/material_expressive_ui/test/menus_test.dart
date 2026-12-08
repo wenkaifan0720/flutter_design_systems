@@ -3,7 +3,6 @@
 library;
 
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -11,6 +10,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/b
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/segmented_menu_tokens.g.dart';
 
 import 'palette_fixtures.dart';
+import 'support/plain_page.dart';
 
 final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
@@ -21,7 +21,9 @@ Widget host(
   double scale = 1,
   TextDirection direction = TextDirection.ltr,
   MediaQueryData? media,
-}) => MaterialApp(
+}) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) =>
       ExpressiveHost(theme: bloom, brightness: Brightness.light, child: app!),
   home: Builder(
@@ -214,7 +216,9 @@ void main() {
     // popover and the menu must still read the app's tokens there.
     var archived = 0;
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: expressivePages,
         home: host(
           (context) => Column(
             children: [

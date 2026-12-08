@@ -2699,15 +2699,10 @@ class ExpressiveMenu extends StatefulWidget {
     this.controller,
     this.matchAnchorWidth = false,
     this.maxHeight,
-    double? textStart,
-    @Deprecated(
-      'Use textStart. This was deprecated in material_expressive_ui 4.1.0.',
-    )
-    double? wordsStart,
+    this.textStart,
     this.modal = true,
     super.key,
-  }) : textStart = textStart ?? wordsStart,
-       assert(
+  }) : assert(
          (groups == null) != (entries == null),
          'groups or entries, one of them',
        ),
@@ -2772,16 +2767,6 @@ class ExpressiveMenu extends StatefulWidget {
   /// where its field's value starts (Flutter's `DropdownMenu` does). Null
   /// keeps the items' own padding.
   final double? textStart;
-
-  /// Where every item's text starts, from the menu's start edge, and an
-  /// item's icon centred 28dp before them, as a text field draws its
-  /// leading icon: a select's or a combobox's list puts its options' text
-  /// where its field's value starts (Flutter's `DropdownMenu` does). Null
-  /// keeps the items' own padding.
-  @Deprecated(
-    'Use textStart. This was deprecated in material_expressive_ui 4.1.0.',
-  )
-  double? get wordsStart => textStart;
 
   /// Whether the menu is a modal popup — over a barrier, taking focus, as
   /// `DropdownMenu` is. False raises it as a non-focusable popup

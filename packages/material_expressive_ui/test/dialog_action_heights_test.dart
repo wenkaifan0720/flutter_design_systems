@@ -3,9 +3,10 @@
 /// keeps one height at 1.3x and 2x text as at 1x.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 /// The face an action's [label] stands on.
 Rect _face(WidgetTester tester, String label) => tester.getRect(
@@ -23,7 +24,9 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           debugShowCheckedModeBanner: false,
           builder: (context, app) => MediaQuery(
             data: MediaQuery.of(context)

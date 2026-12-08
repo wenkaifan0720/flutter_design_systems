@@ -3,10 +3,11 @@
 /// instance `style` sits over the theme.
 library;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+import 'support/plain_page.dart';
 
 const Color _red = Color(0xFFB3261E);
 const Color _blue = Color(0xFF00658E);
@@ -28,7 +29,9 @@ ExpressiveComponentThemeData _edge(Color color) => ExpressiveComponentThemeData(
   side: WidgetStatePropertyAll<BorderSide?>(BorderSide(color: color)),
 );
 
-Widget _host(Widget part, ExpressiveThemeData theme) => MaterialApp(
+Widget _host(Widget part, ExpressiveThemeData theme) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: expressivePages,
   builder: (context, app) =>
       ExpressiveHost(theme: theme, brightness: Brightness.light, child: app!),
   home: Center(child: SizedBox(width: 400, child: part)),

@@ -5,9 +5,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'gallery_support.dart';
+import 'support/plain_page.dart';
 
 Future<void> _show(
   WidgetTester tester,
@@ -22,7 +22,9 @@ Future<void> _show(
   addTearDown(tester.view.reset);
   final theme = ExpressiveThemeData.baseline(brightness);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: expressivePages,
       builder: (context, app) => ExpressiveHost(
         theme: theme,
         darkTheme: theme,

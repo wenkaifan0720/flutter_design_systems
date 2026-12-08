@@ -5,10 +5,11 @@ library;
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart'
-    show InkResponse, InkRipple, InkSparkle, NoSplash, Theme, ThemeData;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show NoSplash, Theme, ThemeData;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/ink.dart'
+    show InkResponse, InkRipple, InkSparkle;
 import 'package:material_expressive_ui/src/material_expressive/display_format.dart';
 
 final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
@@ -16,11 +17,12 @@ final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
 );
 
 /// [child] in a 390dp-wide column, under the Expressive host.
-Widget _app(Widget child, {double textScale = 1}) => ExpressiveHost(
-  theme: _theme,
-  brightness: Brightness.light,
-  child: Directionality(
-    textDirection: TextDirection.ltr,
+// The direction is the app's, above the host, as an app gives it.
+Widget _app(Widget child, {double textScale = 1}) => Directionality(
+  textDirection: TextDirection.ltr,
+  child: ExpressiveHost(
+    theme: _theme,
+    brightness: Brightness.light,
     child: MediaQuery(
       data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
       child: Center(child: SizedBox(width: 390, child: child)),

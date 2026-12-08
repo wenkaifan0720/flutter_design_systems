@@ -5,7 +5,8 @@
 // reached and chosen there.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart' show GridView, MaterialApp;
+
+import 'support/plain_page.dart';
 
 Finder _pressable(String label) => find
     .ancestor(of: find.text(label), matching: find.byType(ExpressivePressable))
@@ -24,7 +25,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          pageRouteBuilder: expressivePages,
           builder: (context, app) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(scale)),

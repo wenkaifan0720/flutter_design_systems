@@ -7,13 +7,13 @@ library;
 
 import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
-import 'package:material_ui/material_ui.dart'
-    show InkResponse, MaterialType, Material;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:material_expressive_ui/src/material_expressive/internal/flutter/ink.dart'
+    show InkResponse;
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/checkbox_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/list_tokens.g.dart';
@@ -957,37 +957,34 @@ void main() {
     });
   });
 
-  testWidgets('every control in a transparent Material (the host) and at '
+  testWidgets('every control at '
       'text scale 2 lays out without exceptions', (tester) async {
     await tester.pumpWidget(
       _app(
         scale: 2,
-        Material(
-          type: MaterialType.transparency,
-          child: SingleChildScrollView(
-            child: SizedBox(
-              width: 320,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  ExpressiveCheckboxRow(
-                    label: const Text(
-                      'A label long enough to wrap onto a second line',
-                    ),
-                    supportingText: const Text('And supporting text under it'),
-                    value: null,
-                    tristate: true,
-                    onChanged: (_) {},
+        SingleChildScrollView(
+          child: SizedBox(
+            width: 320,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ExpressiveCheckboxRow(
+                  label: const Text(
+                    'A label long enough to wrap onto a second line',
                   ),
-                  ExpressiveSwitchRow(
-                    label: const Text(
-                      'A label long enough to wrap onto a second line',
-                    ),
-                    value: true,
-                    onChanged: (_) {},
+                  supportingText: const Text('And supporting text under it'),
+                  value: null,
+                  tristate: true,
+                  onChanged: (_) {},
+                ),
+                ExpressiveSwitchRow(
+                  label: const Text(
+                    'A label long enough to wrap onto a second line',
                   ),
-                ],
-              ),
+                  value: true,
+                  onChanged: (_) {},
+                ),
+              ],
             ),
           ),
         ),
