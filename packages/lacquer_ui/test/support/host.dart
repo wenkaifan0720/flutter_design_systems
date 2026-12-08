@@ -1,4 +1,4 @@
-// A Lacquer control on its own, in a MaterialApp, by night unless asked.
+// A Lacquer control on its own, in a WidgetsApp, by night unless asked.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

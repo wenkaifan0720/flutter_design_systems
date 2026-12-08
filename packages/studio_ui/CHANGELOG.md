@@ -39,6 +39,8 @@ Run `dart fix --apply` on studio_ui 4.1.1 first: it renames what 4.1.0 renamed. 
 
 ### Also in 5.0.0
 
+- A full-screen `StudioSheetPage` is a new screen to a screen reader: its route scopes its semantics, as
+  `StudioPageRoute` does. In 4.x its push or pop was not heard as a move to another screen.
 - Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
   ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
 - Needs ui_core ^3.3.0-dev.3.

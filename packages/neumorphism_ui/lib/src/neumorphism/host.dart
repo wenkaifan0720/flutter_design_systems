@@ -136,6 +136,18 @@ class _NeumorphicPageRoute<T> extends PageRouteBuilder<T> {
 
   final PageTransitionsBuilder transitions;
 
+  // A screen reader hears the page as a new screen, as on a MaterialPageRoute.
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: super.buildPage(context, animation, secondaryAnimation),
+  );
+
   @override
   Widget buildTransitions(
     BuildContext context,
@@ -224,11 +236,15 @@ class NeumorphicSheetPage<T> extends Page<T> {
         reverseTransitionDuration: motion.leave,
         transitionsBuilder: (context, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
-        pageBuilder: (sheetContext, _, _) => RawRoutePresentationScope(
-          presentation: RawRoutePresentation.sheet,
-          child: ColoredBox(
-            color: t.colors.background,
-            child: current(sheetContext),
+        pageBuilder: (sheetContext, _, _) => Semantics(
+          scopesRoute: true,
+          explicitChildNodes: true,
+          child: RawRoutePresentationScope(
+            presentation: RawRoutePresentation.sheet,
+            child: ColoredBox(
+              color: t.colors.background,
+              child: current(sheetContext),
+            ),
           ),
         ),
       );

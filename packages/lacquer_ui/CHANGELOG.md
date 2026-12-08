@@ -41,6 +41,8 @@ Run `dart fix --apply` on lacquer_ui 4.1.1 first: it renames what 4.1.0 renamed.
 
 ### Also in 5.0.0
 
+- A `LacquerPage`'s and a `LacquerPageRoute`'s page is a new screen to a screen reader: the route scopes its semantics,
+  as a `MaterialPageRoute` does. In 4.x a push or a pop was not heard as a move to another screen.
 - Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
   ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
 - Needs ui_core ^3.3.0-dev.3.

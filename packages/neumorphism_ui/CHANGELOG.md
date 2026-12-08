@@ -58,6 +58,9 @@ Run `dart fix --apply` on neumorphism_ui 4.1.1 first: it renames what 4.1.0 rena
 
 ### Also in 5.0.0
 
+- A `NeumorphicPage`'s page and a full-screen `NeumorphicSheetPage` are new screens to a screen reader: their routes
+  scope their semantics, as a `MaterialPageRoute` and `NeumorphicPageRoute` do. In 4.x a push or a pop of them was not
+  heard as a move to another screen.
 - Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
   ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
 - **Deprecated:** `neumorphicWidgetsLocalizationsDelegate`, which ui_core's `RawWidgetsLocalizations.widgetsDelegate`

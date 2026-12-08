@@ -257,7 +257,7 @@ class LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => builder(context);
+  ) => Semantics(scopesRoute: true, explicitChildNodes: true, child: builder(context));
 }
 
 class _LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
@@ -271,7 +271,7 @@ class _LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => (settings as LacquerPage<T>).child;
+  ) => Semantics(scopesRoute: true, explicitChildNodes: true, child: (settings as LacquerPage<T>).child);
 }
 
 // Lacquer's page change, its timing and its barrier for a page route.

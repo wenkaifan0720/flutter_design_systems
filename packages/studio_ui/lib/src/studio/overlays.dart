@@ -467,10 +467,14 @@ class StudioSheetPage<T> extends Page<T> {
         fullscreenDialog: true,
         transitionDuration: spring.settle,
         reverseTransitionDuration: const Duration(milliseconds: 240),
-        pageBuilder: (context, _, _) => scoped(
-          StudioSurface(
-            decoration: theme.colors.panelDecoration.copyWith(radius: 0),
-            child: current(context),
+        pageBuilder: (context, _, _) => Semantics(
+          scopesRoute: true,
+          explicitChildNodes: true,
+          child: scoped(
+            StudioSurface(
+              decoration: theme.colors.panelDecoration.copyWith(radius: 0),
+              child: current(context),
+            ),
           ),
         ),
         transitionsBuilder: rise,
