@@ -15,7 +15,6 @@ import 'parts/fonts.dart';
 import 'paper.dart';
 import 'pen.dart';
 import 'shadow.dart';
-import 'parts/platform_words.dart';
 
 /// How one part of Sketch looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
@@ -65,17 +64,10 @@ class SketchColors with Diagnosticable {
     required this.sunk,
     required this.hairline,
     required this.pencil,
-    Color? text,
-    @Deprecated('Use text. This was deprecated in sketch_ui 4.1.0.') Color? ink,
-    Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in sketch_ui 4.1.0.')
-    Color? inkMuted,
-    Color? disabledLine,
-    @Deprecated('Use disabledLine. This was deprecated in sketch_ui 4.1.0.')
-    Color? inkFaint,
-    Color? disabledText,
-    @Deprecated('Use disabledText. This was deprecated in sketch_ui 4.1.0.')
-    Color? inkDisabled,
+    required this.text,
+    required this.textMuted,
+    required this.disabledLine,
+    required this.disabledText,
     required this.disabledFill,
     required this.scrim,
     required this.accent,
@@ -85,20 +77,7 @@ class SketchColors with Diagnosticable {
     required this.danger,
     required this.onDanger,
     required this.info,
-  }) : assert(
-         disabledText != null || inkDisabled != null,
-         'disabledText is required',
-       ),
-       disabledText = (disabledText ?? inkDisabled) as Color,
-       assert(
-         disabledLine != null || inkFaint != null,
-         'disabledLine is required',
-       ),
-       disabledLine = (disabledLine ?? inkFaint) as Color,
-       assert(textMuted != null || inkMuted != null, 'textMuted is required'),
-       textMuted = (textMuted ?? inkMuted) as Color,
-       assert(text != null || ink != null, 'text is required'),
-       text = (text ?? ink) as Color;
+  });
 
   /// Light or dark.
   final Brightness brightness;
@@ -125,34 +104,16 @@ class SketchColors with Diagnosticable {
   /// The text.
   final Color text;
 
-  /// The words.
-  @Deprecated('Use text. This was deprecated in sketch_ui 4.1.0.')
-  Color get ink => text;
-
   /// Words that step back: a row's second line, a section's name.
   final Color textMuted;
-
-  /// Words that step back: a row's second line, a section's name.
-  @Deprecated('Use textMuted. This was deprecated in sketch_ui 4.1.0.')
-  Color get inkMuted => textMuted;
 
   /// The line of a part that is off: under its text, as faint as a
   /// pencil line held back.
   final Color disabledLine;
 
-  /// The line of a part that is off: under its words, as faint as a
-  /// pencil line held back.
-  @Deprecated('Use disabledLine. This was deprecated in sketch_ui 4.1.0.')
-  Color get inkFaint => disabledLine;
-
   /// Words and marks of a part that is off, on [disabledFill] and on every
   /// paper: the state told by the muted fill and the single faint line.
   final Color disabledText;
-
-  /// Words and marks of a part that is off, on [disabledFill] and on every
-  /// paper: the state told by the muted fill and the single faint line.
-  @Deprecated('Use disabledText. This was deprecated in sketch_ui 4.1.0.')
-  Color get inkDisabled => disabledText;
 
   /// The paper inside a part that is off.
   final Color disabledFill;
@@ -197,17 +158,9 @@ class SketchColors with Diagnosticable {
   /// [danger] under a pointer: halfway to [dangerPressed].
   Color get dangerHovered => mix(dangerPressed, 0.5, danger);
 
-  /// The same as [hoverOverlay].
-  @Deprecated('Use hoverOverlay. This was deprecated in sketch_ui 4.1.0.')
-  Color get hoverWash => hoverOverlay;
-
   /// The faint graphite overlay under a pointer: under 3:1 on purpose, as a
   /// state layer is; the part's own line still marks it.
   Color get hoverOverlay => pencil.withValues(alpha: 0.07);
-
-  /// The same as [pressOverlay].
-  @Deprecated('Use pressOverlay. This was deprecated in sketch_ui 4.1.0.')
-  Color get pressWash => pressOverlay;
 
   /// The deeper overlay under a finger.
   Color get pressOverlay => pencil.withValues(alpha: 0.14);
@@ -311,16 +264,9 @@ class SketchColors with Diagnosticable {
     Color? hairline,
     Color? pencil,
     Color? text,
-    @Deprecated('Use text. This was deprecated in sketch_ui 4.1.0.') Color? ink,
     Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in sketch_ui 4.1.0.')
-    Color? inkMuted,
     Color? disabledLine,
-    @Deprecated('Use disabledLine. This was deprecated in sketch_ui 4.1.0.')
-    Color? inkFaint,
     Color? disabledText,
-    @Deprecated('Use disabledText. This was deprecated in sketch_ui 4.1.0.')
-    Color? inkDisabled,
     Color? disabledFill,
     Color? scrim,
     Color? accent,
@@ -338,10 +284,10 @@ class SketchColors with Diagnosticable {
     sunk: sunk ?? this.sunk,
     hairline: hairline ?? this.hairline,
     pencil: pencil ?? this.pencil,
-    text: text ?? ink ?? this.text,
-    textMuted: textMuted ?? inkMuted ?? this.textMuted,
-    disabledLine: disabledLine ?? inkFaint ?? this.disabledLine,
-    disabledText: disabledText ?? inkDisabled ?? this.disabledText,
+    text: text ?? this.text,
+    textMuted: textMuted ?? this.textMuted,
+    disabledLine: disabledLine ?? this.disabledLine,
+    disabledText: disabledText ?? this.disabledText,
     disabledFill: disabledFill ?? this.disabledFill,
     scrim: scrim ?? this.scrim,
     accent: accent ?? this.accent,
@@ -740,10 +686,8 @@ class SketchMetrics with Diagnosticable {
     this.labelInset = 6,
     this.chipHeight = 36,
     this.tabHeight = 48,
-    double stateLayerSize = 40,
-    @Deprecated('Use stateLayerSize. This was deprecated in sketch_ui 4.1.0.')
-    double? stateWash,
-  }) : stateLayerSize = stateWash ?? stateLayerSize;
+    this.stateLayerSize = 40,
+  });
 
   /// Sketch's own measures.
   static const SketchMetrics standard = SketchMetrics();
@@ -795,10 +739,6 @@ class SketchMetrics with Diagnosticable {
   /// across), as Material's state layer.
   final double stateLayerSize;
 
-  /// The same as [stateLayerSize].
-  @Deprecated('Use stateLayerSize. This was deprecated in sketch_ui 4.1.0.')
-  double get stateWash => stateLayerSize;
-
   /// A copy with the given measures replaced.
   SketchMetrics copyWith({
     double? buttonHeight,
@@ -814,8 +754,6 @@ class SketchMetrics with Diagnosticable {
     double? chipHeight,
     double? tabHeight,
     double? stateLayerSize,
-    @Deprecated('Use stateLayerSize. This was deprecated in sketch_ui 4.1.0.')
-    double? stateWash,
   }) => SketchMetrics(
     buttonHeight: buttonHeight ?? this.buttonHeight,
     smallButtonHeight: smallButtonHeight ?? this.smallButtonHeight,
@@ -829,7 +767,7 @@ class SketchMetrics with Diagnosticable {
     labelInset: labelInset ?? this.labelInset,
     chipHeight: chipHeight ?? this.chipHeight,
     tabHeight: tabHeight ?? this.tabHeight,
-    stateLayerSize: stateLayerSize ?? stateWash ?? this.stateLayerSize,
+    stateLayerSize: stateLayerSize ?? this.stateLayerSize,
   );
 
   /// Between [a] and [b] at [t].
@@ -2038,10 +1976,6 @@ class SketchThemeData with Diagnosticable {
 /// spacing and minimum tap targets, the default text, icons and selection
 /// colours.
 ///
-/// Until 5.0 it also gives an app's own Material or Cupertino widgets
-/// Material's and Cupertino's English words where the app gives none; 5.0
-/// leaves them to the app's delegates.
-///
 /// ```dart
 /// SketchTheme(data: SketchThemeData.dark(), child: page)
 /// ```
@@ -2091,10 +2025,7 @@ class SketchTheme extends StatelessWidget {
                 style: data.textTheme.body,
                 child: RawTypefaceScope.merge(
                   typefaces: data.textTheme.typefaces,
-                  // Until 5.0, Material's and Cupertino's English words for the app's
-                  // own Material or Cupertino widgets where the app gives none, as
-                  // 4.0.0 gave them.
-                  child: sketchPlatformWordsUnder(context, child),
+                  child: child,
                 ),
               ),
             ),

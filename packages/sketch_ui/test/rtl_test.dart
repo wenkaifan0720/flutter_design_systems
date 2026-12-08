@@ -4,10 +4,11 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
+
+import 'support/plain_page.dart';
 
 final _shot = GlobalKey();
 
@@ -58,7 +59,9 @@ Future<SketchColors> _pump(
   addTearDown(tester.view.reset);
   final theme = SketchThemeData.light();
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: sketchPages,
       debugShowCheckedModeBanner: false,
       home: SketchTheme(
         data: theme,

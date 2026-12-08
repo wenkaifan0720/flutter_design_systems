@@ -104,11 +104,6 @@ Widget sketchSized(
         child: child,
       );
 
-/// The same as [sketchControlSize].
-@Deprecated('Use sketchControlSize. This was deprecated in sketch_ui 4.1.0.')
-Size sketchFaceSize(RawStyleOf style, Size own, {bool least = true}) =>
-    sketchControlSize(style, own, least: least);
-
 /// A drawn surface's size ([own]: a checkbox's box, a switch's track, a
 /// radio's circle, an avatar) as [style] gives it: its `fixedSize` in each
 /// direction it gives, else [own]; at least its `minimumSize` (unless
@@ -133,13 +128,6 @@ Size sketchControlSize(RawStyleOf style, Size own, {bool least = true}) {
     side(own.height, fixed?.height, lowest?.height, most?.height),
   );
 }
-
-/// The same as [sketchDecorationOutline].
-@Deprecated(
-  'Use sketchDecorationOutline. This was deprecated in sketch_ui 4.1.0.',
-)
-Path sketchInkOutline(SketchInk ink, Rect rect, TextDirection direction) =>
-    sketchDecorationOutline(ink, rect, direction);
 
 /// The edge [decoration] draws, as a path round [rect]: its shape's, else its
 /// radii's rounded box (a circle when round). What a picture inside a
@@ -187,10 +175,6 @@ class SketchDecorationClipper extends CustomClipper<Path> {
   /// What is drawn round the clip.
   final SketchDecoration decoration;
 
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
-  SketchInk get ink => decoration;
-
   /// Which way the radii read.
   final TextDirection direction;
 
@@ -201,15 +185,6 @@ class SketchDecorationClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(SketchDecorationClipper old) =>
       old.decoration != decoration || old.direction != direction;
-}
-
-/// The same as [SketchDecorationClipper].
-@Deprecated(
-  'Use SketchDecorationClipper. This was deprecated in sketch_ui 4.1.0.',
-)
-class SketchInkClipper extends SketchDecorationClipper {
-  /// The same as [SketchDecorationClipper.new].
-  const SketchInkClipper(super.decoration, super.direction);
 }
 
 /// [child], a control's surface, in a target at least the minimum touch target, which
@@ -278,16 +253,6 @@ Color? sketchLineColor(RawStyleOf style, Color? own) {
   if (edge != null && edge != calm.sideColor) return edge;
   return own;
 }
-
-/// The same as [sketchDecoration].
-@Deprecated('Use sketchDecoration. This was deprecated in sketch_ui 4.1.0.')
-SketchInk sketchInk(
-  SketchThemeData theme,
-  RawStyleOf style,
-  SketchInk own, {
-  RawCorners? corners,
-  Size size = const Size(120, 48),
-}) => sketchDecoration(theme, style, own, corners: corners, size: size);
 
 /// [own], a part's colour, as [style] gives it: its paper
 /// ([RawStyle.backgroundColor]), its line (the colour of [RawStyle.side], else

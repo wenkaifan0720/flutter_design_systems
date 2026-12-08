@@ -8,7 +8,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +15,9 @@ import 'package:sketch_ui/sketch_ui.dart';
 import 'package:sketch_ui/src/sketch/parts/fonts.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -39,13 +41,10 @@ final _shot = GlobalKey();
 SketchThemeData _theme(SketchEffects fx, {Brightness b = Brightness.light}) =>
     SketchThemeData.of(b).copyWith(effects: fx);
 
-Widget _part(SketchThemeData theme, Widget child) => MaterialApp(
+Widget _part(SketchThemeData theme, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: sketchPages,
   debugShowCheckedModeBanner: false,
-  theme: ThemeData(
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: sketchPageTransitions,
-    ),
-  ),
   builder: (context, page) => SketchTheme(data: theme, child: page!),
   home: ColoredBox(
     color: theme.colors.paper,
@@ -293,20 +292,17 @@ void main() {
       Future<(Offset, double)> midway(SketchEffects fx) async {
         final nav = GlobalKey<NavigatorState>();
         await tester.pumpWidget(
-          MaterialApp(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            pageRouteBuilder: sketchPages,
             navigatorKey: nav,
-            theme: ThemeData(
-              pageTransitionsTheme: const PageTransitionsTheme(
-                builders: sketchPageTransitions,
-              ),
-            ),
             builder: (context, page) =>
                 SketchTheme(data: _theme(fx), child: page!),
             home: const SizedBox.expand(),
           ),
         );
         nav.currentState!.push(
-          MaterialPageRoute<void>(
+          SketchPageRoute<void>(
             builder: (_) => const Center(child: Text('Second')),
           ),
         );
@@ -443,7 +439,7 @@ void main() {
           SketchButton(onPressed: tap, child: const Text('Cancel')),
           SketchButton.primary(onPressed: tap, child: const Text('Save')),
           SketchIconButton(
-            icon: const Icon(Icons.star),
+            icon: const Icon(LucideIcons.star),
             semanticLabel: 'Star',
             onPressed: tap,
           ),

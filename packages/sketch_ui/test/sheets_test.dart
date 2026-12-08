@@ -2,12 +2,12 @@
 // phone's bottom bar and is the dialog on a desk; the side sheet; the
 // action sheet; the bar, rail and side column of places. Buttons are found
 // by what a screen reader hears, not by their painted capitals.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/host.dart';
+import 'support/plain_page.dart';
 
 const _places = [
   SketchDestination(icon: SketchIcon(LucideIcons.bookOpen), label: 'Books'),
@@ -20,7 +20,9 @@ Future<void> _shell(WidgetTester tester, double width) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: sketchPages,
       builder: (context, child) => SketchHost(child: child!),
       home: SketchScaffold(
         destinations: _places,

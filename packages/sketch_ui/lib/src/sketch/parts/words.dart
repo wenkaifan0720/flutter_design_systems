@@ -8,24 +8,6 @@ import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
 
-/// The same as [sketchSlotText].
-@Deprecated('Use sketchSlotText. This was deprecated in sketch_ui 4.1.0.')
-Widget sketchWords(
-  Widget child, {
-  TextStyle? style,
-  int? maxLines,
-  TextOverflow? overflow,
-  TextAlign? textAlign,
-  bool? softWrap,
-}) => sketchSlotText(
-  child,
-  style: style,
-  maxLines: maxLines,
-  overflow: overflow,
-  textAlign: textAlign,
-  softWrap: softWrap,
-);
-
 /// [child] set as the part sets its text: a [Text] with no style of its
 /// own takes [style], [maxLines], [overflow] and [textAlign]; a [Text] with
 /// its own keeps what it sets; another widget is laid out as given.
@@ -44,10 +26,6 @@ Widget sketchSlotText(
   softWrap: softWrap,
   child: child,
 );
-
-/// The same as [sketchStringOf].
-@Deprecated('Use sketchStringOf. This was deprecated in sketch_ui 4.1.0.')
-String? sketchWordsOf(Widget? slot) => sketchStringOf(slot);
 
 /// The text [slot] holds when it is a [Text] (its data, or its span as
 /// plain text), else null: what seeds a part's line, or names it to a

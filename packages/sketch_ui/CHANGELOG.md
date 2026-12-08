@@ -1,3 +1,53 @@
+## 5.0.0
+
+Sketch stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its parts.
+Every name deprecated in 4.x is gone; `dart fix --apply` on 4.1 moves your code first.
+
+### Moving from 4.x
+
+Run `dart fix --apply` on sketch_ui 4.1.1 first: it renames what 4.1.0 renamed. Then take `sketch_ui: ^5.0.0`.
+
+- **No material_ui or cupertino_ui.** sketch_ui depends on ui_core and lucide_icons_flutter alone. An app that uses
+  Material or Cupertino widgets adds `material_ui` or `cupertino_ui` to its own dependencies.
+- **`SketchApp` and `SketchTheme` no longer install Material's and Cupertino's English words.** Sketch's parts need
+  none. An app that puts Material or Cupertino widgets under the look gives their words itself, in its languages:
+
+  ```dart
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  SketchApp(
+    // Material's, Cupertino's and Flutter's widgets words.
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    supportedLocales: const [Locale('en'), Locale('de')],
+    home: const NotesPage(),
+  )
+  ```
+
+  With Cupertino widgets alone, `GlobalCupertinoLocalizations.delegates` from cupertino_ui. An app on `MaterialApp`
+  or `CupertinoApp` already has them in English; it adds the same delegates for its other languages.
+- **Removed, deprecated in 4.1.0** (`dart fix --apply` on 4.1 renames each):
+  - `SketchColors`: `ink`, `inkMuted`, `inkFaint`, `inkDisabled`, `hoverWash` and `pressWash` (`text`,
+    `textMuted`, `disabledLine`, `disabledText`, `hoverOverlay` and `pressOverlay`), on the constructor and
+    `copyWith` too; the constructor takes `text`, `textMuted`, `disabledLine` and `disabledText` as required, as
+    4.1 asserted one of each pair. `SketchMetrics.stateWash` (`stateLayerSize`).
+  - `SketchInk` (`SketchDecoration`, now the class itself) and its `wash` (`overlay`); `ink` on `SketchFrame`
+    and `SketchWallFrame` (`decoration`, now required).
+  - In `sketch_parts.dart`: `SketchInkPainter`, `SketchInkClipper`, `SketchStateWash`, `SketchRadioFace`,
+    `SketchSwitchFace` and `SketchHandWash` (`SketchDecorationPainter`, `SketchDecorationClipper`,
+    `SketchStateLayer`, `SketchRadioIndicator`, `SketchSwitchIndicator` and `SketchHandHighlight`); their `ink`
+    (`decoration`, now required on `SketchDecorationPainter`) and `wash` (`color`); `SketchMenuRow.lit`
+    (`highlighted`); `sketchWords`, `sketchWordsOf`, `sketchChoiceWash`, `sketchFaceSize`, `sketchInkOutline`
+    and `sketchInk` (`sketchSlotText`, `sketchStringOf`, `sketchChoiceOverlay`, `sketchControlSize`,
+    `sketchDecorationOutline` and `sketchDecoration`).
+- **Removed, deprecated in 0.3:** `SketchPencil.ring`. A round part is drawn by hand: stroke `SketchPencil.circle`,
+  fill `SketchPencil.disc`.
+
+### Also in 5.0.0
+
+- Flutter's widgets words (what a screen reader hears for a text field's actions, a reorderable list's moves) come in
+  ui_core's 30 languages, where 4.x gave them in English with each language's reading direction.
+- Needs ui_core ^3.3.0-dev.3.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

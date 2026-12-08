@@ -13,7 +13,7 @@ dependencies:
   sketch_ui:
     path: ../
   # An example imports the foundation itself too.
-  ui_core: ^3.2.1
+  ui_core: ^3.3.0-dev.3
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:

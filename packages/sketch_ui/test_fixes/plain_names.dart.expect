@@ -4,7 +4,7 @@ import 'package:sketch_ui/sketch_parts.dart';
 dynamic any;
 
 void constructors(SketchThemeData theme, SketchColors c) {
-  const SketchDecoration(fill: Color(0xFFFCFBF7), overlay: Color(0x11000000));
+  SketchDecoration(fill: Color(0xFFFCFBF7), overlay: Color(0x11000000));
   SketchFrame(decoration: any);
   SketchWallFrame(decoration: any, seed: 1, child: any);
   SketchDecorationPainter(decoration: any, seed: 1, textDirection: TextDirection.ltr);

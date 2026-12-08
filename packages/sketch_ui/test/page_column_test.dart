@@ -7,10 +7,11 @@
 // Save follows its fields, and at the window's foot under a body taller
 // than the window. It had stood at the window's foot at every width, far
 // under a short form.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sketch_ui/sketch_ui.dart';
+
+import 'support/plain_page.dart';
 
 Future<void> _page(
   WidgetTester tester, {
@@ -24,7 +25,9 @@ Future<void> _page(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: sketchPages,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => SketchHost(child: child!),
       home: Directionality(

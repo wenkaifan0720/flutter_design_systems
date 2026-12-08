@@ -15,11 +15,6 @@ import 'spring.dart';
 import 'state_wash.dart';
 import 'styled.dart';
 
-/// The same as [sketchChoiceOverlay].
-@Deprecated('Use sketchChoiceOverlay. This was deprecated in sketch_ui 4.1.0.')
-Color? sketchChoiceWash(SketchColors c, Set<WidgetState> states) =>
-    sketchChoiceOverlay(c, states);
-
 /// The overlay a choice's surface takes under a pointer: the press's, then the
 /// hover's; none when disabled.
 Color? sketchChoiceOverlay(SketchColors c, Set<WidgetState> states) =>
@@ -325,19 +320,6 @@ class SketchRadioIndicator extends StatelessWidget {
   }
 }
 
-/// The same as [SketchRadioIndicator].
-@Deprecated('Use SketchRadioIndicator. This was deprecated in sketch_ui 4.1.0.')
-class SketchRadioFace extends SketchRadioIndicator {
-  /// The same as [SketchRadioIndicator.new].
-  const SketchRadioFace({
-    super.key,
-    required super.states,
-    super.seed = 0x4ad1,
-    super.showsFocus = true,
-    super.style,
-  });
-}
-
 /// A switch's surface for [states], on when [value]: what [SketchSwitch] and
 /// a settings row draw. With [showsFocus], a light hatch inside the thumb
 /// after a key; a settings row underlines its text instead.
@@ -476,20 +458,4 @@ class SketchSwitchIndicator extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The same as [SketchSwitchIndicator].
-@Deprecated(
-  'Use SketchSwitchIndicator. This was deprecated in sketch_ui 4.1.0.',
-)
-class SketchSwitchFace extends SketchSwitchIndicator {
-  /// The same as [SketchSwitchIndicator.new].
-  const SketchSwitchFace({
-    super.key,
-    required super.states,
-    required super.value,
-    super.seed = 0x5317,
-    super.style,
-    super.showsFocus = true,
-  });
 }

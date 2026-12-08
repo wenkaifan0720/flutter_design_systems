@@ -1,13 +1,13 @@
 // What each collection does: the data table, the scroll area, the split
 // view, the carousel, the list put in order by hand, the swipe row, pull to
 // refresh and the tree.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/host.dart';
+import 'support/plain_page.dart';
 
 typedef _Book = ({String title, int pages});
 
@@ -159,7 +159,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: sketchPages,
         home: SketchHost(
           child: SketchPullToRefresh(
             onRefresh: () async => refreshed++,

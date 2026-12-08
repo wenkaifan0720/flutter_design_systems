@@ -13,19 +13,13 @@ class SketchStateLayer extends StatelessWidget {
   /// An overlay round [child].
   const SketchStateLayer({
     super.key,
-    Color? color,
-    @Deprecated('Use color. This was deprecated in sketch_ui 4.1.0.')
-    Color? wash,
+    this.color,
     required this.child,
     this.diameter,
-  }) : color = color ?? wash;
+  });
 
   /// The overlay; null draws none.
   final Color? color;
-
-  /// The same as [color].
-  @Deprecated('Use color. This was deprecated in sketch_ui 4.1.0.')
-  Color? get wash => color;
 
   /// The control.
   final Widget child;
@@ -45,20 +39,6 @@ class SketchStateLayer extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// The same as [SketchStateLayer].
-@Deprecated('Use SketchStateLayer. This was deprecated in sketch_ui 4.1.0.')
-class SketchStateWash extends SketchStateLayer {
-  /// The same as [SketchStateLayer.new].
-  const SketchStateWash({
-    super.key,
-    super.color,
-    @Deprecated('Use color. This was deprecated in sketch_ui 4.1.0.')
-    super.wash,
-    required super.child,
-    super.diameter,
-  });
 }
 
 class _WashPainter extends CustomPainter {

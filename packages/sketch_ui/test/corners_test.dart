@@ -3,10 +3,11 @@
 // while its foot stays square; the shape stays the same right to left; a
 // scale an app opens inside Sketch's ranges gives each step; and a part
 // with no override keeps its own.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:ui_core/ui_core.dart';
+
+import 'support/plain_page.dart';
 
 const _topRound = RawStyle(
   corners: WidgetStatePropertyAll(
@@ -44,7 +45,9 @@ Future<BorderRadius> _radiiOf(
   RawShapeScheme? shapes,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: sketchPages,
       builder: (context, app) => SketchHost(
         theme: shapes == null
             ? null

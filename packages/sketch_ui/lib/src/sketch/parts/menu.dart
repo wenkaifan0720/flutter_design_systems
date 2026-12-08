@@ -145,9 +145,7 @@ class SketchMenuRow extends StatelessWidget {
     super.key,
     required this.label,
     this.enabled = true,
-    bool highlighted = false,
-    @Deprecated('Use highlighted. This was deprecated in sketch_ui 4.1.0.')
-    bool? lit,
+    this.highlighted = false,
     this.hovered = false,
     this.focused = false,
     this.selected = false,
@@ -156,7 +154,7 @@ class SketchMenuRow extends StatelessWidget {
     this.trailing,
     this.content,
     this.styles = const [],
-  }) : highlighted = lit ?? highlighted;
+  });
 
   /// Its text.
   final String label;
@@ -169,10 +167,6 @@ class SketchMenuRow extends StatelessWidget {
 
   /// Whether the keys or the pointer are on it.
   final bool highlighted;
-
-  /// Whether the keys or the pointer are on it.
-  @Deprecated('Use highlighted. This was deprecated in sketch_ui 4.1.0.')
-  bool get lit => highlighted;
 
   /// Whether the pointer alone is on it, where the keys may stand on another
   /// row (a command palette's): a lighter overlay than [highlighted]'s.

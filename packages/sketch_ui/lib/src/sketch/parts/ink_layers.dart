@@ -133,20 +133,13 @@ class SketchWallFrame extends StatelessWidget {
   /// A frame of [decoration] round [child].
   const SketchWallFrame({
     super.key,
-    SketchDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
-    SketchInk? ink,
+    required this.decoration,
     required this.seed,
     required this.child,
-  }) : assert(decoration != null || ink != null, 'decoration is required'),
-       decoration = (decoration ?? ink) as SketchDecoration;
+  });
 
   /// What to draw.
   final SketchDecoration decoration;
-
-  /// What to draw.
-  @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
-  SketchInk get ink => decoration;
 
   /// The seed its lines are drawn from.
   final int seed;
@@ -388,18 +381,4 @@ class SketchHandHighlight extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The same as [SketchHandHighlight].
-@Deprecated('Use SketchHandHighlight. This was deprecated in sketch_ui 4.1.0.')
-class SketchHandWash extends SketchHandHighlight {
-  /// The same as [SketchHandHighlight.new].
-  const SketchHandWash({
-    super.key,
-    required super.color,
-    required super.child,
-    super.seed = 0x7768,
-    super.radius = 0,
-    super.bleed = EdgeInsets.zero,
-  });
 }

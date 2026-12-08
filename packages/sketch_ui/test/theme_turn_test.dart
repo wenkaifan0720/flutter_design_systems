@@ -7,13 +7,15 @@
 // mid-grey (words near 1:1 on it about 0.2 to 0.6 s in) while each part's
 // frame ran a spring of its own after the theme's, light only about 1.5 s
 // in.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
-Widget _app(Brightness brightness, String ink) => MaterialApp(
+Widget _app(Brightness brightness, String ink) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: sketchPages,
   debugShowCheckedModeBanner: false,
   home: SketchHost(
     brightness: brightness,

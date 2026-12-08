@@ -8,9 +8,6 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +24,7 @@ import 'package:sketch_ui/sketch_ui.dart';
 import '../example/lib/everyday_screens.dart';
 import '../example/lib/kit_gallery/shelf/data.dart' show shelfBooks;
 import 'palettes.dart';
+import 'support/plain_page.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -79,14 +77,14 @@ final _shot = GlobalKey();
 void _none() {}
 
 Widget _part(SketchThemeData theme, Widget child, {Locale? locale}) =>
-    MaterialApp(
+    WidgetsApp(
+      color: const Color(0xFF000000),
+      pageRouteBuilder: sketchPages,
       debugShowCheckedModeBanner: false,
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: const [
         RawWidgetsLocalizations.delegate,
-        _MaterialWords(),
-        _CupertinoWords(),
         DefaultWidgetsLocalizations.delegate,
       ],
       builder: (context, page) => SketchTheme(data: theme, child: page!),
@@ -186,36 +184,6 @@ void _legible(
     lessThan(0.04),
     reason: '$touching of ${round.length} pixels round $what take its ink',
   );
-}
-
-// Material's few words in English for any locale, as Shelf's are.
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-// Cupertino's few words in English for any locale, as Material's.
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
 }
 
 void main() {
@@ -1091,7 +1059,7 @@ void main() {
       (
         'glyph key',
         const SketchIconButton(
-          icon: Icon(Icons.star),
+          icon: Icon(LucideIcons.star),
           semanticLabel: 'Save',
           onPressed: null,
         ),

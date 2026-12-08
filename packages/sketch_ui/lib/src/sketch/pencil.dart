@@ -575,50 +575,6 @@ abstract final class SketchPencil {
     return (_smooth(turned), fill);
   }
 
-  /// A round line on [shape] (a circle or a pill) whose middle runs on the
-  /// shape itself, so a circle stays a circle and a pill's ends stay
-  /// concentric: the pencil shows in its weight, [width] swelling and
-  /// thinning by up to [swell] of itself round the turn, never in a kink.
-  /// A path to fill.
-  @Deprecated(
-    'A round part is drawn by hand now: stroke SketchPencil.circle (fill '
-    'SketchPencil.disc). Goes in 0.4.0.',
-  )
-  static Path ring(
-    int seed,
-    RRect shape, {
-    required double width,
-    double swell = 0.3,
-  }) {
-    final metrics = (Path()..addRRect(shape)).computeMetrics().toList();
-    if (metrics.isEmpty) return Path();
-    final r = SketchRandom(seed);
-    final metric = metrics.first;
-    final length = metric.length;
-    final n = math.max(48, (length / 0.8).ceil());
-    final phase = r.next() * 2 * math.pi;
-    final phase2 = r.next() * 2 * math.pi;
-    final outer = <Offset>[];
-    final inner = <Offset>[];
-    for (var i = 0; i < n; i++) {
-      final at = metric.getTangentForOffset(length * i / n)!;
-      final u = i / n * 2 * math.pi;
-      final w =
-          width *
-          (1 +
-              swell *
-                  (0.65 * math.sin(u + phase) +
-                      0.35 * math.sin(2 * u + phase2)));
-      final normal = Offset(-at.vector.dy, at.vector.dx) * (w / 2);
-      outer.add(at.position + normal);
-      inner.add(at.position - normal);
-    }
-    return Path()
-      ..fillType = PathFillType.evenOdd
-      ..addPolygon(outer, true)
-      ..addPolygon(inner, true);
-  }
-
   /// Hatching over [rect]: strokes at 45 degrees [gap] apart, each with a
   /// little wobble of its own. Clip it to the patch it fills.
   static Path hatch(
@@ -913,24 +869,15 @@ abstract final class SketchPencil {
 /// ```
 ///
 /// {@category Theme}
-// ignore: deprecated_member_use_from_same_package
-typedef SketchDecoration = SketchInk;
-
-/// The same as [SketchDecoration].
-///
-/// {@category Theme}
-@Deprecated('Use SketchDecoration. This was deprecated in sketch_ui 4.1.0.')
 @immutable
-class SketchInk {
+class SketchDecoration {
   /// A part's colour.
-  const SketchInk({
+  const SketchDecoration({
     this.fill,
     this.edge,
     this.stroke = 1.5,
     this.emphasis = 0,
-    Color? overlay,
-    @Deprecated('Use overlay. This was deprecated in sketch_ui 4.1.0.')
-    Color? wash,
+    this.overlay,
     this.hatch,
     this.hatchBand,
     this.focus,
@@ -940,7 +887,7 @@ class SketchInk {
     this.shape,
     this.shadows,
     this.drawnShadow,
-  }) : overlay = overlay ?? wash;
+  });
 
   /// The paper inside the line.
   final Color? fill;
@@ -956,10 +903,6 @@ class SketchInk {
 
   /// An overlay over the fill: a pointer's, a finger's.
   final Color? overlay;
-
-  /// The same as [overlay].
-  @Deprecated('Use overlay. This was deprecated in sketch_ui 4.1.0.')
-  Color? get wash => overlay;
 
   /// The hatching's colour; null hatches nothing.
   final Color? hatch;
@@ -997,14 +940,12 @@ class SketchInk {
   final SketchShadow? drawnShadow;
 
   /// This colour with the given values replaced.
-  SketchInk copyWith({
+  SketchDecoration copyWith({
     Color? fill,
     Color? edge,
     double? stroke,
     double? emphasis,
     Color? overlay,
-    @Deprecated('Use overlay. This was deprecated in sketch_ui 4.1.0.')
-    Color? wash,
     Color? hatch,
     double? hatchBand,
     Color? focus,
@@ -1014,12 +955,12 @@ class SketchInk {
     ShapeBorder? shape,
     List<BoxShadow>? shadows,
     SketchShadow? drawnShadow,
-  }) => SketchInk(
+  }) => SketchDecoration(
     fill: fill ?? this.fill,
     edge: edge ?? this.edge,
     stroke: stroke ?? this.stroke,
     emphasis: emphasis ?? this.emphasis,
-    overlay: overlay ?? wash ?? this.overlay,
+    overlay: overlay ?? this.overlay,
     hatch: hatch ?? this.hatch,
     hatchBand: hatchBand ?? this.hatchBand,
     focus: focus ?? this.focus,
@@ -1032,7 +973,11 @@ class SketchInk {
   );
 
   /// Between [a] and [b] at [t].
-  static SketchInk lerp(SketchInk a, SketchInk b, double t) {
+  static SketchDecoration lerp(
+    SketchDecoration a,
+    SketchDecoration b,
+    double t,
+  ) {
     if (identical(a, b) || t >= 1) return b;
     if (t <= 0) return a;
     Color? c(Color? x, Color? y) => x == null && y == null
@@ -1042,12 +987,12 @@ class SketchInk {
             y ?? x!.withValues(alpha: 0),
             t,
           );
-    return SketchInk(
+    return SketchDecoration(
       fill: c(a.fill, b.fill),
       edge: c(a.edge, b.edge),
       stroke: a.stroke + (b.stroke - a.stroke) * t,
       emphasis: a.emphasis + (b.emphasis - a.emphasis) * t,
-      wash: c(a.wash, b.wash),
+      overlay: c(a.overlay, b.overlay),
       hatch: c(a.hatch, b.hatch),
       hatchBand: t < 0.5 ? a.hatchBand : b.hatchBand,
       focus: c(a.focus, b.focus),
@@ -1064,12 +1009,12 @@ class SketchInk {
 
   @override
   bool operator ==(Object other) =>
-      other is SketchInk &&
+      other is SketchDecoration &&
       other.fill == fill &&
       other.edge == edge &&
       other.stroke == stroke &&
       other.emphasis == emphasis &&
-      other.wash == wash &&
+      other.overlay == overlay &&
       other.hatch == hatch &&
       other.hatchBand == hatchBand &&
       other.focus == focus &&
@@ -1086,7 +1031,7 @@ class SketchInk {
     edge,
     stroke,
     emphasis,
-    wash,
+    overlay,
     hatch,
     hatchBand,
     focus,
@@ -1106,22 +1051,15 @@ class SketchInk {
 class SketchDecorationPainter extends CustomPainter {
   /// A painter for [decoration].
   const SketchDecorationPainter({
-    SketchDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
-    SketchInk? ink,
+    required this.decoration,
     required this.seed,
     required this.textDirection,
     this.effects = SketchEffects.full,
     this.pen = SketchPen.pencil,
-  }) : assert(decoration != null || ink != null, 'decoration is required'),
-       decoration = (decoration ?? ink) as SketchDecoration;
+  });
 
   /// What to draw.
   final SketchDecoration decoration;
-
-  /// What to draw.
-  @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
-  SketchInk get ink => decoration;
 
   /// The seed its lines are drawn from.
   final int seed;
@@ -1511,34 +1449,6 @@ class SketchDecorationPainter extends CustomPainter {
       old.pen != pen;
 }
 
-/// The same as [SketchDecorationPainter].
-///
-/// {@category Theme}
-@Deprecated(
-  'Use SketchDecorationPainter. This was deprecated in sketch_ui 4.1.0.',
-)
-class SketchInkPainter extends SketchDecorationPainter {
-  /// The same as [SketchDecorationPainter.new].
-  const SketchInkPainter({
-    super.decoration,
-    @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
-    super.ink,
-    required super.seed,
-    required super.textDirection,
-    super.effects = SketchEffects.full,
-    super.pen = SketchPen.pencil,
-  });
-
-  /// The same as [SketchDecorationPainter.flatShare].
-  static const double flatShare = SketchDecorationPainter.flatShare;
-
-  /// The same as [SketchDecorationPainter.flatFocusShare].
-  static const double flatFocusShare = SketchDecorationPainter.flatFocusShare;
-
-  /// The same as [SketchDecorationPainter.heavierShare].
-  static const double heavierShare = SketchDecorationPainter.heavierShare;
-}
-
 int _nextSeed = 0x2453;
 
 /// A part's frame: [child] inside a pencil line drawn as [decoration] says. A new
@@ -1556,21 +1466,14 @@ class SketchFrame extends StatefulWidget {
   /// A frame drawn round [child].
   const SketchFrame({
     super.key,
-    SketchDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
-    SketchInk? ink,
+    required this.decoration,
     this.child,
     this.seed,
     this.spring,
-  }) : assert(decoration != null || ink != null, 'decoration is required'),
-       decoration = (decoration ?? ink) as SketchDecoration;
+  });
 
   /// What to draw.
   final SketchDecoration decoration;
-
-  /// What to draw.
-  @Deprecated('Use decoration. This was deprecated in sketch_ui 4.1.0.')
-  SketchInk get ink => decoration;
 
   /// What stands inside.
   final Widget? child;
