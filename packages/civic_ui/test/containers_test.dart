@@ -13,7 +13,6 @@ import 'dart:ui' show Tristate;
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,8 +28,7 @@ Future<void> _app(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => CivicHost(child: child!),
+    CivicApp(
       home: CivicScreen(
         body: Padding(
           padding: const EdgeInsets.all(CivicSpacing.s16),

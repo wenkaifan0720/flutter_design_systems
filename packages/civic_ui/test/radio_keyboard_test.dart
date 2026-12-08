@@ -1,6 +1,5 @@
 // Tab enters and leaves a group of answers. Arrow keys move the choice.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -25,17 +24,18 @@ void main() {
     addTearDown(after.dispose);
     chosen = start;
     await tester.pumpWidget(
-      MaterialApp(
+      CivicApp(
         home: Directionality(
           textDirection: direction,
-          child: Scaffold(
-            body: SizedBox(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
               width: 420,
               child: StatefulBuilder(
                 builder: (context, setState) => Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextButton(
+                    CivicButton(
                       focusNode: before,
                       onPressed: () {},
                       child: const Text('Before'),
@@ -62,7 +62,7 @@ void main() {
                             ),
                       ),
                     ),
-                    TextButton(
+                    CivicButton(
                       focusNode: after,
                       onPressed: () {},
                       child: const Text('After'),
@@ -233,9 +233,10 @@ void main() {
     var value = 'B';
     late StateSetter rebuild;
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: CivicTheme(
+      CivicApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: CivicTheme(
             data: CivicThemeData.light(),
             child: StatefulBuilder(
               builder: (context, setState) {
@@ -256,7 +257,7 @@ void main() {
                           ),
                       ],
                     ),
-                    TextButton(
+                    CivicButton(
                       focusNode: afterGroup,
                       onPressed: () {},
                       child: const Text('Continue'),
@@ -297,7 +298,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(replacement.parent, isNull);
     await tester.pumpWidget(
-      MaterialApp(
+      CivicApp(
         home: Column(
           children: [
             Focus(focusNode: first, child: const SizedBox()),

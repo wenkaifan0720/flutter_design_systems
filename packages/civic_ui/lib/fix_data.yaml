@@ -296,6 +296,27 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'reserveTickSpace'
+  # 5.0 removed CivicChoiceFace: once dart fix has renamed the type, the getter and the parameter are found on
+  # CivicChoiceSurface.
+  - title: "Rename to 'reserveTickSpace'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      getter: 'tickRoom'
+      inClass: 'CivicChoiceSurface'
+    changes:
+      - kind: 'rename'
+        newName: 'reserveTickSpace'
+  - title: "Rename to 'reserveTickSpace'"
+    date: 2026-12-07
+    element:
+      uris: ['civic_parts.dart', 'civic_ui.dart']
+      constructor: ''
+      inClass: 'CivicChoiceSurface'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tickRoom'
+        newName: 'reserveTickSpace'
   - title: "Rename to 'reserveTickSpace'"
     date: 2026-12-07
     element:

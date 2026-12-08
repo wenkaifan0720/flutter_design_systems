@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -91,7 +90,6 @@ class CivicHost extends StatelessWidget {
     final t = wanted == Brightness.dark
         ? darkTheme ?? _themeFor(palette, Brightness.dark)
         : theme ?? _themeFor(palette, Brightness.light);
-    final platform = this.platform;
     return AnimatedCivicTheme(
       data: t,
       child: CivicToaster(
@@ -100,18 +98,7 @@ class CivicHost extends StatelessWidget {
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark,
           // The ground blends with the theme.
-          child: _Ground(
-            // A given platform (a preview's) is the one an app's own
-            // Material widgets behave as.
-            child: platform == null
-                ? child
-                : Builder(
-                    builder: (context) => Theme(
-                      data: Theme.of(context).copyWith(platform: platform),
-                      child: child,
-                    ),
-                  ),
-          ),
+          child: _Ground(child: child),
         ),
       ),
     );

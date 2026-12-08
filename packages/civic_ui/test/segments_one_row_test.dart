@@ -3,12 +3,11 @@
 // Title / Author" stacked into three full-width faces at 390, three times as
 // tall and read as three separate buttons; four answers wrapped 3 + 1.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(WidgetTester tester, Widget band, double width) async {
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       home: CivicTheme(
         data: CivicThemeData.light(),
         child: Align(

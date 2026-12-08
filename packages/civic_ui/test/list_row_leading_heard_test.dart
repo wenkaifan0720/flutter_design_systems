@@ -6,7 +6,6 @@
 // checkbox keeps a node of its own beside the row's. A glyph or a monogram
 // still stays out of the row's name, which it would only repeat.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -16,10 +15,8 @@ Future<void> _show(WidgetTester tester, Widget row) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, child) =>
-          CivicHost(child: child ?? const SizedBox.shrink()),
       home: CivicScreen(
         body: CivicPageBody(title: const Text('Today'), children: [row]),
       ),

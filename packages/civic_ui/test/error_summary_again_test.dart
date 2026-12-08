@@ -4,7 +4,6 @@
 // into view, as one with other problems does. A rebuild that is no new send
 // (the reader typing) leaves the focus where it is.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // A form: the summary at its top, a field, a long way down, its Save.
@@ -35,25 +34,23 @@ class _FormState extends State<_Form> {
   }
 
   @override
-  Widget build(BuildContext context) => Material(
-    child: SingleChildScrollView(
-      child: Column(
-        children: [
-          const SizedBox(height: 200),
-          if (errors.isNotEmpty)
-            CivicErrorSummary(
-              title: const Text('There is a problem'),
-              submission: sends,
-              errors: [
-                for (final e in errors)
-                  CivicErrorSummaryItem(text: e, onPressed: field.requestFocus),
-              ],
-            ),
-          CivicTextField(labelText: 'Title', focusNode: field),
-          const SizedBox(height: 2000),
-          CivicButton(onPressed: send, child: const Text('Save book')),
-        ],
-      ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      children: [
+        const SizedBox(height: 200),
+        if (errors.isNotEmpty)
+          CivicErrorSummary(
+            title: const Text('There is a problem'),
+            submission: sends,
+            errors: [
+              for (final e in errors)
+                CivicErrorSummaryItem(text: e, onPressed: field.requestFocus),
+            ],
+          ),
+        CivicTextField(labelText: 'Title', focusNode: field),
+        const SizedBox(height: 2000),
+        CivicButton(onPressed: send, child: const Text('Save book')),
+      ],
     ),
   );
 }
@@ -65,12 +62,7 @@ Future<_FormState> _pump(
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => CivicHost(child: child!),
-      home: _Form(problems: problems),
-    ),
-  );
+  await tester.pumpWidget(CivicApp(home: _Form(problems: problems)));
   return tester.state<_FormState>(find.byType(_Form));
 }
 

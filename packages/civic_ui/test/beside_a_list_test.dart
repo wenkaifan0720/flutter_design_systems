@@ -11,7 +11,6 @@
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/parts/fit_words.dart' show CivicFitText;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,10 +25,9 @@ Future<void> _show(
   double window = 1024,
 }) => showScreen(
   tester,
-  MaterialApp(
+  CivicApp(
     key: UniqueKey(),
     debugShowCheckedModeBanner: false,
-    builder: (context, child) => CivicHost(child: child!),
     home: Align(
       alignment: AlignmentDirectional.topStart,
       child: SizedBox(width: room, child: child),

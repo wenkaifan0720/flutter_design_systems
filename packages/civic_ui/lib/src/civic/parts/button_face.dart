@@ -28,13 +28,9 @@ enum CivicButtonKind {
 /// for the keyboard, every change on Civic's springs. [CivicButton] and
 /// each half of [CivicSplitButton] paint with it. Plumbing; pages never
 /// place one.
-typedef CivicButtonSurface = CivicButtonFace;
-
-/// The same as [CivicButtonSurface], under its old name.
-@Deprecated('Use CivicButtonSurface. This was deprecated in civic_ui 4.1.0.')
-class CivicButtonFace extends StatelessWidget {
+class CivicButtonSurface extends StatelessWidget {
   /// A surface of [kind] round [child].
-  const CivicButtonFace({
+  const CivicButtonSurface({
     super.key,
     required this.states,
     required this.kind,

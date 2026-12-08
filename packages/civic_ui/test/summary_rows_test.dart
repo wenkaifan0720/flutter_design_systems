@@ -5,7 +5,6 @@
 // 6 nearer its rule than its neighbours on the 40 floor).
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _pump(WidgetTester tester, double width) async {
   tester.view.physicalSize = Size(width, 900);
@@ -19,7 +18,7 @@ Future<void> _pump(WidgetTester tester, double width) async {
         onActionPressed: change ? () {} : null,
       );
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       builder: (context, navigator) =>
           CivicTheme(data: CivicThemeData.light(), child: navigator!),
       home: Align(

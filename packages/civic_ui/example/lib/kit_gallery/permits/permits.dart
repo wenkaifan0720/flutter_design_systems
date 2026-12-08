@@ -6,7 +6,6 @@
 /// the reader's settings. English left to right, Arabic right to left.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -476,15 +475,11 @@ class _PermitsAppState extends State<PermitsApp> {
         PermitsAppearance.system => platform ?? Brightness.light,
       };
       final rtl = _state.arabic;
-      return MaterialApp(
+      return CivicApp(
         debugShowCheckedModeBanner: false,
-        // Civic's page change for every route the app pushes, a plain
-        // MaterialPageRoute too, on every platform.
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: civicPageTransitions,
-          ),
-        ),
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
+        brightness: brightness,
         title: rtl
             ? permitsArabic['Brindlemere parking permits']!
             : 'Brindlemere parking permits',
@@ -517,10 +512,8 @@ class _PermitsAppState extends State<PermitsApp> {
                 data: MediaQuery.of(context).copyWith(
                   textScaler: scale == null ? device : TextScaler.linear(scale),
                 ),
-                child: AnimatedCivicTheme(
-                  data: kitTheme(brightness),
-                  child: CivicToaster(child: child ?? const SizedBox.shrink()),
-                ),
+                // Toasts under the reader's text size too.
+                child: CivicToaster(child: child ?? const SizedBox.shrink()),
               ),
             ),
           );

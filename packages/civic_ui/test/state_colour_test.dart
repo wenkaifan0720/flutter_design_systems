@@ -5,7 +5,6 @@ import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 class _Part {
@@ -631,7 +630,7 @@ Future<Uint8List> _capture(
     child: SizedBox(width: 390, child: child),
   );
   final page = row == null
-      ? MaterialApp(home: _host(night, style, content))
+      ? CivicApp(home: _host(night, style, content))
       : _app(night, style, content);
   await t.pumpWidget(RepaintBoundary(key: key, child: page));
   await t.pump(const Duration(milliseconds: 700));
@@ -792,7 +791,7 @@ void main() {
         );
         final theme = night ? CivicThemeData.dark() : CivicThemeData.light();
         await t.pumpWidget(
-          MaterialApp(
+          CivicApp(
             home: _host(
               night,
               style,
@@ -832,7 +831,7 @@ void main() {
         );
         final theme = night ? CivicThemeData.dark() : CivicThemeData.light();
         await t.pumpWidget(
-          MaterialApp(
+          CivicApp(
             home: _host(
               night,
               style,

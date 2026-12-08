@@ -6,8 +6,8 @@
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/parts/paint.dart' show CivicSurfacePainter;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
 const _part = Key('part');
@@ -57,7 +57,7 @@ final List<_Shaped> _parts = [
     'icon button',
     RawCorner.small,
     (s) => CivicIconButton(
-      icon: const Icon(Icons.close),
+      icon: const Icon(LucideIcons.x),
       semanticLabel: 'Close',
       onPressed: () {},
       style: s,
@@ -183,9 +183,12 @@ final List<_Shaped> _parts = [
       height: 300,
       child: CivicSideNavigation(
         destinations: const [
-          CivicNavigationDestination(icon: Icon(Icons.home), label: 'Home'),
           CivicNavigationDestination(
-            icon: Icon(Icons.article),
+            icon: Icon(LucideIcons.house),
+            label: 'Home',
+          ),
+          CivicNavigationDestination(
+            icon: Icon(LucideIcons.fileText),
             label: 'Permits',
           ),
         ],
@@ -278,7 +281,7 @@ Future<void> _pump(
   CivicThemeData? theme,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       key: UniqueKey(),
       builder: (context, app) => Directionality(
         textDirection: direction,

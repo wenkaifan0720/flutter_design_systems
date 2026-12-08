@@ -3,9 +3,9 @@
 // wins over its theme slot, which wins over the look; the face reaches
 // Flutter's own widgets under Civic.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
 void main() {
@@ -95,7 +95,7 @@ void main() {
     }) async {
       final base = CivicThemeData.light();
       await tester.pumpWidget(
-        MaterialApp(
+        CivicApp(
           home: CivicTheme(
             data: base.copyWith(tagStyle: slot),
             child: Center(
@@ -338,7 +338,7 @@ void main() {
           CivicStyle? style,
         ) async {
           await tester.pumpWidget(
-            MaterialApp(
+            CivicApp(
               home: CivicTheme(
                 data: data,
                 child: Center(
@@ -374,7 +374,7 @@ void main() {
       const pad = EdgeInsets.symmetric(horizontal: 80);
       Future<double> width(Widget button, CivicThemeData data) async {
         await tester.pumpWidget(
-          MaterialApp(
+          CivicApp(
             home: CivicTheme(
               data: data,
               child: Center(child: button),
@@ -408,7 +408,7 @@ void main() {
 
     testWidgets('an icon button never stands under 48', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        CivicApp(
           home: CivicTheme(
             data: CivicThemeData.light(),
             child: Center(
@@ -418,7 +418,7 @@ void main() {
                 style: const CivicStyle(
                   minimumSize: WidgetStatePropertyAll(Size.square(24)),
                 ),
-                icon: const Icon(Icons.close),
+                icon: const Icon(LucideIcons.x),
               ),
             ),
           ),
@@ -431,7 +431,7 @@ void main() {
 
     testWidgets("the face reaches Civic's fields", (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        CivicApp(
           home: CivicTheme(
             data: CivicThemeData.from(
               brightness: Brightness.light,
@@ -731,7 +731,7 @@ void main() {
         const stage = ValueKey('stage');
         Future<List<int>> picture(CivicThemeData data, CivicStyle? s) async {
           await tester.pumpWidget(
-            MaterialApp(
+            CivicApp(
               builder: (context, app) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(disableAnimations: true),
                 child: app!,
@@ -772,7 +772,7 @@ void main() {
       const theirs = Color(0xFF654321);
       final key = GlobalKey<CivicPullToRefreshState>();
       await tester.pumpWidget(
-        MaterialApp(
+        CivicApp(
           home: CivicTheme(
             data: CivicThemeData.light().copyWith(
               pullToRefreshStyle: fill(theirs),
@@ -810,7 +810,7 @@ void main() {
 }
 
 /// [part] on a page in [data].
-Widget _page(Widget part, CivicThemeData data) => MaterialApp(
+Widget _page(Widget part, CivicThemeData data) => CivicApp(
   home: CivicTheme(
     data: data,
     child: Center(child: part),

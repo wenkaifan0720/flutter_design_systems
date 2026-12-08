@@ -7,15 +7,14 @@
 import 'dart:ui' show Tristate;
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-  MaterialApp(
-    builder: (context, child) => CivicHost(child: child!),
-    home: Scaffold(body: child),
+  CivicApp(
+    home: Align(alignment: Alignment.topLeft, child: child),
   ),
 );
 
@@ -31,20 +30,20 @@ void main() {
       Row(
         children: [
           CivicIconButton(
-            icon: const Icon(Icons.notifications_outlined),
+            icon: const Icon(LucideIcons.bell),
             semanticLabel: 'Alerts',
             semanticValue: '3 new',
             isSelected: true,
             onPressed: () {},
           ),
           CivicIconButton(
-            icon: const Icon(Icons.bookmark_outline),
+            icon: const Icon(LucideIcons.bookmark),
             semanticLabel: 'Save',
             isSelected: false,
             onPressed: () {},
           ),
           CivicIconButton(
-            icon: const Icon(Icons.share_outlined),
+            icon: const Icon(LucideIcons.share2),
             semanticLabel: 'Share',
             onPressed: () {},
           ),

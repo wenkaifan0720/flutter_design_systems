@@ -19,22 +19,16 @@ import 'style_slots.dart';
 /// deepens it, a press sinks it onto its solid edge (or, with no edge,
 /// deepens it a step more), a keyboard focus floods it yellow over the text colour
 /// bar; a surface that cannot be used greys. Plumbing of the choice parts.
-typedef CivicChoiceSurface = CivicChoiceFace;
-
-/// The same as [CivicChoiceSurface], under its old name.
-@Deprecated('Use CivicChoiceSurface. This was deprecated in civic_ui 4.1.0.')
-class CivicChoiceFace extends StatelessWidget {
+class CivicChoiceSurface extends StatelessWidget {
   /// A choice's surface.
-  const CivicChoiceFace({
+  const CivicChoiceSurface({
     super.key,
     required this.states,
     required this.child,
     this.styles = const [],
     this.edge = true,
     this.tick = true,
-    bool? reserveTickSpace,
-    @Deprecated('Use reserveTickSpace. This was deprecated in civic_ui 4.1.0.')
-    bool? tickRoom,
+    this.reserveTickSpace = false,
     this.corner = RawCorner.small,
     this.nested = false,
     this.padding,
@@ -42,7 +36,7 @@ class CivicChoiceFace extends StatelessWidget {
     this.textStyle,
     this.leading,
     this.alignment = AlignmentDirectional.center,
-  }) : reserveTickSpace = reserveTickSpace ?? tickRoom ?? false;
+  });
 
   /// The surface's states: selected, hovered, pressed, focused, disabled.
   final Set<WidgetState> states;
@@ -68,10 +62,6 @@ class CivicChoiceFace extends StatelessWidget {
   /// control's, a toggle group's): it neither stacks nor moves its surfaces as
   /// a choice changes. The text stands centred in the space.
   final bool reserveTickSpace;
-
-  /// The same as [reserveTickSpace].
-  @Deprecated('Use reserveTickSpace. This was deprecated in civic_ui 4.1.0.')
-  bool get tickRoom => reserveTickSpace;
 
   /// Its own corners' step, an app's `corners` over it; null, square (a
   /// segment inside its band).

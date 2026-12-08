@@ -12,13 +12,9 @@ import 'underline.dart';
 /// and a keyboard focus lays them on the yellow plate over the text colour bar. A
 /// link's painting without its pressable, for a part whose whole surface is
 /// the target (a card's title). Plumbing; pages never place one.
-typedef CivicLinkText = CivicLinkFace;
-
-/// The same as [CivicLinkText], under its old name.
-@Deprecated('Use CivicLinkText. This was deprecated in civic_ui 4.1.0.')
-class CivicLinkFace extends StatelessWidget {
+class CivicLinkText extends StatelessWidget {
   /// [child]'s words drawn as a link in [states].
-  const CivicLinkFace({
+  const CivicLinkText({
     super.key,
     required this.states,
     required this.child,

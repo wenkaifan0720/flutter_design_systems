@@ -1,37 +1,34 @@
 // A radio's leading part stands between its circle and its words, on the
 // middle of their first line, in either direction, out of its name.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _swatch = ValueKey('swatch');
 
 Future<void> _pump(WidgetTester tester, TextDirection direction) async {
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       home: Directionality(
         textDirection: direction,
-        child: Scaffold(
-          body: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: SizedBox(
-              width: 600,
-              child: CivicTheme(
-                data: CivicThemeData.light(),
-                child: CivicRadioGroup<String>(
-                  labelText: 'Colour',
-                  groupValue: 'plum',
-                  onChanged: (_) {},
-                  children: const [
-                    CivicRadio(
-                      value: 'plum',
-                      labelText: 'Plum',
-                      helperText: 'Deep and warm',
-                      leading: SizedBox.square(key: _swatch, dimension: 24),
-                    ),
-                    CivicRadio(value: 'slate', labelText: 'Slate'),
-                  ],
-                ),
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          child: SizedBox(
+            width: 600,
+            child: CivicTheme(
+              data: CivicThemeData.light(),
+              child: CivicRadioGroup<String>(
+                labelText: 'Colour',
+                groupValue: 'plum',
+                onChanged: (_) {},
+                children: const [
+                  CivicRadio(
+                    value: 'plum',
+                    labelText: 'Plum',
+                    helperText: 'Deep and warm',
+                    leading: SizedBox.square(key: _swatch, dimension: 24),
+                  ),
+                  CivicRadio(value: 'slate', labelText: 'Slate'),
+                ],
               ),
             ),
           ),

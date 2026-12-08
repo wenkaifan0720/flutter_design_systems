@@ -7,7 +7,6 @@
 // action chosen; the command palette finds a command by its words and runs
 // it. Leak tracking is on for every test here.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,8 +23,7 @@ Future<BuildContext> _app(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => CivicHost(child: child!),
+    CivicApp(
       home: Builder(
         builder: (context) {
           page = context;
@@ -124,7 +122,7 @@ void main() {
             CivicMenuItem(
               value: 'print',
               label: 'Print your answers',
-              icon: Icon(Icons.print),
+              icon: Icon(LucideIcons.printer),
             ),
             CivicMenuItem(value: 'withdraw', label: 'Withdraw application'),
           ],
@@ -432,7 +430,7 @@ void main() {
     await _app(
       tester,
       CivicIconButton(
-        icon: const Icon(Icons.print),
+        icon: const Icon(LucideIcons.printer),
         semanticLabel: 'Print this page',
         tooltip: 'Print this page',
         onPressed: () {},

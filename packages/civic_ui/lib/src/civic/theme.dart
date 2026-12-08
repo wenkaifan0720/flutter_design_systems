@@ -2,9 +2,8 @@
 /// minimum tap targets, and the widget that puts them in scope.
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'dart:ui' show lerpDouble;
@@ -14,7 +13,6 @@ import 'knobs.dart';
 import 'parts/paint.dart' show CivicMetrics;
 
 export 'knobs.dart' hide civicSpringOf;
-import 'parts/platform_words.dart';
 
 /// How a part of Civic looks: Civic's name for ui_core's [RawStyle], slots
 /// that each resolve for the part's states, as Material's `ButtonStyle`
@@ -190,18 +188,12 @@ final class CivicTextTheme with Diagnosticable {
   /// for a script the others lack, as Material's
   /// `ThemeData.fontFamilyFallback`).
   factory CivicTextTheme.standard({
-    Color? color,
-    @Deprecated('Use color. This was deprecated in civic_ui 4.1.0.') Color? ink,
+    required Color color,
     required Color secondary,
     bool wide = false,
     RawTypeface typeface = atkinson,
     List<String> fontFamilyFallback = const [],
   }) {
-    assert(
-      color != null || ink != null,
-      'CivicTextTheme.standard needs color.',
-    );
-    color ??= ink!;
     // Each face by the name Flutter registers it by (a package's own under
     // its prefix), so the app's fallback families keep their own names.
     final family = typeface.fontFamily;
@@ -478,11 +470,7 @@ final class CivicThemeData with Diagnosticable {
   /// [CivicThemeData.dark] or [CivicThemeData.from].
   CivicThemeData({
     required this.brightness,
-    Color? scaffoldBackground,
-    @Deprecated(
-      'Use scaffoldBackground. This was deprecated in civic_ui 4.1.0.',
-    )
-    Color? ground,
+    required this.scaffoldBackground,
     required this.background,
     required this.surface,
     required this.textPrimary,
@@ -603,13 +591,7 @@ final class CivicThemeData with Diagnosticable {
     this.fileUploadStyle,
     this.fieldsetStyle,
     this.dividerStyle,
-  }) : assert(
-         (scaffoldBackground ?? ground) != null,
-         'CivicThemeData needs scaffoldBackground.',
-       ),
-       scaffoldBackground =
-           scaffoldBackground ?? ground ?? const Color(0x00000000),
-       shapeScheme = shapeScheme ?? defaultShapeScheme,
+  }) : shapeScheme = shapeScheme ?? defaultShapeScheme,
        buttonFill = buttonFill ?? action,
        onButtonFill = onButtonFill ?? onAction,
        buttonEdge = buttonEdge ?? actionEdge,
@@ -849,10 +831,6 @@ final class CivicThemeData with Diagnosticable {
   /// The background pages stand on, behind their cards: a cool blue-grey in
   /// light mode, the deepest slate in dark mode.
   final Color scaffoldBackground;
-
-  /// The same as [scaffoldBackground].
-  @Deprecated('Use scaffoldBackground. This was deprecated in civic_ui 4.1.0.')
-  Color get ground => scaffoldBackground;
 
   /// The hairline between the rows of a card: the [rule], halfway to the
   /// card's surface, so rows read as one card and never as boxes.
@@ -1310,10 +1288,6 @@ final class CivicThemeData with Diagnosticable {
   CivicThemeData copyWith({
     Brightness? brightness,
     Color? scaffoldBackground,
-    @Deprecated(
-      'Use scaffoldBackground. This was deprecated in civic_ui 4.1.0.',
-    )
-    Color? ground,
     Color? background,
     Color? surface,
     Color? textPrimary,
@@ -1437,8 +1411,7 @@ final class CivicThemeData with Diagnosticable {
   }) {
     return CivicThemeData(
       brightness: brightness ?? this.brightness,
-      scaffoldBackground:
-          scaffoldBackground ?? ground ?? this.scaffoldBackground,
+      scaffoldBackground: scaffoldBackground ?? this.scaffoldBackground,
       background: background ?? this.background,
       surface: surface ?? this.surface,
       textPrimary: textPrimary ?? this.textPrimary,
@@ -2318,35 +2291,6 @@ class CivicTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget under = child;
-    // Material's and Cupertino's words, for an app's own Material and
-    // Cupertino widgets under it. An app with none gets Civic's own (parts/platform_words.dart), never a throw; an app
-    // that has them keeps its own. The app's own direction is kept.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              civicMaterialWords,
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              civicCupertinoWords,
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
     // The ramp from [data] for the window's width: [textOf] would read the
     // theme above this one, not [data].
     final width = MediaQuery.maybeSizeOf(context)?.width ?? 1024;

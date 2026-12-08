@@ -8,7 +8,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'screens_matrix.dart' show loadScreenFonts;
 
@@ -362,8 +361,7 @@ bool _holdsFocus(WidgetTester tester, String words) {
 
 Future<void> _show(WidgetTester tester, Widget part, TextDirection direction) =>
     tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => CivicHost(child: child!),
+      CivicApp(
         home: Directionality(
           textDirection: direction,
           child: Center(

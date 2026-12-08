@@ -39,13 +39,9 @@ export 'parts/paint.dart' show CivicMetrics;
 ///   ),
 /// )
 /// ```
-typedef CivicSurface = CivicFace;
-
-/// The same as [CivicSurface], under its old name.
-@Deprecated('Use CivicSurface. This was deprecated in civic_ui 4.1.0.')
-class CivicFace extends StatelessWidget {
+class CivicSurface extends StatelessWidget {
   /// A surface.
-  const CivicFace({
+  const CivicSurface({
     super.key,
     required this.fill,
     this.edgeColor,

@@ -211,24 +211,6 @@ class CivicRulePainter extends CustomPainter {
   error: errorText ?? civicTextOf(error),
 );
 
-/// The same as [civicFieldText].
-@Deprecated('Use civicFieldText. This was deprecated in civic_ui 4.1.0.')
-({String? label, String? helper, String? error}) civicFieldWords({
-  String? labelText,
-  String? helperText,
-  String? errorText,
-  Widget? label,
-  Widget? helper,
-  Widget? error,
-}) => civicFieldText(
-  labelText: labelText,
-  helperText: helperText,
-  errorText: errorText,
-  label: label,
-  helper: helper,
-  error: error,
-);
-
 /// [parts] with a field's own [label], [helper] and [error] widgets drawn in
 /// place of the decorator's words. They stay out of the semantics tree as
 /// the decorator's do: the control says the text each spells. A tap on the

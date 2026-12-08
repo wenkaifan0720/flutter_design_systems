@@ -3,7 +3,6 @@
 // the room: the toasts scroll, the newest in sight at the foot, and nothing
 // overflows.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _long =
@@ -24,8 +23,7 @@ void main() {
           size: Size(844, 390),
           textScaler: TextScaler.linear(2),
         ),
-        child: MaterialApp(
-          builder: (context, child) => CivicHost(child: child!),
+        child: CivicApp(
           home: CivicScreen(
             body: Builder(
               builder: (context) {

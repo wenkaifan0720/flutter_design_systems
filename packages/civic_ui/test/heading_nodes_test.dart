@@ -6,7 +6,6 @@ import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // The deepest node whose label holds [words].
 SemanticsNode _node(String words) {
@@ -47,9 +46,8 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         await tester.pumpWidget(
-          MaterialApp(
-            builder: (context, child) =>
-                CivicHost(theme: CivicThemeData.light(), child: child!),
+          CivicApp(
+            theme: CivicThemeData.light(),
             home: CivicAppShell(
               destinations: const [
                 CivicNavigationDestination(

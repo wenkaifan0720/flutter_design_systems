@@ -6,7 +6,6 @@
 // only repeat, while a status is in it.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'screens_matrix.dart' show loadScreenFonts;
@@ -20,12 +19,7 @@ Future<void> _show(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) =>
-          CivicHost(child: child ?? const SizedBox.shrink()),
-      home: CivicScreen(body: body),
-    ),
+    CivicApp(debugShowCheckedModeBanner: false, home: CivicScreen(body: body)),
   );
   await tester.pumpAndSettle();
 }

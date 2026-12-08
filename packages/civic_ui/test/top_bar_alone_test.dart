@@ -6,7 +6,6 @@
 // words start where the centred frame starts and the page's column does, as
 // before. Its height can be measured (an IntrinsicHeight around it).
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -32,7 +31,7 @@ Future<void> _show(
   tester.view.physicalSize = const Size(1440, 900);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       home: Directionality(
         textDirection: direction,
         child: CivicTheme(data: CivicThemeData.light(), child: child),

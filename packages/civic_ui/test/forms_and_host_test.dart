@@ -7,7 +7,6 @@
 // there. The host blends a change of theme or palette. A monogram's
 // initials and a chip's glyph grow with the reader's text.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -29,12 +28,7 @@ Future<void> _show(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) =>
-          CivicHost(child: child ?? const SizedBox.shrink()),
-      home: home,
-    ),
+    CivicApp(debugShowCheckedModeBanner: false, home: home),
   );
   await tester.pumpAndSettle();
 }
@@ -175,25 +169,23 @@ void main() {
         final before = far ? 1200.0 : 300.0;
         await _show(
           tester,
-          Material(
-            child: SingleChildScrollView(
-              child: ValueListenableBuilder(
-                valueListenable: errors,
-                builder: (context, list, _) => Column(
-                  children: [
-                    SizedBox(height: before),
-                    if (list.isNotEmpty)
-                      CivicErrorSummary(
-                        title: const Text('There is a problem'),
-                        errors: [
-                          for (final e in list)
-                            CivicErrorSummaryItem(text: e, onPressed: () {}),
-                        ],
-                      ),
-                    const SizedBox(height: 2000),
-                    const Text('Save book'),
-                  ],
-                ),
+          SingleChildScrollView(
+            child: ValueListenableBuilder(
+              valueListenable: errors,
+              builder: (context, list, _) => Column(
+                children: [
+                  SizedBox(height: before),
+                  if (list.isNotEmpty)
+                    CivicErrorSummary(
+                      title: const Text('There is a problem'),
+                      errors: [
+                        for (final e in list)
+                          CivicErrorSummaryItem(text: e, onPressed: () {}),
+                      ],
+                    ),
+                  const SizedBox(height: 2000),
+                  const Text('Save book'),
+                ],
               ),
             ),
           ),
@@ -215,7 +207,7 @@ void main() {
     tester,
   ) async {
     const probe = ValueKey('probe');
-    Widget app(Brightness b, RawNamedPalette palette) => MaterialApp(
+    Widget app(Brightness b, RawNamedPalette palette) => CivicApp(
       debugShowCheckedModeBanner: false,
       builder: (context, child) =>
           CivicHost(brightness: b, palette: palette, child: child!),

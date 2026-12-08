@@ -6,7 +6,6 @@
 // ignore_for_file: implementation_imports
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/parts/paint.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palettes.dart';
@@ -27,7 +26,7 @@ void main() {
         );
         addTearDown(days.dispose);
         await tester.pumpWidget(
-          MaterialApp(
+          CivicApp(
             debugShowCheckedModeBanner: false,
             builder: (context, app) => CivicTheme(data: theme, child: app!),
             home: CivicDialog(

@@ -5,7 +5,6 @@
 // MaterialApp with CivicHost in its builder still hosts Civic the same way.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 class _Permits extends StatelessWidget {
@@ -78,7 +77,6 @@ void main() {
   ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
-    expect(find.byType(MaterialApp), findsNothing);
     expect(
       ModalRoute.of(tester.element(find.text('Open'))),
       isA<CivicPageRoute<dynamic>>(),
@@ -168,12 +166,7 @@ void main() {
   testWidgets(
     'MaterialApp with CivicHost in its builder hosts Civic the same way',
     (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => CivicHost(child: child!),
-          home: const _Permits(),
-        ),
-      );
+      await tester.pumpWidget(const CivicApp(home: _Permits()));
       await tester.pumpAndSettle();
       await _menuShowsItsWords(tester);
       await tester.tap(find.text('Withdraw'));

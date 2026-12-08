@@ -3,7 +3,6 @@
 // over it that is no heading. An adopter's page title, written as the docs
 // showed (a Text in headingXL), was plain text to a screen reader.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,9 +11,8 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => CivicHost(child: child!),
-        home: const CivicScreen(
+      const CivicApp(
+        home: CivicScreen(
           topBar: CivicTopBar(title: Text('Add')),
           body: CivicPageHeading(
             Text('Add a book'),

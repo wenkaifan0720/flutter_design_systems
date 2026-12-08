@@ -113,13 +113,9 @@ class CivicOptionRow extends StatelessWidget {
 /// An option's surface for its [states]: the box (or circle) and its mark,
 /// the text, the hint, the row's background on a card. [CivicOptionRow] draws
 /// it in its pressable; a `CivicRadio`, in Flutter's `RawRadio`.
-typedef CivicOptionContent = CivicOptionFace;
-
-/// The same as [CivicOptionContent], under its old name.
-@Deprecated('Use CivicOptionContent. This was deprecated in civic_ui 4.1.0.')
-class CivicOptionFace extends StatelessWidget {
+class CivicOptionContent extends StatelessWidget {
   /// The surface of an option in [states].
-  const CivicOptionFace({
+  const CivicOptionContent({
     super.key,
     required this.states,
     required this.mark,

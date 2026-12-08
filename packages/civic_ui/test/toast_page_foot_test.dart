@@ -3,7 +3,6 @@
 // footer buttons: on a 900 window "Changes saved" covered the page's Save.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   for (final width in [390.0, 900.0]) {
@@ -15,7 +14,7 @@ void main() {
       addTearDown(tester.view.reset);
       final page = GlobalKey();
       await tester.pumpWidget(
-        MaterialApp(
+        CivicApp(
           builder: (context, navigator) => CivicTheme(
             data: CivicThemeData.light(),
             child: CivicToaster(child: navigator!),

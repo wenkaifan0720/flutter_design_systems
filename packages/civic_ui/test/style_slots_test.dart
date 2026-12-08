@@ -6,7 +6,6 @@
 import 'dart:typed_data';
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +30,7 @@ Future<Uint8List> _draw(
   addTearDown(tester.view.reset);
   final own = CivicThemeData.light();
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       debugShowCheckedModeBanner: false,
       builder: (context, navigator) => CivicTheme(
         data: theme == null ? own : theme(own),

@@ -94,8 +94,3 @@ Color civicDividerColor(BuildContext context, CivicStyle? style) {
   final t = context.civicTheme;
   return RawStyleOf([style, t.dividerStyle], const {}).sideColor ?? t.rule;
 }
-
-/// The same as [civicDividerColor].
-@Deprecated('Use civicDividerColor. This was deprecated in civic_ui 4.1.0.')
-Color civicRuleInk(BuildContext context, CivicStyle? style) =>
-    civicDividerColor(context, style);

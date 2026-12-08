@@ -2,7 +2,6 @@
 // as given, past Civic's own; the scheme's stroke and depth are kept with it
 // (Civic's edge and a field's side are CivicThemeData.edge and fieldSide).
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -151,7 +150,7 @@ void main() {
     "a change of shapes moves across with the host's theme, never past its "
     'ends',
     (tester) async {
-      Widget host(RawShapeScheme scheme) => MaterialApp(
+      Widget host(RawShapeScheme scheme) => CivicApp(
         builder: (context, child) => CivicHost(
           theme: CivicThemeData.light().copyWith(shapeScheme: scheme),
           brightness: Brightness.light,

@@ -11,10 +11,6 @@ String? civicTextOf(Widget? slot) => switch (slot) {
   _ => null,
 };
 
-/// The same as [civicTextOf].
-@Deprecated('Use civicTextOf. This was deprecated in civic_ui 4.1.0.')
-String? civicWordsOf(Widget? slot) => civicTextOf(slot);
-
 /// [slot] set in [style]: a Text keeps the part's line rules under its own
 /// style; any other widget is laid out as given under [style] and the same
 /// rules.

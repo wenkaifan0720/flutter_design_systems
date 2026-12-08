@@ -4,7 +4,6 @@
 // snippet clears the form after a save that way.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 // The README's Forms snippet, its save trimmed to what it clears.
 class _BookForm extends StatefulWidget {
@@ -52,10 +51,7 @@ class _BookFormState extends State<_BookForm> {
   );
 }
 
-Widget _app(Widget home) => MaterialApp(
-  builder: (context, child) => CivicHost(child: child!),
-  home: Material(child: home),
-);
+Widget _app(Widget home) => CivicApp(home: home);
 
 String _shown(WidgetTester tester) =>
     tester.widget<EditableText>(find.byType(EditableText)).controller.text;

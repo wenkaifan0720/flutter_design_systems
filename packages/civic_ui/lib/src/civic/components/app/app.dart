@@ -17,8 +17,10 @@ import 'routes.dart';
 /// the iOS swipe back included), gives Hero flights their controller, scrolls
 /// with Civic's square bar ([CivicScrollBehavior]), and gives the parts their
 /// words: ui_core's [RawWidgetsLocalizations] in the reader's language, and
-/// the Material and Cupertino words a text field's selection menu reads. An
-/// app needs no other app widget and no Material import.
+/// Flutter's widget words read in its direction. An app needs no other app
+/// widget and no Material import. Material or Cupertino widgets of the app's
+/// own under it read their own words: the app adds their delegates to
+/// [localizationsDelegates].
 ///
 /// [theme] and [darkTheme] are the themes in light and dark mode; either left
 /// out is [palette] in that brightness (Civic's blue when [palette] is null).
@@ -197,7 +199,7 @@ class CivicApp extends StatefulWidget {
   final Locale? locale;
 
   /// The app's own delegates, ahead of Civic's: one for a type Civic also
-  /// gives (Material's words, say) is the one used.
+  /// gives (Flutter's widget words, say) is the one used.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -286,14 +288,11 @@ class _CivicAppState extends State<CivicApp> {
       widget.routerDelegate != null || widget.routerConfig != null;
 
   // The app's delegates first (the first of a type is the one loaded), then
-  // ui_core's words and the Material and Cupertino words Civic's text field
-  // and its selection menu read.
+  // ui_core's words and Flutter's widget words in the locale's direction.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     RawWidgetsLocalizations.delegate,
     civicWidgetsLocalizationsDelegate,
-    civicMaterialWords,
-    civicCupertinoWords,
   ];
 
   Color get _color =>

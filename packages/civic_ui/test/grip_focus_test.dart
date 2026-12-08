@@ -4,7 +4,6 @@
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/parts/paint.dart' show CivicSurfacePainter;
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,8 +26,7 @@ void main() {
           FocusHighlightStrategy.automatic,
     );
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) => CivicHost(child: app!),
+      CivicApp(
         home: CivicReorderableList<String>(
           items: const ['Passport', 'Proof of address'],
           labelOf: (d) => d,

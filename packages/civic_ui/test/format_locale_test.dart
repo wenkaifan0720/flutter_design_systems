@@ -10,8 +10,6 @@ import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/parts/segment_well.dart'
     show CivicDateSegment;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart'
-    show GlobalMaterialLocalizations, MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 final _day = DateTime(2026, 11, 14);
@@ -24,14 +22,10 @@ Future<BuildContext> _app(
 }) async {
   late BuildContext at;
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       locale: locale,
       supportedLocales: [locale],
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      builder: (context, app) => CivicHost(child: app!),
+      localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       home: Builder(
         builder: (context) {
           at = context;

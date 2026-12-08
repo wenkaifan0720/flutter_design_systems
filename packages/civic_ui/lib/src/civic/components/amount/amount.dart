@@ -134,14 +134,10 @@ class CivicAmount extends StatelessWidget {
   /// separators ([localizations]): "€62.50", "−€5".
   static String show(
     int minorUnits, {
-    RawWidgetsLocalizations? localizations,
-    @Deprecated('Use localizations. This was deprecated in civic_ui 4.1.0.')
-    RawWidgetsLocalizations? words,
+    required RawWidgetsLocalizations localizations,
     CivicCurrency currency = CivicCurrency.euro,
     bool cents = false,
   }) {
-    assert(localizations != null || words != null);
-    localizations ??= words!;
     final magnitude = minorUnits.abs();
     final places = cents || magnitude % 100 != 0 ? 2 : 0;
     final figure = localizations.formatDecimal(

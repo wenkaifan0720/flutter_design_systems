@@ -13,7 +13,6 @@ const _prelude = '''
 // ignore_for_file: unused_import, unused_element, unused_local_variable
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 ''';
 
 List<String> _blocks() => [

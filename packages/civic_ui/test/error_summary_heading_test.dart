@@ -3,7 +3,6 @@
 // height) left the summary where it was, in view, and the heading cut under
 // the app's bar ("Add a book" showing its lower half under the bar's rule).
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Add extends StatefulWidget {
@@ -60,12 +59,7 @@ void main() {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          MaterialApp(
-            builder: (context, child) => CivicHost(child: child!),
-            home: const _Add(),
-          ),
-        );
+        await tester.pumpWidget(const CivicApp(home: _Add()));
         await tester.pumpAndSettle();
         final position = tester
             .state<ScrollableState>(find.byType(Scrollable).first)

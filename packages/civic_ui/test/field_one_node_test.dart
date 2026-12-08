@@ -7,7 +7,6 @@
 // while it is made).
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -62,8 +61,9 @@ void main() {
     await tester.pumpWidget(
       kitApp(
         brightness: Brightness.light,
-        home: const Scaffold(
-          body: Padding(padding: EdgeInsets.all(16), child: _Search()),
+        home: const Align(
+          alignment: Alignment.topLeft,
+          child: Padding(padding: EdgeInsets.all(16), child: _Search()),
         ),
       ),
     );

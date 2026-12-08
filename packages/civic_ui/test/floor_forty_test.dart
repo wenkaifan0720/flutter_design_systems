@@ -6,7 +6,6 @@
 // target's slack stood between the runs as well.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 Future<void> _pump(
@@ -18,7 +17,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       builder: (context, navigator) => CivicTheme(
         data: CivicThemeData.light().copyWith(tapTargets: targets),
         child: navigator!,

@@ -4,7 +4,6 @@
 // own text under Civic reads the same list. An app's own face keeps Civic's
 // bundled Arabic behind it (it lost it before: the family went unprefixed).
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -65,7 +64,7 @@ void main() {
   testWidgets('text and fields under Civic fall back the same', (tester) async {
     late BuildContext page;
     await tester.pumpWidget(
-      MaterialApp(
+      CivicApp(
         builder: (context, child) => CivicTheme(
           data: CivicThemeData.from(
             brightness: Brightness.light,

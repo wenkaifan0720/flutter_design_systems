@@ -1,3 +1,56 @@
+## 5.0.0
+
+Civic on ui_core alone, without Material: civic_ui no longer depends on material_ui or cupertino_ui, `CivicApp` and
+`CivicTheme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated are gone. Nothing
+Civic draws changes. Civic joins the family's 5.0, its one planned major: every breaking change is here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `CivicApp` and `CivicTheme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0 gives ui_core's words and Flutter's widget
+  words only, and a Material or Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words
+  of its own. Such an app adds their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const CivicApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: BooksPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** civic_ui depends on ui_core, lucide_icons_flutter and url_launcher; an app
+  that used material_ui or cupertino_ui through civic_ui names them in its own pubspec.
+- **`CivicHost(platform:)` no longer puts a Material `Theme` round the app.** The app's own Material widgets follow
+  their `ThemeData.platform`; give it there.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `CivicFace`,
+  `CivicButtonFace`, `CivicChoiceFace`, `CivicOptionFace`, `CivicLinkFace`, `CivicFacePainter` and `CivicFitWords` are
+  `CivicSurface`, `CivicButtonSurface`, `CivicChoiceSurface`, `CivicOptionContent`, `CivicLinkText`,
+  `CivicSurfacePainter` and `CivicFitText` (classes now, no longer typedefs); `CivicThemeData.ground` and
+  `ground:` are `scaffoldBackground`; `CivicChoiceSurface.tickRoom` is `reserveTickSpace`; `CivicAmount.show(words:)`
+  is `localizations:`; `civicFloating(face:)` and `CivicTextTheme.standard(ink:)` are `color:`; `civicChartWords`,
+  `civicWordsOf`, `civicFieldWords`, `civicWord`, `civicRuleInk` and `civicWidgetsWords` are
+  `civicChartTextPainter`, `civicTextOf`, `civicFieldText`, `civicLocalizedText`, `civicDividerColor` and
+  `civicWidgetsLocalizationsDelegate`.
+- **`civicMaterialWords` and `civicCupertinoWords` are gone**, with no replacement: the delegates above are what an app
+  with Material or Cupertino widgets gives.
+- **Required again.** `CivicThemeData(scaffoldBackground:)`, `CivicTextTheme.standard(color:)`,
+  `CivicAmount.show(localizations:)` and `civicFloating(color:)` are required, as their old names were in 4.0.
+
+### Also
+
+- The example's parking permits service runs on `CivicApp`, as Shelf does.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

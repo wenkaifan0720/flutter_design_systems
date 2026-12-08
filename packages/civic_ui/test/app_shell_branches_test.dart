@@ -8,7 +8,6 @@
 // and 1440 wide, left to right and right to left. And CivicSideNavigation,
 // standing alone in a row beside a page, keeps a width of its own.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -58,7 +57,7 @@ class _ShellState extends State<_Shell> {
           children: [
             CivicButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                CivicPageRoute<void>(
                   builder: (context) => CivicScreen(
                     topBar: CivicTopBar(
                       title: const Text('Dune'),
@@ -100,7 +99,7 @@ Future<void> _show(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       debugShowCheckedModeBanner: false,
       builder: (context, child) => Directionality(
         textDirection: direction,
@@ -241,10 +240,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      CivicApp(
         debugShowCheckedModeBanner: false,
-        builder: (context, child) =>
-            CivicHost(child: child ?? const SizedBox.shrink()),
         home: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -2,7 +2,6 @@
 // name, inside the band: at the top it stood on the band's rule, against the
 // page, and read as an underline on whatever scrolled behind it.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -33,7 +32,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
+          CivicApp(
             debugShowCheckedModeBanner: false,
             builder: (context, child) => CivicHost(
               brightness: brightness,

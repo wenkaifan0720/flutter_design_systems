@@ -5,7 +5,6 @@
 // and leaves nothing behind (leak tracking is on for every test here: a
 // fade made per frame and never disposed fails it).
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,8 +19,7 @@ Future<Future<bool?> Function()> _app(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => CivicHost(child: child!),
+    CivicApp(
       home: Builder(
         builder: (context) {
           page = context;
@@ -139,8 +137,7 @@ void main() {
     addTearDown(tester.view.reset);
     const opener = ValueKey('opener');
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => CivicHost(child: child!),
+      CivicApp(
         home: Builder(
           builder: (context) => CivicScreen(
             body: CivicButton(

@@ -11,13 +11,9 @@ import 'content.dart';
 /// the heading's own size (a record's title on a page beside a list) sets
 /// the heading smaller, by what that word needs, down to [least] of its
 /// size; a word wider still stands on one line, cut with an ellipsis.
-typedef CivicFitText = CivicFitWords;
-
-/// The same as [CivicFitText], under its old name.
-@Deprecated('Use CivicFitText. This was deprecated in civic_ui 4.1.0.')
-class CivicFitWords extends StatelessWidget {
+class CivicFitText extends StatelessWidget {
   /// [text] in [style].
-  const CivicFitWords(
+  const CivicFitText(
     this.text, {
     super.key,
     required this.style,

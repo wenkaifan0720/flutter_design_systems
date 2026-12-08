@@ -5,15 +5,11 @@
 // CivicToggleGroup (many, with and without none) and CivicChip (a filter of
 // its own, as one of many).
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _host(Widget child) => MaterialApp(
-  debugShowCheckedModeBanner: false,
-  builder: (context, app) => CivicHost(child: app!),
-  home: Center(child: child),
-);
+Widget _host(Widget child) =>
+    CivicApp(debugShowCheckedModeBanner: false, home: Center(child: child));
 
 // What a screen reader is told of a choice.
 String _said(WidgetTester t, String label) {

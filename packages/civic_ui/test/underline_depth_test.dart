@@ -7,7 +7,6 @@ import 'dart:typed_data';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'screens_matrix.dart' show loadScreenFonts;
 
@@ -42,8 +41,7 @@ Future<void> _show(
   required double width,
   required double scale,
 }) => tester.pumpWidget(
-  MaterialApp(
-    builder: (context, child) => CivicHost(child: child!),
+  CivicApp(
     home: MediaQuery.withClampedTextScaling(
       minScaleFactor: scale,
       maxScaleFactor: scale,

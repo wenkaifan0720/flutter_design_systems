@@ -64,16 +64,13 @@ Color civicPointerFill(Color fill, Color ink, Set<WidgetState> states) {
 /// so the edge carries the surface where the shadow is lost on the dark
 /// background.
 ShapeDecoration civicFloating({
-  Color? color,
-  @Deprecated('Use color. This was deprecated in civic_ui 4.1.0.') Color? face,
+  required Color color,
   required Color hairline,
   required bool dark,
   required OutlinedBorder shape,
   List<BoxShadow>? shadows,
   BorderSide? side,
 }) {
-  assert(color != null || face != null);
-  color ??= face!;
   return ShapeDecoration(
     color: color,
     shape: shape.copyWith(
@@ -110,13 +107,9 @@ Widget civicCast(List<BoxShadow>? shadows, ShapeBorder shape, Widget child) =>
 /// that a press sinks onto ([press] 0 to 1); with [focus] (0 to 1) the fill
 /// floods to [focusColor] and the edge turns to the focus bar in [barColor],
 /// at least [CivicMetrics.bar] tall.
-typedef CivicSurfacePainter = CivicFacePainter;
-
-/// The same as [CivicSurfacePainter], under its old name.
-@Deprecated('Use CivicSurfacePainter. This was deprecated in civic_ui 4.1.0.')
-class CivicFacePainter extends CustomPainter {
+class CivicSurfacePainter extends CustomPainter {
   /// A surface.
-  CivicFacePainter({
+  CivicSurfacePainter({
     required this.fill,
     required this.edgeColor,
     required this.edgeHeight,

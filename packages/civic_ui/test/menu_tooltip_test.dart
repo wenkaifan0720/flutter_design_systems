@@ -6,7 +6,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _tip = 'Task actions';
 
@@ -15,7 +14,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       builder: (context, navigator) =>
           CivicTheme(data: CivicThemeData.light(), child: navigator!),
       home: Align(

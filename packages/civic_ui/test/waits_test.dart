@@ -7,23 +7,21 @@
 // out its figures as a table.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _app(Widget child, {bool still = false, double width = 600}) =>
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      builder: (context, app) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: still),
-        child: CivicHost(child: app ?? const SizedBox.shrink()),
-      ),
-      home: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: SizedBox(width: width, child: child),
-      ),
-    );
+Widget _app(Widget child, {bool still = false, double width = 600}) => CivicApp(
+  debugShowCheckedModeBanner: false,
+  builder: (context, app) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: still),
+    child: CivicHost(child: app ?? const SizedBox.shrink()),
+  ),
+  home: Align(
+    alignment: AlignmentDirectional.topStart,
+    child: SizedBox(width: width, child: child),
+  ),
+);
 
 Future<void> _frames(WidgetTester tester, [int count = 20]) async {
   for (var i = 0; i < count; i++) {

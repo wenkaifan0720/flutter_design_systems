@@ -8,7 +8,6 @@ import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/parts/segment_well.dart'
     show CivicDateSegment;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -41,15 +40,13 @@ Future<(List<String>, String)> _picker(
 }) async {
   late String example;
   await tester.pumpWidget(
-    MaterialApp(
+    CivicApp(
       locale: locale,
       supportedLocales: [locale],
       localizationsDelegates: [
         ...delegates,
-        DefaultMaterialLocalizations.delegate,
         DefaultWidgetsLocalizations.delegate,
       ],
-      builder: (context, child) => CivicHost(child: child!),
       home: Builder(
         builder: (context) {
           example = CivicDatePicker.exampleOf(context, DateTime(2026, 3, 27));

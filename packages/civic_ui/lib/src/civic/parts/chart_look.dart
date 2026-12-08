@@ -647,15 +647,6 @@ TextPainter civicChartTextPainter(
   maxLines: 1,
 )..layout();
 
-/// The same as [civicChartTextPainter].
-@Deprecated('Use civicChartTextPainter. This was deprecated in civic_ui 4.1.0.')
-TextPainter civicChartWords(
-  String words,
-  TextStyle style,
-  TextScaler scaler,
-  TextDirection direction,
-) => civicChartTextPainter(words, style, scaler, direction);
-
 /// Paints the readout for a picked point: a card on the page's white with
 /// a soft shadow, [lines] in it (the first in bold), standing over
 /// [anchor] (the highest of the picked points; clear of a finger for a

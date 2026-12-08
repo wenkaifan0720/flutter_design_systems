@@ -6,16 +6,11 @@
 import 'dart:ui' show Tristate;
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-  MaterialApp(
-    builder: (context, child) => CivicHost(child: child!),
-    home: Scaffold(body: Center(child: child)),
-  ),
-);
+Future<void> _pump(WidgetTester tester, Widget child) =>
+    tester.pumpWidget(CivicApp(home: Center(child: child)));
 
 /// The node a screen reader reads for [words].
 SemanticsData _node(WidgetTester tester, Pattern words) =>
@@ -59,18 +54,15 @@ void main() {
   testWidgets('a link with a url and no onPressed follows it', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, child) => CivicHost(child: child!),
+      CivicApp(
         routes: {
-          '/': (_) => Scaffold(
-            body: Center(
-              child: CivicLink(
-                url: Uri.parse('/permits'),
-                child: const Text('Your permits'),
-              ),
+          '/': (_) => Center(
+            child: CivicLink(
+              url: Uri.parse('/permits'),
+              child: const Text('Your permits'),
             ),
           ),
-          '/permits': (_) => const Scaffold(body: Text('Permits page')),
+          '/permits': (_) => const Text('Permits page'),
         },
       ),
     );
