@@ -6,7 +6,8 @@ Civic draws changes. Civic joins the family's 5.0, its one planned major: every 
 
 ### Moving from 4.x
 
-Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Then:
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
 
 - **Material or Cupertino widgets of your own read their own words.** 4.x's `CivicApp` and `CivicTheme` gave
   material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `CivicApp` gives ui_core's words and
@@ -45,11 +46,12 @@ Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to 
   `civicWordsOf`, `civicFieldWords`, `civicWord`, `civicRuleInk` and `civicWidgetsWords` are
   `civicChartTextPainter`, `civicTextOf`, `civicFieldText`, `civicLocalizedText`, `civicDividerColor` and
   ui_core's `RawWidgetsLocalizations.widgetsDelegate` (below).
-- **`civicMaterialWords` and `civicCupertinoWords` are gone**, with no replacement: the delegates above are what an app
-  with Material or Cupertino widgets gives.
-- **`civicWidgetsLocalizationsDelegate` is ui_core's `RawWidgetsLocalizations.widgetsDelegate`** (`dart fix --apply`
-  moves it). Civic's gave Flutter's widget words in English, read right to left in Arabic, Persian, Hebrew and Urdu;
-  ui_core's gives them in its 30 languages, so a reorderable list's actions, say, are read in the reader's language.
+- **`civicMaterialWords` and `civicCupertinoWords` are gone** (deprecated in 4.1.0), with no replacement: the delegates
+  above are what an app with Material or Cupertino widgets gives.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x gave them in English, read right to left in
+  Arabic, Persian, Hebrew and Urdu; a reorderable list's actions, say, are now read in the reader's language.
+  `civicWidgetsLocalizationsDelegate` is now ui_core's `RawWidgetsLocalizations.widgetsDelegate` and is deprecated
+  for it (`dart fix --apply` moves it); it goes in 6.0.
 - **Required again.** `CivicThemeData(scaffoldBackground:)`, `CivicTextTheme.standard(color:)`,
   `CivicAmount.show(localizations:)` and `civicFloating(color:)` are required, as their old names were in 4.0.
 

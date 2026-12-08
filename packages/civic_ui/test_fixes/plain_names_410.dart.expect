@@ -23,6 +23,10 @@ void calls(
   final f3 = civicLocalizedText;
   final f4 = civicDividerColor;
   print(RawWidgetsLocalizations.widgetsDelegate);
+  print(RawWidgetsLocalizations.widgetsDelegate);
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(const CivicFitWords('Text', style: TextStyle()));
   CivicSurface? t5;
   CivicButtonSurface? t6;
   CivicChoiceSurface? t7;

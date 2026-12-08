@@ -23,6 +23,10 @@ void calls(
   final f3 = civicWord;
   final f4 = civicRuleInk;
   print(civicWidgetsWords);
+  print(civicWidgetsLocalizationsDelegate);
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(const CivicFitWords('Text', style: TextStyle()));
   CivicFace? t5;
   CivicButtonFace? t6;
   CivicChoiceFace? t7;
