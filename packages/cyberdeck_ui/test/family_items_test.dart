@@ -762,7 +762,9 @@ void main() {
       );
     }
     expect(readme, contains('flutter pub add cyberdeck_ui\n'));
-    expect(readme, contains('`CyberdeckApp` imports neither'));
+    // 5.0 builds on ui_core alone: the README names no Material package.
+    expect(readme, isNot(contains('material_ui')));
+    expect(readme, isNot(contains('cupertino_ui')));
     expect(readme, contains('(`flutter pub add lucide_icons_flutter`)'));
     final first = RegExp(r'```dart\n([\s\S]*?)```')
         .allMatches(readme)
