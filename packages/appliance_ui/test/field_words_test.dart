@@ -2,7 +2,6 @@
 // field typed in or opened has them on its control's node, never on a node
 // of their own beside it (DesignFieldWordsCheck).
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -10,12 +9,9 @@ import 'package:ui_core_test/ui_core_test.dart';
 const _help = 'We ring before we come';
 const _error = 'Choose a delivery day';
 
-Widget _app(Widget field) => MaterialApp(
-  builder: (context, app) =>
-      ApplianceHost(brightness: Brightness.light, child: app!),
-  home: Scaffold(
-    body: Center(child: SizedBox(width: 360, child: field)),
-  ),
+Widget _app(Widget field) => ApplianceApp(
+  brightness: Brightness.light,
+  home: Center(child: SizedBox(width: 360, child: field)),
 );
 
 const _cases = [('help', _help, null), ('error', null, _error)];

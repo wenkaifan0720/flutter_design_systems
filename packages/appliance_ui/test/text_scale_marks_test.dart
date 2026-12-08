@@ -5,9 +5,8 @@
 // size.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
-Widget _at(double scale, Widget child) => MaterialApp(
+Widget _at(double scale, Widget child) => ApplianceApp(
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
     child: ApplianceHost(brightness: Brightness.light, child: app!),

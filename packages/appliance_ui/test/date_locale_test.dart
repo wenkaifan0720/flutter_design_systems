@@ -1,6 +1,5 @@
 // Check the painted date as well as the longer value a screen reader hears.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -12,7 +11,7 @@ Future<void> _show(WidgetTester tester, Locale locale, Widget date) async {
   tester.view.physicalSize = const Size(780, 1200);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       home: Localizations(
         locale: locale,
         delegates: const [

@@ -615,26 +615,6 @@ ApplianceSurfaceDecoration applianceKeyDecoration(
   );
 }
 
-/// The same as [applianceKeyDecoration].
-@Deprecated(
-  'Use applianceKeyDecoration. This was deprecated in appliance_ui 4.1.0.',
-)
-ApplianceSurfaceDecoration applianceKeyFace(
-  ApplianceColors c, {
-  bool filled = false,
-  bool down = false,
-  bool disabled = false,
-  bool focused = false,
-  double radius = 10,
-}) => applianceKeyDecoration(
-  c,
-  filled: filled,
-  down: down,
-  disabled: disabled,
-  focused: focused,
-  radius: radius,
-);
-
 /// Words that go somewhere: printed in the signal's text colour and underlined, the
 /// pointer a hand over them. A press darkens them to the print; the focus
 /// bezel rings them for the keyboard.

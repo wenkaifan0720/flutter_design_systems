@@ -3,16 +3,14 @@ import 'dart:async';
 
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
-Widget _app(Widget home) => MaterialApp(
+Widget _app(Widget home) => ApplianceApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, app) =>
-      ApplianceHost(brightness: Brightness.light, child: app!),
+  brightness: Brightness.light,
   home: home,
 );
 
@@ -23,13 +21,13 @@ void _size(WidgetTester tester, Size size) {
 }
 
 const _places = [
-  ApplianceDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
+  ApplianceDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
   ApplianceDestination(
-    icon: Icon(Icons.shopping_bag_outlined),
+    icon: Icon(LucideIcons.shoppingBag),
     label: Text('Shop'),
   ),
   ApplianceDestination(
-    icon: Icon(Icons.settings_outlined),
+    icon: Icon(LucideIcons.settings),
     label: Text('Settings'),
   ),
 ];
@@ -143,7 +141,10 @@ void main() {
       'Escape closes it', (tester) async {
     _size(tester, const Size(390, 844));
     final pages = <Page<void>>[
-      const MaterialPage<void>(key: ValueKey('home'), child: SizedBox.expand()),
+      const AppliancePage<void>(
+        key: ValueKey('home'),
+        child: SizedBox.expand(),
+      ),
     ];
     late StateSetter update;
     await tester.pumpWidget(

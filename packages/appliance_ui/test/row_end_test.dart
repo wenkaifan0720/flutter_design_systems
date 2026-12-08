@@ -4,7 +4,6 @@
 // printed capitals; an avatar of the title's own name stays out of it.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
 Future<void> _show(WidgetTester tester, Widget row) async {
   tester.view
@@ -12,14 +11,11 @@ Future<void> _show(WidgetTester tester, Widget row) async {
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: ApplianceListGroup(children: [row]),
-        ),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: ApplianceListGroup(children: [row]),
       ),
     ),
   );

@@ -3,14 +3,12 @@ import 'dart:async';
 
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
+    ApplianceApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, app) =>
-          ApplianceHost(brightness: brightness, child: app!),
+      brightness: brightness,
       home: ApplianceScreen(
         body: Align(
           alignment: AlignmentDirectional.topStart,
@@ -44,7 +42,11 @@ void main() {
           itemCount: 3,
           semanticLabel: 'Kettles',
           itemBuilder: (context, i) => ColoredBox(
-            color: [Colors.teal, Colors.amber, Colors.indigo][i],
+            color: const [
+              Color(0xFF009688),
+              Color(0xFFFFC107),
+              Color(0xFF3F51B5),
+            ][i],
             child: Center(child: Text('Slide $i')),
           ),
         ),
@@ -325,7 +327,7 @@ void main() {
   testWidgets('pull to refresh mid-pull', (tester) async {
     _phone(tester);
     await tester.pumpWidget(
-      MaterialApp(
+      ApplianceApp(
         debugShowCheckedModeBanner: false,
         builder: (context, app) => ApplianceHost(child: app!),
         home: ApplianceScreen(

@@ -44,6 +44,10 @@ void calls(
   final f4 = applianceWordsOf;
   final f5 = applianceFieldWords;
   print(applianceWidgetsWords);
+  print(applianceWidgetsLocalizationsDelegate);
+  // After `const` or `new`, a removed class is one dart fix can't rename
+  // on 5.0 (the analyzer resolves no constructor): run dart fix on 4.1.1.
+  print(const ApplianceFace(top: Color(0xFF000000), bottom: Color(0xFF000000)));
   print(applianceFocusLight(ink: null));
   ApplianceFace? t6;
 }

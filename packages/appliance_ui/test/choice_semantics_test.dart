@@ -7,11 +7,10 @@
 // picker's morning and afternoon keys (one choice of two, by day and by
 // night, in either reading direction).
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => ApplianceApp(
   debugShowCheckedModeBanner: false,
   builder: (context, app) => ApplianceHost(child: app!),
   home: Center(child: child),

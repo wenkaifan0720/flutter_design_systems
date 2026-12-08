@@ -2,18 +2,14 @@
 // open: closed at rest, open while it shows, closed again after Escape, and a
 // tag input holding tags says it as one with none does.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _show(WidgetTester tester, Widget field) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Center(child: SizedBox(width: 320, child: field)),
-      ),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Center(child: SizedBox(width: 320, child: field)),
     ),
   );
   await tester.pumpAndSettle();

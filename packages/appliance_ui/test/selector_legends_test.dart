@@ -2,7 +2,6 @@
 // direction: a slide selector's legends (Light, Dark, System) stay whole on
 // one line each, beside disabled keys.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,7 +16,7 @@ void main() {
           t.view.devicePixelRatio = 2;
           addTearDown(t.view.reset);
           await t.pumpWidget(
-            MaterialApp(
+            ApplianceApp(
               builder: (context, app) => MediaQuery(
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: const TextScaler.linear(2)),
@@ -40,17 +39,17 @@ void main() {
                           ApplianceSegment(
                             value: 0,
                             label: Text('Light'),
-                            icon: Icon(Icons.light_mode),
+                            icon: Icon(LucideIcons.sun),
                           ),
                           ApplianceSegment(
                             value: 1,
                             label: Text('Dark'),
-                            icon: Icon(Icons.dark_mode),
+                            icon: Icon(LucideIcons.moon),
                           ),
                           ApplianceSegment(
                             value: 2,
                             label: Text('System'),
-                            icon: Icon(Icons.computer),
+                            icon: Icon(LucideIcons.monitor),
                           ),
                         ],
                         value: 0,

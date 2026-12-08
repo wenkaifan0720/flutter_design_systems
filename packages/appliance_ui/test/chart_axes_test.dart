@@ -5,7 +5,6 @@
 // word's space.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
@@ -34,23 +33,21 @@ Future<({List<(Offset, Offset)> rules, List<Rect> words})> _paint(
   tester.view.physicalSize = const Size(390 * 2, 600 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),
         child: ApplianceHost(brightness: Brightness.light, child: app!),
       ),
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: 300,
-            child: ApplianceBarChart(
-              semanticLabel: 'Hours logged',
-              height: 150,
-              labels: _week,
-              series: [ApplianceChartSeries('Hours logged', hours)],
-            ),
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: 300,
+          child: ApplianceBarChart(
+            semanticLabel: 'Hours logged',
+            height: 150,
+            labels: _week,
+            series: [ApplianceChartSeries('Hours logged', hours)],
           ),
         ),
       ),

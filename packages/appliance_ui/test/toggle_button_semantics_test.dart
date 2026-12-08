@@ -4,9 +4,8 @@
 import 'dart:ui' show SemanticsFlags, Tristate;
 
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show IconButton, MaterialApp, Scaffold;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show IconButton;
 
 void main() {
   setUpAll(applianceLoadFonts);
@@ -16,11 +15,11 @@ void main() {
         'read as IconButton(isSelected: $latched) does', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, app) =>
-              ApplianceHost(brightness: Brightness.light, child: app!),
-          home: Scaffold(
-            body: Column(
+        ApplianceApp(
+          brightness: Brightness.light,
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: Column(
               children: [
                 MergeSemantics(
                   child: Semantics(

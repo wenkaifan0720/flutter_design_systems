@@ -2,7 +2,6 @@
 // scale read Arabic-Indic digits on an Arabic page.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:ui_core/ui_core.dart';
 
 Future<void> _show(WidgetTester tester, Locale locale, Widget part) async {
@@ -10,7 +9,7 @@ Future<void> _show(WidgetTester tester, Locale locale, Widget part) async {
   tester.view.physicalSize = const Size(780, 1000);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       home: Localizations(
         locale: locale,
         delegates: const [
@@ -23,11 +22,9 @@ Future<void> _show(WidgetTester tester, Locale locale, Widget part) async {
               : TextDirection.ltr,
           child: ApplianceHost(
             brightness: Brightness.light,
-            child: Scaffold(
-              body: Align(
-                alignment: Alignment.topCenter,
-                child: SizedBox(width: 358, child: part),
-              ),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(width: 358, child: part),
             ),
           ),
         ),

@@ -27,16 +27,10 @@ const Color _clear = Color(0x00000000);
 /// line ([seam]), how far a press has carried it in ([travel]), its corners
 /// and its focus backlight. Every value lerps, so a press, a latch or a focus
 /// moves continuously from one surface to the next.
-typedef ApplianceSurfaceDecoration = ApplianceFace;
-
-/// The same as [ApplianceSurfaceDecoration], under its old name.
-@Deprecated(
-  'Use ApplianceSurfaceDecoration. This was deprecated in appliance_ui 4.1.0.',
-)
 @immutable
-class ApplianceFace with Diagnosticable {
+class ApplianceSurfaceDecoration with Diagnosticable {
   /// A surface.
-  const ApplianceFace({
+  const ApplianceSurfaceDecoration({
     required this.top,
     required this.bottom,
     this.lift = 0,
@@ -51,15 +45,13 @@ class ApplianceFace with Diagnosticable {
     this.focusReach = 0,
     this.edge = _clear,
     this.edgeWidth = 1.5,
-    double? borderWidth,
-    @Deprecated('Use borderWidth. This was deprecated in appliance_ui 4.1.0.')
-    double? rimWidth,
+    this.borderWidth,
     this.shape,
     this.shadows,
-  }) : borderWidth = borderWidth ?? rimWidth;
+  });
 
   /// A raised key's surface in [colors]: the key plastic, standing out.
-  factory ApplianceFace.key(
+  factory ApplianceSurfaceDecoration.key(
     ApplianceColors colors, {
     double radius = 10,
     bool circle = false,
@@ -73,7 +65,7 @@ class ApplianceFace with Diagnosticable {
   );
 
   /// The same key held or latched down: in shade, sunk into the panel.
-  factory ApplianceFace.keyDown(
+  factory ApplianceSurfaceDecoration.keyDown(
     ApplianceColors colors, {
     double radius = 10,
     bool circle = false,
@@ -88,7 +80,7 @@ class ApplianceFace with Diagnosticable {
   );
 
   /// A sunken well in [colors]: a field, a display window.
-  factory ApplianceFace.well(
+  factory ApplianceSurfaceDecoration.well(
     ApplianceColors colors, {
     double radius = 10,
     Color? fill,
@@ -101,14 +93,16 @@ class ApplianceFace with Diagnosticable {
   );
 
   /// A faceplate seated in the housing at a parting line, flush.
-  factory ApplianceFace.plate(ApplianceColors colors, {double radius = 14}) =>
-      ApplianceSurfaceDecoration(
-        top: colors.surface,
-        bottom: colors.surface,
-        seam: 1,
-        radius: BorderRadius.circular(radius),
-        foreground: colors.text,
-      );
+  factory ApplianceSurfaceDecoration.plate(
+    ApplianceColors colors, {
+    double radius = 14,
+  }) => ApplianceSurfaceDecoration(
+    top: colors.surface,
+    bottom: colors.surface,
+    seam: 1,
+    radius: BorderRadius.circular(radius),
+    foreground: colors.text,
+  );
 
   /// The plastic at the top.
   final Color top;
@@ -173,10 +167,6 @@ class ApplianceFace with Diagnosticable {
   /// A null width retains the material's ordinary relief and placement.
   final double? borderWidth;
 
-  /// The same as [borderWidth].
-  @Deprecated('Use borderWidth. This was deprecated in appliance_ui 4.1.0.')
-  double? get rimWidth => borderWidth;
-
   /// An outline of the app's own the surface is moulded to (a bevelled, notched
   /// or star border), its light and shade, border, edge and focus light all
   /// following the border's path; it wins over [radius] and [borderRadius].
@@ -224,8 +214,6 @@ class ApplianceFace with Diagnosticable {
     Color? edge,
     double? edgeWidth,
     double? borderWidth,
-    @Deprecated('Use borderWidth. This was deprecated in appliance_ui 4.1.0.')
-    double? rimWidth,
     OutlinedBorder? shape,
     List<BoxShadow>? shadows,
   }) => ApplianceSurfaceDecoration(
@@ -243,7 +231,7 @@ class ApplianceFace with Diagnosticable {
     focusReach: focusReach ?? this.focusReach,
     edge: edge ?? this.edge,
     edgeWidth: edgeWidth ?? this.edgeWidth,
-    borderWidth: borderWidth ?? rimWidth ?? this.borderWidth,
+    borderWidth: borderWidth ?? this.borderWidth,
     shape: shape ?? this.shape,
     shadows: shadows ?? this.shadows,
   );
@@ -458,30 +446,10 @@ class ApplianceFace with Diagnosticable {
 /// ```
 class ApplianceSurface extends StatelessWidget {
   /// [child] on [decoration].
-  const ApplianceSurface({
-    super.key,
-    ApplianceSurfaceDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in appliance_ui 4.1.0.')
-    ApplianceSurfaceDecoration? face,
-    this.child,
-  }) : assert(
-         (decoration ?? face) != null,
-         'ApplianceSurface needs decoration.',
-       ),
-       decoration =
-           decoration ??
-           face ??
-           const ApplianceSurfaceDecoration(
-             top: Color(0x00000000),
-             bottom: Color(0x00000000),
-           );
+  const ApplianceSurface({super.key, required this.decoration, this.child});
 
   /// How the part looks now.
   final ApplianceSurfaceDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in appliance_ui 4.1.0.')
-  ApplianceSurfaceDecoration get face => decoration;
 
   /// What stands on the surface.
   final Widget? child;
@@ -757,28 +725,6 @@ void paintApplianceSurface(
   }
 }
 
-/// The same as [paintApplianceSurface].
-@Deprecated(
-  'Use paintApplianceSurface. This was deprecated in appliance_ui 4.1.0.',
-)
-void paintApplianceFace(
-  Canvas canvas,
-  Rect rect,
-  ApplianceSurfaceDecoration decoration,
-  ApplianceColors colors, [
-  bool contrast = false,
-  TextDirection textDirection = TextDirection.ltr,
-  ApplianceMoulding moulding = ApplianceMoulding.standard,
-]) => paintApplianceSurface(
-  canvas,
-  rect,
-  decoration,
-  colors,
-  contrast,
-  textDirection,
-  moulding,
-);
-
 // [paintApplianceFace] along [outline], an app's own border: the same
 // plastic, light, shade, parting line, rim, edge and focus light, each laid
 // along the border's path.
@@ -957,10 +903,7 @@ Color applianceFocusLight(
   Color fill, {
   Color? bottom,
   Color? color,
-  @Deprecated('Use color. This was deprecated in appliance_ui 4.1.0.')
-  Color? ink,
 }) {
-  color ??= ink;
   final face = Color.lerp(fill, bottom ?? fill, 0.5)!;
   final bright = color != null && color.computeLuminance() > 0.8;
   final warmth = face.computeLuminance() > 0.45 || bright ? 0.4 : 0.22;
@@ -1010,28 +953,12 @@ class AnimatedApplianceSurface extends StatefulWidget {
   /// [child] on a surface that moves to [decoration].
   const AnimatedApplianceSurface({
     super.key,
-    ApplianceSurfaceDecoration? decoration,
-    @Deprecated('Use decoration. This was deprecated in appliance_ui 4.1.0.')
-    ApplianceSurfaceDecoration? face,
+    required this.decoration,
     this.child,
-  }) : assert(
-         (decoration ?? face) != null,
-         'AnimatedApplianceSurface needs decoration.',
-       ),
-       decoration =
-           decoration ??
-           face ??
-           const ApplianceSurfaceDecoration(
-             top: Color(0x00000000),
-             bottom: Color(0x00000000),
-           );
+  });
 
   /// The surface to arrive at.
   final ApplianceSurfaceDecoration decoration;
-
-  /// The same as [decoration].
-  @Deprecated('Use decoration. This was deprecated in appliance_ui 4.1.0.')
-  ApplianceSurfaceDecoration get face => decoration;
 
   /// What stands on the surface.
   final Widget? child;
@@ -1873,13 +1800,6 @@ extension ApplianceStyleFace on RawStyleOf {
       shadows: shadows,
     );
   }
-
-  /// The same as [borderOn].
-  @Deprecated('Use borderOn. This was deprecated in appliance_ui 4.1.0.')
-  ApplianceSurfaceDecoration rimOn(
-    ApplianceSurfaceDecoration decoration, {
-    ApplianceColors? colors,
-  }) => borderOn(decoration, colors: colors);
 
   /// A part's [base] size as these layers set it, as Material's buttons do:
   /// `fixedSize` (a side it leaves infinite keeps [base]'s), held within

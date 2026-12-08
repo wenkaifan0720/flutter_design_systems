@@ -2,7 +2,6 @@
 // a wide window it stops at its own widest.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<double> _width(WidgetTester tester, {required bool inForm}) async {
   tester.view
@@ -26,9 +25,8 @@ Future<double> _width(WidgetTester tester, {required bool inForm}) async {
     ],
   );
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: Align(
         alignment: Alignment.topLeft,
         child: SizedBox(

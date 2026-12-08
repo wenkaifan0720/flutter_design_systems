@@ -2,7 +2,6 @@
 // lights its ring, keeps the focus but drops the ring once the pointer is
 // taken up, and lights it again at the next key.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,7 +10,7 @@ Future<void> _show(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(390 * 2, 844 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, app) => ApplianceHost(child: app!),
       home: Padding(padding: const EdgeInsets.all(24), child: child),
     ),

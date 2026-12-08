@@ -1,7 +1,6 @@
 // A tooltip's message joins the tipped control's own semantics node: a
 // screen reader hears the tip with the control, and no node around it
 // takes the tip instead.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
@@ -12,24 +11,21 @@ void main() {
   testWidgets('the tipped key\'s own node carries the tip', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            ApplianceHost(brightness: Brightness.light, child: app!),
-        home: Scaffold(
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Overlays'),
-                ApplianceTooltip(
-                  message: _tip,
-                  child: ApplianceButton(
-                    onPressed: () {},
-                    child: const Text('Save'),
-                  ),
+      ApplianceApp(
+        brightness: Brightness.light,
+        home: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Overlays'),
+              ApplianceTooltip(
+                message: _tip,
+                child: ApplianceButton(
+                  onPressed: () {},
+                  child: const Text('Save'),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

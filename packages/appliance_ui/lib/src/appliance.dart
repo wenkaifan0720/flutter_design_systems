@@ -12,7 +12,7 @@ library;
 // The glyphs Appliance draws with, so an app's own glyphs match them.
 export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
 
-export 'appliance/actions.dart' hide applianceKeyDecoration, applianceKeyFace;
+export 'appliance/actions.dart' hide applianceKeyDecoration;
 export 'appliance/app.dart';
 export 'appliance/button.dart';
 export 'appliance/charts.dart';
@@ -27,7 +27,7 @@ export 'appliance/fonts.dart' hide applianceRegisteredFamily;
 export 'appliance/form.dart';
 export 'appliance/lists.dart' hide ApplianceChevronPainter;
 export 'appliance/material.dart'
-    hide applianceFocusLight, paintApplianceSurface, paintApplianceFace;
+    hide applianceFocusLight, paintApplianceSurface;
 export 'appliance/menus.dart';
 export 'appliance/navigation.dart';
 export 'appliance/overlays.dart';

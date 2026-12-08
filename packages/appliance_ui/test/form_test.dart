@@ -5,7 +5,6 @@
 // a submit with every field fine saves each value and calls onSubmitted.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:ui_core/ui_core.dart';
 
 class _Form extends StatefulWidget {
@@ -76,10 +75,9 @@ Future<_FormState> _pump(WidgetTester tester) async {
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: const Scaffold(body: _Form()),
+    const ApplianceApp(
+      brightness: Brightness.light,
+      home: Align(alignment: Alignment.topLeft, child: _Form()),
     ),
   );
   await tester.pumpAndSettle();

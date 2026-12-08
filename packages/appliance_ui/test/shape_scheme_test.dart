@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'palettes.dart';
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 const _rounder = RawShapeScheme(
@@ -121,7 +120,7 @@ void main() {
     final t = ApplianceThemeData.light().copyWith(shapeScheme: _rounder);
     Future<void> show(Widget part) async {
       await tester.pumpWidget(
-        MaterialApp(
+        ApplianceApp(
           builder: (context, app) => ApplianceHost(
             light: t,
             brightness: Brightness.light,

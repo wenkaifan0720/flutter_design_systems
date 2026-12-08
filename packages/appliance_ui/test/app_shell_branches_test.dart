@@ -3,8 +3,6 @@
 // steps away for it and comes back with back, back pops the place before it
 // leaves it, choosing the place again returns to its first page, and a toast
 // stands clear of the key strip.
-import 'package:material_ui/material_ui.dart'
-    show MaterialApp, MaterialPageRoute;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -45,7 +43,7 @@ class _ShellState extends State<_Shell> {
           children: [
             ApplianceButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                AppliancePageRoute<void>(
                   builder: (context) => const ApplianceScreen(
                     topBar: ApplianceAppBar(title: Text('Weekly shop')),
                     body: Text('Detail body'),
@@ -79,7 +77,7 @@ Future<void> _pump(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, app) => Directionality(
         textDirection: direction,
         child: ApplianceHost(brightness: Brightness.light, child: app!),

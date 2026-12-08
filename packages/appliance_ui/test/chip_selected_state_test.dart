@@ -6,16 +6,17 @@
 import 'dart:ui' show SemanticsFlags, Tristate;
 
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show FilterChip, MaterialApp, Scaffold;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show FilterChip;
 
 Future<void> _show(WidgetTester tester, List<Widget> chips) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(body: Column(children: chips)),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Column(children: chips),
+      ),
     ),
   );
   await tester.pumpAndSettle();

@@ -1,7 +1,6 @@
 // A select opened from the keys lands on its chosen option, and a date
 // picker's calendar on its chosen day, so the keys go on from there.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,11 +9,11 @@ Future<void> _show(WidgetTester tester, Widget field) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Padding(padding: const EdgeInsets.all(24), child: field),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(padding: const EdgeInsets.all(24), child: field),
       ),
     ),
   );

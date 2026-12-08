@@ -6,7 +6,6 @@
 // a date field holds its date whole. At 1x, 2x and 3x text, on a phone and
 // a wide screen.
 import 'package:appliance_ui/appliance_parts.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +19,7 @@ Future<void> _show(
   tester.view.physicalSize = Size(width * 2, 1200 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

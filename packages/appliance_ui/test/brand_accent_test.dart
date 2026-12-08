@@ -6,7 +6,6 @@
 // action is the signal's words by day and its light by night.
 import 'package:appliance_ui/appliance_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 double _tone(Color c) => RawHct.fromColor(c).tone;
 
@@ -88,10 +87,9 @@ void main() {
     (tester) async {
       for (final b in Brightness.values) {
         await tester.pumpWidget(
-          MaterialApp(
+          ApplianceApp(
             key: ValueKey(b),
-            builder: (context, app) =>
-                ApplianceHost(brightness: b, child: app!),
+            brightness: b,
             home: Builder(
               builder: (context) => Center(
                 child: ApplianceButton(

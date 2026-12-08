@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -154,9 +153,9 @@ final _specs = <_Spec>[
   ),
 ];
 
-Widget _app(Brightness brightness, Widget child) => MaterialApp(
+Widget _app(Brightness brightness, Widget child) => ApplianceApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, app) => ApplianceHost(brightness: brightness, child: app!),
+  brightness: brightness,
   home: ApplianceScreen(
     body: Align(
       alignment: Alignment.topCenter,

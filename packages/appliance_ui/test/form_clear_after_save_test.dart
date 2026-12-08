@@ -3,7 +3,6 @@
 // controllers empties the form after a save, errors and all.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<BuildContext> _pump(
   WidgetTester tester,
@@ -11,8 +10,7 @@ Future<BuildContext> _pump(
 ) async {
   late BuildContext form;
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => ApplianceHost(child: child!),
+    ApplianceApp(
       home: ApplianceScreen(
         body: ApplianceForm(
           child: Builder(

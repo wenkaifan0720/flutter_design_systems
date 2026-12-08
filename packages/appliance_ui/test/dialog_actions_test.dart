@@ -3,7 +3,6 @@
 // each as wide as the dialog, the main key (the last) on top, in both
 // reading directions: never a staircase of different widths.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _show(
@@ -17,14 +16,15 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390 * 2, 844 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(text)),
         child: ApplianceHost(brightness: Brightness.light, child: app!),
       ),
-      home: Scaffold(
-        body: Directionality(
+      home: Align(
+        alignment: Alignment.topLeft,
+        child: Directionality(
           textDirection: direction,
           child: Center(
             child: Padding(

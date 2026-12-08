@@ -4,7 +4,6 @@
 import 'dart:typed_data';
 
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:flutter_test/flutter_test.dart';
 
 // A one-pixel transparent PNG.
@@ -19,12 +18,9 @@ final Uint8List _png = Uint8List.fromList(const [
 
 Future<void> _show(WidgetTester tester, Widget part) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Center(child: SizedBox(width: 240, child: part)),
-      ),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Center(child: SizedBox(width: 240, child: part)),
     ),
   );
   await tester.pump();

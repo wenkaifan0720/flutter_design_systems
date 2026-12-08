@@ -4,7 +4,6 @@
 // bar's title line, the app's act under it.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 void _size(WidgetTester tester, double width) {
@@ -14,7 +13,7 @@ void _size(WidgetTester tester, double width) {
   addTearDown(tester.view.reset);
 }
 
-Widget _app(Widget home, {ApplianceThemeData? light}) => MaterialApp(
+Widget _app(Widget home, {ApplianceThemeData? light}) => ApplianceApp(
   builder: (context, app) =>
       ApplianceHost(brightness: Brightness.light, light: light, child: app!),
   home: home,

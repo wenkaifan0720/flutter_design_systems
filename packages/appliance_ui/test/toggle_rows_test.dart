@@ -1,7 +1,6 @@
 // A key strip too narrow for its keys at large text wraps them onto a second row, the rows' faces as far apart as the
 // keys' faces in a row.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -14,7 +13,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
+      ApplianceApp(
         home: ApplianceHost(
           brightness: Brightness.light,
           child: MediaQuery.withClampedTextScaling(

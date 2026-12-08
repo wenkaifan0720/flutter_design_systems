@@ -2,7 +2,6 @@
 // it, by day or by night; the size of an icon where it stands; edged in the
 // theme's parting line on any ground; silent unless given a label.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'palettes.dart';
@@ -13,9 +12,8 @@ Future<void> _show(
   Brightness brightness = Brightness.light,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: brightness, child: app!),
+    ApplianceApp(
+      brightness: brightness,
       home: Center(child: child),
     ),
   );

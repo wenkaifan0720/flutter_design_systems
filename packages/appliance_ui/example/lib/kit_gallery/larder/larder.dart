@@ -7,7 +7,6 @@
 /// so every screen shows them as they are set.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
@@ -226,28 +225,16 @@ class _LarderAppState extends State<LarderApp> {
       // its first page's barrier hides nothing of the host's.
       return Semantics(
         container: true,
-        child: MaterialApp(
+        child: ApplianceApp(
           debugShowCheckedModeBanner: false,
           title: 'Larder',
-          // Larder is written on Flutter's own material library, whose routes
-          // read their page change from its own theme: Appliance's, given here.
-          theme: ThemeData(
-            pageTransitionsTheme: const PageTransitionsTheme(
-              builders: appliancePageTransitions,
-            ),
-          ),
-          localizationsDelegates: const [
-            RawWidgetsLocalizations.delegate,
-            LarderWords.delegate,
-            DefaultMaterialLocalizations.delegate,
-            DefaultWidgetsLocalizations.delegate,
-          ],
+          localizationsDelegates: const [LarderWords.delegate],
           supportedLocales: RawWidgetsLocalizations.supportedLocales,
           onGenerateInitialRoutes: (_) => [
-            MaterialPageRoute<void>(builder: (_) => frame),
+            AppliancePageRoute<void>(builder: (_) => frame),
           ],
           onGenerateRoute: (_) =>
-              MaterialPageRoute<void>(builder: (_) => frame),
+              AppliancePageRoute<void>(builder: (_) => frame),
           builder: (context, child) {
             final platform = MediaQuery.platformBrightnessOf(context);
             final brightness = switch (_prefs.appearance) {
@@ -483,7 +470,7 @@ class LarderFrameState extends State<LarderFrame> {
   /// Opens [page] over the current place: in the frame from 600, over the
   /// whole app on a phone.
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = AppliancePageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);

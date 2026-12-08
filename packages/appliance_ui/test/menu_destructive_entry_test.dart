@@ -4,7 +4,6 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
 const _entries = [
   RawMenuEntry(label: 'Rename', onPressed: _none),
@@ -24,12 +23,9 @@ Future<void> _show(WidgetTester tester, Widget menu) async {
   tester.view.physicalSize = const Size(780, 600);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Align(alignment: Alignment.topCenter, child: menu),
-      ),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Align(alignment: Alignment.topCenter, child: menu),
     ),
   );
   await tester.pumpAndSettle();

@@ -4,7 +4,6 @@
 // shows every week, as tall as it opens at the top of the screen, with
 // nothing scrolled out of its plate.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 const Size _screen = Size(640, 844);
@@ -18,9 +17,8 @@ Future<(Rect calendar, Rect plate)> _open(
 ) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Column(

@@ -2,16 +2,15 @@
 // the main key on top when stacked (DesignDialogActionsCheck), each key's
 // words shown whole: at 320 and 390 wide, at 1x and 2x text.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
-Widget _app(void Function(BuildContext context) open) => MaterialApp(
-  builder: (context, app) =>
-      ApplianceHost(brightness: Brightness.light, child: app!),
-  home: Scaffold(
-    body: Builder(
+Widget _app(void Function(BuildContext context) open) => ApplianceApp(
+  brightness: Brightness.light,
+  home: Align(
+    alignment: Alignment.topLeft,
+    child: Builder(
       builder: (context) => Center(
         child: ApplianceButton(
           onPressed: () => open(context),

@@ -5,15 +5,13 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
 import 'fonts.dart';
 import 'shared/glyphs.dart';
-import 'shared/platform_words.dart';
 
 /// How one part of Appliance looks, as Material's `ButtonStyle` is: every
 /// slot a `WidgetStateProperty`, read from a part's `style:` first, then from
@@ -132,9 +130,7 @@ class ApplianceColors with Diagnosticable {
     required this.brightness,
     required this.housingTop,
     required this.housingBottom,
-    Color? surface,
-    @Deprecated('Use surface. This was deprecated in appliance_ui 4.1.0.')
-    Color? face,
+    required this.surface,
     required this.well,
     required this.trough,
     required this.slot,
@@ -142,15 +138,9 @@ class ApplianceColors with Diagnosticable {
     required this.keyBottom,
     required this.keyDownTop,
     required this.keyDownBottom,
-    Color? text,
-    @Deprecated('Use text. This was deprecated in appliance_ui 4.1.0.')
-    Color? print,
-    Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in appliance_ui 4.1.0.')
-    Color? printMuted,
-    Color? textDisabled,
-    @Deprecated('Use textDisabled. This was deprecated in appliance_ui 4.1.0.')
-    Color? printDisabled,
+    required this.text,
+    required this.textMuted,
+    required this.textDisabled,
     required this.hairline,
     required this.seamShade,
     required this.seamLight,
@@ -160,9 +150,7 @@ class ApplianceColors with Diagnosticable {
     required this.signalTop,
     required this.signalBottom,
     required this.onSignal,
-    Color? signalText,
-    @Deprecated('Use signalText. This was deprecated in appliance_ui 4.1.0.')
-    Color? signalInk,
+    required this.signalText,
     required this.focus,
     required this.lampOff,
     required this.danger,
@@ -174,34 +162,8 @@ class ApplianceColors with Diagnosticable {
     required this.scrim,
     required this.ready,
     Color? textQuiet,
-    @Deprecated('Use textQuiet. This was deprecated in appliance_ui 4.1.0.')
-    Color? printQuiet,
     Color? displaySignal,
-  }) : assert(
-         (signalText ?? signalInk) != null,
-         'ApplianceColors needs signalText.',
-       ),
-       signalText = signalText ?? signalInk ?? const Color(0x00000000),
-       assert(
-         (textDisabled ?? printDisabled) != null,
-         'ApplianceColors needs textDisabled.',
-       ),
-       textDisabled = textDisabled ?? printDisabled ?? const Color(0x00000000),
-       assert(
-         (textMuted ?? printMuted) != null,
-         'ApplianceColors needs textMuted.',
-       ),
-       textMuted = textMuted ?? printMuted ?? const Color(0x00000000),
-       assert((text ?? print) != null, 'ApplianceColors needs text.'),
-       text = text ?? print ?? const Color(0x00000000),
-       assert((surface ?? face) != null, 'ApplianceColors needs surface.'),
-       surface = surface ?? face ?? const Color(0x00000000),
-       textQuiet =
-           textQuiet ??
-           printQuiet ??
-           textMuted ??
-           printMuted ??
-           const Color(0x00000000),
+  }) : textQuiet = textQuiet ?? textMuted,
        displaySignal = displaySignal ?? signal;
 
   /// Warm-white moulded plastic in a highlighted space, signal orange.
@@ -323,10 +285,6 @@ class ApplianceColors with Diagnosticable {
   /// A faceplate: the smooth plastic every reading surface is.
   final Color surface;
 
-  /// The same as [surface].
-  @Deprecated('Use surface. This was deprecated in appliance_ui 4.1.0.')
-  Color get face => surface;
-
   /// A field's sunken well.
   final Color well;
 
@@ -351,23 +309,11 @@ class ApplianceColors with Diagnosticable {
   /// The printed legends: titles, words, glyphs.
   final Color text;
 
-  /// The same as [text].
-  @Deprecated('Use text. This was deprecated in appliance_ui 4.1.0.')
-  Color get print => text;
-
   /// Secondary legends: a row's supporting line, a caption, a field's hint.
   final Color textMuted;
 
-  /// The same as [textMuted].
-  @Deprecated('Use textMuted. This was deprecated in appliance_ui 4.1.0.')
-  Color get printMuted => textMuted;
-
   /// A disabled part's legend.
   final Color textDisabled;
-
-  /// The same as [textDisabled].
-  @Deprecated('Use textDisabled. This was deprecated in appliance_ui 4.1.0.')
-  Color get printDisabled => textDisabled;
 
   /// A hairline seam between rows of one faceplate.
   final Color hairline;
@@ -399,10 +345,6 @@ class ApplianceColors with Diagnosticable {
   /// The signal as words (a link, a price you can act on), on the housing, a
   /// faceplate, a well and a key.
   final Color signalText;
-
-  /// The same as [signalText].
-  @Deprecated('Use signalText. This was deprecated in appliance_ui 4.1.0.')
-  Color get signalInk => signalText;
 
   /// The focus backlight round a focused key's foot, on the housing and on a
   /// faceplate.
@@ -441,10 +383,6 @@ class ApplianceColors with Diagnosticable {
   /// ([textDisabled]): a day outside the month. [textMuted] unless given.
   final Color textQuiet;
 
-  /// The same as [textQuiet].
-  @Deprecated('Use textQuiet. This was deprecated in appliance_ui 4.1.0.')
-  Color get printQuiet => textQuiet;
-
   /// The signal on a display's glass: a chart's first trace. [signal]
   /// unless given.
   final Color displaySignal;
@@ -460,8 +398,6 @@ class ApplianceColors with Diagnosticable {
     Color? housingTop,
     Color? housingBottom,
     Color? surface,
-    @Deprecated('Use surface. This was deprecated in appliance_ui 4.1.0.')
-    Color? face,
     Color? well,
     Color? trough,
     Color? slot,
@@ -470,14 +406,8 @@ class ApplianceColors with Diagnosticable {
     Color? keyDownTop,
     Color? keyDownBottom,
     Color? text,
-    @Deprecated('Use text. This was deprecated in appliance_ui 4.1.0.')
-    Color? print,
     Color? textMuted,
-    @Deprecated('Use textMuted. This was deprecated in appliance_ui 4.1.0.')
-    Color? printMuted,
     Color? textDisabled,
-    @Deprecated('Use textDisabled. This was deprecated in appliance_ui 4.1.0.')
-    Color? printDisabled,
     Color? hairline,
     Color? seamShade,
     Color? seamLight,
@@ -488,8 +418,6 @@ class ApplianceColors with Diagnosticable {
     Color? signalBottom,
     Color? onSignal,
     Color? signalText,
-    @Deprecated('Use signalText. This was deprecated in appliance_ui 4.1.0.')
-    Color? signalInk,
     Color? focus,
     Color? lampOff,
     Color? danger,
@@ -501,14 +429,12 @@ class ApplianceColors with Diagnosticable {
     Color? scrim,
     Color? ready,
     Color? textQuiet,
-    @Deprecated('Use textQuiet. This was deprecated in appliance_ui 4.1.0.')
-    Color? printQuiet,
     Color? displaySignal,
   }) => ApplianceColors(
     brightness: brightness ?? this.brightness,
     housingTop: housingTop ?? this.housingTop,
     housingBottom: housingBottom ?? this.housingBottom,
-    surface: surface ?? face ?? this.surface,
+    surface: surface ?? this.surface,
     well: well ?? this.well,
     trough: trough ?? this.trough,
     slot: slot ?? this.slot,
@@ -516,9 +442,9 @@ class ApplianceColors with Diagnosticable {
     keyBottom: keyBottom ?? this.keyBottom,
     keyDownTop: keyDownTop ?? this.keyDownTop,
     keyDownBottom: keyDownBottom ?? this.keyDownBottom,
-    text: text ?? print ?? this.text,
-    textMuted: textMuted ?? printMuted ?? this.textMuted,
-    textDisabled: textDisabled ?? printDisabled ?? this.textDisabled,
+    text: text ?? this.text,
+    textMuted: textMuted ?? this.textMuted,
+    textDisabled: textDisabled ?? this.textDisabled,
     hairline: hairline ?? this.hairline,
     seamShade: seamShade ?? this.seamShade,
     seamLight: seamLight ?? this.seamLight,
@@ -528,7 +454,7 @@ class ApplianceColors with Diagnosticable {
     signalTop: signalTop ?? this.signalTop,
     signalBottom: signalBottom ?? this.signalBottom,
     onSignal: onSignal ?? this.onSignal,
-    signalText: signalText ?? signalInk ?? this.signalText,
+    signalText: signalText ?? this.signalText,
     focus: focus ?? this.focus,
     lampOff: lampOff ?? this.lampOff,
     danger: danger ?? this.danger,
@@ -539,7 +465,7 @@ class ApplianceColors with Diagnosticable {
     metalDark: metalDark ?? this.metalDark,
     scrim: scrim ?? this.scrim,
     ready: ready ?? this.ready,
-    textQuiet: textQuiet ?? printQuiet ?? this.textQuiet,
+    textQuiet: textQuiet ?? this.textQuiet,
     displaySignal: displaySignal ?? this.displaySignal,
   );
 
@@ -1689,7 +1615,7 @@ class ApplianceTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    Widget under = _InheritedApplianceTheme(
+    return _InheritedApplianceTheme(
       theme: this,
       child: RawSpacingScope(
         spacing: RawSpacing.fallback,
@@ -1713,36 +1639,6 @@ class ApplianceTheme extends StatelessWidget {
         ),
       ),
     );
-    // Material's and Cupertino's words, for an app's own Material and
-    // Cupertino widgets under it: an app with none gets English, never a
-    // throw; an app that has them keeps its own.
-    final missing = Localizations.maybeLocaleOf(context) == null
-        ? const <LocalizationsDelegate<Object?>>[]
-        : <LocalizationsDelegate<Object?>>[
-            if (Localizations.of<MaterialLocalizations>(
-                  context,
-                  MaterialLocalizations,
-                ) ==
-                null)
-              applianceMaterialWords,
-            if (Localizations.of<CupertinoLocalizations>(
-                  context,
-                  CupertinoLocalizations,
-                ) ==
-                null)
-              applianceCupertinoWords,
-          ];
-    if (missing.isNotEmpty) {
-      final direction = Directionality.maybeOf(context);
-      under = Localizations.override(
-        context: context,
-        delegates: missing,
-        child: direction == null
-            ? under
-            : Directionality(textDirection: direction, child: under),
-      );
-    }
-    return under;
   }
 
   @override

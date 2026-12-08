@@ -1,7 +1,6 @@
 // A reorderable list moves the focused row with the keyboard: Alt and Down
 // on a row's grip moves it one place down.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +14,7 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390, 620);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, navigator) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

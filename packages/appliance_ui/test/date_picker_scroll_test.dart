@@ -3,7 +3,6 @@
 // scrolls into view under a wheel, and a day in it can be chosen.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -18,7 +17,7 @@ Future<void> _show(
   tester.view.physicalSize = screen;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, navigator) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

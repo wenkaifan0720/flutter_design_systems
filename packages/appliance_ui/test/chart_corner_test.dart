@@ -1,7 +1,6 @@
 // A chart's day labels stand under the glass, clear of the scale's figures at its side: the first day no longer runs
 // under the scale's 0.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,7 +14,7 @@ void main() {
       tester.view.physicalSize = const Size(390, 844);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
+        ApplianceApp(
           home: Directionality(
             textDirection: direction,
             child: const ApplianceHost(

@@ -1,6 +1,5 @@
 // A trailing value uses its measured width and leaves the rest of the row for the title.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _show(WidgetTester tester, String value) async {
@@ -8,9 +7,8 @@ Future<void> _show(WidgetTester tester, String value) async {
   tester.view.physicalSize = const Size(390 * 2, 600 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: Align(
         alignment: Alignment.topCenter,
         child: Padding(

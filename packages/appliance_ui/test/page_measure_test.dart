@@ -3,7 +3,6 @@
 // and the footer end where it ends; full bleed, the bar spans the page.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 Future<void> _show(WidgetTester tester, {bool fullBleed = false}) async {
   tester.view
@@ -11,9 +10,8 @@ Future<void> _show(WidgetTester tester, {bool fullBleed = false}) async {
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: ApplianceScreen(
         maxWidth: 640,
         fullBleed: fullBleed,

@@ -5,7 +5,6 @@ import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 class _Part {
@@ -506,7 +505,7 @@ Future<Uint8List> _draw(
 ) async {
   final shot = GlobalKey();
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       home: _host(
         base.brightness == Brightness.dark,
         style,

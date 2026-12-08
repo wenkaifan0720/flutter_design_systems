@@ -118,9 +118,10 @@ Every value Appliance draws is open.
   ui_core types the parts take, so a page needs no other import; name icons from
   `package:lucide_icons_flutter/lucide_icons.dart`. `package:appliance_ui/appliance_parts.dart` carries what a part is
   built from, for parts of your own.
-- **The app and the host.** `ApplianceApp` is the one mount: `ApplianceHost` (the theme for the brightness in force
-  and the layer toasts show in), Appliance's page change, Appliance's thin scroll bar on a desktop
-  (`ApplianceScrollBehavior`), ui_core's words and the Material and Cupertino words a text field's menu reads.
+- **The app and the host.** `ApplianceApp` is the one mount: `ApplianceHost` (the theme for the brightness in force and
+  the layer toasts show in), Appliance's page change, Appliance's thin scroll bar on a desktop
+  (`ApplianceScrollBehavior`), ui_core's words and Flutter's widget words in the reader's language. Material or
+  Cupertino widgets of your own under it read their own words: give `ApplianceApp` their localization delegates.
 - **The shell.** `ApplianceScaffold` puts its destinations in a bottom bar below 600 wide (a second row when their
   names need it), in a rail from 600 and in a side panel from 1024.
 - **Pages and rows.** An `ApplianceScreen` is a top bar, a body that scrolls unless `scroll: false` and a `footer` for
@@ -138,8 +139,8 @@ Every value Appliance draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.2.1 and
-builds on material_ui, cupertino_ui and lucide_icons_flutter.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0 and
+lucide_icons_flutter.
 
 ## Licence and notices
 

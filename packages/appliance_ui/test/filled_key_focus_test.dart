@@ -3,7 +3,6 @@
 // clear when it has no focus.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
 TextDecoration? _decoration(WidgetTester tester) {
   final rich = tester.widget<RichText>(
@@ -22,16 +21,13 @@ void main() {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            ApplianceHost(brightness: Brightness.light, child: app!),
-        home: Scaffold(
-          body: Center(
-            child: ApplianceButton.filled(
-              focusNode: focus,
-              onPressed: () {},
-              child: const Text('Check out'),
-            ),
+      ApplianceApp(
+        brightness: Brightness.light,
+        home: Center(
+          child: ApplianceButton.filled(
+            focusNode: focus,
+            onPressed: () {},
+            child: const Text('Check out'),
           ),
         ),
       ),
@@ -57,16 +53,13 @@ void main() {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            ApplianceHost(brightness: Brightness.light, child: app!),
-        home: Scaffold(
-          body: Center(
-            child: ApplianceButton.filled(
-              focusNode: focus,
-              onPressed: () {},
-              child: const Text('Check out'),
-            ),
+      ApplianceApp(
+        brightness: Brightness.light,
+        home: Center(
+          child: ApplianceButton.filled(
+            focusNode: focus,
+            onPressed: () {},
+            child: const Text('Check out'),
           ),
         ),
       ),

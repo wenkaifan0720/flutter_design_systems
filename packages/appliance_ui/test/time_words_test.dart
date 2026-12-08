@@ -6,7 +6,6 @@
 // Material's time picker sets its hours. With no name of its own it leaves
 // its naming to the field round it.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -15,9 +14,8 @@ Future<void> _show(WidgetTester tester, Locale locale, Widget child) async {
   tester.view.physicalSize = const Size(390 * 2, 1200);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: Localizations(
         locale: locale,
         delegates: const [

@@ -10,7 +10,6 @@ import 'dart:ui' show Tristate;
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 void main() {
   setUpAll(applianceLoadFonts);
@@ -23,9 +22,8 @@ void main() {
       addTearDown(tester.view.reset);
       final navigator = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, app) =>
-              ApplianceHost(brightness: Brightness.light, child: app!),
+        ApplianceApp(
+          brightness: Brightness.light,
           home: ApplianceScaffold(
             destinations: const [
               ApplianceDestination(

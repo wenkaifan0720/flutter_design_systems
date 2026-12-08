@@ -17,15 +17,6 @@ ApplianceSurfaceDecoration applianceWindowDecoration(
     ? well.copyWith(lift: well.lift * 0.35)
     : well;
 
-/// The same as [applianceWindowDecoration].
-@Deprecated(
-  'Use applianceWindowDecoration. This was deprecated in appliance_ui 4.1.0.',
-)
-ApplianceSurfaceDecoration applianceWindowFace(
-  ApplianceThemeData theme,
-  ApplianceSurfaceDecoration well,
-) => applianceWindowDecoration(theme, well);
-
 /// [child], a readout window's figures, as the theme's display kind has
 /// them: a VFD's glow in the display's figure colour
 /// ([ApplianceColors.onDisplay]); an LCD's and an e-text colour's flat.

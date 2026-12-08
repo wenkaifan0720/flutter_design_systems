@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/platform_words.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
@@ -105,14 +104,16 @@ class ApplianceHost extends StatelessWidget {
 }
 
 /// An Appliance app: Flutter's [WidgetsApp] with what Appliance asks of it, as
-/// `CupertinoApp` is Cupertino's. It hosts the app in [ApplianceHost] (the theme
-/// for the brightness in force and the layer toasts show in), raises
-/// each route and named route in Appliance's page change (the iOS swipe back
+/// `CupertinoApp` is Cupertino's. It hosts the app in [ApplianceHost] (the
+/// theme for the brightness in force and the layer toasts show in), raises each
+/// route and named route in Appliance's page change (the iOS swipe back
 /// included), gives Hero flights their controller, scrolls with Appliance's bar
 /// ([ApplianceScrollBehavior]), and gives the parts their words: ui_core's
-/// [RawWidgetsLocalizations] in the reader's language, and the Material and
-/// Cupertino words a text field's selection menu reads. An app needs no
-/// other app widget and no Material import.
+/// [RawWidgetsLocalizations.delegates], its own words and Flutter's widget
+/// words in the reader's language. An app needs no other app widget and no
+/// Material import. Material or Cupertino widgets of the app's own under it
+/// read their own words: the app adds their delegates to
+/// [localizationsDelegates].
 ///
 /// [theme] and [darkTheme] are the themes in light and dark mode; either left
 /// out is [palette] in that brightness (Appliance's own, warm, when [palette]
@@ -292,7 +293,7 @@ class ApplianceApp extends StatefulWidget {
   final Locale? locale;
 
   /// The app's own delegates, ahead of Appliance's: one for a type Appliance also
-  /// gives (Material's words, say) is the one used.
+  /// gives (Flutter's widget words, say) is the one used.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -385,14 +386,10 @@ class _ApplianceAppState extends State<ApplianceApp> {
       widget.routerDelegate != null || widget.routerConfig != null;
 
   // The app's delegates first (the first of a type is the one loaded), then
-  // ui_core's words and the Material and Cupertino words Appliance's text field
-  // and its selection menu read.
+  // ui_core's words and Flutter's widget words, both in ui_core's languages.
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
-    RawWidgetsLocalizations.delegate,
-    applianceWidgetsLocalizationsDelegate,
-    applianceMaterialWords,
-    applianceCupertinoWords,
+    ...RawWidgetsLocalizations.delegates,
   ];
 
   Color get _color =>

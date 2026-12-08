@@ -2,18 +2,14 @@
 // its tags' remove keys take no press and its label greys, while one with
 // onChanged takes them.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
 Future<void> _show(WidgetTester tester, Widget input) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Center(child: SizedBox(width: 360, child: input)),
-      ),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Center(child: SizedBox(width: 360, child: input)),
     ),
   );
   await tester.pumpAndSettle();

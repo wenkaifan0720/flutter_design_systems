@@ -3,7 +3,6 @@
 // mark it rests on.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 final _slot = find.byWidgetPredicate(
   (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_SwitchPainter',
@@ -11,9 +10,8 @@ final _slot = find.byWidgetPredicate(
 
 Future<void> _pump(WidgetTester tester, TextDirection direction) async {
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: Directionality(
         textDirection: direction,
         child: Center(

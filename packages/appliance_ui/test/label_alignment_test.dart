@@ -2,7 +2,6 @@
 // a navigation key centres its icon and label together, and a tracking
 // timeline's timestamp shares its title's baseline when they fit.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,7 +15,7 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390, 620);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, navigator) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),
@@ -43,8 +42,14 @@ void main() {
       tester,
       ApplianceNavigationBar(
         destinations: const [
-          ApplianceDestination(label: Text('Home'), icon: Icon(Icons.home)),
-          ApplianceDestination(label: Text('Shop'), icon: Icon(Icons.store)),
+          ApplianceDestination(
+            label: Text('Home'),
+            icon: Icon(LucideIcons.house),
+          ),
+          ApplianceDestination(
+            label: Text('Shop'),
+            icon: Icon(LucideIcons.store),
+          ),
         ],
         selectedIndex: 0,
         onSelected: (_) {},
@@ -64,7 +69,7 @@ void main() {
           )
           .first,
     );
-    final top = tester.getTopLeft(find.byIcon(Icons.home)).dy;
+    final top = tester.getTopLeft(find.byIcon(LucideIcons.house)).dy;
     final bottom = tester.getBottomLeft(label).dy;
     expect((top + bottom) / 2, closeTo(bounds.center.dy, 0.5));
   });

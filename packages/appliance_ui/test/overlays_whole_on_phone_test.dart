@@ -3,7 +3,6 @@
 // screen: on the screen, nothing in it cut, and no month shrunk to scroll
 // where the other side of its field holds it whole (DesignOverlayCheck).
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -18,11 +17,11 @@ const _goods = [
   'Oven gloves',
 ];
 
-Widget _app(double above, Widget field) => MaterialApp(
-  builder: (context, app) =>
-      ApplianceHost(brightness: Brightness.light, child: app!),
-  home: Scaffold(
-    body: Padding(
+Widget _app(double above, Widget field) => ApplianceApp(
+  brightness: Brightness.light,
+  home: Align(
+    alignment: Alignment.topLeft,
+    child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,7 +80,7 @@ void main() {
             RawMenuEntry(label: g, onPressed: () {}),
         ],
         builder: (context, anchor) => ApplianceIconButton(
-          icon: const Icon(Icons.more_horiz),
+          icon: const Icon(LucideIcons.ellipsis),
           semanticLabel: 'More',
           onPressed: anchor.toggle,
         ),

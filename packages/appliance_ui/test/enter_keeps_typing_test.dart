@@ -5,10 +5,9 @@
 // reopened one never takes the browser's focus, and typing stops), and
 // typing still edits the field.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child) => ApplianceApp(
   debugShowCheckedModeBanner: false,
   builder: (context, app) => ApplianceHost(child: app!),
   home: ApplianceScreen(

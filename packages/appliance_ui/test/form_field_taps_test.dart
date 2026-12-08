@@ -1,6 +1,5 @@
 // Controls sharing a field keep separate pointer and screen-reader actions.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -131,9 +130,8 @@ Future<List<String>> _pump(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   final log = <String>[];
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: Align(
         alignment: Alignment.topCenter,
         child: SizedBox(width: 440, child: _Form(log: log)),

@@ -5,7 +5,6 @@
 // either reading direction, and a chart's labels get room beside and
 // beneath the plot.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -20,7 +19,7 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390, 620);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, navigator) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),
@@ -130,7 +129,10 @@ void main() {
         const places = ['Home', 'Search', 'Basket', 'Orders', 'Settings'];
         final destinations = [
           for (final s in places)
-            ApplianceDestination(label: Text(s), icon: const Icon(Icons.home)),
+            ApplianceDestination(
+              label: Text(s),
+              icon: const Icon(LucideIcons.house),
+            ),
         ];
         await _show(
           tester,

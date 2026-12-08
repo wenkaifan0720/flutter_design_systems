@@ -4,7 +4,6 @@
 // 2x (at 3x Material's segmented button breaks its words too), and a chip's
 // face holds its words whole, descenders and all, at 1x, 2x and 3x.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,7 +12,7 @@ Future<void> _show(WidgetTester tester, Widget child, double scale) async {
   tester.view.physicalSize = const Size(390 * 2, 1200 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

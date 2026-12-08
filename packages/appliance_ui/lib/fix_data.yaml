@@ -265,6 +265,16 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'borderWidth'
+  # 5.0 removed ApplianceFace: once dart fix has renamed the type, its member is found on ApplianceSurfaceDecoration.
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      getter: 'rimWidth'
+      inClass: 'ApplianceSurfaceDecoration'
+    changes:
+      - kind: 'rename'
+        newName: 'borderWidth'
   - title: "Rename to 'borderWidth'"
     date: 2026-12-07
     element:
@@ -275,12 +285,34 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'rimWidth'
         newName: 'borderWidth'
+  # 5.0 removed ApplianceFace: once dart fix has renamed the type, its member is found on ApplianceSurfaceDecoration.
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      constructor: ''
+      inClass: 'ApplianceSurfaceDecoration'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rimWidth'
+        newName: 'borderWidth'
   - title: "Rename to 'borderWidth'"
     date: 2026-12-07
     element:
       uris: ['appliance_parts.dart', 'appliance_ui.dart']
       method: 'copyWith'
       inClass: 'ApplianceFace'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'rimWidth'
+        newName: 'borderWidth'
+  # 5.0 removed ApplianceFace: once dart fix has renamed the type, its member is found on ApplianceSurfaceDecoration.
+  - title: "Rename to 'borderWidth'"
+    date: 2026-12-07
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      method: 'copyWith'
+      inClass: 'ApplianceSurfaceDecoration'
     changes:
       - kind: 'renameParameter'
         oldName: 'rimWidth'
@@ -563,14 +595,29 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'applianceFieldText'
-  - title: "Rename to 'applianceWidgetsLocalizationsDelegate'"
-    date: 2026-12-07
+  # 5.0: applianceWidgetsLocalizationsDelegate is ui_core's RawWidgetsLocalizations.widgetsDelegate, deprecated for it.
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
     element:
       uris: ['appliance_parts.dart', 'appliance_ui.dart']
       variable: 'applianceWidgetsWords'
     changes:
-      - kind: 'rename'
-        newName: 'applianceWidgetsLocalizationsDelegate'
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['appliance_parts.dart', 'package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
+  - title: "Replace with 'RawWidgetsLocalizations.widgetsDelegate'"
+    date: 2026-12-08
+    element:
+      uris: ['appliance_parts.dart', 'appliance_ui.dart']
+      variable: 'applianceWidgetsLocalizationsDelegate'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['appliance_parts.dart', 'package:ui_core/ui_core.dart']
+          field: 'widgetsDelegate'
+          inClass: 'RawWidgetsLocalizations'
   - title: "Rename to 'color'"
     date: 2026-12-07
     element:

@@ -5,7 +5,6 @@
 // damped, settled within 150 ms).
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 const _roundest = RawShapeScheme(
@@ -23,7 +22,7 @@ void main() {
     testWidgets(
       "Appliance to its roundest ${reduce ? 'within 150 ms under Reduce Motion' : 'through every frame'}",
       (tester) async {
-        Widget host(RawShapeScheme scheme) => MaterialApp(
+        Widget host(RawShapeScheme scheme) => ApplianceApp(
           builder: (context, app) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
             child: ApplianceHost(

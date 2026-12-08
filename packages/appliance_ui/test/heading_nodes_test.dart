@@ -2,7 +2,6 @@
 // flagged as a header, on a page under ApplianceHost and with the host
 // standing straight around them.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -28,10 +27,9 @@ void main() {
       'header flagged as one, on a page under ApplianceHost', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (_, child) =>
-            ApplianceHost(brightness: Brightness.light, child: child!),
-        home: const Scaffold(body: content),
+      const ApplianceApp(
+        brightness: Brightness.light,
+        home: Align(alignment: Alignment.topLeft, child: content),
       ),
     );
     expectApart(tester);
@@ -42,7 +40,7 @@ void main() {
       'header flagged as one, held straight by ApplianceHost', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      const MaterialApp(
+      const ApplianceApp(
         home: ApplianceHost(brightness: Brightness.light, child: content),
       ),
     );

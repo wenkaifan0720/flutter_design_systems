@@ -3,7 +3,6 @@
 // strip's end a button of its own.
 import 'dart:ui' show Tristate;
 
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -33,9 +32,8 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            ApplianceHost(brightness: Brightness.light, child: app!),
+      ApplianceApp(
+        brightness: Brightness.light,
         home: ApplianceScaffold(
           destinations: _places,
           selectedIndex: 1,

@@ -4,7 +4,6 @@
 // other end. On a phone the footer keeps the screen's gutters.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 const _save = ValueKey('save');
 const _last = ValueKey('last');
@@ -20,7 +19,7 @@ Future<void> _at(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, child) => Directionality(
         textDirection: direction,
         child: ApplianceHost(child: child!),

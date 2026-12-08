@@ -1,6 +1,5 @@
 // A select or a date picker in a labelled field, named in the label's words,
 // is heard saying them once: the field adds no name of its own.
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
@@ -9,7 +8,7 @@ const _at = ValueKey('at');
 
 Future<void> _pump(WidgetTester t, Widget child) async {
   await t.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, app) => ApplianceHost(child: app!),
       home: Align(
         alignment: Alignment.topCenter,

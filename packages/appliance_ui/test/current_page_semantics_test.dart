@@ -4,11 +4,10 @@
 import 'dart:ui' show Tristate;
 
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-Widget _host(TextDirection direction, Widget child) => MaterialApp(
+Widget _host(TextDirection direction, Widget child) => ApplianceApp(
   debugShowCheckedModeBanner: false,
   builder: (context, app) => ApplianceHost(child: app!),
   home: Directionality(

@@ -4,7 +4,6 @@
 // it.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('the field marks it and the form checks it', (tester) async {
@@ -12,8 +11,7 @@ void main() {
     try {
       late BuildContext form;
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => ApplianceHost(child: child!),
+        ApplianceApp(
           home: ApplianceScreen(
             body: ApplianceForm(
               child: Builder(

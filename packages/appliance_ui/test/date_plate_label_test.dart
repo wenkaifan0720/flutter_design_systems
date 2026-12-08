@@ -1,7 +1,6 @@
 // From 600 wide a date picker's plate opened above its key stands over the
 // field's label, not on it; opened below, it hangs from the key.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _open(WidgetTester tester, {required double top}) async {
@@ -9,7 +8,7 @@ Future<void> _open(WidgetTester tester, {required double top}) async {
   tester.view.physicalSize = const Size(640, 844);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       home: ApplianceHost(
         brightness: Brightness.light,
         child: Padding(

@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 // Distinct plastics let the test read each painted edge through its lighting,
 // independently of widget bounds, transparent hit targets and drop shadows.
@@ -136,7 +135,7 @@ Future<void> _stage(
   tester.view.physicalSize = Size(width, 850);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       debugShowCheckedModeBanner: false,
       home: ApplianceTheme(
         data: ApplianceThemeData(colors: colors),
@@ -268,7 +267,7 @@ void main() {
             ApplianceToolbar(
               children: [
                 ApplianceIconButton(
-                  icon: const Icon(Icons.edit),
+                  icon: const Icon(LucideIcons.pencil),
                   semanticLabel: 'Edit',
                   onPressed: () {},
                 ),

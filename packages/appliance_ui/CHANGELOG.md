@@ -1,3 +1,62 @@
+## 5.0.0
+
+Appliance on ui_core alone, without Material: appliance_ui no longer depends on material_ui or cupertino_ui,
+`ApplianceApp` and `ApplianceTheme` no longer install Material's and Cupertino's words, and the names 4.1.0 deprecated
+are gone. Nothing Appliance draws changes. Appliance joins the family's 5.0, its one planned major: every breaking
+change is here.
+
+### Moving from 4.x
+
+Run `dart fix --apply` first, on 4.1 code: it moves every name 4.1.0 renamed to its 5.0 name. Run it while the app is
+still on 4.1.1: a removed class named after `const` or `new` is one `dart fix` can't rename on 5.0. Then:
+
+- **Material or Cupertino widgets of your own read their own words.** 4.x's `ApplianceApp` and `ApplianceTheme` gave
+  material_ui's and cupertino_ui's localizations to an app that had none; 5.0's `ApplianceApp` gives ui_core's words and
+  Flutter's widget words (`RawWidgetsLocalizations.delegates`, in ui_core's 30 languages) only, and a Material or
+  Cupertino widget under it (a `TextField`, a date picker, an action sheet) finds no words of its own. Such an app adds
+  their delegates:
+
+  ```dart
+  import 'package:cupertino_ui/cupertino_ui.dart'
+      show GlobalCupertinoLocalizations;
+  import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+
+  const ApplianceApp(
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: LarderPage(),
+  )
+  ```
+
+  On a `WidgetsApp`, the same two go in its `localizationsDelegates`. Under a `MaterialApp` there is nothing to add:
+  it gives its own.
+- **No material_ui and no cupertino_ui.** appliance_ui depends on ui_core and lucide_icons_flutter; an app that used
+  material_ui or cupertino_ui through appliance_ui names them in its own pubspec.
+- **The names 4.1.0 deprecated are gone** (`dart fix --apply` moves 4.1 code to the new ones): `ApplianceFace` is
+  `ApplianceSurfaceDecoration` (a class now, no longer a typedef); `ApplianceSurfaceDecoration.rimWidth` and `rimWidth:`
+  are `borderWidth`; `ApplianceColors.face`, `print`, `printMuted`, `printDisabled`, `printQuiet` and `signalInk`, and
+  their parameters, are `surface`, `text`, `textMuted`, `textDisabled`, `textQuiet` and `signalText`;
+  `ApplianceSurface.face` and `AnimatedApplianceSurface.face`, and `face:`, are `decoration`; `ApplianceStyleFace.rimOn`
+  is `borderOn`; `applianceFocusLight(ink:)` is `color:`; `applianceKeyFace`, `paintApplianceFace`,
+  `applianceNestedFace`, `applianceWindowFace`, `applianceWordsOf`, `applianceFieldWords` and `applianceWidgetsWords`
+  are `applianceKeyDecoration`, `paintApplianceSurface`, `applianceNestedDecoration`, `applianceWindowDecoration`,
+  `applianceTextOf`, `applianceFieldText` and ui_core's `RawWidgetsLocalizations.widgetsDelegate` (below).
+- **`applianceMaterialWords` and `applianceCupertinoWords` are gone** (deprecated in 4.1.0), with no replacement: the
+  delegates above are what an app with Material or Cupertino widgets gives.
+- **Flutter's widget words come from ui_core, in its 30 languages.** 4.x gave them in English, read right to left in
+  Arabic, Persian, Hebrew and Urdu; a reorderable list's actions, say, are now read in the reader's language.
+  `applianceWidgetsLocalizationsDelegate` is now ui_core's `RawWidgetsLocalizations.widgetsDelegate` and is deprecated
+  for it (`dart fix --apply` moves it); it goes in 6.0.
+- **Required again.** `ApplianceColors(surface:, text:, textMuted:, textDisabled:, signalText:)`,
+  `ApplianceSurface(decoration:)` and `AnimatedApplianceSurface(decoration:)` are required, as their old names were in
+  4.0.
+
+### Also
+
+- The example's larder runs on `ApplianceApp`, with its own words and `AppliancePageRoute`; it was a `MaterialApp`.
+
 ## 4.1.1
 
 - A tap or a long press anywhere on a text field (its label, the room round its text, the edge of its frame, the

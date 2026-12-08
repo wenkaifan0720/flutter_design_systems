@@ -1,15 +1,11 @@
 // On a phone a toast stands above Appliance's key strip, and drops to the
 // screen's foot under a page that covers the frame.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _places = [
-  ApplianceDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
-  ApplianceDestination(
-    icon: Icon(Icons.storefront_outlined),
-    label: Text('Shop'),
-  ),
+  ApplianceDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  ApplianceDestination(icon: Icon(LucideIcons.store), label: Text('Shop')),
 ];
 
 Future<BuildContext> _frame(WidgetTester tester) async {
@@ -17,9 +13,8 @@ Future<BuildContext> _frame(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: ApplianceScaffold(
         destinations: _places,
         selectedIndex: 0,

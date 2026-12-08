@@ -17,7 +17,7 @@ import '../theme.dart';
 BorderRadiusGeometry? applianceRadiiOf(ShapeBorder? shape) => switch (shape) {
   StadiumBorder() || CircleBorder() => _full,
   // A rounded corner border; a bevelled or notched one is moulded along its
-  // path (`ApplianceFace.shape`).
+  // path (`ApplianceSurfaceDecoration.shape`).
   RawCornerBorder(
     style: RawCornerStyle.round || RawCornerStyle.continuous,
     styles: null,
@@ -168,28 +168,6 @@ ApplianceSurfaceDecoration applianceNestedDecoration(
           ),
         );
 }
-
-/// The same as [applianceNestedDecoration].
-@Deprecated(
-  'Use applianceNestedDecoration. This was deprecated in appliance_ui 4.1.0.',
-)
-ApplianceSurfaceDecoration applianceNestedFace(
-  BuildContext context,
-  ApplianceNested fill,
-  RawStyleOf layered,
-  ApplianceSurfaceDecoration decoration, {
-  RawStyle? own,
-  Set<WidgetState> states = const {},
-  double inset = 0,
-}) => applianceNestedDecoration(
-  context,
-  fill,
-  layered,
-  decoration,
-  own: own,
-  states: states,
-  inset: inset,
-);
 
 /// The clip of what a well holds [inset] in from its edge (a picture, a
 /// carousel's slides, a colour area) when an app gave the well [outer]:

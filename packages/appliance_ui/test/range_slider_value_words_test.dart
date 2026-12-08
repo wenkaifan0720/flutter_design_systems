@@ -1,7 +1,6 @@
 // A range slider says its values as the app formats them: a price's caps
 // read in the chosen currency, to the slider and to a screen reader.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -15,7 +14,7 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390, 620);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, navigator) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(scale)),

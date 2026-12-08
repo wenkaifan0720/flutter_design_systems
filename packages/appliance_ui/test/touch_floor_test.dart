@@ -6,7 +6,6 @@
 // of tags is the field's row, never under the floor.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 const _floor48 = RawTapTargets.material;
@@ -23,9 +22,8 @@ Future<void> _show(
   // Appliance's theme declares the look's floors; an app raises them under
   // it, round its pages.
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
+    ApplianceApp(
+      brightness: Brightness.light,
       home: Builder(
         builder: (context) {
           final body = Align(

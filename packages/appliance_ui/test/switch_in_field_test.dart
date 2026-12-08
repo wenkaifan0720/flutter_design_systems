@@ -3,7 +3,6 @@
 // the line, in either direction.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 import 'package:ui_core/ui_core.dart';
 
 void main() {
@@ -14,13 +13,13 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, app) =>
-              ApplianceHost(brightness: Brightness.light, child: app!),
+        ApplianceApp(
+          brightness: Brightness.light,
           home: Directionality(
             textDirection: direction,
-            child: Scaffold(
-              body: SizedBox(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
                 width: 360,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

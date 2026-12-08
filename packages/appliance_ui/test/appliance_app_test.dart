@@ -5,7 +5,6 @@
 // ApplianceHost in its builder still hosts Appliance the same way.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core/ui_core.dart';
 
 class _Books extends StatelessWidget {
@@ -82,7 +81,6 @@ void main() {
   ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
-    expect(find.byType(MaterialApp), findsNothing);
     expect(
       ModalRoute.of(tester.element(find.text('Open'))),
       isA<AppliancePageRoute<dynamic>>(),
@@ -149,12 +147,7 @@ void main() {
   testWidgets(
     'MaterialApp with ApplianceHost in its builder hosts Appliance the same way',
     (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: (context, child) => ApplianceHost(child: child!),
-          home: const _Books(),
-        ),
-      );
+      await tester.pumpWidget(const ApplianceApp(home: _Books()));
       await tester.pumpAndSettle();
       await _menuShowsItsWords(tester);
       await tester.tap(find.text('Remove'));

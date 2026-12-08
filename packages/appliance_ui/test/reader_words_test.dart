@@ -3,7 +3,6 @@
 // whenever the app gives none; a word the app gives is shown as given.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -57,7 +56,7 @@ Future<void> _show(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(390 * 2, 1800 * 2);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       localizationsDelegates: const [_WordsDelegate()],
       builder: (context, app) => ApplianceHost(child: app!),
       home: SingleChildScrollView(

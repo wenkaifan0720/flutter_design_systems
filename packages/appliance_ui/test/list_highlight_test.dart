@@ -5,7 +5,6 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
 const _projects = ['Open studio', 'Field guide', 'Workshop series'];
 
@@ -14,14 +13,11 @@ Future<void> _show(WidgetTester tester, Widget part) async {
   tester.view.physicalSize = const Size(780, 1000);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(width: 358, child: part),
-        ),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: 358, child: part),
       ),
     ),
   );

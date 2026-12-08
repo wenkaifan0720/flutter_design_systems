@@ -1,7 +1,6 @@
 // At large text on a desktop a key grows with its words, as Material's buttons do, rather than holding them on its
 // foot.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
@@ -9,7 +8,7 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(1440, 900);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       home: MediaQuery.withClampedTextScaling(
         minScaleFactor: 2,
         maxScaleFactor: 2,

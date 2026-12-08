@@ -12,10 +12,6 @@ String? applianceTextOf(Widget? slot) => switch (slot) {
   _ => null,
 };
 
-/// The same as [applianceTextOf].
-@Deprecated('Use applianceTextOf. This was deprecated in appliance_ui 4.1.0.')
-String? applianceWordsOf(Widget? slot) => applianceTextOf(slot);
-
 /// [slot] in a part's words: a [Text] of plain words is drawn by [words] in
 /// [style] (its own style merged over it), so it takes Appliance's lettering
 /// (cap-centred, printed in capitals where the part prints a legend); any
@@ -56,13 +52,6 @@ Widget? applianceFieldText(Widget? slot, Widget? part) => switch (slot) {
   Text() when part != null => part,
   _ => slot,
 };
-
-/// The same as [applianceFieldText].
-@Deprecated(
-  'Use applianceFieldText. This was deprecated in appliance_ui 4.1.0.',
-)
-Widget? applianceFieldWords(Widget? slot, Widget? part) =>
-    applianceFieldText(slot, part);
 
 /// A field's hint: [hint] (a [Text] one line in [style], ellipsed; any other
 /// widget as given) or [hintText] in [style]; null with neither.

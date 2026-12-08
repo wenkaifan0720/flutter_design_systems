@@ -3,16 +3,15 @@
 // flat face reads as an outlined key, lit), where an enabled key stands raised.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
 Future<void> _show(WidgetTester tester, Widget part, Brightness b) async {
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = const Size(780, 600);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) => ApplianceHost(brightness: b, child: app!),
-      home: Scaffold(body: Center(child: part)),
+    ApplianceApp(
+      brightness: b,
+      home: Center(child: part),
     ),
   );
   await tester.pumpAndSettle();

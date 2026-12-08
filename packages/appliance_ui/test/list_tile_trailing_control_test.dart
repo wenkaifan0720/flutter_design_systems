@@ -4,7 +4,6 @@
 // IconButton does.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 
 int _opened = 0;
 int _menus = 0;
@@ -14,30 +13,27 @@ Future<void> _show(WidgetTester tester, {bool selected = false}) async {
   tester.view.physicalSize = const Size(780, 600);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, app) =>
-          ApplianceHost(brightness: Brightness.light, child: app!),
-      home: Scaffold(
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: 380,
-            child: ApplianceListGroup(
-              children: [
-                ApplianceListTile(
-                  title: const Text('Proof the studio map'),
-                  subtitle: const Text('Open studio · Nov 20'),
-                  selected: selected,
-                  showChevron: false,
-                  onTap: () => _opened++,
-                  trailing: ApplianceIconButton(
-                    icon: const Icon(LucideIcons.ellipsis),
-                    semanticLabel: 'Task actions',
-                    onPressed: () => _menus++,
-                  ),
+    ApplianceApp(
+      brightness: Brightness.light,
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: 380,
+          child: ApplianceListGroup(
+            children: [
+              ApplianceListTile(
+                title: const Text('Proof the studio map'),
+                subtitle: const Text('Open studio · Nov 20'),
+                selected: selected,
+                showChevron: false,
+                onTap: () => _opened++,
+                trailing: ApplianceIconButton(
+                  icon: const Icon(LucideIcons.ellipsis),
+                  semanticLabel: 'Task actions',
+                  onPressed: () => _menus++,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

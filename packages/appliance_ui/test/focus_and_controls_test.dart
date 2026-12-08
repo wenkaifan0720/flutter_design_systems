@@ -9,7 +9,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:appliance_ui/appliance_parts.dart';
-import 'package:material_ui/material_ui.dart' show Icons, MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +25,7 @@ Future<void> _show(
   tester.view.physicalSize = const Size(390 * 2, 1688);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    ApplianceApp(
       builder: (context, app) => MediaQuery(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -536,17 +535,17 @@ void main() {
                 ApplianceSegment(
                   value: 0,
                   label: Text('Light'),
-                  icon: Icon(Icons.light_mode),
+                  icon: Icon(LucideIcons.sun),
                 ),
                 ApplianceSegment(
                   value: 1,
                   label: Text('Dark'),
-                  icon: Icon(Icons.dark_mode),
+                  icon: Icon(LucideIcons.moon),
                 ),
                 ApplianceSegment(
                   value: 2,
                   label: Text('System'),
-                  icon: Icon(Icons.computer),
+                  icon: Icon(LucideIcons.monitor),
                 ),
               ],
               value: 0,
@@ -588,17 +587,17 @@ void main() {
             ApplianceSegment(
               value: 0,
               label: Text('Light'),
-              icon: Icon(Icons.light_mode),
+              icon: Icon(LucideIcons.sun),
             ),
             ApplianceSegment(
               value: 1,
               label: Text('Dark'),
-              icon: Icon(Icons.dark_mode),
+              icon: Icon(LucideIcons.moon),
             ),
             ApplianceSegment(
               value: 2,
               label: Text('System'),
-              icon: Icon(Icons.computer),
+              icon: Icon(LucideIcons.monitor),
             ),
           ],
           value: 0,
