@@ -421,16 +421,6 @@ class _RawNumberFieldState extends State<RawNumberField> {
     setState(() {});
   }
 
-  // The field's node, focused. A Tab that moves the browser's focus holds
-  // its key, and the entry takes that focus. A focus with no key held is not
-  // the keyboard's: the web engine gives one to a route's first node as the
-  // route opens, and the caret does not go to a field nobody asked for.
-  void _focusFromNode() {
-    if (HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty) {
-      _node.requestFocus();
-    }
-  }
-
   void _textChanged() {
     if (_controller.text.isEmpty != _wasEmpty || _unread != _wasUnread) {
       setState(() {});
@@ -644,9 +634,6 @@ class _RawNumberFieldState extends State<RawNumberField> {
         decreasedValue: down == null || empty ? null : say(down),
         onIncrease: up == null ? null : () => _step(1),
         onDecrease: down == null ? null : () => _step(-1),
-        // On the web this node is an input of the browser's, and a Tab stop
-        // there: a Tab that lands on it passes the focus to the entry.
-        onFocus: _enabled ? _focusFromNode : null,
       ),
       textDirection: Directionality.maybeOf(context),
       child: ExcludeFocus(
