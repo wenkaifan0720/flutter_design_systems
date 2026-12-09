@@ -7,10 +7,12 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
@@ -275,6 +277,8 @@ class _RawValueHandleState extends State<RawValueHandle> {
 
   bool _hovered = false;
   bool _focused = false;
+  // A field round it is in error ([RawInputDecorator.isErrorOf]).
+  bool _fieldError = false;
   // Shown as a browser's :focus-visible shows it (internal/focus_visible.dart).
   late final RawFocusShown _focus;
 
@@ -334,6 +338,7 @@ class _RawValueHandleState extends State<RawValueHandle> {
   void _sync(RawValueHandle? old) {
     final v = _controller.value;
     void put(WidgetState state, bool on) => on ? v.add(state) : v.remove(state);
+    put(WidgetState.error, _fieldError);
     final enabled = _enabled;
     if (old == null || (old.onChanged != null) != enabled) {
       put(WidgetState.disabled, !enabled);
@@ -361,6 +366,20 @@ class _RawValueHandleState extends State<RawValueHandle> {
   double get _page {
     final p = widget.pageStep ?? _range / 10;
     return p < _step ? _step : p;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final error = RawInputDecorator.isErrorOf(context);
+    if (error == _fieldError) return;
+    _fieldError = error;
+    _sync(widget);
+    // Told to the controller's listeners once the frame is built, as a
+    // change of the widget is.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _controller.value = Set.of(_controller.value);
+    });
   }
 
   // A dragged thumb crossing a division plays the haptic
@@ -487,6 +506,9 @@ class _RawValueHandleState extends State<RawValueHandle> {
       onIncrease: enabled && higher > v ? () => _set(higher) : null,
       onDecrease: enabled && lower < v ? () => _set(lower) : null,
       enabled: enabled,
+      validationResult: _fieldError
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,

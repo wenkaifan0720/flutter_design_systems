@@ -85,7 +85,8 @@ class RawSliderDetails {
   /// The slider's states: [WidgetState.disabled]; [WidgetState.hovered]
   /// while a pointer is over the slider; [WidgetState.focused] while the
   /// keyboard's focus shows on it; [WidgetState.pressed] and
-  /// [WidgetState.dragged] while a pointer holds it.
+  /// [WidgetState.dragged] while a pointer holds it; [WidgetState.error]
+  /// while a field round it is in error (RawInputDecorator.isErrorOf).
   final Set<WidgetState> states;
 
   /// Whether a pointer is over the thumb's box.
