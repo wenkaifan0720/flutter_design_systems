@@ -296,10 +296,7 @@ class GlossDataTable<R> extends StatelessWidget {
           if (row.selected) WidgetState.selected,
         });
         var plate = pressed
-            ? GlossSurfaceDecoration.well(
-                c,
-                radius: glossCorner(theme, RawCorner.medium, 10),
-              ).copyWith(lift: -0.6)
+            ? _pressedWell(c, glossCorner(theme, RawCorner.medium, 10))
             : row.selected
             ? GlossSurfaceDecoration(
                 top: glaze,
@@ -1425,10 +1422,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
         final keyed = states.contains(WidgetState.focused);
         final lit = states.contains(WidgetState.hovered);
         var plate = pressed
-            ? GlossSurfaceDecoration.well(
-                c,
-                radius: glossCorner(theme, RawCorner.medium, 10),
-              ).copyWith(lift: -0.6)
+            ? _pressedWell(c, glossCorner(theme, RawCorner.medium, 10))
             : item.selected
             ? GlossSurfaceDecoration(
                 top: glaze,
@@ -1585,4 +1579,17 @@ class GlossTree<T extends Object> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(StringProperty('semanticLabel', semanticLabel));
   }
+}
+
+// A row pressed in: a shallow well under the finger. By night a well darker
+// than the dark glass round it hardly shows, so it is glazed lighter, as the
+// glaze under a pointer is, keeping the well's rim and shade.
+GlossSurfaceDecoration _pressedWell(GlossColors c, double radius) {
+  final well = GlossSurfaceDecoration.well(
+    c,
+    radius: radius,
+  ).copyWith(lift: -0.6);
+  return c.brightness == Brightness.light
+      ? well
+      : well.glazed(Color.lerp(c.well, c.text, 0.14)!);
 }
