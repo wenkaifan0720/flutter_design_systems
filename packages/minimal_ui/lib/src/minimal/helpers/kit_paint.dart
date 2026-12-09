@@ -6,6 +6,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart'
     show DiagnosticPropertiesBuilder, DiagnosticsProperty, DoubleProperty;
 import 'package:flutter/widgets.dart';
+
+import 'pointer_tint.dart';
+
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
@@ -63,9 +66,10 @@ Color minimalPressColor(
 /// press colour at 8% while pressed ([minimalPressColor]), the focus ring
 /// while the keyboard is on it: [minimalRingFrame]'s, outside the edge past a
 /// gap of [gapColor] (the page's background when null), or inside the edge
-/// with [inside]. A hovering pointer changes nothing. Always a decoration, so
-/// a container that wears it never re-parents its child as the states
-/// change.
+/// with [inside]. Under a hovering pointer the press colour lies under that
+/// at shadcn's hover tint (the accent fill under a bare part, a filled one at
+/// 90%). Always a decoration, so a container that wears it never re-parents
+/// its child as the states change.
 ///
 /// The ring is the theme's [MinimalThemeData.ring] as given, at
 /// [MinimalThemeData.focusWidth] (none at 0); [backgroundColor] and
@@ -81,14 +85,20 @@ Decoration minimalStateLayer(
   Color? foregroundColor,
   Color? gapColor,
 }) {
+  final share =
+      (states.contains(WidgetState.hovered) &&
+              !states.contains(WidgetState.disabled)
+          ? minimalHoverShare(t, backgroundColor)
+          : 0.0) +
+      (MinimalKitStates(states).down ? 0.08 : 0.0);
   final wash =
       overlay ??
-      (MinimalKitStates(states).down
+      (share > 0
           ? minimalPressColor(
               t,
               backgroundColor: backgroundColor,
               foregroundColor: foregroundColor,
-            ).withValues(alpha: 0.08)
+            ).withValues(alpha: share)
           : null);
   if (MinimalKitStates(states).ring && !inside) {
     return minimalRingFrame(

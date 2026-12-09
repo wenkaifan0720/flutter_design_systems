@@ -18,6 +18,7 @@ import '../shapes.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
+import '../helpers/pointer_tint.dart';
 
 /// One option of a [MinimalRadioGroup]: the [value] it stands for, its
 /// [label], and a quiet [subtitle] under it.
@@ -168,30 +169,32 @@ class MinimalRadio extends StatelessWidget {
     }
 
     final press = onPressed;
-    final radio = MinimalPressable(
-      onPressed: press == null
-          ? null
-          : () {
-              HapticFeedback.selectionClick();
-              press();
-            },
-      // A mark leaves the press, the focus and the reading to its row.
-      enabled: _mark ?? press != null,
-      shape: own,
-      // A bare mark stands on its start keyline, its target growing
-      // toward the end (a list row's trailing slot says the end).
-      tapAlignment:
-          MinimalTapAlignment.maybeOf(context) ??
-          AlignmentDirectional.centerStart,
+    final radio = MinimalStillUnderPointer(
+      child: MinimalPressable(
+        onPressed: press == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                press();
+              },
+        // A mark leaves the press, the focus and the reading to its row.
+        enabled: _mark ?? press != null,
+        shape: own,
+        // A bare mark stands on its start keyline, its target growing
+        // toward the end (a list row's trailing slot says the end).
+        tapAlignment:
+            MinimalTapAlignment.maybeOf(context) ??
+            AlignmentDirectional.centerStart,
 
-      style: rest.press,
-      semanticLabel: semanticLabel,
-      checked: selected,
-      inMutuallyExclusiveGroup: true,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      builder: (context, states) =>
-          mark({...states, if (selected) WidgetState.selected}),
+        style: rest.press,
+        semanticLabel: semanticLabel,
+        checked: selected,
+        inMutuallyExclusiveGroup: true,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        builder: (context, states) =>
+            mark({...states, if (selected) WidgetState.selected}),
+      ),
     );
     return _mark == null ? radio : ExcludeSemantics(child: radio);
   }
@@ -517,7 +520,10 @@ class _OptionState<T> extends State<_Option<T>> {
           child: MergeSemantics(
             child: RawRadio<T>(
               value: option.value,
-              mouseCursor: WidgetStateMouseCursor.clickable,
+              // The arrow, as over every Minimal control but a link.
+              mouseCursor: const WidgetStatePropertyAll<MouseCursor>(
+                SystemMouseCursors.basic,
+              ),
               toggleable: false,
               focusNode: widget.focusNode ?? _node,
               autofocus: false,

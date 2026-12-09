@@ -279,32 +279,36 @@ class MinimalDialog extends StatelessWidget {
             if (!action.enabled) WidgetState.disabled,
           };
           // A button's face, its press wash and its ring as its pressable
-          // lays them, in the target a finger reaches.
-          return RawTapTargetPadding(
-            minSize: minimalRaisedTarget(context, so.tapTargetSize),
-            child: Opacity(
-              opacity: action.enabled ? 1 : t.disabledOpacity,
-              child: paint.box(
-                context,
-                states,
-                foregroundDecoration: minimalStateLayer(
-                  t,
-                  paint.rest.shape ?? t.shapes.small,
+          // lays them, in the target a finger reaches, under the arrow as
+          // every Minimal button is.
+          return MouseRegion(
+            cursor: SystemMouseCursors.basic,
+            child: RawTapTargetPadding(
+              minSize: minimalRaisedTarget(context, so.tapTargetSize),
+              child: Opacity(
+                opacity: action.enabled ? 1 : t.disabledOpacity,
+                child: paint.box(
+                  context,
                   states,
-                  backgroundColor: paint.rest.backgroundColor ?? paint.bg,
-                  foregroundColor: paint.rest.foregroundColor ?? paint.fg,
-                  gapColor: fill,
-                ),
-                content: (so, ink) => Align(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: minimalCapLabel(
-                    minimalText(
-                      action.labelWidget ?? Text(action.label),
-                      style: so.text(paint.type, ink),
-                      maxLines: 2,
-                      softWrap: true,
-                      textAlign: TextAlign.center,
+                  foregroundDecoration: minimalStateLayer(
+                    t,
+                    paint.rest.shape ?? t.shapes.small,
+                    states,
+                    backgroundColor: paint.rest.backgroundColor ?? paint.bg,
+                    foregroundColor: paint.rest.foregroundColor ?? paint.fg,
+                    gapColor: fill,
+                  ),
+                  content: (so, ink) => Align(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: minimalCapLabel(
+                      minimalText(
+                        action.labelWidget ?? Text(action.label),
+                        style: so.text(paint.type, ink),
+                        maxLines: 2,
+                        softWrap: true,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),

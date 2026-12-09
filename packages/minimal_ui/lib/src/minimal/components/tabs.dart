@@ -276,13 +276,18 @@ class _MinimalTabBarState extends State<MinimalTabBar>
       final selected = i == current;
       final count = counts?[i];
       final states = details.states;
+      // Under the pointer an idle tab's words take the text colour, as
+      // shadcn/ui's tab does (hover:text-foreground).
+      final hovered = enabled && states.contains(WidgetState.hovered);
       final so = RawStyleOf(styles, {
         if (selected) WidgetState.selected,
+        if (hovered) WidgetState.hovered,
         if (!enabled) WidgetState.disabled,
       });
       final quiet = so.foregroundColor ?? t.mutedForeground;
       final inkTo =
-          so.foregroundColor ?? (selected ? t.foreground : t.mutedForeground);
+          so.foregroundColor ??
+          (selected || hovered ? t.foreground : t.mutedForeground);
       Widget face = SizedBox(
         height: height,
         child: Stack(
@@ -456,6 +461,8 @@ class _MinimalTabBarState extends State<MinimalTabBar>
                   // The tabs keep their own widths: in the scroll's unbounded
                   // width, ui_core's bar shares none out.
                   child: RawTabBar(
+                    // The arrow, as over every Minimal control but a link.
+                    mouseCursor: SystemMouseCursors.basic,
                     controller: _controller,
                     tabs: [
                       for (var i = 0; i < tabs.length; i++)

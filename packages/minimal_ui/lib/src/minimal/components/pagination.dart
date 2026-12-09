@@ -13,6 +13,7 @@ import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
 import '../helpers/cap_label.dart';
+import '../helpers/pointer_tint.dart';
 import '../helpers/controls.dart';
 import '../helpers/kit_paint.dart';
 import '../helpers/styled.dart';
@@ -397,6 +398,8 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
   }
 
   bool _focus = false;
+  bool _over = false;
+  bool _down = false;
 
   void _step(int by) {
     final next = widget.page + by;
@@ -511,6 +514,7 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
       child: ExcludeSemantics(
         child: FocusableActionDetector(
           onFocusChange: _shown.onFocusChange,
+          // A value a click sets, as a slider's track: the click cursor.
           mouseCursor: SystemMouseCursors.click,
           shortcuts: minimalSeekShortcuts,
           actions: <Type, Action<Intent>>{
@@ -532,18 +536,38 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
           child: MinimalTapBand(
             childWidth: count * _pitch,
             child: Builder(
-              builder: (context) => GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (d) => _tapAt(d.localPosition, rtl),
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: minimalRingFrame(
-                    shape,
-                    ring: _focus ? t.ring : null,
-                    gapColor: minimalBackgroundColor(context),
-                    width: t.focusWidth,
+              // A pointer can hover even when touch was the last input, as
+              // over a MinimalPressable.
+              builder: (context) => MouseRegion(
+                onEnter: (_) => setState(() => _over = true),
+                onExit: (_) => setState(() => _over = false),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (_) => setState(() => _down = true),
+                  onTapCancel: () => setState(() => _down = false),
+                  onTapUp: (d) {
+                    setState(() => _down = false);
+                    _tapAt(d.localPosition, rtl);
+                  },
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: minimalRingFrame(
+                      shape,
+                      // The run answers the pointer as a bare button does:
+                      // the hover tint under it, the press wash over that.
+                      overlayColor: _over || _down
+                          ? minimalPressColor(t).withValues(
+                              alpha:
+                                  (_over ? minimalHoverShare(t, null) : 0.0) +
+                                  (_down ? 0.08 : 0.0),
+                            )
+                          : null,
+                      ring: _focus ? t.ring : null,
+                      gapColor: minimalBackgroundColor(context),
+                      width: t.focusWidth,
+                    ),
+                    child: dots,
                   ),
-                  child: dots,
                 ),
               ),
             ),

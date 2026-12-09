@@ -358,7 +358,10 @@ class _ChoiceRadioState<T> extends State<_ChoiceRadio<T>> {
           child: MergeSemantics(
             child: RawRadio<T>(
               value: widget.value,
-              mouseCursor: WidgetStateMouseCursor.clickable,
+              // The arrow, as over every Minimal control but a link.
+              mouseCursor: const WidgetStatePropertyAll<MouseCursor>(
+                SystemMouseCursors.basic,
+              ),
               toggleable: true,
               focusNode: _node,
               autofocus: widget.autofocus,

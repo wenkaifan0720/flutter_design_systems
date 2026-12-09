@@ -271,6 +271,8 @@ RawCommandPalette _palette(
     MediaQuery.sizeOf(context).height * _CommandMetrics.listShare,
   );
   return RawCommandPalette(
+    // The arrow, as over every Minimal control but a link.
+    mouseCursor: SystemMouseCursors.basic,
     commands: [for (final a in actions) a._design()],
     controller: controller,
     onSelected: onSelected,

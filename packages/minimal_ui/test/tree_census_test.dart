@@ -119,9 +119,9 @@ void main() {
               final texts = [
                 for (final l in _labels) tester.getRect(find.text(l)),
               ];
-              // Minimal's rows wash on a press and ring for the keyboard; the
-              // selected row is said in type (its words at medium weight),
-              // and a hover draws nothing, as on every Minimal row.
+              // Minimal's rows tint under the pointer, wash on a press and
+              // ring for the keyboard; the selected row is said in type (its
+              // words at medium weight).
               final ringed = plain(depth) != before;
               final typed = weight(depth) != beforeWeight;
               for (var d = 0; d < 3; d++) {
@@ -140,8 +140,8 @@ void main() {
               }
               expect(
                 ringed,
-                state.endsWith('focus'),
-                reason: '$state ring on depth $depth',
+                state.endsWith('focus') || state == 'hover',
+                reason: '$state ring or tint on depth $depth',
               );
               expect(
                 typed,

@@ -11,8 +11,10 @@ import '../helpers/tap_band.dart';
 
 /// Adds keyboard, pointer and screen reader support to a custom control.
 ///
-/// Enter, Space and a tap invoke [onPressed]. A pressed control takes a
-/// light overlay. Keyboard focus draws a 2 px outline using the theme’s accent.
+/// Enter, Space and a tap invoke [onPressed]. Under the pointer the control
+/// takes shadcn/ui's hover tint (the quiet fill under a bare or bordered
+/// control, a filled one at 90%) and keeps the arrow cursor (a [link] shows
+/// the hand); a pressed control takes a light overlay over that. Keyboard focus draws a 2 px outline using the theme’s accent.
 /// [shape] or [radius] determines both outlines. Supply [backgroundColor] and
 /// [foregroundColor] for a coloured control so the press keeps its label's
 /// contrast.
@@ -97,8 +99,8 @@ class MinimalPressable extends StatefulWidget {
   final OutlinedBorder? shape;
 
   /// The part's style, of which this reads two slots for the control's
-  /// states: `overlay` (the overlay; the look's is the text colour at 8% while
-  /// pressed, nothing hovered) and `shape` (wins over [shape]).
+  /// states: `overlay` (the overlay; the look's is the hover tint, and the
+  /// text colour at 8% over it while pressed) and `shape` (wins over [shape]).
   /// It also reads `borderRadius`, `corners` and `tapTargetSize`.
   /// `side` doesn't apply: a press draws no border of its own (its ring is the
   /// theme's focus ring); the part it wraps draws the border.
@@ -332,7 +334,9 @@ class _MinimalPressableState extends State<MinimalPressable> {
           autofocus: widget.autofocus,
           enabled: enabled,
           includeFocusSemantics: widget.focusable,
-          mouseCursor: enabled
+          // The arrow, as shadcn/ui's buttons keep it; the hand is a
+          // link's.
+          mouseCursor: enabled && widget.link
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,
           onFocusChange: _shown.onFocusChange,
@@ -362,7 +366,11 @@ class _MinimalPressableState extends State<MinimalPressable> {
             onTapUp: enabled ? (_) => _setDown(false) : null,
             onTapCancel: enabled ? () => _setDown(false) : null,
             child: MinimalPressFeedback(
-              states: states,
+              // A link stays untinted under the pointer: its underline
+              // answers.
+              states: widget.link
+                  ? states.difference(const {WidgetState.hovered})
+                  : states,
               enabled: enabled,
               pressed: enabled && _down,
               focused: _focus && enabled,

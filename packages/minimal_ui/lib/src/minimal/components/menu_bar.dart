@@ -244,6 +244,8 @@ class MinimalMenuBar extends StatelessWidget {
       // A style's widths hold the bar.
       child: strip.sizedAcross(
         RawMenuBar(
+          // The arrow, as over every Minimal control but a link.
+          mouseCursor: SystemMouseCursors.basic,
           menus: [for (final m in menus) m._design(context)],
           semanticLabel:
               semanticLabel ?? MinimalLocalizations.of(context).menuBar,

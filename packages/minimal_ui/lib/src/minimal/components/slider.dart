@@ -220,6 +220,9 @@ class _MinimalSliderState extends State<MinimalSlider> {
   }
 
   bool _down = false;
+
+  // The pointer is over the thumb.
+  bool _over = false;
   bool _focus = false;
 
   /// The value while a gesture holds the thumb.
@@ -371,9 +374,14 @@ class _MinimalSliderState extends State<MinimalSlider> {
                       fill: so.backgroundColor ?? t.primary,
                       tick: t.textTertiary,
                       thumb: so.foregroundColor ?? t.card,
+                      // Held, the fill's halo; under the pointer the ring
+                      // at half strength, as shadcn/ui's thumb wears it
+                      // (hover:ring-4 ring-ring/50).
                       halo: _down
                           ? so.resolvedOverlayColor ??
                                 t.primary.withValues(alpha: 0.16)
+                          : _over && enabled
+                          ? t.ring.withValues(alpha: t.ring.a * 0.5)
                           : null,
                       ring: _focus ? t.ring : null,
                       ringWidth: t.focusWidth,
@@ -389,7 +397,11 @@ class _MinimalSliderState extends State<MinimalSlider> {
                     width: knob,
                     top: 0,
                     bottom: 0,
-                    child: MouseRegion(cursor: _cursor(thumb: true)),
+                    child: MouseRegion(
+                      cursor: _cursor(thumb: true),
+                      onEnter: (_) => setState(() => _over = true),
+                      onExit: (_) => setState(() => _over = false),
+                    ),
                   ),
                 ],
               ),
@@ -557,7 +569,8 @@ class _TrackPainter extends CustomPainter {
   final Color tick;
   final Color thumb;
 
-  /// The pressed halo around the thumb, while a finger holds it.
+  /// The halo around the thumb: while a finger holds it, or the pointer is
+  /// over it.
   final Color? halo;
 
   /// The keyboard focus ring around the thumb.

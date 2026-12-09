@@ -82,28 +82,36 @@ class MinimalLink extends StatelessWidget {
         so.foregroundColor ?? (live ? t.primaryText : t.mutedForeground);
     final layered = so.textStyle;
     final own = textStyle ?? t.body;
-    final base = (layered == null ? own : own.merge(layered)).copyWith(
-      color: ink,
-      decoration: live ? TextDecoration.underline : TextDecoration.none,
-      decorationColor: ink.withValues(alpha: 0.5),
-      decorationThickness: 1,
-    );
-    final words = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(child: minimalText(label, style: base)),
-        if (external) ...[
-          const SizedBox.square(dimension: MinimalSpacing.s2),
-          // Out and onward: it points up and to the line's end, so right
-          // to left it mirrors.
-          MinimalIcon(
-            LucideIcons.arrowUpRightDir,
-            size: so.iconSize ?? (base.fontSize ?? 14) * 0.95,
-            color: so.iconColor ?? ink,
-          ),
-        ],
-      ],
-    );
+    // The underline stands at half the ink at rest and firms to the whole
+    // of it under the pointer (shadcn/ui's link answers with its underline).
+    Widget words(Set<WidgetState> states) {
+      final over = live && states.contains(WidgetState.hovered);
+      final base = (layered == null ? own : own.merge(layered)).copyWith(
+        color: ink,
+        decoration: live ? TextDecoration.underline : TextDecoration.none,
+        decorationColor: ink.withValues(alpha: over ? 1 : 0.5),
+        decorationThickness: 1,
+      );
+      return so.sized(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: minimalText(label, style: base)),
+            if (external) ...[
+              const SizedBox.square(dimension: MinimalSpacing.s2),
+              // Out and onward: it points up and to the line's end, so right
+              // to left it mirrors.
+              MinimalIcon(
+                LucideIcons.arrowUpRightDir,
+                size: so.iconSize ?? (base.fontSize ?? 14) * 0.95,
+                color: so.iconColor ?? ink,
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
     // The link role rides the pressable's own node, the one that holds the
     // words, so a screen reader says "Terms, link". With no action the words
     // keep the room the target took, so switching it off moves nothing.
@@ -121,7 +129,7 @@ class MinimalLink extends StatelessWidget {
       outset:
           so.paddingIn(context) ??
           const EdgeInsets.symmetric(horizontal: MinimalSpacing.s2),
-      child: so.sized(words),
+      builder: (context, states) => words(states),
     );
     return live ? link : RawTapTargetPadding(child: link);
   }

@@ -6,7 +6,8 @@
 //   widget in neither fails the test, so it can't slip through;
 // - a nested outline is the outer one moved by one constant distance, measured on the path;
 // - no text falls back to Flutter's unstyled double underline;
-// - a hovering pointer changes nothing on the controls it lists, and every pressable shows the click cursor;
+// - under a hovering pointer the parts ui_core presses take shadcn/ui's tint as a MinimalPressable does, the rest it
+//   lists stay as they are, and every pressable shows the arrow cursor (a link the hand);
 // - in the state matrix every pressed, disabled and error cell differs from idle pixel for pixel at idle's size (an
 //   error may add its message below), a part with a chosen face pressed on its chosen item as well as off;
 // - labels in a row of controls share one centre line.
@@ -944,7 +945,18 @@ void main() {
     });
   });
 
-  group('a hovering pointer changes nothing', () {
+  group('under a hovering pointer', () {
+    // The pointer rests on each part's middle: a day, a row, a top item, a
+    // split button's half or the run of page dots there takes shadcn/ui's
+    // tint.
+    const tinted = {
+      'MinimalCalendar',
+      'MinimalDataTable',
+      'MinimalMenuBar',
+      'MinimalPageDots',
+      'MinimalSplitButton',
+      'MinimalTreeView',
+    };
     final parts = <String, Widget>{
       for (final name in const [
         'MinimalChip',
@@ -1013,7 +1025,10 @@ void main() {
       ),
     };
     for (final MapEntry(key: name, value: part) in parts.entries) {
-      testWidgets(name, (tester) async {
+      final takes = tinted.contains(name);
+      testWidgets('$name ${takes ? 'takes the tint' : 'stays as it is'}', (
+        tester,
+      ) async {
         await tester.pumpWidget(_host(RepaintBoundary(child: part), _look));
         await tester.pump(const Duration(milliseconds: 300));
         final box = tester.renderObject(
@@ -1030,7 +1045,7 @@ void main() {
         addTearDown(mouse.removePointer);
         await mouse.moveTo(tester.getCenter(find.byKey(_part)));
         await tester.pump(const Duration(milliseconds: 300));
-        expect(_record(box), idle);
+        expect(_record(box), takes ? isNot(idle) : idle);
       });
     }
   });
@@ -1459,7 +1474,8 @@ void main() {
     }
   });
 
-  testWidgets('every pressable shows the click cursor', (tester) async {
+  // The arrow, as shadcn/ui's buttons keep it; the hand is a link's.
+  testWidgets('every pressable shows the arrow cursor', (tester) async {
     for (final MapEntry(key: name, value: c) in _framed.entries) {
       if (!c.highlight) continue;
       await tester.pumpWidget(_host(c.build(), _look));
@@ -1471,7 +1487,13 @@ void main() {
             )
             .first,
       );
-      expect(detector.mouseCursor, SystemMouseCursors.click, reason: name);
+      expect(
+        detector.mouseCursor,
+        name == 'MinimalLink'
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        reason: name,
+      );
     }
   });
 

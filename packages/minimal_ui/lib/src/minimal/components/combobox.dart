@@ -292,7 +292,6 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
             RawWidgetsLocalizations.of(context).searchFailedMessage,
           ),
           MouseRegion(
-            cursor: SystemMouseCursors.click,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: failed.retry,

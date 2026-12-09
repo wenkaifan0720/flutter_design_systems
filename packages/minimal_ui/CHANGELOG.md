@@ -1,3 +1,13 @@
+## 5.0.1
+
+- Controls answer the pointer as shadcn/ui's do. A bare or a bordered button, a chip, a toggle, a navigation item, a
+  row, a day and the parts like them take the accent tint under the pointer, and a filled button stands at 90%. An
+  idle tab's words take the text colour, and a link's underline firms. A checkbox, a radio, a switch and a text field
+  stay as they are, as shadcn/ui's do. A part's `overlay` style still replaces the tint.
+- A slider's thumb wears shadcn/ui's ring under the pointer, and the page dots take the tint and show a press.
+- Buttons and the controls like them keep the arrow cursor, as shadcn/ui's do; a link shows the hand. A slider's
+  track and the page dots keep the click cursor, and a thumb its grab.
+
 ## 5.0.0
 
 Minimal stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words or widgets

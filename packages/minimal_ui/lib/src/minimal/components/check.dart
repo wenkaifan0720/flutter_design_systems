@@ -8,6 +8,7 @@ import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
 import '../theme.dart';
 import 'pressable.dart';
+import '../helpers/pointer_tint.dart';
 
 /// Minimal's checkbox: a 16 px square with small corners that fills with
 /// the accent and a drawn tick when [value] is true — a checklist item, an
@@ -79,30 +80,32 @@ class MinimalCheckbox extends StatelessWidget {
     final layers = <MinimalStyle?>[style, t.components.checkbox];
     final rest = RawStyleOf(layers, const {});
     final box = rest.boxSize(Size.square(size));
-    return MinimalPressable(
-      onPressed: onChanged == null
-          ? null
-          : () {
-              HapticFeedback.selectionClick();
-              onChanged(!value);
-            },
-      enabled: onChanged != null,
-      shape: _outline(t, rest, box),
-      // A bare mark stands on its start keyline, its target growing
-      // toward the end (a list row's trailing slot says the end).
-      tapAlignment:
-          MinimalTapAlignment.maybeOf(context) ??
-          AlignmentDirectional.centerStart,
-      style: rest.press,
-      semanticLabel: semanticLabel,
-      checked: value,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      builder: (context, states) => _CheckFace(
-        value: value,
-        box: box,
-        layers: layers,
-        states: {...states, if (value) WidgetState.selected},
+    return MinimalStillUnderPointer(
+      child: MinimalPressable(
+        onPressed: onChanged == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onChanged(!value);
+              },
+        enabled: onChanged != null,
+        shape: _outline(t, rest, box),
+        // A bare mark stands on its start keyline, its target growing
+        // toward the end (a list row's trailing slot says the end).
+        tapAlignment:
+            MinimalTapAlignment.maybeOf(context) ??
+            AlignmentDirectional.centerStart,
+        style: rest.press,
+        semanticLabel: semanticLabel,
+        checked: value,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        builder: (context, states) => _CheckFace(
+          value: value,
+          box: box,
+          layers: layers,
+          states: {...states, if (value) WidgetState.selected},
+        ),
       ),
     );
   }

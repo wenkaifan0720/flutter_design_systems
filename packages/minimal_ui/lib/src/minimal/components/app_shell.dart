@@ -180,6 +180,8 @@ class MinimalAppShell extends StatelessWidget {
             _navigation(context, details, wide: wide);
         return branches == null
             ? RawAdaptiveShell(
+                // The arrow, as over every Minimal control but a link.
+                mouseCursor: SystemMouseCursors.basic,
                 destinations: places,
                 selectedIndex: selectedIndex,
                 onDestinationSelected: onDestinationSelected,
@@ -189,6 +191,7 @@ class MinimalAppShell extends StatelessWidget {
                 body: body!,
               )
             : RawAdaptiveShell.branches(
+                mouseCursor: SystemMouseCursors.basic,
                 destinations: places,
                 selectedIndex: selectedIndex,
                 onDestinationSelected: onDestinationSelected,

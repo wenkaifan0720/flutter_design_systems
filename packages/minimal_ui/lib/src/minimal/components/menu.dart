@@ -506,6 +506,8 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
     final enabled = widget.items.isNotEmpty;
     final choosing = widget.items.any((item) => item.selected);
     return RawContextMenu(
+      // The arrow, as over every Minimal control but a link.
+      mouseCursor: SystemMouseCursors.basic,
       menuChildren: enabled ? _entries(context) : const [],
       semanticLabel: widget.label,
       itemBuilder: (context, entry, level, states) {

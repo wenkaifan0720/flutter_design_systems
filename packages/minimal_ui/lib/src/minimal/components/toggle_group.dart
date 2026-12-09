@@ -238,6 +238,8 @@ class MinimalToggleGroup<T> extends StatelessWidget {
     }
 
     final group = RawSegmentedButton<T>(
+      // The arrow, as over every Minimal control but a link.
+      mouseCursor: SystemMouseCursors.basic,
       options: [for (final item in items) item.value],
       selected: selected,
       onSelectionChanged: onSelectionChanged,

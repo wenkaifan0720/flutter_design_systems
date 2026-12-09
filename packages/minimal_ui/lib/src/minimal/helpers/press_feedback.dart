@@ -8,11 +8,13 @@ import 'package:ui_core/ui_core.dart';
 import '../component_themes.dart';
 import 'kit_paint.dart';
 import 'menu_keys.dart';
+import 'pointer_tint.dart';
 import 'styled.dart';
 import '../theme.dart';
 
 /// [child] wearing a Minimal press's feedback for its state: dimmed while it
-/// is not [enabled], overlaid in its press colour while [pressed], ringed while
+/// is not [enabled], tinted while the pointer is over it (its [states] say
+/// hovered), overlaid in its press colour while [pressed], ringed while
 /// [focused] (unless the row it stands in paints the keyboard's place). Over
 /// its own box, or with [outset] over that box grown by the outset.
 ///
@@ -95,15 +97,24 @@ class MinimalPressFeedback extends StatelessWidget {
     // The ring, unless the row it presses paints the keyboard's place (an
     // open menu's item, on the muted fill).
     final ringed = focused && enabled && !MinimalPaintsFocus.of(context);
-    // The look's overlay: the press colour at 8% while pressed. Hover leaves
-    // the control as it is; an app's overlay may say otherwise.
+    // The look's overlay: the press colour at 8% while pressed, over
+    // shadcn's hover tint while the pointer is on it (the accent fill under
+    // a bare part, a filled one at 90%); an app's overlay may say otherwise.
+    final hovered =
+        enabled &&
+        states.contains(WidgetState.hovered) &&
+        !MinimalStillUnderPointer.of(context);
     final wash =
         so.overlayColor?.resolve(states) ??
         minimalPressColor(
           t,
           backgroundColor: backgroundColor,
           foregroundColor: foregroundColor,
-        ).withValues(alpha: enabled && pressed ? 0.08 : 0.0);
+        ).withValues(
+          alpha:
+              (hovered ? minimalHoverShare(t, backgroundColor) : 0.0) +
+              (enabled && pressed ? 0.08 : 0.0),
+        );
     return AnimatedOpacity(
       opacity: enabled ? 1 : t.disabledOpacity,
       duration: MinimalMotion.of(context).fast,
