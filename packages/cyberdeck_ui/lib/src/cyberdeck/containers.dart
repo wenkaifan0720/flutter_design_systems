@@ -694,6 +694,10 @@ class CyberdeckScrollArea extends StatefulWidget {
 class _CyberdeckScrollAreaState extends State<CyberdeckScrollArea> {
   ScrollController? _own;
 
+  // Whether the keys hold the area: the frame is built with it, and the
+  // thumb, laid out after the frame, reads it.
+  bool _keyed = false;
+
   ScrollController get _controller =>
       widget.controller ?? (_own ??= ScrollController());
 
@@ -712,21 +716,25 @@ class _CyberdeckScrollAreaState extends State<CyberdeckScrollArea> {
       controller: _controller,
       visibility: widget.visibility,
       thickness: layered.side?.width ?? 10,
-      // The keys on the area: pips stand at its corners.
-      frameBuilder: (context, states, area) => CyberdeckPips(
-        shown: states.contains(WidgetState.focused),
-        color: c.focus,
-        border: const RoundedRectangleBorder(),
-        spec: const CyberdeckPipSpec.cut(10),
-        child: area,
-      ),
+      // The keys on the area: pips stand at its corners, and the thumb the
+      // arrows move lights.
+      frameBuilder: (context, states, area) {
+        _keyed = states.contains(WidgetState.focused);
+        return CyberdeckPips(
+          shown: _keyed,
+          color: c.focus,
+          border: const RoundedRectangleBorder(),
+          spec: const CyberdeckPipSpec.cut(10),
+          child: area,
+        );
+      },
       trackBuilder: (context, details) =>
           ColoredBox(color: layered.backgroundColor ?? c.well),
       thumbBuilder: (context, details) {
         final active =
+            _keyed ||
             details.states.contains(WidgetState.dragged) ||
-            details.states.contains(WidgetState.hovered) ||
-            details.states.contains(WidgetState.focused);
+            details.states.contains(WidgetState.hovered);
         return ColoredBox(
           color: cyberdeckOverlay(
             layered,

@@ -455,8 +455,8 @@ void main() {
     });
   }
   for (final brightness in Brightness.values) {
-    testWidgets('a scroll area is pipped at its corners while the keys hold it '
-        '(${brightness.name})', (tester) async {
+    testWidgets('a scroll area is pipped at its corners and lights its thumb '
+        'while the keys hold it (${brightness.name})', (tester) async {
       final scroll = ScrollController();
       addTearDown(scroll.dispose);
       await _show(
@@ -481,9 +481,16 @@ void main() {
       );
       final area = find.byType(CyberdeckScrollArea);
       final rest = await paintOf(tester, area);
+      // The bar's track, then its thumb.
+      final thumb = find
+          .descendant(of: area, matching: find.byType(ColoredBox))
+          .last;
+      final dim = await paintOf(tester, thumb, around: 0);
       await tab(tester);
       final keyed = (await paintOf(tester, area)).since(rest);
       expect(keyed.over24, greaterThan(40), reason: '$keyed');
+      final lit = (await paintOf(tester, thumb, around: 0)).since(dim);
+      expect(lit.drawn, isTrue, reason: '$lit');
     });
   }
 }

@@ -18,7 +18,8 @@
   showed nothing.
 - The grip of a reorderable list's row is pipped while the keyboard holds it. Only its dots took the focus colour,
   too small a mark to find.
-- A scroll area shows the keyboard: pips stand at its corners while the keys hold it. Its Tab stop showed nothing.
+- A scroll area shows the keyboard: pips stand at its corners and its thumb lights while the keys hold it. Its Tab
+  stop showed nothing.
 - On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
   cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
   page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
