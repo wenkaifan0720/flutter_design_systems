@@ -295,9 +295,9 @@ class _ReorderHandle extends StatefulWidget {
 }
 
 class _ReorderHandleState extends State<_ReorderHandle> {
-  late final RawFocusShown _shown = RawFocusShown((shown) {
-    if (mounted && shown != _focused) setState(() => _focused = shown);
-  });
+  // Made with the handle, not at its first focus: it hears which input came
+  // last from then on, the key that brings the focus too.
+  late final RawFocusShown _shown;
   FocusNode? _node;
   bool _focused = false;
   bool _hovered = false;
@@ -306,6 +306,9 @@ class _ReorderHandleState extends State<_ReorderHandle> {
   @override
   void initState() {
     super.initState();
+    _shown = RawFocusShown((shown) {
+      if (mounted && shown != _focused) setState(() => _focused = shown);
+    });
     FocusManager.instance.addHighlightModeListener(_highlightChanged);
   }
 

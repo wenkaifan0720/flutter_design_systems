@@ -262,15 +262,21 @@ class _RawScrollAreaState extends State<RawScrollArea> {
   bool _scrolling = false;
   bool _hovered = false;
   bool _dragging = false;
-  // The area's focus, shown as a browser's :focus-visible shows it.
+  // The area's focus, shown as a browser's :focus-visible shows it. Made
+  // with the area, not at its first focus: it hears which input came last
+  // from then on, the key that brings the focus too.
   bool _focused = false;
-  late final RawFocusShown _focus = RawFocusShown(
-    (on) => setState(() => _focused = on),
-  );
+  late final RawFocusShown _focus;
   Timer? _hide;
 
   ScrollPosition? get _position =>
       widget.controller.hasClients ? widget.controller.position : null;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus = RawFocusShown((on) => setState(() => _focused = on));
+  }
 
   @override
   void dispose() {
@@ -489,7 +495,7 @@ class _RawScrollAreaState extends State<RawScrollArea> {
         // The named area says it is a tab stop, and when it has the focus.
         includeSemantics: widget.focusable,
         onKeyEvent: _key,
-        onFocusChange: (on) => _focus.onFocusChange(on),
+        onFocusChange: _focus.onFocusChange,
         child: Builder(
           builder: (context) =>
               widget.frameBuilder?.call(context, {

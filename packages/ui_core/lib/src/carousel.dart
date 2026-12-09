@@ -475,11 +475,11 @@ class _RawCarouselState extends State<RawCarousel> {
   bool _hovered = false;
   bool _dragging = false;
   bool _focusWithin = false;
-  // The slides' focus, shown as a browser's :focus-visible shows it.
+  // The slides' focus, shown as a browser's :focus-visible shows it. Made
+  // with the carousel, not at its first focus: it hears which input came
+  // last from then on, the key that brings the focus too.
   bool _focused = false;
-  late final RawFocusShown _focus = RawFocusShown(
-    (on) => setState(() => _focused = on),
-  );
+  late final RawFocusShown _focus;
   Timer? _timer;
 
   bool get _still => rawReduceMotionOf(context);
@@ -495,6 +495,7 @@ class _RawCarouselState extends State<RawCarousel> {
   @override
   void initState() {
     super.initState();
+    _focus = RawFocusShown((on) => setState(() => _focused = on));
     widget.controller?._carousels.add(this);
   }
 

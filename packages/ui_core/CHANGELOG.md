@@ -1,7 +1,7 @@
 ## 3.3.1
 
-Fixed; nothing breaks, and no API is added. Two faults that show on the web, where the engine turns the semantics
-tree into the page's own elements, and one in a calendar's focus.
+Fixed; nothing breaks, and no API is added. Faults in where the pointer's cursor and the keyboard's focus show, most
+of them on the web, where the engine turns the semantics tree into the page's own elements.
 
 - A slider, a range slider, a split view's divider, a wheel picker, a rating, a colour area, a date or time field's
   part, a chart and a sheet's drag handle show the cursor they ask for on the web with semantics on. The engine lays
@@ -17,6 +17,17 @@ tree into the page's own elements, and one in a calendar's focus.
   the grid (a header's arrow) the day stayed highlighted, so two parts read focused; now the arrow alone does, as in
   Material's `CalendarDatePicker`. The grid's keys (the arrows, Home, End, Page Up and Page Down, Enter and Space) are
   its own too: pressed on a header's arrow they no longer move a day that is not shown as the keyboard's.
+- A carousel and a scroll area show the focus the first Tab brings them. Each made what hears the input
+  (`RawFocusShown`) at its first focus, after the key that brought it: on a page where no other part was hearing,
+  that Tab went unheard and the slides or the area showed nothing until the next key, and a click's focus could show.
+  Both make it as they mount. `RawFocusShown`'s example makes it in `initState`, and says why.
+- A rating's and a chart's `WidgetState.focused` (`RawRating`, `RawChart`, `RawPieChart`) is on while their focus
+  shows, as every other part's: after a key, not after a pointer's press. They followed the node's focus alone, so a
+  focus that came with no key showed: on the web, a click on the page showed the focus of a rating that the browser's
+  focus rested on.
+- A one-time code (`RawOtpField`) takes the focus a browser or a screen reader gives its node, as a text field does:
+  its node has the focus action. On the web the browser's focus rests on the node's own input as a route opens, or
+  after a Tab of the browser's; what was typed there stayed in that input and never reached the code.
 
 ## 3.3.0
 

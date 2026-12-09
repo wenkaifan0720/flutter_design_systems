@@ -516,6 +516,18 @@ class _RawOtpFieldState extends State<RawOtpField> {
     _editable.currentState?.requestKeyboard();
   }
 
+  // The focus a browser or a screen reader gives the node is the input's,
+  // as a text field's: on the web the browser's focus rests on the node's
+  // own input (as a route opens, or by a Tab of the browser's), and what is
+  // typed there reaches the code only once the input has the app's focus.
+  void _focusedFromNode() {
+    if (_focus.canRequestFocus && !_focus.hasFocus) {
+      _focus.requestFocus();
+    } else {
+      _editable.currentState?.requestKeyboard();
+    }
+  }
+
   /// Opens the [RawOtpField.contextMenuBuilder] menu at [position] (global)
   /// with Paste, when the clipboard holds text.
   Future<void> _openMenu(Offset position) async {
@@ -623,6 +635,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
             widget.semanticLabel ??
             RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
         onTap: widget.enabled ? _tapped : null,
+        onFocus: widget.enabled ? _focusedFromNode : null,
         maxValueLength: c.length,
         currentValueLength: c.value.length,
         validationResult: widget.isError
