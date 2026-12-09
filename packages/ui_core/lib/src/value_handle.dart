@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'haptics.dart';
+import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'pressable.dart' show RawButton;
 
@@ -288,6 +289,7 @@ class _RawValueHandleState extends State<RawValueHandle> {
     });
     _controller.addListener(_changed);
     _sync(null);
+    RawRangeCursor.ensure();
   }
 
   @override

@@ -22,6 +22,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'haptics.dart';
+import 'internal/range_cursor.dart';
 import 'motion.dart';
 
 /// One column of a [RawPicker]: its rows, their names and which of
@@ -488,6 +489,7 @@ class _RawWheelPickerState extends State<RawPicker> {
     super.initState();
     _columns = _columnsFor(widget.selection);
     _sizeTo(widget.selection);
+    RawRangeCursor.ensure();
   }
 
   List<RawPickerColumn> _columnsFor(List<int> selection) {

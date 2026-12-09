@@ -26,6 +26,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'quiet_focus.dart';
+import 'range_cursor.dart';
 
 /// How the primary focus arrived.
 enum RawFocusArrival {
@@ -147,6 +148,11 @@ abstract final class RawFocusVisible {
   /// that lives on (App Preview's) neither meets the last page's
   /// registration nor leaves its own.
   static RawFocusHearing hold() {
+    // Whatever built a part that says increase and decrease, ui_core's own
+    // or a design system's slider, on the web it lies under the engine's
+    // range input: the page takes the rule that shows the part's cursor
+    // there as the first part that shows a focus mounts.
+    RawRangeCursor.ensure();
     _input(FocusManager.instance);
     final hearing = _hearing ??= RawFocusHearing._().._start();
     hearing._holds++;

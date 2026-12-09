@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 import 'chart_scale.dart';
 import 'date_field.dart' show RawTimeOfDay;
 import 'internal/announce.dart';
+import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
@@ -550,7 +551,10 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
 
   void clearPick();
 
-  void initPicking() => _node.addListener(_focusChanged);
+  void initPicking() {
+    _node.addListener(_focusChanged);
+    RawRangeCursor.ensure();
+  }
 
   void updatePicking(FocusNode? oldNode) {
     if (oldNode == givenNode) return;
