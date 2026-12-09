@@ -16,6 +16,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
+import 'shared/mound.dart';
 
 /// The inset between a slab or a groove and the keys in it, all round.
 const double _inset = 4;
@@ -169,32 +170,18 @@ class _Seam extends StatelessWidget {
   }
 }
 
-// The face of a part of a slab: bare at rest, a faint dent under the
-// pointer, a soft well pressed in under a press, a rim under focus.
+// The face of a part of a slab: bare at rest, a low mound under the
+// pointer, sunk into a dent under a press, a rim under focus.
 ClaySurfaceDecoration _dent(
   ClayColors c,
   Set<WidgetState> states,
   double radius,
   Color? on, {
   OutlinedBorder? shape,
-}) {
-  final well = ClaySurfaceDecoration.well(
-    c,
-    color: on == null ? null : Color.lerp(on, c.shadeOf(on), 0.12),
-    radius: radius,
-  );
-  final pressed = states.contains(WidgetState.pressed);
-  final hovered = states.contains(WidgetState.hovered);
-  final show = pressed ? 1.0 : (hovered ? 0.45 : 0.0);
-  return well.copyWith(
-    shape: shape,
-    color: well.color.withValues(alpha: well.color.a * show),
-    lightOpacity: well.lightOpacity * show,
-    shadeOpacity: well.shadeOpacity * show * (pressed ? 1.3 : 1),
-    focus: states.contains(WidgetState.focused) ? 1 : 0,
-    focusColor: on == null ? null : c.onColor(on),
-  );
-}
+}) => clayMound(c, states, radius: radius, color: on, shape: shape).copyWith(
+  focus: states.contains(WidgetState.focused) ? 1 : 0,
+  focusColor: on == null ? c.focus : c.onColor(on),
+);
 
 class _DentKey extends StatelessWidget {
   const _DentKey({
@@ -461,11 +448,16 @@ class ClayToggleGroup<T> extends StatelessWidget {
       final on = states.contains(WidgetState.selected);
       final disabled = states.contains(WidgetState.disabled);
       final inner = nested.radius;
-      final rest = ClaySurfaceDecoration.raised(
+      // A toggle that is off: bare in the groove; its clay comes up under
+      // the pointer and sinks under a press.
+      final rest = clayMound(
         c,
-        color: c.risen.withValues(alpha: 0),
+        disabled ? const {} : states,
+        // Between the groove's clay and the key's: the white key stays the
+        // one that is on.
+        color: Color.lerp(groove.color, c.risen, 0.5),
         radius: inner,
-      ).copyWith(elevation: 0, lightOpacity: 0, shadeOpacity: 0);
+      );
       final face =
           (on
                   ? (disabled

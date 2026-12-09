@@ -25,10 +25,10 @@ import 'theme.dart';
 import 'wayfinding.dart' show ClayPageDots, ClayPagination;
 import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
+import 'shared/mound.dart';
 
 /// A row's surface in a clay list: bare clay; a pale coral dent when chosen;
-/// a faint dent under the pointer, a deeper one under a press; a border under
-/// focus.
+/// a low mound under the pointer, sunk under a press; a border under focus.
 ClaySurfaceDecoration _rowFace(
   ClayColors c,
   Set<WidgetState> states, {
@@ -37,17 +37,19 @@ ClaySurfaceDecoration _rowFace(
   Color? fill,
 }) {
   final pressed = states.contains(WidgetState.pressed);
-  final hovered = states.contains(WidgetState.hovered);
+  if (!chosen) {
+    return clayMound(c, states, radius: radius).copyWith(
+      focus: states.contains(WidgetState.focused) ? 1 : 0,
+      focusColor: c.focus,
+    );
+  }
   final well = ClaySurfaceDecoration.well(
     c,
-    color: chosen ? (fill ?? Color.lerp(c.well, c.accent, 0.2)) : null,
+    color: fill ?? Color.lerp(c.well, c.accent, 0.2),
     radius: radius,
   );
-  final show = chosen || pressed ? 1.0 : (hovered ? 0.45 : 0.0);
   return well.copyWith(
-    color: well.color.withValues(alpha: well.color.a * show),
-    lightOpacity: well.lightOpacity * show,
-    shadeOpacity: well.shadeOpacity * show * (pressed ? 1.2 : 0.8),
+    shadeOpacity: well.shadeOpacity * (pressed ? 1.2 : 0.8),
     focus: states.contains(WidgetState.focused) ? 1 : 0,
     focusColor: c.focus,
   );
@@ -82,7 +84,7 @@ class ClayTableController<R> extends RawDataTableController<R> {
 }
 
 /// A data table on a clay card: headings that sort on a tap (the sorted one
-/// with its arrow), rows between soft grooves that dent under the pointer
+/// with its arrow), rows between soft grooves that come up under the pointer
 /// and turn pale coral when chosen, and pages under it when there are many.
 ///
 /// ```dart

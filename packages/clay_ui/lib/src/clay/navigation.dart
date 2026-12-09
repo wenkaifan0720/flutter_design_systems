@@ -21,6 +21,7 @@ import 'theme.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
 import 'shared/corners.dart';
+import 'shared/mound.dart';
 
 /// A Clay top bar, on the background: a back ball at its start, the place's
 /// [title], its [actions] at the end. The title keeps to one line and ends
@@ -360,16 +361,7 @@ class _DockFace extends StatelessWidget {
               clayStyledDecoration(
                 chosen
                     ? ClaySurfaceDecoration.raised(c, color: pill, radius: 22)
-                    : ClaySurfaceDecoration.raised(
-                        c,
-                        color: c.clay.withValues(alpha: 0),
-                        radius: 22,
-                      ).copyWith(
-                        elevation: 0,
-                        shadowOpacity: 0,
-                        lightOpacity: 0,
-                        shadeOpacity: 0,
-                      ),
+                    : clayMound(c, states, radius: 22),
                 theme,
                 layered,
                 RawCorner.full,
@@ -442,12 +434,6 @@ class _RailFace extends StatelessWidget {
     final layered = RawStyleOf([style, theme.navigationRailStyle], states);
     final ink = chosen ? (layered.foregroundColor ?? c.text) : c.textSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
-    final hovered = states.contains(WidgetState.hovered);
-    final rest = ClaySurfaceDecoration.well(c, radius: 18).copyWith(
-      color: c.well.withValues(alpha: hovered ? 0.6 : 0),
-      lightOpacity: 0,
-      shadeOpacity: 0,
-    );
     // The pill in the style's outline, line, depth and shadows.
     final face =
         clayStyledDecoration(
@@ -457,14 +443,12 @@ class _RailFace extends StatelessWidget {
                   color: layered.backgroundColor ?? c.risen,
                   radius: 18,
                 )
-              : states.contains(WidgetState.pressed)
-              ? ClaySurfaceDecoration.well(c, radius: 18)
-              : rest,
+              : clayMound(c, states, radius: 18),
           theme,
           layered,
           RawCorner.full,
         ).copyWith(
-          press: chosen && states.contains(WidgetState.pressed) ? 1 : 0,
+          press: states.contains(WidgetState.pressed) ? 1 : 0,
           focus: states.contains(WidgetState.focused) ? 1 : 0,
         );
     final pill = layered.sizeOf(const Size(60, 36));
@@ -535,16 +519,6 @@ class _SideFace extends StatelessWidget {
     final layered = RawStyleOf([style, theme.sidebarStyle], states);
     final ink = chosen ? (layered.foregroundColor ?? c.text) : c.textSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
-    final hovered = states.contains(WidgetState.hovered);
-    final rest =
-        ClaySurfaceDecoration.well(
-          c,
-          radius: theme.shapeScheme.corners.medium,
-        ).copyWith(
-          color: c.well.withValues(alpha: hovered ? 0.6 : 0),
-          lightOpacity: 0,
-          shadeOpacity: 0,
-        );
     // The row in the style's outline, line, depth and shadows.
     final face =
         clayStyledDecoration(
@@ -554,17 +528,12 @@ class _SideFace extends StatelessWidget {
                   color: layered.backgroundColor ?? c.risen,
                   radius: theme.shapeScheme.corners.medium,
                 )
-              : states.contains(WidgetState.pressed)
-              ? ClaySurfaceDecoration.well(
-                  c,
-                  radius: theme.shapeScheme.corners.medium,
-                )
-              : rest,
+              : clayMound(c, states, radius: theme.shapeScheme.corners.medium),
           theme,
           layered,
           RawCorner.medium,
         ).copyWith(
-          press: chosen && states.contains(WidgetState.pressed) ? 1 : 0,
+          press: states.contains(WidgetState.pressed) ? 1 : 0,
           focus: states.contains(WidgetState.focused) ? 1 : 0,
         );
     return RawTapTargetPadding(
@@ -1594,44 +1563,49 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     );
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final focused = details.states.contains(WidgetState.focused);
-    final hovered = details.states.contains(WidgetState.hovered);
     return RawTapTargetPadding(
       child: SizedBox(
         height: height,
         child: CustomPaint(
-          painter: !chosen && hovered
-              ? _Plate(c.well.withValues(alpha: 0.6), radius)
-              : null,
           foregroundPainter: focused ? _Rim(c.focus, radius) : null,
-          child: Center(
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: claySlot(
-                  tab.data! as Widget,
-                  theme.textTheme.label
-                      .copyWith(
-                        color:
-                            layered.foregroundColor ??
-                            (chosen ? c.text : c.textSecondary),
-                        fontWeight: weight,
-                        fontVariations: clayWeight(weight),
-                      )
-                      .merge(layered.textStyle),
-                  (w, s) => RawCapCenter(
-                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                    child: Text(
-                      w,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: s,
+          // The chosen tab stands on the thumb; another's clay comes up
+          // under the pointer and sinks under a press.
+          child: AnimatedClaySurface(
+            decoration: clayMound(
+              c,
+              chosen ? const {} : details.states,
+              radius: radius,
+            ),
+            child: Center(
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: claySlot(
+                    tab.data! as Widget,
+                    theme.textTheme.label
+                        .copyWith(
+                          color:
+                              layered.foregroundColor ??
+                              (chosen ? c.text : c.textSecondary),
+                          fontWeight: weight,
+                          fontVariations: clayWeight(weight),
+                        )
+                        .merge(layered.textStyle),
+                    (w, s) => RawCapCenter(
+                      capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                      child: Text(
+                        w,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: s,
+                      ),
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -1640,24 +1614,6 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
       ),
     );
   }
-}
-
-class _Plate extends CustomPainter {
-  _Plate(this.color, this.radius);
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Plate old) => old.color != color || old.radius != radius;
 }
 
 class _Rim extends CustomPainter {

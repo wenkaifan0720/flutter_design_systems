@@ -20,6 +20,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
+import 'shared/mound.dart';
 
 /// A section that opens and closes: its title and a chevron on a row that
 /// dents under a press; what it holds slides open under it on a spring.
@@ -125,8 +126,6 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
           semanticLabel: clayTextOf(widget.title),
           semanticHint: clayTextOf(widget.subtitle),
           builder: (context, states, _) {
-            final pressed = states.contains(WidgetState.pressed);
-            final hovered = states.contains(WidgetState.hovered);
             // Under a style's outline the header's well keeps to the slab's
             // corners less its inset (family rule 8); else Clay's own.
             final well = (group?.outlined ?? clayOutlines(layered))
@@ -135,17 +134,19 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
                     c,
                     radius: theme.shapeScheme.corners.medium,
                   );
-            final show = pressed ? 1.0 : (hovered ? 0.4 : 0.0);
             return Padding(
               padding: inset,
               child: AnimatedClaySurface(
-                decoration: well.copyWith(
-                  color: well.color.withValues(alpha: well.color.a * show),
-                  lightOpacity: well.lightOpacity * show,
-                  shadeOpacity: well.shadeOpacity * show,
-                  focus: states.contains(WidgetState.focused) ? 1 : 0,
-                  focusColor: c.focus,
-                ),
+                decoration:
+                    clayMound(
+                      c,
+                      states,
+                      radius: well.radius,
+                      shape: well.shape,
+                    ).copyWith(
+                      focus: states.contains(WidgetState.focused) ? 1 : 0,
+                      focusColor: c.focus,
+                    ),
                 child: ConstrainedBox(
                   constraints: layered.boxOf(
                     BoxConstraints(minHeight: theme.rowHeight - 8),
