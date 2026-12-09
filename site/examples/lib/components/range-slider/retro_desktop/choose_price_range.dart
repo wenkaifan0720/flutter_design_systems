@@ -12,20 +12,22 @@ class _ChoosePriceRangeState extends State<ChoosePriceRange> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 420),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopRangeSlider(
-          values: prices,
-          max: 100,
-          divisions: 20,
-          label: Text('Price'),
-          onChanged: (next) => setState(() => prices = next),
-          valueLabel: (price) => '\$${price.round()}',
-        ),
-        const SizedBox(height: 12),
-        Text('From \$${prices.start.round()} to \$${prices.end.round()}'),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopRangeSlider(
+            values: prices,
+            max: 100,
+            divisions: 20,
+            label: Text('Price'),
+            onChanged: (next) => setState(() => prices = next),
+            valueLabel: (price) => '\$${price.round()}',
+          ),
+          const SizedBox(height: 12),
+          Text('From \$${prices.start.round()} to \$${prices.end.round()}'),
+        ],
+      ),
     ),
   );
 }

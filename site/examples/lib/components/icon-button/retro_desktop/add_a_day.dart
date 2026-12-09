@@ -11,16 +11,18 @@ class _AddADayState extends State<AddADay> {
   int days = 7;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      RetroDesktopIconButton(
-        Icon(RetroDesktopGlyphs.plus),
-        semanticLabel: 'Add a day',
-        onPressed: () => setState(() => days++),
-      ),
-      const SizedBox(height: 12),
-      Text('Loan period: $days days'),
-    ],
+  Widget build(BuildContext context) => RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopIconButton(
+          Icon(RetroDesktopGlyphs.plus),
+          semanticLabel: 'Add a day',
+          onPressed: () => setState(() => days++),
+        ),
+        const SizedBox(height: 12),
+        Text('Loan period: $days days'),
+      ],
+    ),
   );
 }

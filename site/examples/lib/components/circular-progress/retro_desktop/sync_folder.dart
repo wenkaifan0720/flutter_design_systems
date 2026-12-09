@@ -10,19 +10,21 @@ class _SyncFolderState extends State<SyncFolder> {
   bool running = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    spacing: 12,
-    children: [
-      if (running)
-        const RetroDesktopCircularProgressIndicator(
-          semanticLabel: 'Syncing folder',
+  Widget build(BuildContext context) => RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        if (running)
+          const RetroDesktopCircularProgressIndicator(
+            semanticLabel: 'Syncing folder',
+          ),
+        Text(running ? 'Syncing folder' : 'Folder ready'),
+        RetroDesktopButton(
+          Text(running ? 'Finish sync' : 'Start sync'),
+          onPressed: () => setState(() => running = !running),
         ),
-      Text(running ? 'Syncing folder' : 'Folder ready'),
-      RetroDesktopButton(
-        Text(running ? 'Finish sync' : 'Start sync'),
-        onPressed: () => setState(() => running = !running),
-      ),
-    ],
+      ],
+    ),
   );
 }

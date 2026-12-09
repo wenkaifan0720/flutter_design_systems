@@ -13,21 +13,23 @@ class _SetDueDateState extends State<SetDueDate> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 400),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RetroDesktopDatePicker(
-            firstDate: DateTime(2026, 11),
-            lastDate: DateTime(2026, 12, 31),
-            value: due,
-            onChanged: (next) => setState(() => due = next),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Due: ${RawWidgetsLocalizations.of(context).formatMediumDate(due)}',
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetroDesktopDatePicker(
+              firstDate: DateTime(2026, 11),
+              lastDate: DateTime(2026, 12, 31),
+              value: due,
+              onChanged: (next) => setState(() => due = next),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Due: ${RawWidgetsLocalizations.of(context).formatMediumDate(due)}',
+            ),
+          ],
+        ),
       ),
     ),
   );

@@ -11,21 +11,23 @@ class _SplitReceiptState extends State<SplitReceipt> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Subtotal £12'),
-        const SizedBox(height: 12),
-        const RetroDesktopDivider(),
-        const SizedBox(height: 12),
-        Text(delivery ? 'Total £15' : 'Total £12'),
-        const SizedBox(height: 12),
-        RetroDesktopButton(
-          Text(delivery ? 'Remove delivery' : 'Add delivery'),
-          onPressed: () => setState(() => delivery = !delivery),
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Subtotal £12'),
+          const SizedBox(height: 12),
+          const RetroDesktopDivider(),
+          const SizedBox(height: 12),
+          Text(delivery ? 'Total £15' : 'Total £12'),
+          const SizedBox(height: 12),
+          RetroDesktopButton(
+            Text(delivery ? 'Remove delivery' : 'Add delivery'),
+            onPressed: () => setState(() => delivery = !delivery),
+          ),
+        ],
+      ),
     ),
   );
 }

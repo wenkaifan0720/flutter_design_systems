@@ -22,21 +22,23 @@ class _BookDatesState extends State<BookDates> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RetroDesktopDateRangePicker(
-            labelText: 'Stay',
-            firstDate: DateTime(2026, 11),
-            lastDate: DateTime(2026, 12, 31),
-            initialMonth: DateTime(2026, 11, 12),
-            value: stay,
-            onChanged: (next) => setState(() => stay = next),
-          ),
-          const SizedBox(height: 12),
-          Text(bookingSummary(context)),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetroDesktopDateRangePicker(
+              labelText: 'Stay',
+              firstDate: DateTime(2026, 11),
+              lastDate: DateTime(2026, 12, 31),
+              initialMonth: DateTime(2026, 11, 12),
+              value: stay,
+              onChanged: (next) => setState(() => stay = next),
+            ),
+            const SizedBox(height: 12),
+            Text(bookingSummary(context)),
+          ],
+        ),
       ),
     ),
   );

@@ -16,24 +16,26 @@ class _CompareBalancesState extends State<CompareBalances> {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$period · daily balance'),
-          const SizedBox(height: 12),
-          RetroDesktopLineChart(
-            labels: const ['1', '2', '3', '4'],
-            series: [RetroDesktopChartSeries('Balance', balances)],
-            semanticLabel: '$period daily balance',
-          ),
-          const SizedBox(height: 12),
-          RetroDesktopButton(
-            Text(alternate ? 'Show January' : 'Show February'),
-            onPressed: () => setState(() => alternate = !alternate),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('$period · daily balance'),
+            const SizedBox(height: 12),
+            RetroDesktopLineChart(
+              labels: const ['1', '2', '3', '4'],
+              series: [RetroDesktopChartSeries('Balance', balances)],
+              semanticLabel: '$period daily balance',
+            ),
+            const SizedBox(height: 12),
+            RetroDesktopButton(
+              Text(alternate ? 'Show January' : 'Show February'),
+              onPressed: () => setState(() => alternate = !alternate),
+            ),
+          ],
+        ),
       ),
     ),
   );

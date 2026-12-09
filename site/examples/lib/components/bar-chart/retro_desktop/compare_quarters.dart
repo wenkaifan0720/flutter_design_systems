@@ -19,24 +19,26 @@ class _CompareQuartersState extends State<CompareQuarters> {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$period · monthly orders'),
-          const SizedBox(height: 12),
-          RetroDesktopBarChart(
-            labels: months,
-            series: [RetroDesktopChartSeries('Orders', orders)],
-            semanticLabel: '$period monthly orders',
-          ),
-          const SizedBox(height: 12),
-          RetroDesktopButton(
-            Text(alternate ? 'Show Q1' : 'Show Q2'),
-            onPressed: () => setState(() => alternate = !alternate),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('$period · monthly orders'),
+            const SizedBox(height: 12),
+            RetroDesktopBarChart(
+              labels: months,
+              series: [RetroDesktopChartSeries('Orders', orders)],
+              semanticLabel: '$period monthly orders',
+            ),
+            const SizedBox(height: 12),
+            RetroDesktopButton(
+              Text(alternate ? 'Show Q1' : 'Show Q2'),
+              onPressed: () => setState(() => alternate = !alternate),
+            ),
+          ],
+        ),
       ),
     ),
   );

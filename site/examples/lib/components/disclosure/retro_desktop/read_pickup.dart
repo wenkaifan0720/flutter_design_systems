@@ -5,10 +5,12 @@ class ReadPickup extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: SingleChildScrollView(
-      child: const RetroDesktopDisclosure(
-        title: Text('Pickup instructions'),
-        child: Text('Collect your parcel at the front desk.'),
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: const RetroDesktopDisclosure(
+          title: Text('Pickup instructions'),
+          child: Text('Collect your parcel at the front desk.'),
+        ),
       ),
     ),
   );

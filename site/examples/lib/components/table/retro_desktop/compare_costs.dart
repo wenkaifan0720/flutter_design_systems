@@ -11,27 +11,29 @@ class _CompareCostsState extends State<CompareCosts> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 760),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopTable(
-            columns: const [
-              RetroDesktopTableColumn('Item'),
-              RetroDesktopTableColumn('Cost', figures: true, end: true),
-            ],
-            rows: [
-              ['Paper', doubleOrder ? '£8' : '£4'],
-              ['Ink', doubleOrder ? '£14' : '£7'],
-            ],
-          ),
-          const SizedBox(height: 12),
-          RetroDesktopButton(
-            Text(doubleOrder ? 'One order' : 'Two orders'),
-            onPressed: () => setState(() => doubleOrder = !doubleOrder),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopTable(
+              columns: const [
+                RetroDesktopTableColumn('Item'),
+                RetroDesktopTableColumn('Cost', figures: true, end: true),
+              ],
+              rows: [
+                ['Paper', doubleOrder ? '£8' : '£4'],
+                ['Ink', doubleOrder ? '£14' : '£7'],
+              ],
+            ),
+            const SizedBox(height: 12),
+            RetroDesktopButton(
+              Text(doubleOrder ? 'One order' : 'Two orders'),
+              onPressed: () => setState(() => doubleOrder = !doubleOrder),
+            ),
+          ],
+        ),
       ),
     ),
   );

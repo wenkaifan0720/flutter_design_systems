@@ -11,32 +11,34 @@ class _TrackParcelState extends State<TrackParcel> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopTimeline(
-            entries: [
-              const RetroDesktopTimelineEntry(
-                'Packed',
-                time: '10 am',
-                done: true,
-              ),
-              if (delivered)
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopTimeline(
+              entries: [
                 const RetroDesktopTimelineEntry(
-                  'Delivered',
-                  time: '2 pm',
+                  'Packed',
+                  time: '10 am',
                   done: true,
                 ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          RetroDesktopButton(
-            Text(delivered ? 'Reset' : 'Record delivery'),
-            onPressed: () => setState(() => delivered = !delivered),
-          ),
-        ],
+                if (delivered)
+                  const RetroDesktopTimelineEntry(
+                    'Delivered',
+                    time: '2 pm',
+                    done: true,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            RetroDesktopButton(
+              Text(delivered ? 'Reset' : 'Record delivery'),
+              onPressed: () => setState(() => delivered = !delivered),
+            ),
+          ],
+        ),
       ),
     ),
   );
