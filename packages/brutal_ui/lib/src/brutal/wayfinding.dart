@@ -115,8 +115,16 @@ class BrutalBreadcrumb extends StatelessWidget {
                 crumb.label,
                 onPressed: crumb.onPressed,
                 style: BrutalStyle(
-                  textStyle: WidgetStatePropertyAll(
-                    style.copyWith(color: null),
+                  // A crumb is bare words at rest: under a pointer it takes
+                  // the heavy rule a link's goes to.
+                  textStyle: WidgetStateProperty.resolveWith(
+                    (states) => brutalPointed(states)
+                        ? style.copyWith(
+                            color: null,
+                            decoration: TextDecoration.underline,
+                            decorationThickness: theme.borderWidth * 2,
+                          )
+                        : style.copyWith(color: null),
                   ),
                 ),
               ),

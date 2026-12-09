@@ -16,6 +16,7 @@
   stop showed nothing.
 - A stepper's number takes the rule a cell of a ruled group takes under the pointer, as the keys beside it do, and
   a code field's rule goes heavy, as a text field's. Before, both showed the pointer's text cursor alone.
+- A breadcrumb's link takes a link's heavy rule under the pointer. It is bare words at rest and showed nothing.
 
 ## 5.0.0
 

@@ -537,4 +537,23 @@ void main() {
       expect(under.most, 0, reason: '$under');
     });
   });
+  for (final brightness in Brightness.values) {
+    testWidgets("a breadcrumb's link takes the heavy rule under the pointer "
+        '(${brightness.name})', (tester) async {
+      await _show(
+        tester,
+        BrutalBreadcrumb(
+          crumbs: [
+            BrutalCrumb(const Text('Files'), onPressed: () {}),
+            const BrutalCrumb(Text('Drafts')),
+          ],
+        ),
+        brightness: brightness,
+      );
+      // Bare words at rest: the rule comes up under them.
+      final under = await _pointed(tester, find.byType(BrutalLink), around: 4);
+      expect(under.missing, isFalse, reason: '$under');
+      expect(under.over24, greaterThan(20), reason: '$under');
+    });
+  }
 }
