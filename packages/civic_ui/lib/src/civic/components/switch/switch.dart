@@ -142,11 +142,11 @@ class CivicSwitch extends StatelessWidget {
               ),
               foregroundPainter: _KnobPainter(
                 on: on,
-                knob: Color.lerp(
-                  disabled ? t.textDisabled : t.textPrimary,
-                  disabled ? t.disabledFill : t.onAction,
-                  on.clamp(0, 1),
-                )!,
+                // The knob turns over half way, whole: it never stands grey
+                // between its two inks.
+                knob: on < 0.5
+                    ? (disabled ? t.textDisabled : t.textPrimary)
+                    : (disabled ? t.disabledFill : t.onAction),
                 tick: disabled ? t.rule : (so.backgroundColor ?? t.action),
                 cross: disabled ? t.disabledFill : t.background,
                 direction: direction,
@@ -278,8 +278,7 @@ class _KnobPainter extends CustomPainter {
     } else {
       canvas.drawRect(r, Paint()..color = knob);
     }
-    final a = ((on - 0.5) * 2).clamp(0.0, 1.0);
-    if (a > 0) {
+    if (on >= 0.5) {
       final c = r.center;
       final path = Path()
         ..moveTo(c.dx - 6, c.dy)
@@ -288,14 +287,13 @@ class _KnobPainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..color = tick.withValues(alpha: tick.a * a)
+          ..color = tick
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3
           ..strokeCap = StrokeCap.square,
       );
     }
-    final b = ((0.5 - on) * 2).clamp(0.0, 1.0);
-    if (b > 0) {
+    if (on < 0.5) {
       final c = r.center;
       const arm = 4.5;
       canvas.drawPath(
@@ -305,7 +303,7 @@ class _KnobPainter extends CustomPainter {
           ..moveTo(c.dx + arm, c.dy - arm)
           ..lineTo(c.dx - arm, c.dy + arm),
         Paint()
-          ..color = cross.withValues(alpha: cross.a * b)
+          ..color = cross
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3
           ..strokeCap = StrokeCap.square,

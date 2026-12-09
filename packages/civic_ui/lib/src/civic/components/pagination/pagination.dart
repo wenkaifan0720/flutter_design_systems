@@ -292,8 +292,12 @@ class _PageNumber extends StatelessWidget {
                 : SystemMouseCursors.click,
             builder: (context, states, _) {
               final disabled = states.contains(WidgetState.disabled);
+              // A page's number is a link: a pointer over it thickens its
+              // line and deepens its colour, a press takes it to the ink.
+              final held = states.contains(WidgetState.pressed) ? 1.0 : 0.0;
+              final touched = held == 1 || states.contains(WidgetState.hovered);
               return CivicSpringValue(
-                value: states.contains(WidgetState.pressed) ? 1 : 0,
+                value: touched ? 1 : 0,
                 role: CivicMotionRole.press,
                 builder: (context, press, _) => CivicSpringValue(
                   value: states.contains(WidgetState.focused) ? 1 : 0,
@@ -301,13 +305,14 @@ class _PageNumber extends StatelessWidget {
                   effects: true,
                   builder: (context, focus, _) {
                     final so = RawStyleOf(styles, states);
+                    final deep = Color.lerp(
+                      so.foregroundColor ?? t.action,
+                      t.textPrimary,
+                      0.45 * press.clamp(0.0, 1.0) + 0.55 * held,
+                    )!;
                     final ink = disabled
                         ? so.foregroundColor ?? t.textDisabled
-                        : Color.lerp(
-                            so.foregroundColor ?? t.action,
-                            t.onFocus,
-                            focus,
-                          )!;
+                        : Color.lerp(deep, t.onFocus, focus)!;
                     return CustomPaint(
                       painter: CivicSurfacePainter(
                         fill: t.focus.withValues(alpha: 0),
@@ -333,10 +338,7 @@ class _PageNumber extends StatelessWidget {
                             decorationColor: disabled
                                 ? ink
                                 : Color.lerp(
-                                    t.underline.colorAt(
-                                      so.foregroundColor ?? t.action,
-                                      press,
-                                    ),
+                                    t.underline.colorAt(deep, press),
                                     t.onFocus.withValues(alpha: 0),
                                     focus,
                                   ),

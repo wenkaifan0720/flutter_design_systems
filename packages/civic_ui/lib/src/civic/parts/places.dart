@@ -459,8 +459,11 @@ class CivicBarPlace extends StatelessWidget {
       role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) => CivicSpringValue(
-        // A press held on a place greys it, as a list row's.
-        value: states.contains(WidgetState.pressed) ? 1 : 0,
+        // A press held on a place greys it, and a pointer over it half as
+        // far, as a list row's.
+        value: states.contains(WidgetState.pressed)
+            ? 1
+            : (states.contains(WidgetState.hovered) ? 0.5 : 0),
         role: CivicMotionRole.press,
         effects: true,
         builder: (context, held, _) => CivicSpringValue(

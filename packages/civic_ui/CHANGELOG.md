@@ -1,3 +1,16 @@
+## 5.0.1
+
+- A pagination's page number answers a mouse pointer as a link does: its line thickens and its colour deepens, and a
+  press takes it to the text colour. It answered a press alone before.
+- A place of the navigation bar and of the rail greys under a pointer, half as far as under a press, as a list's row
+  does. The side navigation's places already answered.
+- A file upload's button answers the pointer and a press anywhere on its row. The whole row chose a file, but the
+  button moved only when the press was on the button itself.
+- A select held down takes its focus ring as the pointer goes down, as a text field does. It showed nothing until its
+  list opened.
+- A switch's knob turns over half way: black with its cross, then white with its tick. It no longer fades through a
+  grey with no mark on it.
+
 ## 5.0.0
 
 Civic on ui_core alone, without Material: civic_ui no longer depends on material_ui or cupertino_ui, `CivicApp` and
