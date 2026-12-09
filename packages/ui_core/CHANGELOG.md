@@ -1,3 +1,14 @@
+## 3.4.0-dev.2
+
+A second pre-release of 3.4.0: the value controls whose node ui_core builds take a field's error too. Nothing breaks.
+
+### Fixed
+
+- A wheel picker's columns, a slider's and a range slider's thumbs (any `RawValueHandle`), a colour area, a rating and
+  a segmented button's items inside a field in error carry `WidgetState.error` in the states they are drawn with,
+  and each says it is invalid on its own node. A design system could not mark these nodes itself: ui_core builds
+  them round what it draws. A read-only rating stays as it is.
+
 ## 3.4.0-dev.1
 
 A pre-release of 3.4.0: a field's error reaches the controls inside it, and a field in error says so to a screen
