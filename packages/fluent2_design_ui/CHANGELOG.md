@@ -23,6 +23,10 @@
   screen reader gives it: before, the browser stopped on the slider twice, once with no focus indicator.
 - A slider alone on a web page shows its hand and its grab cursor from the start. It showed the arrow until some
   control had taken the focus.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
 
 ## 5.0.0
 

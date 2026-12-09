@@ -17,6 +17,10 @@
 - A stepper's number takes the rule a cell of a ruled group takes under the pointer, as the keys beside it do, and
   a code field's rule goes heavy, as a text field's. Before, both showed the pointer's text cursor alone.
 - A breadcrumb's link takes a link's heavy rule under the pointer. It is bare words at rest and showed nothing.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
 
 ## 5.0.0
 

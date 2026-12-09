@@ -14,6 +14,10 @@
   a colour picker's beads (the bead held turns from pearl to gel).
 - The grip of a reorderable list's row shows the keyboard on its Tab stop: the panel under it lights and its dots
   take the text colour.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
 
 ## 5.0.0
 
