@@ -13,6 +13,7 @@ import '../../parts/face.dart';
 import '../../parts/footer_band.dart';
 import '../../parts/ink_on.dart';
 import '../../parts/measure.dart';
+import '../../parts/own_pointer.dart';
 import '../../parts/own_size.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
@@ -1072,30 +1073,47 @@ class FrostedLink extends StatelessWidget {
             // and the link would take the whole line with it.
             child: Semantics(
               container: true,
-              child: FrostedPressable(
-                focusNode: focusNode,
-                autofocus: autofocus,
-                key: linkKey,
-                onPressed: onPressed,
-                semanticLabel: link,
-                role: FrostedPressRole.link,
-                child: FrostedDim(
-                  off: onPressed == null,
-                  child: CustomPaint(
-                    foregroundPainter: _Hairline(
-                      t.colorScheme.textPrimary.withValues(alpha: 0.2),
-                    ),
-                    child: Text(
-                      link,
-                      maxLines: 1,
-                      style: style.c(t.colorScheme.textSecondary),
-                      // The span scales it with the line's text already.
-                      textScaler: TextScaler.noScaling,
-                      // The letters' own box, without the line's leading: the
-                      // hairline hangs under it.
-                      textHeightBehavior: const TextHeightBehavior(
-                        applyHeightToFirstAscent: false,
-                        applyHeightToLastDescent: false,
+              // A link answers a pointer in its words: they take the text
+              // colour and the hairline under them darkens, no plate behind.
+              child: FrostedOwnPointer(
+                child: FrostedPressable(
+                  focusNode: focusNode,
+                  autofocus: autofocus,
+                  key: linkKey,
+                  onPressed: onPressed,
+                  semanticLabel: link,
+                  role: FrostedPressRole.link,
+                  builder: (context, states, _) => FrostedDim(
+                    off: onPressed == null,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: frostedPointed(states) ? 1 : 0),
+                      duration: FrostedMotion.of(context).fast,
+                      curve: FrostedMotion.of(context).curve,
+                      builder: (context, lit, _) => CustomPaint(
+                        foregroundPainter: _Hairline(
+                          t.colorScheme.textPrimary.withValues(
+                            alpha: 0.2 + 0.5 * lit,
+                          ),
+                        ),
+                        child: Text(
+                          link,
+                          maxLines: 1,
+                          style: style.c(
+                            Color.lerp(
+                              t.colorScheme.textSecondary,
+                              t.colorScheme.textPrimary,
+                              lit,
+                            )!,
+                          ),
+                          // The span scales it with the line's text already.
+                          textScaler: TextScaler.noScaling,
+                          // The letters' own box, without the line's leading:
+                          // the hairline hangs under it.
+                          textHeightBehavior: const TextHeightBehavior(
+                            applyHeightToFirstAscent: false,
+                            applyHeightToLastDescent: false,
+                          ),
+                        ),
                       ),
                     ),
                   ),

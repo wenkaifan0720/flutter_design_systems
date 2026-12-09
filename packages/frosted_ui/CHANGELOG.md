@@ -1,3 +1,23 @@
+## 5.0.1
+
+- Every part answers a pointer. Under one, a part's frost clears a little, as before, and now its rim catches half the
+  keyboard's light and its face takes one step toward the middle (white glass shades a little, dark glass and the main
+  button lighten). Before, a pointer over a button, a chip, a tab, a segment, a checkbox, a switch, a day or a field
+  on a plain ground showed nothing.
+- A link and a breadcrumb's link answer in their words, which take the text colour under a pointer or a press; a page's
+  dot swells under a pointer and sinks back, in the text colour, under a press. None showed either.
+- A search field and the boxes of a one-time code answer a pointer as a text field does.
+- A date picker's day clears its round bead under a pointer and the keyboard, not its whole cell.
+- A slider's knob, a range slider's and a colour picker's swell a little under a pointer and further while the keyboard
+  holds them. The keyboard showed nothing on a range slider's knob by day or on a colour picker's thumbs.
+- A slider reached by the browser's Tab shows the keyboard's focus. `FrostedSlider` now tells a screen reader it takes
+  focus and whether it holds it, as every other slider does; on the web its focus stayed with the browser and nothing
+  was drawn.
+- The grip of a reorderable list's row shows the keyboard on its second Tab stop: its round of the row clears and its
+  dots take the text colour.
+- The focused box of a one-time code lights its rim, and by day lifts, as a focused text field does.
+- A rim half lit is half way to white. A faint dark rim passed through a grey line on its way to the keyboard's light.
+
 ## 5.0.0
 
 Frosted on ui_core alone, without Material: frosted_ui no longer depends on material_ui or cupertino_ui, `FrostedApp`

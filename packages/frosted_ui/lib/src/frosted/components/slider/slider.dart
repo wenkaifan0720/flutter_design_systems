@@ -8,6 +8,8 @@ import '../../chrome_metrics.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/key_focus.dart';
+import '../../parts/knob.dart';
+import '../../parts/own_pointer.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 
@@ -128,7 +130,10 @@ class FrostedSlider extends StatelessWidget {
   final MouseCursor? mouseCursor;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      _SliderFocus(focusNode: focusNode, builder: _buildPart);
+
+  Widget _buildPart(BuildContext context, FocusNode node) {
     final t = context.frostedTheme;
     final live = onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -263,8 +268,9 @@ class FrostedSlider extends StatelessWidget {
                   Positioned(
                     left: centre - knob / 2,
                     top: (height - knob) / 2,
-                    child: MouseRegion(
+                    child: _Knob(
                       cursor: cursorOf(thumb: true),
+                      live: live,
                       child: SizedBox.square(
                         dimension: knob,
                         child: FrostedGlass(
@@ -294,8 +300,10 @@ class FrostedSlider extends StatelessWidget {
         ),
       ),
     );
+    // The knob answers a pointer and the keyboard in its size (_Knob); the
+    // keyboard's light and lift fall on it too, nothing on the tube.
     slider = FrostedKeyFocus(
-      focusNode: focusNode,
+      focusNode: node,
       autofocus: autofocus,
       enabled: live,
       radius: FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
@@ -316,9 +324,19 @@ class FrostedSlider extends StatelessWidget {
     if (s.paddingIn(Directionality.of(context)) case final room?) {
       slider = Padding(padding: room, child: slider);
     }
-    slider = FrostedDim(off: !live, child: slider);
+    slider = FrostedDim(
+      off: !live,
+      child: FrostedOwnPointer(child: slider),
+    );
     return Semantics(
       slider: true,
+      // It says it takes focus and whether it holds it, and takes it when a
+      // screen reader or the browser's Tab gives it to its node, as ui_core's
+      // sliders do: on the web the browser's focus lands on the node, and
+      // without this the keyboard's light never showed.
+      focusable: live,
+      focused: live && node.hasFocus,
+      onFocus: live ? node.requestFocus : null,
       label: semanticLabel,
       value: _spoken(value),
       increasedValue: up == null
@@ -381,6 +399,91 @@ class FrostedSlider extends StatelessWidget {
         'mouseCursor',
         mouseCursor,
         defaultValue: null,
+      ),
+    );
+  }
+}
+
+// The slider's focus node: the page's, else one of its own, rebuilt as the
+// focus comes and goes so the slider says whether it holds it.
+class _SliderFocus extends StatefulWidget {
+  const _SliderFocus({required this.focusNode, required this.builder});
+
+  final FocusNode? focusNode;
+  final Widget Function(BuildContext context, FocusNode node) builder;
+
+  @override
+  State<_SliderFocus> createState() => _SliderFocusState();
+}
+
+class _SliderFocusState extends State<_SliderFocus> {
+  FocusNode? _own;
+
+  FocusNode get _node =>
+      widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'FrostedSlider'));
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _node.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_SliderFocus old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode != widget.focusNode) {
+      (old.focusNode ?? _own)?.removeListener(_changed);
+      _node.addListener(_changed);
+    }
+  }
+
+  @override
+  void dispose() {
+    _node.removeListener(_changed);
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _node);
+}
+
+// The knob: the cursor over it, and its size saying a pointer rests on it
+// (a little larger) or the keyboard holds the slider (larger still).
+class _Knob extends StatefulWidget {
+  const _Knob({required this.cursor, required this.live, required this.child});
+
+  final MouseCursor cursor;
+  final bool live;
+  final Widget child;
+
+  @override
+  State<_Knob> createState() => _KnobState();
+}
+
+class _KnobState extends State<_Knob> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = FrostedMotion.of(context);
+    return MouseRegion(
+      cursor: widget.cursor,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedScale(
+        scale: FrostedClearing.litOf(context) >= 1
+            ? frostedKnobHeld
+            : _hovered && widget.live
+            ? frostedKnobPointed
+            : 1,
+        duration: motion.fast,
+        curve: motion.curve,
+        child: widget.child,
       ),
     );
   }

@@ -8,6 +8,7 @@ import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/one_choice.dart';
+import '../../parts/own_pointer.dart';
 import '../../theme.dart';
 
 /// What a [FrostedPressable] is to assistive technology.
@@ -349,13 +350,19 @@ Widget frostedPressableSurface(
   return FrostedHitSlop(child: child);
 }
 
+// How far a part's rim catches the light under a pointer: half the
+// keyboard's.
+const double _hoverLit = .5;
+
 /// The keyboard's focus, said in glass: the frost clears and the border
 /// catches the light. The part's frost wipes partway clear, so more of the
 /// colour behind comes through (less blur and less milk on its own glass
 /// surface), and its own thin rim brightens to white: the rim it already has,
 /// no wider, or a hairline just inside its outline where it has none. No
 /// colour of its own and nothing outside the part. A pointer over the part
-/// ([hovered]) only clears it, less, with no rim light.
+/// ([hovered]) clears it less, lights its rim half as far and steps its face
+/// toward the middle: white glass shades a little, dark glass and a solid
+/// dark face lighten, so the pointer shows by day and by night.
 ///
 /// The frost under the part's [radius] (or [shape], which wins), standing
 /// [insets] inside [child]'s box, clears there; the outermost surface of
@@ -407,6 +414,8 @@ class FrostedFocusRing extends StatelessWidget {
   Widget build(BuildContext context) {
     // A row that draws its own clearing holds it.
     if (FrostedClearingHeld.of(context)) return child;
+    // A part that answers a pointer in its own drawing takes none here.
+    final hovered = this.hovered && !FrostedOwnPointer.of(context);
     final level = shown
         ? 1.0
         : hovered
@@ -414,7 +423,11 @@ class FrostedFocusRing extends StatelessWidget {
         : 0.0;
     return FrostedCleared(
       level: level,
-      lit: shown ? 1 : 0,
+      lit: shown
+          ? 1
+          : hovered
+          ? _hoverLit
+          : 0,
       outline: _outline(radius, shape),
       insets: insets,
       inside: inside,

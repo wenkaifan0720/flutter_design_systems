@@ -7,7 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
-import '../../parts/panel.dart';
+import '../../parts/knob.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 
@@ -193,7 +193,7 @@ class FrostedRangeSlider extends StatelessWidget {
               ),
             );
             return Center(
-              child: frostedRingFor(states, face, radius: knobRadius),
+              child: frostedKnobFor(context, states, face, radius: knobRadius),
             );
           },
         ),

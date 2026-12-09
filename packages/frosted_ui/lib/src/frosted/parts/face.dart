@@ -64,7 +64,8 @@ Color? frostedSlabRing(FrostedThemeData t) =>
 /// focus, said in glass: the frost wipes partway clear (less blur, less
 /// milk, more of the colour behind) and the part's own thin rim catches
 /// white light ([lit]). No colour of its own, no line of its own, nothing
-/// outside the part. A pointer only clears it, a little.
+/// outside the part. A pointer clears it a little, lights the rim half as
+/// far and steps the face once toward the middle.
 ///
 /// [FrostedFocusRing] sets it round a part. The outermost [FrostedGlass]
 /// under it clears and lights its rim, easing to them, and hands 0 to the
@@ -89,7 +90,7 @@ class FrostedClearing extends InheritedWidget {
   final double level;
 
   /// How far the part's rim catches the light: 0 to 1, 1 for the keyboard's
-  /// focus and 0 under a pointer.
+  /// focus and half under a pointer.
   final double lit;
 
   // Set by the face that lights its own rim, so the part draws no second.
@@ -224,6 +225,42 @@ class _Cleared extends StatefulWidget {
   State<_Cleared> createState() => _ClearedState();
 }
 
+// How far a face under a pointer steps toward the middle: white to 94%,
+// black to 6%.
+const double _pointerStep = .06;
+
+// Steps what is under [outline] toward the middle by [step]: light pixels
+// darken and dark pixels lighten by it, a mid grey stays. White laid by
+// exclusion, so a clear layer under it takes no more than a breath of white.
+class _PointerStep extends CustomPainter {
+  const _PointerStep({
+    required this.step,
+    required this.outline,
+    required this.textDirection,
+  });
+
+  final double step;
+  final ShapeBorder outline;
+  final TextDirection? textDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (step <= 0) return;
+    canvas.drawPath(
+      outline.getOuterPath(Offset.zero & size, textDirection: textDirection),
+      Paint()
+        ..color = const Color(0xFFFFFFFF).withValues(alpha: step)
+        ..blendMode = BlendMode.exclusion,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PointerStep old) =>
+      old.step != step ||
+      old.outline != outline ||
+      old.textDirection != textDirection;
+}
+
 class _ClearedState extends State<_Cleared> {
   // Whether a face under it lights its own rim; kept while it stands.
   final _claim = _RimClaim();
@@ -233,6 +270,10 @@ class _ClearedState extends State<_Cleared> {
     final at = widget.insets;
     final motion = FrostedMotion.of(context);
     final t = context.frostedTheme;
+    // Under a pointer (the rim half lit) the face takes one step toward
+    // the middle: white glass shades a little, dark glass and a solid dark
+    // face lighten, so the step shows by day and by night.
+    final veil = widget.lit > 0 && widget.lit < 1 ? _pointerStep : 0.0;
     Widget placed(Widget child) => Positioned(
       left: at.left,
       top: at.top,
@@ -277,6 +318,21 @@ class _ClearedState extends State<_Cleared> {
             lit: widget.lit,
             child: widget.child,
           ),
+        // Over the face: the pointer's step.
+        placed(
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: veil),
+            duration: motion.fast,
+            curve: motion.curve,
+            builder: (context, step, _) => CustomPaint(
+              painter: _PointerStep(
+                step: step,
+                outline: widget.outline,
+                textDirection: Directionality.maybeOf(context),
+              ),
+            ),
+          ),
+        ),
         // A part with no face of its own to light (a row, a check drawn as
         // a disc): its rim, a hairline just inside its outline.
         placed(
@@ -530,7 +586,22 @@ bool frostedRimIsBoundary(Color rim) =>
 /// light mode; in dark mode a white a little softer, as the night glass's rims are.
 Color frostedRimLight(FrostedThemeData t, Color? rim, double lit) {
   final light = t.isDark ? const Color(0xE6FFFFFF) : const Color(0xFFFFFFFF);
-  return Color.lerp(rim ?? light.withValues(alpha: 0), light, lit)!;
+  if (rim == null) return light.withValues(alpha: light.a * lit);
+  // The light comes in over the rim: mixed as light is, by how much of each
+  // is there, so a faint dark rim half lit is nearly white and never a grey
+  // line between its own shade and the light.
+  if (lit <= 0) return rim;
+  if (lit >= 1) return light;
+  final at = lit;
+  final alpha = rim.a * (1 - at) + light.a * at;
+  double mix(double from, double to) =>
+      (from * rim.a * (1 - at) + to * light.a * at) / alpha;
+  return Color.from(
+    alpha: alpha,
+    red: mix(rim.r, light.r),
+    green: mix(rim.g, light.g),
+    blue: mix(rim.b, light.b),
+  );
 }
 
 /// The frost under a part cleared to [level], over its shape [outline]: what
