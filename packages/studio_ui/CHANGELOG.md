@@ -8,6 +8,8 @@
   row was read from the wrong focus node and stayed dark.
 - A list row starts into its slot under a pointer, as a tree's and a table's rows do; a press sinks it home.
 - A pointer no longer brightens a pilot lamp: a lamp half lit read as half on. The keyboard still does.
+- An unchosen radio's edge lights amber with the keyboard on it, as a checkbox's does. Only its lamp brightened
+  before, which is how a chosen radio reads.
 - A page lamp's ring lights whole while it is held, and a data table's page check sinks under a press; neither
   showed a press.
 - A tag's and a chip's cross warms toward its danger light under a pointer.

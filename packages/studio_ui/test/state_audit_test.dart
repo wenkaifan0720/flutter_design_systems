@@ -192,6 +192,39 @@ void main() {
       }
     }
 
+    // The radio's keyboard light was its lamp alone, which is also how a chosen
+    // radio reads; its edge now lights with the keyboard on it, as a
+    // checkbox's does, and it is that edge a pointer warms.
+    testWidgets("an unchosen radio's edge lights with the keyboard on it "
+        '(${brightness.name})', (tester) async {
+      _oneToOne(tester);
+      await tester.pumpWidget(
+        _app(
+          StudioRadio<int>(
+            value: 1,
+            groupValue: 0,
+            semanticLabel: 'Stereo',
+            onChanged: (_) {},
+          ),
+          brightness: brightness,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final key = tester.getRect(find.byType(StudioRadio<int>));
+      final lamp = Rect.fromCenter(center: key.center, width: 12, height: 12);
+      final rest = await _shot(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final lit = await _shot(tester);
+      final all = _moved(rest, lit, key.inflate(4));
+      final inLamp = _moved(rest, lit, lamp);
+      expect(
+        all.moved - inLamp.moved,
+        greaterThan(40),
+        reason: 'round the lamp: all $all, the lamp $inLamp',
+      );
+    });
+
     testWidgets("a key's legend warms under a pointer (${brightness.name})", (
       tester,
     ) async {
