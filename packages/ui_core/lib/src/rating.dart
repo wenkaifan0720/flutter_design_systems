@@ -4,10 +4,12 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
@@ -38,8 +40,9 @@ class RawRatingItemDetails {
 
   /// The rating's states: [WidgetState.focused] while its focus shows (after
   /// a key, not after a pointer's press), [WidgetState.hovered],
-  /// [WidgetState.disabled], and [WidgetState.pressed] on the item under
-  /// the held pointer as it presses or drags.
+  /// [WidgetState.disabled], [WidgetState.pressed] on the item under
+  /// the held pointer as it presses or drags, and [WidgetState.error] while
+  /// a field round the rating is in error ([RawInputDecorator.isErrorOf]).
   final Set<WidgetState> states;
 }
 
@@ -413,7 +416,9 @@ class _RawRatingState extends State<RawRating> {
     final preview = _interactive ? _preview : null;
     final shown = preview ?? v;
     final disabled = widget.onChanged == null && !widget.readOnly;
+    final wrong = !widget.readOnly && RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
+      if (wrong) WidgetState.error,
       if (_interactive && _focused) WidgetState.focused,
       if (_interactive && _hovered) WidgetState.hovered,
       if (disabled) WidgetState.disabled,
@@ -453,6 +458,9 @@ class _RawRatingState extends State<RawRating> {
       onIncrease: up == null ? null : () => _change(up),
       onDecrease: down == null ? null : () => _change(down),
       enabled: widget.readOnly ? null : !disabled,
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: Focus(
         focusNode: _node,
         autofocus: widget.autofocus,

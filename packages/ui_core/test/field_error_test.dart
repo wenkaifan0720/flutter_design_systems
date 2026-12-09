@@ -359,4 +359,227 @@ void main() {
     );
     expect(states, isNot(contains(WidgetState.error)));
   });
+
+  group(
+    'a value part inside a field in error is in error, its node invalid',
+    () {
+      Widget field(String? error, Widget child) => harness(
+        Center(
+          child: SizedBox(
+            width: 240,
+            child: RawInputDecorator(
+              labelText: 'Value',
+              errorText: error,
+              builder: _layout,
+              child: child,
+            ),
+          ),
+        ),
+      );
+      SemanticsValidationResult result(WidgetTester tester, String label) =>
+          tester
+              .getSemantics(find.bySemanticsLabel(label).first)
+              .getSemanticsData()
+              .validationResult;
+
+      testWidgets('a picker column, and it clears with the error', (
+        tester,
+      ) async {
+        late Set<WidgetState> states;
+        Widget build(String? error) => field(
+          error,
+          RawPicker(
+            columns: (selection) => [
+              RawPickerColumn(
+                itemCount: 24,
+                itemLabel: (index) => '$index',
+                semanticLabel: 'Hour',
+              ),
+            ],
+            selection: const [9],
+            onChanged: (selection) {},
+            itemExtent: 40,
+            itemBuilder: (context, details) => Text(details.label),
+            columnBuilder: (context, details, wheel) {
+              states = details.states;
+              return wheel;
+            },
+          ),
+        );
+        await tester.pumpWidget(build('Pick an hour.'));
+        expect(states, contains(WidgetState.error));
+        expect(result(tester, 'Hour'), SemanticsValidationResult.invalid);
+        await tester.pumpWidget(build(null));
+        expect(states, isNot(contains(WidgetState.error)));
+        expect(result(tester, 'Hour'), SemanticsValidationResult.none);
+      });
+
+      testWidgets('a slider, and it clears with the error', (tester) async {
+        late Set<WidgetState> states;
+        Widget build(String? error) => field(
+          error,
+          RawSlider(
+            value: 0.5,
+            onChanged: (value) {},
+            semanticLabel: 'Volume',
+            trackBuilder: (context, details) => const SizedBox(height: 4),
+            thumbBuilder: (context, details) {
+              states = details.states;
+              return const SizedBox(width: 20, height: 20);
+            },
+          ),
+        );
+        await tester.pumpWidget(build('Turn it down.'));
+        await tester.pump();
+        expect(states, contains(WidgetState.error));
+        expect(result(tester, 'Volume'), SemanticsValidationResult.invalid);
+        await tester.pumpWidget(build(null));
+        await tester.pump();
+        expect(states, isNot(contains(WidgetState.error)));
+        expect(result(tester, 'Volume'), SemanticsValidationResult.none);
+      });
+
+      testWidgets("a range slider's two thumbs", (tester) async {
+        final seen = <int, Set<WidgetState>>{};
+        await tester.pumpWidget(
+          field(
+            'Pick a narrower range.',
+            RawRangeSlider(
+              values: const RawRangeValues(20, 80),
+              max: 100,
+              startLabel: 'From',
+              endLabel: 'To',
+              onChanged: (values) {},
+              trackBuilder: (context, track) => const SizedBox(height: 4),
+              thumbBuilder: (context, index, states) {
+                seen[index] = states;
+                return const SizedBox(width: 20, height: 20);
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(seen[0], contains(WidgetState.error));
+        expect(seen[1], contains(WidgetState.error));
+        expect(result(tester, 'From'), SemanticsValidationResult.invalid);
+        expect(result(tester, 'To'), SemanticsValidationResult.invalid);
+      });
+
+      testWidgets('a colour area', (tester) async {
+        final controller = RawColorController();
+        addTearDown(controller.dispose);
+        late Set<WidgetState> states;
+        await tester.pumpWidget(
+          field(
+            'Pick a darker colour.',
+            SizedBox(
+              height: 120,
+              child: RawColorArea(
+                controller: controller,
+                semanticLabel: 'Colour',
+                builder: (context, area) => const SizedBox.expand(),
+                thumbBuilder: (context, area) {
+                  states = area.states;
+                  return const SizedBox(width: 16, height: 16);
+                },
+              ),
+            ),
+          ),
+        );
+        expect(states, contains(WidgetState.error));
+        expect(result(tester, 'Colour'), SemanticsValidationResult.invalid);
+      });
+
+      testWidgets('a rating; a read-only one stays as it is', (tester) async {
+        final seen = <Set<WidgetState>>[];
+        Widget build({bool readOnly = false}) => field(
+          'Rate it.',
+          RawRating(
+            value: 3,
+            readOnly: readOnly,
+            onChanged: readOnly ? null : (value) {},
+            semanticLabel: 'Score',
+            itemBuilder: (context, item) {
+              seen.add(item.states);
+              return const Text('*');
+            },
+          ),
+        );
+        await tester.pumpWidget(build());
+        expect(seen.last, contains(WidgetState.error));
+        expect(result(tester, 'Score'), SemanticsValidationResult.invalid);
+        await tester.pumpWidget(build(readOnly: true));
+        expect(seen.last, isNot(contains(WidgetState.error)));
+      });
+
+      testWidgets("a segmented button's items", (tester) async {
+        final seen = <String, Set<WidgetState>>{};
+        await tester.pumpWidget(
+          field(
+            'Choose a view.',
+            RawSegmentedButton<String>(
+              options: const ['day', 'week'],
+              selected: const {'day'},
+              onSelectionChanged: (next) {},
+              itemBuilder: (context, value, states) {
+                seen[value] = states;
+                return Text(value);
+              },
+            ),
+          ),
+        );
+        expect(seen['day'], contains(WidgetState.error));
+        expect(seen['week'], contains(WidgetState.error));
+        expect(result(tester, 'week'), SemanticsValidationResult.invalid);
+      });
+
+      testWidgets('none of them is in error outside a field', (tester) async {
+        late Set<WidgetState> picker;
+        late Set<WidgetState> slider;
+        await tester.pumpWidget(
+          harness(
+            Column(
+              children: [
+                SizedBox(
+                  width: 200,
+                  child: RawSlider(
+                    value: 0.5,
+                    onChanged: (value) {},
+                    semanticLabel: 'Volume',
+                    trackBuilder: (context, details) =>
+                        const SizedBox(height: 4),
+                    thumbBuilder: (context, details) {
+                      slider = details.states;
+                      return const SizedBox(width: 20, height: 20);
+                    },
+                  ),
+                ),
+                RawPicker(
+                  columns: (selection) => [
+                    RawPickerColumn(
+                      itemCount: 24,
+                      itemLabel: (index) => '$index',
+                      semanticLabel: 'Hour',
+                    ),
+                  ],
+                  selection: const [9],
+                  onChanged: (selection) {},
+                  itemExtent: 40,
+                  itemBuilder: (context, details) => Text(details.label),
+                  columnBuilder: (context, details, wheel) {
+                    picker = details.states;
+                    return wheel;
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+        expect(picker, isNot(contains(WidgetState.error)));
+        expect(slider, isNot(contains(WidgetState.error)));
+        expect(result(tester, 'Volume'), SemanticsValidationResult.none);
+        expect(result(tester, 'Hour'), SemanticsValidationResult.none);
+      });
+    },
+  );
 }
