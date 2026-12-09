@@ -9,6 +9,9 @@
 - The field being typed in takes the line's ink and a heavier stroke with its pips, as a select's field does.
 - The keyboard's pips stand round a page's dot and a data table's heading that sorts; neither showed focus.
 - The remove mark of a tag input's chip shows the hand.
+- A wheel picker shows the keyboard: pips stand at the corners of the band its choice stands in. It showed nothing.
+- A calendar's day is pipped only while the calendar holds the keyboard. The pips stood on the chosen day at rest,
+  so Tab onto the calendar, a date picker's or a date range's changed nothing.
 
 ## 5.0.1
 

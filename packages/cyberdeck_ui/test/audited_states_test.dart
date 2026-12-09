@@ -307,4 +307,46 @@ void main() {
       SystemMouseCursors.click,
     );
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets("a wheel picker's band shows the keys (${brightness.name})", (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        CyberdeckWheelPicker(
+          semanticLabel: 'Copies',
+          items: const [Text('1'), Text('2'), Text('3'), Text('4'), Text('5')],
+          selectedIndex: 2,
+          onChanged: (_) {},
+        ),
+        brightness: brightness,
+      );
+      final wheel = find.byType(CyberdeckWheelPicker);
+      final rest = await paintOf(tester, wheel);
+      await tab(tester);
+      final keyed = (await paintOf(tester, wheel)).since(rest);
+      expect(keyed.over24, greaterThan(40), reason: '$keyed');
+    });
+
+    testWidgets("a calendar's day is pipped while the grid holds the keys, "
+        'not at rest (${brightness.name})', (tester) async {
+      await _show(
+        tester,
+        CyberdeckCalendar(
+          firstDate: DateTime(2026, 10),
+          lastDate: DateTime(2026, 12, 31),
+          selectedDate: DateTime(2026, 11, 12),
+          onChanged: (_) {},
+        ),
+        brightness: brightness,
+      );
+      final day = find.text('12');
+      final rest = await paintOf(tester, day, around: 16);
+      // The calendar is one Tab stop: its arrows come after it.
+      await tab(tester);
+      final keyed = (await paintOf(tester, day, around: 16)).since(rest);
+      expect(keyed.over24, greaterThan(20), reason: '$keyed');
+    });
+  }
 }

@@ -222,7 +222,9 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 : c.textFaint;
             return RawTapTargetPadding(
               child: CyberdeckPips(
-                shown: day.focused,
+                // While the grid holds the keyboard: the day it would move
+                // from is not marked at rest.
+                shown: states.contains(WidgetState.focused),
                 color: c.focus,
                 border: dayBorder,
                 spec: const CyberdeckPipSpec.cut(4),
@@ -963,15 +965,24 @@ class CyberdeckWheelPicker extends StatelessWidget {
                 child: SizedBox(
                   height: details.itemExtent,
                   width: double.infinity,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.fill.withValues(alpha: 0.16),
-                      border: Border.symmetric(
-                        horizontal: BorderSide(
-                          color: c.fillEdge,
-                          width: theme.stroke * 1.5,
+                  // The keyboard on the wheel pips the band its choice
+                  // stands in.
+                  child: CyberdeckPips(
+                    shown: details.states.contains(WidgetState.focused),
+                    color: c.focus,
+                    border: const RoundedRectangleBorder(),
+                    spec: const CyberdeckPipSpec.cut(4),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.fill.withValues(alpha: 0.16),
+                        border: Border.symmetric(
+                          horizontal: BorderSide(
+                            color: c.fillEdge,
+                            width: theme.stroke * 1.5,
+                          ),
                         ),
                       ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
