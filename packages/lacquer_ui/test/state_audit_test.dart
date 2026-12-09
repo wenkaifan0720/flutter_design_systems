@@ -87,6 +87,43 @@ void main() {
   for (final brightness in Brightness.values) {
     final light = brightness.name;
 
+    testWidgets("a page's lozenge polishes under the pointer and more while "
+        "held; the shown page's stays, in $light", (tester) async {
+      await tester.pumpWidget(
+        _app(
+          brightness,
+          LacquerPageDots(pageCount: 3, page: 0, onPageChanged: (_) {}),
+        ),
+      );
+      await _settle(tester);
+      final rest = await _pixels(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(1, 1));
+      addTearDown(mouse.removePointer);
+      final other = tester.getCenter(find.bySemanticsLabel('2 of 3'));
+      await mouse.moveTo(other);
+      await _settle(tester);
+      final over = paintedChange(rest, await _pixels(tester));
+      await mouse.down(other);
+      await _settle(tester);
+      final held = paintedChange(rest, await _pixels(tester));
+      await mouse.moveTo(const Offset(1, 1));
+      await mouse.up();
+      await _settle(tester);
+      // The lozenge is a few pixels of the frame: it moved sharply, and
+      // further while held.
+      expect(over.most, greaterThan(24), reason: '$over');
+      expect(over.strong, greaterThan(0), reason: '$over');
+      expect(held.most, greaterThan(over.most), reason: '$over, $held');
+      // The run says "1 of 3" too: the last is the lozenge.
+      await mouse.moveTo(
+        tester.getCenter(find.bySemanticsLabel('1 of 3').last),
+      );
+      await _settle(tester);
+      final shown = paintedChange(rest, await _pixels(tester));
+      expect(shown.most, 0, reason: '$shown');
+    });
+
     testWidgets('a switch answers the pointer, in $light', (tester) async {
       for (final on in [false, true]) {
         await tester.pumpWidget(const SizedBox());

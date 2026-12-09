@@ -4,6 +4,8 @@
   show.
 - A checkbox's and a radio's well lifts further under the pointer, enough to read on so small a part.
 - A tab off the plaque takes a faint polish under the pointer, and its words sink a pixel under a press, as a key's do.
+- A page's lozenge in `LacquerPageDots`, a carousel's too, takes a faint polish of brass under the pointer and more
+  of it, a size smaller, while held. It answered neither. The shown page's lozenge stays as it is.
 - While the plaque slides to another tab, each word is light where the plaque is under it and dark where the page is:
   the words no longer fade to a pale tone on the page half way.
 - Keyboard focus on a wide part (a list's row, a disclosure, a table's and a tree's row, a carousel): the two brass
