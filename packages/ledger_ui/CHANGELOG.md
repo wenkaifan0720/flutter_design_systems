@@ -1,3 +1,9 @@
+## 5.1.0
+
+- A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe
+  uncovers an action as tall as the row. In a box with room to spare (a page's middle, a preview) the row took all of
+  it, and a swipe slid in a page-tall action.
+
 ## 5.0.1
 
 - Every part that takes a press answers the mouse pointer: its paper and its marks go a shade toward the text colour,
