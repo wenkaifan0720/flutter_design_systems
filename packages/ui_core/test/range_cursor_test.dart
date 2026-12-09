@@ -1,0 +1,54 @@
+// On the web with semantics on, the engine lays an input of the browser's
+// over each part that says increase and decrease, and a browser draws its own
+// arrow over an input. The first such part to mount asks for the page's rule
+// that lets the part's cursor through (internal/range_cursor.dart); off the
+// web nothing is asked. range_cursor_page_test.dart reads the cursor in a
+// browser.
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/src/internal/range_cursor.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'behaviour_harness.dart';
+
+Widget _rating() => RawRating(
+  value: 2,
+  onChanged: (_) {},
+  itemBuilder: (context, item) => const SizedBox(width: 24, height: 24),
+);
+
+void main() {
+  var added = 0;
+  final add = RawRangeCursor.add;
+  final onWeb = RawRangeCursor.onWeb;
+  setUp(() {
+    added = 0;
+    RawRangeCursor.reset();
+    RawRangeCursor.add = () => added++;
+  });
+  tearDown(() {
+    RawRangeCursor.add = add;
+    RawRangeCursor.onWeb = onWeb;
+    RawRangeCursor.reset();
+  });
+
+  testWidgets('on the web the first part adds the rule, and only the first', (
+    tester,
+  ) async {
+    RawRangeCursor.onWeb = true;
+    await tester.pumpWidget(harness(const SizedBox()));
+    expect(added, 0);
+    await tester.pumpWidget(harness(Center(child: _rating())));
+    expect(added, 1);
+    await tester.pumpWidget(harness(Column(children: [_rating(), _rating()])));
+    await tester.pumpWidget(harness(const SizedBox()));
+    await tester.pumpWidget(harness(Center(child: _rating())));
+    expect(added, 1);
+  });
+
+  testWidgets('off the web nothing is added', (tester) async {
+    RawRangeCursor.onWeb = false;
+    await tester.pumpWidget(harness(Center(child: _rating())));
+    expect(added, 0);
+  });
+}

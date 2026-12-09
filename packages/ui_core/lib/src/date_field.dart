@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 
 import 'internal/announce.dart';
 import 'internal/dates.dart';
+import 'internal/range_cursor.dart';
 import 'internal/segments.dart';
 import 'localizations.dart';
 import 'tap_target.dart' show RawTapTargetPadding;
@@ -810,6 +811,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     super.initState();
     load();
     sent = compose();
+    RawRangeCursor.ensure();
   }
 
   @override
