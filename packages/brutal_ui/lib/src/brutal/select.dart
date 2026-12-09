@@ -175,6 +175,11 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
       :errorText,
       :style,
     ) = widget;
+    // Its own error, or that of a field round it.
+    final wrong =
+        errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
@@ -225,16 +230,13 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
         builder: (context, states, _) {
           final layered = RawStyleOf(
             [style, theme.textFieldStyle],
-            {
-              ...states,
-              if (errorText != null || widget.error != null) WidgetState.error,
-            },
+            {...states, if (wrong) WidgetState.error},
           );
           final rule =
               layered.ruleColor(c) ??
               (!enabled
                   ? c.disabled
-                  : errorText != null || widget.error != null
+                  : wrong
                   ? c.danger
                   : c.foreground);
           final ink =
@@ -253,7 +255,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                   // Focused and closed: open, the list says so and the
                   // keyboard is in it (a ring would stub out beside its top).
                   focus: states.contains(WidgetState.focused) && !open
-                      ? (errorText != null || widget.error != null
+                      ? (wrong
                             ? c.danger
                             : theme.focusColorOn(
                                 layered.backgroundColor ?? c.surface,

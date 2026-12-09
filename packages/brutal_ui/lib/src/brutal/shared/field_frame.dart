@@ -133,3 +133,22 @@ class BrutalFieldFrame extends StatelessWidget {
     );
   }
 }
+
+/// [child], a control of its own size (a stepper, a time picker), with
+/// [errorText] under it as a text field has it: the field round it is as
+/// wide as the control or its message, so it stands in a row too. No error,
+/// [child] as it is.
+Widget brutalOwnSizeField({
+  required Widget child,
+  required String? errorText,
+  bool enabled = true,
+}) => errorText == null
+    ? child
+    : IntrinsicWidth(
+        child: BrutalFieldFrame(
+          errorText: errorText,
+          enabled: enabled,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          child: child,
+        ),
+      );

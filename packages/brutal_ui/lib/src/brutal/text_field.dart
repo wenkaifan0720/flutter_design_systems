@@ -133,17 +133,18 @@ class BrutalFieldMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wrong = errorText != null || error != null;
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf(
       [this.style, theme.fieldMessageStyle],
-      {if (errorText != null || error != null) WidgetState.error},
+      {if (wrong) WidgetState.error},
     );
     final style = layered.text(theme.textTheme.secondary);
     final padding =
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.only(top: BrutalSpacing.small);
-    if (errorText != null || error != null) {
+    if (wrong) {
       // An empty error marks the box alone; its words stand elsewhere.
       if (error == null && errorText!.isEmpty) return const SizedBox.shrink();
       final danger = layered.foregroundColor ?? c.danger;
@@ -508,12 +509,14 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
     String? errorText,
     ValueChanged<String>? onChanged,
   ) {
+    // Its own error, or that of a field round it.
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (_focus.hasFocus) WidgetState.focused,
-      if (errorText != null) WidgetState.error,
+      if (wrong) WidgetState.error,
     };
     final layered = RawStyleOf([widget.style, theme.textFieldStyle], states);
     final words = theme.textTheme.body
@@ -531,12 +534,12 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
             layered.ruleColor(c) ??
             (!widget.enabled
                 ? c.disabled
-                : errorText != null
+                : wrong
                 ? c.danger
                 : c.foreground),
         foreground: words.color!,
         focus: _focus.hasFocus
-            ? (errorText != null
+            ? (wrong
                   ? c.danger
                   : theme.focusColorOn(layered.backgroundColor ?? c.surface))
             : c.foreground.withValues(alpha: 0),

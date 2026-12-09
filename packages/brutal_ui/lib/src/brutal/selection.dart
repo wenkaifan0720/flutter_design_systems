@@ -15,6 +15,7 @@ import 'localizations.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/pointer_rule.dart';
 import 'shared/state_rule.dart';
+import 'shared/field_frame.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -857,6 +858,7 @@ class BrutalFileDrop extends StatelessWidget {
     this.onRemove,
     this.labelText,
     this.hintText,
+    this.errorText,
     this.style,
   });
 
@@ -879,6 +881,12 @@ class BrutalFileDrop extends StatelessWidget {
 
   /// What it takes, under the call to action.
   final String? hintText;
+
+  /// What is wrong, under the box, as a text field shows it: its rule goes
+  /// red and it says it is invalid. Empty, the rule alone goes red (the
+  /// words stand elsewhere). A [BrutalFormField] round it does the same
+  /// with its own error.
+  final String? errorText;
 
   /// Its style, over [BrutalThemeData.fileDropStyle].
   ///
@@ -911,75 +919,90 @@ class BrutalFileDrop extends StatelessWidget {
     final fileRule = rest.ruleColor(c) ?? theme.ruleColor;
     final words = RawWidgetsLocalizations.of(context);
     final call = buttonLabel ?? BrutalLocalizations.of(context).chooseFileLabel;
-    final box = RawButton(
-      mouseCursor: brutalCursor(layers),
-      onPressed: onChoose,
-      semanticLabel: [labelText, call, hintText].whereType<String>().join(', '),
-      excludeSemantics: true,
-      builder: (context, states, _) {
-        final disabled = states.contains(WidgetState.disabled);
-        final pressed = states.contains(WidgetState.pressed);
-        final layered = RawStyleOf(layers, states);
-        final ink =
-            layered.foregroundColor ??
-            (disabled
-                ? c.disabled
-                : pressed
-                ? c.paper
-                : c.foreground);
-        return CustomPaint(
-          painter: _DashedRule(
-            color:
-                layered.ruleColor(c) ?? (disabled ? c.disabled : c.foreground),
-            fill: pressed && !disabled
-                ? c.foreground
-                : (layered.backgroundColor ?? c.surface),
-            focus: states.contains(WidgetState.focused)
-                ? theme.focusColorOn(
-                    pressed && !disabled
-                        ? c.foreground
-                        : (layered.backgroundColor ?? c.surface),
-                  )
-                : null,
-            // Under a pointer its rule goes heavy.
-            width:
-                layered.ruleWidth(theme.borderWidth) *
-                (brutalPointed(states) ? 2 : 1),
-          ),
-          child: Padding(
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                const EdgeInsets.all(BrutalSpacing.large),
-            child: Column(
-              children: [
-                brutalGlyph(
-                  context,
-                  RawGlyph.upload,
-                  size: layered.iconSize ?? 24,
-                  color: ink,
-                ),
-                const SizedBox(height: BrutalSpacing.small),
-                Text(
-                  call,
-                  style: layered.text(t.label).copyWith(color: ink),
-                  textAlign: TextAlign.center,
-                ),
-                if (hintText != null) ...[
-                  const SizedBox(height: BrutalSpacing.tight),
+    Widget box(BuildContext context) {
+      // Its own error, or that of a field round it.
+      final wrong = RawInputDecorator.isErrorOf(context);
+      return RawButton(
+        mouseCursor: brutalCursor(layers),
+        onPressed: onChoose,
+        semanticLabel: [
+          labelText,
+          call,
+          hintText,
+        ].whereType<String>().join(', '),
+        excludeSemantics: true,
+        isError: wrong,
+        builder: (context, states, _) {
+          final disabled = states.contains(WidgetState.disabled);
+          final pressed = states.contains(WidgetState.pressed);
+          final layered = RawStyleOf(layers, states);
+          final ink =
+              layered.foregroundColor ??
+              (disabled
+                  ? c.disabled
+                  : pressed
+                  ? c.paper
+                  : c.foreground);
+          return CustomPaint(
+            painter: _DashedRule(
+              color:
+                  layered.ruleColor(c) ??
+                  (disabled
+                      ? c.disabled
+                      : wrong
+                      ? c.danger
+                      : c.foreground),
+              fill: pressed && !disabled
+                  ? c.foreground
+                  : (layered.backgroundColor ?? c.surface),
+              focus: states.contains(WidgetState.focused)
+                  ? theme.focusColorOn(
+                      pressed && !disabled
+                          ? c.foreground
+                          : (layered.backgroundColor ?? c.surface),
+                    )
+                  : null,
+              // Under a pointer its rule goes heavy.
+              width:
+                  layered.ruleWidth(theme.borderWidth) *
+                  (brutalPointed(states) ? 2 : 1),
+            ),
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(BrutalSpacing.large),
+              child: Column(
+                children: [
+                  brutalGlyph(
+                    context,
+                    RawGlyph.upload,
+                    size: layered.iconSize ?? 24,
+                    color: ink,
+                  ),
+                  const SizedBox(height: BrutalSpacing.small),
                   Text(
-                    hintText!,
-                    style: t.secondary.copyWith(
-                      color: pressed && !disabled ? c.paper : null,
-                    ),
+                    call,
+                    style: layered.text(t.label).copyWith(color: ink),
                     textAlign: TextAlign.center,
                   ),
+                  if (hintText != null) ...[
+                    const SizedBox(height: BrutalSpacing.tight),
+                    Text(
+                      hintText!,
+                      style: t.secondary.copyWith(
+                        color: pressed && !disabled ? c.paper : null,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        );
-      },
-    );
+          );
+        },
+      );
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -998,8 +1021,12 @@ class BrutalFileDrop extends StatelessWidget {
               ),
             ),
           ),
-        // Its sizes hold the drop box.
-        rest.constrain(box),
+        // Its sizes hold the drop box; its error stands under it.
+        BrutalFieldFrame(
+          errorText: errorText,
+          enabled: onChoose != null,
+          child: rest.constrain(Builder(builder: box)),
+        ),
         for (final file in files) ...[
           const SizedBox(height: BrutalSpacing.small),
           BrutalSurface(

@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -15,6 +16,7 @@ import 'shared/keyed_row.dart';
 import 'shared/pointer_rule.dart';
 import 'shared/ruled_cells.dart';
 import 'shared/state_rule.dart';
+import 'shared/field_frame.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -160,13 +162,15 @@ class BrutalCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
+    // Its own error, or that of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     return RawButton(
       mouseCursor: brutalCursor([style, theme.checkboxStyle]),
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       focusNode: focusNode,
       autofocus: autofocus,
       checked: value,
-      isError: isError,
+      isError: wrong,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => _TurnedOver(
         value: value,
@@ -179,7 +183,7 @@ class BrutalCheckbox extends StatelessWidget {
             {
               ...states,
               if (value) WidgetState.selected,
-              if (isError) WidgetState.error,
+              if (wrong) WidgetState.error,
             },
           );
           final disabled = states.contains(WidgetState.disabled);
@@ -187,7 +191,7 @@ class BrutalCheckbox extends StatelessWidget {
               layered.ruleColor(c) ??
               (disabled
                   ? c.disabled
-                  : isError
+                  : wrong
                   ? c.danger
                   : c.foreground);
           final mark =
@@ -246,7 +250,7 @@ class BrutalCheckbox extends StatelessWidget {
           return brutalTapTarget(
             context,
             layered,
-            child: disabled && isError
+            child: disabled && wrong
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -430,6 +434,8 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
     final group = RadioGroup.maybeOf<T>(context);
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
+    // A radio of a set in a field in error.
+    final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
       child: RawRadio<T>(
         value: radio.value,
@@ -443,6 +449,7 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
           final states = {
             ...state.states,
             if (state.downPosition != null) WidgetState.pressed,
+            if (wrong) WidgetState.error,
           };
           final chosen = states.contains(WidgetState.selected);
           final layered = RawStyleOf([radio.style, theme.radioStyle], states);
@@ -450,10 +457,18 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
           final focused = states.contains(WidgetState.focused);
           final pressed = states.contains(WidgetState.pressed) && !disabled;
           final rule =
-              layered.ruleColor(c) ?? (disabled ? c.disabled : c.foreground);
+              layered.ruleColor(c) ??
+              (disabled
+                  ? c.disabled
+                  : wrong
+                  ? c.danger
+                  : c.foreground);
           final face = layered.backgroundColor ?? c.surface;
           return Semantics(
             label: radio.semanticLabel,
+            validationResult: wrong
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
             child: ExcludeSemantics(
               // All of it takes a press, its gaps too, as RawRadio's
               // detector finds only what the face paints.
@@ -1242,6 +1257,7 @@ class BrutalStepper extends StatelessWidget {
     this.min = 0,
     this.max = 99,
     this.semanticLabel,
+    this.errorText,
     this.style,
   }) : assert(min <= max),
        assert(value >= min && value <= max);
@@ -1261,6 +1277,12 @@ class BrutalStepper extends StatelessWidget {
   /// What a screen reader calls the number ("Standing tickets").
   final String? semanticLabel;
 
+  /// What is wrong, under it, as a text field shows it: its rules go red
+  /// and the number says it is invalid. Empty, the rules alone go red (the
+  /// words stand elsewhere). A [BrutalFormField] round it does the same
+  /// with its own error.
+  final String? errorText;
+
   /// Its style, over [BrutalThemeData.stepperStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -1273,18 +1295,32 @@ class BrutalStepper extends StatelessWidget {
   // platform's fonts change (a face or a script's fallback arriving on
   // the web), so its widths follow the words drawn.
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _measured(context),
+  Widget build(BuildContext context) => brutalOwnSizeField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    child: ListenableBuilder(
+      listenable: PaintingBinding.instance.systemFonts,
+      builder: (context, _) => _measured(context),
+    ),
   );
 
   Widget _measured(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final off = onChanged == null;
+    final wrong = RawInputDecorator.isErrorOf(context);
     final layers = [style, theme.stepperStyle];
-    final frame = RawStyleOf(layers, {if (off) WidgetState.disabled});
-    final ruleColor = frame.ruleColor(c) ?? (off ? c.disabled : c.foreground);
+    final frame = RawStyleOf(layers, {
+      if (off) WidgetState.disabled,
+      if (wrong) WidgetState.error,
+    });
+    final ruleColor =
+        frame.ruleColor(c) ??
+        (off
+            ? c.disabled
+            : wrong
+            ? c.danger
+            : c.foreground);
     final numberStyle = frame.text(
       theme.textTheme.label.copyWith(
         color: off ? c.disabled : c.foreground,
