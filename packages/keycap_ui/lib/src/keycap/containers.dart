@@ -1071,11 +1071,15 @@ class KeycapCarousel extends StatelessWidget {
 }
 
 class _Grip extends StatelessWidget {
-  const _Grip();
+  const _Grip({this.focused = false});
+
+  // Whether the keyboard's focus is on it and shows.
+  final bool focused;
 
   @override
   Widget build(BuildContext context) {
-    final c = KeycapTheme.of(context).colors;
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
     // A finger's floor square on every input, so a row keeps one height.
     final side = RawTapTargets.of(context).touch;
     return MouseRegion(
@@ -1083,17 +1087,60 @@ class _Grip extends StatelessWidget {
       child: SizedBox(
         width: side.width,
         height: side.height,
-        child: Center(
-          child: keycapGlyph(
-            context,
-            RawGlyph.dragHandle,
-            size: 18,
-            color: c.textMuted,
+        // The keyboard's focus: the band round the grip, as round a key.
+        child: KeycapSpringValue(
+          value: focused ? 1 : 0,
+          spring: theme.motion.colour,
+          spatial: false,
+          builder: (context, f, child) => CustomPaint(
+            foregroundPainter: _GripFocus(
+              c.focus.withValues(alpha: c.focus.a * f.clamp(0.0, 1.0)),
+            ),
+            child: child,
+          ),
+          child: Center(
+            child: keycapGlyph(
+              context,
+              RawGlyph.dragHandle,
+              size: 18,
+              color: c.textMuted,
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _GripFocus extends CustomPainter {
+  const _GripFocus(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (color.a == 0) return;
+    const w = KeycapMetrics.focusWidth;
+    // A key's worth of room round the glyph, inside the grip's target.
+    final box = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: 32,
+      height: 32,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        box.deflate(w / 2),
+        const Radius.circular(KeycapMetrics.keyRadius),
+      ),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GripFocus old) => old.color != color;
 }
 
 /// Rows in a well that can be put in order: drag a row by its grip (or
@@ -1204,7 +1251,10 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
                     ],
                   ),
                 ),
-                reorder.handle(const _Grip()),
+                reorder.buildHandle(
+                  (context, states, _) =>
+                      _Grip(focused: states.contains(WidgetState.focused)),
+                ),
               ],
             ),
           );

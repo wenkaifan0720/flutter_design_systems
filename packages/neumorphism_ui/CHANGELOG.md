@@ -8,6 +8,8 @@
 - A checkbox goes right in while it is held: its socket deepens to its focus depth under the press.
 - A radio's chosen dot is a bead half its socket wide (12, was 10) with its own short shade, so the choice reads at a
   glance.
+- A reorderable row's grip shows the keyboard's focus: it rises off the wall, as a key does. Tab reached the grip
+  before and nothing showed.
 
 ## 5.0.0
 

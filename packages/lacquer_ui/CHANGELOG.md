@@ -8,6 +8,8 @@
   the words no longer fade to a pale tone on the page half way.
 - Keyboard focus on a wide part (a list's row, a disclosure, a table's and a tree's row, a carousel): the two brass
   lines at its ends run most of its height and are 2 px wide, so they read across the row's width.
+- A reorderable row's grip shows the keyboard's focus: the brass lines either side of it. Tab reached the grip
+  before and nothing showed.
 
 ## 5.0.0
 

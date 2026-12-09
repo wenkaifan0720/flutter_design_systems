@@ -7,6 +7,8 @@
 - A slider's thumb wears shadcn/ui's ring under the pointer, and the page dots take the tint and show a press.
 - Buttons and the controls like them keep the arrow cursor, as shadcn/ui's do; a link shows the hand. A slider's
   track and the page dots keep the click cursor, and a thumb its grab.
+- A day in the date picker no longer says it can be focused. The days are reached with the arrow keys from the
+  grid's one stop; on the web the browser made each a Tab stop of its own, where nothing showed.
 
 ## 5.0.0
 

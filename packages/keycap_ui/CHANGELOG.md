@@ -5,6 +5,8 @@
 - A calendar's day sinks a small well under its figure while it is held; before, only its figure dimmed.
 - The README says plainly that keys show no hover (a key is pressed or it is not) and that the hand cursor is what
   answers a pointer.
+- A reorderable row's grip shows the keyboard's focus: the focus band round it, as round a key. Tab reached the
+  grip before and nothing showed.
 
 ## 5.0.1
 

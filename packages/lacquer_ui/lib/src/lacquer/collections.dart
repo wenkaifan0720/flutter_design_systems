@@ -1107,8 +1107,16 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
                         EdgeInsets.zero,
                     child: Row(
                       children: [
-                        reorder.handle(
-                          MouseRegion(
+                        reorder.buildHandle(
+                          // The keyboard's focus: the brass lines either
+                          // side of the grip.
+                          (context, states, grip) => LacquerFocusLines(
+                            focused: states.contains(WidgetState.focused),
+                            inset: 8,
+                            reach: 0.5,
+                            child: grip!,
+                          ),
+                          child: MouseRegion(
                             cursor: SystemMouseCursors.grab,
                             child: SizedBox(
                               width: 48,

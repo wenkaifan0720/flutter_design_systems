@@ -7,6 +7,12 @@
   way. A day of a date range now shows a press.
 - In an open select or menu, the option the keyboard is on is washed across its row, as under the pointer, and keeps
   the double rule under its words.
+- A reorderable row's grip shows the keyboard's focus: the double rule under it. Tab reached the grip before and
+  nothing showed.
+- In the date range picker the keyboard's day wears the double rule under its round, as a focused day does in the
+  calendar. It was drawn with a ring, which today wears already, so with the keys on today nothing showed.
+- On the web the slider shows its own cursor from the start. The browser's arrow showed over it until a part had
+  been focused once.
 
 ## 5.0.0
 

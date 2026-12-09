@@ -10,6 +10,8 @@
 - A held calendar day, a held swatch and a table's held boxes are in inverse video, as a held button is.
 - A chosen tab and a navigation bar's current window switch to inverse video in one frame. The fill no longer rises
   from the foot of the cell, which struck through the words half-way.
+- A reorderable row's grip shows the keyboard's focus, the cursor over it, and takes the accent under the pointer.
+  Tab reached the grip before and nothing showed.
 
 ## 5.0.0
 

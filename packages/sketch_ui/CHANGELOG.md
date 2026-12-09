@@ -5,6 +5,8 @@
 - A data table's page check takes the same wash under a pointer and a press.
 - A rating's keyboard focus shows on a filled star: its hatch is drawn in the paper's colour over the ink, where a
   hatch of the ink's own colour did not show.
+- A reorderable row's grip shows the keyboard's focus: a short pencil zigzag under it, as under a glyph key's
+  glyph. Tab reached the grip before and nothing showed.
 
 ## 5.0.0
 

@@ -156,10 +156,10 @@ class _LedgerSliderState extends State<LedgerSlider> {
   bool _over = false;
 
   // Whether the focus shows, as ui_core's parts decide it: after a key, not
-  // after a pointer's press.
-  late final RawFocusShown _focusShown = RawFocusShown(
-    (shown) => setState(() => _keyboard = shown),
-  );
+  // after a pointer's press. Made as the slider mounts, not at its first
+  // focus: on the web ui_core then has the browser show the slider's cursor
+  // over it from the start.
+  late final RawFocusShown _focusShown;
 
   bool get _live => widget.onChanged != null;
   double get _value =>
@@ -169,6 +169,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
   @override
   void initState() {
     super.initState();
+    _focusShown = RawFocusShown((shown) => setState(() => _keyboard = shown));
     _focus.addListener(_onFocus);
   }
 

@@ -910,47 +910,42 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         height: _DateMetrics.dayOf(context),
         child: Center(
           // One keyboard stop for the whole grid: the days are reached by
-          // the arrow keys, not by Tab.
-          child: ExcludeFocus(
-            child: MinimalPressable(
-              onPressed: open
-                  ? () {
-                      setState(() => _cursor = n);
-                      _change(day);
-                    }
+          // the arrow keys, not by Tab, and say no focus of their own (on
+          // the web a day that says it is a Tab stop of the browser's).
+          child: MinimalPressable(
+            focusable: false,
+            onPressed: open
+                ? () {
+                    setState(() => _cursor = n);
+                    _change(day);
+                  }
+                : null,
+            enabled: open,
+            selected: selected,
+            shape: cell,
+            semanticLabel: isToday
+                ? '${words.fullDate(day)}, ${words.relativeDay(0)}'
+                : words.fullDate(day),
+            child: Container(
+              width: _DateMetrics.dayMark,
+              height: _DateMetrics.dayMark,
+              alignment: Alignment.center,
+              decoration: minimalFrame(cell, fill: selected ? t.primary : null),
+              foregroundDecoration: n == cursor
+                  ? minimalRingFrame(
+                      cell,
+                      ring: t.ring,
+                      gapColor: minimalBackgroundColor(context),
+                      width: t.focusWidth,
+                    )
                   : null,
-              enabled: open,
-              selected: selected,
-              shape: cell,
-              semanticLabel: isToday
-                  ? '${words.fullDate(day)}, ${words.relativeDay(0)}'
-                  : words.fullDate(day),
-              child: Container(
-                width: _DateMetrics.dayMark,
-                height: _DateMetrics.dayMark,
-                alignment: Alignment.center,
-                decoration: minimalFrame(
-                  cell,
-                  fill: selected ? t.primary : null,
-                ),
-                foregroundDecoration: n == cursor
-                    ? minimalRingFrame(
-                        cell,
-                        ring: t.ring,
-                        gapColor: minimalBackgroundColor(context),
-                        width: t.focusWidth,
-                      )
-                    : null,
-                child: ExcludeSemantics(
-                  child: minimalTodayMark(
-                    today: isToday,
-                    color: ink,
-                    figure: Text(
-                      words.digits(n),
-                      style: (selected ? t.monoValue.medium : t.monoValue).c(
-                        ink,
-                      ),
-                    ),
+              child: ExcludeSemantics(
+                child: minimalTodayMark(
+                  today: isToday,
+                  color: ink,
+                  figure: Text(
+                    words.digits(n),
+                    style: (selected ? t.monoValue.medium : t.monoValue).c(ink),
                   ),
                 ),
               ),

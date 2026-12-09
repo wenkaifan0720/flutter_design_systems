@@ -231,6 +231,7 @@ const _flows = <String, String>{
   'NeumorphicSwipeActions': 'a row the width of its column, its actions behind',
   'NeumorphicColorPicker': 'its strips are grooves the width of its column, their colours laid in them',
   'NeumorphicTreeView': 'rows the width of their column, pressed in when lit',
+  'NeumorphicReorderableListView': 'rows the width of their column; a grip\'s rise for the keyboard is painted to the grip\'s own target',
   'NeumorphicEntrySeat': 'a band the width of its field and the control height, its line centred in it',
   'NeumorphicBanner': 'a soft well the width of its column, its mark a fixed glyph beside its words',
   'NeumorphicEmptyState': 'a column of its mark and words, the mark a fixed bead with its glyph stacked on it',

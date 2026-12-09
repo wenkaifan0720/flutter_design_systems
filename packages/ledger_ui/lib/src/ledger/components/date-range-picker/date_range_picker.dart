@@ -14,6 +14,7 @@ import '../../format.dart';
 import '../../parts/face.dart';
 import '../../parts/pointer_wash.dart';
 import '../../theme.dart';
+import '../pressable/pressable.dart';
 import '../icon-button/icon_button.dart';
 
 import '../../parts/end_glyph.dart';
@@ -382,42 +383,49 @@ class _Day extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               band(mark),
-              LedgerSurface(
-                style: so.dress(
-                  LedgerSurfaceStyle(
-                    foregroundColor: ink,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: end
-                          ? t.surfaceInverse
-                          // Under a pointer the day's round takes the
-                          // pointer's wash, and a press's while held.
-                          : (hovered || held) && day.enabled
-                          ? t.textPrimary.withValues(
-                              alpha: held
-                                  ? LedgerImpression.pressed +
-                                        (hovered ? LedgerPointerWash.depth : 0)
-                                  : LedgerPointerWash.depth,
-                            )
-                          : null,
-                      border: focused
-                          ? Border.all(color: t.textPrimary, width: _ring)
-                          : day.isToday && !end
-                          ? Border.all(color: t.textPrimary, width: _ring)
-                          : null,
+              // The keyboard's day wears the double rule under its round, as
+              // a focused day does in the calendar; a ring is today's alone.
+              LedgerFocusRing(
+                borderRadius: BorderRadius.circular(mark / 2),
+                color: t.textPrimary,
+                shown: focused && day.enabled,
+                child: LedgerSurface(
+                  style: so.dress(
+                    LedgerSurfaceStyle(
+                      foregroundColor: ink,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: end
+                            ? t.surfaceInverse
+                            // Under a pointer the day's round takes the
+                            // pointer's wash, and a press's while held.
+                            : (hovered || held) && day.enabled
+                            ? t.textPrimary.withValues(
+                                alpha: held
+                                    ? LedgerImpression.pressed +
+                                          (hovered
+                                              ? LedgerPointerWash.depth
+                                              : 0)
+                                    : LedgerPointerWash.depth,
+                              )
+                            : null,
+                        border: day.isToday && !end
+                            ? Border.all(color: t.textPrimary, width: _ring)
+                            : null,
+                      ),
                     ),
                   ),
-                ),
-                builder: (context, s, _) => Container(
-                  constraints: cell,
-                  alignment: Alignment.center,
-                  decoration: s.decoration,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      day.label,
-                      maxLines: 1,
-                      style: so.textStyleIn(t.amount, s.foregroundColor),
+                  builder: (context, s, _) => Container(
+                    constraints: cell,
+                    alignment: Alignment.center,
+                    decoration: s.decoration,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        day.label,
+                        maxLines: 1,
+                        style: so.textStyleIn(t.amount, s.foregroundColor),
+                      ),
                     ),
                   ),
                 ),

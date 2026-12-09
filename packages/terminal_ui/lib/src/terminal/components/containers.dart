@@ -1156,19 +1156,29 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
         ),
         child: Row(
           children: [
-            reorder.handle(
-              SizedBox(
+            // The keyboard's focus: the cursor over the grip; under the
+            // pointer the grip takes the accent.
+            reorder.buildHandle((context, states, _) {
+              final focused = states.contains(WidgetState.focused);
+              return SizedBox(
                 width: grid.cols(3),
                 child: Center(
-                  child: Text(
-                    '≡',
-                    style: theme.textStyle
-                        .merge(own.textStyle)
-                        .copyWith(color: theme.dim),
+                  child: TermCursorSpan(
+                    focus: focused ? 1 : 0,
+                    child: Text(
+                      '≡',
+                      style: theme.textStyle
+                          .merge(own.textStyle)
+                          .copyWith(
+                            color: focused
+                                ? theme.onAccent
+                                : termHoverTextColor(theme, theme.dim, states),
+                          ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
             Expanded(
               child:
                   itemBuilder?.call(context, item) ??

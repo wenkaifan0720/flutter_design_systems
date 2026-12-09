@@ -831,8 +831,28 @@ class NeumorphicReorderableListView<T extends Object> extends StatelessWidget {
                     ),
                   ),
                 ),
-                r.handle(
-                  MouseRegion(
+                r.buildHandle(
+                  // The keyboard's focus: the grip rises off the wall, as a
+                  // key does; never a line round it.
+                  (context, states, grip) => TweenAnimationBuilder<double>(
+                    tween: Tween(
+                      end: states.contains(WidgetState.focused) ? 1 : 0,
+                    ),
+                    duration: t.motion.state,
+                    curve: t.motion.enter,
+                    child: grip,
+                    builder: (context, lift, grip) => CustomPaint(
+                      painter: lift == 0
+                          ? null
+                          : _GripLift(
+                              t.colors,
+                              neumorphicElevation(t, look),
+                              lift,
+                            ),
+                      child: grip,
+                    ),
+                  ),
+                  child: MouseRegion(
                     cursor: SystemMouseCursors.grab,
                     child: SizedBox.fromSize(
                       size:
@@ -1396,4 +1416,36 @@ class NeumorphicTreeView<T extends Object> extends StatelessWidget {
       ..add(ObjectFlagProperty<Widget? Function(T node)>.has('iconOf', iconOf))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
+}
+
+// A grip risen for the keyboard's focus: a small square of the wall round
+// its glyph lifts, its shadows a key's ([neumorphicPaintFocusLift]).
+class _GripLift extends CustomPainter {
+  const _GripLift(this.c, this.elevation, this.amount);
+
+  final NeumorphicColors c;
+  final NeumorphicReliefDepth elevation;
+  final double amount;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final face = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: 32,
+      height: 32,
+    );
+    neumorphicPaintFocusLift(
+      canvas,
+      Path()
+        ..addRRect(RRect.fromRectAndRadius(face, const Radius.circular(10))),
+      c,
+      amount: amount,
+      reach: 0.6,
+      elevation: elevation,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GripLift old) =>
+      old.c != c || old.elevation != elevation || old.amount != amount;
 }

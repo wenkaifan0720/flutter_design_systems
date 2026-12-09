@@ -11,6 +11,8 @@
 - A page lamp's ring lights whole while it is held, and a data table's page check sinks under a press; neither
   showed a press.
 - A tag's and a chip's cross warms toward its danger light under a pointer.
+- A reorderable row's grip shows the keyboard's focus: its edge lit amber, warming half-way under a pointer. Tab
+  reached the grip before and nothing showed.
 
 ## 5.0.0
 

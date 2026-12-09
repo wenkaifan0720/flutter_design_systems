@@ -1356,17 +1356,33 @@ class SketchReorderableList<T extends Object> extends StatelessWidget {
               constraints: sketchConstraints(layered, minHeight: rowHeight),
               child: Row(
                 children: [
-                  reorder.handle(
-                    MouseRegion(
+                  reorder.buildHandle(
+                    (context, states, _) => MouseRegion(
                       cursor: layered.mouseCursor ?? SystemMouseCursors.grab,
                       child: SizedBox(
                         width: 48,
                         height: rowHeight,
-                        child: sketchGlyph(
-                          context,
-                          RawGlyph.dragHandle,
-                          size: layered.iconSize ?? 20,
-                          color: layered.iconColor ?? c.textMuted,
+                        // The keyboard's focus: a short pencil zigzag under
+                        // the grip, as under a glyph key's glyph.
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              sketchGlyph(
+                                context,
+                                RawGlyph.dragHandle,
+                                size: layered.iconSize ?? 20,
+                                color: layered.iconColor ?? c.textMuted,
+                              ),
+                              SketchScribble(
+                                shown: states.contains(WidgetState.focused),
+                                seed: reorder.index + 0x6772,
+                                gap: 2,
+                                band: 2.6,
+                                child: const SizedBox(width: 12),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
+import 'parts/focus_light.dart';
 import 'parts/group_pane.dart';
 import 'button.dart';
 import 'feedback.dart';
@@ -961,11 +962,23 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
                   constraints: BoxConstraints(minHeight: rowHeight),
                   child: Row(
                     children: [
-                      reorder.handle(
-                        SizedBox(
+                      reorder.buildHandle(
+                        // The keyboard's focus: the grip's edge lit amber,
+                        // warming half-way under a pointer.
+                        (context, states, grip) => SizedBox(
                           width: RawTapTargets.of(context).sizeOn().width,
                           height: rowHeight,
-                          child: const Center(child: _Grip()),
+                          child: Center(
+                            child: StudioFocusLight(
+                              edge: studioEdgeLight(c, states),
+                              radius: StudioMetrics.recessInset * 2,
+                              child: grip!,
+                            ),
+                          ),
+                        ),
+                        child: const SizedBox.square(
+                          dimension: 32,
+                          child: Center(child: _Grip()),
                         ),
                       ),
                       Expanded(child: itemBuilder(context, item)),
