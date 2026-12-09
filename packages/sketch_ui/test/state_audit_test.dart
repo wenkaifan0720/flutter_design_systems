@@ -121,6 +121,39 @@ Future<({Uint8List rest, Uint8List hover, Uint8List held})> _point(
 }
 
 void main() {
+  // The cross that takes a label out of a tag field answered neither: it
+  // takes the wash too, inside the tag's box.
+  for (final brightness in Brightness.values) {
+    testWidgets("a tag's cross takes the wash under the pointer, darker held "
+        '(${brightness.name})', (tester) async {
+      _oneToOne(tester);
+      await tester.pumpWidget(
+        _app(
+          SketchTagInput<String>(
+            labelText: 'Labels',
+            options: const ['Work', 'Home'],
+            values: const ['Work'],
+            displayStringForOption: (name) => name,
+            onChanged: (_) {},
+          ),
+          brightness: brightness,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final cross = tester.getRect(find.bySemanticsLabel('Delete Work'));
+      final mouse = await _mouse(tester);
+      final shots = await _point(tester, cross.center, pointer: mouse);
+      final hover = _moved(tester, shots.rest, shots.hover, cross);
+      final held = _moved(tester, shots.rest, shots.held, cross);
+      expect(hover.moved, greaterThan(100), reason: '$hover');
+      expect(
+        held.total,
+        greaterThan(hover.total * 1.4),
+        reason: 'held $held, under the pointer $hover',
+      );
+    });
+  }
+
   for (final brightness in Brightness.values) {
     for (final direction in TextDirection.values) {
       testWidgets('a page dot takes the wash under the pointer, darker held '

@@ -3,6 +3,8 @@
 - Page dots, a carousel's too, take the pencil wash under a pointer and a darker one while held, each in its own
   cell, as a radio does. They answered neither.
 - A data table's page check takes the same wash under a pointer and a press.
+- The cross that takes a label out of a `SketchTagInput` takes the wash too, inside the tag's box. It answered
+  neither.
 - A rating's keyboard focus shows on a filled star: its hatch is drawn in the paper's colour over the ink, where a
   hatch of the ink's own colour did not show.
 - A reorderable row's grip shows the keyboard's focus: a short pencil zigzag under it, as under a glyph key's

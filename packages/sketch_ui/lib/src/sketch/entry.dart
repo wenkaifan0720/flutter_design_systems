@@ -14,8 +14,10 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'icons.dart';
 import 'parts/words.dart';
+import 'parts/choice_faces.dart' show sketchChoiceOverlay;
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
+import 'parts/state_wash.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
 import 'text_field.dart';
@@ -1566,14 +1568,21 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                         onPressed: tag.onDeleted,
                         semanticLabel: '${words.deleteButtonTooltip} $label',
                         excludeSemantics: true,
+                        // A pointer shades the cross's own cell, a press
+                        // darker, as it shades any small control: inside
+                        // the tag's box.
                         builder: (context, states, _) => RawTapTargetPadding(
                           child: SizedBox.square(
                             dimension: 30,
-                            child: sketchGlyph(
-                              context,
-                              RawGlyph.clear,
-                              size: chip.iconSize ?? 14,
-                              color: chip.iconColor ?? c.textMuted,
+                            child: SketchStateLayer(
+                              color: sketchChoiceOverlay(c, states),
+                              diameter: 24,
+                              child: sketchGlyph(
+                                context,
+                                RawGlyph.clear,
+                                size: chip.iconSize ?? 14,
+                                color: chip.iconColor ?? c.textMuted,
+                              ),
                             ),
                           ),
                         ),
