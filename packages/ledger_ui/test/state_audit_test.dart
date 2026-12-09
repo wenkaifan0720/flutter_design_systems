@@ -268,4 +268,80 @@ void main() {
       },
     );
   }
+
+  // A button answers the pointer in its own ground: a ringed one's paper
+  // takes the pointer's wash, as deep as any other surface's and no deeper (it
+  // took a wash too faint to see, then that under the surface's impression
+  // as well); a filled one lifts a tenth toward its words, which stay as
+  // they are.
+  for (final brightness in Brightness.values) {
+    testWidgets("a ringed button's paper takes the pointer's wash, once, in "
+        '${brightness.name}', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          LedgerButton(const Text('Export'), onPressed: () {}),
+          brightness: brightness,
+        ),
+      );
+      await _settle(tester);
+      final t = LedgerTheme.of(tester.element(find.text('Export')));
+      final mouse = await _mouse(tester);
+      await mouse.moveTo(tester.getCenter(find.text('Export')));
+      await _settle(tester);
+      final paper = await _pixel(tester, find.byType(LedgerButton));
+      final wash = Color.alphaBlend(
+        t.textPrimary.withValues(alpha: 0.08),
+        t.background,
+      );
+      expect(paper, _near(wash));
+    });
+
+    testWidgets('a filled button lifts a tenth toward its words under the '
+        'pointer, in ${brightness.name}', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          LedgerButton.filled(const Text('Send'), onPressed: () {}),
+          brightness: brightness,
+        ),
+      );
+      await _settle(tester);
+      final fill = await _pixel(tester, find.byType(LedgerButton));
+      final words = tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.byType(LedgerButton),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!
+          .color!;
+      final mouse = await _mouse(tester);
+      await mouse.moveTo(tester.getCenter(find.text('Send')));
+      await _settle(tester);
+      final lifted = await _pixel(tester, find.byType(LedgerButton));
+      expect(lifted, _near(Color.lerp(fill, words, 0.1)!));
+    });
+  }
 }
+
+/// The colour the frame shows just inside [part]'s leading end, at its middle:
+/// its ground, clear of its words.
+Future<Color> _pixel(WidgetTester tester, Finder part) async {
+  final frame = tester.getRect(find.byKey(_frame));
+  final box = tester.getRect(part);
+  final pixels = await paintedPixels(tester, find.byKey(_frame));
+  final x = (box.left + 12 - frame.left).round();
+  final y = (box.center.dy - frame.top).round();
+  final at = 4 * (y * frame.width.round() + x);
+  return Color.fromARGB(255, pixels[at], pixels[at + 1], pixels[at + 2]);
+}
+
+/// Within a level of [color] in every channel.
+Matcher _near(Color color) => predicate<Color>(
+  (c) =>
+      ((c.r - color.r) * 255).abs() <= 1.5 &&
+      ((c.g - color.g) * 255).abs() <= 1.5 &&
+      ((c.b - color.b) * 255).abs() <= 1.5,
+  'within a level of $color',
+);

@@ -10,6 +10,7 @@ import '../../parts/cap_center.dart';
 import '../../parts/corners.dart';
 import '../../parts/end_glyph.dart';
 import '../../parts/face.dart';
+import '../../parts/pointer_wash.dart';
 import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
@@ -326,12 +327,19 @@ class LedgerButton extends StatelessWidget {
         final least = so.minimumSize;
         final tall = math.max(height, least?.height ?? 0);
         final room = so.padding(Directionality.of(context));
-        // Under a pointer the act answers before it is pressed: a fill
-        // lifts a tenth toward its own words (a press sinks it toward the
-        // ink), a ring's paper takes a quarter of a press's wash.
+        // Under a pointer the act answers before it is pressed, in its own
+        // ground ([LedgerOwnPointerAnswer]): a fill lifts a tenth toward its
+        // own words (a press sinks it toward the ink), a ring's paper takes
+        // the pointer's wash, as deep as any other surface's
+        // ([LedgerPointerWash.depth]).
         final Color? hoveredFill = fill != null
             ? Color.lerp(fill, ink, _hoverLift)
             : ring != null
+            ? t.textPrimary.withValues(alpha: LedgerPointerWash.depth)
+            : null;
+        // Held, a ring's paper keeps a quarter of a press's wash under the
+        // impression.
+        final Color? heldWash = ring != null
             ? t.textPrimary.withValues(alpha: _impression / 4)
             : null;
         // Held, a filled face's fill sinks a quarter of the way into the
@@ -339,10 +347,10 @@ class LedgerButton extends StatelessWidget {
         // marks. A fill already in the ink (an ink key) goes deeper still,
         // away from the paper: darker by day, lighter by night. Either way a
         // press shows past the hover, with no pointer at all. A ringed face
-        // keeps the hover's wash and the press's own wash of the paper lies
-        // under it, a step deeper.
+        // keeps a wash of its paper under the press's impression, which
+        // takes its marks and its paper a step deeper than the pointer did.
         final Color? pressedFill = fill == null
-            ? hoveredFill
+            ? heldWash
             : RawPalette.contrastRatio(fill, t.textPrimary) < _inkKeyContrast
             ? Color.lerp(
                 fill,
@@ -441,13 +449,15 @@ class LedgerButton extends StatelessWidget {
     final rest = LedgerStyleOf([style, themed], const {});
     final button = RawTapTargetPadding(
       minSize: rest.tapTargetSize,
-      child: LedgerPressable(
-        onTap: onPressed,
-        semanticLabel: semanticLabel ?? ledgerTextOf(label),
-        borderRadius: ledgerRadius(t, rest, RawCorner.full),
-        focusNode: focusNode,
-        autofocus: autofocus,
-        child: face,
+      child: LedgerOwnPointerAnswer(
+        child: LedgerPressable(
+          onTap: onPressed,
+          semanticLabel: semanticLabel ?? ledgerTextOf(label),
+          borderRadius: ledgerRadius(t, rest, RawCorner.full),
+          focusNode: focusNode,
+          autofocus: autofocus,
+          child: face,
+        ),
       ),
     );
     if (!measured) return button;

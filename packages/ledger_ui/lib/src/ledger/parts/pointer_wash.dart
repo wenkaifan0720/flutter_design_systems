@@ -68,6 +68,23 @@ class LedgerPointerWash extends StatelessWidget {
   }
 }
 
+/// The pressable under it answers the pointer in a ground of its own (a
+/// button's fill lifts toward its words, a ringed one's paper is washed), so
+/// its dress lays no impression for the pointer over that, and a press goes
+/// no deeper for the pointer being there.
+class LedgerOwnPointerAnswer extends InheritedWidget {
+  /// [child], which answers the pointer itself.
+  const LedgerOwnPointerAnswer({required super.child, super.key});
+
+  /// Whether the pressable at [context] answers the pointer itself.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LedgerOwnPointerAnswer>() !=
+      null;
+
+  @override
+  bool updateShouldNotify(LedgerOwnPointerAnswer oldWidget) => false;
+}
+
 class _Wash extends CustomPainter {
   const _Wash(this.color, this.corners);
 

@@ -3,6 +3,8 @@
 - Every part that takes a press answers the mouse pointer: its paper and its marks go a shade toward the text colour,
   lighter than a press, and a press goes as far past it as it goes on a touch screen. Before, only a filled button, a
   toggle and a few rows' marks changed.
+- A button answers the pointer in its own ground, as it did: a filled one lifts a tenth toward its words. A ringed
+  one's paper takes the pointer's wash as deep as any other part's; its wash was too faint to see.
 - A split button's halves, a slider's and a range slider's knob and a day of a date range answer the pointer the same
   way. A day of a date range now shows a press.
 - In an open select or menu, the option the keyboard is on is washed across its row, as under the pointer, and keeps

@@ -270,6 +270,11 @@ Widget _dress(
       states.contains(WidgetState.focused) &&
       !states.contains(WidgetState.disabled);
   final face = LedgerPressStates(states: states, child: child);
+  // A button answers the pointer in its own fill: no impression over that.
+  final pointed =
+      !LedgerOwnPointerAnswer.of(context) &&
+      states.contains(WidgetState.hovered) &&
+      !states.contains(WidgetState.disabled);
   return LedgerFocusRing(
     borderRadius: borderRadius,
     insets: ringInsets,
@@ -282,7 +287,7 @@ Widget _dress(
         // A surface that fades under a press takes the pointer's wash on its
         // paper alone.
         ? LedgerPointerWash(
-            states: states,
+            states: pointed ? states : const {},
             borderRadius: borderRadius,
             child: LedgerEase(
               value: pressed ? pressedOpacity : 1,
@@ -298,10 +303,8 @@ Widget _dress(
             // surface, so it shows over the hover as it does on its own.
             value: pressed
                 ? LedgerImpression.pressed +
-                      (states.contains(WidgetState.hovered)
-                          ? LedgerPointerWash.depth
-                          : 0)
-                : LedgerPointerWash.shows(states) || marked
+                      (pointed ? LedgerPointerWash.depth : 0)
+                : pointed || marked
                 ? LedgerPointerWash.depth
                 : 0,
             builder: (context, depth, face) => LedgerImpression(
