@@ -1,9 +1,11 @@
 // A number field's node says increase and decrease, so on the web it is an
 // input of the browser's and a Tab stop there, apart from the entry's own.
-// Focused (a browser's Tab, a screen reader), it passes the focus to the
-// entry: before, it took none, and the page's focus sat on a part that showed
-// nothing.
+// A Tab that lands the browser's focus on it (its key still held) passes the
+// focus to the entry: before, the node took none, and the page's focus sat on
+// a part that showed nothing. A focus with no key held (the engine's own as a
+// route opens, a screen reader's) leaves the entry alone.
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -48,8 +50,8 @@ Widget _field({required bool enabled}) => harness(
 );
 
 void main() {
-  testWidgets('the field\'s node, focused, passes the focus to the entry, '
-      'which shows it', (tester) async {
+  testWidgets('the field\'s node, focused while a key is held, passes the '
+      'focus to the entry, which shows it', (tester) async {
     await tester.pumpWidget(_field(enabled: true));
     final node = semanticsOf(tester, find.byType(RawNumberField));
     final data = node.getSemanticsData();
@@ -57,10 +59,24 @@ void main() {
     expect(data.hasAction(SemanticsAction.focus), isTrue);
     expect(_details!.focusNode.hasFocus, isFalse);
 
+    // The key of the Tab that moved the browser's focus; Shift here, which
+    // moves nothing by itself.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     semanticsOwner().performAction(node.id, SemanticsAction.focus);
     await tester.pump();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     expect(_details!.focusNode.hasFocus, isTrue);
     expect(_details!.states, contains(WidgetState.focused));
+  });
+
+  testWidgets('focused with no key held, as the web engine focuses a '
+      'route\'s first node, the entry stays as it was', (tester) async {
+    await tester.pumpWidget(_field(enabled: true));
+    final node = semanticsOf(tester, find.byType(RawNumberField));
+    semanticsOwner().performAction(node.id, SemanticsAction.focus);
+    await tester.pump();
+    expect(_details!.focusNode.hasFocus, isFalse);
+    expect(_details!.states, isNot(contains(WidgetState.focused)));
   });
 
   testWidgets('a disabled field offers no focus', (tester) async {
