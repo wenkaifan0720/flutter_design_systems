@@ -67,23 +67,13 @@ List<SemanticsData> _reachable(WidgetTester tester, Finder part) {
 }
 
 class _Part {
-  const _Part(
-    this.name,
-    this.type,
-    this.build, {
-    this.at,
-    this.invalidPending = false,
-  });
+  const _Part(this.name, this.type, this.build, {this.at});
   final String name;
   final Type type;
   final Widget Function() build;
 
   /// Where its error is drawn, when not across the whole part.
   final Finder Function()? at;
-
-  /// A wheel picker: ui_core's RawPicker marks its columns invalid from
-  /// 3.4.0-dev.2 on.
-  final bool invalidPending;
 }
 
 final _parts = <_Part>[
@@ -173,7 +163,6 @@ final _parts = <_Part>[
       value: const BrutalTime(hour: 9, minute: 30),
       onChanged: (_) {},
     ),
-    invalidPending: true,
   ),
   _Part(
     'number field',
@@ -288,7 +277,7 @@ void main() {
         isEmpty,
       );
       semantics.dispose();
-    }, skip: part.invalidPending);
+    });
 
     for (final brightness in [Brightness.light, Brightness.dark]) {
       testWidgets('${part.name} in error shows the focus of Tab as it does '
