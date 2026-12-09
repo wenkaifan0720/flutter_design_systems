@@ -230,6 +230,59 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets(
+    "the node's focus is the input's, as a text field's: a browser's "
+    "or a screen reader's focus on the node has the code take what is typed",
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      Widget field({bool enabled = true}) => harness(
+        Center(
+          child: RawOtpField(
+            length: 4,
+            enabled: enabled,
+            semanticLabel: 'Code',
+            slotBuilder: _slot,
+          ),
+        ),
+      );
+      await tester.pumpWidget(field());
+      final input = tester.widget<EditableText>(find.byType(EditableText));
+      expect(input.focusNode.hasFocus, isFalse);
+      expect(tester.testTextInput.hasAnyClients, isFalse);
+      // On the web the browser's focus rests on the node's own input as a
+      // route opens, or after a Tab of the browser's: the engine tells the
+      // node, and what is typed there is the code's.
+      final node = tester.getSemantics(find.byType(EditableText));
+      expect(node.getSemanticsData().hasAction(SemanticsAction.focus), isTrue);
+      semanticsOwner().performAction(node.id, SemanticsAction.focus);
+      await tester.pump();
+      expect(input.focusNode.hasFocus, isTrue, reason: 'the focus is its own');
+      expect(_slots.first.focused, isTrue);
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+      tester.testTextInput.enterText('12');
+      await tester.pump();
+      expect(_shown(), '12');
+
+      // Told again while it has the focus, it brings the keyboard back.
+      tester.testTextInput.hide();
+      expect(tester.testTextInput.isVisible, isFalse);
+      semanticsOwner().performAction(node.id, SemanticsAction.focus);
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await tester.pumpWidget(field(enabled: false));
+      expect(
+        tester
+            .getSemantics(find.byType(EditableText))
+            .getSemanticsData()
+            .hasAction(SemanticsAction.focus),
+        isFalse,
+        reason: 'off, it takes no focus',
+      );
+      semantics.dispose();
+    },
+  );
+
   testWidgets('a long press or a secondary click offers Paste in the look\'s '
       'menu; Paste fills the code and closes it', (tester) async {
     var clipboard = <String, Object?>{'text': '12 34'};

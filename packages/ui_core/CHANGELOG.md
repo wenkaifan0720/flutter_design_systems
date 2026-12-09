@@ -21,6 +21,9 @@ of them on the web, where the engine turns the semantics tree into the page's ow
   shows, as every other part's: after a key, not after a pointer's press. They followed the node's focus alone, so a
   focus that came with no key showed: on the web, a click on the page showed the focus of a rating that the browser's
   focus rested on.
+- A one-time code (`RawOtpField`) takes the focus a browser or a screen reader gives its node, as a text field does:
+  its node has the focus action. On the web the browser's focus rests on the node's own input as a route opens, or
+  after a Tab of the browser's; what was typed there stayed in that input and never reached the code.
 
 ## 3.3.0
 
