@@ -12,6 +12,10 @@
   from the foot of the cell, which struck through the words half-way.
 - A reorderable row's grip shows the keyboard's focus, the cursor over it, and takes the accent under the pointer.
   Tab reached the grip before and nothing showed.
+- A scroll area shows the keyboard's focus: the cursor down its bar, the bar's cells in the accent for the length of
+  the area with the track's rule cut out of them and a heavier cut where the thumb is, as a split view's divider
+  shows it. It stands there whether or not the bar shows, and when there is nothing to scroll. Tab reached the area
+  before and nothing showed.
 
 ## 5.0.0
 

@@ -816,7 +816,9 @@ class TermDivider extends StatelessWidget {
 /// [child], a scroll view on [controller], with a bar one cell wide down
 /// its end: a light rule for the track, a block for the thumb, lit in the
 /// accent while held; it shows while scrolling and under a pointer, and
-/// steps off rather than fade.
+/// steps off rather than fade. The keyboard's focus is the cursor on the
+/// bar: its cells in the accent the length of the area, the track's rule cut
+/// out of them and, where the thumb is, a heavy one.
 ///
 /// ```dart
 /// TermScrollArea(
@@ -866,6 +868,21 @@ class TermScrollArea extends StatelessWidget {
     final theme = TermTheme.of(context);
     final rest = RawStyleOf([style, theme.components.scrollbar], const {});
     final grid = context.termGrid;
+    final vertical = axis == Axis.vertical;
+    final across = vertical ? grid.cellWidth : grid.lineHeight / 2;
+    // The keyboard's focus: the cursor on the bar, its cells in the accent
+    // with the rule cut out of them, as on a split view's divider, and the
+    // thumb a heavy rule cut out the same way, so a thumb as long as the
+    // track still leaves the cursor. It stands there whether or not the bar
+    // shows.
+    final cursor = ColoredBox(
+      color: theme.accent,
+      child: _Rule(
+        color: theme.onAccent,
+        stroke: termStrokeWidth(theme, grid),
+        axis: vertical ? Axis.vertical : Axis.horizontal,
+      ),
+    );
     return termSized(
       rest,
       RawScrollArea(
@@ -874,9 +891,44 @@ class TermScrollArea extends StatelessWidget {
         visibility: visibility,
         semanticLabel: semanticLabel,
         timeToFade: const Duration(milliseconds: 900),
-        thickness: axis == Axis.vertical ? grid.cellWidth : grid.lineHeight / 2,
+        thickness: across,
         minThumbLength: grid.lineHeight,
+        frameBuilder: (context, states, area) {
+          final keys = states.contains(WidgetState.focused);
+          // With nothing to scroll the area has no bar: the cursor stands
+          // where the bar would.
+          final bar =
+              controller.positions.length == 1 &&
+              controller.position.hasContentDimensions &&
+              controller.position.maxScrollExtent > 0;
+          return _ScrollAreaKeys(
+            on: keys,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                area,
+                if (keys && !bar)
+                  PositionedDirectional(
+                    top: vertical ? 0 : null,
+                    start: vertical ? null : 0,
+                    end: 0,
+                    bottom: 0,
+                    width: vertical ? across : null,
+                    height: vertical ? null : across,
+                    child: IgnorePointer(child: cursor),
+                  ),
+              ],
+            ),
+          );
+        },
         thumbBuilder: (context, thumb) {
+          if (_ScrollAreaKeys.of(context)) {
+            return FractionallySizedBox(
+              widthFactor: vertical ? 0.5 : null,
+              heightFactor: vertical ? null : 0.5,
+              child: ColoredBox(color: theme.onAccent),
+            );
+          }
           if (!thumb.visible) return const SizedBox.shrink();
           final own = RawStyleOf([
             style,
@@ -888,6 +940,7 @@ class TermScrollArea extends StatelessWidget {
           );
         },
         trackBuilder: (context, thumb) {
+          if (_ScrollAreaKeys.of(context)) return cursor;
           if (!thumb.visible) return const SizedBox.shrink();
           final own = RawStyleOf([
             style,
@@ -896,13 +949,28 @@ class TermScrollArea extends StatelessWidget {
           return _Rule(
             color: own.sideColor ?? theme.rule,
             stroke: termStrokeWidth(theme, grid),
-            axis: axis == Axis.vertical ? Axis.vertical : Axis.horizontal,
+            axis: vertical ? Axis.vertical : Axis.horizontal,
           );
         },
         child: child,
       ),
     );
   }
+}
+
+// Whether the keyboard is on the scroll area above: its bar's builders draw
+// the cursor by it.
+class _ScrollAreaKeys extends InheritedWidget {
+  const _ScrollAreaKeys({required this.on, required super.child});
+
+  final bool on;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ScrollAreaKeys>()?.on ??
+      false;
+
+  @override
+  bool updateShouldNotify(_ScrollAreaKeys old) => old.on != on;
 }
 
 /// [child], a vertical scroll view, given whole lines of the height it is
