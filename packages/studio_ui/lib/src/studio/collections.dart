@@ -23,11 +23,10 @@ import 'wayfinding.dart';
 import 'words.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
-    states.contains(WidgetState.focused)
-    ? c.focusRing
-    : c.focusRing.withValues(alpha: 0);
+    studioEdgeLight(c, states);
 
 // The slot a lit row or a pressed one sits in, pressed into the glass.
 StudioDecoration _slot(
@@ -225,7 +224,7 @@ class StudioDataTable<R> extends StatelessWidget {
                     decoration: _slot(
                       c,
                       radius: StudioTheme.of(context).radiusSmall,
-                      shown: false,
+                      shown: states.contains(WidgetState.pressed),
                       focus: _ring(c, states),
                     ),
                     child: lamp(

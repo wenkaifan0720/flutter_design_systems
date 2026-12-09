@@ -27,6 +27,7 @@ import 'text_field.dart';
 import 'theme.dart';
 import 'words.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 // A window's face for [states]: the glass, its rim lit while focused and
 // red with an error, dimmed when off. Focus lights its edge as it does a
@@ -165,9 +166,7 @@ class _WindowKey extends StatelessWidget {
             decoration: c.recessDecoration.copyWith(
               radius: StudioTheme.of(context).radiusSmall,
               presence: states.contains(WidgetState.pressed) ? 1 : 0,
-              focus: states.contains(WidgetState.focused)
-                  ? c.focusRing
-                  : c.focusRing.withValues(alpha: 0),
+              focus: studioEdgeLight(c, states),
             ),
             child: StudioGlyph(
               icon,
@@ -1936,8 +1935,11 @@ class _Plate extends StatelessWidget {
                   child: StudioGlyph(
                     RawGlyph.close,
                     size: StudioIconSizes.small,
+                    // The cross warms toward its danger light under a pointer; a press lights it.
                     color: states.contains(WidgetState.pressed)
                         ? c.dangerLegend
+                        : states.contains(WidgetState.hovered)
+                        ? Color.lerp(ink, c.dangerLegend, 0.5)
                         : ink,
                   ),
                 ),

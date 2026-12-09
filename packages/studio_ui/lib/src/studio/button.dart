@@ -12,6 +12,7 @@ import 'parts/control_light.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
+import 'pointer_light.dart';
 
 enum _KeyKind { plain, lit, text }
 
@@ -240,11 +241,10 @@ class StudioButton extends StatelessWidget {
     // A destructive legend is already lit red and a lit key's lamp is already
     // on: a brighter legend or lamp would barely show, so focus lights the
     // key's rim.
-    final edge = studioLitFocus(
-      c,
-      states,
-      lit: isDestructiveAction || _kind == _KeyKind.lit,
-    );
+    // The same rim warms under a pointer.
+    final edge = (isDestructiveAction || _kind == _KeyKind.lit) && !disabled
+        ? studioEdgeLight(c, states)
+        : c.focusRing.withValues(alpha: 0);
     switch (_kind) {
       case _KeyKind.text:
         return c.recessDecoration.copyWith(
@@ -399,9 +399,7 @@ class StudioIconButton extends StatelessWidget {
                     : latched
                     ? c.litLegend
                     : c.onKey,
-                focus: states.contains(WidgetState.focused)
-                    ? c.focusRing
-                    : c.focusRing.withValues(alpha: 0),
+                focus: studioEdgeLight(c, states),
               )
               .backlitIf(
                 c,
@@ -539,9 +537,7 @@ class StudioTransportKey extends StatelessWidget {
               : record
               ? c.dangerLegend
               : c.onKey,
-          focus: states.contains(WidgetState.focused)
-              ? c.focusRing
-              : c.focusRing.withValues(alpha: 0),
+          focus: studioEdgeLight(c, states),
           // Its lamp is already lit while it plays or records, so focus
           // lights its rim as well.
           edge: studioLitFocus(c, states, lit: lit),

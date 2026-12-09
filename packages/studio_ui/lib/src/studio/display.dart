@@ -18,6 +18,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 bool _still(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -113,9 +114,7 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
                   c.recessDecoration.copyWith(
                     radius: theme.radiusSmall,
                     presence: states.contains(WidgetState.pressed) ? 1 : 0,
-                    focus: states.contains(WidgetState.focused)
-                        ? c.focusRing
-                        : c.focusRing.withValues(alpha: 0),
+                    focus: studioEdgeLight(c, states),
                   ),
                 ),
             child: ConstrainedBox(

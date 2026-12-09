@@ -30,11 +30,10 @@ import 'surface.dart';
 import 'theme.dart';
 import 'words.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
-    states.contains(WidgetState.focused)
-    ? c.focusRing
-    : c.focusRing.withValues(alpha: 0);
+    studioEdgeLight(c, states);
 
 List<Shadow>? _glow(Color light, bool on) =>
     on ? [Shadow(color: light.withValues(alpha: 0.5), blurRadius: 6)] : null;
@@ -411,6 +410,8 @@ class _StudioCalendarState extends State<StudioCalendar> {
                           child: StudioFocusLight(
                             edge: focused
                                 ? c.focusRing
+                                : day.enabled
+                                ? studioEdgeLight(c, states)
                                 : c.focusRing.withValues(alpha: 0),
                             radius: theme.radiusSmall,
                             child: AnimatedStudioSurface(
@@ -2127,7 +2128,9 @@ class StudioChip extends StatelessWidget {
           foreground: ink,
           // Focus lights the rim, selected or not: the lamp means selected,
           // and a half-lit lamp would read as half selected.
-          edge: studioLitFocus(c, states, lit: true),
+          edge: disabled
+              ? c.focusRing.withValues(alpha: 0)
+              : studioEdgeLight(c, states),
         ),
       );
       // A style's sizes hold the face: its height Studio's reading of them, its width within the rest.
@@ -2249,8 +2252,11 @@ class StudioChip extends StatelessWidget {
                   child: StudioGlyph(
                     RawGlyph.close,
                     size: StudioIconSizes.small,
+                    // The cross warms toward its danger light under a pointer; a press lights it.
                     color: cross.contains(WidgetState.pressed)
                         ? c.dangerLegend
+                        : cross.contains(WidgetState.hovered)
+                        ? Color.lerp(crossInk, c.dangerLegend, 0.5)
                         : crossInk,
                   ),
                 ),

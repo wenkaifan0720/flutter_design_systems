@@ -242,6 +242,8 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
                   ? c.indicator.withValues(alpha: 0.9)
                   : states.contains(WidgetState.pressed)
                   ? c.indicator.withValues(alpha: 0.45)
+                  : states.contains(WidgetState.hovered) && enabled
+                  ? c.indicator.withValues(alpha: 0.22)
                   : c.indicator.withValues(alpha: 0),
               focus: states.contains(WidgetState.focused) && !open
                   ? c.focusRing
@@ -529,18 +531,24 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
       selected: isChosen,
       semanticSelected: widget.showLamps ? isChosen : null,
       semanticLabel: studioPlainText(item.label),
-      builder: (context, states, _) => StudioMenuRow(
-        label: item.label,
-        icon: item.icon,
-        trailing: item.shortcut == null ? null : Text(item.shortcut!),
-        states: states,
-        highlighted:
-            states.contains(WidgetState.focused) ||
-            (_pointer && (Focus.maybeOf(context)?.hasPrimaryFocus ?? false)),
-        chosen: isChosen,
-        showLamp: widget.showLamps,
-        isDestructiveAction: item.isDestructiveAction,
-        height: rowHeight,
+      // The pointer's row takes the focus, so the keys go on from it, and stays lit when the pointer leaves the
+      // list: the row hears its own node, which a builder's context (above the key's focus) can't read.
+      builder: (context, states, _) => ListenableBuilder(
+        listenable: _nodes[i],
+        builder: (context, _) => StudioMenuRow(
+          label: item.label,
+          icon: item.icon,
+          trailing: item.shortcut == null ? null : Text(item.shortcut!),
+          states: states,
+          highlighted:
+              states.contains(WidgetState.focused) ||
+              (item.enabled && states.contains(WidgetState.hovered)) ||
+              (_pointer && _nodes[i].hasPrimaryFocus),
+          chosen: isChosen,
+          showLamp: widget.showLamps,
+          isDestructiveAction: item.isDestructiveAction,
+          height: rowHeight,
+        ),
       ),
     );
   }
@@ -776,9 +784,11 @@ class StudioMenuRow extends StatelessWidget {
     final disabled = states.contains(WidgetState.disabled);
     final cue = highlighted == false || disabled
         ? 0.0
-        : highlighted == true && !states.contains(WidgetState.hovered)
+        : highlighted == true ||
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused)
         ? 0.72
-        : studioControlLight(states);
+        : 0.0;
     final pressed = states.contains(WidgetState.pressed);
     final isChosen = chosen ?? states.contains(WidgetState.selected);
     final words = disabled

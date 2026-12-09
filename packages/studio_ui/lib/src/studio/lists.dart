@@ -368,7 +368,12 @@ class StudioListTile extends StatelessWidget {
           depth: StudioDepth.sunk,
           radius: theme.radiusDisplay - StudioMetrics.recessInset,
           foreground: ink,
-          presence: pressed || selected ? 1 : 0,
+          // Under a pointer the row starts into its slot, as a tree's and a table's rows do; a press sinks it home.
+          presence: pressed || selected
+              ? 1
+              : states.contains(WidgetState.hovered) && !disabled
+              ? 0.5
+              : 0,
         ),
       );
       return AnimatedStudioSurface(

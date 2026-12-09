@@ -22,6 +22,7 @@ import 'theme.dart';
 import 'words.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 /// One action in a menu: text, a glyph, its keys.
 ///
@@ -298,9 +299,7 @@ class StudioMenuBar extends StatelessWidget {
           decoration: c.recessDecoration.copyWith(
             radius: theme.radiusSmall - 1,
             presence: open || states.contains(WidgetState.hovered) ? 1 : 0,
-            focus: states.contains(WidgetState.focused)
-                ? c.focusRing
-                : c.focusRing.withValues(alpha: 0),
+            focus: studioEdgeLight(c, states),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
