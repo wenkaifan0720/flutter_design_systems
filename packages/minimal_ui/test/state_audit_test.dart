@@ -365,4 +365,46 @@ void main() {
     expect(change.hover.any, greaterThan(5), reason: '${change.hover}');
     expect(change.held.most, greaterThan(change.hover.most));
   });
+
+  // An open menu's row paints the pointer's place itself, in the muted fill
+  // (as it paints the keyboard's): the press's hover tint does not lie over
+  // that as well, which read a shade darker than any other lit row.
+  for (final brightness in Brightness.values) {
+    testWidgets("an open menu's row under the pointer wears the muted fill, "
+        'once, in ${brightness.name}', (tester) async {
+      _oneToOne(tester);
+      const screen = ValueKey('screen');
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: screen,
+          child: _app(
+            MinimalMenu.button(
+              const Text('Sort'),
+              semanticLabel: 'Sort files',
+              items: [
+                MinimalMenuItem('Name', onPressed: () {}),
+                MinimalMenuItem('Date', onPressed: () {}),
+              ],
+            ),
+            brightness: brightness,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Sort'));
+      await tester.pumpAndSettle();
+      final words = tester.getRect(find.text('Date'));
+      final mouse = await _mouse(tester);
+      await mouse.moveTo(words.center);
+      await tester.pumpAndSettle();
+      final pixels = await paintedPixels(tester, find.byKey(screen));
+      // The row's fill, just before its words.
+      final at = 4 * (words.center.dy.round() * 800 + (words.left - 4).round());
+      final muted = tester.element(find.text('Date')).minimalTheme.muted;
+      int level(double channel) => (channel * 255).round();
+      expect(
+        [pixels[at], pixels[at + 1], pixels[at + 2]],
+        [level(muted.r), level(muted.g), level(muted.b)],
+      );
+    });
+  }
 }

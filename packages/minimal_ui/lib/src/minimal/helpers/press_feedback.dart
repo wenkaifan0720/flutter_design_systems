@@ -100,10 +100,13 @@ class MinimalPressFeedback extends StatelessWidget {
     // The look's overlay: the press colour at 8% while pressed, over
     // shadcn's hover tint while the pointer is on it (the accent fill under
     // a bare part, a filled one at 90%); an app's overlay may say otherwise.
+    // A row that paints the pointer's place itself (an open menu's item, in
+    // the muted fill) takes no tint over that.
     final hovered =
         enabled &&
         states.contains(WidgetState.hovered) &&
-        !MinimalStillUnderPointer.of(context);
+        !MinimalStillUnderPointer.of(context) &&
+        !MinimalPaintsFocus.of(context);
     final wash =
         so.overlayColor?.resolve(states) ??
         minimalPressColor(
