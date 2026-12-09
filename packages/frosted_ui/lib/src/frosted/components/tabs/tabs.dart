@@ -236,8 +236,15 @@ class _FrostedTabBarState extends State<FrostedTabBar>
           widthFactor: 1,
           child: frostedRingFor(
             details.states,
-            // An inert row shows its choice as it stands, undimmed.
-            draw(tab.label, {...details.states}..remove(WidgetState.disabled)),
+            // Held, the glass fades as a pressable's does under a finger.
+            FrostedFade(
+              opacity: details.states.contains(WidgetState.pressed) ? 0.7 : 1,
+              // An inert row shows its choice as it stands, undimmed.
+              child: draw(
+                tab.label,
+                {...details.states}..remove(WidgetState.disabled),
+              ),
+            ),
             radius: corner,
             shape: cut,
           ),
