@@ -568,7 +568,15 @@ class _StarPainter extends CustomPainter {
       paintGlossHalo(
         canvas,
         RRect.fromRectAndRadius(bounds, Radius.zero),
-        light,
+        // A gel star lights in its own colour: jade's glow would not show
+        // on jade.
+        on
+            ? Color.lerp(
+                light,
+                const Color(0xFFFFFFFF),
+                0.7,
+              )!.withValues(alpha: light.a)
+            : light,
         brightness: c.brightness,
       );
       canvas.restore();

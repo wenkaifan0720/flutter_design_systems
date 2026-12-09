@@ -99,6 +99,11 @@ Each of these is a theme value, set with `copyWith`.
   `MaterialApp` or `CupertinoApp` puts `GlossHost` in its `builder:`. Its typefaces come with the package and
   need no setup; a widget test that draws text in them (a golden, say) calls `setUpAll(glossLoadFonts)`. Name
   icons from `package:lucide_icons_flutter/lucide_icons.dart`.
+- **Pointer and keyboard, said in light.** A pointer over a part lights its glaze a little from the foot and
+  catches a soft reflection; while the keyboard holds it the light is stronger and climbs the face, and the
+  reflection is sharp. A pale part lights in the focus colour and a gel in its own; a part with no face of its own
+  (a plain icon, a place in the bar, a row's grip) lights the surface under it. Held down, a key travels and a flat
+  part sinks into its surface. No ring stands round anything.
 - **The shell.** `GlossAppShell` puts its destinations in a bottom bar on a phone, a rail from 600 wide and a sidebar
   from 1024; `branches` keeps a navigator for each, and `GlossAppShell.router` takes go_router's
   `StatefulShellRoute`. The main action is a `GlossActKey`.

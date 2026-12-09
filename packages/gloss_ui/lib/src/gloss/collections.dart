@@ -971,25 +971,40 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
                   constraints: BoxConstraints(minHeight: rowHeight),
                   child: Row(
                     children: [
-                      reorder.handle(
-                        MouseRegion(
+                      // The grip is the row's own Tab stop: the keys on it
+                      // light the panel under it, as they do a plain key.
+                      reorder.buildHandle(
+                        (context, states, _) => MouseRegion(
                           cursor: SystemMouseCursors.grab,
                           child: SizedBox(
                             width: 48,
                             height: rowHeight,
-                            child: GlossRoleIcon(
-                              LucideIcons.gripVertical,
-                              size: 20,
-                              color: c.textSecondary,
-                              shadows: [
-                                Shadow(
-                                  color: c.letterpress,
-                                  offset: Offset(
-                                    0,
-                                    c.letterpressBelow ? 1 : -1,
+                            child: Center(
+                              child: GlossGlazeHighlight(
+                                focused: states.contains(WidgetState.focused),
+                                radius: glossCorner(theme, RawCorner.small),
+                                inside: true,
+                                tint: true,
+                                child: SizedBox.square(
+                                  dimension: 36,
+                                  child: GlossRoleIcon(
+                                    LucideIcons.gripVertical,
+                                    size: 20,
+                                    color: states.contains(WidgetState.focused)
+                                        ? c.text
+                                        : c.textSecondary,
+                                    shadows: [
+                                      Shadow(
+                                        color: c.letterpress,
+                                        offset: Offset(
+                                          0,
+                                          c.letterpressBelow ? 1 : -1,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),

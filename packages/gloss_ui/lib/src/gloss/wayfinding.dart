@@ -761,9 +761,18 @@ class GlossPageDots extends StatelessWidget {
       // day and night, so the dots are found at a glance: its floor a
       // little past that, for the rim's shade over it.
       final socket = GlossSurfaceDecoration.well(c);
-      final floor = c.brightness == Brightness.light
+      final dark = c.brightness == Brightness.light
           ? const Color(0xff767b80)
           : const Color(0xff707376);
+      // A socket under the pointer or the keys lights jade from inside, as
+      // the page shown does: half way for a pointer, whole for the keys.
+      final held = states.contains(WidgetState.pressed);
+      final lit = states.contains(WidgetState.focused)
+          ? 1.0
+          : states.contains(WidgetState.hovered) || held
+          ? 0.55
+          : 0.0;
+      final floor = Color.lerp(dark, c.jade, lit)!;
       return AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
@@ -778,8 +787,8 @@ class GlossPageDots extends StatelessWidget {
                           middle: floor,
                           bottom: floor,
                           // A shallow socket: at 8 px a deep one's shade
-                          // would cover its floor.
-                          lift: -0.4,
+                          // would cover its floor. Held, it is pressed deep.
+                          lift: held ? -1 : -0.4,
                         ))
                   .copyWith(
                     focus: glossGlazeOf(c, states),

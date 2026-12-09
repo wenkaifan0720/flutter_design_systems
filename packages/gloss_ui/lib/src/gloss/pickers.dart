@@ -445,6 +445,9 @@ class _GlossCalendarState extends State<GlossCalendar> {
                       child: AnimatedGlossSurface(
                         decoration: face.copyWith(
                           foreground: ink,
+                          travel: !end && states.contains(WidgetState.pressed)
+                              ? 1
+                              : 0,
                           focus: glossGlazeOf(c, states),
                         ),
                         child: Center(
@@ -1564,10 +1567,17 @@ class _GlossColorPickerState extends State<GlossColorPicker> {
     child: SizedBox.square(
       dimension: 22,
       child: GlossSurface(
-        decoration: GlossSurfaceDecoration.pearl(c).copyWith(
-          lift: states.contains(WidgetState.pressed) ? 0.5 : 1,
-          focus: glossGlazeOf(c, states),
-        ),
+        // The bead the keys hold turns from pearl to jade gel: on, as
+        // everything lit jade is. A pearl ring this fine has no face for a
+        // reflection to show on.
+        decoration:
+            (states.contains(WidgetState.focused)
+                    ? GlossSurfaceDecoration.gel(c)
+                    : GlossSurfaceDecoration.pearl(c))
+                .copyWith(
+                  lift: states.contains(WidgetState.pressed) ? 0.5 : 1,
+                  focus: glossGlazeOf(c, states),
+                ),
         child: Padding(
           padding: const EdgeInsets.all(GlossSpacing.tight),
           child: GlossSurface(
