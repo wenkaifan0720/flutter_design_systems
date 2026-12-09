@@ -402,9 +402,15 @@ class _PageKey extends StatelessWidget {
           child: CarbonFocusBorder(
             shown: states.contains(WidgetState.focused),
             child: ColoredBox(
+              // Held, `background-active`, as Carbon's ghost key: a finger
+              // draws no hover.
               color:
                   layered.overlayColor?.resolve(states) ??
-                  (!off && states.contains(WidgetState.hovered)
+                  (off
+                      ? const Color(0x00000000)
+                      : states.contains(WidgetState.pressed)
+                      ? c.backgroundActive
+                      : states.contains(WidgetState.hovered)
                       ? c.backgroundHover
                       : const Color(0x00000000)),
               child: Stack(

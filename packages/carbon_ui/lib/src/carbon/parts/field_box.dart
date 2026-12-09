@@ -129,8 +129,7 @@ Widget carbonFieldFocus(
   final c = CarbonTheme.of(context).colors;
   final enabled = !states.contains(WidgetState.disabled);
   final focused = enabled && states.contains(WidgetState.focused);
-  final wrong = enabled && states.contains(WidgetState.error);
-  return CarbonFocusBorder(
+  final wrong = enabled && states.contains(WidgetState.error);  return CarbonFocusBorder(
     shown: focused || wrong,
     color: focused ? c.focus : c.supportError,
     child: child,
@@ -269,10 +268,12 @@ class CarbonPickerBox extends StatelessWidget {
       builder: (context, states, _) {
         final enabled = !states.contains(WidgetState.disabled);
         final focused = states.contains(WidgetState.focused);
+        final held = enabled && states.contains(WidgetState.pressed);        // Off, it shows no error (Carbon's).
+        final wrong = isError && enabled;
         final layered = RawStyleOf(styles, {
           ...states,
           if (open) WidgetState.selected,
-          if (isError) WidgetState.error,
+          if (wrong) WidgetState.error,
         });
         final given = layered.tapTargetSize;
         final words = theme.textTheme.bodyCompact01.merge(layered.textStyle);
@@ -292,10 +293,12 @@ class CarbonPickerBox extends StatelessWidget {
           child: CarbonFieldBox(
             style: layered,
             enabled: enabled,
-            focused: focused,
-            focusShown: focused,
+            // Held, the focus outline: Carbon's field draws it `:active`
+            // (`.cds--text-input:active`), and a finger draws no hover.
+            focused: focused || held,
+            focusShown: focused || held,
             hovered: states.contains(WidgetState.hovered),
-            isError: isError,
+            isError: wrong,
             corners: corners,
             // Carbon's select: 16 at the start, the chevron 16 from the end.
             padding: const EdgeInsetsDirectional.symmetric(
@@ -334,7 +337,7 @@ class CarbonPickerBox extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: CarbonSpacing.spacing03),
-                if (isError) ...[
+                if (wrong) ...[
                   CarbonIcon(
                     CarbonIcons.warningFilled,
                     size: 16,

@@ -420,7 +420,9 @@ class _CarbonInputGroupState extends State<CarbonInputGroup> {
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final wrong = widget.errorText != null || widget.error != null;
+    // Off, it shows no error (Carbon's).
+    final wrong =
+        widget.enabled && (widget.errorText != null || widget.error != null);
     final layers = [widget.style, theme.inputGroupStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
     final style = theme.textTheme.body01
@@ -649,7 +651,8 @@ class CarbonOtpField extends StatelessWidget {
       focusNode: focusNode,
       onChanged: onChanged,
       onCompleted: onCompleted,
-      isError: errorText != null || error != null,
+      // Off, it shows no error (Carbon's).
+      isError: enabled && (errorText != null || error != null),
       obscureText: obscureText,
       enabled: enabled,
       autofocus: autofocus,
@@ -822,7 +825,9 @@ class _CarbonNumberFieldState extends State<CarbonNumberField> {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
     final enabled = widget.onChanged != null;
-    final wrong = widget.errorText != null || widget.error != null;
+    // Off, it shows no error (Carbon's).
+    final wrong =
+        enabled && (widget.errorText != null || widget.error != null);
     final layers = [widget.style, theme.numberFieldStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
     final key = carbonIndicatorSize(
@@ -918,6 +923,16 @@ class _CarbonNumberFieldState extends State<CarbonNumberField> {
                           child: field,
                         ),
                       ),
+                      // Carbon's `.cds--number__invalid`: WarningFilled 16
+                      // before the keys.
+                      if (wrong) ...[
+                        CarbonIcon(
+                          CarbonIcons.warningFilled,
+                          size: 16,
+                          color: c.supportError,
+                        ),
+                        const SizedBox(width: CarbonSpacing.spacing05),
+                      ],
                       decrement,
                       Container(
                         width: 1,
@@ -1295,7 +1310,9 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
     final rest = RawStyleOf(layers, const {});
     final menu = [widget.menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
-    final wrong = widget.errorText != null || widget.error != null;
+    // Off, it shows no error (Carbon's).
+    final wrong =
+        widget.enabled && (widget.errorText != null || widget.error != null);
     return CarbonField(
       labelText: widget.labelText,
       label: widget.label,
@@ -1348,6 +1365,16 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
                         color: rest.foregroundColor,
                       ),
                     ),
+                    // Carbon's `.cds--list-box__invalid-icon`: WarningFilled
+                    // before the chevron.
+                    if (wrong) ...[
+                      CarbonIcon(
+                        CarbonIcons.warningFilled,
+                        size: 16,
+                        color: c.supportError,
+                      ),
+                      const SizedBox(width: CarbonSpacing.spacing03),
+                    ],
                     carbonGlyph(
                       context,
                       CarbonGlyph.combobox,
@@ -1598,14 +1625,23 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                         semanticLabel: '${words.deleteButtonTooltip} $label',
                         excludeSemantics: true,
                         mouseCursor: carbonCursor(const []),
+                        // Carbon's `.cds--tag__close-icon`: a wash under a
+                        // pointer, deeper while held.
                         builder: (context, states, _) => RawTapTargetPadding(
-                          child: SizedBox.square(
-                            dimension: 30,
-                            child: carbonGlyph(
-                              context,
-                              RawGlyph.clear,
-                              size: chip.iconSize ?? 14,
-                              color: chip.iconColor ?? c.textSecondary,
+                          child: ColoredBox(
+                            color: states.contains(WidgetState.pressed)
+                                ? c.backgroundActive
+                                : states.contains(WidgetState.hovered)
+                                ? c.backgroundHover
+                                : const Color(0x00000000),
+                            child: SizedBox.square(
+                              dimension: 30,
+                              child: carbonGlyph(
+                                context,
+                                RawGlyph.clear,
+                                size: chip.iconSize ?? 14,
+                                color: chip.iconColor ?? c.textSecondary,
+                              ),
                             ),
                           ),
                         ),
@@ -1631,19 +1667,38 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                 hovered: _hovered,
                 isError: wrong,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-                child: Wrap(
-                  spacing: CarbonSpacing.spacing03,
-                  runSpacing: CarbonSpacing.spacing03,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                child: Row(
                   children: [
-                    ...tags,
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: 120,
-                        maxWidth: 480,
+                    Expanded(
+                      child: Wrap(
+                        spacing: CarbonSpacing.spacing03,
+                        runSpacing: CarbonSpacing.spacing03,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          ...tags,
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: 120,
+                              maxWidth: 480,
+                            ),
+                            child: IntrinsicWidth(child: field),
+                          ),
+                        ],
                       ),
-                      child: IntrinsicWidth(child: field),
                     ),
+                    // Carbon's `.cds--list-box__invalid-icon`: WarningFilled
+                    // at the field's end.
+                    if (wrong) ...[
+                      const SizedBox(width: CarbonSpacing.spacing03),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: CarbonIcon(
+                          CarbonIcons.warningFilled,
+                          size: 16,
+                          color: c.supportError,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
