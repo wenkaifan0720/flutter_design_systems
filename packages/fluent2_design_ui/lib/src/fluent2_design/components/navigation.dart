@@ -216,13 +216,13 @@ class Fluent2Pagination extends StatelessWidget {
     final t = context.fluent2Theme;
     final words = Fluent2Localizations.of(context);
     final go = onChanged;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     Widget chevron(bool back) {
       final to = back ? page - 1 : page + 1;
       final ok = go != null && to >= 1 && to <= pages;
       return Fluent2IconButton(
+        // The glyph mirrors itself right to left (matchTextDirection).
         Fluent2Icon(
-          (back != rtl) ? Fluent2Icons.chevronLeft : Fluent2Icons.chevronRight,
+          back ? Fluent2Icons.chevronLeft : Fluent2Icons.chevronRight,
         ),
         semanticLabel: back
             ? RawWidgetsLocalizations.of(context).previousPageTooltip
