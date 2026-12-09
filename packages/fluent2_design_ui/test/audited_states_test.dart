@@ -321,4 +321,55 @@ void main() {
     final keyed = (await paintOf(tester, slider)).since(rest);
     expect(keyed.drawn, isTrue, reason: '$keyed');
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      "a reorderable row's grip shows the keys (${brightness.name})",
+      (tester) async {
+        await _show(
+          tester,
+          Fluent2ReorderableListView<String>(
+            items: const ['Park', 'Market'],
+            labelOf: (stop) => stop,
+            onReorder: (from, to) {},
+            shrinkWrap: true,
+            itemBuilder: (context, stop) => Text(stop),
+          ),
+          brightness: brightness,
+        );
+        // A row of words has one Tab stop: its grip.
+        final list = find.byType(Fluent2ReorderableListView<String>);
+        final rest = await paintOf(tester, list);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final keyed = (await paintOf(tester, list)).since(rest);
+        // The grip is a small part of the list: its mark, not a share of it.
+        expect(keyed.over24, greaterThan(40), reason: '$keyed');
+      },
+    );
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets("a resizable's divider shows the keys (${brightness.name})", (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        const SizedBox(
+          height: 160,
+          child: Fluent2Resizable(
+            first: SizedBox.expand(),
+            second: SizedBox.expand(),
+          ),
+        ),
+        brightness: brightness,
+      );
+      final part = find.byType(Fluent2Resizable);
+      final rest = await paintOf(tester, part);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final keyed = (await paintOf(tester, part)).since(rest);
+      expect(keyed.over24, greaterThan(40), reason: '$keyed');
+    });
+  }
 }

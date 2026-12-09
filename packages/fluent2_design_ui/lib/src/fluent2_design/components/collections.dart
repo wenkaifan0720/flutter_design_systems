@@ -531,8 +531,15 @@ class Fluent2Resizable extends StatelessWidget {
       semanticLabel: RawWidgetsLocalizations.of(context).splitViewHandleLabel,
       dividerBuilder: (context, states, axis) {
         final along = axis == Axis.horizontal;
-        final held = states.pressed;
+        final held = states.pressed || states.contains(WidgetState.dragged);
         final over = states.hovered;
+        Widget own(Size size, Widget child) => OverflowBox(
+          minWidth: size.width,
+          maxWidth: size.width,
+          minHeight: size.height,
+          maxHeight: size.height,
+          child: child,
+        );
         return Stack(
           alignment: Alignment.center,
           clipBehavior: Clip.none,
@@ -545,24 +552,27 @@ class Fluent2Resizable extends StatelessWidget {
                   : fluent2Step(t, c.neutralStroke2),
               child: const SizedBox.expand(),
             ),
-            Container(
-              width: along ? 8 : 24,
-              height: along ? 24 : 8,
-              decoration: BoxDecoration(
-                color: c.neutralBackground1,
-                borderRadius: BorderRadius.circular(t.radiusMedium),
-                border: Border.all(
-                  color: held
-                      ? c.compoundBrandStroke
-                      : fluent2Step(t, c.neutralStroke1),
+            // The grip and the focus indicator keep their own size across
+            // the hairline they stand on: laid out in its box they were as
+            // thin as it is, and neither showed.
+            own(
+              Size(along ? 8 : 24, along ? 24 : 8),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: c.neutralBackground1,
+                  borderRadius: BorderRadius.circular(t.radiusMedium),
+                  border: Border.all(
+                    color: held
+                        ? c.compoundBrandStroke
+                        : fluent2Step(t, c.neutralStroke1),
+                  ),
                 ),
               ),
             ),
             if (states.focused)
-              SizedBox(
-                width: along ? 12 : 28,
-                height: along ? 28 : 12,
-                child: const IgnorePointer(child: Fluent2FocusRing()),
+              own(
+                Size(along ? 12 : 28, along ? 28 : 12),
+                const IgnorePointer(child: Fluent2FocusRing()),
               ),
           ],
         );
@@ -874,7 +884,23 @@ class Fluent2ReorderableListView<T extends Object> extends StatelessWidget {
                 ),
               ),
             ),
-            r.handle(const _Grip()),
+            // The grip is the row's second Tab stop: Fluent's focus
+            // indicator stands round it while the keyboard holds it.
+            r.buildHandle(
+              (context, states, _) => Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  const _Grip(),
+                  if (states.contains(WidgetState.focused))
+                    Positioned.fill(
+                      child: Padding(
+                        padding: EdgeInsets.all(t.spacing.xs),
+                        child: const IgnorePointer(child: Fluent2FocusRing()),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

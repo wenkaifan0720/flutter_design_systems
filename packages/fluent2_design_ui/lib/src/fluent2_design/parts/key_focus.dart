@@ -72,9 +72,18 @@ class Fluent2KeyFocus extends StatefulWidget {
 
 class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
   bool _ring = false;
-  late final RawFocusShown _shown = RawFocusShown((on) {
-    if (mounted && on != _ring) setState(() => _ring = on);
-  });
+  late final RawFocusShown _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    // Made with the control, not at its first focus: ui_core gives the web
+    // page its cursors when a part that shows focus through it is built, and
+    // a slider alone on a page showed the arrow until something took focus.
+    _shown = RawFocusShown((on) {
+      if (mounted && on != _ring) setState(() => _ring = on);
+    });
+  }
 
   @override
   void dispose() {

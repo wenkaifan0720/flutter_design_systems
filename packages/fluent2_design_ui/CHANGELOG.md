@@ -14,6 +14,12 @@
   use keep the arrow.
 - A switch's thumb turns colour with its track, on the same curve. Before, the thumb turned white at once and
   stood on a track still pale for the first third of the move.
+- The grip of a reorderable list's row takes Fluent's focus indicator while the keyboard holds it. The row's Tab stop
+  showed nothing.
+- A resizable's divider shows its grip, and the focus indicator round it while the keyboard holds it. Both were laid
+  out as thin as the divider's hairline, and neither showed.
+- A slider alone on a web page shows its hand and its grab cursor from the start. It showed the arrow until some
+  control had taken the focus.
 
 ## 5.0.0
 
