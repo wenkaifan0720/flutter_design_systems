@@ -126,7 +126,8 @@ its own `style:`.
 - **Forms.** `NeumorphicTextFormField` is a Flutter `FormField`: in a `Form`, its `validator` and `onSaved` take part
   in `validate()`, `save()` and `reset()`, and its error shows under it in the danger colour with a warning glyph.
 - **Dialogs and toasts.** `showNeumorphicDialog` completes with what its route pops, null when dismissed.
-- **States, focus and hover.** States show as depth, not lines or fades.
+- **States, focus and hover.** States show as depth, not lines or fades: a surface swells under a pointer, sinks under
+  a press and rises for keyboard focus, and a socket or a well deepens.
 - **Touch and motion.** Every control takes at least 40 by 40 (ui_core's `RawTapTargets`; an app's `RawTapTargetScope`
   raises it).
 - **Telling states apart.** In Porcelain, text reads clearly on every surface and well in light and dark mode.

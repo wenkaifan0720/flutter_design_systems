@@ -17,6 +17,7 @@ import 'helpers/cap_label.dart';
 import 'helpers/geometry.dart'
     show neumorphicLinearGradient, NeumorphicOneAxisClipper;
 import 'helpers/panel.dart';
+import 'helpers/pointer_depth.dart';
 import 'localizations.dart';
 import 'moves.dart';
 import 'ornaments.dart';
@@ -67,7 +68,9 @@ Widget _row(
               : null,
           foregroundPainter: states.contains(WidgetState.focused)
               ? neumorphicFocusLift(t, shape)
-              : null,
+              : sunk
+              ? null
+              : neumorphicPointerSwell(t, shape, states),
           child: child,
         ),
       ),
@@ -202,7 +205,7 @@ class NeumorphicDataTable<R> extends StatelessWidget {
                         : null,
                     foregroundPainter: states.contains(WidgetState.focused)
                         ? neumorphicFocusLift(t, shape)
-                        : null,
+                        : neumorphicPointerSwell(t, shape, states),
                     child: ConstrainedBox(
                       constraints: neumorphicSizeConstraints(
                         head,
@@ -691,7 +694,7 @@ class NeumorphicResizable extends StatelessWidget {
               child: CustomPaint(
                 foregroundPainter: states.contains(WidgetState.focused)
                     ? neumorphicFocusLift(t, knob)
-                    : null,
+                    : neumorphicPointerSwell(t, knob, states),
                 child: SizedBox(
                   width: grip.width,
                   height: grip.height,
@@ -986,7 +989,7 @@ class NeumorphicSwipeActions extends StatelessWidget {
             child: CustomPaint(
               foregroundPainter: state.states.contains(WidgetState.focused)
                   ? neumorphicFocusLift(t, face, reach: .5)
-                  : null,
+                  : neumorphicPointerSwell(t, face, state.states, reach: .5),
               // A moulded face, as a filled key's is, its relief small enough to stay inside the strip: painted flat it
               // read as a slab of colour laid on the row.
               child: CustomPaint(

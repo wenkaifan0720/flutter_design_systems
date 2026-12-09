@@ -2033,16 +2033,30 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                                   outlined: true,
                                   boundary: true,
                                   child: Center(
+                                    // The chosen dot is a bead standing in the socket: half its width, with the
+                                    // bead's own short shade on the socket's floor, so the choice reads at a
+                                    // glance in a small part.
                                     child: AnimatedContainer(
                                       duration: NeumorphicMotion.of(context)
                                           .state,
-                                      width: selected ? 10 : 0,
-                                      height: selected ? 10 : 0,
+                                      width: selected ? 12 : 0,
+                                      height: selected ? 12 : 0,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color:
                                             look.foregroundColor ??
                                             t.colors.pigment,
+                                        boxShadow: [
+                                          if (selected &&
+                                              !NeumorphicFlatScope.of(context))
+                                            BoxShadow(
+                                              color: t.colors.shadowDeep,
+                                              offset: t.colors.lit(
+                                                const Offset(1.5, 1.5),
+                                              ),
+                                              blurRadius: 3,
+                                            ),
+                                        ],
                                       ),
                                     ),
                                   ),
