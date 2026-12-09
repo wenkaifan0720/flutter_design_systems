@@ -106,7 +106,8 @@ void main() {
         isFalse,
         reason: '${under.since(rest)}',
       );
-      expect(under.since(rest).over8, greaterThan(0.5));
+      final change = under.since(rest);
+      expect(change.over8 / change.pixels, greaterThan(0.5), reason: '$change');
       // The press goes further the same way.
       expect(held.since(rest).mean, greaterThan(under.since(rest).mean));
     });
@@ -131,7 +132,8 @@ void main() {
       final after = await paintOf(tester, button);
       // The button's own answers: its face a shade deeper, then sunk onto
       // its edge.
-      expect(under.since(rest).over8, greaterThan(0.3));
+      final change = under.since(rest);
+      expect(change.over8 / change.pixels, greaterThan(0.3), reason: '$change');
       expect(held.since(under).drawn, isTrue, reason: '${held.since(under)}');
       // Let go, the button stands as under the pointer again.
       expect(after.since(under).missing, isTrue);
@@ -226,7 +228,8 @@ void main() {
     await pointer.moveTo(tester.getCenter(search));
     await tester.pumpAndSettle();
     final under = await paintOf(tester, search, around: 16);
-    expect(under.since(rest).over8, greaterThan(0.5));
+    final change = under.since(rest);
+    expect(change.over8 / change.pixels, greaterThan(0.5), reason: '$change');
   });
 
   testWidgets("a file upload's row from the right: its button answers a "

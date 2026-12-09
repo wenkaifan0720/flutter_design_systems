@@ -6,8 +6,8 @@ import '../theme.dart';
 /// The face of a flat part (a row, a tab, a place, a day, a key of a slab)
 /// in [states]: bare at rest; under the pointer its clay comes up as a low
 /// mound, as a raised part lifts; a press sinks the mound into a dent, as
-/// every pressed part. [color] is the clay it stands on, when not the
-/// theme's.
+/// every pressed part. The mound is [color], or clay half way to a well's:
+/// white clay alone is lost on a white slab.
 ClaySurfaceDecoration clayMound(
   ClayColors c,
   Set<WidgetState> states, {
@@ -19,7 +19,7 @@ ClaySurfaceDecoration clayMound(
   final hovered = states.contains(WidgetState.hovered);
   final up = ClaySurfaceDecoration.flat(
     c,
-    color: color,
+    color: color ?? Color.lerp(c.risen, c.well, 0.5),
     radius: radius,
   ).copyWith(shape: shape);
   if (!pressed && !hovered) {
@@ -32,5 +32,10 @@ ClaySurfaceDecoration clayMound(
       shadowOpacity: 0,
     );
   }
-  return up.copyWith(press: pressed ? 1 : 0, lift: pressed ? 0 : 0.6);
+  // Half a raised part's height: lower, its shadow is too soft to find.
+  return up.copyWith(
+    elevation: 0.5,
+    press: pressed ? 1 : 0,
+    lift: pressed ? 0 : 1,
+  );
 }

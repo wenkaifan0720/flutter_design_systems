@@ -162,7 +162,7 @@ void main() {
         final (under, held, sunk) = await _touched(tester, find());
         expect(under.missing, isFalse, reason: 'pointer: $under');
         // A flat part's mound shows all over it, not as a breath of colour.
-        if (flat) expect(under.over8, greaterThan(0.2), reason: '$under');
+        if (flat) expect(under.drawn, isTrue, reason: 'pointer: $under');
         expect(held.missing, isFalse, reason: 'press: $held');
         expect(sunk.missing, isFalse, reason: 'press past the pointer: $sunk');
       });
