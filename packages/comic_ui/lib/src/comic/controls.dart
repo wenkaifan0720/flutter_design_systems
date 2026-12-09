@@ -361,6 +361,9 @@ class _Filled extends StatelessWidget {
       autofocus: autofocus,
       outline: comicPartShapes(t, look, RawCorner.small),
       overlay: look.overlayColor,
+      // The pointer's screen prints in the letters' ink, so it never shows on them.
+      tintColor:
+          look.foregroundColor ?? (isDestructiveAction ? c.card : c.onPrimary),
       plate: true,
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
@@ -712,6 +715,7 @@ class ComicIconButton extends StatelessWidget {
         semanticLabel: semanticLabel,
         focusNode: focusNode,
         selected: isSelected ? true : null,
+        tintColor: isSelected ? c.onCaption : null,
         value: badgeLabel,
         outline: comicPartShapes(t, base, RawCorner.small),
         overlay: base.overlayColor,
@@ -2082,6 +2086,7 @@ class ComicChip extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: comicTextOf(label),
       selected: selected,
+      tintColor: selected ? c.onCaption : null,
       outline: comicPartShapes(t, base, RawCorner.extraSmall),
       overlay: base.overlayColor,
       builder: (context, states) {
@@ -2524,6 +2529,7 @@ class ComicCheckbox extends StatelessWidget {
                 states: states,
                 shape: shape ?? box,
                 tint: onChanged != null,
+                tintColor: value != false ? c.onCaption : null,
                 overlay: onChanged == null
                     ? null
                     : base.overlayColor?.resolve(states),
@@ -2695,6 +2701,7 @@ class ComicChoiceBox extends StatelessWidget {
         button: !many && !inGroup,
         focusNode: focusNode,
         keys: onKeyEvent,
+        tintColor: selected ? c.onCaption : null,
         outline: comicPartShapes(t, look, RawCorner.small),
         overlay: look.overlayColor,
         builder: (context, states) {

@@ -1746,6 +1746,7 @@ class _CalendarDay extends StatelessWidget {
       child: ComicHighlight(
         states: states,
         shape: shape,
+        tintColor: end ? c.onCaption : null,
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: end

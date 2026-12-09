@@ -140,24 +140,36 @@ class ComicMenuBar extends StatelessWidget {
               : c.text;
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: comicTargetOf(context)),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: itemShape,
-                color: lit ? c.caption : const Color(0x00000000),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
-                // Its own height: under a parent that hands a tall loose height the bar stays a bar, and its menus
-                // open under it.
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    entry.label,
-                    style: comicDisplayFor(
+            // A menu's name under the pointer prints the pointer's screen, as a button does; lit, it is the open
+            // one or the keys'.
+            child: ComicHighlight(
+              states: {
+                if (!off && !lit && states.contains(WidgetState.hovered))
+                  WidgetState.hovered,
+              },
+              shape: itemShape,
+              ring: false,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: itemShape,
+                  color: lit ? c.caption : const Color(0x00000000),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ComicSpace.gap,
+                  ),
+                  // Its own height: under a parent that hands a tall loose height the bar stays a bar, and its menus
+                  // open under it.
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
                       entry.label,
-                      t.type.button.merge(look.textStyle),
-                    ).copyWith(color: ink),
+                      style: comicDisplayFor(
+                        entry.label,
+                        t.type.button.merge(look.textStyle),
+                      ).copyWith(color: ink),
+                    ),
                   ),
                 ),
               ),
@@ -1658,14 +1670,12 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       levelHint: RawWidgetsLocalizations.of(context).treeLevelHint,
       // A tree keeps a picked row, chosen as Comic prints every chosen thing (the caption's yellow, a press's dots on it),
-      // and the keyboard's row wears the ring: lit by focus as a menu's row is, it could not be told from a pointer's.
+      // and the keyboard's row wears the ring: lit by focus as a menu's row is, it could not be told from a pointer's,
+      // which lights it as it lights a menu's row.
       rowBuilder: (context, item) => Stack(
         children: [
           ComicMenuRowBox(
-            states: item.states.difference(const {
-              WidgetState.hovered,
-              WidgetState.focused,
-            }),
+            states: item.states.difference(const {WidgetState.focused}),
             checked: item.selected,
             mark: false,
             shape: look.shape,

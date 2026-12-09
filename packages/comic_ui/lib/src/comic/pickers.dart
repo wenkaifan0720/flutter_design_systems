@@ -302,6 +302,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
         look: rest,
         semanticLabel: dates.formatFullDate(date),
         selected: selected,
+        tintColor: selected ? t.colors.onCaption : null,
         focusNode: _nodes[day - 1],
         autofocus: widget.autofocus && date == _cursor,
         keys: (_, event) => _keys(event),

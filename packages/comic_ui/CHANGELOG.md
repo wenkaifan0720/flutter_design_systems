@@ -1,3 +1,12 @@
+## 5.0.2
+
+- The pointer shows on newsprint. A part under it prints the look's screen (Ben-Day dots unless the theme's `screen`
+  says otherwise) in its letters' ink, and a press fills the tone in. Before, the pointer left an even tint a shade
+  from the paper's, hard to see on a button, a chip, a tab, a card, a switch and the rest. A style's own `overlay` is
+  drawn as given, without the screen.
+- A menu bar's names and a tree's rows answer the pointer: the name prints the screen, the row lights as a menu's row
+  does. They showed nothing.
+
 ## 5.0.1
 
 - A text field or a search field inside a banner, a list section or a box an app labels is a node of its own for a
