@@ -17,6 +17,12 @@
 - A field's well gives a little under the pointer: a text, search, password or number field, a text area, a combo
   box, a tag field, a time field, an input with add-ons, a date's key and a code's boxes. By day its shade deepens;
   by night its floor catches a little light. Before, a field showed the pointer's text cursor alone.
+- A rating's focus rim is the keyboard's: it shows after a key and not after a click. On the web a click on the page
+  rimmed a rating the browser's focus rested on.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
 
 ## 5.0.0
 

@@ -3,6 +3,7 @@
 // checkbox and on a place of the bar, a checkbox row that drew no tick, and
 // the keys on a page's dot.
 import 'package:clay_ui/clay_parts.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -362,4 +363,40 @@ void main() {
       expect((await paintOf(tester, field)).since(rest).most, 0);
     });
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets("a rating's rim is the keyboard's: a focus that comes with no "
+        'key shows none (${brightness.name})', (tester) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await _show(
+        tester,
+        ClayRating(
+          value: 3,
+          onChanged: (_) {},
+          focusNode: node,
+          semanticLabel: 'Stay',
+        ),
+        brightness: brightness,
+      );
+      // As a browser decides: the last input says whether the focus shows.
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic;
+      final rating = find.byType(ClayRating);
+      final rest = await paintOf(tester, rating);
+      // A click on the bare page, then a focus given with no key: on the web
+      // the browser's focus comes to rest on the rating's node.
+      await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+      node.requestFocus();
+      await tester.pumpAndSettle();
+      expect(node.hasFocus, isTrue);
+      final clicked = (await paintOf(tester, rating)).since(rest);
+      expect(clicked.most, lessThanOrEqualTo(3), reason: '$clicked');
+      // The next key shows it.
+      await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      final keyed = (await paintOf(tester, rating)).since(rest);
+      expect(keyed.missing, isFalse, reason: '$keyed');
+    });
+  }
 }
