@@ -206,11 +206,11 @@ void main() {
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
       await tester.pump();
-      // A pointer over a part changes nothing but the cursor, by the look's law: nothing to move.
+      // A pointer over a part marks it, by the look's law: its rule goes heavy.
       final still = await _picture(tester);
       await mouse.moveTo(tester.getCenter(words(shelfPalettes[1].label)));
       await settle(tester);
-      expect(listEquals(await _picture(tester), still), isTrue);
+      expect(listEquals(await _picture(tester), still), isFalse);
     });
   }
 

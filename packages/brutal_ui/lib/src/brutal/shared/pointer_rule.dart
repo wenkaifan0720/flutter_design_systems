@@ -138,12 +138,18 @@ class BrutalHeavyRulePainter extends CustomPainter {
       );
       return;
     }
+    // The band between the two outlines, filled by the even-odd rule.
     canvas.drawPath(
-      Path.combine(
-        PathOperation.difference,
-        shaped.getOuterPath(box.inflate(width), textDirection: direction),
-        shaped.getOuterPath(box, textDirection: direction),
-      ),
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addPath(
+          shaped.getOuterPath(box.inflate(width), textDirection: direction),
+          Offset.zero,
+        )
+        ..addPath(
+          shaped.getOuterPath(box, textDirection: direction),
+          Offset.zero,
+        ),
       Paint()..color = color,
     );
   }
