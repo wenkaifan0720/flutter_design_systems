@@ -1,0 +1,310 @@
+// What the audit of 5.0.1 found missing: the pointer and a press on a select's
+// and a date's field, a day, a page's dot, a stepper and a place of the bar;
+// the keys on a page's dot; a typed-in field's line; the hand on a chip's
+// remove.
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'state_paint.dart';
+
+Future<void> _show(
+  WidgetTester tester,
+  Widget child, {
+  Brightness brightness = Brightness.dark,
+  TextDirection direction = TextDirection.ltr,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(700, 700);
+  addTearDown(tester.view.reset);
+  // A desktop, where a pointer's highlights show from the first frame.
+  FocusManager.instance.highlightStrategy =
+      FocusHighlightStrategy.alwaysTraditional;
+  addTearDown(
+    () => FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.automatic,
+  );
+  await tester.pumpWidget(
+    stage(
+      CyberdeckApp(
+        brightness: brightness,
+        builder: (context, page) =>
+            Directionality(textDirection: direction, child: page!),
+        home: Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(40),
+            child: SizedBox(width: 360, child: child),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// What [part] draws under a resting pointer, then under a press held on
+/// it, that it did not draw before, and the press past the pointer.
+Future<(PaintChange, PaintChange, PaintChange)> _touched(
+  WidgetTester tester,
+  Finder part,
+) async {
+  final rest = await paintOf(tester, part);
+  final pointer = await mouse(tester);
+  await pointer.moveTo(tester.getCenter(part));
+  await tester.pumpAndSettle();
+  final under = await paintOf(tester, part);
+  await pointer.down(tester.getCenter(part));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  final held = await paintOf(tester, part);
+  // Away before letting go: nothing is chosen.
+  await pointer.moveTo(const Offset(690, 690));
+  await pointer.up();
+  await tester.pumpAndSettle();
+  return (under.since(rest), held.since(rest), held.since(under));
+}
+
+Widget _dots() =>
+    CyberdeckPageDots(count: 3, selectedIndex: 0, onChanged: (_) {});
+
+/// A table of two books, sorted by its one heading. The controller is the
+/// test's: it is thrown away with it.
+class _Table extends StatefulWidget {
+  const _Table();
+
+  @override
+  State<_Table> createState() => _TableState();
+}
+
+class _TableState extends State<_Table> {
+  final _controller = RawDataTableController<String>(
+    rows: const ['Piranesi', 'Ink'],
+    columns: [RawDataColumn(id: 'title', label: 'Title', sortKey: (r) => r)],
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CyberdeckDataTable<String>(
+    controller: _controller,
+    cellBuilder: (context, row, col) => Text(row),
+  );
+}
+
+Widget _tags() => CyberdeckTagInput<String>(
+  labelText: 'Labels',
+  options: const ['Work', 'Home'],
+  values: const ['Work'],
+  onChanged: (_) {},
+);
+
+/// The parts that showed nothing, each with where the pointer rests.
+final _parts = <String, (Widget Function(), Finder Function())>{
+  "a select's field": (
+    () => CyberdeckSelect<String>(
+      labelText: 'Paper size',
+      value: 'A4',
+      items: const [
+        CyberdeckSelectItem(value: 'A4', label: Text('A4')),
+        CyberdeckSelectItem(value: 'A5', label: Text('A5')),
+      ],
+      onChanged: (_) {},
+    ),
+    () => find.byType(RawTapTargetPadding),
+  ),
+  "a date's field": (
+    () => CyberdeckDatePicker(
+      firstDate: DateTime(2026, 11),
+      lastDate: DateTime(2026, 12, 31),
+      labelText: 'Due date',
+      value: DateTime(2026, 11, 12),
+      onChanged: (_) {},
+    ),
+    () => find.byType(RawTapTargetPadding),
+  ),
+  "a date range's field": (
+    () => CyberdeckDateRangePicker(
+      labelText: 'Stay',
+      firstDate: DateTime(2026, 11),
+      lastDate: DateTime(2026, 12, 31),
+      value: null,
+      onChanged: (_) {},
+    ),
+    () => find.byType(RawTapTargetPadding),
+  ),
+  'a day': (
+    () => CyberdeckCalendar(
+      selectedDate: DateTime(2026, 11, 12),
+      firstDate: DateTime(2026, 11),
+      lastDate: DateTime(2026, 12, 31),
+      onChanged: (_) {},
+    ),
+    () => find
+        .ancestor(
+          of: find.text('18'),
+          matching: find.byType(RawTapTargetPadding),
+        )
+        .first,
+  ),
+  "a page's dot": (_dots, () => find.byType(RawTapTargetPadding).at(1)),
+  'a stepper': (
+    () => CyberdeckNumberField(
+      semanticLabel: 'Copies',
+      min: 1,
+      max: 9,
+      value: 2,
+      onChanged: (_) {},
+    ),
+    () => find.byType(RawTapTargetPadding).last,
+  ),
+  "a table's row": (
+    () => const _Table(),
+    () => find
+        .ancestor(of: find.text('Ink'), matching: find.byType(DecoratedBox))
+        .first,
+  ),
+  'a radio': (
+    () => CyberdeckRadioGroup<String>(
+      semanticLabel: 'Delivery',
+      options: const ['Pickup', 'Courier'],
+      groupValue: 'Pickup',
+      labelOf: (name) => name,
+      onChanged: (_) {},
+    ),
+    () => find.byType(CyberdeckRadioIndicator).last,
+  ),
+};
+
+void main() {
+  for (final brightness in Brightness.values) {
+    final by = brightness.name;
+    for (final MapEntry(key: name, value: (build, find)) in _parts.entries) {
+      testWidgets('the pointer and a press show on $name ($by)', (
+        tester,
+      ) async {
+        await _show(tester, build(), brightness: brightness);
+        final (under, held, past) = await _touched(tester, find());
+        expect(under.drawn, isTrue, reason: 'pointer: $under');
+        expect(held.drawn, isTrue, reason: 'press: $held');
+        expect(past.missing, isFalse, reason: 'press past the pointer: $past');
+      });
+    }
+
+    testWidgets('a field being typed in takes the line and the pips ($by)', (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        CyberdeckTextField(labelText: 'Draft title', onChanged: (_) {}),
+        brightness: brightness,
+      );
+      final field = find.byType(CyberdeckTextField);
+      final rest = await paintOf(tester, field);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final keyed = (await paintOf(tester, field)).since(rest);
+      expect(keyed.drawn, isTrue, reason: '$keyed');
+    });
+
+    testWidgets("the keys' pips stand round a page's dot ($by)", (
+      tester,
+    ) async {
+      await _show(tester, _dots(), brightness: brightness);
+      final dot = find.byType(RawTapTargetPadding).first;
+      final rest = await paintOf(tester, dot);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final keyed = (await paintOf(tester, dot)).since(rest);
+      expect(keyed.drawn, isTrue, reason: '$keyed');
+    });
+  }
+
+  testWidgets("a table's heading answers the pointer and the keys", (
+    tester,
+  ) async {
+    await _show(tester, const _Table());
+    final heading = find.ancestor(
+      of: find.textContaining(RegExp('title', caseSensitive: false)),
+      matching: find.byType(CyberdeckPips),
+    );
+    final (under, held, past) = await _touched(tester, heading.first);
+    expect(under.drawn, isTrue, reason: 'pointer: $under');
+    expect(held.drawn, isTrue, reason: 'press: $held');
+    expect(past.missing, isFalse, reason: 'press past the pointer: $past');
+    final rest = await paintOf(tester, heading.first);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    final keyed = (await paintOf(tester, heading.first)).since(rest);
+    expect(keyed.drawn, isTrue, reason: 'keys: $keyed');
+  });
+
+  testWidgets('a place of the bar is outlined under the pointer', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      SizedBox(
+        height: 280,
+        child: CyberdeckScaffold(
+          modeForWidth: (_) => RawNavigationMode.bar,
+          destinations: const [
+            CyberdeckDestination(icon: Text('h'), label: Text('Home')),
+            CyberdeckDestination(icon: Text('s'), label: Text('Search')),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+          body: const SizedBox.expand(),
+        ),
+      ),
+    );
+    final place = find.ancestor(
+      of: find.textContaining(RegExp('search', caseSensitive: false)),
+      matching: find.byType(RawTapTargetPadding),
+    );
+    // The place's block: its cut box, over its name.
+    final block = find.descendant(
+      of: place.first,
+      matching: find.byType(CyberdeckSurface),
+    );
+    final (under, held, _) = await _touched(tester, block.first);
+    expect(under.drawn, isTrue, reason: 'pointer: $under');
+    expect(held.drawn, isTrue, reason: 'press: $held');
+  });
+
+  testWidgets("a select's field under the pointer reads the same from the "
+      'right', (tester) async {
+    await _show(
+      tester,
+      CyberdeckSelect<String>(
+        labelText: 'Paper size',
+        value: 'A4',
+        items: const [CyberdeckSelectItem(value: 'A4', label: Text('A4'))],
+        onChanged: (_) {},
+      ),
+      direction: TextDirection.rtl,
+    );
+    final (under, held, _) = await _touched(
+      tester,
+      find.byType(RawTapTargetPadding),
+    );
+    expect(under.drawn, isTrue, reason: 'pointer: $under');
+    expect(held.drawn, isTrue, reason: 'press: $held');
+  });
+
+  testWidgets("a chip's remove shows the hand", (tester) async {
+    await _show(tester, _tags());
+    final pointer = await mouse(tester);
+    await pointer.moveTo(tester.getCenter(find.byType(GestureDetector).last));
+    await tester.pump();
+    expect(
+      RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+      SystemMouseCursors.click,
+    );
+  });
+}

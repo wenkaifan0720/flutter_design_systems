@@ -20,6 +20,7 @@ import 'label.dart';
 import 'text_field.dart';
 import 'text_selection.dart';
 import 'theme.dart';
+import 'touched.dart';
 
 // The room between a field and the list it opens: a select's popover gap
 // (RawPopoverPlacement.gap), which a combobox's and a tag input's lists keep
@@ -801,6 +802,7 @@ class CyberdeckNumberField extends StatelessWidget {
       buttonBuilder: (context, btn) {
         final off = btn.states.contains(WidgetState.disabled);
         final pressed = btn.states.contains(WidgetState.pressed);
+        final hovered = btn.states.contains(WidgetState.hovered);
         final focused = btn.states.contains(WidgetState.focused);
         final own = RawStyleOf([
           style,
@@ -821,6 +823,9 @@ class CyberdeckNumberField extends StatelessWidget {
                   ? Color.alphaBlend(overlay, c.surface)
                   : pressed
                   ? c.fill
+                  // Under the pointer: the outlined button's tint and line.
+                  : hovered
+                  ? cyberdeckOver(c.surface, c.edge, 0.14)
                   : c.surface,
               edge: cyberdeckStateEdge(
                 own,
@@ -828,6 +833,8 @@ class CyberdeckNumberField extends StatelessWidget {
                     ? c.rule
                     : pressed
                     ? c.fillEdge
+                    : hovered
+                    ? c.line
                     : c.edge,
               ),
               width: own.side?.width ?? 1,
@@ -1080,7 +1087,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
               ? c.rule
               : isError
               ? c.danger
-              : (anchor.isOpen || focused)
+              : (anchor.isOpen || focused || cyberdeckTouched(states))
               ? c.line
               : c.edge;
           return RawTapTargetPadding(
@@ -1092,7 +1099,15 @@ class CyberdeckSelect<T> extends StatelessWidget {
               child: CyberdeckSurface(
                 style: layered,
                 fill:
-                    layered.backgroundColor ?? (enabled ? c.well : c.disabled),
+                    layered.backgroundColor ??
+                    (enabled
+                        ? cyberdeckStateFill(
+                            layered,
+                            states,
+                            rest: c.well,
+                            stated: cyberdeckTouchedFill(c, states, c.well),
+                          )
+                        : c.disabled),
                 edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
                 width:
                     layered.side?.width ??
@@ -1732,13 +1747,16 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: CyberdeckSpacing.tight),
-              GestureDetector(
-                onTap: tag.onDeleted,
-                child: cyberdeckGlyph(
-                  context,
-                  RawGlyph.close,
-                  size: chips.iconSize ?? 14,
-                  color: tag.focused ? c.onFill : c.textMuted,
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: tag.onDeleted,
+                  child: cyberdeckGlyph(
+                    context,
+                    RawGlyph.close,
+                    size: chips.iconSize ?? 14,
+                    color: tag.focused ? c.onFill : c.textMuted,
+                  ),
                 ),
               ),
             ],

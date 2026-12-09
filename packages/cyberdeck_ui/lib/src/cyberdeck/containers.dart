@@ -17,6 +17,7 @@ import 'cut.dart';
 import 'label.dart';
 import 'lists.dart' show CyberdeckTagTone;
 import 'theme.dart';
+import 'touched.dart';
 import 'wayfinding.dart' show CyberdeckPageDots;
 
 /// An expandable cut accordion / collapsible panel with a crisp chevron and
@@ -420,45 +421,67 @@ class CyberdeckDataTable<R> extends StatelessWidget {
                 ),
               ),
             ),
-            headerBuilder: (context, col, sort, states) => Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: CyberdeckSpacing.tight,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: DefaultTextStyle(
-                      style: cyberdeckLabelStyle(
-                        context,
-                        theme.textTheme.caption.copyWith(
-                          color: sort != null ? c.text : c.textMuted,
+            // A heading that sorts answers as a row does: the text's ink
+            // over it under the pointer and a press, the keys' pips round it.
+            headerBuilder: (context, col, sort, states) => CyberdeckPips(
+              shown: states.contains(WidgetState.focused),
+              color: c.focus,
+              border: const RoundedRectangleBorder(),
+              spec: const CyberdeckPipSpec.cut(4),
+              child: ColoredBox(
+                // The keys' heading takes the pointer's wash too: its pips
+                // alone are small on a wide column.
+                color: cyberdeckTouchedFill(c, {
+                  ...states,
+                  if (states.contains(WidgetState.focused)) WidgetState.hovered,
+                }, c.well.withValues(alpha: 0)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: CyberdeckSpacing.tight,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: DefaultTextStyle(
+                          style: cyberdeckLabelStyle(
+                            context,
+                            theme.textTheme.caption.copyWith(
+                              color: sort != null || cyberdeckTouched(states)
+                                  ? c.text
+                                  : c.textMuted,
+                            ),
+                          ),
+                          child: cyberdeckCaps(
+                            context,
+                            col.labelWidget ?? Text(col.label),
+                          ),
                         ),
                       ),
-                      child: cyberdeckCaps(
-                        context,
-                        col.labelWidget ?? Text(col.label),
-                      ),
-                    ),
+                      if (sort != null) ...[
+                        const SizedBox(width: CyberdeckSpacing.tight),
+                        cyberdeckGlyph(
+                          context,
+                          sort == RawSortDirection.ascending
+                              ? RawGlyph.sortAscending
+                              : RawGlyph.sortDescending,
+                          size: 14,
+                          color: c.lineText,
+                        ),
+                      ],
+                    ],
                   ),
-                  if (sort != null) ...[
-                    const SizedBox(width: CyberdeckSpacing.tight),
-                    cyberdeckGlyph(
-                      context,
-                      sort == RawSortDirection.ascending
-                          ? RawGlyph.sortAscending
-                          : RawGlyph.sortDescending,
-                      size: 14,
-                      color: c.lineText,
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
             cellBuilder: cellBuilder,
             rowBuilder: (context, row, cells) {
               final sel = row.selected;
-              final fill = sel ? c.fill : c.surface;
+              // Under the pointer or a press a row takes the text's ink, as
+              // a list's row; the chosen row keeps its block.
+              final fill = sel
+                  ? c.fill
+                  : cyberdeckTouchedFill(c, row.states, c.surface);
               final ink = sel ? c.onFill : c.text;
               return DecoratedBox(
                 decoration: BoxDecoration(

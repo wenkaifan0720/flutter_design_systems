@@ -1156,7 +1156,13 @@ class _BarItem extends StatelessWidget {
                     rest: current ? c.fill : clear,
                     stated: fill,
                   ),
-                  edge: current ? layered.side?.color ?? c.fillEdge : clear,
+                  // Under the pointer or a press its box is outlined, as a
+                  // button's; the chosen place keeps its block.
+                  edge: current
+                      ? layered.side?.color ?? c.fillEdge
+                      : hovered || pressed
+                      ? c.line
+                      : clear,
                   width:
                       layered.side?.width ??
                       (current && c.brightness == Brightness.light

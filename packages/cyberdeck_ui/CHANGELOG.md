@@ -1,3 +1,15 @@
+## 5.0.2
+
+- A select's field, a date's and a date range's field, a calendar's day, a page's dot, a number field's steppers, a
+  radio and a data table's rows and headings answer the pointer and a press: the part is outlined in the line's ink
+  and takes the text's ink over it, deeper while pressed, as a checkbox's box does. Before, they showed nothing until
+  the choice landed.
+- A place of the navigation bar or rail is outlined under the pointer and a press, as a button is: its tint alone
+  was hard to see.
+- The field being typed in takes the line's ink and a heavier stroke with its pips, as a select's field does.
+- The keyboard's pips stand round a page's dot and a data table's heading that sorts; neither showed focus.
+- The remove mark of a tag input's chip shows the hand.
+
 ## 5.0.1
 
 - A text field, a search field or an input group inside a banner, an app bar's actions or a box an app labels is a
