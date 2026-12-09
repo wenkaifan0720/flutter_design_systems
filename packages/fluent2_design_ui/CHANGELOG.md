@@ -18,6 +18,8 @@
   showed nothing.
 - A resizable's divider shows its grip, and the focus indicator round it while the keyboard holds it. Both were laid
   out as thin as the divider's hairline, and neither showed.
+- A slider is one Tab stop on the web. Its node says it takes the focus and takes it when the browser's Tab or a
+  screen reader gives it: before, the browser stopped on the slider twice, once with no focus indicator.
 - A slider alone on a web page shows its hand and its grab cursor from the start. It showed the arrow until some
   control had taken the focus.
 

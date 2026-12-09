@@ -97,8 +97,11 @@ class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
     return Focus(
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
-      // The control announces itself; focus adds no node of its own.
-      includeSemantics: false,
+      // Focus says in the control's own node that it takes the focus and
+      // whether it holds it, and takes it when a screen reader or the
+      // browser's Tab gives it to that node: on the web the browser's focus
+      // lands on the node, and without this the slider was two Tab stops,
+      // one of them with no focus indicator.
       canRequestFocus: widget.enabled,
       skipTraversal: !widget.enabled,
       onFocusChange: (focused) {

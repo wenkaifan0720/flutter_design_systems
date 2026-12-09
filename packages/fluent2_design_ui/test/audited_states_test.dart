@@ -2,6 +2,8 @@
 // page's numbers that did not answer the pointer on the page, the arrow over
 // parts out of use where Fluent shows not-allowed, and a switch whose thumb
 // turned before its track.
+import 'dart:ui' show Tristate;
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -372,4 +374,36 @@ void main() {
       expect(keyed.over24, greaterThan(40), reason: '$keyed');
     });
   }
+  testWidgets('a slider says it takes the focus, and takes it from its node', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _show(
+      tester,
+      Fluent2Slider(value: 40, onChanged: (_) {}, semanticLabel: 'Volume'),
+    );
+    final node = tester.getSemantics(find.byType(Fluent2Slider));
+    // The node as a screen reader and the browser get it: merged.
+    final said = node.getSemanticsData();
+    expect(said.flagsCollection.isFocused, Tristate.isFalse);
+    expect(said.hasAction(SemanticsAction.focus), isTrue);
+    // What the browser's Tab on the node's element sends.
+    tester.platformDispatcher.onSemanticsActionEvent!(
+      SemanticsActionEvent(
+        type: SemanticsAction.focus,
+        nodeId: node.id,
+        viewId: tester.view.viewId,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .getSemantics(find.byType(Fluent2Slider))
+          .getSemanticsData()
+          .flagsCollection
+          .isFocused,
+      Tristate.isTrue,
+    );
+    handle.dispose();
+  });
 }

@@ -349,7 +349,8 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
         container: true,
         slider: true,
         enabled: live,
-        focusable: live,
+        // Whether it takes the focus, and holds it, is said by its focus
+        // widget beneath, in this node.
         label: widget.semanticLabel,
         value: _say(widget.value),
         increasedValue: live ? _say(up) : null,
