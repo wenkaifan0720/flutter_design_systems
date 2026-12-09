@@ -1,9 +1,10 @@
 // On the web with semantics on, the engine lays an input of the browser's
 // over each part that says increase and decrease, and a browser draws its own
 // arrow over an input. The first such part to mount asks for the page's rule
-// that lets the part's cursor through (internal/range_cursor.dart); off the
-// web nothing is asked. range_cursor_page_test.dart reads the cursor in a
-// browser.
+// that lets the part's cursor through (internal/range_cursor.dart), and so
+// does the first part that shows a focus, for a design system's own slider
+// beside it; off the web nothing is asked. range_cursor_page_test.dart and
+// range_cursor_own_part_page_test.dart read the cursor in a browser.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/src/internal/range_cursor.dart';
@@ -43,6 +44,41 @@ void main() {
     await tester.pumpWidget(harness(Column(children: [_rating(), _rating()])));
     await tester.pumpWidget(harness(const SizedBox()));
     await tester.pumpWidget(harness(Center(child: _rating())));
+    expect(added, 1);
+  });
+
+  testWidgets('a part that shows a focus adds it too, for a design system\'s '
+      'own slider on the page', (tester) async {
+    RawRangeCursor.onWeb = true;
+    await tester.pumpWidget(
+      harness(
+        Column(
+          children: [
+            // A design system's own slider: its semantics, no ui_core part.
+            Semantics(
+              slider: true,
+              value: '40%',
+              increasedValue: '50%',
+              decreasedValue: '30%',
+              onIncrease: () {},
+              onDecrease: () {},
+              child: const SizedBox(width: 200, height: 40),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(added, 0);
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: RawButton(
+            onPressed: () {},
+            builder: (context, states, _) => const Text('Save'),
+          ),
+        ),
+      ),
+    );
     expect(added, 1);
   });
 

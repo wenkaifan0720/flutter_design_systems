@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/decimal.dart' as decimal;
 import 'internal/field_words.dart';
+import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'tap_target.dart' show RawTapTargetPadding;
 
@@ -370,6 +371,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
   void initState() {
     super.initState();
     _value = widget.value;
+    RawRangeCursor.ensure();
     _node.addListener(_focusChanged);
     _controller.addListener(_textChanged);
   }
