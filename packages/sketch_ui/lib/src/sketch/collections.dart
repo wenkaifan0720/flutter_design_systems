@@ -15,7 +15,9 @@ import 'choices.dart' show SketchCheckbox;
 import 'display.dart' show SketchSpinner;
 import 'icons.dart';
 import 'parts/words.dart';
+import 'parts/choice_faces.dart' show sketchChoiceOverlay;
 import 'parts/ink_layers.dart';
+import 'parts/state_wash.dart';
 import 'parts/spring.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
@@ -598,15 +600,20 @@ class SketchDataTable<R> extends StatelessWidget {
                       mixed: page == RawDataTableSelection.some,
                       builder: (context, states, _) => SizedBox(
                         width: box,
+                        // The page's check takes the pointer's wash and the press's, as a checkbox does: its mark is
+                        // a still checkbox, so the wash is laid here.
                         child: Center(
-                          child: SketchScribble(
-                            shown: states.contains(WidgetState.focused),
-                            seed: 0x616c,
-                            child: mark(switch (page) {
-                              RawDataTableSelection.all => true,
-                              RawDataTableSelection.some => null,
-                              RawDataTableSelection.none => false,
-                            }),
+                          child: SketchStateLayer(
+                            color: sketchChoiceOverlay(c, states),
+                            child: SketchScribble(
+                              shown: states.contains(WidgetState.focused),
+                              seed: 0x616c,
+                              child: mark(switch (page) {
+                                RawDataTableSelection.all => true,
+                                RawDataTableSelection.some => null,
+                                RawDataTableSelection.none => false,
+                              }),
+                            ),
                           ),
                         ),
                       ),

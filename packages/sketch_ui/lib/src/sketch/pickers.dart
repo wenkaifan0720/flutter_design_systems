@@ -1515,6 +1515,7 @@ class SketchRating extends StatelessWidget {
                           item.index == at
                       ? ink
                       : null,
+                  focusOnFill: c.surface,
                   seed: item.index + 0x5354,
                 ),
               ),
@@ -1527,13 +1528,16 @@ class SketchRating extends StatelessWidget {
 }
 
 // A five-pointed star in pencil: a steady line round regular points, the
-// ink filling it from its start up to [fill], a hatch inside with [focus].
+// ink filling it from its start up to [fill], a hatch inside with [focus]:
+// in [focusOnFill] over the ink, where a hatch of the ink's own colour would
+// not show.
 class _StarPainter extends CustomPainter {
   const _StarPainter({
     required this.fill,
     required this.ink,
     required this.line,
     required this.focus,
+    required this.focusOnFill,
     required this.seed,
     this.width = 1.5,
   });
@@ -1542,6 +1546,7 @@ class _StarPainter extends CustomPainter {
   final Color ink;
   final Color line;
   final Color? focus;
+  final Color focusOnFill;
   final int seed;
   final double width;
 
@@ -1572,20 +1577,34 @@ class _StarPainter extends CustomPainter {
     }
     final focus = this.focus;
     if (focus != null) {
-      canvas
-        ..save()
-        ..clipPath(star);
-      final pen = Paint()
-        ..color = focus.withValues(alpha: 0.55)
-        ..strokeWidth = 1;
-      for (var x = -size.height; x < size.width; x += 4) {
-        canvas.drawLine(
-          Offset(x, 0),
-          Offset(x + size.height, size.height),
-          pen,
-        );
+      final inked = size.width * fill;
+      void hatch(Rect part, Color color) {
+        if (part.isEmpty) return;
+        canvas
+          ..save()
+          ..clipRect(part)
+          ..clipPath(star);
+        final pen = Paint()
+          ..color = color
+          ..strokeWidth = 1;
+        for (var x = -size.height; x < size.width; x += 4) {
+          canvas.drawLine(
+            Offset(x, 0),
+            Offset(x + size.height, size.height),
+            pen,
+          );
+        }
+        canvas.restore();
       }
-      canvas.restore();
+
+      hatch(
+        Rect.fromLTRB(inked, 0, size.width, size.height),
+        focus.withValues(alpha: 0.55),
+      );
+      hatch(
+        Rect.fromLTRB(0, 0, inked, size.height),
+        focusOnFill.withValues(alpha: 0.8),
+      );
     }
     canvas.drawPath(
       star,
@@ -1603,6 +1622,7 @@ class _StarPainter extends CustomPainter {
       old.ink != ink ||
       old.line != line ||
       old.focus != focus ||
+      old.focusOnFill != focusOnFill ||
       old.seed != seed ||
       old.width != width;
 }
