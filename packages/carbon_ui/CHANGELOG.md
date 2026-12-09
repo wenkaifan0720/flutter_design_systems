@@ -1,7 +1,5 @@
 ## 5.0.1
 
-- A content switcher's segment fills with `layer-hover` under a mouse pointer on every page. On a web page whose
-  screen-reader tree had taken the focus, the segments of a single-choice switcher showed a press and no hover.
 - A combo box's and a multiselect's field take `field-hover` under a pointer, as a dropdown's and a text field's did.
 - A toggle held down shows its focus ring, as Carbon's does (`.cds--toggle:active`). It showed nothing before.
 - A page's dot answers a pointer and a press as a ghost button does: `background-hover`, then `background-active`.

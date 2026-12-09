@@ -99,9 +99,6 @@ class CarbonGroupRadio<T> extends StatefulWidget {
 }
 
 class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
-  // Whether a pointer rests on it.
-  bool _hovered = false;
-
   final FocusNode _node = FocusNode();
 
   // A click while it can be chosen, else the pointer round it.
@@ -121,7 +118,6 @@ class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
   @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
-    final enabled = widget.enabled && registry != null;
     return MergeSemantics(
       child: RawRadio<T>(
         value: widget.value,
@@ -130,24 +126,16 @@ class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
         focusNode: _node,
         autofocus: false,
         groupRegistry: registry,
-        enabled: enabled,
+        enabled: widget.enabled && registry != null,
         builder: (context, radio) => Semantics(
           label: widget.label,
           child: ExcludeSemantics(
-            // The hover is kept here: Flutter's radio reports one only in the
-            // traditional highlight mode, which a web page leaves when its
-            // screen reader's tree moves the focus.
-            child: MouseRegion(
-              onEnter: (_) => setState(() => _hovered = true),
-              onExit: (_) => setState(() => _hovered = false),
-              child: MetaData(
-                behavior: HitTestBehavior.opaque,
-                child: widget.builder(context, {
-                  ...radio.states,
-                  if (enabled && _hovered) WidgetState.hovered,
-                  if (radio.downPosition != null) WidgetState.pressed,
-                }),
-              ),
+            child: MetaData(
+              behavior: HitTestBehavior.opaque,
+              child: widget.builder(context, {
+                ...radio.states,
+                if (radio.downPosition != null) WidgetState.pressed,
+              }),
             ),
           ),
         ),

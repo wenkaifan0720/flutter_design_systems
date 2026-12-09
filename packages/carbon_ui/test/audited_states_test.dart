@@ -13,12 +13,13 @@ Future<void> _show(
   Widget child, {
   Brightness brightness = Brightness.light,
   TextDirection direction = TextDirection.ltr,
-  FocusHighlightStrategy highlights = FocusHighlightStrategy.alwaysTraditional,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(700, 600);
   addTearDown(tester.view.reset);
-  FocusManager.instance.highlightStrategy = highlights;
+  // A desktop, where a pointer's highlights show from the first frame.
+  FocusManager.instance.highlightStrategy =
+      FocusHighlightStrategy.alwaysTraditional;
   addTearDown(
     () => FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.automatic,
@@ -68,39 +69,29 @@ void main() {
   for (final brightness in Brightness.values) {
     final theme = brightness.name;
 
-    // A web page whose screen-reader tree has moved the focus shows the
-    // touch highlights until a key is pressed: Flutter's radio reports no
-    // hover then, and the segments are radios.
-    for (final highlights in [
-      FocusHighlightStrategy.alwaysTraditional,
-      FocusHighlightStrategy.alwaysTouch,
-    ]) {
-      testWidgets('the pointer fills a content switcher segment with '
-          'layer-hover ($theme, ${highlights.name})', (tester) async {
-        await _show(
-          tester,
-          _switcher(),
-          brightness: brightness,
-          highlights: highlights,
-        );
-        final month = find.text('Month');
-        final rest = await paintOf(tester, month, around: 12);
-        final pointer = await mouse(tester);
-        await pointer.moveTo(tester.getCenter(month));
-        await tester.pumpAndSettle();
-        final under = await paintOf(tester, month, around: 12);
-        expect(under.since(rest).drawn, isTrue, reason: '${under.since(rest)}');
+    // Read with a desktop's highlights: after a click on a web page with a
+    // screen reader's tree on, Flutter's radio reports no hover until a key
+    // is pressed, in Material as here, and the segments are radios.
+    testWidgets('the pointer fills a content switcher segment with '
+        'layer-hover ($theme)', (tester) async {
+      await _show(tester, _switcher(), brightness: brightness);
+      final month = find.text('Month');
+      final rest = await paintOf(tester, month, around: 12);
+      final pointer = await mouse(tester);
+      await pointer.moveTo(tester.getCenter(month));
+      await tester.pumpAndSettle();
+      final under = await paintOf(tester, month, around: 12);
+      expect(under.since(rest).drawn, isTrue, reason: '${under.since(rest)}');
 
-        // Carbon gives `:active` the same `layer-hover` fill as `:hover`.
-        await pointer.down(tester.getCenter(month));
-        await tester.pump(const Duration(milliseconds: 300));
-        final held = await paintOf(tester, month, around: 12);
-        await pointer.up();
-        await tester.pumpAndSettle();
-        expect(held.since(rest).drawn, isTrue, reason: '${held.since(rest)}');
-        expect(held.since(under).missing, isTrue);
-      });
-    }
+      // Carbon gives `:active` the same `layer-hover` fill as `:hover`.
+      await pointer.down(tester.getCenter(month));
+      await tester.pump(const Duration(milliseconds: 300));
+      final held = await paintOf(tester, month, around: 12);
+      await pointer.up();
+      await tester.pumpAndSettle();
+      expect(held.since(rest).drawn, isTrue, reason: '${held.since(rest)}');
+      expect(held.since(under).missing, isTrue);
+    });
 
     testWidgets('the pointer fills a list box field with field-hover: a combo '
         'box and a multiselect ($theme)', (tester) async {
@@ -198,12 +189,7 @@ void main() {
   testWidgets('a segment under the pointer reads the same from the right', (
     tester,
   ) async {
-    await _show(
-      tester,
-      _switcher(),
-      direction: TextDirection.rtl,
-      highlights: FocusHighlightStrategy.alwaysTouch,
-    );
+    await _show(tester, _switcher(), direction: TextDirection.rtl);
     final month = find.text('Month');
     // The first segment stands at the right; Month keeps the middle.
     expect(
