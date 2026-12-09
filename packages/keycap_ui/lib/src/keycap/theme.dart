@@ -205,7 +205,7 @@ class KeycapColors with Diagnosticable {
     wellShade: Color(0x4D0E1420),
     wellLip: Color(0x99FFFFFF),
     page: Color(0xFFF7F8FA),
-    pagePressed: Color(0xFFE4E7EC),
+    pagePressed: Color(0xFFDADEE5),
     pageSelected: Color(0xFFD3D7DE),
     panel: Color(0xFFF3F5F8),
     alpha: KeycapCapColors(
@@ -266,7 +266,7 @@ class KeycapColors with Diagnosticable {
     // By night a page stays sunk, a shade under the case (a lighter page
     // reads as a raised card in the dark), and lighter than a small well.
     page: Color(0xFF181A1F),
-    pagePressed: Color(0xFF23262C),
+    pagePressed: Color(0xFF292C33),
     pageSelected: Color(0xFF2E3138),
     panel: Color(0xFF272A31),
     alpha: KeycapCapColors(

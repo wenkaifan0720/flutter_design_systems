@@ -1,3 +1,11 @@
+## 5.0.2
+
+- A row on a page darkens further while it is held, so the press reads at a glance (`KeycapColors.pagePressed` is a
+  shade deeper in both colourways).
+- A calendar's day sinks a small well under its figure while it is held; before, only its figure dimmed.
+- The README says plainly that keys show no hover (a key is pressed or it is not) and that the hand cursor is what
+  answers a pointer.
+
 ## 5.0.1
 
 - A pressable list tile keeps a control at its end (a checkbox, a menu button) a node of its own, which a screen

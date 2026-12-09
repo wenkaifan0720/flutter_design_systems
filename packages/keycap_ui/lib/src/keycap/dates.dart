@@ -138,7 +138,7 @@ Widget _weekday(BuildContext context, int weekday, String label) {
 /// A day: printed on the case; the chosen day (a range's ends) a small
 /// accent key, the days between them a well the keys stand in; today
 /// underlined in the accent's colour. A pointer over a day changes nothing; a
-/// press dims its figure.
+/// press sinks a small well under its figure, which dims.
 Widget _day(
   BuildContext context,
   RawCalendarDayDetails day,
@@ -233,19 +233,28 @@ Widget _day(
       color: focused ? c.focus : c.focus.withValues(alpha: 0),
       width: KeycapMetrics.focusWidth,
     );
+    // Held, the day is a small well pressed into the case, as a row's
+    // background darkens under the finger. By night a well is lighter than
+    // the case (the plastic's wall shade): a darker one vanished into it.
+    final down = c.brightness == Brightness.dark ? c.alpha.wall : c.wellPressed;
+    final floor = pressed && day.enabled ? down : down.withValues(alpha: 0);
     mark = SizedBox(
       width: cap.width,
       height: side,
       child: DecoratedBox(
         decoration: outline == null
             ? BoxDecoration(
+                color: floor,
                 borderRadius: BorderRadius.circular(radius),
                 border: Border.all(
                   color: ring.color,
                   width: KeycapMetrics.focusWidth,
                 ),
               )
-            : ShapeDecoration(shape: outline.copyWith(side: ring)),
+            : ShapeDecoration(
+                color: floor,
+                shape: outline.copyWith(side: ring),
+              ),
         child: Stack(
           alignment: Alignment.center,
           children: [
