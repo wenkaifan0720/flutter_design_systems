@@ -416,7 +416,11 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    final wrong = widget.errorText != null || widget.error != null;
+    // Its own error, or the field's round it (a form field's).
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final layers = [widget.style, theme.inputGroupStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
     final style = theme.textTheme.body
@@ -822,7 +826,11 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final enabled = widget.onChanged != null;
-    final wrong = widget.errorText != null || widget.error != null;
+    // Its own error, or the field's round it (a form field's).
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final layers = [widget.style, theme.numberFieldStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
     final key = sketchControlSize(
@@ -1274,7 +1282,11 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
     final rest = RawStyleOf(layers, const {});
     final menu = [widget.menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
-    final wrong = widget.errorText != null || widget.error != null;
+    // Its own error, or the field's round it (a form field's).
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     return SketchField(
       labelText: widget.labelText,
       label: widget.label,
@@ -1486,7 +1498,11 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
     final rest = RawStyleOf(layers, const {});
     final menu = [widget.menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
-    final wrong = widget.errorText != null || widget.error != null;
+    // Its own error, or the field's round it (a form field's).
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     return SketchField(
       labelText: widget.labelText,
       label: widget.label,

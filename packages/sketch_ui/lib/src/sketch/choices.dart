@@ -22,6 +22,7 @@ import 'parts/state_wash.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
 import 'effects.dart';
+import 'text_field.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
@@ -134,6 +135,8 @@ class SketchCheckbox extends StatelessWidget {
     final change = onChanged;
     final words = label;
     final layers = [style, theme.checkboxStyle, theme.toggleStyle];
+    // Its own error, or the field's round it.
+    final isError = this.isError || RawInputDecorator.isErrorOf(context);
     return RawButton(
       mouseCursor: sketchCursor(layers),
       mergeSemantics: words != null,
@@ -312,6 +315,8 @@ class SketchRadioGroup<T> extends StatelessWidget {
     this.direction = Axis.vertical,
     this.semanticLabel,
     this.secondaryOf,
+    this.errorText,
+    this.error,
     this.style,
   });
 
@@ -340,6 +345,15 @@ class SketchRadioGroup<T> extends StatelessWidget {
 
   /// What a screen reader calls the group.
   final String? semanticLabel;
+
+  /// What is wrong, under the group as under a text field; every circle is
+  /// drawn in the danger colour, twice, and each radio is heard as invalid.
+  /// An empty string marks it wrong without text.
+  final String? errorText;
+
+  /// What is wrong, under the group, in place of [errorText]; given, the
+  /// group is wrong.
+  final Widget? error;
 
   /// Overrides, over [SketchThemeData.radioStyle], for each option's state
   /// (selected for the chosen one, hovered, pressed, focused, disabled):
@@ -371,7 +385,10 @@ class SketchRadioGroup<T> extends StatelessWidget {
           value: option,
           enabled: change != null && (isEnabled?.call(option) ?? true),
           label: labelOf(option),
-          builder: (context, states) {
+          builder: (context, given) {
+            // The group's error, or a field's round it.
+            final wrong = RawInputDecorator.isErrorOf(context);
+            final states = {...given, if (wrong) WidgetState.error};
             final off = states.contains(WidgetState.disabled);
             final secondary = secondaryOf?.call(option);
             final layered = RawStyleOf(layers, states);
@@ -423,7 +440,7 @@ class SketchRadioGroup<T> extends StatelessWidget {
           },
         ),
     ];
-    return SketchGroupRadios<T>(
+    final group = SketchGroupRadios<T>(
       value: groupValue,
       onChanged: (choice) {
         if (choice != null) change?.call(choice);
@@ -436,6 +453,15 @@ class SketchRadioGroup<T> extends StatelessWidget {
               children: rows,
             )
           : Wrap(spacing: SketchSpacing.large, children: rows),
+    );
+    // In error the group stands in a field that says what is wrong under it.
+    if (errorText == null && error == null) return group;
+    return SketchField(
+      errorText: errorText,
+      error: error,
+      enabled: change != null,
+      mergeSemantics: false,
+      child: group,
     );
   }
 

@@ -877,6 +877,7 @@ class SketchDecoration {
     this.edge,
     this.stroke = 1.5,
     this.emphasis = 0,
+    this.emphasisColor,
     this.overlay,
     this.hatch,
     this.hatchBand,
@@ -900,6 +901,12 @@ class SketchDecoration {
 
   /// How much of the second pass shows, 0 to 1.
   final double emphasis;
+
+  /// The second pass's colour: a second pencil over the line (the keyboard's
+  /// focus on a field in error, the accent over the danger line). Given, the
+  /// second pass shows even where the effects leave it out. Null: the line's
+  /// [edge].
+  final Color? emphasisColor;
 
   /// An overlay over the fill: a pointer's, a finger's.
   final Color? overlay;
@@ -945,6 +952,7 @@ class SketchDecoration {
     Color? edge,
     double? stroke,
     double? emphasis,
+    Color? emphasisColor,
     Color? overlay,
     Color? hatch,
     double? hatchBand,
@@ -960,6 +968,7 @@ class SketchDecoration {
     edge: edge ?? this.edge,
     stroke: stroke ?? this.stroke,
     emphasis: emphasis ?? this.emphasis,
+    emphasisColor: emphasisColor ?? this.emphasisColor,
     overlay: overlay ?? this.overlay,
     hatch: hatch ?? this.hatch,
     hatchBand: hatchBand ?? this.hatchBand,
@@ -992,6 +1001,7 @@ class SketchDecoration {
       edge: c(a.edge, b.edge),
       stroke: a.stroke + (b.stroke - a.stroke) * t,
       emphasis: a.emphasis + (b.emphasis - a.emphasis) * t,
+      emphasisColor: c(a.emphasisColor, b.emphasisColor),
       overlay: c(a.overlay, b.overlay),
       hatch: c(a.hatch, b.hatch),
       hatchBand: t < 0.5 ? a.hatchBand : b.hatchBand,
@@ -1014,6 +1024,7 @@ class SketchDecoration {
       other.edge == edge &&
       other.stroke == stroke &&
       other.emphasis == emphasis &&
+      other.emphasisColor == emphasisColor &&
       other.overlay == overlay &&
       other.hatch == hatch &&
       other.hatchBand == hatchBand &&
@@ -1031,6 +1042,7 @@ class SketchDecoration {
     edge,
     stroke,
     emphasis,
+    emphasisColor,
     overlay,
     hatch,
     hatchBand,
@@ -1228,6 +1240,9 @@ class SketchDecorationPainter extends CustomPainter {
     }
     final emphasis = decoration.emphasis.clamp(0.0, 1.0);
     final pass = effects.secondPass;
+    // A second pencil's pass shows even where the effects leave the pass out.
+    final passes =
+        pass != SketchSecondPass.off || decoration.emphasisColor != null;
     // With no second pass the one line is drawn heavier for emphasis.
     final weight =
         decoration.stroke *
@@ -1367,15 +1382,16 @@ class SketchDecorationPainter extends CustomPainter {
               over: 0.08,
             );
       pen.draw(canvas, round(seed, 0, weight), brush, seed: seed);
-      if (emphasis > 0 && pass != SketchSecondPass.off) {
+      if (emphasis > 0 && passes) {
+        final passInk = decoration.emphasisColor ?? edge;
         final second = (seed * 31 + 0x9E3779B9) & 0xFFFFFFFF;
         pen.draw(
           canvas,
           round(second, apart, decoration.stroke * 0.8),
           brush
             ..strokeWidth = decoration.stroke * 0.8
-            ..color = edge.withValues(
-              alpha: edge.a * 0.8 * decoration.emphasis.clamp(0.0, 1.0),
+            ..color = passInk.withValues(
+              alpha: passInk.a * 0.8 * decoration.emphasis.clamp(0.0, 1.0),
             ),
           seed: second,
         );
@@ -1389,7 +1405,8 @@ class SketchDecorationPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     pen.draw(canvas, line!, brush, seed: seed);
-    if (emphasis > 0 && pass != SketchSecondPass.off) {
+    if (emphasis > 0 && passes) {
+      final passInk = decoration.emphasisColor ?? edge;
       final second = (seed * 31 + 0x9E3779B9) & 0xFFFFFFFF;
       // The second pass follows the first line's drift (its seed) a little
       // outside it, with corners of its own: two passes of one hand, never
@@ -1422,8 +1439,8 @@ class SketchDecorationPainter extends CustomPainter {
               ),
         brush
           ..strokeWidth = decoration.stroke * 0.8
-          ..color = edge.withValues(
-            alpha: edge.a * 0.8 * decoration.emphasis.clamp(0.0, 1.0),
+          ..color = passInk.withValues(
+            alpha: passInk.a * 0.8 * decoration.emphasis.clamp(0.0, 1.0),
           ),
         seed: second,
       );

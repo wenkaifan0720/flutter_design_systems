@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -129,6 +130,10 @@ class _SketchGroupRadioState<T> extends State<SketchGroupRadio<T>> {
         enabled: widget.enabled && registry != null,
         builder: (context, radio) => Semantics(
           label: widget.label,
+          // Heard as invalid while a field round it is in error.
+          validationResult: RawInputDecorator.isErrorOf(context)
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           child: ExcludeSemantics(
             child: MetaData(
               behavior: HitTestBehavior.opaque,

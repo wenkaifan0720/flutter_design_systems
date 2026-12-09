@@ -887,7 +887,11 @@ class SketchTimeField extends StatelessWidget {
     final enabled = onChanged != null;
     final layers = [style, theme.timeFieldStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
-    final wrong = errorText != null || error != null;
+    // Its own error, or the field's round it (a form field's).
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     final figures = theme.textTheme.figure.merge(rest.textStyle);
     return SketchField(
       labelText: labelText,
