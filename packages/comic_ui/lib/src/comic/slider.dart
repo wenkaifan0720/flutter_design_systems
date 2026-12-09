@@ -167,9 +167,18 @@ class _ComicSliderState extends State<ComicSlider> {
   FocusNode get _focus => widget.focusNode ?? _ownedFocus;
   bool _focused = false, _hovered = false, _dragging = false;
   // Focus shows after a key, not after a press of a pointer (a click on the web), as a browser's :focus-visible.
-  late final RawFocusShown _focusShown = RawFocusShown((shown) {
-    if (mounted && shown != _focused) setState(() => _focused = shown);
-  });
+  // Made with the slider, not at its first focus: it hears which input came last from then on, the key that brings the
+  // focus too.
+  late final RawFocusShown _focusShown;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusShown = RawFocusShown((shown) {
+      if (mounted && shown != _focused) setState(() => _focused = shown);
+    });
+  }
+
   double? _moved;
   double get _span => widget.max - widget.min;
   double get _step => _span / (widget.divisions ?? 20);

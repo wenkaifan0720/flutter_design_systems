@@ -3,6 +3,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:comic_ui/comic_parts.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -308,4 +309,59 @@ void main() {
     );
     handle.dispose();
   });
+  testWidgets(
+    "the first option the keys reach pops, after a pointer's press on a page since left",
+    (tester) async {
+      await _show(
+        tester,
+        ComicRadioGroup<String>(
+          labelText: 'Delivery',
+          options: const [
+            ComicRadio('pickup', 'Pickup'),
+            ComicRadio('courier', 'Courier'),
+          ],
+          groupValue: 'pickup',
+          onChanged: (_) {},
+        ),
+      );
+      // As a browser decides: the last input says whether the focus shows.
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic;
+      // A part of a page since left heard a pointer's press as the last input.
+      final other = RawFocusShown((_) {});
+      await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      other.dispose();
+      final part = find.byType(ComicRadioGroup<String>);
+      final rest = await paintOf(tester, part);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final keyed = (await paintOf(tester, part)).since(rest);
+      expect(keyed.missing, isFalse, reason: '$keyed');
+    },
+  );
+
+  testWidgets(
+    "a slider the keys reach first pops, after a pointer's press on a page since left",
+    (tester) async {
+      await _show(
+        tester,
+        ComicSlider(value: .4, onChanged: (_) {}, label: 'Volume'),
+      );
+      // As a browser decides: the last input says whether the focus shows.
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic;
+      // A part of a page since left heard a pointer's press as the last input.
+      final other = RawFocusShown((_) {});
+      await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      other.dispose();
+      final part = find.byType(ComicSlider);
+      final rest = await paintOf(tester, part);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final keyed = (await paintOf(tester, part)).since(rest);
+      expect(keyed.missing, isFalse, reason: '$keyed');
+    },
+  );
 }
