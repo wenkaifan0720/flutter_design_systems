@@ -2111,7 +2111,35 @@ class _Tag extends StatelessWidget {
               onPressed: enabled ? onDeleted : null,
               semanticLabel:
                   '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} $label',
-              builder: (context, states, _) => const SizedBox.expand(),
+              // Held, the cross's cell turns over (ink for paper), as every
+              // Brutal press: drawn here, over the cell, so a finger sees it.
+              builder: (context, states, _) =>
+                  enabled && states.contains(WidgetState.pressed)
+                  ? Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        top: over + theme.borderWidth,
+                        bottom: over + theme.borderWidth,
+                        end: theme.borderWidth,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: SizedBox.square(
+                          dimension: _face,
+                          child: ColoredBox(
+                            color: focused ? c.paper : c.foreground,
+                            child: Center(
+                              child: brutalGlyph(
+                                context,
+                                RawGlyph.close,
+                                size: 16,
+                                color: focused ? c.foreground : c.paper,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.expand(),
             ),
           ),
         ],
