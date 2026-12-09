@@ -22,7 +22,14 @@ import 'internal/focus_visible.dart';
 /// mouse on Android) turns it traditional without telling the detector, so
 /// its highlight never comes, even for a Tab. Give the detector's
 /// [FocusableActionDetector.onFocusChange] to [onFocusChange], paint the
-/// focus by what [onChanged] hears, and [dispose] it with the part's state:
+/// focus by what [onChanged] hears, and [dispose] it with the part's state.
+///
+/// Make it as the part's state is made, in `initState`: it hears which input
+/// came last from then on. Made at the part's first focus (a `late final`
+/// field with an initializer, first read in a focus callback), it misses
+/// the key that brought that focus, or the press that did: on a page where
+/// nothing else hears the input, the first Tab onto the part shows nothing
+/// and a click's focus can show.
 ///
 /// ```dart
 /// class LookPressable extends StatefulWidget {
@@ -37,9 +44,13 @@ import 'internal/focus_visible.dart';
 /// class _LookPressableState extends State<LookPressable> {
 ///   bool _ring = false;
 ///
-///   late final RawFocusShown _focus = RawFocusShown(
-///     (shown) => setState(() => _ring = shown),
-///   );
+///   late final RawFocusShown _focus;
+///
+///   @override
+///   void initState() {
+///     super.initState();
+///     _focus = RawFocusShown((shown) => setState(() => _ring = shown));
+///   }
 ///
 ///   @override
 ///   void dispose() {

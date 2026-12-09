@@ -1,18 +1,29 @@
 ## 3.3.1
 
-Fixed; nothing breaks, and no API is added. Two faults that show on the web, where the engine turns the semantics
-tree into the page's own elements.
+Fixed; nothing breaks, and no API is added. Faults in where the pointer's cursor and the keyboard's focus show, most
+of them on the web, where the engine turns the semantics tree into the page's own elements.
 
 - A slider, a range slider, a split view's divider, a wheel picker, a rating, a colour area, a date or time field's
   part, a chart and a sheet's drag handle show the cursor they ask for on the web with semantics on. The engine lays
   an `<input type="range">` over each part that says increase and decrease, and a browser draws its own arrow over an
   input, so the grab, resize or click cursor under it never showed. ui_core adds one style rule to the page, once,
   that has those inputs take the cursor of what is under them. A design system's own slider gets it too, from the
-  first part on the page that shows a focus through ui_core, and a `RawNumberField` shows its entry's text cursor.
+  first part on the page that shows a focus through ui_core.
 - A calendar's days no longer tell assistive technology they can be focused. The grid is the one stop and lights the
   keyboard's day; the days never take the focus. They said they could, and on the web each became a Tab stop of the
   browser's: past the last stop of the view, or in a popover, Tab landed on a day that nothing focused or highlighted.
   A day's node still says its date, that it is a button and whether it is selected, and still takes a press.
+- A carousel and a scroll area show the focus the first Tab brings them. Each made what hears the input
+  (`RawFocusShown`) at its first focus, after the key that brought it: on a page where no other part was hearing,
+  that Tab went unheard and the slides or the area showed nothing until the next key, and a click's focus could show.
+  Both make it as they mount. `RawFocusShown`'s example makes it in `initState`, and says why.
+- A rating's and a chart's `WidgetState.focused` (`RawRating`, `RawChart`, `RawPieChart`) is on while their focus
+  shows, as every other part's: after a key, not after a pointer's press. They followed the node's focus alone, so a
+  focus that came with no key showed: on the web, a click on the page showed the focus of a rating that the browser's
+  focus rested on.
+- A one-time code (`RawOtpField`) takes the focus a browser or a screen reader gives its node, as a text field does:
+  its node has the focus action. On the web the browser's focus rests on the node's own input as a route opens, or
+  after a Tab of the browser's; what was typed there stayed in that input and never reached the code.
 
 ## 3.3.0
 
