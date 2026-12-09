@@ -3,6 +3,7 @@
 // fader's cap, the pointer on a menu's command, and a press held on a page
 // lamp or on one of a knob's legends.
 import 'package:appliance_ui/appliance_parts.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -263,4 +264,27 @@ void main() {
       },
     );
   }
+  testWidgets(
+    "a rating the keys reach first lights, after a pointer's press on a page since left",
+    (tester) async {
+      await _show(
+        tester,
+        ApplianceRating(value: 3, onChanged: (_) {}, semanticLabel: 'Stars'),
+      );
+      // As a browser decides: the last input says whether the focus shows.
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic;
+      // A part of a page since left heard a pointer's press as the last input.
+      final other = RawFocusShown((_) {});
+      await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      other.dispose();
+      final part = find.byType(ApplianceRating);
+      final rest = await paintOf(tester, part);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final keyed = (await paintOf(tester, part)).since(rest);
+      expect(keyed.missing, isFalse, reason: '$keyed');
+    },
+  );
 }

@@ -10,6 +10,8 @@
 - The README says plainly that Appliance's keys have no hover: the hand cursor is the pointer's feedback.
 - The grip of a reorderable list's row lights its ridges in the signal colour while the keyboard holds it. The row's Tab
   stop showed nothing.
+- A rating or a chart the keyboard reaches first lights its focus, whatever came before. After a pointer's press on a
+  page with no other control, it missed the key that brought the focus and showed nothing.
 
 ## 5.0.0
 

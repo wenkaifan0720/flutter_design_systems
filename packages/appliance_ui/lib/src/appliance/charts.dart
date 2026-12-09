@@ -241,15 +241,18 @@ class _SeriesChartState extends State<_SeriesChart> {
   // The focus shows for the keyboard only: a tap or a click that focuses it
   // lights nothing.
   bool _ring = false;
-  late final RawFocusShown _shown = RawFocusShown((on) {
-    if (mounted && on != _ring) setState(() => _ring = on);
-  });
+  // Made with the part, not at its first focus: it hears which input came
+  // last from then on, the key that brings the focus too.
+  late final RawFocusShown _shown;
 
   void _focusChanged() => _shown.onFocusChange(_focus.hasFocus);
 
   @override
   void initState() {
     super.initState();
+    _shown = RawFocusShown((on) {
+      if (mounted && on != _ring) setState(() => _ring = on);
+    });
     _focus.addListener(_focusChanged);
   }
 
@@ -941,15 +944,18 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
   // The focus shows for the keyboard only: a tap or a click that focuses it
   // lights nothing.
   bool _ring = false;
-  late final RawFocusShown _shown = RawFocusShown((on) {
-    if (mounted && on != _ring) setState(() => _ring = on);
-  });
+  // Made with the part, not at its first focus: it hears which input came
+  // last from then on, the key that brings the focus too.
+  late final RawFocusShown _shown;
 
   void _focusChanged() => _shown.onFocusChange(_focus.hasFocus);
 
   @override
   void initState() {
     super.initState();
+    _shown = RawFocusShown((on) {
+      if (mounted && on != _ring) setState(() => _ring = on);
+    });
     _focus.addListener(_focusChanged);
   }
 
