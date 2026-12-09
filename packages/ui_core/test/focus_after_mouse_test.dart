@@ -7,6 +7,9 @@
 // listeners, so a FocusableActionDetector built before it never offers its
 // focus highlight. ui_core's parts take the focus itself and decide by the
 // live mode (RawFocusVisible).
+//
+// And what hears the input is made with the part: made at its first focus,
+// it misses the key that brought that focus.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -487,6 +490,49 @@ void main() {
         expect(shown, isTrue, reason: 'Tab shows the focus');
       });
     }
+  }
+
+  // A part makes what hears the input (RawFocusShown) as it mounts. Made at
+  // its first focus, it misses the key that brought that focus: after a
+  // pointer's press that a part of a page since left heard, the first Tab
+  // onto the part showed nothing.
+  for (final name in _names) {
+    testWidgets("$name shows the focus its first Tab brings, after a pointer's "
+        'press heard on a page since left', (tester) async {
+      final c = _make(name);
+      addTearDown(() => c.dispose?.call());
+      var shown = false;
+      // The page since left: one part of it hears the input.
+      final left = RawFocusShown((_) {});
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: KeyedSubtree(
+              key: _part,
+              child: c.build((on) {
+                if (on) shown = true;
+              }),
+            ),
+          ),
+        ),
+      );
+      await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      left.dispose();
+      expect(shown, isFalse, reason: 'no focus shown before a key');
+      // A data table's first stop is its header's sort key (a RawButton,
+      // which reports nothing here); its row is the second.
+      for (var tab = 0; tab < (name == 'RawDataTable row' ? 2 : 1); tab++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+      expect(
+        FocusManager.instance.primaryFocus?.context,
+        isNotNull,
+        reason: 'Tab brought the focus',
+      );
+      expect(shown, isTrue, reason: 'the first Tab onto it shows the focus');
+    });
   }
 
   testWidgets('RawColorArea shows a mouse\'s hover before any input', (

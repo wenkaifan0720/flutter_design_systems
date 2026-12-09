@@ -1503,9 +1503,13 @@ class LookPressable extends StatefulWidget {
 class _LookPressableState extends State<LookPressable> {
   bool _ring = false;
 
-  late final RawFocusShown _focus = RawFocusShown(
-    (shown) => setState(() => _ring = shown),
-  );
+  late final RawFocusShown _focus;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus = RawFocusShown((shown) => setState(() => _ring = shown));
+  }
 
   @override
   void dispose() {

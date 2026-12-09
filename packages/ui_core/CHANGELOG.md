@@ -1,7 +1,7 @@
 ## 3.3.1
 
-Fixed; nothing breaks, and no API is added. Two faults that show on the web, where the engine turns the semantics
-tree into the page's own elements.
+Fixed; nothing breaks, and no API is added. Faults in where the pointer's cursor and the keyboard's focus show, most
+of them on the web, where the engine turns the semantics tree into the page's own elements.
 
 - A slider, a range slider, a split view's divider, a wheel picker, a rating, a colour area, a date or time field's
   part, a chart and a sheet's drag handle show the cursor they ask for on the web with semantics on. The engine lays
@@ -13,6 +13,10 @@ tree into the page's own elements.
   keyboard's day; the days never take the focus. They said they could, and on the web each became a Tab stop of the
   browser's: past the last stop of the view, or in a popover, Tab landed on a day that nothing focused or highlighted.
   A day's node still says its date, that it is a button and whether it is selected, and still takes a press.
+- A carousel and a scroll area show the focus the first Tab brings them. Each made what hears the input
+  (`RawFocusShown`) at its first focus, after the key that brought it: on a page where no other part was hearing,
+  that Tab went unheard and the slides or the area showed nothing until the next key, and a click's focus could show.
+  Both make it as they mount. `RawFocusShown`'s example makes it in `initState`, and says why.
 
 ## 3.3.0
 
