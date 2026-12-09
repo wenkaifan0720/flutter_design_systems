@@ -1,6 +1,6 @@
 // A press reads where the state audit found it faint: a row on a page
-// darkens clearly under the finger, and a calendar's day sinks a small well
-// under its figure, by day and by night. A radio's key goes down as far as a
+// darkens clearly under the finger, a row off a page does by night too, and
+// a calendar's day sinks a small well under its figure, by day and by night. A radio's key goes down as far as a
 // checkbox's does (the same small key, round).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_parts.dart';
@@ -78,6 +78,35 @@ void main() {
         expect(change.strong, greaterThan(25), reason: '$change');
       } else {
         expect(change.most, greaterThanOrEqualTo(16), reason: '$change');
+      }
+    });
+
+    testWidgets('a row off a page darkens clearly while held, '
+        'in ${brightness.name}', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          brightness,
+          SizedBox(
+            width: 440,
+            child: KeycapListTile(
+              title: const Text('Route change'),
+              onTap: () {},
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      final change = await _held(
+        tester,
+        tester.getCenter(find.text('Route change')),
+      );
+      // The row lies straight on the case. By day its well shade is 30 levels
+      // off the case; by night it takes the page's pressed shade, 13 and more
+      // off it, where the well's own was 7 and read as nothing.
+      if (brightness == Brightness.light) {
+        expect(change.strong, greaterThan(25), reason: '$change');
+      } else {
+        expect(change.most, greaterThanOrEqualTo(12), reason: '$change');
       }
     });
 
