@@ -155,9 +155,7 @@ class ApplianceFieldMessage extends StatelessWidget {
             const SizedBox(width: ApplianceSpacing.small),
             Expanded(
               child: DefaultTextStyle(
-                style: base.copyWith(
-                  color: applianceDangerWords(theme.colors),
-                ),
+                style: base.copyWith(color: applianceDangerWords(theme.colors)),
                 child: error,
               ),
             ),
@@ -392,11 +390,16 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final focused = _focus.hasFocus;
+    // Its own error, or that of a field round it.
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
       if (_hovered) WidgetState.hovered,
-      if ((widget.errorText != null || widget.error != null)) WidgetState.error,
+      if (wrong) WidgetState.error,
     };
     final layered = RawStyleOf([widget.style, theme.textFieldStyle], states);
     final words = layered
@@ -411,9 +414,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       ApplianceSurfaceDecoration.well(c, radius: theme.radiusWell).copyWith(
         lift: widget.enabled ? -1 : -0.5,
         foreground: words.color,
-        edge: (widget.errorText != null || widget.error != null)
-            ? c.danger
-            : null,
+        edge: wrong ? c.danger : null,
         focus: c.signal.withValues(alpha: applianceControlLight(states)),
       ),
       colors: theme.colors,

@@ -569,7 +569,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
               radius: theme.radiusWell,
             ).copyWith(
               lift: widget.enabled ? -1 : -0.5,
-              edge: error ? c.danger : null,
+              edge: states.contains(WidgetState.error) ? c.danger : null,
               focus: states.contains(WidgetState.focused)
                   ? c.focus
                   : c.focus.withValues(alpha: 0),

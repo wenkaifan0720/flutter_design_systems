@@ -11,6 +11,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -18,6 +19,7 @@ import 'finish.dart';
 import 'material.dart';
 import 'shared/control_light.dart';
 import 'shared/corners.dart';
+import 'shared/field_frame.dart';
 import 'shared/slot.dart';
 import 'shared/spring_value.dart';
 import 'shared/window.dart';
@@ -49,10 +51,17 @@ class ApplianceCheckbox extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.style,
+    this.isError = false,
   }) : assert(tristate || value != null);
 
   /// Checked, unchecked, or (with [tristate]) null for mixed.
   final bool? value;
+
+  /// Whether the box is in error: its rim turns the danger red, as a text
+  /// field's does, and it says it is invalid. A field in error round it
+  /// ([ApplianceField]) puts it in error too. As Flutter's
+  /// `Checkbox.isError`, a flag: the message is the field's.
+  final bool isError;
 
   /// Called with the next value; null disables it.
   final ValueChanged<bool?>? onChanged;
@@ -89,6 +98,7 @@ class ApplianceCheckbox extends StatelessWidget {
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged!(_next),
       focusNode: focusNode,
+      isError: isError || RawInputDecorator.isErrorOf(context),
       // A checkbox, not a button, as Flutter's Checkbox reads.
       role: RawButtonRole.checkbox,
       checked: value ?? false,
@@ -108,6 +118,7 @@ class ApplianceCheckbox extends StatelessWidget {
         face = layered.on(
           face.copyWith(
             foreground: disabled ? c.textDisabled : c.text,
+            edge: states.contains(WidgetState.error) ? c.danger : null,
             focus: c.signal.withValues(alpha: applianceControlLight(states)),
           ),
           colors: c,
@@ -146,6 +157,7 @@ class ApplianceCheckbox extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(FlagProperty('tristate', value: tristate, ifTrue: 'tristate'))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
@@ -282,6 +294,8 @@ class _ApplianceRadioState<T> extends State<ApplianceRadio<T>> {
           final states = {
             ...radio.states,
             if (radio.downPosition != null) WidgetState.pressed,
+            // In a field in error, as each radio of a group in error is.
+            if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
           };
           final layered = RawStyleOf([
             widget.style,
@@ -289,6 +303,9 @@ class _ApplianceRadioState<T> extends State<ApplianceRadio<T>> {
           ], states);
           return Semantics(
             label: widget.semanticLabel,
+            validationResult: states.contains(WidgetState.error)
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
             child: ExcludeSemantics(
               // All of its target takes a press: RawRadio's detector finds
               // only what the key paints.
@@ -342,6 +359,7 @@ class _PresetKey extends StatelessWidget {
         // The lens is moulded into the circular key; the rim and its
         // depth change together while the lens stays on its axis.
         travel: 0,
+        edge: states.contains(WidgetState.error) ? c.danger : null,
         focus: applianceLitFocus(c, states, lit: chosen && !disabled),
       ),
       colors: c,
@@ -401,7 +419,13 @@ class ApplianceRadioGroup<T> extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.style,
+    this.errorText,
   });
+
+  /// What is wrong with the choice, under the group beside a red lamp, as a
+  /// text field shows it; each radio's rim turns the danger red and says it
+  /// is invalid. Null, the group is not in error.
+  final String? errorText;
 
   /// The choices, in order.
   final List<T> options;
@@ -451,8 +475,11 @@ class ApplianceRadioGroup<T> extends StatelessWidget {
   final ApplianceStyle? style;
 
   @override
-  Widget build(BuildContext context) =>
-      _ApplianceRadioGroupBody<T>(group: this);
+  Widget build(BuildContext context) => applianceFieldFrame(
+    errorText: errorText,
+    enabled: onChanged != null,
+    control: _ApplianceRadioGroupBody<T>(group: this),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -645,6 +672,8 @@ class _ApplianceRadioRow<T> extends StatelessWidget {
           final states = {
             ...radio.states,
             if (radio.downPosition != null) WidgetState.pressed,
+            // In a field in error, as each radio of a group in error is.
+            if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
           };
           final off = states.contains(WidgetState.disabled);
           final layered = RawStyleOf([style, theme.toggleStyle], states);
@@ -653,6 +682,9 @@ class _ApplianceRadioRow<T> extends StatelessWidget {
           );
           return Semantics(
             label: label,
+            validationResult: states.contains(WidgetState.error)
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
             child: ExcludeSemantics(
               // All of its box takes a press, its gaps too:
               // RawRadio's detector finds only what the face
@@ -1825,6 +1857,7 @@ class ApplianceStepper extends StatelessWidget {
     this.increaseLabel,
     this.valueText,
     this.style,
+    this.errorText,
   }) : assert(min <= value && value <= max),
        assert(step > 0);
 
@@ -1860,6 +1893,11 @@ class ApplianceStepper extends StatelessWidget {
   /// the number in the reader's digits otherwise.
   final String Function(int value)? valueText;
 
+  /// What is wrong with the number, under the stepper beside a red lamp, as
+  /// a text field shows it; the window's rim turns the danger red and says
+  /// it is invalid. Null, the stepper is not in error.
+  final String? errorText;
+
   /// Its style, over [ApplianceThemeData.stepperStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1882,10 +1920,19 @@ class ApplianceStepper extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => applianceFieldFrame(
+    errorText: errorText,
+    enabled: onChanged != null,
+    stretch: false,
+    control: Builder(builder: _stepper),
+  );
+
+  Widget _stepper(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final off = onChanged == null;
+    // Its own error, or that of a field round it.
+    final wrong = RawInputDecorator.isErrorOf(context);
     final layers = [style, theme.stepperStyle];
     final frame = RawStyleOf(layers, {if (off) WidgetState.disabled});
     final figure = frame.text(
@@ -1998,7 +2045,7 @@ class ApplianceStepper extends StatelessWidget {
         c,
         fill: frame.backgroundColor ?? c.display,
         radius: theme.radiusSmallKey + 2,
-      ),
+      ).copyWith(edge: wrong ? c.danger : null),
     );
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -2016,6 +2063,9 @@ class ApplianceStepper extends StatelessWidget {
               container: true,
               label: semanticLabel,
               value: shown(value),
+              validationResult: wrong
+                  ? SemanticsValidationResult.invalid
+                  : SemanticsValidationResult.none,
               excludeSemantics: true,
               child: SizedBox(
                 width: windowWidth,

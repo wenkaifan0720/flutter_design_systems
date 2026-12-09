@@ -294,7 +294,11 @@ class _ApplianceComboboxState<T extends Object>
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
-    final error = (widget.errorText != null || widget.error != null);
+    // Its own error, or that of a field round it.
+    final error =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     return applianceFieldFrame(
       labelText: widget.labelText,
       semanticLabel: widget.semanticLabel,
@@ -581,7 +585,11 @@ class _ApplianceTagInputState<T extends Object>
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
-    final error = (widget.errorText != null || widget.error != null);
+    // Its own error, or that of a field round it.
+    final error =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!_enabled) WidgetState.disabled,
       if (_within) WidgetState.focused,
@@ -1099,6 +1107,7 @@ class ApplianceDropZone extends StatelessWidget {
     this.icon,
     this.active = false,
     this.style,
+    this.errorText,
   });
 
   /// What goes in it: a [Text] in the tray's print, or any widget as given.
@@ -1120,6 +1129,11 @@ class ApplianceDropZone extends StatelessWidget {
   /// Whether a file is being dragged over it.
   final bool active;
 
+  /// What is wrong with the file, under the zone beside a red lamp, as a
+  /// text field shows it; the zone's rim turns the danger red and its key
+  /// says it is invalid. Null, the zone is not in error.
+  final String? errorText;
+
   /// Its style, over [ApplianceThemeData.panelStyle]: fill (the tray).
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -1128,7 +1142,16 @@ class ApplianceDropZone extends StatelessWidget {
   final ApplianceStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => applianceFieldFrame(
+    errorText: errorText,
+    enabled: onPressed != null,
+    stretch: false,
+    control: Builder(builder: _zone),
+  );
+
+  Widget _zone(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong = RawInputDecorator.isErrorOf(context);
     final look = RawStyleOf(
       [style, ApplianceTheme.of(context).panelStyle],
       {if (onPressed == null) WidgetState.disabled},
@@ -1153,7 +1176,11 @@ class ApplianceDropZone extends StatelessWidget {
               )
               .copyWith(
                 lift: look.depth ?? -1.4,
-                edge: active ? c.signal : null,
+                edge: active
+                    ? c.signal
+                    : wrong
+                    ? c.danger
+                    : null,
                 focus: active ? c.signal : c.signal.withValues(alpha: 0),
               ),
           look,
@@ -1204,6 +1231,7 @@ class ApplianceDropZone extends StatelessWidget {
               const SizedBox(height: ApplianceSpacing.regular),
               RawButton(
                 onPressed: onPressed,
+                isError: wrong,
                 semanticLabel:
                     buttonLabel ??
                     ApplianceLocalizations.of(context).chooseFileLabel,

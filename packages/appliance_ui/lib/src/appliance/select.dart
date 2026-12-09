@@ -208,6 +208,11 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
     ) = widget;
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
+    // Its own error, or that of a field round it.
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     final enabled = onChanged != null;
     final chosen = items.where((i) => i.value == value).firstOrNull;
     final height =
@@ -248,16 +253,15 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                 },
           focusNode: _focus,
           expanded: anchor?.isOpen,
+          // In error, the key says it is invalid.
+          isError: wrong,
           // The field names the key (its label, or the semantic label).
           semanticValue: applianceTextOf(chosen?.label),
           excludeSemantics: true,
           builder: (context, states, _) {
             final layered = RawStyleOf(
               [style, theme.selectStyle],
-              {
-                ...states,
-                if ((errorText != null || error != null)) WidgetState.error,
-              },
+              {...states, if (wrong) WidgetState.error},
             );
             final disabled = !enabled;
             final down = states.contains(WidgetState.pressed) || open;
@@ -273,7 +277,7 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
             final f = layered.on(
               base.copyWith(
                 foreground: ink,
-                edge: (errorText != null || error != null) ? c.danger : null,
+                edge: wrong ? c.danger : null,
                 focus: states.contains(WidgetState.focused) && !open
                     ? c.focus
                     : c.focus.withValues(alpha: 0),

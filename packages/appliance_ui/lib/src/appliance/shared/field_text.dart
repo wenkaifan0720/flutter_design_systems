@@ -23,6 +23,7 @@ TextStyle applianceFieldBaseStyle(ApplianceThemeData theme) => TextStyle(
 /// An error's words: the danger lamp's hue at the tone the signal's words are
 /// printed in, so they read on the housing as the orange's do. The lamp
 /// beside them keeps the danger colour itself.
-Color applianceDangerWords(ApplianceColors colors) => RawHct.fromColor(
-  colors.danger,
-).withTone(RawHct.fromColor(colors.signalText).tone).toColor();
+Color applianceDangerWords(ApplianceColors colors) =>
+    RawHct.fromColor(colors.danger)
+        .withTone(RawHct.fromColor(colors.signalText).tone)
+        .toColor();

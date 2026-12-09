@@ -15,6 +15,9 @@ import 'slot.dart';
 /// [labelSaid], the control saying those words itself.
 ///
 /// [style] reads only `foreground`, `padding` and `textStyle`.
+///
+/// With [stretch] false the field is as wide as [control] (or its message)
+/// rather than as wide as it is given: for a control of its own size.
 Widget applianceFieldFrame({
   required Widget control,
   String? labelText,
@@ -30,6 +33,7 @@ Widget applianceFieldFrame({
   FocusNode? focusNode,
   bool? mergeSemantics,
   ApplianceStyle? style,
+  bool stretch = true,
 }) => RawInputDecorator(
   labelText: labelSaid
       ? null
@@ -47,7 +51,7 @@ Widget applianceFieldFrame({
       label ?? (labelText == null ? null : Text(labelText)),
       parts.required,
     );
-    return Column(
+    final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -68,6 +72,9 @@ Widget applianceFieldFrame({
         ),
       ],
     );
+    // A control of its own size (a stepper, a time picker) keeps it: the
+    // field is as wide as the control, or its message.
+    return stretch ? column : IntrinsicWidth(child: column);
   },
   child: control,
 );
