@@ -379,22 +379,24 @@ class _LedgerSliderState extends State<LedgerSlider> {
         decreasedValue: _spoken(_snap(value - _stepOf())),
         onIncrease: _live ? () => _nudge(1) : null,
         onDecrease: _live ? () => _nudge(-1) : null,
-        child: ExcludeSemantics(
-          child: Focus(
-            focusNode: _focus,
-            autofocus: widget.autofocus,
-            includeSemantics: false,
-            canRequestFocus: _live,
-            skipTraversal: !_live,
-            onKeyEvent: (node, event) {
-              if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-                return KeyEventResult.ignored;
-              }
-              final act = keys[event.logicalKey];
-              if (!_live || act == null) return KeyEventResult.ignored;
-              act();
-              return KeyEventResult.handled;
-            },
+        // The focus says itself on the slider's own node: a focus that comes
+        // through the node (the browser's on the web, a reader's anywhere)
+        // reaches the slider, and the double rule shows.
+        child: Focus(
+          focusNode: _focus,
+          autofocus: widget.autofocus,
+          canRequestFocus: _live,
+          skipTraversal: !_live,
+          onKeyEvent: (node, event) {
+            if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+              return KeyEventResult.ignored;
+            }
+            final act = keys[event.logicalKey];
+            if (!_live || act == null) return KeyEventResult.ignored;
+            act();
+            return KeyEventResult.handled;
+          },
+          child: ExcludeSemantics(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

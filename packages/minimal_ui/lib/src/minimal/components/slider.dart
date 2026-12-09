@@ -476,53 +476,56 @@ class _MinimalSliderState extends State<MinimalSlider> {
       ],
     );
 
-    return FocusableActionDetector(
-      focusNode: widget.focusNode,
-      autofocus: widget.autofocus,
+    // The slider's node holds the detector, so the focus says itself on that
+    // node: a focus that comes through it (the browser's on the web, a
+    // reader's anywhere) reaches the slider, and one stop stands for it.
+    return Semantics(
+      container: true,
+      slider: true,
       enabled: enabled,
-      onFocusChange: _shown.onFocusChange,
-      shortcuts: const <ShortcutActivator, Intent>{
-        SingleActivator(LogicalKeyboardKey.arrowRight): _Step(_Key.right),
-        SingleActivator(LogicalKeyboardKey.arrowLeft): _Step(_Key.left),
-        SingleActivator(LogicalKeyboardKey.arrowUp): _Step(_Key.up),
-        SingleActivator(LogicalKeyboardKey.arrowDown): _Step(_Key.down),
-        SingleActivator(LogicalKeyboardKey.home): _Step(_Key.home),
-        SingleActivator(LogicalKeyboardKey.end): _Step(_Key.end),
-      },
-      actions: <Type, Action<Intent>>{
-        _Step: CallbackAction<_Step>(
-          onInvoke: (intent) {
-            if (!enabled) return null;
-            switch (intent.key) {
-              case _Key.right:
-                _adjust(rtl ? -_step : _step);
-              case _Key.left:
-                _adjust(rtl ? _step : -_step);
-              case _Key.up:
-                _adjust(_step);
-              case _Key.down:
-                _adjust(-_step);
-              case _Key.home:
-                _adjust(widget.min - widget.value);
-              case _Key.end:
-                _adjust(widget.max - widget.value);
-            }
-            return null;
-          },
-        ),
-      },
-      child: Semantics(
-        container: true,
-        slider: true,
+      label: minimalSlotText(widget.label),
+      // The reader announces the value a step reaches BEFORE the parent
+      // rebuilds, so it must be in the same units as the value itself.
+      value: spoken(v),
+      increasedValue: spoken(_quantize(v + _step)),
+      decreasedValue: spoken(_quantize(v - _step)),
+      onIncrease: enabled && v < widget.max ? () => _adjust(_step) : null,
+      onDecrease: enabled && v > widget.min ? () => _adjust(-_step) : null,
+      child: FocusableActionDetector(
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
         enabled: enabled,
-        label: minimalSlotText(widget.label),
-        // The reader announces the value a step reaches BEFORE the parent
-        // rebuilds, so it must be in the same units as the value itself.
-        value: spoken(v),
-        increasedValue: spoken(_quantize(v + _step)),
-        decreasedValue: spoken(_quantize(v - _step)),
-        onIncrease: enabled && v < widget.max ? () => _adjust(_step) : null,
-        onDecrease: enabled && v > widget.min ? () => _adjust(-_step) : null,
+        onFocusChange: _shown.onFocusChange,
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(LogicalKeyboardKey.arrowRight): _Step(_Key.right),
+          SingleActivator(LogicalKeyboardKey.arrowLeft): _Step(_Key.left),
+          SingleActivator(LogicalKeyboardKey.arrowUp): _Step(_Key.up),
+          SingleActivator(LogicalKeyboardKey.arrowDown): _Step(_Key.down),
+          SingleActivator(LogicalKeyboardKey.home): _Step(_Key.home),
+          SingleActivator(LogicalKeyboardKey.end): _Step(_Key.end),
+        },
+        actions: <Type, Action<Intent>>{
+          _Step: CallbackAction<_Step>(
+            onInvoke: (intent) {
+              if (!enabled) return null;
+              switch (intent.key) {
+                case _Key.right:
+                  _adjust(rtl ? -_step : _step);
+                case _Key.left:
+                  _adjust(rtl ? _step : -_step);
+                case _Key.up:
+                  _adjust(_step);
+                case _Key.down:
+                  _adjust(-_step);
+                case _Key.home:
+                  _adjust(widget.min - widget.value);
+                case _Key.end:
+                  _adjust(widget.max - widget.value);
+              }
+              return null;
+            },
+          ),
+        },
         child: ExcludeSemantics(
           child: AnimatedOpacity(
             opacity: enabled ? 1 : t.disabledOpacity,

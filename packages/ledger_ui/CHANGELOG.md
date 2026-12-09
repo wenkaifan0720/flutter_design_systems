@@ -13,6 +13,8 @@
   calendar. It was drawn with a ring, which today wears already, so with the keys on today nothing showed.
 - On the web the slider shows its own cursor from the start. The browser's arrow showed over it until a part had
   been focused once.
+- On the web a Tab onto the slider shows its double rule. The slider's node now says the focus and takes it; before,
+  the browser's focus stood on the slider and nothing showed.
 
 ## 5.0.0
 

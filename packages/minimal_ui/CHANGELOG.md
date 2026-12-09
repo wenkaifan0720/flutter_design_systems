@@ -9,6 +9,8 @@
   track and the page dots keep the click cursor, and a thumb its grab.
 - A day in the date picker no longer says it can be focused. The days are reached with the arrow keys from the
   grid's one stop; on the web the browser made each a Tab stop of its own, where nothing showed.
+- On the web the slider is one Tab stop and shows its ring there. Its node now says the focus and takes it; before, the
+  browser stopped twice, once with nothing shown.
 
 ## 5.0.0
 
