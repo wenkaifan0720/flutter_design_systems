@@ -227,8 +227,8 @@ RawCommandPalette _palette(
   resultsMessage: RawWidgetsLocalizations.of(context)
       .commandPaletteResultsMessage,
   // A tap anywhere in the field's row, the glass too, reaches the field: the row is the box a screen reader outlines.
-  fieldBuilder: (context, field) => MouseRegion(
-    cursor: SystemMouseCursors.text,
+  fieldBuilder: (context, field) => _PointedField(
+    focusNode: field.focusNode,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
@@ -301,6 +301,39 @@ RawCommandPalette _palette(
     ],
   ),
 );
+
+/// A command palette's field row. Under a pointer it shows the text cursor and takes the page's even tint in a
+/// row's outline, as a field's frame does; none while the keys hold the field.
+class _PointedField extends StatefulWidget {
+  const _PointedField({required this.focusNode, required this.child});
+
+  final FocusNode focusNode;
+  final Widget child;
+
+  @override
+  State<_PointedField> createState() => _PointedFieldState();
+}
+
+class _PointedFieldState extends State<_PointedField> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.text,
+    onEnter: (_) => setState(() => _on = true),
+    onExit: (_) => setState(() => _on = false),
+    child: ListenableBuilder(
+      listenable: widget.focusNode,
+      builder: (context, child) => ComicHighlight(
+        states: {if (_on && !widget.focusNode.hasFocus) WidgetState.hovered},
+        shape: comicMenuRowShape(ComicTheme.of(context)),
+        ring: false,
+        child: child!,
+      ),
+      child: widget.child,
+    ),
+  );
+}
 
 /// Rings its child while the keyboard is anywhere inside it.
 class _FocusWithin extends StatefulWidget {

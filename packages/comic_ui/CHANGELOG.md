@@ -13,6 +13,13 @@
   page with no other control, the group missed the key that brought the focus and the option showed nothing.
 - A slider is one Tab stop on the web. Its node says it takes the focus and takes it when the browser's Tab or a
   screen reader gives it: before, the browser stopped on the slider twice, once with no pop.
+- A field takes the pointer's even tint, as every part a pointer can use: a text, search or password field, a text
+  area, a combo box, a field with add-ons, a tag field, a code's boxes and a command palette's field row. Before, a
+  field showed the pointer's text cursor alone. A field the keyboard holds has popped, and takes no tint as well.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
 
 ## 5.0.1
 

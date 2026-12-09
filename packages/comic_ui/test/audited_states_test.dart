@@ -364,4 +364,91 @@ void main() {
       expect(keyed.missing, isFalse, reason: '$keyed');
     },
   );
+  group('a field takes the even tint under the pointer', () {
+    final fields = <String, (Widget Function(), Finder Function())>{
+      'a text field': (
+        () => const SizedBox(
+          width: 280,
+          child: ComicTextField(hintText: 'Draft title'),
+        ),
+        () => find.byType(ComicTextField),
+      ),
+      'a search field': (
+        () => const SizedBox(
+          width: 280,
+          child: ComicSearchField(hintText: 'Find a title'),
+        ),
+        () => find.byType(ComicSearchField),
+      ),
+      'a field with add-ons': (
+        () => const SizedBox(
+          width: 280,
+          child: ComicInputGroup(
+            hintText: 'Parcel weight',
+            trailing: [Text('kg')],
+          ),
+        ),
+        () => find.byType(ComicInputGroup),
+      ),
+      "a code's boxes": (
+        () => const SizedBox(
+          width: 240,
+          child: ComicInputOtp(length: 4, labelText: 'Code'),
+        ),
+        () => find.byType(ComicInputOtp),
+      ),
+      "a command palette's field": (
+        () => SizedBox(
+          width: 320,
+          child: ComicCommand(
+            commands: [RawCommand(label: 'New issue', onPressed: () {})],
+          ),
+        ),
+        () => find.byType(EditableText),
+      ),
+    };
+    for (final brightness in Brightness.values) {
+      for (final MapEntry(key: name, value: (build, at)) in fields.entries) {
+        testWidgets('$name (${brightness.name})', (tester) async {
+          await _show(tester, build(), brightness: brightness);
+          final under = await _under(tester, at(), around: 0);
+          expect(under.missing, isFalse, reason: '$under');
+        });
+      }
+    }
+
+    testWidgets('a field that is off stays as it is', (tester) async {
+      await _show(
+        tester,
+        const SizedBox(
+          width: 280,
+          child: ComicTextField(hintText: 'Draft title', enabled: false),
+        ),
+      );
+      final under = await _under(tester, find.byType(ComicTextField));
+      expect(under.most, 0, reason: '$under');
+    });
+
+    testWidgets('a field the keys hold pops, and takes no tint as well', (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        const SizedBox(
+          width: 280,
+          child: ComicTextField(hintText: 'Draft title'),
+        ),
+      );
+      final field = find.byType(ComicTextField);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final keyed = await paintOf(tester, field, around: 10);
+      final pointer = await mouse(tester);
+      await pointer.moveTo(tester.getCenter(field));
+      await tester.pumpAndSettle();
+      final both = (await paintOf(tester, field, around: 10)).since(keyed);
+      // The caret may have blinked; the frame and its paper have not moved.
+      expect(both.over8, lessThan(60), reason: '$both');
+    });
+  });
 }

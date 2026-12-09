@@ -1292,9 +1292,15 @@ class ComicTextField extends StatelessWidget {
           // The keyboard's field pops as every part does: the frame lifts off a hard print of itself (the frame recoloured
           // to the focus ink was the same ink as its rim in light).
           builder: (context, shape) => ComicHighlight(
-            states: {if (effectiveFocus.hasFocus) WidgetState.focused},
+            // Under a pointer a field takes the page's even tint, as every part a pointer can use: no press's, and
+            // none while the keys hold it (it has popped).
+            states: {
+              if (effectiveFocus.hasFocus)
+                WidgetState.focused
+              else if (hovered && enabled)
+                WidgetState.hovered,
+            },
             shape: shape ?? const RoundedRectangleBorder(),
-            tint: false,
             child: ComicStateDecoration(
               decoration: ShapeDecoration(
                 color:
