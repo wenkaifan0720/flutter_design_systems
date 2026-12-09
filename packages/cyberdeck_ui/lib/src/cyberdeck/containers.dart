@@ -896,6 +896,13 @@ class CyberdeckCarousel extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
+    final cut = cyberdeckCut(
+      theme,
+      RawCorner.large,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+    ).defaultCut;
     final words = RawWidgetsLocalizations.of(context);
     return cyberdeckSized(
       layered,
@@ -907,19 +914,29 @@ class CyberdeckCarousel extends StatelessWidget {
         layoutBuilder: (context, viewport, controls) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DecoratedBox(
-              decoration: ShapeDecoration(
-                color: layered.backgroundColor ?? c.surface,
-                shape: cyberdeckEdged(
-                  border,
-                  layered.side,
-                  color: layered.sideColor ?? c.edge,
-                  width: theme.stroke,
+            // The keys on the slides: pips at the frame's cut corners.
+            CyberdeckPips(
+              shown: controls.focused,
+              color: c.focus,
+              border: border,
+              spec: CyberdeckPipSpec.cut(cut),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: layered.backgroundColor ?? c.surface,
+                  shape: cyberdeckEdged(
+                    border,
+                    layered.side,
+                    color: layered.sideColor ?? c.edge,
+                    width: theme.stroke,
+                  ),
                 ),
-              ),
-              child: ClipPath(
-                clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-                child: SizedBox(height: height, child: viewport),
+                child: ClipPath(
+                  clipper: ShapeBorderClipper(
+                    shape: border,
+                    textDirection: dir,
+                  ),
+                  child: SizedBox(height: height, child: viewport),
+                ),
               ),
             ),
             const SizedBox(height: CyberdeckSpacing.small),

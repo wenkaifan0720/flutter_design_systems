@@ -349,4 +349,71 @@ void main() {
       expect(keyed.over24, greaterThan(20), reason: '$keyed');
     });
   }
+  group('a field takes the tint under the pointer', () {
+    final fields = <String, (Widget Function(), Finder Function())>{
+      "a number field's number": (
+        () => CyberdeckNumberField(value: 1, onChanged: (_) {}),
+        () => find.descendant(
+          of: find.byType(CyberdeckNumberField),
+          matching: find.byType(RawTextEntryBox),
+        ),
+      ),
+      'a field with add-ons': (
+        () => const SizedBox(
+          width: 280,
+          child: CyberdeckInputGroup(
+            hintText: 'Parcel weight',
+            suffix: Text('kg'),
+          ),
+        ),
+        () => find.byType(CyberdeckInputGroup),
+      ),
+      "a code's boxes": (
+        () => const CyberdeckOtpField(length: 4),
+        () => find
+            .descendant(
+              of: find.byType(CyberdeckOtpField),
+              matching: find.byType(CyberdeckSurface),
+            )
+            .first,
+      ),
+    };
+    for (final brightness in Brightness.values) {
+      for (final MapEntry(key: name, value: (build, at)) in fields.entries) {
+        testWidgets('$name (${brightness.name})', (tester) async {
+          await _show(tester, build(), brightness: brightness);
+          final rest = await paintOf(tester, at());
+          final pointer = await mouse(tester);
+          await pointer.moveTo(tester.getCenter(at()));
+          await tester.pumpAndSettle();
+          final under = (await paintOf(tester, at())).since(rest);
+          expect(under.missing, isFalse, reason: '$under');
+        });
+      }
+    }
+  });
+  for (final brightness in Brightness.values) {
+    testWidgets("a carousel's frame is pipped while the keys hold its slides "
+        '(${brightness.name})', (tester) async {
+      await _show(
+        tester,
+        SizedBox(
+          width: 320,
+          child: CyberdeckCarousel(
+            itemCount: 3,
+            height: 120,
+            semanticLabel: 'Rooms',
+            itemBuilder: (context, index) => Center(child: Text('Room $index')),
+          ),
+        ),
+        brightness: brightness,
+      );
+      final slides = find.byType(RawCarousel);
+      final rest = await paintOf(tester, slides);
+      // The slides are the carousel's first Tab stop: the arrows move them.
+      await tab(tester);
+      final keyed = (await paintOf(tester, slides)).since(rest);
+      expect(keyed.over24, greaterThan(20), reason: '$keyed');
+    });
+  }
 }

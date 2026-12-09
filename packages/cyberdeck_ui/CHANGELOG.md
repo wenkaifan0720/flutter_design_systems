@@ -12,6 +12,10 @@
 - A wheel picker shows the keyboard: pips stand at the corners of the band its choice stands in. It showed nothing.
 - A calendar's day is pipped only while the calendar holds the keyboard. The pips stood on the chosen day at rest,
   so Tab onto the calendar, a date picker's or a date range's changed nothing.
+- A number field's number, a field with add-ons and a code's boxes take the text field's tint under the pointer.
+  Before, they showed the pointer's text cursor alone.
+- A carousel shows the keyboard's pips at its frame's cut corners while the keys hold its slides. Its first Tab stop
+  showed nothing.
 
 ## 5.0.1
 
