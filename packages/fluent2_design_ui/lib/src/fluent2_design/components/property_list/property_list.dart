@@ -8,6 +8,7 @@ import '../pressable/pressable.dart';
 import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
 
 /// How a [Fluent2DescriptionList] lays its pairs: [columns] the label at the
 /// start and the value beside it, [stacked] the label over the value (a
@@ -276,8 +277,8 @@ class _Pair extends StatelessWidget {
               ? null
               : press.pick(
                   t.colors.subtleBackground,
-                  fluent2Step(t, t.colors.subtleBackgroundHover),
-                  fluent2Step(t, t.colors.subtleBackgroundPressed),
+                  fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+                  fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
                 ),
           borderRadius: BorderRadius.circular(t.radiusMedium),
         ),

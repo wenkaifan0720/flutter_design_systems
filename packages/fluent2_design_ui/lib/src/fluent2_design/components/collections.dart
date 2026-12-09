@@ -17,6 +17,7 @@ import 'pressable/pressable.dart';
 import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
+import '../parts/subtle.dart';
 
 /// A scroll thumb's space inside its track: Fluent's ScrollBar thumb stands
 /// 3 in from the track's sides, finer than the 4-pt grid.
@@ -178,8 +179,8 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: press.pick(
                               c.subtleBackground,
-                              fluent2Step(t, c.subtleBackgroundHover),
-                              fluent2Step(t, c.subtleBackgroundPressed),
+                              fluent2SubtleStep(t, c.subtleBackgroundHover),
+                              fluent2SubtleStep(t, c.subtleBackgroundPressed),
                             ),
                             borderRadius: BorderRadius.circular(t.radiusMedium),
                           ),
@@ -231,13 +232,13 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                     final fill = row.selected
                         ? press.pick(
                             fluent2Step(t, c.subtleBackgroundSelected),
-                            fluent2Step(t, c.subtleBackgroundHover),
-                            fluent2Step(t, c.subtleBackgroundPressed),
+                            fluent2SubtleStep(t, c.subtleBackgroundHover),
+                            fluent2SubtleStep(t, c.subtleBackgroundPressed),
                           )
                         : press.pick(
                             c.subtleBackground,
-                            fluent2Step(t, c.subtleBackgroundHover),
-                            fluent2Step(t, c.subtleBackgroundPressed),
+                            fluent2SubtleStep(t, c.subtleBackgroundHover),
+                            fluent2SubtleStep(t, c.subtleBackgroundPressed),
                           );
                     return Stack(
                       fit: StackFit.passthrough,

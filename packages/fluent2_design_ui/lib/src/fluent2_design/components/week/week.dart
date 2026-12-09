@@ -1,5 +1,3 @@
-import '../../parts/well.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -8,6 +6,7 @@ import '../../localizations.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../styled.dart';
+import '../../parts/subtle.dart';
 
 /// One week as a row of days to pick from, the strip a phone's calendar
 /// heads its agenda with: seven equal cells, each the short
@@ -117,8 +116,8 @@ class Fluent2WeekStrip extends StatelessWidget {
                 )
               : press.pick(
                   t.colors.subtleBackground,
-                  fluent2Step(t, t.colors.subtleBackgroundHover),
-                  fluent2Step(t, t.colors.subtleBackgroundPressed),
+                  fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+                  fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
                 );
           final number = picked
               ? t.body1Strong.figuresIn(t).c(t.colors.neutralForegroundOnBrand)

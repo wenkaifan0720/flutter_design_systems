@@ -16,6 +16,8 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
+import '../../components/pressable/cursor.dart';
 
 /// How a [Fluent2TabList] draws its tabs, Fluent's `appearance`:
 /// [transparent] words on no fill with the brand indicator under the
@@ -308,6 +310,7 @@ class _Fluent2TabListState extends State<Fluent2TabList>
     // ring never covers it.
     final bar = RawTabBar(
       controller: tabs,
+      mouseCursor: fluent2PressCursor,
       indicatorPosition: DecorationPosition.foreground,
       direction: widget.vertical ? Axis.vertical : Axis.horizontal,
       semanticLabel: widget.semanticLabel,
@@ -801,8 +804,8 @@ class _Tab extends StatelessWidget {
             : subtle
             ? press.pick(
                 c.subtleBackground,
-                fluent2Step(t, c.subtleBackgroundHover),
-                fluent2Step(t, c.subtleBackgroundPressed),
+                fluent2SubtleStep(t, c.subtleBackgroundHover),
+                fluent2SubtleStep(t, c.subtleBackgroundPressed),
               )
             : press.pick(
                 c.transparentBackground,
@@ -884,8 +887,8 @@ class _Tab extends StatelessWidget {
         return _TabFace(
           press.pick(
             c.subtleBackground,
-            fluent2Step(t, c.subtleBackgroundHover),
-            fluent2Step(t, c.subtleBackgroundPressed),
+            fluent2SubtleStep(t, c.subtleBackgroundHover),
+            fluent2SubtleStep(t, c.subtleBackgroundPressed),
           ),
           press.pick(
             c.transparentStroke,

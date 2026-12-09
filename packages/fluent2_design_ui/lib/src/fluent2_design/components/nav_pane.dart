@@ -17,6 +17,7 @@ import 'pressable/pressable.dart';
 import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
+import '../parts/subtle.dart';
 
 /// The desktop nav pane, Fluent 2's `NavDrawer` standing on the window's
 /// background: the hamburger and the app's [brand] at its head (the hamburger
@@ -415,8 +416,8 @@ class _AccountFoot extends StatelessWidget {
               ? fluent2Step(t, t.colors.subtleBackgroundSelected)
               : states.press.pick(
                   t.colors.subtleBackground,
-                  fluent2Step(t, t.colors.subtleBackgroundHover),
-                  fluent2Step(t, t.colors.subtleBackgroundPressed),
+                  fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+                  fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
                   t.colors.subtleBackground,
                 ),
           borderRadius: BorderRadius.circular(t.radiusMedium),

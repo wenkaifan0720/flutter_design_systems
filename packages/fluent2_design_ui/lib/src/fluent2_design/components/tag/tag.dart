@@ -18,6 +18,7 @@ import '../avatar/avatar.dart';
 import '../pressable/pressable.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
 
 /// A tag's fill, Fluent's Tag `appearance`: [filled] the quiet grey (the
 /// default), [outline] a stroke on the page, [brand] the brand's tint.
@@ -202,8 +203,8 @@ final class Fluent2TagColors with Diagnosticable {
         return Fluent2TagColors(
           fill: press.pick(
             c.subtleBackground,
-            fluent2Step(t, c.subtleBackgroundHover),
-            fluent2Step(t, c.subtleBackgroundPressed),
+            fluent2SubtleStep(t, c.subtleBackgroundHover),
+            fluent2SubtleStep(t, c.subtleBackgroundPressed),
           ),
           stroke: c.neutralStroke1,
           foreground: press.pick(

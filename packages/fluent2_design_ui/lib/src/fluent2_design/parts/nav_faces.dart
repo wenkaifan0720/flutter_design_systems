@@ -21,6 +21,7 @@ import 'well.dart';
 import 'windows.dart';
 import '../components/icon/icon.dart';
 import 'words.dart';
+import '../parts/subtle.dart';
 
 /// A phone tab bar's tab in [states]: its [icon] over its [label] at the
 /// bar's shared [scale], the brand's mark along the top while [selected].
@@ -195,13 +196,13 @@ class Fluent2PaneItemSurface extends StatelessWidget {
     final fill = selected
         ? press.pick(
             fluent2Step(t, t.colors.subtleBackgroundSelected),
-            fluent2Step(t, t.colors.subtleBackgroundHover),
-            fluent2Step(t, t.colors.subtleBackgroundPressed),
+            fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+            fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
           )
         : press.pick(
             t.colors.subtleBackground,
-            fluent2Step(t, t.colors.subtleBackgroundHover),
-            fluent2Step(t, t.colors.subtleBackgroundPressed),
+            fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+            fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
           );
     // Disabled, the glyph and the words take the disabled ink.
     final off = press == Fluent2Press.disabled;

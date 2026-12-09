@@ -17,6 +17,7 @@ import '../pressable/pressable.dart';
 import 'check_indicator.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
 
 /// What `chevron_right` 16 leaves blank after its text colour: its art ends at 10.85
 /// of its 16.
@@ -174,8 +175,8 @@ class Fluent2ListItem extends StatelessWidget {
           ? fluent2Step(t, t.colors.subtleBackgroundSelected)
           : state.pick(
               t.colors.subtleBackground,
-              fluent2Step(t, t.colors.subtleBackgroundHover),
-              fluent2Step(t, t.colors.subtleBackgroundPressed),
+              fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+              fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
             );
       final fill = look.backgroundColor ?? own;
       final wash = look.overlayColor?.resolve(look.states);

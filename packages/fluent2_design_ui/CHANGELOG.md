@@ -1,3 +1,20 @@
+## 5.0.1
+
+- A subtle part shows the pointer on the page. A table's row and heading, a page's number, a list's row, a tree's
+  row, a tab, a subtle button and the rest take Fluent's `subtleBackgroundHover` and `subtleBackgroundPressed` as
+  the steps they are from white, laid over what stands under them: Fluent's grey on a card, as before, and the same
+  step darker on the page. Before, the hover grey was the web page's own #F5F5F5 and did not show there.
+- A calendar's day takes Fluent's calendar tints: `brandBackgroundInvertedHover` under the pointer,
+  `brandBackgroundInvertedPressed` pressed, and the chosen day `brandBackgroundInvertedSelected`, a step deeper,
+  each with the static ink, as Fluent's CalendarDayGrid draws them. A date range's days take the same under the
+  pointer and a press. Before, a day showed nothing under the pointer on the page.
+- A table's row is under the pointer on its select cell too, as Fluent's TableRow is anywhere in it.
+- A button, a text field, a dropdown's and a date's field, a spin button's stepper, a tab, a menu's row and a page's
+  number out of use show the not-allowed cursor, as Fluent's do. A checkbox, a radio, a switch and a slider out of
+  use keep the arrow.
+- A switch's thumb turns colour with its track, on the same curve. Before, the thumb turned white at once and
+  stood on a track still pale for the first third of the move.
+
 ## 5.0.0
 
 Fluent 2 on ui_core alone, without Material: fluent2_design_ui no longer depends on material_ui or cupertino_ui,

@@ -20,6 +20,7 @@ import '../../theme.dart';
 import '../host.dart';
 import '../icon/icon.dart';
 import '../pressable/pressable.dart';
+import '../pressable/cursor.dart';
 
 /// One choice of a [Fluent2Menu] (Fluent's `MenuItem`): its [label], a
 /// glyph before it ([icon]), its [secondary] words at the end (a shortcut,
@@ -377,6 +378,7 @@ class _MenuRow<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Fluent2Pressable(
+      mouseCursor: fluent2PressCursor,
       onPressed: onTap,
       semanticLabel: item.label,
       value: item.secondary,

@@ -21,6 +21,7 @@ import '../sheet.dart';
 import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
 
 // The calendar's own idea of a day: midnight, local, as its controller holds one.
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -341,6 +342,7 @@ class _Day extends StatelessWidget {
     final chosen = day.selected;
     final press = shows ? Fluent2Press.rest : states.press;
     final off = !live;
+    final tinted = fluent2OnTintedBackground(t);
     final Color fill;
     final Color ink;
     if (isToday && !off) {
@@ -351,18 +353,40 @@ class _Day extends StatelessWidget {
       );
       ink = c.neutralForegroundOnBrand;
     } else if (chosen && !off) {
-      // The tint a shade deeper where the page would swallow it.
-      fill = fluent2BrandWell(t, press);
-      ink = c.brandForeground2;
+      // Fluent's CalendarDayGrid: the chosen day stands on
+      // `brandBackgroundInvertedSelected` in every state, a step deeper
+      // than the day under the pointer, its number in the static ink. On
+      // the tinted page, the brand well a shade deeper.
+      fill = tinted
+          ? fluent2BrandWell(t, press)
+          : fluent2SubtleStep(t, c.brandBackgroundInvertedSelected);
+      ink = tinted ? c.brandForeground2 : c.neutralForeground1Static;
     } else {
-      fill = press.pick(
-        c.transparentBackground,
-        fluent2Step(t, c.subtleBackgroundHover),
-        fluent2Step(t, c.subtleBackgroundPressed),
-        c.transparentBackground,
-      );
+      // Under the pointer `brandBackgroundInvertedHover`, pressed
+      // `brandBackgroundInvertedPressed`, the number in the static ink both
+      // carry in light and dark (CalendarDayGrid's hover and pressed
+      // styles), laid as steps so they show on the page as on a card. On
+      // the tinted page, where that tint all but vanishes, the subtle steps.
+      final lit =
+          !tinted &&
+          (press == Fluent2Press.hover || press == Fluent2Press.pressed);
+      fill = tinted
+          ? press.pick(
+              c.transparentBackground,
+              fluent2SubtleStep(t, c.subtleBackgroundHover),
+              fluent2SubtleStep(t, c.subtleBackgroundPressed),
+              c.transparentBackground,
+            )
+          : press.pick(
+              c.transparentBackground,
+              fluent2SubtleStep(t, c.brandBackgroundInvertedHover),
+              fluent2SubtleStep(t, c.brandBackgroundInvertedPressed),
+              c.transparentBackground,
+            );
       ink = off
           ? c.neutralForegroundDisabled
+          : lit
+          ? c.neutralForeground1Static
           : outside
           ? c.neutralForeground3
           : c.neutralForeground1;

@@ -24,6 +24,7 @@ import 'raised.dart';
 import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
+import '../parts/subtle.dart';
 
 /// A password field with a button to show or hide the entered text.
 ///
@@ -1063,10 +1064,21 @@ class _RangeDay extends StatelessWidget {
     // fills its cell and two weeks' bands never touch.
     final disc = cell > 32 ? cell - 4 : 28.0;
     final height = math.max(cell, RawTapTargets.of(context).sizeOn().height);
+    // A day outside the band under the pointer or a press: Fluent's
+    // calendar tints and its static ink, as the date picker's day.
+    final tinted = fluent2OnTintedBackground(t);
+    final lit =
+        live &&
+        !end &&
+        !band &&
+        !tinted &&
+        (press == Fluent2Press.hover || press == Fluent2Press.pressed);
     final ink = !live
         ? c.neutralForegroundDisabled
         : end
         ? c.neutralForegroundOnBrand
+        : lit
+        ? c.neutralForeground1Static
         : !day.inMonth
         ? c.neutralForeground3
         : band
@@ -1111,8 +1123,15 @@ class _RangeDay extends StatelessWidget {
                 : live
                 ? press.pick(
                     c.transparentBackground,
-                    fluent2Step(t, c.subtleBackgroundHover),
-                    fluent2Step(t, c.subtleBackgroundPressed),
+                    tinted
+                        ? fluent2SubtleStep(t, c.subtleBackgroundHover)
+                        : fluent2SubtleStep(t, c.brandBackgroundInvertedHover),
+                    tinted
+                        ? fluent2SubtleStep(t, c.subtleBackgroundPressed)
+                        : fluent2SubtleStep(
+                            t,
+                            c.brandBackgroundInvertedPressed,
+                          ),
                   )
                 : null,
             border: day.isToday && !end
