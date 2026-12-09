@@ -171,7 +171,11 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
-    final invalid = error != null || widget.error != null;
+    // Its own error, or the field's round it.
+    final invalid =
+        error != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final chosen = items.where((i) => i.value == value).firstOrNull;
     // As tall as a text field: the control height, or the chosen line at
     // the reader's text size where that is taller.
@@ -215,6 +219,7 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
               },
         focusNode: _focus,
         expanded: anchor?.isOpen,
+        isError: invalid,
         // Named by its field, which reads the label on this node; a name of
         // its own would be read twice.
         semanticValue: chosen?.label,

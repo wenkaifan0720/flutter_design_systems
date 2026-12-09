@@ -306,10 +306,16 @@ class _StudioTextFieldState extends State<StudioTextField> {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final focused = _focus.hasFocus;
+    // Its own error, or the field's round it (a form field's): the glass
+    // shows it either way.
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
-      if (widget.errorText != null || widget.error != null) WidgetState.error,
+      if (wrong) WidgetState.error,
     };
     final layered = RawStyleOf([
       widget.style,
@@ -324,7 +330,7 @@ class _StudioTextFieldState extends State<StudioTextField> {
               (widget.enabled ? c.onDisplay : c.disabled),
         );
     final oneLine = widget.maxLines == 1;
-    final rim = widget.errorText != null || widget.error != null
+    final rim = wrong
         ? c.danger
         : focused
         ? c.indicator.withValues(alpha: 0.9)
@@ -333,6 +339,10 @@ class _StudioTextFieldState extends State<StudioTextField> {
       c.displayDecoration.copyWith(
         radius: theme.radiusKey,
         edge: rim,
+        // In error the rim is the danger light; the keyboard's lies inside it.
+        focus: wrong && focused
+            ? c.focusRing
+            : c.focusRing.withValues(alpha: 0),
         foreground: words.color,
         // A disabled window is unlit glass, near the metal's tone.
         fill: widget.enabled ? null : Color.lerp(c.display, c.panelLow, 0.6),
