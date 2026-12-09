@@ -5,6 +5,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -182,6 +183,11 @@ class LacquerCheckIndicator extends StatelessWidget {
   }
 }
 
+// A choice's well is small: under the pointer its lift goes half as far again
+// as a plate's ([lacquerPlateOverlay]'s 8%), to read on a few pixels.
+Color _smallLift(Color foreground, LacquerStateValues v) =>
+    foreground.withValues(alpha: 0.05 * v.hover * (1 - v.press));
+
 class _CheckPainter extends CustomPainter {
   const _CheckPainter({
     required this.trim,
@@ -267,7 +273,10 @@ class _CheckPainter extends CustomPainter {
       well(Paint()..color = c.textDisabled.withValues(alpha: 0.4 * t));
     }
     final lift = lacquerPlateOverlay(v, c.text, metal: c.metal, sheen: sheen);
-    if (!off) well(Paint()..color = lift);
+    if (!off) {
+      well(Paint()..color = lift);
+      well(Paint()..color = _smallLift(c.text, v));
+    }
     lacquerPaintTrim(
       canvas,
       box,
@@ -543,6 +552,7 @@ class _RadioPainter extends CustomPainter {
             sheen: sheen,
           ),
       );
+      sunk(Paint()..color = _smallLift(c.text, v));
     }
     final t = v.select.clamp(0.0, 1.0);
     lacquerPaintTrim(
@@ -953,12 +963,15 @@ class _SwitchPainter extends CustomPainter {
         // Ebony while off, shagreen coming up over it as it turns on.
         lacquerPaintEbony(canvas, inner, c, grain: grain);
         lacquerPaintShagreen(canvas, inner, c, t: on, grain: grain);
+        // The track is ebony by day as by night: its lift goes toward the
+        // light words lacquer carries (the page's dark text on ebony showed
+        // nothing by day).
         canvas.drawRRect(
           inner,
           Paint()
             ..color = lacquerPlateOverlay(
               v,
-              c.text,
+              c.onLacquer,
               metal: c.metal,
               sheen: sheen,
             ),
@@ -1048,6 +1061,21 @@ class _SwitchPainter extends CustomPainter {
       direction: direction,
     );
     if (off) canvas.restore();
+    // Under the pointer the knob's brass polishes, as a key's lacquer lifts:
+    // its glint spreads over the turnings.
+    final polish = v.hover * (1 - v.press);
+    if (!off && polish > 0) {
+      final glint = Offset(x + (ltr ? -1 : 1) * r * 0.28, cy - r * 0.36);
+      canvas.drawCircle(
+        Offset(x, cy),
+        r - 1,
+        Paint()
+          ..shader = ui.Gradient.radial(glint, r * 1.6, [
+            const Color(0xFFFFFFFF).withValues(alpha: 0.5 * polish),
+            const Color(0x00FFFFFF),
+          ]),
+      );
+    }
   }
 
   @override
@@ -2324,6 +2352,10 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
       tabBuilder: (context, tab, details) {
         final s = widget.tabs[details.index];
         final chosen = details.index == _controller.index;
+        // How much of this tab the plaque covers as it slides, and from
+        // which end: it comes from, and leaves toward, the tab on that side.
+        final covered = details.selection;
+        final fromStart = _controller.animation.value <= details.index;
         return LacquerStateSprings(
           states: details.states,
           selected: chosen,
@@ -2333,18 +2365,42 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
               ...details.states,
               if (chosen) WidgetState.selected,
             });
+            final bare = RawStyleOf(
+              styles,
+              details.states.difference({WidgetState.selected}),
+            );
+            final plaque = RawStyleOf(styles, {
+              ...details.states,
+              WidgetState.selected,
+            });
             final rest = Color.lerp(c.textMuted, c.text, v.hover)!;
+            // The words off the plaque and on it: each keeps its own
+            // colour whole, so they read on both as the plaque slides under.
             final ink = off
                 ? c.textDisabled
-                : Color.lerp(
-                    Color.lerp(rest, c.accent, v.press)!,
-                    c.onLacquer,
-                    v.select.clamp(0.0, 1.0),
-                  )!;
+                : bare.foregroundColor ?? Color.lerp(rest, c.accent, v.press)!;
+            final onPlaque = off
+                ? c.textDisabled
+                : plaque.foregroundColor ?? c.onLacquer;
+            final direction = Directionality.of(context);
             return RawTapTargetPadding(
               child: ConstrainedBox(
                 constraints: lacquerConstraints(layered, minHeight: 48),
                 child: CustomPaint(
+                  // Under the pointer a faint polish where the plaque
+                  // would stand, a press shading it (on the plaque, the
+                  // lacquer lifts and shades as a main key's does).
+                  painter: _TabPolish(
+                    off
+                        ? const Color(0x00000000)
+                        : lacquerPlateOverlay(
+                            v,
+                            Color.lerp(c.text, c.onLacquer, covered)!,
+                            metal: c.metal,
+                            sheen: theme.ornament.polish,
+                          ),
+                    theme.shapeScheme.corners.extraSmall,
+                  ),
                   // Keyboard focus: the end lines inlaid inside the tab's
                   // ends, nothing behind its words; on the plaque they take
                   // its words' light colour, brass on lacquer barely showing.
@@ -2356,20 +2412,30 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
                     )!,
                     v.focus,
                   ),
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.fromLTRB(18, 10, 18, 10),
-                    child: LacquerLabel(
-                      icon: s.icon,
-                      iconSize: layered.iconSize ?? 16,
-                      style: theme.textTheme.body
-                          .copyWith(
-                            fontSize: 14.5,
-                            color: layered.foregroundColor ?? ink,
-                          )
-                          .merge(layered.textStyle),
-                      child: s.label,
+                  child: _SplitInk(
+                    covered: covered,
+                    fromLeft: fromStart == (direction == TextDirection.ltr),
+                    on: onPlaque,
+                    off: ink,
+                    child: Padding(
+                      padding:
+                          layered.padding(direction) ??
+                          const EdgeInsets.fromLTRB(18, 10, 18, 10),
+                      // A press sinks the words a pixel, as a key's do.
+                      child: Transform.translate(
+                        offset: Offset(0, off ? 0 : v.press),
+                        child: LacquerLabel(
+                          icon: s.icon,
+                          iconSize: layered.iconSize ?? 16,
+                          style: theme.textTheme.body
+                              .copyWith(
+                                fontSize: 14.5,
+                                color: covered >= 1 ? onPlaque : ink,
+                              )
+                              .merge(layered.textStyle),
+                          child: s.label,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -2396,6 +2462,122 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
         child: bar,
       ),
     );
+  }
+}
+
+// A tab's polish under the pointer and its shade under a press, where the
+// chosen tab's plaque stands (7 inside the tab's top and bottom).
+class _TabPolish extends CustomPainter {
+  const _TabPolish(this.color, this.radius);
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (color.a == 0) return;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTRB(0, 7, size.width, size.height - 7),
+        Radius.circular(radius),
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TabPolish old) =>
+      old.color != color || old.radius != radius;
+}
+
+// A tab's words while the plaque slides under them: [on] over the part the
+// plaque covers ([covered] of the tab's width, from its left or its right),
+// [off] over the rest, split at the plaque's edge. At rest (all or none of it
+// covered) the child paints as it is.
+class _SplitInk extends SingleChildRenderObjectWidget {
+  const _SplitInk({
+    required this.covered,
+    required this.fromLeft,
+    required this.on,
+    required this.off,
+    super.child,
+  });
+
+  final double covered;
+  final bool fromLeft;
+  final Color on;
+  final Color off;
+
+  @override
+  _RenderSplitInk createRenderObject(BuildContext context) =>
+      _RenderSplitInk(covered, fromLeft, on, off);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSplitInk renderObject) {
+    renderObject
+      ..covered = covered
+      ..fromLeft = fromLeft
+      ..on = on
+      ..off = off;
+  }
+}
+
+class _RenderSplitInk extends RenderProxyBox {
+  _RenderSplitInk(this._covered, this._fromLeft, this._on, this._off);
+
+  double _covered;
+  set covered(double value) {
+    if (value == _covered) return;
+    final was = _splits;
+    _covered = value;
+    if (was != _splits) markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  bool _fromLeft;
+  set fromLeft(bool value) {
+    if (value == _fromLeft) return;
+    _fromLeft = value;
+    markNeedsPaint();
+  }
+
+  Color _on;
+  set on(Color value) {
+    if (value == _on) return;
+    _on = value;
+    markNeedsPaint();
+  }
+
+  Color _off;
+  set off(Color value) {
+    if (value == _off) return;
+    _off = value;
+    markNeedsPaint();
+  }
+
+  bool get _splits => _covered > 0 && _covered < 1;
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _splits;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child == null || !_splits) {
+      layer = null;
+      super.paint(context, offset);
+      return;
+    }
+    final at = _fromLeft ? _covered : 1 - _covered;
+    final mask = (layer as ShaderMaskLayer?) ?? ShaderMaskLayer();
+    mask
+      ..shader = LinearGradient(
+        colors: _fromLeft ? [_on, _on, _off, _off] : [_off, _off, _on, _on],
+        stops: [0, at, at, 1],
+      ).createShader(Offset.zero & size)
+      ..maskRect = offset & size
+      ..blendMode = BlendMode.srcIn;
+    layer = mask;
+    context.pushLayer(mask, super.paint, offset);
   }
 }
 

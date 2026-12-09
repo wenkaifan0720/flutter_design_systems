@@ -20,6 +20,7 @@ import 'plate.dart';
 import 'states.dart';
 import 'words_fit.dart';
 import 'theme.dart';
+import 'wide_focus.dart';
 import 'wayfinding.dart' show LacquerPageDots, LacquerPagination;
 
 /// A row's plate in a lacquer list: bare at rest, a faint polish under the
@@ -28,8 +29,9 @@ import 'wayfinding.dart' show LacquerPageDots, LacquerPagination;
 LacquerPlate _rowPlate(
   LacquerThemeData theme,
   LacquerStateValues v,
-  double chosen,
-) {
+  double chosen, {
+  bool lines = true,
+}) {
   final c = theme.colors;
   return LacquerPlate(
     shape: lacquerShape(theme, RawCorner.extraSmall),
@@ -44,7 +46,8 @@ LacquerPlate _rowPlate(
       sheen: theme.ornament.polish,
     ),
     lines: c.accent,
-    linesT: v.focus,
+    // A whole row's lines are a wide part's ([LacquerWideLines]).
+    linesT: lines ? v.focus : 0,
     linesInset: 4,
     stroke: theme.stroke,
   );
@@ -335,8 +338,13 @@ class LacquerDataTable<R> extends StatelessWidget {
               selected: row.selected,
               builder: (context, v, child) => CustomPaint(
                 painter: LacquerPlatePainter(
-                  _rowPlate(theme, v, v.select),
+                  _rowPlate(theme, v, v.select, lines: false),
                   Directionality.of(context),
+                ),
+                foregroundPainter: LacquerWideLines(
+                  theme.colors.accent,
+                  v.focus,
+                  inset: 4,
                 ),
                 child: child,
               ),
@@ -917,9 +925,8 @@ class LacquerCarousel extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: aspectRatio,
-              child: LacquerFocusLines(
+              child: LacquerWideFocusLines(
                 focused: controls.focused,
-                reach: 0.4,
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: ShapeDecoration(shape: shape),
@@ -1555,8 +1562,13 @@ class LacquerTree<T extends Object> extends StatelessWidget {
                     selected: item.selected,
                     builder: (context, v, child) => CustomPaint(
                       painter: LacquerPlatePainter(
-                        _rowPlate(theme, v, v.select),
+                        _rowPlate(theme, v, v.select, lines: false),
                         Directionality.of(context),
+                      ),
+                      foregroundPainter: LacquerWideLines(
+                        theme.colors.accent,
+                        v.focus,
+                        inset: 4,
                       ),
                       child: child,
                     ),

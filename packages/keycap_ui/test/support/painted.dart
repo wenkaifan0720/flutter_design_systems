@@ -1,11 +1,16 @@
 // What a part paints, and how far a state moves it from rest, measured as the
 // state audit measured it: the share of pixels whose strongest channel moved
-// more than 24 levels, and the largest move of any channel.
+// more than 24 levels (strong) or more than 8 (any), and the largest move.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// How far a state stands from rest: [strong] the percentage of pixels whose
+/// strongest channel moved more than 24 levels, [any] more than 8, [most] the
+/// largest move of any channel.
+typedef PaintedChange = ({double strong, double any, int most});
 
 /// The pixels of the repaint boundary [frame] finds, as RGBA.
 Future<Uint8List> paintedPixels(WidgetTester tester, Finder frame) async {
@@ -18,11 +23,11 @@ Future<Uint8List> paintedPixels(WidgetTester tester, Finder frame) async {
   }))!;
 }
 
-/// How far [now] stands from [rest]: [strong] the percentage of pixels whose
-/// strongest channel moved more than 24 levels, [most] the largest move.
-({double strong, int most}) paintedChange(Uint8List rest, Uint8List now) {
+/// How far [now] stands from [rest].
+PaintedChange paintedChange(Uint8List rest, Uint8List now) {
   expect(now.length, rest.length, reason: 'the part changed size');
   var strong = 0;
+  var any = 0;
   var most = 0;
   for (var i = 0; i < rest.length; i += 4) {
     var move = 0;
@@ -31,18 +36,31 @@ Future<Uint8List> paintedPixels(WidgetTester tester, Finder frame) async {
       if (d > move) move = d;
     }
     if (move > 24) strong++;
+    if (move > 8) any++;
     if (move > most) most = move;
   }
-  return (strong: 100 * strong / (rest.length / 4), most: most);
+  final pixels = rest.length / 4;
+  return (strong: 100 * strong / pixels, any: 100 * any / pixels, most: most);
 }
 
 /// Whether a change reads at a glance: a strong move over 2% of the part, or
 /// a sharp one (90 levels) over 0.3% of it.
-bool paintedReads(({double strong, int most}) change) =>
+bool paintedReads(PaintedChange change) =>
     change.strong >= 2 || (change.most >= 90 && change.strong >= 0.3);
 
+/// Whether a change shows: it reads at a glance, or it is a quiet move (10
+/// levels or more) over 15% of the part, as a whole surface's tint is.
+bool paintedShows(PaintedChange change) =>
+    paintedReads(change) || (change.any >= 15 && change.most >= 10);
+
 /// A matcher for [paintedChange]: the state reads at a glance.
-final Matcher readsAtAGlance = predicate<({double strong, int most})>(
+final Matcher readsAtAGlance = predicate<PaintedChange>(
   paintedReads,
   'reads at a glance (2% of the part moved 25 levels, or 0.3% moved 90)',
+);
+
+/// A matcher for [paintedChange]: the state shows.
+final Matcher showsOnThePart = predicate<PaintedChange>(
+  paintedShows,
+  'shows (reads at a glance, or 15% of the part moved 10 levels)',
 );

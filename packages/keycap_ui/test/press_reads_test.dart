@@ -18,9 +18,15 @@ Widget _app(Brightness brightness, Widget child) => WidgetsApp(
   home: KeycapScreen(
     body: Align(
       alignment: Alignment.topCenter,
+      // The case inside the frame: a state's shade is measured on it.
       child: RepaintBoundary(
         key: _frame,
-        child: Padding(padding: const EdgeInsets.all(16), child: child),
+        child: Builder(
+          builder: (context) => ColoredBox(
+            color: KeycapTheme.of(context).colors.background,
+            child: Padding(padding: const EdgeInsets.all(16), child: child),
+          ),
+        ),
       ),
     ),
   ),
@@ -33,10 +39,7 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 /// What holding [at] changes in the frame.
-Future<({double strong, int most})> _held(
-  WidgetTester tester,
-  Offset at,
-) async {
+Future<PaintedChange> _held(WidgetTester tester, Offset at) async {
   final rest = await paintedPixels(tester, find.byKey(_frame));
   final finger = await tester.startGesture(at);
   await _settle(tester);
@@ -123,7 +126,7 @@ void main() {
   }
 
   testWidgets('a radio goes down as far as a checkbox does', (tester) async {
-    Future<({double strong, int most})> press(Widget key) async {
+    Future<PaintedChange> press(Widget key) async {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_app(Brightness.light, key));
       await _settle(tester);
@@ -145,10 +148,12 @@ void main() {
         onChanged: (_) {},
       ),
     );
-    expect(radio, readsAtAGlance);
-    expect(checkbox, readsAtAGlance);
-    // The same key: the round one moves no fewer of its pixels by much (its
-    // corners are case, which never moves).
-    expect(radio.strong, greaterThan(checkbox.strong * 0.6));
+    expect(checkbox, readsAtAGlance, reason: '$checkbox');
+    // The same key and the same travel: the shade moves as far, over a
+    // disc's share of the square's pixels (pi / 4), which is all that sets
+    // the two apart on a measure.
+    expect(radio.most, closeTo(checkbox.most, 4));
+    expect(radio.strong, greaterThan(checkbox.strong * 0.7), reason: '$radio');
+    expect(radio.strong, lessThan(checkbox.strong), reason: '$radio');
   });
 }
