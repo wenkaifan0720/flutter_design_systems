@@ -40,7 +40,7 @@ ApplianceSurfaceDecoration _wellFace(
     lift: disabled ? -0.5 : -1,
     edge: error ? c.danger : null,
     focus: states.contains(WidgetState.focused)
-        ? (error ? c.danger : c.focus)
+        ? c.focus
         : c.focus.withValues(alpha: 0),
   );
 }

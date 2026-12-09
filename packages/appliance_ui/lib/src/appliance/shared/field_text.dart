@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
@@ -18,3 +19,10 @@ TextStyle applianceFieldBaseStyle(ApplianceThemeData theme) => TextStyle(
   decoration: TextDecoration.none,
   decorationColor: theme.colors.text,
 );
+
+/// An error's words: the danger lamp's hue at the tone the signal's words are
+/// printed in, so they read on the housing as the orange's do. The lamp
+/// beside them keeps the danger colour itself.
+Color applianceDangerWords(ApplianceColors colors) => RawHct.fromColor(
+  colors.danger,
+).withTone(RawHct.fromColor(colors.signalText).tone).toColor();

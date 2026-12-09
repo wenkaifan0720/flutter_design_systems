@@ -275,9 +275,7 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                 foreground: ink,
                 edge: (errorText != null || error != null) ? c.danger : null,
                 focus: states.contains(WidgetState.focused) && !open
-                    ? ((errorText != null || error != null)
-                          ? c.danger
-                          : c.focus)
+                    ? c.focus
                     : c.focus.withValues(alpha: 0),
               ),
               colors: c,

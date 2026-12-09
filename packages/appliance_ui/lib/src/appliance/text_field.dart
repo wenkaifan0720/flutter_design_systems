@@ -155,7 +155,9 @@ class ApplianceFieldMessage extends StatelessWidget {
             const SizedBox(width: ApplianceSpacing.small),
             Expanded(
               child: DefaultTextStyle(
-                style: base.copyWith(color: theme.colors.danger),
+                style: base.copyWith(
+                  color: applianceDangerWords(theme.colors),
+                ),
                 child: error,
               ),
             ),
@@ -412,11 +414,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
         edge: (widget.errorText != null || widget.error != null)
             ? c.danger
             : null,
-        focus:
-            ((widget.errorText != null || widget.error != null)
-                    ? c.danger
-                    : c.signal)
-                .withValues(alpha: applianceControlLight(states)),
+        focus: c.signal.withValues(alpha: applianceControlLight(states)),
       ),
       colors: theme.colors,
     );

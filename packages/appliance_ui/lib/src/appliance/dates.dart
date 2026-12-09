@@ -621,7 +621,7 @@ class _PickerKeyState extends State<_PickerKey> {
               foreground: enabled ? c.text : c.textDisabled,
               edge: error ? c.danger : null,
               focus: states.contains(WidgetState.focused) && !open
-                  ? (error ? c.danger : c.focus)
+                  ? c.focus
                   : c.focus.withValues(alpha: 0),
             ),
             colors: c,
