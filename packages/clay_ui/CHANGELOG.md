@@ -13,6 +13,9 @@
 - Page dots: the shown page's dot shows the keys' rim when Tab reaches it.
 - The grip of a reorderable list's row opens a small well, rimmed in the focus colour, while the keyboard holds it, as
   a bare glyph button does. The row's Tab stop showed nothing.
+- A field's well gives a little under the pointer: a text, search, password or number field, a text area, a combo
+  box, a tag field, a time field, an input with add-ons, a date's key and a code's boxes. By day its shade deepens;
+  by night its floor catches a little light. Before, a field showed the pointer's text cursor alone.
 
 ## 5.0.0
 

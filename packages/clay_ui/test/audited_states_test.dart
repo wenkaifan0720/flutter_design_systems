@@ -274,4 +274,92 @@ void main() {
       },
     );
   }
+
+  group('a well that is typed in gives under the pointer', () {
+    final wells = <String, (Widget Function(), Finder Function(), Offset?)>{
+      'a text field': (
+        () => const SizedBox(
+          width: 280,
+          child: ClayTextField(hintText: 'Draft title'),
+        ),
+        () => find.byType(ClayTextField),
+        null,
+      ),
+      'a search field': (
+        () => const SizedBox(
+          width: 280,
+          child: ClaySearchField(hintText: 'Find a title'),
+        ),
+        () => find.byType(ClaySearchField),
+        null,
+      ),
+      'a number field': (
+        () => ClayNumberField(value: 1, onChanged: (_) {}),
+        () => find.byType(ClayNumberField),
+        null,
+      ),
+      'a date': (
+        () => SizedBox(
+          width: 280,
+          child: ClayDatePicker(
+            value: DateTime(2026, 11, 12),
+            onChanged: (_) {},
+            firstDate: DateTime(2026),
+            lastDate: DateTime(2027),
+          ),
+        ),
+        () => find.byType(ClayDatePicker),
+        null,
+      ),
+      "a code's box": (
+        () => const ClayOtpField(length: 4),
+        () => find
+            .descendant(
+              of: find.byType(ClayOtpField),
+              matching: find.byType(AnimatedClaySurface),
+            )
+            .first,
+        null,
+      ),
+    };
+    for (final brightness in Brightness.values) {
+      for (final MapEntry(key: name, value: (build, at, from))
+          in wells.entries) {
+        testWidgets('$name (${brightness.name})', (tester) async {
+          await _show(tester, build(), brightness: brightness);
+          final rest = await paintOf(tester, at());
+          final pointer = await mouse(tester);
+          await pointer.moveTo(
+            from == null
+                ? tester.getCenter(at())
+                : tester.getTopLeft(at()) + from,
+          );
+          await tester.pumpAndSettle();
+          final under = (await paintOf(tester, at())).since(rest);
+          expect(under.missing, isFalse, reason: '$under');
+          // The pointer gone, the well is as it was.
+          await pointer.moveTo(const Offset(690, 590));
+          await tester.pumpAndSettle();
+          final after = (await paintOf(tester, at())).since(rest);
+          expect(after.most, 0, reason: '$after');
+        });
+      }
+    }
+
+    testWidgets('a field that is off stays as it is', (tester) async {
+      await _show(
+        tester,
+        const SizedBox(
+          width: 280,
+          child: ClayTextField(hintText: 'Draft title', enabled: false),
+        ),
+      );
+      final field = find.byType(ClayTextField);
+      final rest = await paintOf(tester, field);
+      final pointer = await mouse(tester);
+      await pointer.moveTo(tester.getCenter(field));
+      await tester.pumpAndSettle();
+      expect((await paintOf(tester, field)).since(rest).most, 0);
+    });
+  });
 }

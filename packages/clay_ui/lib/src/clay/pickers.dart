@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'fonts.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/pointed_well.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
 import 'shared/menu.dart';
@@ -585,7 +586,11 @@ class _PickerField extends StatelessWidget {
         return ConstrainedBox(
           constraints: box,
           child: AnimatedClaySurface(
-            decoration: well,
+            // Under a pointer the well gives a little, as a field's does.
+            decoration:
+                states.contains(WidgetState.hovered) && !pressed && !open
+                ? clayPointedWell(c, well)
+                : well,
             child: Row(
               children: [
                 Expanded(
@@ -1552,7 +1557,8 @@ class ClayTimeField extends StatelessWidget {
           );
           return ConstrainedBox(
             constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
-            child: AnimatedClaySurface(
+            child: ClayPointedWell(
+              enabled: !states.contains(WidgetState.disabled),
               decoration: clayStyledDecoration(
                 clayEntryDecoration(
                   theme,
