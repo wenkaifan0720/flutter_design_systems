@@ -6,6 +6,8 @@
   drawn as given, without the screen.
 - A menu bar's names and a tree's rows answer the pointer: the name prints the screen, the row lights as a menu's row
   does. They showed nothing.
+- The grip of a reorderable list's row pops inside its row while the keyboard holds it. The row's Tab stop showed
+  nothing.
 
 ## 5.0.1
 

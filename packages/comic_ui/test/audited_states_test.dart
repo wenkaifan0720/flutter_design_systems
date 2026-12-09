@@ -1,6 +1,7 @@
 // What the audit of 5.0.1 found faint or missing under the pointer: the even tint on a button, a chip, a tab and the
 // rest, and nothing on a menu bar's name or a tree's row.
 import 'package:comic_ui/comic_parts.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'state_paint.dart';
@@ -222,4 +223,31 @@ void main() {
     final under = await _under(tester, _words('files'));
     expect(under.drawn, isTrue, reason: '$under');
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      "a reorderable row's grip shows the keys (${brightness.name})",
+      (tester) async {
+        await _show(
+          tester,
+          ComicReorderableListView<String>(
+            items: const ['Park', 'Market'],
+            labelOf: (stop) => stop,
+            onReorder: (from, to) {},
+            shrinkWrap: true,
+            itemBuilder: (context, stop) => Text(stop),
+          ),
+          brightness: brightness,
+        );
+        // A row of words has one Tab stop: its grip.
+        final list = find.byType(ComicReorderableListView<String>);
+        final rest = await paintOf(tester, list);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final keyed = (await paintOf(tester, list)).since(rest);
+        // The grip is a small part of the list: its mark, not a share of it.
+        expect(keyed.over24, greaterThan(40), reason: '$keyed');
+      },
+    );
+  }
 }

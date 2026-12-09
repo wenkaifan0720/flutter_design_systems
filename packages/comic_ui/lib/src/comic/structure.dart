@@ -1165,11 +1165,28 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
             constraints: BoxConstraints(minHeight: comicTargetOf(context)),
             child: Row(
               children: [
-                reorder.handle(
-                  comicOwnSize(
-                    width: 40,
-                    height: comicTargetOf(context),
-                    child: CustomPaint(painter: _GripPainter(c.textSecondary)),
+                // The grip is the row's second Tab stop. Rows stand edge to edge, so held by the keyboard it pops inside
+                // itself: its print along its bottom and end.
+                reorder.buildHandle(
+                  (context, states, _) => ComicPopInside(
+                    child: ComicHighlight(
+                      states: states.contains(WidgetState.focused)
+                          ? _focused
+                          : _none,
+                      shape: t.shapes.small,
+                      tint: false,
+                      child: comicOwnSize(
+                        width: 40,
+                        height: comicTargetOf(context),
+                        child: CustomPaint(
+                          painter: _GripPainter(
+                            states.contains(WidgetState.focused)
+                                ? c.text
+                                : c.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 Expanded(
