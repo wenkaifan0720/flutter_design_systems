@@ -154,11 +154,18 @@ class RetroDesktopChart extends StatefulWidget {
 
 class _ChartState extends State<RetroDesktopChart> {
   int? _at;
-  // Whether the chart shows its focus: focused, and the last input a key (ui_core's RawFocusShown).
+  // Whether the chart shows its focus: focused, and the last input a key (ui_core's RawFocusShown). Made with the
+  // chart, not at its first focus: it hears which input came last from then on, the key that brings the focus too.
   bool _focused = false;
-  late final RawFocusShown _focusShown = RawFocusShown((shown) {
-    if (mounted && shown != _focused) setState(() => _focused = shown);
-  });
+  late final RawFocusShown _focusShown;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusShown = RawFocusShown((shown) {
+      if (mounted && shown != _focused) setState(() => _focused = shown);
+    });
+  }
 
   @override
   void dispose() {

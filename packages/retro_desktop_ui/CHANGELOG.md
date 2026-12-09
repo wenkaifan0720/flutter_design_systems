@@ -4,6 +4,9 @@
   tab draws it, in the colour on the highlight where the place is lit. It took the focus and drew nothing.
 - On the web a Tab onto the slider shows the ring round its thumb. The slider's node now says the focus and takes it;
   before, the browser's focus stood on the slider and nothing showed.
+- A chart shows the focus its first Tab brings, whatever came before. After a pointer's press on a page since left,
+  on a page with no other control, the chart missed the key that brought the focus and drew no ring until the next
+  key.
 
 ## 5.0.1
 
