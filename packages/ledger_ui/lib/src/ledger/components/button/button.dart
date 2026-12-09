@@ -337,10 +337,16 @@ class LedgerButton extends StatelessWidget {
             : ring != null
             ? t.textPrimary.withValues(alpha: LedgerPointerWash.depth)
             : null;
-        // Held, a ring's paper keeps a quarter of a press's wash under the
-        // impression.
+        // Held, a ring's paper keeps a wash under the impression: the
+        // pointer's where a pointer is over it, so a press shows past the
+        // hover as far as it shows on a touch screen, where the wash is a
+        // quarter of a press's.
         final Color? heldWash = ring != null
-            ? t.textPrimary.withValues(alpha: _impression / 4)
+            ? t.textPrimary.withValues(
+                alpha: states.contains(WidgetState.hovered)
+                    ? LedgerPointerWash.depth
+                    : _impression / 4,
+              )
             : null;
         // Held, a filled face's fill sinks a quarter of the way into the
         // page's ink, and [LedgerImpression] deepens it with the rest of its
