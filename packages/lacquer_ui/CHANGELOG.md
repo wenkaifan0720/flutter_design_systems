@@ -1,3 +1,11 @@
+## 5.1.0
+
+- A `LacquerListTile` stands as tall as its lines in a loose box, and so does a `LacquerSwipeRow` round it: a swipe
+  uncovers an action as tall as the row. In a box with room to spare (a page's middle, a preview) the row took all of
+  it, and a swipe slid in a page-tall action.
+- A select and a date field answer a finger as soon as it is down: the wash a pointer brings lies over the well while
+  it is held. They showed nothing until the menu or the calendar opened.
+
 ## 5.0.1
 
 - A switch answers the pointer: its ebony track lifts and its brass knob polishes. By day the track's lift did not

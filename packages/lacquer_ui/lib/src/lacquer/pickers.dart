@@ -532,7 +532,11 @@ class _PickerWell extends StatelessWidget {
       builder: (context, states, _) {
         final open = anchor.isOpen;
         final focus = states.contains(WidgetState.focused) || open;
-        final hover = states.contains(WidgetState.hovered);
+        // Held, it shows the brass wash a pointer brings, as a button does
+        // on a touch screen.
+        final hover =
+            states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed);
         return RawTapTargetPadding(
           child: LacquerSpringValue(
             value: focus ? 1 : 0,

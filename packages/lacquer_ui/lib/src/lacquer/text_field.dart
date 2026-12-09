@@ -926,7 +926,11 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
           excludeSemantics: true,
           builder: (context, states, _) {
             final focus = states.contains(WidgetState.focused) || open;
-            final hover = states.contains(WidgetState.hovered);
+            // Held, it shows the brass wash a pointer brings, as a button
+            // does on a touch screen.
+            final hover =
+                states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.pressed);
             final words = !enabled
                 ? c.textDisabled
                 : chosen == null

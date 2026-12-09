@@ -522,6 +522,9 @@ class LacquerListTile extends StatelessWidget {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: 1,
+                  // Its content's height, not the room's: a row in a loose box
+                  // (a swipe row's, a preview's) stands as tall as it reads.
+                  heightFactor: 1,
                   child: row,
                 ),
               ),
@@ -563,6 +566,9 @@ class LacquerListTile extends StatelessWidget {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: 1,
+                // Its content's height, not the room's: a row in a loose box
+                // (a swipe row's, a preview's) stands as tall as it reads.
+                heightFactor: 1,
                 child: row,
               ),
             ),
