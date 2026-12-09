@@ -1,3 +1,8 @@
+## 5.0.2
+
+- A place in the app shell's strip, rail or sidebar shows the keyboard's focus: the ring inside the place, as a folder
+  tab draws it, in the colour on the highlight where the place is lit. It took the focus and drew nothing.
+
 ## 5.0.1
 
 - A screen reader reaches a text field or a search field inside a window, an alert or a box an app labels as a field

@@ -1009,35 +1009,46 @@ class _StripPlace extends StatelessWidget {
       maxLines: wide ? 1 : null,
       overflow: wide ? TextOverflow.ellipsis : null,
     );
-    return retroDesktopSurface(
-      states: states,
-      component: t.navigationBarTheme.over(
-        RetroDesktopStyle(
-          textStyle: WidgetStatePropertyAll(t.textTheme.pixel(16, 14)),
-          minimumSize: const WidgetStatePropertyAll(Size(0, 50)),
+    // The keyboard's ring inside the place, as a folder tab draws it: the places stand side by side, and the shell's
+    // pressable stands no highlight claim for the surface to answer. In the lit place it takes the colour on the
+    // highlight, so it shows.
+    return retroDesktopJoinedRing(
+      shape: t.shapes.small,
+      focused: states.contains(WidgetState.focused),
+      outlineWidth: retroDesktopEdgeWidth(t),
+      insideColor: states.contains(WidgetState.selected)
+          ? t.colors.onHighlight
+          : null,
+      child: retroDesktopSurface(
+        states: states,
+        component: t.navigationBarTheme.over(
+          RetroDesktopStyle(
+            textStyle: WidgetStatePropertyAll(t.textTheme.pixel(16, 14)),
+            minimumSize: const WidgetStatePropertyAll(Size(0, 50)),
+          ),
         ),
+        padding: EdgeInsets.symmetric(
+          horizontal: wide ? RetroDesktopSpacing.s10 : RetroDesktopSpacing.s2,
+          vertical: RetroDesktopSpacing.s4,
+        ),
+        child: wide
+            ? Row(
+                children: [
+                  retroDesktopGlyph(item.icon),
+                  const SizedBox(width: RetroDesktopSpacing.s8),
+                  Expanded(child: words),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  retroDesktopGlyph(item.icon),
+                  const SizedBox(height: RetroDesktopSpacing.s4),
+                  words,
+                ],
+              ),
       ),
-      padding: EdgeInsets.symmetric(
-        horizontal: wide ? RetroDesktopSpacing.s10 : RetroDesktopSpacing.s2,
-        vertical: RetroDesktopSpacing.s4,
-      ),
-      child: wide
-          ? Row(
-              children: [
-                retroDesktopGlyph(item.icon),
-                const SizedBox(width: RetroDesktopSpacing.s8),
-                Expanded(child: words),
-              ],
-            )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                retroDesktopGlyph(item.icon),
-                const SizedBox(height: RetroDesktopSpacing.s4),
-                words,
-              ],
-            ),
     );
   }
 }
