@@ -454,4 +454,36 @@ void main() {
       expect(reach(await paintOf(tester, list), rest), greaterThan(20));
     });
   }
+  for (final brightness in Brightness.values) {
+    testWidgets('a scroll area is pipped at its corners while the keys hold it '
+        '(${brightness.name})', (tester) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await _show(
+        tester,
+        SizedBox(
+          height: 150,
+          child: CyberdeckScrollArea(
+            controller: scroll,
+            child: ListView(
+              controller: scroll,
+              children: [
+                for (var stop = 1; stop <= 12; stop++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text('Stop $stop'),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        brightness: brightness,
+      );
+      final area = find.byType(CyberdeckScrollArea);
+      final rest = await paintOf(tester, area);
+      await tab(tester);
+      final keyed = (await paintOf(tester, area)).since(rest);
+      expect(keyed.over24, greaterThan(40), reason: '$keyed');
+    });
+  }
 }

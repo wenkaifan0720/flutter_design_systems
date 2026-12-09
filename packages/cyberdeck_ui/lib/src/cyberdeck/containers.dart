@@ -712,6 +712,14 @@ class _CyberdeckScrollAreaState extends State<CyberdeckScrollArea> {
       controller: _controller,
       visibility: widget.visibility,
       thickness: layered.side?.width ?? 10,
+      // The keys on the area: pips stand at its corners.
+      frameBuilder: (context, states, area) => CyberdeckPips(
+        shown: states.contains(WidgetState.focused),
+        color: c.focus,
+        border: const RoundedRectangleBorder(),
+        spec: const CyberdeckPipSpec.cut(10),
+        child: area,
+      ),
       trackBuilder: (context, details) =>
           ColoredBox(color: layered.backgroundColor ?? c.well),
       thumbBuilder: (context, details) {
