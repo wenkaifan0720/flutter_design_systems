@@ -76,10 +76,12 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: SingleChildScrollView(
-      child: <span class="hljs-keyword">const</span> RetroDesktopDisclosure(
-        title: Text(<span class="hljs-string">'Pickup instructions'</span>),
-        child: Text(<span class="hljs-string">'Collect your parcel at the front desk.'</span>),
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: <span class="hljs-keyword">const</span> RetroDesktopDisclosure(
+          title: Text(<span class="hljs-string">'Pickup instructions'</span>),
+          child: Text(<span class="hljs-string">'Collect your parcel at the front desk.'</span>),
+        ),
       ),
     ),
   );

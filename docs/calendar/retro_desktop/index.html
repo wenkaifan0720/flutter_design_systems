@@ -94,24 +94,26 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RetroDesktopCalendar(controller: schedule),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          ListenableBuilder(
-            listenable: schedule,
-            builder: (context, _) {
-              <span class="hljs-keyword">final</span> day = schedule.selectedDate;
-              <span class="hljs-keyword">return</span> Text(
-                day == <span class="hljs-keyword">null</span>
-                    ? <span class="hljs-string">'Choose a day'</span>
-                    : <span class="hljs-string">'Selected: <span class="hljs-subst">${RawWidgetsLocalizations.of(context).formatMediumDate(day)}</span>'</span>,
-              );
-            },
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetroDesktopCalendar(controller: schedule),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            ListenableBuilder(
+              listenable: schedule,
+              builder: (context, _) {
+                <span class="hljs-keyword">final</span> day = schedule.selectedDate;
+                <span class="hljs-keyword">return</span> Text(
+                  day == <span class="hljs-keyword">null</span>
+                      ? <span class="hljs-string">'Choose a day'</span>
+                      : <span class="hljs-string">'Selected: <span class="hljs-subst">${RawWidgetsLocalizations.of(context).formatMediumDate(day)}</span>'</span>,
+                );
+              },
+            ),
+          ],
+        ),
       ),
     ),
   );

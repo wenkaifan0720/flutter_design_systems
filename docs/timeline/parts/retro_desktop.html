@@ -35,32 +35,34 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopTimeline(
-            entries: [
-              <span class="hljs-keyword">const</span> RetroDesktopTimelineEntry(
-                <span class="hljs-string">'Packed'</span>,
-                time: <span class="hljs-string">'10 am'</span>,
-                done: <span class="hljs-keyword">true</span>,
-              ),
-              <span class="hljs-keyword">if</span> (delivered)
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopTimeline(
+              entries: [
                 <span class="hljs-keyword">const</span> RetroDesktopTimelineEntry(
-                  <span class="hljs-string">'Delivered'</span>,
-                  time: <span class="hljs-string">'2 pm'</span>,
+                  <span class="hljs-string">'Packed'</span>,
+                  time: <span class="hljs-string">'10 am'</span>,
                   done: <span class="hljs-keyword">true</span>,
                 ),
-            ],
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(delivered ? <span class="hljs-string">'Reset'</span> : <span class="hljs-string">'Record delivery'</span>),
-            onPressed: () =&gt; setState(() =&gt; delivered = !delivered),
-          ),
-        ],
+                <span class="hljs-keyword">if</span> (delivered)
+                  <span class="hljs-keyword">const</span> RetroDesktopTimelineEntry(
+                    <span class="hljs-string">'Delivered'</span>,
+                    time: <span class="hljs-string">'2 pm'</span>,
+                    done: <span class="hljs-keyword">true</span>,
+                  ),
+              ],
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(delivered ? <span class="hljs-string">'Reset'</span> : <span class="hljs-string">'Record delivery'</span>),
+              onPressed: () =&gt; setState(() =&gt; delivered = !delivered),
+            ),
+          ],
+        ),
       ),
     ),
   );

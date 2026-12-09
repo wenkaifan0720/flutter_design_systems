@@ -90,6 +90,8 @@
         options: <span class="hljs-keyword">const</span> [<span class="hljs-string">'List'</span>, <span class="hljs-string">'Grid'</span>],
         labelOf: (layout) =&gt; layout,
         selected: layout,
+        multiSelectionEnabled: <span class="hljs-keyword">false</span>,
+        emptySelectionAllowed: <span class="hljs-keyword">false</span>,
         onSelectionChanged: (next) =&gt; setState(() =&gt; layout = next),
       ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),

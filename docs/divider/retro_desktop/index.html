@@ -82,21 +82,23 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Subtotal £12'</span>),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        <span class="hljs-keyword">const</span> RetroDesktopDivider(),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(delivery ? <span class="hljs-string">'Total £15'</span> : <span class="hljs-string">'Total £12'</span>),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        RetroDesktopButton(
-          Text(delivery ? <span class="hljs-string">'Remove delivery'</span> : <span class="hljs-string">'Add delivery'</span>),
-          onPressed: () =&gt; setState(() =&gt; delivery = !delivery),
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Subtotal £12'</span>),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          <span class="hljs-keyword">const</span> RetroDesktopDivider(),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(delivery ? <span class="hljs-string">'Total £15'</span> : <span class="hljs-string">'Total £12'</span>),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          RetroDesktopButton(
+            Text(delivery ? <span class="hljs-string">'Remove delivery'</span> : <span class="hljs-string">'Add delivery'</span>),
+            onPressed: () =&gt; setState(() =&gt; delivery = !delivery),
+          ),
+        ],
+      ),
     ),
   );
 }

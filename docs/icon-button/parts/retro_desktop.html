@@ -35,17 +35,19 @@
   <span class="hljs-built_in">int</span> days = <span class="hljs-number">7</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      RetroDesktopIconButton(
-        Icon(RetroDesktopGlyphs.plus),
-        semanticLabel: <span class="hljs-string">'Add a day'</span>,
-        onPressed: () =&gt; setState(() =&gt; days++),
-      ),
-      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-      Text(<span class="hljs-string">'Loan period: <span class="hljs-subst">$days</span> days'</span>),
-    ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopIconButton(
+          Icon(RetroDesktopGlyphs.plus),
+          semanticLabel: <span class="hljs-string">'Add a day'</span>,
+          onPressed: () =&gt; setState(() =&gt; days++),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(<span class="hljs-string">'Loan period: <span class="hljs-subst">$days</span> days'</span>),
+      ],
+    ),
   );
 }
 

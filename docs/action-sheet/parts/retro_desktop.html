@@ -34,29 +34,31 @@
   <span class="hljs-built_in">bool</span> pinned = <span class="hljs-keyword">false</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      RetroDesktopButton(
-        Text(<span class="hljs-string">'File actions'</span>),
-        onPressed: () =&gt; showRetroDesktopActionSheet(
-          context,
-          title: <span class="hljs-string">'File actions'</span>,
-          actions: [
-            RetroDesktopActionSheetAction(
-              <span class="hljs-string">'Pin'</span>,
-              onPressed: () =&gt; setState(() =&gt; pinned = <span class="hljs-keyword">true</span>),
-            ),
-            RetroDesktopActionSheetAction(
-              <span class="hljs-string">'Unpin'</span>,
-              onPressed: () =&gt; setState(() =&gt; pinned = <span class="hljs-keyword">false</span>),
-            ),
-          ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopButton(
+          Text(<span class="hljs-string">'File actions'</span>),
+          onPressed: () =&gt; showRetroDesktopActionSheet(
+            context,
+            title: <span class="hljs-string">'File actions'</span>,
+            actions: [
+              RetroDesktopActionSheetAction(
+                <span class="hljs-string">'Pin'</span>,
+                onPressed: () =&gt; setState(() =&gt; pinned = <span class="hljs-keyword">true</span>),
+              ),
+              RetroDesktopActionSheetAction(
+                <span class="hljs-string">'Unpin'</span>,
+                onPressed: () =&gt; setState(() =&gt; pinned = <span class="hljs-keyword">false</span>),
+              ),
+            ],
+          ),
         ),
-      ),
-      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-      Text(pinned ? <span class="hljs-string">'Pinned'</span> : <span class="hljs-string">'Unpinned'</span>),
-    ],
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(pinned ? <span class="hljs-string">'Pinned'</span> : <span class="hljs-string">'Unpinned'</span>),
+      ],
+    ),
   );
 }
 

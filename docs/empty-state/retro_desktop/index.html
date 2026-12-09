@@ -82,28 +82,30 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: SingleChildScrollView(
-      child: added
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'A Field Guide'</span>),
-                <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-                RetroDesktopButton(
-                  Text(<span class="hljs-string">'Remove book'</span>),
-                  onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">false</span>),
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: added
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'A Field Guide'</span>),
+                  <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+                  RetroDesktopButton(
+                    Text(<span class="hljs-string">'Remove book'</span>),
+                    onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">false</span>),
+                  ),
+                ],
+              )
+            : RetroDesktopEmptyState(
+                title: Text(<span class="hljs-string">'No books yet'</span>),
+                message: Text(<span class="hljs-string">'Books you save will appear here.'</span>),
+                action: RetroDesktopButton(
+                  Text(<span class="hljs-string">'Add book'</span>),
+                  onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">true</span>),
                 ),
-              ],
-            )
-          : RetroDesktopEmptyState(
-              title: Text(<span class="hljs-string">'No books yet'</span>),
-              message: Text(<span class="hljs-string">'Books you save will appear here.'</span>),
-              action: RetroDesktopButton(
-                Text(<span class="hljs-string">'Add book'</span>),
-                onPressed: () =&gt; setState(() =&gt; added = <span class="hljs-keyword">true</span>),
               ),
-            ),
+      ),
     ),
   );
 }

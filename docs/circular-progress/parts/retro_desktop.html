@@ -34,20 +34,22 @@
   <span class="hljs-built_in">bool</span> running = <span class="hljs-keyword">false</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Column(
-    mainAxisSize: MainAxisSize.min,
-    spacing: <span class="hljs-number">12</span>,
-    children: [
-      <span class="hljs-keyword">if</span> (running)
-        <span class="hljs-keyword">const</span> RetroDesktopCircularProgressIndicator(
-          semanticLabel: <span class="hljs-string">'Syncing folder'</span>,
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: <span class="hljs-number">12</span>,
+      children: [
+        <span class="hljs-keyword">if</span> (running)
+          <span class="hljs-keyword">const</span> RetroDesktopCircularProgressIndicator(
+            semanticLabel: <span class="hljs-string">'Syncing folder'</span>,
+          ),
+        Text(running ? <span class="hljs-string">'Syncing folder'</span> : <span class="hljs-string">'Folder ready'</span>),
+        RetroDesktopButton(
+          Text(running ? <span class="hljs-string">'Finish sync'</span> : <span class="hljs-string">'Start sync'</span>),
+          onPressed: () =&gt; setState(() =&gt; running = !running),
         ),
-      Text(running ? <span class="hljs-string">'Syncing folder'</span> : <span class="hljs-string">'Folder ready'</span>),
-      RetroDesktopButton(
-        Text(running ? <span class="hljs-string">'Finish sync'</span> : <span class="hljs-string">'Start sync'</span>),
-        onPressed: () =&gt; setState(() =&gt; running = !running),
-      ),
-    ],
+      ],
+    ),
   );
 }
 

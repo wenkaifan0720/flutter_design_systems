@@ -84,19 +84,21 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopTextArea(
-          labelText: <span class="hljs-string">'Delivery note'</span>,
-          lines: <span class="hljs-number">3</span>,
-          onChanged: (note) =&gt; setState(
-            () =&gt; lines = note.isEmpty ? <span class="hljs-number">0</span> : note.split(<span class="hljs-string">'\n'</span>).length,
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopTextArea(
+            labelText: <span class="hljs-string">'Delivery note'</span>,
+            lines: <span class="hljs-number">3</span>,
+            onChanged: (note) =&gt; setState(
+              () =&gt; lines = note.isEmpty ? <span class="hljs-number">0</span> : note.split(<span class="hljs-string">'\n'</span>).length,
+            ),
           ),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Lines: <span class="hljs-subst">$lines</span>'</span>),
-      ],
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'Lines: <span class="hljs-subst">$lines</span>'</span>),
+        ],
+      ),
     ),
   );
 }

@@ -83,23 +83,25 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">280</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: <span class="hljs-number">10</span>,
-      children: [
-        <span class="hljs-keyword">if</span> (loading) ...[
-          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Loading file details'</span>),
-          <span class="hljs-keyword">const</span> RetroDesktopSkeleton(lines: <span class="hljs-number">2</span>),
-        ] <span class="hljs-keyword">else</span> ...[
-          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Planning notes'</span>),
-          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Owner: Mara Chen'</span>),
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: <span class="hljs-number">10</span>,
+        children: [
+          <span class="hljs-keyword">if</span> (loading) ...[
+            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Loading file details'</span>),
+            <span class="hljs-keyword">const</span> RetroDesktopSkeleton(lines: <span class="hljs-number">2</span>),
+          ] <span class="hljs-keyword">else</span> ...[
+            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Planning notes'</span>),
+            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Owner: Mara Chen'</span>),
+          ],
+          RetroDesktopButton(
+            Text(loading ? <span class="hljs-string">'Show details'</span> : <span class="hljs-string">'Reload'</span>),
+            onPressed: () =&gt; setState(() =&gt; loading = !loading),
+          ),
         ],
-        RetroDesktopButton(
-          Text(loading ? <span class="hljs-string">'Show details'</span> : <span class="hljs-string">'Reload'</span>),
-          onPressed: () =&gt; setState(() =&gt; loading = !loading),
-        ),
-      ],
+      ),
     ),
   );
 }

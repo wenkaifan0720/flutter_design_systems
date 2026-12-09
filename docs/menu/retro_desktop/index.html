@@ -81,21 +81,23 @@
   <span class="hljs-built_in">String</span> order = <span class="hljs-string">'Name'</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      RetroDesktopMenuAnchor&lt;<span class="hljs-built_in">String</span>&gt;(
-        items: <span class="hljs-keyword">const</span> [
-          RetroDesktopMenuItem(<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Name'</span>),
-          RetroDesktopMenuItem(<span class="hljs-string">'Date'</span>, <span class="hljs-string">'Date'</span>),
-        ],
-        builder: (_, open) =&gt;
-            RetroDesktopButton(Text(<span class="hljs-string">'Sort files'</span>), onPressed: open),
-        onSelected: (sort) =&gt; setState(() =&gt; order = sort),
-      ),
-      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-      Text(<span class="hljs-string">'Sort order: <span class="hljs-subst">$order</span>'</span>),
-    ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopMenuAnchor&lt;<span class="hljs-built_in">String</span>&gt;(
+          items: <span class="hljs-keyword">const</span> [
+            RetroDesktopMenuItem(<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Name'</span>),
+            RetroDesktopMenuItem(<span class="hljs-string">'Date'</span>, <span class="hljs-string">'Date'</span>),
+          ],
+          builder: (_, open) =&gt;
+              RetroDesktopButton(Text(<span class="hljs-string">'Sort files'</span>), onPressed: open),
+          onSelected: (sort) =&gt; setState(() =&gt; order = sort),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(<span class="hljs-string">'Sort order: <span class="hljs-subst">$order</span>'</span>),
+      ],
+    ),
   );
 }
 

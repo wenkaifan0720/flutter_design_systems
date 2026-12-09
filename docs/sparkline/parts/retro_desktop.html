@@ -40,28 +40,30 @@
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; SingleChildScrollView(
-    child: ConstrainedBox(
-      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            <span class="hljs-string">'<span class="hljs-subst">$period</span> · <span class="hljs-subst">${requests.first.toInt()}</span> requests on Monday, <span class="hljs-subst">${requests.last.toInt()}</span> on Friday'</span>,
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          SizedBox(
-            width: <span class="hljs-number">106</span>,
-            child: RetroDesktopSparkline(
-              values: requests,
-              semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$period</span> daily requests'</span>,
+    child: RetroDesktopSurface(
+      child: ConstrainedBox(
+        constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              <span class="hljs-string">'<span class="hljs-subst">$period</span> · <span class="hljs-subst">${requests.first.toInt()}</span> requests on Monday, <span class="hljs-subst">${requests.last.toInt()}</span> on Friday'</span>,
             ),
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(alternate ? <span class="hljs-string">'Show Week 1'</span> : <span class="hljs-string">'Show Week 2'</span>),
-            onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
-          ),
-        ],
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            SizedBox(
+              width: <span class="hljs-number">106</span>,
+              child: RetroDesktopSparkline(
+                values: requests,
+                semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$period</span> daily requests'</span>,
+              ),
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(alternate ? <span class="hljs-string">'Show Week 1'</span> : <span class="hljs-string">'Show Week 2'</span>),
+              onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
+            ),
+          ],
+        ),
       ),
     ),
   );

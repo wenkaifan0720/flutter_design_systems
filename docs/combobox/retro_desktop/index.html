@@ -84,18 +84,20 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopCombobox&lt;<span class="hljs-built_in">String</span>&gt;(
-          labelText: <span class="hljs-string">'Destination'</span>,
-          options: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Lima'</span>, <span class="hljs-string">'Lisbon'</span>, <span class="hljs-string">'Oslo'</span>],
-          value: city,
-          onSelected: (option) =&gt; setState(() =&gt; city = option),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(city == <span class="hljs-keyword">null</span> ? <span class="hljs-string">'No destination chosen'</span> : <span class="hljs-string">'Destination: <span class="hljs-subst">$city</span>'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopCombobox&lt;<span class="hljs-built_in">String</span>&gt;(
+            labelText: <span class="hljs-string">'Destination'</span>,
+            options: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Lima'</span>, <span class="hljs-string">'Lisbon'</span>, <span class="hljs-string">'Oslo'</span>],
+            value: city,
+            onSelected: (option) =&gt; setState(() =&gt; city = option),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(city == <span class="hljs-keyword">null</span> ? <span class="hljs-string">'No destination chosen'</span> : <span class="hljs-string">'Destination: <span class="hljs-subst">$city</span>'</span>),
+        ],
+      ),
     ),
   );
 }

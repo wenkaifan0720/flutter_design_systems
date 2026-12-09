@@ -82,19 +82,21 @@
   <span class="hljs-built_in">Set</span>&lt;<span class="hljs-built_in">String</span>&gt; layout = {<span class="hljs-string">'List'</span>};
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      RetroDesktopToggleGroup&lt;<span class="hljs-built_in">String</span>&gt;(
-        semanticLabel: <span class="hljs-string">'Layout'</span>,
-        values: <span class="hljs-keyword">const</span> [<span class="hljs-string">'List'</span>, <span class="hljs-string">'Grid'</span>],
-        labelOf: (layout) =&gt; layout,
-        selected: layout,
-        onChanged: (next) =&gt; setState(() =&gt; layout = next),
-      ),
-      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-      Text(<span class="hljs-string">'Layout: <span class="hljs-subst">${layout.single}</span>'</span>),
-    ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopToggleGroup&lt;<span class="hljs-built_in">String</span>&gt;(
+          semanticLabel: <span class="hljs-string">'Layout'</span>,
+          values: <span class="hljs-keyword">const</span> [<span class="hljs-string">'List'</span>, <span class="hljs-string">'Grid'</span>],
+          labelOf: (layout) =&gt; layout,
+          selected: layout,
+          onChanged: (next) =&gt; setState(() =&gt; layout = next),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(<span class="hljs-string">'Layout: <span class="hljs-subst">${layout.single}</span>'</span>),
+      ],
+    ),
   );
 }
 

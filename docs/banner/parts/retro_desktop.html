@@ -36,21 +36,23 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        <span class="hljs-keyword">if</span> (offline) ...[
-          <span class="hljs-keyword">const</span> RetroDesktopBanner(
-            title: Text(<span class="hljs-string">'Sync paused'</span>),
-            message: Text(<span class="hljs-string">'Edits will sync when you reconnect.'</span>),
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          <span class="hljs-keyword">if</span> (offline) ...[
+            <span class="hljs-keyword">const</span> RetroDesktopBanner(
+              title: Text(<span class="hljs-string">'Sync paused'</span>),
+              message: Text(<span class="hljs-string">'Edits will sync when you reconnect.'</span>),
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          ],
+          RetroDesktopButton(
+            Text(offline ? <span class="hljs-string">'Reconnect'</span> : <span class="hljs-string">'Go offline'</span>),
+            onPressed: () =&gt; setState(() =&gt; offline = !offline),
           ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         ],
-        RetroDesktopButton(
-          Text(offline ? <span class="hljs-string">'Reconnect'</span> : <span class="hljs-string">'Go offline'</span>),
-          onPressed: () =&gt; setState(() =&gt; offline = !offline),
-        ),
-      ],
+      ),
     ),
   );
 }

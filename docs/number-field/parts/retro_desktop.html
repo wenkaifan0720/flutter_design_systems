@@ -37,19 +37,21 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopNumberField(
-          labelText: <span class="hljs-string">'Copies'</span>,
-          min: <span class="hljs-number">1</span>,
-          max: <span class="hljs-number">9</span>,
-          value: copies,
-          onChanged: (value) =&gt; setState(() =&gt; copies = value),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Copies: <span class="hljs-subst">$copies</span>'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopNumberField(
+            labelText: <span class="hljs-string">'Copies'</span>,
+            min: <span class="hljs-number">1</span>,
+            max: <span class="hljs-number">9</span>,
+            value: copies,
+            onChanged: (value) =&gt; setState(() =&gt; copies = value),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'Copies: <span class="hljs-subst">$copies</span>'</span>),
+        ],
+      ),
     ),
   );
 }

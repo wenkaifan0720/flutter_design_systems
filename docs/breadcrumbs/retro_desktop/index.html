@@ -83,29 +83,31 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">460</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopBreadcrumb(
-          items: [
-            RetroDesktopBreadcrumbItem(
-              <span class="hljs-string">'Files'</span>,
-              onPressed: inDrafts
-                  ? () =&gt; setState(() =&gt; inDrafts = <span class="hljs-keyword">false</span>)
-                  : <span class="hljs-keyword">null</span>,
-            ),
-            <span class="hljs-keyword">if</span> (inDrafts) <span class="hljs-keyword">const</span> RetroDesktopBreadcrumbItem(<span class="hljs-string">'Drafts'</span>),
-          ],
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        <span class="hljs-keyword">if</span> (inDrafts)
-          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Drafts folder'</span>)
-        <span class="hljs-keyword">else</span>
-          RetroDesktopButton(
-            Text(<span class="hljs-string">'Open Drafts'</span>),
-            onPressed: () =&gt; setState(() =&gt; inDrafts = <span class="hljs-keyword">true</span>),
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopBreadcrumb(
+            items: [
+              RetroDesktopBreadcrumbItem(
+                <span class="hljs-string">'Files'</span>,
+                onPressed: inDrafts
+                    ? () =&gt; setState(() =&gt; inDrafts = <span class="hljs-keyword">false</span>)
+                    : <span class="hljs-keyword">null</span>,
+              ),
+              <span class="hljs-keyword">if</span> (inDrafts) <span class="hljs-keyword">const</span> RetroDesktopBreadcrumbItem(<span class="hljs-string">'Drafts'</span>),
+            ],
           ),
-      ],
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          <span class="hljs-keyword">if</span> (inDrafts)
+            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Drafts folder'</span>)
+          <span class="hljs-keyword">else</span>
+            RetroDesktopButton(
+              Text(<span class="hljs-string">'Open Drafts'</span>),
+              onPressed: () =&gt; setState(() =&gt; inDrafts = <span class="hljs-keyword">true</span>),
+            ),
+        ],
+      ),
     ),
   );
 }

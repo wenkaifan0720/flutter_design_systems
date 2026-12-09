@@ -35,20 +35,22 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopSectionHeader(Text(tomorrow ? <span class="hljs-string">'Tomorrow'</span> : <span class="hljs-string">'Today'</span>)),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          Text(tomorrow ? <span class="hljs-string">'10 am · Walk'</span> : <span class="hljs-string">'2 pm · Workshop'</span>),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(tomorrow ? <span class="hljs-string">'Show today'</span> : <span class="hljs-string">'Show tomorrow'</span>),
-            onPressed: () =&gt; setState(() =&gt; tomorrow = !tomorrow),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopSectionHeader(Text(tomorrow ? <span class="hljs-string">'Tomorrow'</span> : <span class="hljs-string">'Today'</span>)),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            Text(tomorrow ? <span class="hljs-string">'10 am · Walk'</span> : <span class="hljs-string">'2 pm · Workshop'</span>),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(tomorrow ? <span class="hljs-string">'Show today'</span> : <span class="hljs-string">'Show tomorrow'</span>),
+              onPressed: () =&gt; setState(() =&gt; tomorrow = !tomorrow),
+            ),
+          ],
+        ),
       ),
     ),
   );

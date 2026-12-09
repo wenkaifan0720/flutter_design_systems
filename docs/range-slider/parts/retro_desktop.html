@@ -36,20 +36,22 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopRangeSlider(
-          values: prices,
-          max: <span class="hljs-number">100</span>,
-          divisions: <span class="hljs-number">20</span>,
-          label: Text(<span class="hljs-string">'Price'</span>),
-          onChanged: (next) =&gt; setState(() =&gt; prices = next),
-          valueLabel: (price) =&gt; <span class="hljs-string">'\$<span class="hljs-subst">${price.round()}</span>'</span>,
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'From \$<span class="hljs-subst">${prices.start.round()}</span> to \$<span class="hljs-subst">${prices.end.round()}</span>'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopRangeSlider(
+            values: prices,
+            max: <span class="hljs-number">100</span>,
+            divisions: <span class="hljs-number">20</span>,
+            label: Text(<span class="hljs-string">'Price'</span>),
+            onChanged: (next) =&gt; setState(() =&gt; prices = next),
+            valueLabel: (price) =&gt; <span class="hljs-string">'\$<span class="hljs-subst">${price.round()}</span>'</span>,
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'From \$<span class="hljs-subst">${prices.start.round()}</span> to \$<span class="hljs-subst">${prices.end.round()}</span>'</span>),
+        ],
+      ),
     ),
   );
 }

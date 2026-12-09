@@ -38,24 +38,26 @@
       alternate ? <span class="hljs-keyword">const</span> [<span class="hljs-number">40</span>, <span class="hljs-number">40</span>, <span class="hljs-number">20</span>] : <span class="hljs-keyword">const</span> [<span class="hljs-number">50</span>, <span class="hljs-number">30</span>, <span class="hljs-number">20</span>];
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; SingleChildScrollView(
-    child: ConstrainedBox(
-      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · budget by category'</span>),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopPieChart(
-            semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$period</span> budget by category'</span>,
-            labels: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Supplies'</span>, <span class="hljs-string">'Travel'</span>, <span class="hljs-string">'Fees'</span>],
-            series: [RetroDesktopChartSeries(<span class="hljs-string">'Budget'</span>, amounts)],
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(alternate ? <span class="hljs-string">'Show Plan A'</span> : <span class="hljs-string">'Show Plan B'</span>),
-            onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: ConstrainedBox(
+        constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · budget by category'</span>),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopPieChart(
+              semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$period</span> budget by category'</span>,
+              labels: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Supplies'</span>, <span class="hljs-string">'Travel'</span>, <span class="hljs-string">'Fees'</span>],
+              series: [RetroDesktopChartSeries(<span class="hljs-string">'Budget'</span>, amounts)],
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(alternate ? <span class="hljs-string">'Show Plan A'</span> : <span class="hljs-string">'Show Plan B'</span>),
+              onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
+            ),
+          ],
+        ),
       ),
     ),
   );

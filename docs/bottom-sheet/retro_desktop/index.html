@@ -75,13 +75,15 @@
   <span class="hljs-keyword">const</span> ReadDeliveryNote({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; RetroDesktopButton(
-    Text(<span class="hljs-string">'Delivery note'</span>),
-    onPressed: () =&gt; showRetroDesktopBottomSheet&lt;<span class="hljs-keyword">void</span>&gt;(
-      context,
-      builder: (_) =&gt; <span class="hljs-keyword">const</span> RetroDesktopBottomSheet(
-        title: Text(<span class="hljs-string">'Delivery note'</span>),
-        child: Text(<span class="hljs-string">'Leave the parcel at the side door.'</span>),
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: RetroDesktopButton(
+      Text(<span class="hljs-string">'Delivery note'</span>),
+      onPressed: () =&gt; showRetroDesktopBottomSheet&lt;<span class="hljs-keyword">void</span>&gt;(
+        context,
+        builder: (_) =&gt; <span class="hljs-keyword">const</span> RetroDesktopBottomSheet(
+          title: Text(<span class="hljs-string">'Delivery note'</span>),
+          child: Text(<span class="hljs-string">'Leave the parcel at the side door.'</span>),
+        ),
       ),
     ),
   );

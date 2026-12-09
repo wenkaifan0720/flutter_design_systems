@@ -84,17 +84,19 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopSwitch(
-          semanticLabel: <span class="hljs-string">'Reminders'</span>,
-          value: reminders,
-          onChanged: (next) =&gt; setState(() =&gt; reminders = next),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(reminders ? <span class="hljs-string">'Reminders on'</span> : <span class="hljs-string">'Reminders off'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopSwitch(
+            semanticLabel: <span class="hljs-string">'Reminders'</span>,
+            value: reminders,
+            onChanged: (next) =&gt; setState(() =&gt; reminders = next),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(reminders ? <span class="hljs-string">'Reminders on'</span> : <span class="hljs-string">'Reminders off'</span>),
+        ],
+      ),
     ),
   );
 }

@@ -75,26 +75,28 @@
   <span class="hljs-keyword">const</span> ReadGuide({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; RetroDesktopLink(
-    Text(<span class="hljs-string">'Reading guide'</span>),
-    onPressed: () =&gt; Navigator.of(context).push&lt;<span class="hljs-keyword">void</span>&gt;(
-      RetroDesktopPageRoute&lt;<span class="hljs-keyword">void</span>&gt;(
-        builder: (context) =&gt; Padding(
-          padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">20</span>),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                <span class="hljs-keyword">const</span> Text(
-                  <span class="hljs-string">'Borrow a book for up to three weeks.'</span>,
-                  textAlign: TextAlign.center,
-                ),
-                <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-                RetroDesktopLink(
-                  Text(<span class="hljs-string">'Back to library'</span>),
-                  onPressed: () =&gt; Navigator.of(context).pop(),
-                ),
-              ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: RetroDesktopLink(
+      Text(<span class="hljs-string">'Reading guide'</span>),
+      onPressed: () =&gt; Navigator.of(context).push&lt;<span class="hljs-keyword">void</span>&gt;(
+        RetroDesktopPageRoute&lt;<span class="hljs-keyword">void</span>&gt;(
+          builder: (context) =&gt; Padding(
+            padding: <span class="hljs-keyword">const</span> EdgeInsets.all(<span class="hljs-number">20</span>),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  <span class="hljs-keyword">const</span> Text(
+                    <span class="hljs-string">'Borrow a book for up to three weeks.'</span>,
+                    textAlign: TextAlign.center,
+                  ),
+                  <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+                  RetroDesktopLink(
+                    Text(<span class="hljs-string">'Back to library'</span>),
+                    onPressed: () =&gt; Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -82,23 +82,25 @@
   <span class="hljs-built_in">String</span> result = <span class="hljs-string">'Unsaved draft'</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      RetroDesktopSplitButton(
-        label: Text(<span class="hljs-string">'Save'</span>),
-        onPressed: () =&gt; setState(() =&gt; result = <span class="hljs-string">'Draft saved'</span>),
-        menuLabel: <span class="hljs-string">'Save options'</span>,
-        actions: [
-          RawSplitAction(
-            label: <span class="hljs-string">'Save a copy'</span>,
-            onPressed: () =&gt; setState(() =&gt; result = <span class="hljs-string">'Copy saved'</span>),
-          ),
-        ],
-      ),
-      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-      Text(result),
-    ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopSplitButton(
+          label: Text(<span class="hljs-string">'Save'</span>),
+          onPressed: () =&gt; setState(() =&gt; result = <span class="hljs-string">'Draft saved'</span>),
+          menuLabel: <span class="hljs-string">'Save options'</span>,
+          actions: [
+            RawSplitAction(
+              label: <span class="hljs-string">'Save a copy'</span>,
+              onPressed: () =&gt; setState(() =&gt; result = <span class="hljs-string">'Copy saved'</span>),
+            ),
+          ],
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(result),
+      ],
+    ),
   );
 }
 

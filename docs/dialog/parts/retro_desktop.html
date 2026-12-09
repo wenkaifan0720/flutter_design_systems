@@ -28,16 +28,18 @@
   <span class="hljs-keyword">const</span> DraftDetails({<span class="hljs-keyword">super</span>.key});
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; RetroDesktopButton(
-    Text(<span class="hljs-string">'View draft details'</span>),
-    onPressed: () =&gt; showRetroDesktopDialog(
-      context,
-      builder: (_) =&gt; <span class="hljs-keyword">const</span> RetroDesktopDialog(
-        title: Text(<span class="hljs-string">'Draft details'</span>),
-        message: Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
-        actions: [
-          RetroDesktopDialogAction(Text(<span class="hljs-string">'Done'</span>), isDefaultAction: <span class="hljs-keyword">true</span>),
-        ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: RetroDesktopButton(
+      Text(<span class="hljs-string">'View draft details'</span>),
+      onPressed: () =&gt; showRetroDesktopDialog(
+        context,
+        builder: (_) =&gt; <span class="hljs-keyword">const</span> RetroDesktopDialog(
+          title: Text(<span class="hljs-string">'Draft details'</span>),
+          message: Text(<span class="hljs-string">'Only visible to you until you publish'</span>),
+          actions: [
+            RetroDesktopDialogAction(Text(<span class="hljs-string">'Done'</span>), isDefaultAction: <span class="hljs-keyword">true</span>),
+          ],
+        ),
       ),
     ),
   );

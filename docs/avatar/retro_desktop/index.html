@@ -84,19 +84,21 @@
     <span class="hljs-keyword">final</span> name = ana ? <span class="hljs-string">'Ana Lee'</span> : <span class="hljs-string">'Jo Ray'</span>;
     <span class="hljs-keyword">return</span> ConstrainedBox(
       constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopAvatar(ana ? <span class="hljs-string">'AL'</span> : <span class="hljs-string">'JR'</span>, name: name),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          Text(name),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(<span class="hljs-string">'Switch reviewer'</span>),
-            onPressed: () =&gt; setState(() =&gt; ana = !ana),
-          ),
-        ],
+      child: RetroDesktopSurface(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopAvatar(ana ? <span class="hljs-string">'AL'</span> : <span class="hljs-string">'JR'</span>, name: name),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            Text(name),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(<span class="hljs-string">'Switch reviewer'</span>),
+              onPressed: () =&gt; setState(() =&gt; ana = !ana),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -34,21 +34,23 @@
   <span class="hljs-built_in">bool</span> saved = <span class="hljs-keyword">false</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Wrap(
-    alignment: WrapAlignment.center,
-    spacing: <span class="hljs-number">12</span>,
-    runSpacing: <span class="hljs-number">12</span>,
-    children: [
-      RetroDesktopButton(
-        Text(saved ? <span class="hljs-string">'Draft saved'</span> : <span class="hljs-string">'Save draft'</span>),
-        isDefaultAction: <span class="hljs-keyword">true</span>,
-        onPressed: saved ? <span class="hljs-keyword">null</span> : () =&gt; setState(() =&gt; saved = <span class="hljs-keyword">true</span>),
-      ),
-      RetroDesktopButton(
-        Text(<span class="hljs-string">'Reset'</span>),
-        onPressed: saved ? () =&gt; setState(() =&gt; saved = <span class="hljs-keyword">false</span>) : <span class="hljs-keyword">null</span>,
-      ),
-    ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Wrap(
+      alignment: WrapAlignment.center,
+      spacing: <span class="hljs-number">12</span>,
+      runSpacing: <span class="hljs-number">12</span>,
+      children: [
+        RetroDesktopButton(
+          Text(saved ? <span class="hljs-string">'Draft saved'</span> : <span class="hljs-string">'Save draft'</span>),
+          isDefaultAction: <span class="hljs-keyword">true</span>,
+          onPressed: saved ? <span class="hljs-keyword">null</span> : () =&gt; setState(() =&gt; saved = <span class="hljs-keyword">true</span>),
+        ),
+        RetroDesktopButton(
+          Text(<span class="hljs-string">'Reset'</span>),
+          onPressed: saved ? () =&gt; setState(() =&gt; saved = <span class="hljs-keyword">false</span>) : <span class="hljs-keyword">null</span>,
+        ),
+      ],
+    ),
   );
 }
 

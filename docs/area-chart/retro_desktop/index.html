@@ -87,24 +87,26 @@
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; SingleChildScrollView(
-    child: ConstrainedBox(
-      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · cumulative spending'</span>),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopAreaChart(
-            labels: <span class="hljs-keyword">const</span> [<span class="hljs-string">'1'</span>, <span class="hljs-string">'2'</span>, <span class="hljs-string">'3'</span>, <span class="hljs-string">'4'</span>],
-            series: [RetroDesktopChartSeries(<span class="hljs-string">'Spent'</span>, totals)],
-            semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$period</span> cumulative spending'</span>,
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(alternate ? <span class="hljs-string">'Show January'</span> : <span class="hljs-string">'Show February'</span>),
-            onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: ConstrainedBox(
+        constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · cumulative spending'</span>),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopAreaChart(
+              labels: <span class="hljs-keyword">const</span> [<span class="hljs-string">'1'</span>, <span class="hljs-string">'2'</span>, <span class="hljs-string">'3'</span>, <span class="hljs-string">'4'</span>],
+              series: [RetroDesktopChartSeries(<span class="hljs-string">'Spent'</span>, totals)],
+              semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$period</span> cumulative spending'</span>,
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(alternate ? <span class="hljs-string">'Show January'</span> : <span class="hljs-string">'Show February'</span>),
+              onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
+            ),
+          ],
+        ),
       ),
     ),
   );

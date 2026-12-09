@@ -82,24 +82,26 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: <span class="hljs-number">156</span>,
-            child: RetroDesktopMedia(
-              semanticLabel: <span class="hljs-string">'Route guide cover'</span>,
-              aspect: square ? <span class="hljs-number">1.0</span> : <span class="hljs-number">16</span> / <span class="hljs-number">9</span>,
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: <span class="hljs-number">156</span>,
+              child: RetroDesktopMedia(
+                semanticLabel: <span class="hljs-string">'Route guide cover'</span>,
+                aspect: square ? <span class="hljs-number">1.0</span> : <span class="hljs-number">16</span> / <span class="hljs-number">9</span>,
+              ),
             ),
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(square ? <span class="hljs-string">'Wide cover'</span> : <span class="hljs-string">'Square cover'</span>),
-            onPressed: () =&gt; setState(() =&gt; square = !square),
-          ),
-        ],
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(square ? <span class="hljs-string">'Wide cover'</span> : <span class="hljs-string">'Square cover'</span>),
+              onPressed: () =&gt; setState(() =&gt; square = !square),
+            ),
+          ],
+        ),
       ),
     ),
   );

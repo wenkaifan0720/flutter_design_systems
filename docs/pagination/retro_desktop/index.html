@@ -84,17 +84,19 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">600</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopPagination(
-          count: titles.length,
-          page: page,
-          onChanged: (next) =&gt; setState(() =&gt; page = next),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Page <span class="hljs-subst">${page + <span class="hljs-number">1</span>}</span> · <span class="hljs-subst">${titles[page]}</span>'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopPagination(
+            count: titles.length,
+            page: page,
+            onChanged: (next) =&gt; setState(() =&gt; page = next),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'Page <span class="hljs-subst">${page + <span class="hljs-number">1</span>}</span> · <span class="hljs-subst">${titles[page]}</span>'</span>),
+        ],
+      ),
     ),
   );
 }

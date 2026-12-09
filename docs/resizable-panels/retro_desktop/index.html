@@ -76,13 +76,15 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">640</span>),
-    child: <span class="hljs-keyword">const</span> SizedBox(
-      height: <span class="hljs-number">140</span>,
-      child: RetroDesktopResizable(
-        minFirst: <span class="hljs-number">88</span>,
-        minSecond: <span class="hljs-number">88</span>,
-        first: Center(child: Text(<span class="hljs-string">'Files'</span>)),
-        second: Center(child: Text(<span class="hljs-string">'Notes'</span>)),
+    child: <span class="hljs-keyword">const</span> RetroDesktopSurface(
+      child: SizedBox(
+        height: <span class="hljs-number">140</span>,
+        child: RetroDesktopResizable(
+          minFirst: <span class="hljs-number">88</span>,
+          minSecond: <span class="hljs-number">88</span>,
+          first: Center(child: Text(<span class="hljs-string">'Files'</span>)),
+          second: Center(child: Text(<span class="hljs-string">'Notes'</span>)),
+        ),
       ),
     ),
   );

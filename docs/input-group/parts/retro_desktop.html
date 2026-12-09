@@ -37,18 +37,20 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopInputGroup(
-          labelText: <span class="hljs-string">'Parcel weight in kilograms'</span>,
-          suffix: <span class="hljs-string">'kg'</span>,
-          keyboardType: <span class="hljs-keyword">const</span> TextInputType.numberWithOptions(decimal: <span class="hljs-keyword">true</span>),
-          onChanged: (value) =&gt; setState(() =&gt; weight = value.trim()),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(weight.isEmpty ? <span class="hljs-string">'Parcel not weighed'</span> : <span class="hljs-string">'Entered: <span class="hljs-subst">$weight</span> kg'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopInputGroup(
+            labelText: <span class="hljs-string">'Parcel weight in kilograms'</span>,
+            suffix: <span class="hljs-string">'kg'</span>,
+            keyboardType: <span class="hljs-keyword">const</span> TextInputType.numberWithOptions(decimal: <span class="hljs-keyword">true</span>),
+            onChanged: (value) =&gt; setState(() =&gt; weight = value.trim()),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(weight.isEmpty ? <span class="hljs-string">'Parcel not weighed'</span> : <span class="hljs-string">'Entered: <span class="hljs-subst">$weight</span> kg'</span>),
+        ],
+      ),
     ),
   );
 }

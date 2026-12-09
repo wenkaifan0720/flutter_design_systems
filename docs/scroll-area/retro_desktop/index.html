@@ -88,20 +88,22 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: SizedBox(
-      height: <span class="hljs-number">150</span>,
-      child: RetroDesktopScrollArea(
-        controller: scroll,
-        semanticLabel: <span class="hljs-string">'Route stops'</span>,
-        child: ListView(
+    child: RetroDesktopSurface(
+      child: SizedBox(
+        height: <span class="hljs-number">150</span>,
+        child: RetroDesktopScrollArea(
           controller: scroll,
-          children: [
-            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> stop = <span class="hljs-number">1</span>; stop &lt;= <span class="hljs-number">12</span>; stop++)
-              Padding(
-                padding: <span class="hljs-keyword">const</span> EdgeInsets.symmetric(vertical: <span class="hljs-number">8</span>),
-                child: Text(<span class="hljs-string">'Stop <span class="hljs-subst">$stop</span>'</span>),
-              ),
-          ],
+          semanticLabel: <span class="hljs-string">'Route stops'</span>,
+          child: ListView(
+            controller: scroll,
+            children: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> stop = <span class="hljs-number">1</span>; stop &lt;= <span class="hljs-number">12</span>; stop++)
+                Padding(
+                  padding: <span class="hljs-keyword">const</span> EdgeInsets.symmetric(vertical: <span class="hljs-number">8</span>),
+                  child: Text(<span class="hljs-string">'Stop <span class="hljs-subst">$stop</span>'</span>),
+                ),
+            ],
+          ),
         ),
       ),
     ),

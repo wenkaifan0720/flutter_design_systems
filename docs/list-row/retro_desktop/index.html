@@ -82,11 +82,13 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: RetroDesktopListTile(
-      title: Text(<span class="hljs-string">'Route change'</span>),
-      semanticLabel: read ? <span class="hljs-string">'Route change, read'</span> : <span class="hljs-string">'Route change, unread'</span>,
-      subtitle: Text(read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>),
-      onPressed: () =&gt; setState(() =&gt; read = !read),
+    child: RetroDesktopSurface(
+      child: RetroDesktopListTile(
+        title: Text(<span class="hljs-string">'Route change'</span>),
+        semanticLabel: read ? <span class="hljs-string">'Route change, read'</span> : <span class="hljs-string">'Route change, unread'</span>,
+        subtitle: Text(read ? <span class="hljs-string">'Read'</span> : <span class="hljs-string">'Unread'</span>),
+        onPressed: () =&gt; setState(() =&gt; read = !read),
+      ),
     ),
   );
 }

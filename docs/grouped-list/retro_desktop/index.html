@@ -82,25 +82,27 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopListSection(
-            title: Text(<span class="hljs-string">'Delivery'</span>),
-            children: [
-              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> [<span class="hljs-string">'Email'</span>, <span class="hljs-string">'Post'</span>])
-                RetroDesktopListTile(
-                  title: Text(name),
-                  isFirst: name == <span class="hljs-string">'Email'</span>,
-                  onPressed: () =&gt; setState(() =&gt; channel = name),
-                ),
-            ],
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          Text(<span class="hljs-string">'Deliver by <span class="hljs-subst">$channel</span>'</span>),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopListSection(
+              title: Text(<span class="hljs-string">'Delivery'</span>),
+              children: [
+                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> [<span class="hljs-string">'Email'</span>, <span class="hljs-string">'Post'</span>])
+                  RetroDesktopListTile(
+                    title: Text(name),
+                    isFirst: name == <span class="hljs-string">'Email'</span>,
+                    onPressed: () =&gt; setState(() =&gt; channel = name),
+                  ),
+              ],
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            Text(<span class="hljs-string">'Deliver by <span class="hljs-subst">$channel</span>'</span>),
+          ],
+        ),
       ),
     ),
   );

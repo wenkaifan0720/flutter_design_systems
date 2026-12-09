@@ -83,22 +83,24 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">320</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopLinearProgressIndicator(
-          value: completed / <span class="hljs-number">4</span>,
-          label: Text(<span class="hljs-string">'Uploading files'</span>),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Uploaded <span class="hljs-subst">$completed</span> of 4 files'</span>),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        RetroDesktopButton(
-          Text(completed == <span class="hljs-number">4</span> ? <span class="hljs-string">'Start over'</span> : <span class="hljs-string">'Complete next file'</span>),
-          onPressed: () =&gt;
-              setState(() =&gt; completed = completed == <span class="hljs-number">4</span> ? <span class="hljs-number">1</span> : completed + <span class="hljs-number">1</span>),
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopLinearProgressIndicator(
+            value: completed / <span class="hljs-number">4</span>,
+            label: Text(<span class="hljs-string">'Uploading files'</span>),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'Uploaded <span class="hljs-subst">$completed</span> of 4 files'</span>),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          RetroDesktopButton(
+            Text(completed == <span class="hljs-number">4</span> ? <span class="hljs-string">'Start over'</span> : <span class="hljs-string">'Complete next file'</span>),
+            onPressed: () =&gt;
+                setState(() =&gt; completed = completed == <span class="hljs-number">4</span> ? <span class="hljs-number">1</span> : completed + <span class="hljs-number">1</span>),
+          ),
+        ],
+      ),
     ),
   );
 }

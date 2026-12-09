@@ -82,25 +82,27 @@
   <span class="hljs-built_in">int</span> zoom = <span class="hljs-number">100</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      RetroDesktopButtonGroup(
-        semanticLabel: <span class="hljs-string">'Zoom'</span>,
-        items: [
-          RetroDesktopButtonGroupItem(
-            label: <span class="hljs-string">'Out'</span>,
-            onPressed: zoom &gt; <span class="hljs-number">10</span> ? () =&gt; setState(() =&gt; zoom -= <span class="hljs-number">10</span>) : <span class="hljs-keyword">null</span>,
-          ),
-          RetroDesktopButtonGroupItem(
-            label: <span class="hljs-string">'In'</span>,
-            onPressed: () =&gt; setState(() =&gt; zoom += <span class="hljs-number">10</span>),
-          ),
-        ],
-      ),
-      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-      Text(<span class="hljs-string">'Zoom: <span class="hljs-subst">$zoom</span>%'</span>),
-    ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopButtonGroup(
+          semanticLabel: <span class="hljs-string">'Zoom'</span>,
+          items: [
+            RetroDesktopButtonGroupItem(
+              label: <span class="hljs-string">'Out'</span>,
+              onPressed: zoom &gt; <span class="hljs-number">10</span> ? () =&gt; setState(() =&gt; zoom -= <span class="hljs-number">10</span>) : <span class="hljs-keyword">null</span>,
+            ),
+            RetroDesktopButtonGroupItem(
+              label: <span class="hljs-string">'In'</span>,
+              onPressed: () =&gt; setState(() =&gt; zoom += <span class="hljs-number">10</span>),
+            ),
+          ],
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(<span class="hljs-string">'Zoom: <span class="hljs-subst">$zoom</span>%'</span>),
+      ],
+    ),
   );
 }
 

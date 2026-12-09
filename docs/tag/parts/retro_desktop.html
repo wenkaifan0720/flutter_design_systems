@@ -35,20 +35,22 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RetroDesktopTag(
-          Text(published ? <span class="hljs-string">'Published'</span> : <span class="hljs-string">'Draft'</span>),
-          icon: Icon(RetroDesktopGlyphs.tag),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        RetroDesktopButton(
-          Text(published ? <span class="hljs-string">'Return to draft'</span> : <span class="hljs-string">'Publish'</span>),
-          onPressed: () =&gt; setState(() =&gt; published = !published),
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RetroDesktopTag(
+            Text(published ? <span class="hljs-string">'Published'</span> : <span class="hljs-string">'Draft'</span>),
+            icon: Icon(RetroDesktopGlyphs.tag),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          RetroDesktopButton(
+            Text(published ? <span class="hljs-string">'Return to draft'</span> : <span class="hljs-string">'Publish'</span>),
+            onPressed: () =&gt; setState(() =&gt; published = !published),
+          ),
+        ],
+      ),
     ),
   );
 }

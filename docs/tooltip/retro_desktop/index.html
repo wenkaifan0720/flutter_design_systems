@@ -81,11 +81,13 @@
   <span class="hljs-built_in">bool</span> saved = <span class="hljs-keyword">false</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; RetroDesktopTooltip(
-    message: saved ? <span class="hljs-string">'Remove from Saved files'</span> : <span class="hljs-string">'Keep in Saved files'</span>,
-    child: RetroDesktopButton(
-      Text(saved ? <span class="hljs-string">'Remove bookmark'</span> : <span class="hljs-string">'Bookmark'</span>),
-      onPressed: () =&gt; setState(() =&gt; saved = !saved),
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: RetroDesktopTooltip(
+      message: saved ? <span class="hljs-string">'Remove from Saved files'</span> : <span class="hljs-string">'Keep in Saved files'</span>,
+      child: RetroDesktopButton(
+        Text(saved ? <span class="hljs-string">'Remove bookmark'</span> : <span class="hljs-string">'Bookmark'</span>),
+        onPressed: () =&gt; setState(() =&gt; saved = !saved),
+      ),
     ),
   );
 }

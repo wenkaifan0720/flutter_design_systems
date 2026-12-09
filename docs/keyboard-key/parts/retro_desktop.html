@@ -37,25 +37,27 @@
   <span class="hljs-built_in">int</span> count = <span class="hljs-number">0</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; CallbackShortcuts(
-    bindings: {reset: () =&gt; setState(() =&gt; count = <span class="hljs-number">0</span>)},
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopButton(
-          Text(<span class="hljs-string">'Count one'</span>),
-          onPressed: () =&gt; setState(() =&gt; count++),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        <span class="hljs-keyword">const</span> Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: <span class="hljs-number">8</span>,
-          children: [RetroDesktopKbd(<span class="hljs-string">'Esc'</span>), Text(<span class="hljs-string">'Reset count'</span>)],
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Count: <span class="hljs-subst">$count</span>'</span>),
-      ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: CallbackShortcuts(
+      bindings: {reset: () =&gt; setState(() =&gt; count = <span class="hljs-number">0</span>)},
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopButton(
+            Text(<span class="hljs-string">'Count one'</span>),
+            onPressed: () =&gt; setState(() =&gt; count++),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          <span class="hljs-keyword">const</span> Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: <span class="hljs-number">8</span>,
+            children: [RetroDesktopKbd(<span class="hljs-string">'Esc'</span>), Text(<span class="hljs-string">'Reset count'</span>)],
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'Count: <span class="hljs-subst">$count</span>'</span>),
+        ],
+      ),
     ),
   );
 }

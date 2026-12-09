@@ -83,19 +83,21 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopSlider(
-          value: volume,
-          max: <span class="hljs-number">100</span>,
-          divisions: <span class="hljs-number">20</span>,
-          label: Text(<span class="hljs-string">'Volume'</span>),
-          onChanged: (next) =&gt; setState(() =&gt; volume = next),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Volume <span class="hljs-subst">${volume.round()}</span>%'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopSlider(
+            value: volume,
+            max: <span class="hljs-number">100</span>,
+            divisions: <span class="hljs-number">20</span>,
+            label: Text(<span class="hljs-string">'Volume'</span>),
+            onChanged: (next) =&gt; setState(() =&gt; volume = next),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'Volume <span class="hljs-subst">${volume.round()}</span>%'</span>),
+        ],
+      ),
     ),
   );
 }

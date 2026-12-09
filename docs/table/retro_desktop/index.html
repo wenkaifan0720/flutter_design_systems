@@ -82,27 +82,29 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">760</span>),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopTable(
-            columns: <span class="hljs-keyword">const</span> [
-              RetroDesktopTableColumn(<span class="hljs-string">'Item'</span>),
-              RetroDesktopTableColumn(<span class="hljs-string">'Cost'</span>, figures: <span class="hljs-keyword">true</span>, end: <span class="hljs-keyword">true</span>),
-            ],
-            rows: [
-              [<span class="hljs-string">'Paper'</span>, doubleOrder ? <span class="hljs-string">'£8'</span> : <span class="hljs-string">'£4'</span>],
-              [<span class="hljs-string">'Ink'</span>, doubleOrder ? <span class="hljs-string">'£14'</span> : <span class="hljs-string">'£7'</span>],
-            ],
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(doubleOrder ? <span class="hljs-string">'One order'</span> : <span class="hljs-string">'Two orders'</span>),
-            onPressed: () =&gt; setState(() =&gt; doubleOrder = !doubleOrder),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopTable(
+              columns: <span class="hljs-keyword">const</span> [
+                RetroDesktopTableColumn(<span class="hljs-string">'Item'</span>),
+                RetroDesktopTableColumn(<span class="hljs-string">'Cost'</span>, figures: <span class="hljs-keyword">true</span>, end: <span class="hljs-keyword">true</span>),
+              ],
+              rows: [
+                [<span class="hljs-string">'Paper'</span>, doubleOrder ? <span class="hljs-string">'£8'</span> : <span class="hljs-string">'£4'</span>],
+                [<span class="hljs-string">'Ink'</span>, doubleOrder ? <span class="hljs-string">'£14'</span> : <span class="hljs-string">'£7'</span>],
+              ],
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(doubleOrder ? <span class="hljs-string">'One order'</span> : <span class="hljs-string">'Two orders'</span>),
+              onPressed: () =&gt; setState(() =&gt; doubleOrder = !doubleOrder),
+            ),
+          ],
+        ),
       ),
     ),
   );

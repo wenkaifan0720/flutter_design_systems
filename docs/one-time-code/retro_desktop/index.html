@@ -84,17 +84,19 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopInputOtp(
-          labelText: <span class="hljs-string">'Verification code'</span>,
-          length: <span class="hljs-number">4</span>,
-          onChanged: (value) =&gt; setState(() =&gt; digits = value.length),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(digits == <span class="hljs-number">4</span> ? <span class="hljs-string">'Code complete'</span> : <span class="hljs-string">'Digits entered: <span class="hljs-subst">$digits</span> of 4'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopInputOtp(
+            labelText: <span class="hljs-string">'Verification code'</span>,
+            length: <span class="hljs-number">4</span>,
+            onChanged: (value) =&gt; setState(() =&gt; digits = value.length),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(digits == <span class="hljs-number">4</span> ? <span class="hljs-string">'Code complete'</span> : <span class="hljs-string">'Digits entered: <span class="hljs-subst">$digits</span> of 4'</span>),
+        ],
+      ),
     ),
   );
 }

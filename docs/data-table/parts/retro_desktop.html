@@ -54,11 +54,13 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">620</span>),
-    child: SingleChildScrollView(
-      child: RetroDesktopDataTable&lt;(<span class="hljs-built_in">String</span>, <span class="hljs-built_in">int</span>)&gt;(
-        controller: stock,
-        cellText: (item, column) =&gt;
-            column.id == <span class="hljs-string">'item'</span> ? item.$<span class="hljs-number">1</span> : <span class="hljs-string">'<span class="hljs-subst">${item.$<span class="hljs-number">2</span>}</span>'</span>,
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: RetroDesktopDataTable&lt;(<span class="hljs-built_in">String</span>, <span class="hljs-built_in">int</span>)&gt;(
+          controller: stock,
+          cellText: (item, column) =&gt;
+              column.id == <span class="hljs-string">'item'</span> ? item.$<span class="hljs-number">1</span> : <span class="hljs-string">'<span class="hljs-subst">${item.$<span class="hljs-number">2</span>}</span>'</span>,
+        ),
       ),
     ),
   );

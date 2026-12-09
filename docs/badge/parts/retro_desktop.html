@@ -35,20 +35,22 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Inbox'</span>),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        RetroDesktopBadge(unread, semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$unread</span> unread messages'</span>),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        RetroDesktopButton(
-          Text(unread == <span class="hljs-number">0</span> ? <span class="hljs-string">'Reset inbox'</span> : <span class="hljs-string">'Mark one read'</span>),
-          onPressed: () =&gt;
-              setState(() =&gt; unread = unread == <span class="hljs-number">0</span> ? <span class="hljs-number">3</span> : unread - <span class="hljs-number">1</span>),
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Inbox'</span>),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          RetroDesktopBadge(unread, semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$unread</span> unread messages'</span>),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          RetroDesktopButton(
+            Text(unread == <span class="hljs-number">0</span> ? <span class="hljs-string">'Reset inbox'</span> : <span class="hljs-string">'Mark one read'</span>),
+            onPressed: () =&gt;
+                setState(() =&gt; unread = unread == <span class="hljs-number">0</span> ? <span class="hljs-number">3</span> : unread - <span class="hljs-number">1</span>),
+          ),
+        ],
+      ),
     ),
   );
 }

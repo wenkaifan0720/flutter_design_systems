@@ -84,21 +84,23 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopTextField(
-          labelText: <span class="hljs-string">'Draft title'</span>,
-          onChanged: (value) =&gt; setState(() =&gt; title = value.trim()),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(
-          title.isEmpty ? <span class="hljs-string">'Untitled'</span> : title,
-          maxLines: <span class="hljs-number">3</span>,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopTextField(
+            labelText: <span class="hljs-string">'Draft title'</span>,
+            onChanged: (value) =&gt; setState(() =&gt; title = value.trim()),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(
+            title.isEmpty ? <span class="hljs-string">'Untitled'</span> : title,
+            maxLines: <span class="hljs-number">3</span>,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     ),
   );
 }

@@ -35,25 +35,27 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RetroDesktopAvatarGroup(
-          children: [
-            <span class="hljs-keyword">const</span> RetroDesktopAvatar(<span class="hljs-string">'AL'</span>, name: <span class="hljs-string">'Ana Lee'</span>),
-            <span class="hljs-keyword">const</span> RetroDesktopAvatar(<span class="hljs-string">'JR'</span>, name: <span class="hljs-string">'Jo Ray'</span>),
-            <span class="hljs-keyword">if</span> (invited) <span class="hljs-keyword">const</span> RetroDesktopAvatar(<span class="hljs-string">'KY'</span>, name: <span class="hljs-string">'Kim Yu'</span>),
-          ],
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(invited ? <span class="hljs-string">'Ana Lee, Jo Ray, Kim Yu'</span> : <span class="hljs-string">'Ana Lee, Jo Ray'</span>),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        RetroDesktopButton(
-          Text(invited ? <span class="hljs-string">'Remove Kim'</span> : <span class="hljs-string">'Invite Kim'</span>),
-          onPressed: () =&gt; setState(() =&gt; invited = !invited),
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RetroDesktopAvatarGroup(
+            children: [
+              <span class="hljs-keyword">const</span> RetroDesktopAvatar(<span class="hljs-string">'AL'</span>, name: <span class="hljs-string">'Ana Lee'</span>),
+              <span class="hljs-keyword">const</span> RetroDesktopAvatar(<span class="hljs-string">'JR'</span>, name: <span class="hljs-string">'Jo Ray'</span>),
+              <span class="hljs-keyword">if</span> (invited) <span class="hljs-keyword">const</span> RetroDesktopAvatar(<span class="hljs-string">'KY'</span>, name: <span class="hljs-string">'Kim Yu'</span>),
+            ],
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(invited ? <span class="hljs-string">'Ana Lee, Jo Ray, Kim Yu'</span> : <span class="hljs-string">'Ana Lee, Jo Ray'</span>),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          RetroDesktopButton(
+            Text(invited ? <span class="hljs-string">'Remove Kim'</span> : <span class="hljs-string">'Invite Kim'</span>),
+            onPressed: () =&gt; setState(() =&gt; invited = !invited),
+          ),
+        ],
+      ),
     ),
   );
 }

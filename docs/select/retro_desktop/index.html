@@ -84,22 +84,24 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopSelect&lt;<span class="hljs-built_in">String</span>&gt;(
-          labelText: <span class="hljs-string">'Paper size'</span>,
-          value: paper,
-          options: <span class="hljs-keyword">const</span> [
-            RetroDesktopOption(<span class="hljs-string">'A4'</span>, <span class="hljs-string">'A4'</span>),
-            RetroDesktopOption(<span class="hljs-string">'A5'</span>, <span class="hljs-string">'A5'</span>),
-            RetroDesktopOption(<span class="hljs-string">'Letter'</span>, <span class="hljs-string">'Letter'</span>),
-          ],
-          onChanged: (value) =&gt; setState(() =&gt; paper = value),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Print on <span class="hljs-subst">$paper</span>'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopSelect&lt;<span class="hljs-built_in">String</span>&gt;(
+            labelText: <span class="hljs-string">'Paper size'</span>,
+            value: paper,
+            options: <span class="hljs-keyword">const</span> [
+              RetroDesktopOption(<span class="hljs-string">'A4'</span>, <span class="hljs-string">'A4'</span>),
+              RetroDesktopOption(<span class="hljs-string">'A5'</span>, <span class="hljs-string">'A5'</span>),
+              RetroDesktopOption(<span class="hljs-string">'Letter'</span>, <span class="hljs-string">'Letter'</span>),
+            ],
+            onChanged: (value) =&gt; setState(() =&gt; paper = value),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'Print on <span class="hljs-subst">$paper</span>'</span>),
+        ],
+      ),
     ),
   );
 }

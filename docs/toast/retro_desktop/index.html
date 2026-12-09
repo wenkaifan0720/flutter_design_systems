@@ -81,10 +81,12 @@
   <span class="hljs-built_in">int</span> revision = <span class="hljs-number">0</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; RetroDesktopButton(
-    Text(<span class="hljs-string">'Save draft'</span>),
-    onPressed: () =&gt;
-        showRetroDesktopSnackBar(context, <span class="hljs-string">'Revision <span class="hljs-subst">${++revision}</span> saved'</span>),
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: RetroDesktopButton(
+      Text(<span class="hljs-string">'Save draft'</span>),
+      onPressed: () =&gt;
+          showRetroDesktopSnackBar(context, <span class="hljs-string">'Revision <span class="hljs-subst">${++revision}</span> saved'</span>),
+    ),
   );
 }
 

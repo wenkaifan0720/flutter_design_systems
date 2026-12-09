@@ -45,11 +45,13 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: SingleChildScrollView(
-      child: RetroDesktopTreeView&lt;<span class="hljs-built_in">String</span>&gt;(
-        semanticLabel: <span class="hljs-string">'Folders'</span>,
-        controller: folders,
-        labelOf: (folder) =&gt; folder,
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: RetroDesktopTreeView&lt;<span class="hljs-built_in">String</span>&gt;(
+          semanticLabel: <span class="hljs-string">'Folders'</span>,
+          controller: folders,
+          labelOf: (folder) =&gt; folder,
+        ),
       ),
     ),
   );

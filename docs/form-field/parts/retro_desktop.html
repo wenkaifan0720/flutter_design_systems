@@ -37,13 +37,15 @@
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">400</span>),
     child: SingleChildScrollView(
-      child: RetroDesktopFormField(
-        labelText: <span class="hljs-string">'Project name'</span>,
-        helperText: <span class="hljs-string">'For example, Field notes.'</span>,
-        errorText: tooShort ? <span class="hljs-string">'Use at least two letters.'</span> : <span class="hljs-keyword">null</span>,
-        child: RetroDesktopTextField(
-          onChanged: (value) =&gt;
-              setState(() =&gt; tooShort = value.trim().length == <span class="hljs-number">1</span>),
+      child: RetroDesktopSurface(
+        child: RetroDesktopFormField(
+          labelText: <span class="hljs-string">'Project name'</span>,
+          helperText: <span class="hljs-string">'For example, Field notes.'</span>,
+          errorText: tooShort ? <span class="hljs-string">'Use at least two letters.'</span> : <span class="hljs-keyword">null</span>,
+          child: RetroDesktopTextField(
+            onChanged: (value) =&gt;
+                setState(() =&gt; tooShort = value.trim().length == <span class="hljs-number">1</span>),
+          ),
         ),
       ),
     ),

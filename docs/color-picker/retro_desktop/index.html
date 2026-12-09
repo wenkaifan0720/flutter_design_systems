@@ -88,19 +88,21 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">320</span>),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RetroDesktopColorPicker(controller: color),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          ListenableBuilder(
-            listenable: color,
-            builder: (context, _) =&gt; Text(
-              <span class="hljs-string">"Colour: #<span class="hljs-subst">${(color.color.toARGB32() &amp; <span class="hljs-number">0xffffff</span>).toRadixString(<span class="hljs-number">16</span>).padLeft(<span class="hljs-number">6</span>, <span class="hljs-string">'0'</span>).toUpperCase()}</span>"</span>,
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetroDesktopColorPicker(controller: color),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            ListenableBuilder(
+              listenable: color,
+              builder: (context, _) =&gt; Text(
+                <span class="hljs-string">"Colour: #<span class="hljs-subst">${(color.color.toARGB32() &amp; <span class="hljs-number">0xffffff</span>).toRadixString(<span class="hljs-number">16</span>).padLeft(<span class="hljs-number">6</span>, <span class="hljs-string">'0'</span>).toUpperCase()}</span>"</span>,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

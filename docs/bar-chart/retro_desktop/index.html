@@ -90,24 +90,26 @@
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; SingleChildScrollView(
-    child: ConstrainedBox(
-      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · monthly orders'</span>),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopBarChart(
-            labels: months,
-            series: [RetroDesktopChartSeries(<span class="hljs-string">'Orders'</span>, orders)],
-            semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$period</span> monthly orders'</span>,
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(alternate ? <span class="hljs-string">'Show Q1'</span> : <span class="hljs-string">'Show Q2'</span>),
-            onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: ConstrainedBox(
+        constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · monthly orders'</span>),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopBarChart(
+              labels: months,
+              series: [RetroDesktopChartSeries(<span class="hljs-string">'Orders'</span>, orders)],
+              semanticLabel: <span class="hljs-string">'<span class="hljs-subst">$period</span> monthly orders'</span>,
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(alternate ? <span class="hljs-string">'Show Q1'</span> : <span class="hljs-string">'Show Q2'</span>),
+              onPressed: () =&gt; setState(() =&gt; alternate = !alternate),
+            ),
+          ],
+        ),
       ),
     ),
   );

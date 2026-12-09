@@ -84,23 +84,25 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">520</span>),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RetroDesktopStepProgress(
-            count: steps.length,
-            currentStep: step,
-            name: <span class="hljs-string">'Checkout'</span>,
-          ),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          Text(<span class="hljs-string">'Step <span class="hljs-subst">${step + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">${steps[step]}</span>'</span>),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          RetroDesktopButton(
-            Text(step == steps.length - <span class="hljs-number">1</span> ? <span class="hljs-string">'Start again'</span> : <span class="hljs-string">'Continue'</span>),
-            onPressed: () =&gt; setState(() =&gt; step = (step + <span class="hljs-number">1</span>) % steps.length),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetroDesktopStepProgress(
+              count: steps.length,
+              currentStep: step,
+              name: <span class="hljs-string">'Checkout'</span>,
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            Text(<span class="hljs-string">'Step <span class="hljs-subst">${step + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">${steps[step]}</span>'</span>),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            RetroDesktopButton(
+              Text(step == steps.length - <span class="hljs-number">1</span> ? <span class="hljs-string">'Start again'</span> : <span class="hljs-string">'Continue'</span>),
+              onPressed: () =&gt; setState(() =&gt; step = (step + <span class="hljs-number">1</span>) % steps.length),
+            ),
+          ],
+        ),
       ),
     ),
   );

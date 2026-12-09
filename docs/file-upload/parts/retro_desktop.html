@@ -45,12 +45,14 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">400</span>),
-    child: SingleChildScrollView(
-      child: RetroDesktopFileUpload(
-        semanticLabel: <span class="hljs-string">'Attachment'</span>,
-        onChoose: chooseFile,
-        files: [<span class="hljs-keyword">if</span> (attachment <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> file?) file.name],
-        onRemove: (_) =&gt; setState(() =&gt; attachment = <span class="hljs-keyword">null</span>),
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: RetroDesktopFileUpload(
+          semanticLabel: <span class="hljs-string">'Attachment'</span>,
+          onChoose: chooseFile,
+          files: [<span class="hljs-keyword">if</span> (attachment <span class="hljs-keyword">case</span> <span class="hljs-keyword">final</span> file?) file.name],
+          onRemove: (_) =&gt; setState(() =&gt; attachment = <span class="hljs-keyword">null</span>),
+        ),
       ),
     ),
   );

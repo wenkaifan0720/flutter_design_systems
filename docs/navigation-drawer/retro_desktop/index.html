@@ -95,21 +95,24 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">680</span>),
-    child: Column(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: RetroDesktopNavigationDrawer(
-              items: destinations,
-              selectedIndex: selected,
-              onDestinationSelected: (next) =&gt; setState(() =&gt; selected = next),
+    child: RetroDesktopSurface(
+      child: Column(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: RetroDesktopNavigationDrawer(
+                items: destinations,
+                selectedIndex: selected,
+                onDestinationSelected: (next) =&gt;
+                    setState(() =&gt; selected = next),
+              ),
             ),
           ),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">8</span>),
-        Text(selected == <span class="hljs-number">0</span> ? <span class="hljs-string">'Home page'</span> : <span class="hljs-string">'Search page'</span>),
-      ],
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">8</span>),
+          Text(selected == <span class="hljs-number">0</span> ? <span class="hljs-string">'Home page'</span> : <span class="hljs-string">'Search page'</span>),
+        ],
+      ),
     ),
   );
 }

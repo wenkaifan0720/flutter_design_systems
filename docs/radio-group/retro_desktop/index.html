@@ -84,21 +84,23 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopRadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
-          labelText: <span class="hljs-string">'Delivery method'</span>,
-          value: delivery,
-          options: <span class="hljs-keyword">const</span> [
-            RetroDesktopRadio(<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Pickup'</span>),
-            RetroDesktopRadio(<span class="hljs-string">'Courier'</span>, <span class="hljs-string">'Courier'</span>),
-          ],
-          onChanged: (value) =&gt; setState(() =&gt; delivery = value),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(<span class="hljs-string">'Delivery: <span class="hljs-subst">$delivery</span>'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopRadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
+            labelText: <span class="hljs-string">'Delivery method'</span>,
+            value: delivery,
+            options: <span class="hljs-keyword">const</span> [
+              RetroDesktopRadio(<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Pickup'</span>),
+              RetroDesktopRadio(<span class="hljs-string">'Courier'</span>, <span class="hljs-string">'Courier'</span>),
+            ],
+            onChanged: (value) =&gt; setState(() =&gt; delivery = value),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(<span class="hljs-string">'Delivery: <span class="hljs-subst">$delivery</span>'</span>),
+        ],
+      ),
     ),
   );
 }

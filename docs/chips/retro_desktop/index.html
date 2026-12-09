@@ -81,17 +81,19 @@
   <span class="hljs-built_in">bool</span> savedOnly = <span class="hljs-keyword">false</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      RetroDesktopChip(
-        Text(<span class="hljs-string">'Saved'</span>),
-        selected: savedOnly,
-        onPressed: () =&gt; setState(() =&gt; savedOnly = !savedOnly),
-      ),
-      <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-      Text(savedOnly ? <span class="hljs-string">'Field notes'</span> : <span class="hljs-string">'Field notes · Reading list'</span>),
-    ],
+  Widget build(BuildContext context) =&gt; RetroDesktopSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RetroDesktopChip(
+          Text(<span class="hljs-string">'Saved'</span>),
+          selected: savedOnly,
+          onPressed: () =&gt; setState(() =&gt; savedOnly = !savedOnly),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(savedOnly ? <span class="hljs-string">'Field notes'</span> : <span class="hljs-string">'Field notes · Reading list'</span>),
+      ],
+    ),
   );
 }
 

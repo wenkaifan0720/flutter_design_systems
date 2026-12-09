@@ -36,29 +36,31 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">460</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopMenuBar(
-          menus: [
-            RawMenuEntry(
-              label: <span class="hljs-string">'Edit'</span>,
-              children: [
-                RawMenuEntry(
-                  label: <span class="hljs-string">'Mark reviewed'</span>,
-                  onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">true</span>),
-                ),
-                RawMenuEntry(
-                  label: <span class="hljs-string">'Clear review'</span>,
-                  onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">false</span>),
-                ),
-              ],
-            ),
-          ],
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        Text(reviewed ? <span class="hljs-string">'Reviewed'</span> : <span class="hljs-string">'Draft'</span>),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopMenuBar(
+            menus: [
+              RawMenuEntry(
+                label: <span class="hljs-string">'Edit'</span>,
+                children: [
+                  RawMenuEntry(
+                    label: <span class="hljs-string">'Mark reviewed'</span>,
+                    onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">true</span>),
+                  ),
+                  RawMenuEntry(
+                    label: <span class="hljs-string">'Clear review'</span>,
+                    onPressed: () =&gt; setState(() =&gt; reviewed = <span class="hljs-keyword">false</span>),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Text(reviewed ? <span class="hljs-string">'Reviewed'</span> : <span class="hljs-string">'Draft'</span>),
+        ],
+      ),
     ),
   );
 }
