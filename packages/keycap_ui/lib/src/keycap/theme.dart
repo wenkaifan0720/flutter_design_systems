@@ -303,7 +303,10 @@ class KeycapColors with Diagnosticable {
     // A note's ink: the ocean's teal, apart from the cobalt key's words.
     info: Color(0xFF4AA5AF),
     hairline: Color(0x14FFFFFF),
-    edge: Color(0x24FFFFFF),
+    // A third of white: the edge of a key, a well or a panel stands 3:1 from
+    // the case, so a checkbox, a switch's slot and a field read by night as
+    // they do by day.
+    edge: Color(0x5CFFFFFF),
     focus: Color(0xFF8DA7F2),
     shadow: Color(0xFF000000),
     backlight: Color(0x592F59CF),

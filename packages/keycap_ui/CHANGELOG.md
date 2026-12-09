@@ -1,3 +1,11 @@
+## 5.1.0
+
+- By night an open list's highlighted row (a menu, a select, a combobox, an action sheet, the command palette) stands
+  on a plate a step lighter than the panel. Before, it was 6 levels off the panel and hover, focus and press were hard
+  to see. A shortcut at the row's end keeps 4.5:1 on it.
+- By night the edge round a key, a well and a panel is lighter (`KeycapColors.dark.edge` is a third of white), so a
+  checkbox, a switch's slot and a field stand 3:1 from the case, as Material's outlines do. They were under 2.2:1.
+
 ## 5.0.2
 
 - A row on a page darkens further while it is held, so the press reads at a glance (`KeycapColors.pagePressed` is a
