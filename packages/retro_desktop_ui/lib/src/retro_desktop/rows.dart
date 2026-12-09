@@ -66,7 +66,10 @@ class _RowFrame extends StatelessWidget {
     Widget draw(Set<WidgetState> states) {
       // Held, a row shows the press as the appearance's buttons do: Platinum a
       // darker fill, Chisel a sunken two-step bevel over the row, its words
-      // unmoved. A chosen row keeps the highlight.
+      // unmoved. A chosen row keeps the highlight. By night the row stands on
+      // the window's lighter grey, and graphite's steps sit closer together
+      // than the day's greys: the held fill goes a step past the buttons'
+      // pressed grey, toward the bevel's shade, so it reads as the day's does.
       final held = states.contains(WidgetState.pressed) && !selected;
       final face = retroDesktopSurface(
         states: states,
@@ -81,7 +84,7 @@ class _RowFrame extends StatelessWidget {
                   ? c.highlight
                   : held && !t.chisel
                   ? (c.brightness == Brightness.dark
-                        ? c.platinumLight
+                        ? Color.lerp(c.platinumDark, c.bevelDark, .5)!
                         : c.platinumDark)
                   : const Color(0x00000000),
             ),

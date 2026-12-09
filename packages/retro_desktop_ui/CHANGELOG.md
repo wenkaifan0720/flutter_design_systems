@@ -1,3 +1,10 @@
+## 5.1.0
+
+- By night a list row darkens while it is held, as by day. Before, the held row took the window's own grey and nothing
+  changed.
+- By night a split view's bar shows its sides and its grip in the control line's grey, 3:1 from the window. They were
+  under 2:1.
+
 ## 5.0.2
 
 - A place in the app shell's strip, rail or sidebar shows the keyboard's focus: the ring inside the place, as a folder
