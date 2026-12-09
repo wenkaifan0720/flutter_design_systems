@@ -3,6 +3,7 @@
 // box and on a page's dot, and a switch that faded through a grey on its way
 // from one ink to the other.
 import 'package:brutal_ui/brutal_parts.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'state_paint.dart';
@@ -452,5 +453,31 @@ void main() {
         left = now;
       }
     });
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      "a reorderable row's grip shows the keys (${brightness.name})",
+      (tester) async {
+        await _show(
+          tester,
+          BrutalReorderableList<String>(
+            items: const ['Park', 'Market'],
+            labelOf: (stop) => stop,
+            onReorder: (from, to) {},
+            itemBuilder: (context, stop) => Text(stop),
+          ),
+          brightness: brightness,
+        );
+        // A row of words has one Tab stop: its grip.
+        final list = find.byType(BrutalReorderableList<String>);
+        final rest = await paintOf(tester, list);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final keyed = (await paintOf(tester, list)).since(rest);
+        // The grip is a small part of the list: its mark, not a share of it.
+        expect(keyed.over24, greaterThan(40), reason: '$keyed');
+      },
+    );
   }
 }

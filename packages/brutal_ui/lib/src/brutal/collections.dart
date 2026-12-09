@@ -968,15 +968,24 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    reorder.handle(
-                      SizedBox(
-                        width: 48,
-                        height: rowHeight,
-                        child: brutalGlyph(
-                          context,
-                          RawGlyph.dragHandle,
-                          size: layered.iconSize ?? 20,
-                          color: c.textMuted,
+                    // The grip is the row's second Tab stop: the keyboard's
+                    // bar stands inside its lower edge, as in any cell.
+                    reorder.buildHandle(
+                      (context, states, _) => CustomPaint(
+                        foregroundPainter: states.contains(WidgetState.focused)
+                            ? BrutalInsetFocusPainter(c.foreground)
+                            : null,
+                        child: SizedBox(
+                          width: 48,
+                          height: rowHeight,
+                          child: brutalGlyph(
+                            context,
+                            RawGlyph.dragHandle,
+                            size: layered.iconSize ?? 20,
+                            color: states.contains(WidgetState.focused)
+                                ? c.foreground
+                                : c.textMuted,
+                          ),
                         ),
                       ),
                     ),

@@ -12,6 +12,8 @@
   press.
 - A switch cuts from one ink to the other and only its thumb moves: it no longer fades through a grey on the way. A
   quick tap on a switch or a checkbox turns it over once; it turned back for a moment before it settled.
+- The grip of a reorderable list's row shows the keyboard's bar inside its lower edge, as any cell does. The row's Tab
+  stop showed nothing.
 
 ## 5.0.0
 
