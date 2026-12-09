@@ -3,7 +3,8 @@
 - A subtle part shows the pointer on the page. A table's row and heading, a page's number, a list's row, a tree's
   row, a tab, a subtle button and the rest take Fluent's `subtleBackgroundHover` and `subtleBackgroundPressed` as
   the steps they are from white, laid over what stands under them: Fluent's grey on a card, as before, and the same
-  step darker on the page. Before, the hover grey was the web page's own #F5F5F5 and did not show there.
+  step darker on the page. Before, the hover grey was the web page's own #F5F5F5 and did not show there. A chosen row, tab or page
+  number draws as before: Fluent's own tokens, lighter under the pointer.
 - A calendar's day takes Fluent's calendar tints: `brandBackgroundInvertedHover` under the pointer,
   `brandBackgroundInvertedPressed` pressed, and the chosen day `brandBackgroundInvertedSelected`, a step deeper,
   each with the static ink, as Fluent's CalendarDayGrid draws them. A date range's days take the same under the

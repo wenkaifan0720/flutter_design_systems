@@ -165,6 +165,18 @@ void main() {
       expect(past.missing, isFalse, reason: 'press past the pointer: $past');
     });
 
+    testWidgets("the page's own number answers the pointer too ($by)", (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        Fluent2Pagination(page: 1, pages: 5, onChanged: (_) {}),
+        brightness: brightness,
+      );
+      final (under, _, _) = await _touched(tester, find.text('1'));
+      expect(under.missing, isFalse, reason: 'pointer: $under');
+    });
+
     testWidgets("a calendar's day takes Fluent's tints under the pointer and "
         'a press ($by)', (tester) async {
       await _show(tester, _calendar(), brightness: brightness);
