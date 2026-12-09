@@ -9,6 +9,10 @@
   hatch of the ink's own colour did not show.
 - A reorderable row's grip shows the keyboard's focus: a short pencil zigzag under it, as under a glyph key's
   glyph. Tab reached the grip before and nothing showed.
+- A text field with no label shows the focus its first Tab brings, whatever came before. After a pointer's press on
+  a page since left, on a page with no other control, the field missed the key that brought the focus and showed
+  only its caret until the next key. `SketchFocusShown`, which watches the focus of an input group, a number field,
+  a combobox, a tag input and the command palette's field, hears that key too.
 
 ## 5.0.0
 

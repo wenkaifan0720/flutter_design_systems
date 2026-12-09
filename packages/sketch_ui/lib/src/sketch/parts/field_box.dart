@@ -457,13 +457,16 @@ class SketchFocusShown extends StatefulWidget {
 
 class _SketchFocusShownState extends State<SketchFocusShown> {
   bool _shown = false;
-  late final RawFocusShown _watch = RawFocusShown((shown) {
-    if (mounted && shown != _shown) setState(() => _shown = shown);
-  });
+  // Made with the watcher, not at the node's first focus: it hears which
+  // input came last from then on, the key that brings the focus too.
+  late final RawFocusShown _watch;
 
   @override
   void initState() {
     super.initState();
+    _watch = RawFocusShown((shown) {
+      if (mounted && shown != _shown) setState(() => _shown = shown);
+    });
     widget.node.addListener(_changed);
   }
 
