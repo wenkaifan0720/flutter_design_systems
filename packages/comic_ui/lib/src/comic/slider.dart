@@ -310,7 +310,11 @@ class _ComicSliderState extends State<ComicSlider> {
               enabled: live,
               focusNode: _focus,
               mouseCursor: _cursor(thumb: false),
-              onFocusChange: _focusShown.onFocusChange,
+              onFocusChange: (focused) {
+                _focusShown.onFocusChange(focused);
+                // The node says whether it holds the focus.
+                if (mounted) setState(() {});
+              },
               onShowHoverHighlight: (value) => setState(() => _hovered = value),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -389,6 +393,14 @@ class _ComicSliderState extends State<ComicSlider> {
       label: ComicFieldLabel.unsaid(context, widget.label),
       value: _words(widget.value),
       enabled: live,
+      // It says it takes the focus and whether it holds it, and takes it when
+      // a screen reader or the browser's Tab gives it to its node, as
+      // ui_core's sliders do: on the web the browser's focus lands on the
+      // node, and without this the slider was two Tab stops, one of them
+      // with no pop.
+      focusable: live,
+      focused: live && _focus.hasFocus,
+      onFocus: live ? _focus.requestFocus : null,
       increasedValue: live ? _words(_snap(widget.value + _step)) : null,
       decreasedValue: live ? _words(_snap(widget.value - _step)) : null,
       onIncrease: live ? () => _stepBy(_step) : null,

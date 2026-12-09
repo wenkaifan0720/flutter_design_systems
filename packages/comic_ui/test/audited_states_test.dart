@@ -1,6 +1,9 @@
 // What the audit of 5.0.1 found faint or missing under the pointer: the even tint on a button, a chip, a tab and the
 // rest, and nothing on a menu bar's name or a tree's row. The tint stays even: no screen behind words in any state.
+import 'dart:ui' show Tristate;
+
 import 'package:comic_ui/comic_parts.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -270,4 +273,39 @@ void main() {
       },
     );
   }
+  testWidgets('a slider says it takes the focus, and takes it from its node', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _show(
+      tester,
+      ComicSlider(value: .4, onChanged: (_) {}, label: 'Volume'),
+    );
+    // The slider's node stands inside the slider, under its words.
+    final slider = find.descendant(
+      of: find.byType(ComicSlider),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Semantics && (widget.properties.slider ?? false),
+      ),
+    );
+    final node = tester.getSemantics(slider);
+    // The node as a screen reader and the browser get it: merged.
+    final said = node.getSemanticsData();
+    expect(said.flagsCollection.isFocused, Tristate.isFalse);
+    expect(said.hasAction(SemanticsAction.focus), isTrue);
+    // What the browser's Tab on the node's element sends.
+    tester.platformDispatcher.onSemanticsActionEvent!(
+      SemanticsActionEvent(
+        type: SemanticsAction.focus,
+        nodeId: node.id,
+        viewId: tester.view.viewId,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(slider).getSemanticsData().flagsCollection.isFocused,
+      Tristate.isTrue,
+    );
+    handle.dispose();
+  });
 }

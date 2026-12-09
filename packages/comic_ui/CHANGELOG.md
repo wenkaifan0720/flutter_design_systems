@@ -9,6 +9,8 @@
   does. They showed nothing.
 - The grip of a reorderable list's row pops inside its row while the keyboard holds it. The row's Tab stop showed
   nothing.
+- A slider is one Tab stop on the web. Its node says it takes the focus and takes it when the browser's Tab or a
+  screen reader gives it: before, the browser stopped on the slider twice, once with no pop.
 
 ## 5.0.1
 
