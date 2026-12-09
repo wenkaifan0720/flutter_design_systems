@@ -12,8 +12,7 @@ class _VisitParentState extends State<VisitParent> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 460),
-    child: RetroDesktopWindow(
-      title: Text(inDrafts ? 'Drafts' : 'Files'),
+    child: RetroDesktopSurface(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

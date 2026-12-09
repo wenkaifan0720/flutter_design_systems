@@ -12,8 +12,7 @@ class _SetVolumeState extends State<SetVolume> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 420),
-    child: RetroDesktopWindow(
-      title: const Text('Sound'),
+    child: RetroDesktopSurface(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

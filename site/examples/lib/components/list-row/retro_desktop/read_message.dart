@@ -11,8 +11,7 @@ class _ReadMessageState extends State<ReadMessage> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: RetroDesktopWindow(
-      title: const Text('Inbox'),
+    child: RetroDesktopSurface(
       child: RetroDesktopListTile(
         title: Text('Route change'),
         semanticLabel: read ? 'Route change, read' : 'Route change, unread',
