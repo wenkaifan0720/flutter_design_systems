@@ -18,6 +18,7 @@ import '../primitives/words.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';
 import '../primitives/style_slots.dart';
+import '../primitives/pointer.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'feedback.dart';
@@ -188,9 +189,20 @@ class _TermDisclosureState extends State<TermDisclosure> {
                             style: theme.boldStyle
                                 .merge(rest.textStyle)
                                 .copyWith(
+                                  // Under the pointer the title takes the
+                                  // accent, as its marker has it.
                                   color: pressed
                                       ? theme.background
-                                      : termCursorTextColor(theme, ink, focus),
+                                      : termCursorTextColor(
+                                          theme,
+                                          own.foregroundColor ??
+                                              termHoverTextColor(
+                                                theme,
+                                                theme.foreground,
+                                                states,
+                                              ),
+                                          focus,
+                                        ),
                                 ),
                             iconSize: own.iconSize,
                           ),
@@ -538,10 +550,14 @@ class TermDataTable<R> extends StatelessWidget {
                   style: theme.boldStyle
                       .merge(rest.textStyle)
                       .copyWith(
+                        // Under the pointer a heading that sorts takes
+                        // the accent.
                         color: lit
                             ? theme.background
                             : focused
                             ? theme.onAccent
+                            : column.sortable && termHovered(states)
+                            ? theme.accent
                             : sort != null
                             ? theme.foreground
                             : theme.dim,
@@ -575,25 +591,36 @@ class TermDataTable<R> extends StatelessWidget {
                   style,
                   TermTheme.of(context).components.table,
                 ]),
-                builder: (context, states, _) => Padding(
-                  padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: mark(
-                      switch (page) {
-                        RawDataTableSelection.all =>
-                          '[${context.termGlyphs.checkbox}]',
-                        RawDataTableSelection.some =>
-                          '[${context.termGlyphs.checkboxMixed}]',
-                        RawDataTableSelection.none => '[ ]',
-                      },
-                      states.contains(WidgetState.focused)
-                          ? theme.onAccent
-                          : theme.dim,
-                      cursor: states.contains(WidgetState.focused),
+                // Held, the box is in inverse video, as a button's cells
+                // are; under the pointer its brackets take the accent.
+                builder: (context, states, _) {
+                  final held = states.contains(WidgetState.pressed);
+                  final keys = !held && states.contains(WidgetState.focused);
+                  return Padding(
+                    padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ColoredBox(
+                        color: held ? theme.foreground : _clear,
+                        child: mark(
+                          switch (page) {
+                            RawDataTableSelection.all =>
+                              '[${context.termGlyphs.checkbox}]',
+                            RawDataTableSelection.some =>
+                              '[${context.termGlyphs.checkboxMixed}]',
+                            RawDataTableSelection.none => '[ ]',
+                          },
+                          held
+                              ? theme.background
+                              : keys
+                              ? theme.onAccent
+                              : termHoverTextColor(theme, theme.dim, states),
+                          cursor: keys,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             );
           }
@@ -634,15 +661,25 @@ class TermDataTable<R> extends StatelessWidget {
             lead: focused ? mark('>', theme.onAccent) : null,
           );
           if (selectable) {
+            // Held, the row's box is in inverse video, as a button's cells
+            // are; under the pointer its brackets take the accent.
             out[1] = SizedBox(
               width: grid.cols(4),
-              child: mark(
-                row.selected ? '[${context.termGlyphs.checkbox}]' : '[ ]',
-                focused
-                    ? theme.onAccent
-                    : row.selected
-                    ? theme.accent
-                    : theme.dim,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ColoredBox(
+                  color: pressed ? theme.foreground : _clear,
+                  child: mark(
+                    row.selected ? '[${context.termGlyphs.checkbox}]' : '[ ]',
+                    pressed
+                        ? theme.background
+                        : focused
+                        ? theme.onAccent
+                        : row.selected
+                        ? theme.accent
+                        : termHoverTextColor(theme, theme.dim, row.states),
+                  ),
+                ),
               ),
             );
           }
@@ -1374,7 +1411,16 @@ class TermTree<T extends Object> extends StatelessWidget {
               final lit = item.states.contains(WidgetState.pressed);
               final focused = !lit && item.states.contains(WidgetState.focused);
               final ink = own.foregroundColor ?? theme.foreground;
-              final name = item.selected ? theme.accent : ink;
+              // Under the pointer a row's name takes the accent; the chosen
+              // row's is bold in it.
+              final name = item.selected
+                  ? theme.accent
+                  : own.foregroundColor ??
+                        termHoverTextColor(
+                          theme,
+                          theme.foreground,
+                          item.states,
+                        );
               // The keyboard's focus: the cursor over the row from its
               // disclosure to its end, as a list's row has it, the name cut out
               // of it; the guides stay clear of it, so a branch's line runs on

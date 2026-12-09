@@ -16,7 +16,6 @@ import '../primitives/words.dart';
 import '../primitives/pointer.dart';
 import '../primitives/shell_face.dart';
 import '../primitives/control.dart';
-import '../primitives/spring.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -59,7 +58,7 @@ class TermNavigationDestination {
   final String? badge;
 }
 
-/// One cell of inverse video that grows in as [amount] goes to 1: a chosen
+/// One cell of inverse video, whole at [amount] 1 and gone at 0: a chosen
 /// tab, a current window. A press ([press]) tints the whole cell and
 /// leaves the text whole, as a pressed segment does. The keyboard's focus
 /// ([cursor]) is the cursor over it; on the chosen one ([chosen]) hollow,
@@ -103,12 +102,12 @@ class _Inverse extends StatelessWidget {
     final ground = fill ?? theme.foreground;
     final words = ink ?? (hovered && !chosen ? theme.accent : theme.foreground);
     return CustomPaint(
-      painter: _FillFromFoot(
+      painter: _CellFill(
         shape: shape,
         side: side,
         direction: Directionality.of(context),
         // The press: the words' ink at 30% over the whole cell, under the
-        // inverse a choice grows in.
+        // inverse of a choice.
         tint: chosen || press <= 0
             ? null
             : words.withValues(alpha: words.a * 0.3 * press.clamp(0, 1)),
@@ -136,8 +135,8 @@ class _Inverse extends StatelessWidget {
   }
 }
 
-class _FillFromFoot extends CustomPainter {
-  const _FillFromFoot({
+class _CellFill extends CustomPainter {
+  const _CellFill({
     required this.color,
     required this.amount,
     this.tint,
@@ -165,12 +164,13 @@ class _FillFromFoot extends CustomPainter {
     if (tint case final tint?) {
       canvas.drawRect(rect, Paint()..color = tint);
     }
+    // The whole cell at once, as a terminal switches inverse video: never a
+    // fill rising over the words.
     final a = amount.clamp(0.0, 1.0);
     if (a > 0) {
-      final h = size.height * a;
       canvas.drawRect(
-        Rect.fromLTWH(0, size.height - h, size.width, h),
-        Paint()..color = color,
+        rect,
+        Paint()..color = color.withValues(alpha: color.a * a),
       );
     }
     if (outline != null) canvas.restore();
@@ -183,7 +183,7 @@ class _FillFromFoot extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FillFromFoot old) =>
+  bool shouldRepaint(_CellFill old) =>
       old.color != color ||
       old.amount != amount ||
       old.tint != tint ||
@@ -329,83 +329,81 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
           final states = details.states;
           final own = RawStyleOf([style, theme.components.tabBar], states);
           final sized = termSizes(own);
+          final chosen = i == _controller.index ? 1.0 : 0.0;
           final face = TermTapTarget(
             size: own.tapTargetSize,
             child: TermStateSprings(
               pressed: states.contains(WidgetState.pressed),
               focused: states.contains(WidgetState.focused),
-              builder: (context, press, focus) => TermSpring(
-                target: i == _controller.index ? 1 : 0,
-                token: context.termTheme.motion.move,
-                spatial: true,
+              builder: (context, press, focus) => _Inverse(
                 // The keyboard's focus is the cursor over the tab; the keys
                 // choose as they move, so it stands on the chosen tab,
                 // hollow: its inverse cleared, its end cells in the accent.
-                builder: (context, t, _) => _Inverse(
-                  amount: t,
-                  press: press,
-                  cursor: focus,
-                  chosen: i == _controller.index,
-                  hovered: termHovered(states),
-                  fill: own.backgroundColor,
-                  ink: own.foregroundColor,
-                  shape: termOutlineOf(own),
-                  side: termSideGiven(own),
-                  child: termSized(
-                    own,
-                    alignment: AlignmentDirectional.center,
-                    SizedBox(
-                      height: sized ? null : grid.lineHeight,
-                      child: Padding(
-                        padding:
-                            own.padding(Directionality.of(context)) ??
-                            EdgeInsetsDirectional.symmetric(horizontal: cw),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (widget.showNumbers) ...[
-                              Text(
-                                termDigits(
-                                  RawWidgetsLocalizations.of(context),
-                                  i + 1,
-                                ),
-                                style: theme.textStyle
-                                    .merge(own.textStyle)
-                                    .copyWith(
-                                      color: termCursorTextColor(
-                                        theme,
-                                        Color.lerp(
-                                          theme.accent,
-                                          theme.background,
-                                          t,
-                                        )!,
-                                        focus,
-                                        hollow: i == _controller.index,
-                                      ),
-                                    ),
+                // A choice is inverse video, and a terminal switches it at
+                // once: no fill grows over the words.
+                amount: chosen,
+                press: press,
+                cursor: focus,
+                chosen: i == _controller.index,
+                hovered: termHovered(states),
+                fill: own.backgroundColor,
+                ink: own.foregroundColor,
+                shape: termOutlineOf(own),
+                side: termSideGiven(own),
+                child: termSized(
+                  own,
+                  alignment: AlignmentDirectional.center,
+                  SizedBox(
+                    height: sized ? null : grid.lineHeight,
+                    child: Padding(
+                      padding:
+                          own.padding(Directionality.of(context)) ??
+                          EdgeInsetsDirectional.symmetric(horizontal: cw),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.showNumbers) ...[
+                            Text(
+                              termDigits(
+                                RawWidgetsLocalizations.of(context),
+                                i + 1,
                               ),
-                              SizedBox(width: cw),
-                            ],
-                            Flexible(
-                              child: Builder(
-                                builder: (context) => termLabel(
-                                  context,
-                                  widget.tabs[i],
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  textDirection: RawTabBar.labelDirectionOf(
-                                    context,
-                                    tab.label,
+                              style: theme.textStyle
+                                  .merge(own.textStyle)
+                                  .copyWith(
+                                    color: termCursorTextColor(
+                                      theme,
+                                      Color.lerp(
+                                        theme.accent,
+                                        theme.background,
+                                        chosen,
+                                      )!,
+                                      focus,
+                                      hollow: i == _controller.index,
+                                    ),
                                   ),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: DefaultTextStyle.of(context).style
-                                      .merge(own.textStyle),
-                                  iconSize: own.iconSize,
+                            ),
+                            SizedBox(width: cw),
+                          ],
+                          Flexible(
+                            child: Builder(
+                              builder: (context) => termLabel(
+                                context,
+                                widget.tabs[i],
+                                maxLines: 1,
+                                softWrap: false,
+                                textDirection: RawTabBar.labelDirectionOf(
+                                  context,
+                                  tab.label,
                                 ),
+                                overflow: TextOverflow.ellipsis,
+                                style: DefaultTextStyle.of(context).style
+                                    .merge(own.textStyle),
+                                iconSize: own.iconSize,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -892,77 +890,73 @@ class TermNavigationBar extends StatelessWidget {
     }) => TermStateSprings(
       pressed: states.contains(WidgetState.pressed),
       focused: states.contains(WidgetState.focused),
-      builder: (context, press, focus) => TermSpring(
-        target: i == selectedIndex ? 1 : 0,
-        token: context.termTheme.motion.move,
-        spatial: true,
-        builder: (context, t, _) => _OnCell(
-          lead: lead == null ? null : grid.cols(lead),
-          // The keyboard's focus: the cursor over the window, hollow
-          // on the current one.
-          child: _Inverse(
-            amount: t,
-            press: press,
-            cursor: focus,
-            chosen: i == selectedIndex,
-            fill: RawStyleOf([
-              style,
-              theme.components.navigationBar,
-            ], states).backgroundColor,
-            ink: RawStyleOf([
-              style,
-              theme.components.navigationBar,
-            ], states).foregroundColor,
-            shape: termOutlineOf(bar),
-            side: termSideGiven(bar),
-            child: SizedBox(
-              height: termControlSize(bar, Size(0, grid.lineHeight)).height,
-              child: Padding(
-                padding: padded
-                    ? bar.padding(Directionality.of(context)) ??
-                          EdgeInsetsDirectional.symmetric(
-                            horizontal: grid.cellWidth,
+      builder: (context, press, focus) => _OnCell(
+        lead: lead == null ? null : grid.cols(lead),
+        // The keyboard's focus: the cursor over the window, hollow
+        // on the current one.
+        child: _Inverse(
+          // A choice is inverse video, and a terminal switches it at once.
+          amount: i == selectedIndex ? 1 : 0,
+          press: press,
+          cursor: focus,
+          chosen: i == selectedIndex,
+          hovered: termHovered(states),
+          fill: RawStyleOf([
+            style,
+            theme.components.navigationBar,
+          ], states).backgroundColor,
+          ink: RawStyleOf([
+            style,
+            theme.components.navigationBar,
+          ], states).foregroundColor,
+          shape: termOutlineOf(bar),
+          side: termSideGiven(bar),
+          child: SizedBox(
+            height: termControlSize(bar, Size(0, grid.lineHeight)).height,
+            child: Padding(
+              padding: padded
+                  ? bar.padding(Directionality.of(context)) ??
+                        EdgeInsetsDirectional.symmetric(
+                          horizontal: grid.cellWidth,
+                        )
+                  : EdgeInsets.zero,
+              child: centred(
+                DefaultTextStyle.merge(
+                  style: bar.textStyle,
+                  child: ExcludeSemantics(
+                    child: termTextOf(destinations[i].label) != null
+                        ? Text(
+                            text,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.clip,
                           )
-                    : EdgeInsets.zero,
-                child: centred(
-                  DefaultTextStyle.merge(
-                    style: bar.textStyle,
-                    child: ExcludeSemantics(
-                      child: termTextOf(destinations[i].label) != null
-                          ? Text(
-                              text,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.clip,
-                            )
-                          // A widget name: laid out as given, between the
-                          // window's number (where it shows) and the mark.
-                          : ClipRect(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    RegExp(r'^[^\s:]+:')
-                                            .firstMatch(text)
-                                            ?.group(0) ??
-                                        '',
-                                  ),
-                                  Flexible(
-                                    child: Builder(
-                                      builder: (context) => termLabel(
-                                        context,
-                                        destinations[i].label,
-                                        style: DefaultTextStyle.of(context)
-                                            .style,
-                                        iconSize: bar.iconSize,
-                                      ),
+                        // A widget name: laid out as given, between the
+                        // window's number (where it shows) and the mark.
+                        : ClipRect(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  RegExp(r'^[^\s:]+:')
+                                          .firstMatch(text)
+                                          ?.group(0) ??
+                                      '',
+                                ),
+                                Flexible(
+                                  child: Builder(
+                                    builder: (context) => termLabel(
+                                      context,
+                                      destinations[i].label,
+                                      style: DefaultTextStyle.of(context).style,
+                                      iconSize: bar.iconSize,
                                     ),
                                   ),
-                                  Text(text.substring(text.length - 1)),
-                                ],
-                              ),
+                                ),
+                                Text(text.substring(text.length - 1)),
+                              ],
                             ),
-                    ),
+                          ),
                   ),
                 ),
               ),

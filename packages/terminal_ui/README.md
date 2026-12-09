@@ -112,7 +112,8 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the night screen wi
 - **Never by colour alone.** Every tone has a glyph (`✓ ✗ ! i`), so a palette of one colour still reads.
 - **Keyboard and focus.** The keyboard's focus is the cursor: an accent block over the part, its text and brackets
   cut out of it, hollow on a part already chosen, so chosen, pressed and focused read apart by shape in one colour
-  too.
+  too. The pointer's mark is the accent on a part's brackets or words, never on its ground; a press is inverse
+  video, and a choice switches to it in one frame.
 - **Touch and text size.** A control's target is one line under a pointer and two under a finger.
 - **Languages and right to left.** `TermApp` brings ui_core's labels, dates and digits in 30 languages
   (`RawWidgetsLocalizations`), Terminal's own in English, Arabic and German (`TermLocalizations`) and each language's

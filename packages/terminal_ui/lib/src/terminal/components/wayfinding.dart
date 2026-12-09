@@ -16,6 +16,7 @@ import '../primitives/control.dart';
 import '../primitives/menu.dart';
 import '../primitives/style_slots.dart';
 import '../primitives/words.dart';
+import '../primitives/pointer.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -108,6 +109,17 @@ class TermBreadcrumb extends StatelessWidget {
                       final focused =
                           !lit && states.contains(WidgetState.focused);
                       final ink = own.foregroundColor ?? theme.accent;
+                      // A crumb's words are the accent's already: under the
+                      // pointer they take the text's own colour, underlined
+                      // as a link's are.
+                      final over = termHovered(states) && !lit && !focused;
+                      final words = lit
+                          ? theme.background
+                          : focused
+                          ? theme.onAccent
+                          : over
+                          ? own.foregroundColor ?? theme.foreground
+                          : ink;
                       return TermCursorSpan(
                         focus: focused ? 1 : 0,
                         child: ColoredBox(
@@ -117,11 +129,11 @@ class TermBreadcrumb extends StatelessWidget {
                             style: theme.textStyle
                                 .merge(rest.textStyle)
                                 .copyWith(
-                                  color: lit
-                                      ? theme.background
-                                      : focused
-                                      ? theme.onAccent
-                                      : ink,
+                                  color: words,
+                                  decoration: over
+                                      ? TextDecoration.underline
+                                      : null,
+                                  decorationColor: words,
                                 ),
                           ),
                         ),
@@ -294,7 +306,13 @@ class TermPagination extends StatelessWidget {
                                 press: press,
                                 focus: focus,
                                 fill: own.backgroundColor,
-                                foreground: own.foregroundColor,
+                                // Under the pointer a page's number takes
+                                // the accent.
+                                foreground:
+                                    own.foregroundColor ??
+                                    (termHovered(states) && p != page
+                                        ? theme.accent
+                                        : null),
                                 style: own,
                               ),
                             ),
@@ -368,9 +386,11 @@ class TermPageDots extends StatelessWidget {
     // A dot: pressed, its cell in inverse video; under the keyboard's
     // focus, the cursor over it, half a cell past it each side.
     Widget dot(int i, [Set<WidgetState> states = const {}]) {
+      // Under the pointer a dot not shown takes the accent; the shown one
+      // has it.
       final ink = i == index
           ? own.backgroundColor ?? theme.accent
-          : own.foregroundColor ?? theme.dim;
+          : own.foregroundColor ?? termHoverTextColor(theme, theme.dim, states);
       final box = termControlSize(own, Size(grid.cols(2), grid.lineHeight));
       return SizedBox(
         width: box.width,
@@ -831,7 +851,16 @@ class TermMenuBar extends StatelessWidget {
                                 ? theme.rule
                                 : termCursorTextColor(
                                     theme,
-                                    lit ? theme.background : ink,
+                                    // Under the pointer a closed menu's
+                                    // name takes the accent.
+                                    lit
+                                        ? theme.background
+                                        : own.foregroundColor ??
+                                              termHoverTextColor(
+                                                theme,
+                                                theme.foreground,
+                                                states,
+                                              ),
                                     cursor,
                                     hollow: lit,
                                   ),
@@ -909,6 +938,11 @@ class TermNavigationRail extends StatelessWidget {
       final on = i == selectedIndex;
       final lit = on || states.contains(WidgetState.pressed);
       final ink = own.foregroundColor ?? theme.foreground;
+      // Under the pointer the words of an item not chosen take the accent.
+      final rest = lit
+          ? ink
+          : own.foregroundColor ??
+                termHoverTextColor(theme, theme.foreground, states);
       final d = destinations[i];
       return TermStateSprings(
         pressed: states.contains(WidgetState.pressed),
@@ -919,7 +953,7 @@ class TermNavigationRail extends StatelessWidget {
           final bar = own.backgroundColor ?? ink;
           final words = termCursorTextColor(
             theme,
-            lit ? theme.background : ink,
+            lit ? theme.background : rest,
             focus,
             hollow: lit,
           );

@@ -16,6 +16,7 @@ import '../primitives/type_ahead.dart';
 import '../primitives/control.dart';
 import '../primitives/menu.dart';
 import '../primitives/style_slots.dart';
+import '../primitives/pointer.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'pane.dart';
@@ -201,7 +202,12 @@ class TermToggleGroup<T> extends StatelessWidget {
           press: press,
           focus: focus,
           fill: own.backgroundColor,
-          foreground: own.foregroundColor,
+          // Under the pointer the words of a choice not made take the accent.
+          foreground:
+              own.foregroundColor ??
+              (termHovered(states) && !states.contains(WidgetState.selected)
+                  ? theme.accent
+                  : null),
           style: own,
         ),
       );
@@ -600,7 +606,11 @@ class TermSplitButton extends StatelessWidget {
               focus: focus,
               fill: own.backgroundColor,
               foreground: own.foregroundColor,
-              edge: own.sideColor,
+              // Under the pointer its brackets take the accent, as a
+              // button's do.
+              edge:
+                  own.sideColor ??
+                  (termHovered(states) && !filled ? theme.accent : null),
               textStyle: own.textStyle,
               style: own,
             ),
@@ -687,9 +697,17 @@ class TermLink extends StatelessWidget {
           focused: states.contains(WidgetState.focused),
           builder: (context, press, focus) {
             final own = RawStyleOf([style, theme.components.link], states);
+            // A link's words are the accent's already: under the pointer
+            // they take the text's own colour, the underline kept.
             final ink = onPressed == null
                 ? theme.rule
-                : own.foregroundColor ?? theme.accent;
+                : own.foregroundColor ??
+                      termHoverTextColor(
+                        theme,
+                        theme.accent,
+                        states,
+                        to: theme.foreground,
+                      );
             final pressed = press > 0.5;
             // The press: the words in inverse video of their ink. The
             // cursor: a block of the accent reaching half a cell past them

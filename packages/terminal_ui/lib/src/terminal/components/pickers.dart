@@ -21,6 +21,7 @@ import '../primitives/field_frame.dart';
 import '../primitives/menu.dart';
 import '../primitives/words.dart';
 import '../primitives/style_slots.dart';
+import '../primitives/pointer.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -183,16 +184,32 @@ class TermCalendar extends StatelessWidget {
           final band = theme.rule.withValues(alpha: 0.35);
           // The keys' day is the cursor: its block in the accent, a pair of
           // brackets cut out of its end cells; on the chosen day, hollow.
+          // Held, a day is in inverse video, as a button's cells are; under
+          // the pointer its number takes the accent.
+          final held =
+              day.enabled &&
+              !chosen &&
+              !focused &&
+              states.contains(WidgetState.pressed);
           final ink = !day.enabled
               ? theme.rule
+              : held
+              ? theme.background
               : focused
               ? (chosen ? theme.accent : theme.onAccent)
               : chosen
               ? theme.onAccent
-              : day.inMonth
-              ? own.foregroundColor ?? theme.foreground
-              : theme.dim;
-          final ground = chosen ? own.backgroundColor ?? theme.accent : null;
+              : own.foregroundColor ??
+                    termHoverTextColor(
+                      theme,
+                      day.inMonth ? theme.foreground : theme.dim,
+                      states,
+                    );
+          final ground = held
+              ? theme.foreground
+              : chosen
+              ? own.backgroundColor ?? theme.accent
+              : null;
           return SizedBox(
             height: touch ? grid.lines(2) : grid.lineHeight,
             child: CustomPaint(
@@ -725,7 +742,12 @@ class _DateFieldState extends State<_DateField> {
                       parts: parts,
                       active:
                           states.contains(WidgetState.focused) || anchor.isOpen,
-                      edge: own.sideColor,
+                      // Under the pointer the frame's line takes the accent.
+                      edge:
+                          own.sideColor ??
+                          (termHovered(states) && !parts.isError
+                              ? theme.accent
+                              : null),
                       style: own,
                       lines: lines,
                       label: widget.label,
@@ -1154,6 +1176,8 @@ class TermColorPicker extends StatelessWidget {
                           height: grid.lineHeight,
                           // The keyboard's focus: the cursor on the swatch's end
                           // cells, brackets cut out of it, its colour between.
+                          // Under the pointer: brackets in the accent in the
+                          // same cells; held, in the text's colour.
                           child: CustomPaint(
                             foregroundPainter:
                                 states.contains(WidgetState.focused)
@@ -1168,6 +1192,25 @@ class TermColorPicker extends StatelessWidget {
                                     cursorColor: theme.cursorColor,
                                     knockout: theme.onAccent,
                                     hollow: true,
+                                  )
+                                : states.contains(WidgetState.pressed) ||
+                                      termHovered(states)
+                                ? TermBracketPainter(
+                                    brackets: theme.brackets.cell,
+                                    glyphStyle: theme.textStyle,
+                                    cursorShape: theme.cursor.shape,
+                                    grid: grid,
+                                    color: states.contains(WidgetState.pressed)
+                                        ? theme.foreground
+                                        : theme.accent,
+                                    stroke:
+                                        termStrokeWidth(theme, grid) *
+                                        (states.contains(WidgetState.pressed)
+                                            ? 2
+                                            : 1),
+                                    cursor: 0,
+                                    cursorColor: theme.cursorColor,
+                                    knockout: theme.onAccent,
                                   )
                                 : null,
                             child: Padding(
