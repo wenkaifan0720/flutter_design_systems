@@ -10,6 +10,13 @@
   list opened.
 - A switch's knob turns over half way: black with its cross, then white with its tick. It no longer fades through a
   grey with no mark on it.
+- An error summary the keyboard reaches first shows its focus ring, whatever came before. After a pointer's press on
+  a page with nothing else to hear it, a summary with no links missed the key that brought the focus and showed
+  nothing.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
 
 ## 5.0.0
 

@@ -3,7 +3,9 @@
 // on a file upload's row and on a select, and a switch whose knob stood grey
 // on its way from one ink to the other.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
 import 'state_paint.dart';
 
@@ -252,4 +254,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(held.since(rest).drawn, isTrue, reason: '${held.since(rest)}');
   });
+
+  testWidgets(
+    "an error summary the keys reach first shows its ring, after a pointer's "
+    'press on a page since left',
+    (tester) async {
+      await _show(
+        tester,
+        const SizedBox(
+          width: 400,
+          child: CivicErrorSummary(
+            title: Text('There is a problem'),
+            autofocus: false,
+            // No link of its own to hear the input for it.
+            errors: [],
+          ),
+        ),
+      );
+      // A part of a page since left heard a pointer's press as the last
+      // input.
+      final other = RawFocusShown((_) {});
+      await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      other.dispose();
+      final summary = find.byType(CivicErrorSummary);
+      final rest = await paintOf(tester, summary);
+      await tab(tester);
+      final keyed = (await paintOf(tester, summary)).since(rest);
+      expect(keyed.missing, isFalse, reason: '$keyed');
+    },
+  );
 }
