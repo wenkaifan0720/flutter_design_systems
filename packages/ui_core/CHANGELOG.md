@@ -1,6 +1,6 @@
 ## 3.3.1
 
-Fixed; nothing breaks, and no API is added. Three faults that show on the web, where the engine turns the semantics
+Fixed; nothing breaks, and no API is added. Two faults that show on the web, where the engine turns the semantics
 tree into the page's own elements.
 
 - A slider, a range slider, a split view's divider, a wheel picker, a rating, a colour area, a date or time field's
@@ -11,12 +11,8 @@ tree into the page's own elements.
   first part on the page that shows a focus through ui_core, and a `RawNumberField` shows its entry's text cursor.
 - A calendar's days no longer tell assistive technology they can be focused. The grid is the one stop and lights the
   keyboard's day; the days never take the focus. They said they could, and on the web each became a Tab stop of the
-  browser's: past the last stop of the view, or in a popover, Tab landed on a day that nothing focused or highlighted. A
-  day's node still says its date, that it is a button and whether it is selected, and still takes a press.
-- A `RawNumberField`'s node passes a Tab's focus to its entry. The node says increase and decrease, so on the web it is
-  an input of the browser's and a Tab stop of its own: a Tab that landed the browser's focus there took nothing, and
-  the field showed no focus. A focus that comes with no key held (the engine's own as a route opens, a screen
-  reader's) stays on the node, as before. The node gains the focus action for this.
+  browser's: past the last stop of the view, or in a popover, Tab landed on a day that nothing focused or highlighted.
+  A day's node still says its date, that it is a button and whether it is selected, and still takes a press.
 
 ## 3.3.0
 
