@@ -324,13 +324,17 @@ class _ClearedState extends State<_Cleared> {
             tween: Tween(end: veil),
             duration: motion.fast,
             curve: motion.curve,
-            builder: (context, step, _) => CustomPaint(
-              painter: _PointerStep(
-                step: step,
-                outline: widget.outline,
-                textDirection: Directionality.maybeOf(context),
-              ),
-            ),
+            // Nothing of its own at rest: a box that paints there would
+            // read as the part's face.
+            builder: (context, step, _) => step <= 0
+                ? const SizedBox.shrink()
+                : CustomPaint(
+                    painter: _PointerStep(
+                      step: step,
+                      outline: widget.outline,
+                      textDirection: Directionality.maybeOf(context),
+                    ),
+                  ),
           ),
         ),
         // A part with no face of its own to light (a row, a check drawn as
