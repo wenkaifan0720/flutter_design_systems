@@ -12,29 +12,32 @@ class _VisitParentState extends State<VisitParent> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 460),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopBreadcrumb(
-          items: [
-            RetroDesktopBreadcrumbItem(
-              'Files',
-              onPressed: inDrafts
-                  ? () => setState(() => inDrafts = false)
-                  : null,
-            ),
-            if (inDrafts) const RetroDesktopBreadcrumbItem('Drafts'),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (inDrafts)
-          const Text('Drafts folder')
-        else
-          RetroDesktopButton(
-            Text('Open Drafts'),
-            onPressed: () => setState(() => inDrafts = true),
+    child: RetroDesktopWindow(
+      title: Text(inDrafts ? 'Drafts' : 'Files'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopBreadcrumb(
+            items: [
+              RetroDesktopBreadcrumbItem(
+                'Files',
+                onPressed: inDrafts
+                    ? () => setState(() => inDrafts = false)
+                    : null,
+              ),
+              if (inDrafts) const RetroDesktopBreadcrumbItem('Drafts'),
+            ],
           ),
-      ],
+          const SizedBox(height: 12),
+          if (inDrafts)
+            const Text('Drafts folder')
+          else
+            RetroDesktopButton(
+              Text('Open Drafts'),
+              onPressed: () => setState(() => inDrafts = true),
+            ),
+        ],
+      ),
     ),
   );
 }

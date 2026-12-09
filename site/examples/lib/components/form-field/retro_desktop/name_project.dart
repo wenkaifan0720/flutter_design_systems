@@ -13,13 +13,16 @@ class _NameProjectState extends State<NameProject> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 400),
     child: SingleChildScrollView(
-      child: RetroDesktopFormField(
-        labelText: 'Project name',
-        helperText: 'For example, Field notes.',
-        errorText: tooShort ? 'Use at least two letters.' : null,
-        child: RetroDesktopTextField(
-          onChanged: (value) =>
-              setState(() => tooShort = value.trim().length == 1),
+      child: RetroDesktopWindow(
+        title: const Text('New project'),
+        child: RetroDesktopFormField(
+          labelText: 'Project name',
+          helperText: 'For example, Field notes.',
+          errorText: tooShort ? 'Use at least two letters.' : null,
+          child: RetroDesktopTextField(
+            onChanged: (value) =>
+                setState(() => tooShort = value.trim().length == 1),
+          ),
         ),
       ),
     ),
