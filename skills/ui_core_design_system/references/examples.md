@@ -30,13 +30,24 @@ return RawButton(
       states,
     );
     final face = _face(theme, states);
+    final text = _kind == _ButtonKind.text;
+    // Held down, a text button turns over: its rule rises behind its
+    // words, which take the other ink.
+    final held =
+        text &&
+        states.contains(WidgetState.pressed) &&
+        !states.contains(WidgetState.disabled);
 // ...
     final minimum = layered.minimumSize ?? Size(0, theme.controlHeight);
     final words = DefaultTextStyle.merge(
       // The face's words: the label's own colour is ink, which on
       // signal by night would be light words on orange.
       style: theme.textTheme.label
-          .copyWith(color: face.foreground)
+          .copyWith(
+            color: held
+                ? theme.colors.onColor(face.foreground)
+                : face.foreground,
+          )
           .merge(layered.textStyle),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -114,11 +125,16 @@ final risen = showFocus && states.contains(WidgetState.focused);
 // The hollows inside a risen face keep their depth; the wrapper stays in the tree for the same reason.
 final content = child == null
     ? null
-    : NeumorphicRisenFocus(risen: risen, child: child!);
+    : NeumorphicRisenFocus(
+        risen: risen,
+        // The hollows inside a face that swells keep their depth under the pointer too.
+        child: NeumorphicSwellingFace(swells: showFocus, child: child!),
+      );
 ```
 
 - Focus is expressed in the material: a raised part rises further, its
-  paired shadows deeper and crisper.
+  paired shadows deeper and crisper. A pointer swells it a little off the
+  wall in the same light and shade, short of focus: depth, never a tint.
 - The focus wrapper stays in the tree whether focused or not: inserting a
   widget on focus would remount the stateful face under it and reset its
   animations.
