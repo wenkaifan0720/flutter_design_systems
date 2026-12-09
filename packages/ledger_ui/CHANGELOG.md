@@ -1,3 +1,28 @@
+## 5.0.1
+
+- Every part that takes a press answers the mouse pointer: its paper and its marks go a shade toward the text colour,
+  lighter than a press, and a press goes as far past it as it goes on a touch screen. Before, only a filled button, a
+  toggle and a few rows' marks changed.
+- A button answers the pointer in its own ground, as it did: a filled one lifts a tenth toward its words. A ringed
+  one's paper takes the pointer's wash as deep as any other part's; its wash was too faint to see.
+- A split button's halves, a slider's and a range slider's knob and a day of a date range answer the pointer the same
+  way. A day of a date range now shows a press.
+- In an open select or menu, the option the keyboard is on is washed across its row, as under the pointer, and keeps
+  the double rule under its words.
+- A reorderable row's grip shows the keyboard's focus: the double rule under it. Tab reached the grip before and
+  nothing showed.
+- In the date range picker the keyboard's day wears the double rule under its round, as a focused day does in the
+  calendar. It was drawn with a ring, which today wears already, so with the keys on today nothing showed.
+- The calendar's days are one stop for the keyboard, as the range picker's months are: the arrow keys move the
+  keyboard's day (Home and End to the week's ends, Page Up and Page Down by a month), which wears the double rule
+  under its round, and Enter or Space picks it. Before, every day was a Tab stop of its own and the arrow keys moved
+  nothing. A day's node still says its date, that it is a button and whether it is chosen.
+- A held date picker's days say they are disabled and take no press. They said they could be pressed, and did nothing.
+- On the web the slider shows its own cursor from the start. The browser's arrow showed over it until a part had
+  been focused once.
+- On the web a Tab onto the slider shows its double rule. The slider's node now says the focus and takes it; before,
+  the browser's focus stood on the slider and nothing showed.
+
 ## 5.0.0
 
 Ledger stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its

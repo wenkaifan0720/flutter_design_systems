@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'localizations.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -114,7 +115,7 @@ Widget _thumbFace(
             shadow: disabled
                 ? theme.shadowColor.withValues(alpha: 0)
                 : theme.shadowColor,
-            travel: pressed && !disabled ? 1 : 0,
+            travel: brutalTravel({...states, if (pressed) WidgetState.pressed}),
             focus: states.contains(WidgetState.focused)
                 ? theme.focusColorOn(c.foreground)
                 : c.foreground.withValues(alpha: 0),
@@ -581,7 +582,8 @@ class BrutalChip extends StatelessWidget {
           final least = layered.minimumSize?.height ?? height;
           return ConstrainedBox(
             constraints: layered.boxOf(BoxConstraints(minHeight: least)),
-            child: AnimatedBrutalSurface(
+            child: BrutalRuledSurface(
+              states: states,
               motion: BrutalTheme.of(context).motion.color,
               decoration: layered.form(
                 BrutalSurfaceDecoration(
@@ -939,7 +941,10 @@ class BrutalFileDrop extends StatelessWidget {
                         : (layered.backgroundColor ?? c.surface),
                   )
                 : null,
-            width: layered.ruleWidth(theme.borderWidth),
+            // Under a pointer its rule goes heavy.
+            width:
+                layered.ruleWidth(theme.borderWidth) *
+                (brutalPointed(states) ? 2 : 1),
           ),
           child: Padding(
             padding:
@@ -1073,12 +1078,11 @@ class BrutalFileDrop extends StatelessWidget {
                           return SizedBox.square(
                             dimension: 40,
                             child: CustomPaint(
-                              foregroundPainter:
-                                  states.contains(WidgetState.focused)
-                                  ? BrutalInsetFocusPainter(
-                                      pressed ? c.paper : c.foreground,
-                                    )
-                                  : null,
+                              foregroundPainter: brutalCellMark(
+                                states,
+                                focus: pressed ? c.paper : c.foreground,
+                                ink: pressed ? c.paper : c.foreground,
+                              ),
                               child: ColoredBox(
                                 color: pressed
                                     ? c.foreground

@@ -27,6 +27,7 @@ import 'helpers/error_line.dart';
 import 'helpers/error_mark.dart';
 import 'helpers/field_hooks.dart';
 import 'helpers/geometry.dart';
+import 'helpers/pointer_depth.dart';
 import 'helpers/reach.dart';
 import 'helpers/risen_focus.dart';
 import 'helpers/text_entry.dart';
@@ -47,10 +48,13 @@ import 'helpers/slot.dart';
 /// semantics node names it. Keyboard focus lifts the surface off the wall and warms its lit side with the pigment; a
 /// pointer's focus changes nothing.
 ///
-/// The pointer changes nothing on the surface: a moulded surface answers a press with its relief, not a hover with a
-/// tint. Over an enabled control the pointer becomes [SystemMouseCursors.click] (or [mouseCursor]), over a disabled
-/// one [SystemMouseCursors.basic]. [WidgetState.hovered] still reaches every style and builder, so an app can draw a
-/// hover of its own through a style's `overlay`.
+/// Under a pointer the surface swells off the wall: a longer, softer pair of the shadows keyboard focus deepens, in
+/// the wall's own light and shade, round the surface and short of the lift. A moulded surface answers in depth, never
+/// with a tint, and a press sinks it. A control whose focus is drawn inside it ([showFocus] false: a box's socket, a
+/// field's well, a switch's slot) goes part of the way to that focus instead. Over an enabled control the pointer
+/// becomes [SystemMouseCursors.click] (or [mouseCursor]), over a disabled one [SystemMouseCursors.basic], and a
+/// disabled control stays as it is. [WidgetState.hovered] reaches every style and builder, so an app can add a tint
+/// of its own through a style's `overlay`.
 ///
 /// A press sinks the surface a pixel and presses its exact outline in (a groove's paired inset), unless [pressRelief] is
 /// false because the surface draws its own depression. [onDown] hears the press go in and come out, for a surface that
@@ -623,7 +627,11 @@ class NeumorphicTapSurface extends StatelessWidget {
         // The hollows inside a risen face keep their depth; the wrapper stays in the tree for the same reason.
         final content = child == null
             ? null
-            : NeumorphicRisenFocus(risen: risen, child: child!);
+            : NeumorphicRisenFocus(
+                risen: risen,
+                // The hollows inside a face that swells keep their depth under the pointer too.
+                child: NeumorphicSwellingFace(swells: showFocus, child: child!),
+              );
         Widget face = TweenAnimationBuilder<double>(
           tween: Tween(end: risen ? 1 : 0),
           duration: motion.state,
@@ -636,6 +644,39 @@ class NeumorphicTapSurface extends StatelessWidget {
                     theme.colors,
                     neumorphicElevation(theme, look),
                     lift,
+                    focusReach,
+                    radius,
+                    round,
+                    focusInset,
+                    faceSize,
+                    border,
+                    faceOutset,
+                    place: place,
+                  ),
+            child: child,
+          ),
+        );
+        // Under the pointer the face swells off the wall: the wide pair of the keyboard's lift at part strength, in
+        // the wall's own light and shade. Never a tint, and short of focus, which adds the near pair; a press sinks
+        // it. The wrapper stays in the tree, as the lift's does.
+        final swollen =
+            showFocus &&
+            !risen &&
+            states.contains(WidgetState.hovered) &&
+            !states.contains(WidgetState.pressed) &&
+            !states.contains(WidgetState.disabled);
+        face = TweenAnimationBuilder<double>(
+          tween: Tween(end: swollen ? 1 : 0),
+          duration: motion.state,
+          curve: motion.enter,
+          child: face,
+          builder: (context, swell, child) => CustomPaint(
+            foregroundPainter: swell == 0 || NeumorphicFlatScope.of(context)
+                ? null
+                : _HoverSwell(
+                    theme.colors,
+                    neumorphicElevation(theme, look),
+                    swell,
                     focusReach,
                     radius,
                     round,
@@ -772,6 +813,66 @@ class NeumorphicTapSurface extends StatelessWidget {
         ),
       );
   }
+}
+
+/// The pointer on the surface: it swells off the wall ([neumorphicPaintHoverSwell]).
+class _HoverSwell extends CustomPainter {
+  const _HoverSwell(
+    this.c,
+    this.elevation,
+    this.amount,
+    this.reach,
+    this.radius,
+    this.round,
+    this.inset,
+    this.faceSize,
+    this.border,
+    this.outset, {
+    this.place = Alignment.center,
+  });
+
+  final NeumorphicColors c;
+  final NeumorphicReliefDepth elevation;
+  final Alignment place;
+  final double amount, reach;
+  final Size? faceSize;
+  final OutlinedBorder? border;
+  final double radius, inset;
+  final bool round;
+  final EdgeInsets outset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final face = _faceBox(size, inset, faceSize, outset, place);
+    neumorphicPaintHoverSwell(
+      canvas,
+      border?.getOuterPath(face) ??
+          (Path()..addRRect(
+            RRect.fromRectAndRadius(
+              face,
+              Radius.circular(round ? face.shortestSide / 2 : radius),
+            ),
+          )),
+      c,
+      amount: amount,
+      reach: reach,
+      elevation: elevation,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_HoverSwell o) =>
+      o.c != c ||
+      o.elevation != elevation ||
+      o.amount != amount ||
+      o.reach != reach ||
+      o.radius != radius ||
+      o.round != round ||
+      o.inset != inset ||
+      o.faceSize != faceSize ||
+      o.border != border ||
+      o.outset != outset ||
+      o.place != place;
 }
 
 /// Keyboard focus on the surface: it rises off the wall, its shadows deeper and crisper ([neumorphicPaintFocusLift]).
@@ -4666,6 +4767,8 @@ class NeumorphicSelectField extends StatelessWidget {
             off: onPressed == null,
             child: NeumorphicFieldBox(
               style: style,
+              // The pointer and the press reach its well, as they reach a select's.
+              states: NeumorphicStatesScope.of(context),
               // Large text keeps 8 px of well above and below its lines, as a text field's does: at twice the size a
               // 48 well held its words edge to edge, a descender 2 px off the foot.
               child: Padding(
@@ -5630,16 +5733,27 @@ class _SwitchPainter extends CustomPainter {
 
 /// The keyboard focus of a switch row with no surface of its own, handed to the switch in it.
 class _SwitchRowFocus extends InheritedWidget {
-  const _SwitchRowFocus({required this.focused, required super.child});
+  const _SwitchRowFocus({
+    required this.focused,
+    required this.hovered,
+    required super.child,
+  });
   final bool focused;
+
+  /// Whether a pointer is on the row: its switch answers, as it does for the row's focus.
+  final bool hovered;
 
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_SwitchRowFocus>()?.focused ??
       false;
 
+  static bool hoveredOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SwitchRowFocus>()?.hovered ??
+      false;
+
   @override
   bool updateShouldNotify(_SwitchRowFocus oldWidget) =>
-      oldWidget.focused != focused;
+      oldWidget.focused != focused || oldWidget.hovered != hovered;
 }
 
 /// The slotted switch: a 56 by 32 surface inside a padded activation target.
@@ -5726,6 +5840,12 @@ class NeumorphicSwitch extends StatelessWidget {
             final focused =
                 states.contains(WidgetState.focused) ||
                 _SwitchRowFocus.of(context);
+            // Under a pointer the switch goes part of the way to its focus: the thumb starts to rise in its slot.
+            final hovered =
+                onChanged != null &&
+                !states.contains(WidgetState.pressed) &&
+                (states.contains(WidgetState.hovered) ||
+                    _SwitchRowFocus.hoveredOf(context));
             final look = neumorphicStyleOf([style, t.switchStyle], states);
             // The track is the switch's face, whichever end its thumb stands at: marked for ui_core's checks, which
             // would read an off switch's ground-coloured track by its thumb alone.
@@ -5733,7 +5853,13 @@ class NeumorphicSwitch extends StatelessWidget {
               child: AnimatedNeumorphicShape(
                 shape: look.shape ?? t.shapes.capsule,
                 builder: (context, border) => TweenAnimationBuilder<double>(
-                  tween: Tween(end: focused ? 1 : 0),
+                  tween: Tween(
+                    end: focused
+                        ? 1
+                        : hovered
+                        ? neumorphicHoverDepth
+                        : 0,
+                  ),
                   duration: motion.state,
                   curve: motion.enter,
                   builder: (context, focus, _) => TweenAnimationBuilder<double>(
@@ -5893,6 +6019,9 @@ class NeumorphicSwitchRow extends StatelessWidget {
           final rowFocus =
               cell == null &&
               NeumorphicStatesScope.of(context).contains(WidgetState.focused);
+          final rowHover =
+              cell == null &&
+              NeumorphicStatesScope.of(context).contains(WidgetState.hovered);
           // The row's own room is its own style's: the switch part style pads the switch, not the row round it.
           final own = neumorphicStyleOf([
             style,
@@ -5940,6 +6069,7 @@ class NeumorphicSwitchRow extends StatelessWidget {
                       child: IgnorePointer(
                         child: _SwitchRowFocus(
                           focused: rowFocus,
+                          hovered: rowHover,
                           child: NeumorphicSwitch(
                             value: value,
                             style: style,
@@ -6127,6 +6257,7 @@ class _ThumbLift extends CustomPainter {
     this.rtl, {
     required this.track,
     this.trackBorder,
+    this.pointer = false,
   });
   final NeumorphicColors c;
   final NeumorphicReliefDepth elevation;
@@ -6135,11 +6266,24 @@ class _ThumbLift extends CustomPainter {
   final double at, thumb, track;
   final bool rtl;
 
+  /// A pointer on the thumb, not the keys: the thumb swells and its groove stays as it is.
+  final bool pointer;
+
   @override
   void paint(Canvas canvas, Size size) {
     final knob = border.getOuterPath(
       _SliderPainter.knobRect(size, at, thumb, rtl),
     );
+    if (pointer) {
+      neumorphicPaintHoverSwell(
+        canvas,
+        knob,
+        c,
+        reach: .6,
+        elevation: elevation,
+      );
+      return;
+    }
     final groove = Rect.fromLTWH(
       0,
       size.height / 2 - track / 2,
@@ -6176,7 +6320,8 @@ class _ThumbLift extends CustomPainter {
       o.at != at ||
       o.thumb != thumb ||
       o.track != track ||
-      o.rtl != rtl;
+      o.rtl != rtl ||
+      o.pointer != pointer;
 }
 
 /// A level you drag: a groove, a pigment fill, a raised round thumb. At zero the fill goes and the thumb's point turns text colour.
@@ -6308,6 +6453,9 @@ class NeumorphicSlider extends StatefulWidget {
 
 class _NeumorphicSliderState extends State<NeumorphicSlider> {
   bool _dragging = false;
+
+  // A pointer on the thumb: it swells.
+  bool _overThumb = false;
   double? _last;
   double get _span => widget.max - widget.min;
   bool get _enabled => widget.onChanged != null && _span > 0;
@@ -6511,7 +6659,8 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                                   elevation: neumorphicElevation(t, look),
                                 ),
                                 foregroundPainter:
-                                    states.contains(WidgetState.focused)
+                                    states.contains(WidgetState.focused) ||
+                                        (_overThumb && enabled && !_dragging)
                                     ? _ThumbLift(
                                         c,
                                         neumorphicElevation(t, look),
@@ -6521,6 +6670,9 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                                         rtl,
                                         track: 12,
                                         trackBorder: border,
+                                        pointer: !states.contains(
+                                          WidgetState.focused,
+                                        ),
                                       )
                                     : null,
                                 child: SizedBox(
@@ -6544,6 +6696,12 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                                           ),
                                           child: MouseRegion(
                                             cursor: _cursor(thumb: true),
+                                            onEnter: (_) => setState(
+                                              () => _overThumb = true,
+                                            ),
+                                            onExit: (_) => setState(
+                                              () => _overThumb = false,
+                                            ),
                                           ),
                                         ),
                                       ],

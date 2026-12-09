@@ -22,6 +22,7 @@ import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/mound.dart';
 
 /// One place in a [ClayBreadcrumb].
 @immutable
@@ -323,8 +324,6 @@ class _PageKey extends StatelessWidget {
           [style, theme.paginationStyle],
           {...states, if (current) WidgetState.selected},
         );
-        final pressed = states.contains(WidgetState.pressed);
-        final hovered = states.contains(WidgetState.hovered);
         final focus = states.contains(WidgetState.focused) ? 1.0 : 0.0;
         final face = current
             ? ClaySurfaceDecoration.raised(
@@ -332,13 +331,11 @@ class _PageKey extends StatelessWidget {
                 color: layered.backgroundColor ?? c.risen,
                 radius: side / 2,
               ).copyWith(elevation: 0.7, focus: focus, focusColor: c.focus)
-            : ClaySurfaceDecoration.well(c, radius: side / 2).copyWith(
-                color: c.well.withValues(alpha: pressed ? 1 : 0),
-                lightOpacity: pressed ? null : 0,
-                shadeOpacity: pressed ? null : (hovered ? 0.12 : 0),
-                focus: focus,
-                focusColor: c.focus,
-              );
+            : clayMound(
+                c,
+                states,
+                radius: side / 2,
+              ).copyWith(focus: focus, focusColor: c.focus);
         final weight = current ? FontWeight.w600 : FontWeight.w400;
         final nested = clayNestedIn(
           face,
@@ -680,27 +677,32 @@ class ClayPageDots extends StatelessWidget {
         [style, theme.pageDotsStyle],
         {...states, if (current) WidgetState.selected},
       );
+      final pressed = states.contains(WidgetState.pressed);
+      final hovered = states.contains(WidgetState.hovered);
+      // The shown page's dot is raised and lifts and sinks as a key does;
+      // another's well comes up as a bead under the pointer and sinks
+      // under a press. The keys' rim stands on either.
+      final face = current
+          ? ClaySurfaceDecoration.raised(
+              c,
+              color: fill,
+              radius: 4,
+            ).copyWith(elevation: 0.5)
+          : hovered || pressed
+          ? ClaySurfaceDecoration.flat(c, radius: 4)
+          : ClaySurfaceDecoration.well(c, color: c.track, radius: 4);
       return AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
         width: current ? 22 : 8,
         height: 8,
         child: AnimatedClaySurface(
-          decoration:
-              clayStyledDecoration(
-                current
-                    ? ClaySurfaceDecoration.raised(
-                        c,
-                        color: fill,
-                        radius: 4,
-                      ).copyWith(elevation: 0.5)
-                    : ClaySurfaceDecoration.well(c, color: c.track, radius: 4),
-                theme,
-                shown,
-                RawCorner.full,
-              ).copyWith(
-                focus: !current && states.contains(WidgetState.focused) ? 1 : 0,
-                focusColor: c.focus,
+          decoration: clayStyledDecoration(face, theme, shown, RawCorner.full)
+              .copyWith(
+                press: pressed ? 1 : 0,
+                lift: hovered && !pressed ? 0.6 : 0,
+                focus: states.contains(WidgetState.focused) ? 1 : 0,
+                focusColor: current ? c.onColor(fill) : c.focus,
               ),
         ),
       );
@@ -862,18 +864,23 @@ class ClayMenuBar extends StatelessWidget {
         }
         final layered = RawStyleOf(layers, states);
         final open = states.contains(WidgetState.selected);
-        final pressed = states.contains(WidgetState.pressed);
-        final hovered = states.contains(WidgetState.hovered);
-        final show = open || pressed ? 1.0 : (hovered ? 0.45 : 0.0);
+        // An open menu's name stays pressed in; another's clay comes up
+        // under the pointer and sinks under a press.
         final well = nested;
         return AnimatedClaySurface(
-          decoration: well.copyWith(
-            color: well.color.withValues(alpha: well.color.a * show),
-            lightOpacity: well.lightOpacity * show,
-            shadeOpacity: well.shadeOpacity * show,
-            focus: states.contains(WidgetState.focused) ? 1 : 0,
-            focusColor: c.focus,
-          ),
+          decoration:
+              (open
+                      ? well
+                      : clayMound(
+                          c,
+                          states,
+                          radius: well.radius,
+                          shape: well.shape,
+                        ))
+                  .copyWith(
+                    focus: states.contains(WidgetState.focused) ? 1 : 0,
+                    focusColor: c.focus,
+                  ),
           child: Padding(
             padding:
                 layered.padding(Directionality.of(context)) ??

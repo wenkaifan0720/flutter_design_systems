@@ -13,17 +13,19 @@ class _EnterCodeState extends State<EnterCode> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopInputOtp(
-          labelText: 'Verification code',
-          length: 4,
-          onChanged: (value) => setState(() => digits = value.length),
-        ),
-        const SizedBox(height: 12),
-        Text(digits == 4 ? 'Code complete' : 'Digits entered: $digits of 4'),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopInputOtp(
+            labelText: 'Verification code',
+            length: 4,
+            onChanged: (value) => setState(() => digits = value.length),
+          ),
+          const SizedBox(height: 12),
+          Text(digits == 4 ? 'Code complete' : 'Digits entered: $digits of 4'),
+        ],
+      ),
     ),
   );
 }

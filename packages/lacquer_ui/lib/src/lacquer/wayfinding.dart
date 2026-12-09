@@ -725,6 +725,10 @@ class LacquerPageDots extends StatelessWidget {
   /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
+  // How much of its brass a held page's lozenge shows; half of it under the
+  // pointer.
+  static const double _polished = 0.7;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
@@ -732,31 +736,51 @@ class LacquerPageDots extends StatelessWidget {
     final layered = RawStyleOf([style], const {});
     final mark = layered.backgroundColor ?? c.metal;
     final outline = layered.sideColor ?? c.lineStrong;
-    Widget dot(int i, Set<WidgetState> states) => LacquerSpringValue(
-      value: i == page ? 1 : 0,
-      spring: LacquerMotion.of(context).toggleSpring,
-      spatial: true,
-      builder: (context, t, _) {
-        // A dot's slot: 20 square, or the style's size; the lozenge keeps
-        // its share of it.
-        final slot = lacquerSizeOf(layered, const Size.square(20));
-        final side = (7 + 5 * t) * slot.shortestSide / 20;
-        return SizedBox.fromSize(
-          size: slot,
-          child: Center(
-            child: CustomPaint(
-              size: Size.square(side),
-              painter: _LozengePainter(
-                fill: mark.withValues(alpha: mark.a * t),
-                edge: Color.lerp(outline, mark, t),
-                stroke: theme.stroke,
-                ring: states.contains(WidgetState.focused) ? c.accent : null,
+    Widget dot(int i, Set<WidgetState> states) {
+      // Under the pointer another page's lozenge takes a faint polish of
+      // brass, and more of it, a size smaller, while held. The shown page's
+      // stays as it is: a press on it changes nothing.
+      final answer = i == page
+          ? 0.0
+          : states.contains(WidgetState.pressed)
+          ? 1.0
+          : states.contains(WidgetState.hovered)
+          ? 0.5
+          : 0.0;
+      return LacquerSpringValue(
+        value: answer,
+        spring: LacquerMotion.of(context).hoverSpring,
+        builder: (context, polish, _) => LacquerSpringValue(
+          value: i == page ? 1 : 0,
+          spring: LacquerMotion.of(context).toggleSpring,
+          spatial: true,
+          builder: (context, t, _) {
+            // A dot's slot: 20 square, or the style's size; the lozenge
+            // keeps its share of it.
+            final slot = lacquerSizeOf(layered, const Size.square(20));
+            final sunk = math.max(0.0, 2 * polish - 1);
+            final side = (7 + 5 * t - sunk) * slot.shortestSide / 20;
+            final brass = math.max(t, _polished * polish).clamp(0.0, 1.0);
+            return SizedBox.fromSize(
+              size: slot,
+              child: Center(
+                child: CustomPaint(
+                  size: Size.square(side),
+                  painter: _LozengePainter(
+                    fill: mark.withValues(alpha: mark.a * brass),
+                    edge: Color.lerp(outline, mark, math.max(t, polish)),
+                    stroke: theme.stroke,
+                    ring: states.contains(WidgetState.focused)
+                        ? c.accent
+                        : null,
+                  ),
+                ),
               ),
-            ),
-          ),
-        );
-      },
-    );
+            );
+          },
+        ),
+      );
+    }
 
     final words = RawWidgetsLocalizations.of(context);
     return Semantics(

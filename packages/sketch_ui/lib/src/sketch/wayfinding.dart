@@ -12,6 +12,7 @@ import 'actions.dart' show SketchLink;
 import 'button.dart';
 import 'icons.dart';
 import 'parts/words.dart';
+import 'parts/choice_faces.dart' show sketchChoiceOverlay;
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
 import 'parts/spring.dart';
@@ -795,35 +796,42 @@ class SketchPageDots extends StatelessWidget {
             small +
             (sketchControlSize(on, const Size.square(12)).width - small) * t;
         final shaped = t < 0.5 ? off : on;
+        final cell = math.max(20.0, side + 8);
         return SizedBox.square(
-          dimension: math.max(20, side + 8),
-          child: Center(
-            child: SketchScribble(
-              shown: states.contains(WidgetState.focused),
-              seed: i,
-              child: SizedBox.square(
-                dimension: side,
-                child: SketchFrame(
-                  seed: sketchSeed('dot$i'),
-                  decoration:
-                      sketchDecoration(
-                        theme,
-                        shaped,
-                        SketchDecoration(round: true, stroke: theme.stroke),
-                        corners: const RawCorners.all(RawCorner.full),
-                        size: Size.square(side),
-                      ).copyWith(
-                        fill: Color.lerp(
-                          off.backgroundColor ?? c.surface,
-                          on.backgroundColor ?? c.accent,
-                          t,
+          dimension: cell,
+          // A pointer shades the dot's own cell, a press darker, as it shades a radio: a wash as wide as the cell, so
+          // it never reaches the dot beside it.
+          child: SketchStateLayer(
+            color: sketchChoiceOverlay(c, states),
+            diameter: cell,
+            child: Center(
+              child: SketchScribble(
+                shown: states.contains(WidgetState.focused),
+                seed: i,
+                child: SizedBox.square(
+                  dimension: side,
+                  child: SketchFrame(
+                    seed: sketchSeed('dot$i'),
+                    decoration:
+                        sketchDecoration(
+                          theme,
+                          shaped,
+                          SketchDecoration(round: true, stroke: theme.stroke),
+                          corners: const RawCorners.all(RawCorner.full),
+                          size: Size.square(side),
+                        ).copyWith(
+                          fill: Color.lerp(
+                            off.backgroundColor ?? c.surface,
+                            on.backgroundColor ?? c.accent,
+                            t,
+                          ),
+                          edge: Color.lerp(
+                            line(off, c.pencil),
+                            line(on, c.accent),
+                            t,
+                          ),
                         ),
-                        edge: Color.lerp(
-                          line(off, c.pencil),
-                          line(on, c.accent),
-                          t,
-                        ),
-                      ),
+                  ),
                 ),
               ),
             ),

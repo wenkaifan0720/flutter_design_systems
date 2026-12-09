@@ -13,6 +13,10 @@ of them on the web, where the engine turns the semantics tree into the page's ow
   keyboard's day; the days never take the focus. They said they could, and on the web each became a Tab stop of the
   browser's: past the last stop of the view, or in a popover, Tab landed on a day that nothing focused or highlighted.
   A day's node still says its date, that it is a button and whether it is selected, and still takes a press.
+- A calendar highlights the keyboard's day only while the grid itself holds the focus. With the focus on a part inside
+  the grid (a header's arrow) the day stayed highlighted, so two parts read focused; now the arrow alone does, as in
+  Material's `CalendarDatePicker`. The grid's keys (the arrows, Home, End, Page Up and Page Down, Enter and Space) are
+  its own too: pressed on a header's arrow they no longer move a day that is not shown as the keyboard's.
 - A carousel and a scroll area show the focus the first Tab brings them. Each made what hears the input
   (`RawFocusShown`) at its first focus, after the key that brought it: on a page where no other part was hearing,
   that Tab went unheard and the slides or the area showed nothing until the next key, and a click's focus could show.

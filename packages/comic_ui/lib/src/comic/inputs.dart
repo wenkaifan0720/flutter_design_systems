@@ -64,49 +64,79 @@ Widget _fieldFrame(
       focused = states.contains(WidgetState.focused);
   final shape = comicPartShape(t, look, RawCorner.small);
   final rim = comicBorderSide(t, look, error ? c.tones.danger : c.nightLine);
+  final off = states.contains(WidgetState.disabled);
   return ComicScreened(
-    on: states.contains(WidgetState.disabled),
-    child: ComicHighlight(
-      states: {if (focused) WidgetState.focused},
-      shape: shape,
-      tint: false,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: look.backgroundColor ?? (c.dark ? c.card : c.control),
-          shape: shape.copyWith(side: rim),
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: math.max(comicTargetOf(context), t.density.height(48)),
+    on: off,
+    child: _Pointed(
+      builder: (context, pointed) => ComicHighlight(
+        // Under a pointer the frame takes the page's even tint, as a text field's.
+        states: {
+          if (focused)
+            WidgetState.focused
+          else if (pointed && !off)
+            WidgetState.hovered,
+        },
+        shape: shape,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: look.backgroundColor ?? (c.dark ? c.card : c.control),
+            shape: shape.copyWith(side: rim),
           ),
-          child: Padding(
-            // Its words on the field's keyline, the rim counted in.
-            padding: () {
-              final inset =
-                  (padding ??
-                          EdgeInsets.symmetric(
-                            horizontal:
-                                comicFieldTextStartAt(t) - rim.strokeInset,
-                          ))
-                      .add(shape.copyWith(side: rim).dimensions);
-              return bleed
-                  ? inset
-                        .resolve(Directionality.of(context))
-                        .copyWith(left: 0, right: 0)
-                  : inset;
-            }(),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: 1,
-              child: IconTheme.merge(
-                data: IconThemeData(color: _inputInk(c), size: 18),
-                child: child,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(comicTargetOf(context), t.density.height(48)),
+            ),
+            child: Padding(
+              // Its words on the field's keyline, the rim counted in.
+              padding: () {
+                final inset =
+                    (padding ??
+                            EdgeInsets.symmetric(
+                              horizontal:
+                                  comicFieldTextStartAt(t) - rim.strokeInset,
+                            ))
+                        .add(shape.copyWith(side: rim).dimensions);
+                return bleed
+                    ? inset
+                          .resolve(Directionality.of(context))
+                          .copyWith(left: 0, right: 0)
+                    : inset;
+              }(),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: 1,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: _inputInk(c), size: 18),
+                  child: child,
+                ),
               ),
             ),
           ),
         ),
       ),
     ),
+  );
+}
+
+/// Tells [builder] whether a pointer rests on what it builds; the parts inside keep their own cursors and pointers.
+class _Pointed extends StatefulWidget {
+  const _Pointed({required this.builder});
+
+  final Widget Function(BuildContext context, bool pointed) builder;
+
+  @override
+  State<_Pointed> createState() => _PointedState();
+}
+
+class _PointedState extends State<_Pointed> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    opaque: false,
+    onEnter: (_) => setState(() => _on = true),
+    onExit: (_) => setState(() => _on = false),
+    child: widget.builder(context, _on),
   );
 }
 
@@ -1746,6 +1776,7 @@ class _CalendarDay extends StatelessWidget {
       child: ComicHighlight(
         states: states,
         shape: shape,
+        tintColor: end ? c.onCaption : null,
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: end
@@ -2548,7 +2579,12 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
     super.dispose();
   }
 
-  Widget _box(BuildContext context, RawOtpSlot slot, TextDirection page) {
+  Widget _box(
+    BuildContext context,
+    RawOtpSlot slot,
+    TextDirection page,
+    bool pointed,
+  ) {
     final t = ComicTheme.of(context), c = t.colors;
     final live = slot.active && slot.focused;
     final look = comicStyleOf(
@@ -2573,9 +2609,13 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
     return ComicScreened(
       on: !slot.enabled,
       child: ComicHighlight(
-        states: {if (live) WidgetState.focused},
+        states: {
+          if (live)
+            WidgetState.focused
+          else if (pointed && slot.enabled)
+            WidgetState.hovered,
+        },
         shape: shape,
-        tint: false,
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: look.backgroundColor ?? (c.dark ? c.card : c.control),
@@ -2611,7 +2651,7 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final field = RawOtpField(
+    Widget code(bool pointed) => RawOtpField(
       controller: _code,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
@@ -2638,8 +2678,10 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
         ],
       ),
       slotBuilder: (boxContext, slot) =>
-          _box(boxContext, slot, Directionality.of(context)),
+          _box(boxContext, slot, Directionality.of(context), pointed),
     );
+    // The boxes are one field: they answer a pointer together.
+    final field = _Pointed(builder: (context, pointed) => code(pointed));
     return _fieldColumn(
       t,
       label: widget.labelText,

@@ -129,112 +129,124 @@ class CivicFileUpload extends StatelessWidget {
       helper: helper,
       error: error,
     );
-    return RawInputDecorator(
-      labelText: said.label,
-      helperText: said.helper,
-      errorText: said.error,
-      builder: (context, parts) {
-        // The error's frame round the control: an app's side, else red.
-        final stateSide = civicSignalSide(t, so);
-        final frame =
-            stateSide ??
-            BorderSide(
-              color: so.sideColor ?? so.side?.color ?? t.danger,
-              width: so.side?.width ?? CivicMetrics.edge * 2,
-            );
-        final control = !wrong && stateSide == null
-            ? parts.control
-            : DecoratedBox(
-                decoration: civicGivesOutline(so)
-                    ? ShapeDecoration(
-                        shape: civicShape(t, so, RawCorner.none, side: frame),
-                      )
-                    : BoxDecoration(border: Border.fromBorderSide(frame)),
-                child: Padding(
-                  padding:
-                      so.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(CivicSpacing.s12),
-                  child: parts.control,
-                ),
+    // The row's pointer and press are its button's: the row is the one
+    // button, so its button answers wherever on the row the pointer is.
+    return _RowStates(
+      builder: (context, held) => RawInputDecorator(
+        labelText: said.label,
+        helperText: said.helper,
+        errorText: said.error,
+        builder: (context, parts) {
+          // The error's frame round the control: an app's side, else red.
+          final stateSide = civicSignalSide(t, so);
+          final frame =
+              stateSide ??
+              BorderSide(
+                color: so.sideColor ?? so.side?.color ?? t.danger,
+                width: so.side?.width ?? CivicMetrics.edge * 2,
               );
-        final choose = onChoose;
-        return CivicFieldFrame(
-          parts: civicFieldSlots(
-            context,
-            parts,
-            label: label,
-            helper: helper,
-            error: error,
-          ),
-          // A press anywhere on the row chooses a file, as a browser's file
-          // input takes one on its words too: the row is the one button a
-          // screen reader hears. The remove link keeps its own press.
-          control: choose == null
-              ? control
-              : MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    onTap: choose,
-                    child: control,
+          final control = !wrong && stateSide == null
+              ? parts.control
+              : DecoratedBox(
+                  decoration: civicGivesOutline(so)
+                      ? ShapeDecoration(
+                          shape: civicShape(t, so, RawCorner.none, side: frame),
+                        )
+                      : BoxDecoration(border: Border.fromBorderSide(frame)),
+                  child: Padding(
+                    padding:
+                        so.padding(Directionality.of(context)) ??
+                        const EdgeInsets.all(CivicSpacing.s12),
+                    child: parts.control,
                   ),
-                ),
-        );
-      },
-      child: Wrap(
-        spacing: CivicSpacing.s16,
-        runSpacing: CivicSpacing.s12,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          CivicButton.secondary(
-            onPressed: onChoose,
-            focusNode: focusNode,
-            expand: false,
-            icon: const CivicGlyph(RawGlyph.upload),
-            child: Text(chooseLabel),
-          ),
-          if (name == null)
-            Text(
-              emptyLabel,
-              style: text.body
-                  .copyWith(color: so.foregroundColor ?? t.textSecondary)
-                  .merge(so.textStyle),
-            )
-          else
-            Wrap(
-              spacing: CivicSpacing.s12,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CivicSpacing.s8,
-                  children: [
-                    Icon(
-                      LucideIcons.fileCheck,
-                      size: so.iconSize ?? 22,
-                      color: so.iconColor ?? t.success,
-                      applyTextScaling: true,
-                    ),
-                    Flexible(
-                      child: Text(
-                        name,
-                        style: text.label
-                            .copyWith(color: so.foregroundColor)
-                            .merge(so.textStyle),
-                      ),
-                    ),
-                  ],
-                ),
-                if (remove != null && removeLabel != null)
-                  CivicLink(
-                    onPressed: remove,
-                    semanticLabel: '$removeLabel $name',
-                    child: Text(removeLabel!),
-                  ),
-              ],
+                );
+          final choose = onChoose;
+          return CivicFieldFrame(
+            parts: civicFieldSlots(
+              context,
+              parts,
+              label: label,
+              helper: helper,
+              error: error,
             ),
-        ],
+            // A press anywhere on the row chooses a file, as a browser's file
+            // input takes one on its words too: the row is the one button a
+            // screen reader hears. The remove link keeps its own press.
+            control: choose == null
+                ? control
+                : MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    onEnter: (_) => held.update(WidgetState.hovered, true),
+                    onHover: (_) => held.update(WidgetState.hovered, true),
+                    onExit: (_) => held.update(WidgetState.hovered, false),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTapDown: (_) => held.update(WidgetState.pressed, true),
+                      onTapUp: (_) => held.update(WidgetState.pressed, false),
+                      onTapCancel: () =>
+                          held.update(WidgetState.pressed, false),
+                      onTap: choose,
+                      child: control,
+                    ),
+                  ),
+          );
+        },
+        child: Wrap(
+          spacing: CivicSpacing.s16,
+          runSpacing: CivicSpacing.s12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            CivicButton.secondary(
+              onPressed: onChoose,
+              focusNode: focusNode,
+              statesController: held,
+              expand: false,
+              icon: const CivicGlyph(RawGlyph.upload),
+              child: Text(chooseLabel),
+            ),
+            if (name == null)
+              Text(
+                emptyLabel,
+                style: text.body
+                    .copyWith(color: so.foregroundColor ?? t.textSecondary)
+                    .merge(so.textStyle),
+              )
+            else
+              Wrap(
+                spacing: CivicSpacing.s12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CivicSpacing.s8,
+                    children: [
+                      Icon(
+                        LucideIcons.fileCheck,
+                        size: so.iconSize ?? 22,
+                        color: so.iconColor ?? t.success,
+                        applyTextScaling: true,
+                      ),
+                      Flexible(
+                        child: Text(
+                          name,
+                          style: text.label
+                              .copyWith(color: so.foregroundColor)
+                              .merge(so.textStyle),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (remove != null && removeLabel != null)
+                    CivicLink(
+                      onPressed: remove,
+                      semanticLabel: '$removeLabel $name',
+                      child: Text(removeLabel!),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -256,4 +268,28 @@ class CivicFileUpload extends StatelessWidget {
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// The choose button's states, kept for its row.
+class _RowStates extends StatefulWidget {
+  const _RowStates({required this.builder});
+
+  final Widget Function(BuildContext context, WidgetStatesController held)
+  builder;
+
+  @override
+  State<_RowStates> createState() => _RowStatesState();
+}
+
+class _RowStatesState extends State<_RowStates> {
+  final _held = WidgetStatesController();
+
+  @override
+  void dispose() {
+    _held.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _held);
 }

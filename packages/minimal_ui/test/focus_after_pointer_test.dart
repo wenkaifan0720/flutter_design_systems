@@ -75,6 +75,17 @@ void _size(WidgetTester t) {
   addTearDown(t.view.reset);
 }
 
+/// A mouse moves off what it acted on: resting there, it would tint the row
+/// under it.
+Future<void> _leave(WidgetTester t, PointerDeviceKind kind) async {
+  if (kind == PointerDeviceKind.mouse) {
+    final mouse = await t.createGesture(kind: kind);
+    final page = t.view.physicalSize / t.view.devicePixelRatio;
+    await mouse.moveTo(Offset(page.width - 1, page.height - 1));
+  }
+  await t.pumpAndSettle();
+}
+
 void main() {
   for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
     group(kind.name, () {
@@ -99,7 +110,7 @@ void main() {
         );
         await t.pumpAndSettle();
         expect(find.text('Delete'), findsNothing);
-        await t.pumpAndSettle();
+        await _leave(t, kind);
         expect(listEquals(rest, await _pixels(t)), isTrue);
       });
 
@@ -118,6 +129,7 @@ void main() {
         await t.tap(find.text('Delete'), kind: kind);
         await t.pumpAndSettle();
         expect(deleted, 1);
+        await _leave(t, kind);
         expect(listEquals(rest, await _pixels(t)), isTrue);
       });
 

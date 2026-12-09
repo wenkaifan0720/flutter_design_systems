@@ -208,6 +208,8 @@ class _Grid extends StatelessWidget {
     required bool stacked,
   }) {
     return RawCalendarDatePicker(
+      // The arrow, as over every Minimal control but a link.
+      mouseCursor: SystemMouseCursors.basic,
       controller: controller,
       months: months,
       firstWeekday: firstWeekday ?? words.firstDayOfWeek,

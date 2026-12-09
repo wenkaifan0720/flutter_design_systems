@@ -1,3 +1,29 @@
+## 5.0.1
+
+- The pointer and a press now show plainly on a flat part: a place of the navigation bar, rail or side navigation, a
+  tab, a list or table row, a toolbar or toggle key, an accordion's heading, a menu bar's name, a page number and a
+  day. Its clay comes up as a low mound of deeper clay under the pointer, and a press sinks it into a well. Before,
+  the pointer left a dent too faint to see, and in the dark theme a press looked the same as the pointer.
+  A list row the keyboard holds carries the same mound under its rim, where it carried that dent.
+- A checkbox, a radio, a switch's ball and a page's dot lift under the pointer as a key does, and an empty checkbox or
+  radio shows a press: its cup comes up under the pointer and sinks.
+- A segmented button's and a toggle group's other items come up under the pointer and sink into a well under a
+  press.
+- A list row that is a checkbox (`checked:`) with no control at its end draws its tick there. It drew a chevron, as a
+  row that opens something does.
+- Page dots: the shown page's dot shows the keys' rim when Tab reaches it.
+- The grip of a reorderable list's row opens a small well, rimmed in the focus colour, while the keyboard holds it, as
+  a bare glyph button does. The row's Tab stop showed nothing.
+- A field's well gives a little under the pointer: a text, search, password or number field, a text area, a combo
+  box, a tag field, a time field, an input with add-ons, a date's key and a code's boxes. By day its shade deepens;
+  by night its floor catches a little light. Before, a field showed the pointer's text cursor alone.
+- A rating's focus rim is the keyboard's: it shows after a key and not after a click. On the web a click on the page
+  rimmed a rating the browser's focus rested on.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
+
 ## 5.0.0
 
 Clay on ui_core alone, without Material: clay_ui no longer depends on material_ui or cupertino_ui, `ClayApp` and

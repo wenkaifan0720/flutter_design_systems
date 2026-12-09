@@ -12,21 +12,23 @@ class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (offline) ...[
-          const RetroDesktopBanner(
-            title: Text('Sync paused'),
-            message: Text('Edits will sync when you reconnect.'),
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (offline) ...[
+            const RetroDesktopBanner(
+              title: Text('Sync paused'),
+              message: Text('Edits will sync when you reconnect.'),
+            ),
+            const SizedBox(height: 12),
+          ],
+          RetroDesktopButton(
+            Text(offline ? 'Reconnect' : 'Go offline'),
+            onPressed: () => setState(() => offline = !offline),
           ),
-          const SizedBox(height: 12),
         ],
-        RetroDesktopButton(
-          Text(offline ? 'Reconnect' : 'Go offline'),
-          onPressed: () => setState(() => offline = !offline),
-        ),
-      ],
+      ),
     ),
   );
 }

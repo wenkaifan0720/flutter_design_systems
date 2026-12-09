@@ -1,7 +1,9 @@
 // Keyboard focus clears a part's frost and lights its rim; a resting pointer
-// only clears it, a little, with no rim light. Every focusable part places a
-// FrostedCleared round itself: lit while the keyboard holds it, never under
-// a pointer. A filled button, which has no rim of its own, takes a white
+// clears it a little and lights the rim half as far, never the whole way: the
+// full light is the keyboard's alone. Every focusable part places a
+// FrostedCleared round itself: lit while the keyboard holds it, half lit under
+// a pointer. A slider answers a pointer in its knob and a menu's row in its
+// own clearing, so neither lights a rim there. A filled button, which has no rim of its own, takes a white
 // hairline just inside its outline. By day a focused part also lifts a
 // little: a close, faint shadow under it, never a smudge round it; by night
 // it does not.
@@ -73,6 +75,10 @@ final _parts = <String, Widget Function()>{
   ),
 };
 
+/// The parts that answer a pointer in a way of their own, with no rim light:
+/// a slider's knob swells, a menu's row clears itself.
+const _ownPointer = {'slider', 'menu row'};
+
 final _stage = GlobalKey();
 
 Future<void> _pump(WidgetTester t, Widget part, Brightness mode) async {
@@ -121,7 +127,7 @@ Future<ui.Color> _pixel(WidgetTester t, Offset at) async {
 
 void main() {
   for (final MapEntry(key: name, value: part) in _parts.entries) {
-    testWidgets('$name: focus lights the rim, a pointer only clears', (
+    testWidgets('$name: focus lights the rim, a pointer half as far', (
       t,
     ) async {
       await _pump(t, part(), Brightness.light);
@@ -144,9 +150,14 @@ void main() {
       await mouse.moveTo(centre);
       await t.pumpAndSettle();
       expect(
-        _cleared(t).where((c) => c.lit > 0),
+        _cleared(t).where((c) => c.lit >= 1),
         isEmpty,
-        reason: 'a pointer never lights the rim',
+        reason: "the full light is the keyboard's alone",
+      );
+      expect(
+        _cleared(t).where((c) => c.lit > 0),
+        _ownPointer.contains(name) ? isEmpty : isNotEmpty,
+        reason: 'a pointer lights the rim half as far',
       );
     });
   }

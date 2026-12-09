@@ -14,7 +14,6 @@ import 'button.dart';
 import 'feedback.dart' show ClayProgressBar;
 import 'shared/glyph_slot.dart';
 import 'shared/corners.dart';
-import 'shared/entry_parts.dart' show ClayOnFocus;
 import 'localizations.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -562,8 +561,37 @@ class _ClayRatingState extends State<ClayRating> {
   FocusNode? _own;
   FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
 
+  // Whether the row's rim shows: the keyboard holds the rating. A focus that
+  // comes with no key (a click's, on the web) shows none, as on a button.
+  bool _keyed = false;
+  late final RawFocusShown _shown;
+  late FocusNode _heard;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = RawFocusShown((on) {
+      if (mounted && on != _keyed) setState(() => _keyed = on);
+    });
+    _heard = _focus..addListener(_focusChanged);
+  }
+
+  @override
+  void didUpdateWidget(ClayRating oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(_heard, _focus)) {
+      _heard.removeListener(_focusChanged);
+      _heard = _focus..addListener(_focusChanged);
+      _focusChanged();
+    }
+  }
+
+  void _focusChanged() => _shown.onFocusChange(_heard.hasFocus);
+
   @override
   void dispose() {
+    _heard.removeListener(_focusChanged);
+    _shown.dispose();
     _own?.dispose();
     super.dispose();
   }
@@ -591,27 +619,24 @@ class _ClayRatingState extends State<ClayRating> {
       semanticLabel:
           widget.semanticLabel ??
           RawWidgetsLocalizations.of(context).ratingLabel,
-      layoutBuilder: (context, items) => ClayOnFocus(
-        focusNode: _focus,
-        // The focus rims the whole row, as one control.
-        // The rim in the style's outline and line.
-        builder: (context, focused) => AnimatedClaySurface(
-          decoration:
-              clayStyledDecoration(
-                ClaySurfaceDecoration.flat(c, radius: slot / 2),
-                theme,
-                row,
-                RawCorner.full,
-              ).copyWith(
-                color: c.background.withValues(alpha: 0),
-                shadowOpacity: 0,
-                lightOpacity: 0,
-                shadeOpacity: 0,
-                focus: focused && !widget.readOnly ? 1 : 0,
-                focusColor: c.focus,
-              ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: items),
-        ),
+      // The keyboard's focus rims the whole row, as one control.
+      // The rim in the style's outline and line.
+      layoutBuilder: (context, items) => AnimatedClaySurface(
+        decoration:
+            clayStyledDecoration(
+              ClaySurfaceDecoration.flat(c, radius: slot / 2),
+              theme,
+              row,
+              RawCorner.full,
+            ).copyWith(
+              color: c.background.withValues(alpha: 0),
+              shadowOpacity: 0,
+              lightOpacity: 0,
+              shadeOpacity: 0,
+              focus: _keyed && !widget.readOnly ? 1 : 0,
+              focusColor: c.focus,
+            ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: items),
       ),
       itemBuilder: (context, item) {
         final layered = RawStyleOf([

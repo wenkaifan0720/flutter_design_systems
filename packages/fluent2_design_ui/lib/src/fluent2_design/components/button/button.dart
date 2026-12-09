@@ -22,6 +22,8 @@ import '../menu/menu.dart';
 import '../pressable/pressable.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
+import '../pressable/cursor.dart';
 
 /// Fluent's medium CompoundButton's space (14 12 16 12): deeper under the
 /// words than over them, so the title and its secondary line sit on the
@@ -263,8 +265,8 @@ final class Fluent2ButtonColors with Diagnosticable {
               ? fluent2Step(t, c.subtleBackgroundSelected)
               : press.pick(
                   c.subtleBackground,
-                  fluent2Step(t, c.subtleBackgroundHover),
-                  fluent2Step(t, c.subtleBackgroundPressed),
+                  fluent2SubtleStep(t, c.subtleBackgroundHover),
+                  fluent2SubtleStep(t, c.subtleBackgroundPressed),
                 ),
           stroke: c.transparentStroke,
           foreground: checked
@@ -1042,6 +1044,7 @@ class Fluent2Button extends StatelessWidget {
       RawTapTargetPadding(
         minSize: look.tapArea(Fluent2Layout.minTapTargetOf(context)),
         child: Fluent2Pressable(
+          mouseCursor: fluent2PressCursor,
           focusNode: focusNode,
           autofocus: autofocus,
           onPressed: onPressed,
@@ -1241,6 +1244,7 @@ class Fluent2IconButton extends StatelessWidget {
       RawTapTargetPadding(
         minSize: look.tapArea(Fluent2Layout.minTapTargetOf(context)),
         child: Fluent2Pressable(
+          mouseCursor: fluent2PressCursor,
           focusNode: focusNode,
           autofocus: autofocus,
           onPressed: onPressed,
@@ -1425,6 +1429,7 @@ class Fluent2ToggleButton extends StatelessWidget {
       RawTapTargetPadding(
         minSize: look.tapArea(Fluent2Layout.minTapTargetOf(context)),
         child: Fluent2Pressable(
+          mouseCursor: fluent2PressCursor,
           focusNode: focusNode,
           autofocus: autofocus,
           onPressed: change == null ? null : () => change(!value),
@@ -1591,6 +1596,7 @@ class Fluent2CompoundButton extends StatelessWidget {
     return fluent2OwnWidth(
       context,
       Fluent2Pressable(
+        mouseCursor: fluent2PressCursor,
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: onPressed,
@@ -1752,6 +1758,7 @@ class Fluent2MenuButton extends StatelessWidget {
       RawTapTargetPadding(
         minSize: look.tapArea(Fluent2Layout.minTapTargetOf(context)),
         child: Fluent2Pressable(
+          mouseCursor: fluent2PressCursor,
           focusNode: focusNode,
           autofocus: autofocus,
           onPressed: onPressed,

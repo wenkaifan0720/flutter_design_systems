@@ -22,11 +22,10 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
-    states.contains(WidgetState.focused)
-    ? c.focusRing
-    : c.focusRing.withValues(alpha: 0);
+    studioEdgeLight(c, states);
 
 // An ordinary key's face in [states]; [latched] holds it down.
 StudioDecoration _keyFace(

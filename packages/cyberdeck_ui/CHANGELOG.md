@@ -1,3 +1,30 @@
+## 5.0.2
+
+- A select's field, a date's and a date range's field, a calendar's day, a page's dot, a number field's steppers, a
+  radio and a data table's rows and headings answer the pointer and a press: the part is outlined in the line's ink
+  and takes the text's ink over it, deeper while pressed, as a checkbox's box does. Before, they showed nothing until
+  the choice landed.
+- A place of the navigation bar or rail is outlined under the pointer and a press, as a button is: its tint alone
+  was hard to see.
+- The field being typed in takes the line's ink and a heavier stroke with its pips, as a select's field does.
+- The keyboard's pips stand round a page's dot and a data table's heading that sorts; neither showed focus.
+- The remove mark of a tag input's chip shows the hand.
+- A wheel picker shows the keyboard: pips stand at the corners of the band its choice stands in. It showed nothing.
+- A calendar's day is pipped only while the calendar holds the keyboard. The pips stood on the chosen day at rest,
+  so Tab onto the calendar, a date picker's or a date range's changed nothing.
+- A number field's number, a field with add-ons and a code's boxes take the text field's tint under the pointer.
+  Before, they showed the pointer's text cursor alone.
+- A carousel shows the keyboard's pips at its frame's cut corners while the keys hold its slides. Its first Tab stop
+  showed nothing.
+- The grip of a reorderable list's row is pipped while the keyboard holds it. Only its dots took the focus colour,
+  too small a mark to find.
+- A scroll area shows the keyboard: pips stand at its corners and its thumb lights while the keys hold it. Its Tab
+  stop showed nothing.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
+
 ## 5.0.1
 
 - A text field, a search field or an input group inside a banner, an app bar's actions or a box an app labels is a

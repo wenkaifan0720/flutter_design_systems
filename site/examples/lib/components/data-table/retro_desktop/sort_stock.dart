@@ -30,11 +30,13 @@ class _SortStockState extends State<SortStock> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 620),
-    child: SingleChildScrollView(
-      child: RetroDesktopDataTable<(String, int)>(
-        controller: stock,
-        cellText: (item, column) =>
-            column.id == 'item' ? item.$1 : '${item.$2}',
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: RetroDesktopDataTable<(String, int)>(
+          controller: stock,
+          cellText: (item, column) =>
+              column.id == 'item' ? item.$1 : '${item.$2}',
+        ),
       ),
     ),
   );

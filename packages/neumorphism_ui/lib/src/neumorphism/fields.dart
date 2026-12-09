@@ -24,6 +24,7 @@ import 'helpers/field_hooks.dart';
 import 'helpers/geometry.dart' show neumorphicLinearGradient;
 import 'helpers/field_list.dart' show NeumorphicFieldListOwner;
 import 'helpers/panel.dart';
+import 'helpers/pointer_depth.dart';
 import 'helpers/reach.dart';
 import 'helpers/text_entry.dart';
 import 'localizations.dart';
@@ -1521,7 +1522,7 @@ class _Handle extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: states.contains(WidgetState.focused)
             ? neumorphicFocusLift(t, circle)
-            : null,
+            : neumorphicPointerSwell(t, circle, states, reach: .6),
         child: SizedBox.square(
           dimension: size,
           // Half a key's relief, as a slider's thumb has: a key's light cast reached over the fill beside it and

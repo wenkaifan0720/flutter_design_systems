@@ -23,24 +23,26 @@ class _PickDayState extends State<PickDay> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RetroDesktopCalendar(controller: schedule),
-          const SizedBox(height: 12),
-          ListenableBuilder(
-            listenable: schedule,
-            builder: (context, _) {
-              final day = schedule.selectedDate;
-              return Text(
-                day == null
-                    ? 'Choose a day'
-                    : 'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(day)}',
-              );
-            },
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetroDesktopCalendar(controller: schedule),
+            const SizedBox(height: 12),
+            ListenableBuilder(
+              listenable: schedule,
+              builder: (context, _) {
+                final day = schedule.selectedDate;
+                return Text(
+                  day == null
+                      ? 'Choose a day'
+                      : 'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(day)}',
+                );
+              },
+            ),
+          ],
+        ),
       ),
     ),
   );

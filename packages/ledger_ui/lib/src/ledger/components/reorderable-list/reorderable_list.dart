@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme.dart';
+import '../pressable/pressable.dart';
 
 import '../../parts/end_glyph.dart';
 import '../../style.dart';
@@ -103,15 +104,21 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
                   child: itemBuilder(context, item),
                 ),
               ),
-              reorder.handle(
-                RawTapTargetPadding(
+              reorder.buildHandle(
+                (context, states, _) => RawTapTargetPadding(
                   minSize: so.tapTargetSize,
                   alignment: AlignmentDirectional.centerEnd,
-                  child: LedgerRoleGlyph(
-                    RawGlyph.dragHandle,
-                    LucideIcons.gripVertical,
-                    size: so.iconSize ?? LedgerIconSize.i18,
-                    color: so.foregroundColor ?? t.textTertiary,
+                  // The keyboard's focus: the double rule under the grip.
+                  child: LedgerFocusRing(
+                    borderRadius: BorderRadius.zero,
+                    color: t.textPrimary,
+                    shown: states.contains(WidgetState.focused),
+                    child: LedgerRoleGlyph(
+                      RawGlyph.dragHandle,
+                      LucideIcons.gripVertical,
+                      size: so.iconSize ?? LedgerIconSize.i18,
+                      color: so.foregroundColor ?? t.textTertiary,
+                    ),
                   ),
                 ),
               ),

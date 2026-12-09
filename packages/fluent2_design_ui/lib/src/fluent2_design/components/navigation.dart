@@ -18,6 +18,8 @@ import 'package:ui_core/ui_core.dart';
 import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
+import '../parts/subtle.dart';
+import '../components/pressable/cursor.dart';
 
 /// The folded nav pane as a rail: 48 wide, each destination its glyph alone
 /// in a 40 item, the selection indicator at its start, its name in a tooltip.
@@ -232,6 +234,7 @@ class Fluent2Pagination extends StatelessWidget {
     Widget number(int p) {
       final current = p == page;
       return Fluent2Pressable(
+        mouseCursor: fluent2PressCursor,
         onPressed: go == null ? null : () => go(p),
         semanticLabel: words.pageNumber(p),
         selected: current,
@@ -246,13 +249,15 @@ class Fluent2Pagination extends StatelessWidget {
               color: current
                   ? press.pick(
                       fluent2Step(t, t.colors.subtleBackgroundSelected),
+                      // Chosen, the part takes Fluent's tokens as they are: lighter than
+                      // the chosen fill under the pointer, deeper under a press.
                       fluent2Step(t, t.colors.subtleBackgroundHover),
                       fluent2Step(t, t.colors.subtleBackgroundPressed),
                     )
                   : press.pick(
                       t.colors.subtleBackground,
-                      fluent2Step(t, t.colors.subtleBackgroundHover),
-                      fluent2Step(t, t.colors.subtleBackgroundPressed),
+                      fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+                      fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
                     ),
             ),
             child: Text(

@@ -369,9 +369,9 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
   FocusNode? _ownFocus;
   bool _shown = false;
   bool _hovered = false;
-  late final RawFocusShown _focusShown = RawFocusShown((shown) {
-    if (mounted && shown != _shown) setState(() => _shown = shown);
-  });
+  // Made with the field, not at its first focus: it hears which input came
+  // last from then on, the key that brings the focus too.
+  late final RawFocusShown _focusShown;
 
   TextEditingController get _controller =>
       widget.controller ?? (_ownController ??= TextEditingController());
@@ -383,6 +383,9 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
   @override
   void initState() {
     super.initState();
+    _focusShown = RawFocusShown((shown) {
+      if (mounted && shown != _shown) setState(() => _shown = shown);
+    });
     _focus.addListener(_changed);
   }
 
@@ -476,6 +479,9 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
       onChanged: onChanged,
       onSubmitted: widget.onSubmitted,
       enabled: widget.enabled,
+      // Carbon's not-allowed sign over a field that is off
+      // (`.cds--text-input:disabled`); the text cursor otherwise.
+      mouseCursor: widget.enabled ? null : SystemMouseCursors.forbidden,
       readOnly: widget.readOnly,
       autofocus: widget.autofocus,
       maxLines: widget.maxLines,
@@ -526,7 +532,7 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
               layered.mouseCursor ??
               (widget.enabled
                   ? SystemMouseCursors.text
-                  : SystemMouseCursors.basic),
+                  : SystemMouseCursors.forbidden),
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: ConstrainedBox(

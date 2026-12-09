@@ -18,6 +18,7 @@ import '../primitives/words.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';
 import '../primitives/style_slots.dart';
+import '../primitives/pointer.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'feedback.dart';
@@ -188,9 +189,20 @@ class _TermDisclosureState extends State<TermDisclosure> {
                             style: theme.boldStyle
                                 .merge(rest.textStyle)
                                 .copyWith(
+                                  // Under the pointer the title takes the
+                                  // accent, as its marker has it.
                                   color: pressed
                                       ? theme.background
-                                      : termCursorTextColor(theme, ink, focus),
+                                      : termCursorTextColor(
+                                          theme,
+                                          own.foregroundColor ??
+                                              termHoverTextColor(
+                                                theme,
+                                                theme.foreground,
+                                                states,
+                                              ),
+                                          focus,
+                                        ),
                                 ),
                             iconSize: own.iconSize,
                           ),
@@ -538,10 +550,14 @@ class TermDataTable<R> extends StatelessWidget {
                   style: theme.boldStyle
                       .merge(rest.textStyle)
                       .copyWith(
+                        // Under the pointer a heading that sorts takes
+                        // the accent.
                         color: lit
                             ? theme.background
                             : focused
                             ? theme.onAccent
+                            : column.sortable && termHovered(states)
+                            ? theme.accent
                             : sort != null
                             ? theme.foreground
                             : theme.dim,
@@ -575,25 +591,36 @@ class TermDataTable<R> extends StatelessWidget {
                   style,
                   TermTheme.of(context).components.table,
                 ]),
-                builder: (context, states, _) => Padding(
-                  padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: mark(
-                      switch (page) {
-                        RawDataTableSelection.all =>
-                          '[${context.termGlyphs.checkbox}]',
-                        RawDataTableSelection.some =>
-                          '[${context.termGlyphs.checkboxMixed}]',
-                        RawDataTableSelection.none => '[ ]',
-                      },
-                      states.contains(WidgetState.focused)
-                          ? theme.onAccent
-                          : theme.dim,
-                      cursor: states.contains(WidgetState.focused),
+                // Held, the box is in inverse video, as a button's cells
+                // are; under the pointer its brackets take the accent.
+                builder: (context, states, _) {
+                  final held = states.contains(WidgetState.pressed);
+                  final keys = !held && states.contains(WidgetState.focused);
+                  return Padding(
+                    padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ColoredBox(
+                        color: held ? theme.foreground : _clear,
+                        child: mark(
+                          switch (page) {
+                            RawDataTableSelection.all =>
+                              '[${context.termGlyphs.checkbox}]',
+                            RawDataTableSelection.some =>
+                              '[${context.termGlyphs.checkboxMixed}]',
+                            RawDataTableSelection.none => '[ ]',
+                          },
+                          held
+                              ? theme.background
+                              : keys
+                              ? theme.onAccent
+                              : termHoverTextColor(theme, theme.dim, states),
+                          cursor: keys,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             );
           }
@@ -634,15 +661,25 @@ class TermDataTable<R> extends StatelessWidget {
             lead: focused ? mark('>', theme.onAccent) : null,
           );
           if (selectable) {
+            // Held, the row's box is in inverse video, as a button's cells
+            // are; under the pointer its brackets take the accent.
             out[1] = SizedBox(
               width: grid.cols(4),
-              child: mark(
-                row.selected ? '[${context.termGlyphs.checkbox}]' : '[ ]',
-                focused
-                    ? theme.onAccent
-                    : row.selected
-                    ? theme.accent
-                    : theme.dim,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ColoredBox(
+                  color: pressed ? theme.foreground : _clear,
+                  child: mark(
+                    row.selected ? '[${context.termGlyphs.checkbox}]' : '[ ]',
+                    pressed
+                        ? theme.background
+                        : focused
+                        ? theme.onAccent
+                        : row.selected
+                        ? theme.accent
+                        : termHoverTextColor(theme, theme.dim, row.states),
+                  ),
+                ),
               ),
             );
           }
@@ -779,7 +816,9 @@ class TermDivider extends StatelessWidget {
 /// [child], a scroll view on [controller], with a bar one cell wide down
 /// its end: a light rule for the track, a block for the thumb, lit in the
 /// accent while held; it shows while scrolling and under a pointer, and
-/// steps off rather than fade.
+/// steps off rather than fade. The keyboard's focus is the cursor on the
+/// bar: its cells in the accent the length of the area, the track's rule cut
+/// out of them and, where the thumb is, a heavy one.
 ///
 /// ```dart
 /// TermScrollArea(
@@ -829,6 +868,21 @@ class TermScrollArea extends StatelessWidget {
     final theme = TermTheme.of(context);
     final rest = RawStyleOf([style, theme.components.scrollbar], const {});
     final grid = context.termGrid;
+    final vertical = axis == Axis.vertical;
+    final across = vertical ? grid.cellWidth : grid.lineHeight / 2;
+    // The keyboard's focus: the cursor on the bar, its cells in the accent
+    // with the rule cut out of them, as on a split view's divider, and the
+    // thumb a heavy rule cut out the same way, so a thumb as long as the
+    // track still leaves the cursor. It stands there whether or not the bar
+    // shows.
+    final cursor = ColoredBox(
+      color: theme.accent,
+      child: _Rule(
+        color: theme.onAccent,
+        stroke: termStrokeWidth(theme, grid),
+        axis: vertical ? Axis.vertical : Axis.horizontal,
+      ),
+    );
     return termSized(
       rest,
       RawScrollArea(
@@ -837,9 +891,44 @@ class TermScrollArea extends StatelessWidget {
         visibility: visibility,
         semanticLabel: semanticLabel,
         timeToFade: const Duration(milliseconds: 900),
-        thickness: axis == Axis.vertical ? grid.cellWidth : grid.lineHeight / 2,
+        thickness: across,
         minThumbLength: grid.lineHeight,
+        frameBuilder: (context, states, area) {
+          final keys = states.contains(WidgetState.focused);
+          // With nothing to scroll the area has no bar: the cursor stands
+          // where the bar would.
+          final bar =
+              controller.positions.length == 1 &&
+              controller.position.hasContentDimensions &&
+              controller.position.maxScrollExtent > 0;
+          return _ScrollAreaKeys(
+            on: keys,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                area,
+                if (keys && !bar)
+                  PositionedDirectional(
+                    top: vertical ? 0 : null,
+                    start: vertical ? null : 0,
+                    end: 0,
+                    bottom: 0,
+                    width: vertical ? across : null,
+                    height: vertical ? null : across,
+                    child: IgnorePointer(child: cursor),
+                  ),
+              ],
+            ),
+          );
+        },
         thumbBuilder: (context, thumb) {
+          if (_ScrollAreaKeys.of(context)) {
+            return FractionallySizedBox(
+              widthFactor: vertical ? 0.5 : null,
+              heightFactor: vertical ? null : 0.5,
+              child: ColoredBox(color: theme.onAccent),
+            );
+          }
           if (!thumb.visible) return const SizedBox.shrink();
           final own = RawStyleOf([
             style,
@@ -851,6 +940,7 @@ class TermScrollArea extends StatelessWidget {
           );
         },
         trackBuilder: (context, thumb) {
+          if (_ScrollAreaKeys.of(context)) return cursor;
           if (!thumb.visible) return const SizedBox.shrink();
           final own = RawStyleOf([
             style,
@@ -859,13 +949,28 @@ class TermScrollArea extends StatelessWidget {
           return _Rule(
             color: own.sideColor ?? theme.rule,
             stroke: termStrokeWidth(theme, grid),
-            axis: axis == Axis.vertical ? Axis.vertical : Axis.horizontal,
+            axis: vertical ? Axis.vertical : Axis.horizontal,
           );
         },
         child: child,
       ),
     );
   }
+}
+
+// Whether the keyboard is on the scroll area above: its bar's builders draw
+// the cursor by it.
+class _ScrollAreaKeys extends InheritedWidget {
+  const _ScrollAreaKeys({required this.on, required super.child});
+
+  final bool on;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ScrollAreaKeys>()?.on ??
+      false;
+
+  @override
+  bool updateShouldNotify(_ScrollAreaKeys old) => old.on != on;
 }
 
 /// [child], a vertical scroll view, given whole lines of the height it is
@@ -1119,19 +1224,29 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
         ),
         child: Row(
           children: [
-            reorder.handle(
-              SizedBox(
+            // The keyboard's focus: the cursor over the grip; under the
+            // pointer the grip takes the accent.
+            reorder.buildHandle((context, states, _) {
+              final focused = states.contains(WidgetState.focused);
+              return SizedBox(
                 width: grid.cols(3),
                 child: Center(
-                  child: Text(
-                    '≡',
-                    style: theme.textStyle
-                        .merge(own.textStyle)
-                        .copyWith(color: theme.dim),
+                  child: TermCursorSpan(
+                    focus: focused ? 1 : 0,
+                    child: Text(
+                      '≡',
+                      style: theme.textStyle
+                          .merge(own.textStyle)
+                          .copyWith(
+                            color: focused
+                                ? theme.onAccent
+                                : termHoverTextColor(theme, theme.dim, states),
+                          ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
             Expanded(
               child:
                   itemBuilder?.call(context, item) ??
@@ -1374,7 +1489,16 @@ class TermTree<T extends Object> extends StatelessWidget {
               final lit = item.states.contains(WidgetState.pressed);
               final focused = !lit && item.states.contains(WidgetState.focused);
               final ink = own.foregroundColor ?? theme.foreground;
-              final name = item.selected ? theme.accent : ink;
+              // Under the pointer a row's name takes the accent; the chosen
+              // row's is bold in it.
+              final name = item.selected
+                  ? theme.accent
+                  : own.foregroundColor ??
+                        termHoverTextColor(
+                          theme,
+                          theme.foreground,
+                          item.states,
+                        );
               // The keyboard's focus: the cursor over the row from its
               // disclosure to its end, as a list's row has it, the name cut out
               // of it; the guides stay clear of it, so a branch's line runs on

@@ -120,6 +120,8 @@ Every value Cyberdeck draws is open.
   back, and an `errorText` you give wins over the form's.
 - **Focus and motion.** Focus shows as corner pips for the keyboard only (Tab, a hardware keyboard, switch access),
   never after a tap or a click.
+- **Pointer and press.** A part under the pointer is outlined in the line's ink and takes a little of the text's
+  ink; a press deepens it until release. The chosen part keeps its inverted block.
 - **Touch.** Every target is at least 40 by 40 for a finger and 24 by 24 for a pointer by default.
 - **Languages and right to left.** Give `CyberdeckApp` the locales it speaks in `supportedLocales`: it brings
   ui_core's words, dates and digits and Flutter's widget words in 30 languages, each read in its own direction.
@@ -130,7 +132,7 @@ Every value Cyberdeck draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.1 and
 lucide_icons_flutter.
 
 ## Licence and notices

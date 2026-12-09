@@ -101,15 +101,16 @@ class LacquerGroupRadio<T> extends StatefulWidget {
 class _LacquerGroupRadioState<T> extends State<LacquerGroupRadio<T>> {
   final FocusNode _node = FocusNode();
 
-  // Focus shows after a key only, never after a touch or a click.
-  late final RawFocusShown _shown = RawFocusShown(
-    (on) => setState(() => _keyboard = on),
-  );
+  // Focus shows after a key only, never after a touch or a click. Made with
+  // the radio, not at its first focus: it hears which input came last from
+  // then on, the key that brings the focus too.
+  late final RawFocusShown _shown;
   bool _keyboard = false;
 
   @override
   void initState() {
     super.initState();
+    _shown = RawFocusShown((on) => setState(() => _keyboard = on));
     _node.addListener(_moved);
   }
 

@@ -406,6 +406,7 @@ class _TagClose extends StatelessWidget {
     onPressed: onPressed,
     semanticLabel: semanticLabel,
     excludeSemantics: true,
+    mouseCursor: carbonCursor(const []),
     builder: (context, states, _) {
       final lit =
           states.contains(WidgetState.hovered) ||

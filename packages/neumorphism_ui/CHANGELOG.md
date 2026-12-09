@@ -1,3 +1,16 @@
+## 5.0.1
+
+- Parts answer the pointer, in depth as every state is. Under a pointer a button, a chip, a tab, a row, a link, a
+  navigation item and the parts like them swell off the wall: a longer, softer pair of shadows, short of the lift
+  keyboard focus draws, and never a tint. A checkbox's and a radio's socket, a field's well and a switch go part of
+  the way to their focus, and a slider's or a range's thumb swells. A disabled part stays as it is, and a part's
+  `overlay` style still adds a tint of your own.
+- A checkbox goes right in while it is held: its socket deepens to its focus depth under the press.
+- A radio's chosen dot is a bead half its socket wide (12, was 10) with its own short shade, so the choice reads at a
+  glance.
+- A reorderable row's grip shows the keyboard's focus: it rises off the wall, as a key does. Tab reached the grip
+  before and nothing showed.
+
 ## 5.0.0
 
 Neumorphism stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its

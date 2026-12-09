@@ -12,6 +12,7 @@ import '../../theme.dart';
 import '../list/check_indicator.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
 
 /// How a [Fluent2Card] stands on the page, Fluent's `appearance`: [filled]
 /// the surface (`neutralBackground1`) raised by `shadow4` (the default),
@@ -430,8 +431,8 @@ class Fluent2Card extends StatelessWidget {
             ? fluent2Step(t, c.subtleBackgroundSelected)
             : press.pick(
                 c.subtleBackground,
-                fluent2Step(t, c.subtleBackgroundHover),
-                fluent2Step(t, c.subtleBackgroundPressed),
+                fluent2SubtleStep(t, c.subtleBackgroundHover),
+                fluent2SubtleStep(t, c.subtleBackgroundPressed),
               ),
         edge ?? c.transparentStroke,
         const [],

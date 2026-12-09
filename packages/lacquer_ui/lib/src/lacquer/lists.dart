@@ -16,6 +16,7 @@ import 'paint.dart';
 import 'plate.dart';
 import 'states.dart';
 import 'theme.dart';
+import 'wide_focus.dart';
 
 /// A section's head: its title in tracked brass capitals with the theme's
 /// rule ([LacquerOrnament.rule], three speed lines as drawn) running on
@@ -547,9 +548,6 @@ class LacquerListTile extends StatelessWidget {
                     metal: c.metal,
                     sheen: theme.ornament.polish,
                   ),
-                  lines: c.accent,
-                  linesT: v.focus,
-                  linesInset: 5,
                   stroke: theme.stroke,
                   // A chosen row carries its pins on its dividers.
                   trim: theme.trim,
@@ -560,6 +558,8 @@ class LacquerListTile extends StatelessWidget {
                 ),
                 Directionality.of(context),
               ),
+              // Keyboard focus: a wide part's end lines.
+              foregroundPainter: LacquerWideLines(c.accent, v.focus),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 widthFactor: 1,

@@ -12,6 +12,7 @@ import '../../theme.dart';
 import '../list/check_indicator.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
 
 /// Which way a [Fluent2Table]'s sorted column runs.
 enum Fluent2SortDirection {
@@ -522,8 +523,8 @@ class _HeaderCell extends StatelessWidget {
         ),
         states.press.pick(
           t.colors.subtleBackground,
-          fluent2Step(t, t.colors.subtleBackgroundHover),
-          fluent2Step(t, t.colors.subtleBackgroundPressed),
+          fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+          fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
         ),
       ),
     );
@@ -593,17 +594,23 @@ class _TableRowView extends StatelessWidget {
             ].join(', '),
         ].join('; ');
 
-    Widget face(Fluent2Press state) {
+    // [over]: the pointer is on the row's select cell, which stands over
+    // the row: the row is under the pointer still, as Fluent's TableRow is
+    // anywhere in it.
+    Widget face(Fluent2Press state, {bool over = false}) {
+      final shown = over && state == Fluent2Press.rest
+          ? Fluent2Press.hover
+          : state;
       final fill = on
           ? (table.selectionAppearance == Fluent2TableSelectionAppearance.brand
                 ? fluent2BrandWell(t)
                 : fluent2Step(t, t.colors.subtleBackgroundSelected))
           : state == Fluent2Press.disabled
           ? t.colors.subtleBackground
-          : state.pick(
+          : shown.pick(
               t.colors.subtleBackground,
-              fluent2Step(t, t.colors.subtleBackgroundHover),
-              fluent2Step(t, t.colors.subtleBackgroundPressed),
+              fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+              fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
             );
       // The row's fill eases between states, as every Fluent 2 surface's
       // does.
@@ -642,7 +649,7 @@ class _TableRowView extends StatelessWidget {
       );
     }
 
-    final body = press == null
+    Widget body({bool over = false}) => press == null
         ? Semantics(
             container: true,
             label: spoken,
@@ -656,31 +663,55 @@ class _TableRowView extends StatelessWidget {
               onPressed: press,
               semanticLabel: spoken,
               selected: picked == null ? null : on,
-              builder: (context, states) => face(states.press),
+              builder: (context, states) => face(states.press, over: over),
             ),
           );
-    if (picked == null) return body;
-    return Stack(
-      children: [
-        body,
-        PositionedDirectional(
-          start: 0,
-          top: 0,
-          bottom: 0,
-          width: Fluent2Table.selectionWidthOf(context),
-          child: _SelectCell(
-            checked: on,
-            label: Fluent2Localizations.of(context).selectRow(
-              row.cells.isEmpty
-                  ? Fluent2Localizations.of(context).row
-                  : row.cells.first.text,
+    if (picked == null) return body();
+    return _Over(
+      builder: (context, over) => Stack(
+        children: [
+          body(over: over),
+          PositionedDirectional(
+            start: 0,
+            top: 0,
+            bottom: 0,
+            width: Fluent2Table.selectionWidthOf(context),
+            child: _SelectCell(
+              checked: on,
+              label: Fluent2Localizations.of(context).selectRow(
+                row.cells.isEmpty
+                    ? Fluent2Localizations.of(context).row
+                    : row.cells.first.text,
+              ),
+              onTap: toggle,
             ),
-            onTap: toggle,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+}
+
+/// Whether the pointer is anywhere over [builder]'s part, a child that
+/// stands over it and takes the pointer itself included.
+class _Over extends StatefulWidget {
+  const _Over({required this.builder});
+
+  final Widget Function(BuildContext context, bool over) builder;
+
+  @override
+  State<_Over> createState() => _OverState();
+}
+
+class _OverState extends State<_Over> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _over = true),
+    onExit: (_) => setState(() => _over = false),
+    child: widget.builder(context, _over),
+  );
 }
 
 class _CellView extends StatelessWidget {

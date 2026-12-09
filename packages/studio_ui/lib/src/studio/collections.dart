@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
+import 'parts/focus_light.dart';
 import 'parts/group_pane.dart';
 import 'button.dart';
 import 'feedback.dart';
@@ -23,11 +24,10 @@ import 'wayfinding.dart';
 import 'words.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
-    states.contains(WidgetState.focused)
-    ? c.focusRing
-    : c.focusRing.withValues(alpha: 0);
+    studioEdgeLight(c, states);
 
 // The slot a lit row or a pressed one sits in, pressed into the glass.
 StudioDecoration _slot(
@@ -225,7 +225,7 @@ class StudioDataTable<R> extends StatelessWidget {
                     decoration: _slot(
                       c,
                       radius: StudioTheme.of(context).radiusSmall,
-                      shown: false,
+                      shown: states.contains(WidgetState.pressed),
                       focus: _ring(c, states),
                     ),
                     child: lamp(
@@ -962,11 +962,23 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
                   constraints: BoxConstraints(minHeight: rowHeight),
                   child: Row(
                     children: [
-                      reorder.handle(
-                        SizedBox(
+                      reorder.buildHandle(
+                        // The keyboard's focus: the grip's edge lit amber,
+                        // warming half-way under a pointer.
+                        (context, states, grip) => SizedBox(
                           width: RawTapTargets.of(context).sizeOn().width,
                           height: rowHeight,
-                          child: const Center(child: _Grip()),
+                          child: Center(
+                            child: StudioFocusLight(
+                              edge: studioEdgeLight(c, states),
+                              radius: StudioMetrics.recessInset * 2,
+                              child: grip!,
+                            ),
+                          ),
+                        ),
+                        child: const SizedBox.square(
+                          dimension: 32,
+                          child: Center(child: _Grip()),
                         ),
                       ),
                       Expanded(child: itemBuilder(context, item)),

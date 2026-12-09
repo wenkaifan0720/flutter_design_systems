@@ -46,6 +46,7 @@ Widget comicTabItem(
         ComicHighlight(
           states: states,
           shape: t.shapes.small,
+          tintColor: on ? c.onCaption : null,
           child: ComicStateDecoration.box(
             width: 46,
             height: 32,
@@ -194,6 +195,7 @@ Widget comicRailItem(
         ComicHighlight(
           states: states,
           shape: t.shapes.small,
+          tintColor: on ? c.onCaption : null,
           child: Container(
             width: 56,
             height: 34,

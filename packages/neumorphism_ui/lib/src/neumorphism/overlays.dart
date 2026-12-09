@@ -12,6 +12,7 @@ import 'component_themes.dart';
 import 'controls.dart';
 import 'frames.dart';
 import 'helpers/panel.dart';
+import 'helpers/pointer_depth.dart';
 import 'helpers/veil.dart';
 import 'localizations.dart';
 import 'ornaments.dart';
@@ -642,7 +643,9 @@ class NeumorphicMenuBar extends StatelessWidget {
                   : null,
               foregroundPainter: states.contains(WidgetState.focused)
                   ? neumorphicFocusLift(t, shape)
-                  : null,
+                  : sunk
+                  ? null
+                  : neumorphicPointerSwell(t, shape, states),
               // A style's side outlines the item.
               child: DecoratedBox(
                 decoration: ShapeDecoration(

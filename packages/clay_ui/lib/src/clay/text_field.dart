@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/corners.dart';
+import 'shared/pointed_well.dart';
 import 'shared/entry_parts.dart' show ClayFieldDecorator;
 import 'surface.dart';
 import 'theme.dart';
@@ -526,7 +527,9 @@ class _ClayTextFieldState extends State<ClayTextField> {
             child: ConstrainedBox(
               constraints: sized,
               child: AnimatedClaySurface(
-                decoration: face,
+                decoration: _hovered && widget.enabled
+                    ? clayPointedWell(c, face)
+                    : face,
                 child: Row(
                   crossAxisAlignment: oneLine
                       ? CrossAxisAlignment.center

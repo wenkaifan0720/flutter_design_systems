@@ -955,7 +955,7 @@ class ComicHighlight extends StatelessWidget {
     final t = ComicTheme.of(context);
     final ringed = ring && states.focused;
     final over = overlay;
-    // A styled overlay keeps its own strength. The default is a light, even tint.
+    // A styled overlay keeps its own strength. The default is an even tint.
     final washTo = over != null
         ? 1.0
         : !tint
@@ -966,7 +966,7 @@ class ComicHighlight extends StatelessWidget {
         ? _hoverShade
         : 0.0;
     final hoverTint =
-        over ?? (tintColor ?? t.colors.text).withValues(alpha: .10);
+        over ?? (tintColor ?? t.colors.text).withValues(alpha: _pressTint);
     final motion = ComicMotion.of(context);
     final direction = Directionality.maybeOf(context);
     // The tint and the pop each move from where they are: under the keyboard the part pops off the page, lifting up
@@ -1087,6 +1087,9 @@ class ComicHighlight extends StatelessWidget {
   }
 }
 
+// The even tint in the letters' ink: a press's, and the share of it a pointer leaves. Deep enough to read on
+// newsprint, and one ground behind the words: no screen in either state.
+const double _pressTint = .2;
 const double _hoverShade = .65;
 
 /// The pointer's and the press's tint, filling the part's outline.

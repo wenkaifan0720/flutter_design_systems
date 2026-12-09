@@ -13,6 +13,7 @@ import '../shapes.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
+import '../helpers/pointer_tint.dart';
 
 /// Minimal's on/off switch for a preference: a compact 32 × 18 track with
 /// a 14 px thumb, the accent when on and the strong hairline when off. It
@@ -179,66 +180,68 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
       alignment: alignment,
       widthFactor: 1,
       heightFactor: 1,
-      child: MinimalPressable(
-        focusNode: widget.focusNode,
-        autofocus: widget.autofocus,
-        onPressed: enabled ? () => _commit(!widget.value) : null,
-        enabled: enabled,
-        shape: widget.showLabel ? t.shapes.mark : track,
-        // A bare mark stands on its start keyline, its target growing
-        // toward the end (a list row's trailing slot says the end).
-        tapAlignment: alignment,
+      child: MinimalStillUnderPointer(
+        child: MinimalPressable(
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          onPressed: enabled ? () => _commit(!widget.value) : null,
+          enabled: enabled,
+          shape: widget.showLabel ? t.shapes.mark : track,
+          // A bare mark stands on its start keyline, its target growing
+          // toward the end (a list row's trailing slot says the end).
+          tapAlignment: alignment,
 
-        style: rest.press,
-        semanticLabel: minimalSlotText(widget.label),
-        // On the pressable's own node: one control, a switch, that announces
-        // its on/off state.
-        toggled: widget.value,
-        builder: (context, states) => _labelled(
-          t,
-          rest,
-          GestureDetector(
-            // The pressable owns the tap and its semantics; this only throws
-            // the thumb.
-            excludeFromSemantics: true,
-            onHorizontalDragStart: enabled
-                ? (_) => setState(() => _drag = widget.value ? 1 : 0)
-                : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => setState(
-                    () => _drag =
-                        ((_drag ?? fraction) +
-                                (rtl ? -1 : 1) * d.delta.dx / geo.travel)
-                            .clamp(0.0, 1.0),
-                  )
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) => _commit((_drag ?? fraction) >= 0.5)
-                : null,
-            onHorizontalDragCancel: () => setState(() => _drag = null),
-            child: AnimatedContainer(
-              duration: duration,
-              curve: MinimalMotion.of(context).curve,
-              width: geo.box.width,
-              height: geo.box.height,
-              padding: geo.inset,
-              decoration: _track(t, layers, states, fraction, track),
-              child: AnimatedAlign(
-                // A dragged thumb follows the finger exactly.
-                duration: _drag == null ? duration : Duration.zero,
+          style: rest.press,
+          semanticLabel: minimalSlotText(widget.label),
+          // On the pressable's own node: one control, a switch, that announces
+          // its on/off state.
+          toggled: widget.value,
+          builder: (context, states) => _labelled(
+            t,
+            rest,
+            GestureDetector(
+              // The pressable owns the tap and its semantics; this only throws
+              // the thumb.
+              excludeFromSemantics: true,
+              onHorizontalDragStart: enabled
+                  ? (_) => setState(() => _drag = widget.value ? 1 : 0)
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => setState(
+                      () => _drag =
+                          ((_drag ?? fraction) +
+                                  (rtl ? -1 : 1) * d.delta.dx / geo.travel)
+                              .clamp(0.0, 1.0),
+                    )
+                  : null,
+              onHorizontalDragEnd: enabled
+                  ? (_) => _commit((_drag ?? fraction) >= 0.5)
+                  : null,
+              onHorizontalDragCancel: () => setState(() => _drag = null),
+              child: AnimatedContainer(
+                duration: duration,
                 curve: MinimalMotion.of(context).curve,
-                alignment: Alignment((rtl ? -1 : 1) * (fraction * 2 - 1), 0),
-                child: AnimatedContainer(
-                  duration: duration,
+                width: geo.box.width,
+                height: geo.box.height,
+                padding: geo.inset,
+                decoration: _track(t, layers, states, fraction, track),
+                child: AnimatedAlign(
+                  // A dragged thumb follows the finger exactly.
+                  duration: _drag == null ? duration : Duration.zero,
                   curve: MinimalMotion.of(context).curve,
-                  width: geo.thumb,
-                  height: geo.thumb,
-                  decoration: _knob(
-                    t,
-                    RawStyleOf(layers, _at(states, on)),
-                    thumb,
-                    track,
-                    geo.inset.top,
+                  alignment: Alignment((rtl ? -1 : 1) * (fraction * 2 - 1), 0),
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: MinimalMotion.of(context).curve,
+                    width: geo.thumb,
+                    height: geo.thumb,
+                    decoration: _knob(
+                      t,
+                      RawStyleOf(layers, _at(states, on)),
+                      thumb,
+                      track,
+                      geo.inset.top,
+                    ),
                   ),
                 ),
               ),

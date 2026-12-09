@@ -2890,7 +2890,26 @@ class _SliderState extends State<RetroDesktopSlider> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_sayFocus);
+  }
+
+  @override
+  void didUpdateWidget(RetroDesktopSlider old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode != widget.focusNode) {
+      (old.focusNode ?? _ownFocus)?.removeListener(_sayFocus);
+      _focus.addListener(_sayFocus);
+    }
+  }
+
+  // The slider's node says whether its thumb holds the focus.
+  void _sayFocus() => setState(() {});
+
+  @override
   void dispose() {
+    _focus.removeListener(_sayFocus);
     _ownFocus?.dispose();
     _states.dispose();
     super.dispose();
@@ -2938,6 +2957,14 @@ class _SliderState extends State<RetroDesktopSlider> {
         label: retroDesktopPlainText(widget.label),
         value: _words(widget.value),
         enabled: _enabled,
+        // The node says the focus its thumb holds: a focus that comes through
+        // the node (the browser's on the web, a reader's anywhere) reaches
+        // the thumb, and its ring shows.
+        focusable: _enabled,
+        focused: _enabled ? _focus.hasFocus : null,
+        onFocus: _enabled && defaultTargetPlatform != TargetPlatform.iOS
+            ? _focus.requestFocus
+            : null,
         increasedValue: _enabled ? _words(_snap(widget.value + _step)) : null,
         decreasedValue: _enabled ? _words(_snap(widget.value - _step)) : null,
         onIncrease: _enabled ? () => _stepBy(_step) : null,

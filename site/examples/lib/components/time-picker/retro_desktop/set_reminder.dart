@@ -12,19 +12,21 @@ class _SetReminderState extends State<SetReminder> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RetroDesktopTimePicker(
-            value: reminder,
-            onChanged: (next) => setState(() => reminder = next),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            "Reminder: ${reminder.hour.toString().padLeft(2, '0')}:${reminder.minute.toString().padLeft(2, '0')}",
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetroDesktopTimePicker(
+              value: reminder,
+              onChanged: (next) => setState(() => reminder = next),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              "Reminder: ${reminder.hour.toString().padLeft(2, '0')}:${reminder.minute.toString().padLeft(2, '0')}",
+            ),
+          ],
+        ),
       ),
     ),
   );

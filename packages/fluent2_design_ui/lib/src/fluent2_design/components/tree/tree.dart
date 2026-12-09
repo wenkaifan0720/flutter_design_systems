@@ -9,6 +9,7 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
+import '../../parts/subtle.dart';
 
 /// A tree's size, Fluent's `size`: [small] items 24 tall in caption1,
 /// [medium] 32 in body1 (the default). On a phone every item keeps 44.
@@ -300,8 +301,8 @@ class _TreeRow<T> extends StatelessWidget {
         ? t.colors.subtleBackground
         : press.pick(
             t.colors.subtleBackground,
-            fluent2Step(t, t.colors.subtleBackgroundHover),
-            fluent2Step(t, t.colors.subtleBackgroundPressed),
+            fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+            fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
           );
     final glyph = open ? (item.openIcon ?? item.icon) : item.icon;
     // The row's fill and inks ease between states, as every Fluent 2

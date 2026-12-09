@@ -7,6 +7,7 @@ import '../../localizations.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
+import '../../parts/own_pointer.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
@@ -82,13 +83,16 @@ class FrostedBreadcrumb extends StatelessWidget {
           ),
         );
       }
-      final word = frostedText(
+      // A link's word takes the text colour under a pointer or a press, as
+      // a link in a line does.
+      Widget wordIn(Color ink) => frostedText(
         context,
         item.label,
         last
             ? t.textTheme.link.semibold.c(t.colorScheme.textPrimary)
-            : t.textTheme.link.c(t.colorScheme.textSecondary),
+            : t.textTheme.link.c(ink),
       );
+      final word = wordIn(t.colorScheme.textSecondary);
       children.add(
         last || item.onPressed == null
             ? Semantics(
@@ -106,13 +110,25 @@ class FrostedBreadcrumb extends StatelessWidget {
                   child: Center(widthFactor: 1, child: word),
                 ),
               )
-            : FrostedPressable(
-                key: item.key,
-                onPressed: item.onPressed,
-                semanticLabel: frostedPlainText(item.label),
-                role: FrostedPressRole.link,
-                radius: FrostedSpacing.s4,
-                child: word,
+            : FrostedOwnPointer(
+                child: FrostedPressable(
+                  key: item.key,
+                  onPressed: item.onPressed,
+                  semanticLabel: frostedPlainText(item.label),
+                  role: FrostedPressRole.link,
+                  radius: FrostedSpacing.s4,
+                  builder: (context, states, _) =>
+                      TweenAnimationBuilder<Color?>(
+                        tween: ColorTween(
+                          end: frostedPointed(states)
+                              ? t.colorScheme.textPrimary
+                              : t.colorScheme.textSecondary,
+                        ),
+                        duration: FrostedMotion.of(context).fast,
+                        curve: FrostedMotion.of(context).curve,
+                        builder: (context, ink, _) => wordIn(ink!),
+                      ),
+                ),
               ),
       );
     }
@@ -564,7 +580,22 @@ class FrostedPageDots extends StatelessWidget {
     final t = FrostedTheme.pageOf(context);
     final motion = FrostedMotion.of(context);
     final words = FrostedLocalizations.of(context);
-    Widget dot(int i) {
+    // A dot answers a pointer itself: it swells and takes the quiet ink,
+    // and sinks back under a press in the text colour (the page's capsule
+    // dims there), no plate behind it.
+    Widget dot(int i, [Set<WidgetState> states = const {}]) {
+      final pressed = states.contains(WidgetState.pressed);
+      final swell = states.contains(WidgetState.hovered) && !pressed
+          ? 2.0
+          : 0.0;
+      final off = pressed
+          ? t.colorScheme.textPrimary
+          : frostedPointed(states)
+          ? t.colorScheme.textSecondary
+          : t.colorScheme.borderStrong;
+      final lit = pressed
+          ? t.colorScheme.textSecondary
+          : t.colorScheme.textPrimary;
       if (where != null) {
         // How near the pages stand to this dot, 1 on it, 0 a page away (the
         // last and the first are neighbours).
@@ -573,17 +604,15 @@ class FrostedPageDots extends StatelessWidget {
           0.0,
           1.0,
         );
+        // The pages move it frame by frame, so nothing here eases: an
+        // easing dot would trail the slide.
         return SizedBox(
-          width: 6 + 12 * near,
-          height: 6,
+          width: 6 + 12 * near + swell,
+          height: 6 + swell,
           child: DecoratedBox(
             decoration: ShapeDecoration(
               shape: FrostedCorners.full,
-              color: Color.lerp(
-                t.colorScheme.borderStrong,
-                t.colorScheme.textPrimary,
-                near,
-              ),
+              color: Color.lerp(off, lit, near),
             ),
           ),
         );
@@ -592,11 +621,11 @@ class FrostedPageDots extends StatelessWidget {
       return AnimatedContainer(
         duration: motion.base,
         curve: motion.curve,
-        width: on ? 18 : 6,
-        height: 6,
+        width: (on ? 18 : 6) + swell,
+        height: 6 + swell,
         decoration: ShapeDecoration(
           shape: FrostedCorners.full,
-          color: on ? t.colorScheme.textPrimary : t.colorScheme.borderStrong,
+          color: on ? lit : off,
         ),
       );
     }
@@ -623,15 +652,17 @@ class FrostedPageDots extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < pageCount; i++)
-            FrostedPressable(
-              onPressed: () => live(i),
-              semanticLabel: words.page(i + 1, pageCount),
-              selected: i == selectedIndex,
-              radius: 3,
-              child: SizedBox(
-                width: target * .6,
-                height: target,
-                child: Center(child: dot(i)),
+            FrostedOwnPointer(
+              child: FrostedPressable(
+                onPressed: () => live(i),
+                semanticLabel: words.page(i + 1, pageCount),
+                selected: i == selectedIndex,
+                radius: 3,
+                builder: (context, states, _) => SizedBox(
+                  width: target * .6,
+                  height: target,
+                  child: Center(child: dot(i, states)),
+                ),
               ),
             ),
         ],

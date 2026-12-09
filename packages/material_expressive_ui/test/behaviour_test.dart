@@ -236,14 +236,12 @@ final _parts = <String, _Part>{
       ),
     ),
   ),
-  // The dots are one adjustable node (increase, decrease) a tap either side moves, not a focus stop: the pager they
-  // name takes the keys.
+  // The dots are one adjustable node (increase, decrease) and one Tab stop: a tap on a dot or an arrow key moves
+  // the page (no Enter or Space: there is nothing to press but a page), and the focus ring goes round the dots.
   'ExpressivePageDots': _Part(
     (hit) => ExpressivePageDots(pageCount: 5, page: 1, onChanged: _on(hit)),
-    focus: false,
     keys: false,
     pressable: false,
-    disables: false,
   ),
   'ExpressiveChip': _Part(
     (hit) => ExpressiveChip.assist(const Text('Directions'), onPressed: hit),

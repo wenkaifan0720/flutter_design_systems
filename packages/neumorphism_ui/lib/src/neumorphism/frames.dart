@@ -17,6 +17,7 @@ import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'helpers/moulded.dart';
+import 'helpers/pointer_depth.dart';
 import 'helpers/risen_focus.dart';
 import 'helpers/corners.dart';
 import 'helpers/relief.dart';
@@ -1078,6 +1079,17 @@ class NeumorphicSurface extends StatelessWidget {
                 NeumorphicStatesScope.of(context)
                     .contains(WidgetState.focused)) &&
             !NeumorphicRisenFocus.of(context);
+        // A socket that is itself the control (a box, a radio, a field's well: found by its edge) answers the pointer
+        // in the same depth: part of the way down under it, and all the way while it is held. Inside a part that
+        // swells or rises it keeps its depth, as above.
+        final socket =
+            boundary &&
+            draw == NeumorphicDraw.groove &&
+            !states.contains(WidgetState.disabled) &&
+            !NeumorphicSwellingFace.of(context) &&
+            !NeumorphicRisenFocus.of(context);
+        final held = socket && states.contains(WidgetState.pressed);
+        final under = socket && states.contains(WidgetState.hovered);
         final motion = NeumorphicMotion.of(context);
         // A flat scope's relief share eases the light and shadow rather than dropping them at once.
         final relief = NeumorphicFlatScope.reliefOf(context);
@@ -1098,7 +1110,11 @@ class NeumorphicSurface extends StatelessWidget {
         final face = TweenAnimationBuilder<(double, double, double)>(
           tween: _FaceTween(
             end: (
-              focused ? 1 : 0,
+              focused || held
+                  ? 1
+                  : under
+                  ? neumorphicHoverDepth
+                  : 0,
               cast == NeumorphicSurfaceLevel.groove ? 1 : 0,
               live ? 1 : 0,
             ),

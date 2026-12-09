@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/pointer_rule.dart';
 
 /// A square panel in the look's rule: the card.
 ///
@@ -90,7 +91,7 @@ class BrutalBlock extends StatelessWidget {
           shadow: raised
               ? theme.shadowColor
               : theme.shadowColor.withValues(alpha: 0),
-          travel: states.contains(WidgetState.pressed) ? 1 : 0,
+          travel: brutalTravel(states),
           focus: states.contains(WidgetState.focused)
               ? theme.focusColorOn(c.foreground)
               : c.foreground.withValues(alpha: 0),

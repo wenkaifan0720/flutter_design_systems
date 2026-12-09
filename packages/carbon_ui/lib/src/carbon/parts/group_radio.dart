@@ -105,7 +105,7 @@ class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
   static final WidgetStateProperty<MouseCursor> _cursor =
       WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
-            ? MouseCursor.defer
+            ? SystemMouseCursors.forbidden
             : SystemMouseCursors.click,
       );
 

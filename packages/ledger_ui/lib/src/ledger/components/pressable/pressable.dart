@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../parts/face.dart';
 import '../../parts/field_frame.dart';
+import '../../parts/pointer_wash.dart';
 import '../../theme.dart';
 
 /// What a [LedgerPressable] is to assistive technology.
@@ -28,9 +29,13 @@ enum LedgerPressRole {
 /// corners [borderRadius]) takes the same text colour under them, so a surface drawn
 /// in the text colour itself still shows it ([LedgerImpression]); keyboard
 /// focus rules the accountant's double rule in the text colour under the surface
-/// ([LedgerFocusRing]), only while the keyboard moved focus; a hover or a
-/// press colours a row's dot leader in ([LedgerPressStates] carries them to
-/// the surface). Each change moves in Ledger's one motion ([LedgerEase],
+/// ([LedgerFocusRing]), only while the keyboard moved focus; under a mouse
+/// pointer the surface takes a lighter impression than a press's (two thirds
+/// as deep, about Material's hover layer), and a press goes its own depth
+/// past it; a hover or a press colours a row's dot leader in
+/// ([LedgerPressStates] carries them to the surface). An option that writes
+/// focus in its own words ([rulesFocus] false) takes the pointer's impression
+/// under the keys too. Each change moves in Ledger's one motion ([LedgerEase],
 /// [LedgerSurface]): the impression fades in and out, the rule is drawn in as
 /// a pen draws it, and a change mid-way turns from where it is. Plumbing of
 /// the components; a page places one only to make a row or card it
@@ -257,7 +262,19 @@ Widget _dress(
   // One tree in every state, so a press or a focus never rebuilds the face
   // from scratch.
   final pressed = states.contains(WidgetState.pressed);
+  // An option that writes focus in its own words (a rule across an open list
+  // would read as a break between options) takes the pointer's impression
+  // under the keys too, so the row the keys are on reads across its width.
+  final marked =
+      !rulesFocus &&
+      states.contains(WidgetState.focused) &&
+      !states.contains(WidgetState.disabled);
   final face = LedgerPressStates(states: states, child: child);
+  // A button answers the pointer in its own fill: no impression over that.
+  final pointed =
+      !LedgerOwnPointerAnswer.of(context) &&
+      states.contains(WidgetState.hovered) &&
+      !states.contains(WidgetState.disabled);
   return LedgerFocusRing(
     borderRadius: borderRadius,
     insets: ringInsets,
@@ -267,13 +284,29 @@ Widget _dress(
         states.contains(WidgetState.focused) &&
         !LedgerFieldRuled.rules(context, focusNode),
     child: pressedOpacity < 1
-        ? LedgerEase(
-            value: pressed ? pressedOpacity : 1,
-            builder: (context, o, face) => Opacity(opacity: o, child: face),
-            child: face,
+        // A surface that fades under a press takes the pointer's wash on its
+        // paper alone.
+        ? LedgerPointerWash(
+            states: pointed ? states : const {},
+            borderRadius: borderRadius,
+            child: LedgerEase(
+              value: pressed ? pressedOpacity : 1,
+              builder: (context, o, face) => Opacity(opacity: o, child: face),
+              child: face,
+            ),
           )
+        // Under a pointer the surface takes a lighter impression than a
+        // press's, its marks and its paper together: wherever a press
+        // shows, the pointer shows first.
         : LedgerEase(
-            value: pressed ? LedgerImpression.pressed : 0,
+            // A press goes its own depth past where the pointer left the
+            // surface, so it shows over the hover as it does on its own.
+            value: pressed
+                ? LedgerImpression.pressed +
+                      (pointed ? LedgerPointerWash.depth : 0)
+                : pointed || marked
+                ? LedgerPointerWash.depth
+                : 0,
             builder: (context, depth, face) => LedgerImpression(
               color: t.textPrimary,
               depth: depth,

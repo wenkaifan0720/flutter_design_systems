@@ -384,6 +384,8 @@ class Fluent2FieldEditor extends StatelessWidget {
         focusNode: focusNode,
         groupId: groupId ?? EditableText,
         enabled: enabled,
+        // Fluent's not-allowed sign over an input out of use.
+        mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
         readOnly: readOnly,
         obscureText: obscureText,
         autofocus: autofocus,
@@ -996,7 +998,9 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
           ? t.motion.normal
           : t.motion.ultraFast;
       final frame = MouseRegion(
-        cursor: enabled ? widget.cursor : SystemMouseCursors.basic,
+        // Fluent's not-allowed sign over a field out of use (Input's,
+        // Textarea's, Dropdown's and SpinButton's disabled styles).
+        cursor: enabled ? widget.cursor : SystemMouseCursors.forbidden,
         onEnter: enabled ? (_) => setState(() => _hover = true) : null,
         onExit: enabled ? (_) => setState(() => _hover = false) : null,
         child: TweenAnimationBuilder<double>(

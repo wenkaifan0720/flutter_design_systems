@@ -21,12 +21,14 @@ class _AttachFileState extends State<AttachFile> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 400),
-    child: SingleChildScrollView(
-      child: RetroDesktopFileUpload(
-        semanticLabel: 'Attachment',
-        onChoose: chooseFile,
-        files: [if (attachment case final file?) file.name],
-        onRemove: (_) => setState(() => attachment = null),
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: RetroDesktopFileUpload(
+          semanticLabel: 'Attachment',
+          onChoose: chooseFile,
+          files: [if (attachment case final file?) file.name],
+          onRemove: (_) => setState(() => attachment = null),
+        ),
       ),
     ),
   );

@@ -13,19 +13,21 @@ class _CountCopiesState extends State<CountCopies> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopNumberField(
-          labelText: 'Copies',
-          min: 1,
-          max: 9,
-          value: copies,
-          onChanged: (value) => setState(() => copies = value),
-        ),
-        const SizedBox(height: 12),
-        Text('Copies: $copies'),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopNumberField(
+            labelText: 'Copies',
+            min: 1,
+            max: 9,
+            value: copies,
+            onChanged: (value) => setState(() => copies = value),
+          ),
+          const SizedBox(height: 12),
+          Text('Copies: $copies'),
+        ],
+      ),
     ),
   );
 }

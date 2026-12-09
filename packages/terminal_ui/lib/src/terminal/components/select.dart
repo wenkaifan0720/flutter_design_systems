@@ -19,6 +19,7 @@ import '../theme.dart';
 import 'list_tile.dart';
 import 'pane.dart';
 import '../primitives/style_slots.dart';
+import '../primitives/pointer.dart';
 
 /// One choice in a [TermSelect]: its [value], the [label] shown, and an
 /// optional dim [detail] beside it.
@@ -335,9 +336,12 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                 (states) => brackets(
                   active(states),
                   RawStyleOf([
-                    widget.style,
-                    theme.components.select,
-                  ], states).sideColor,
+                        widget.style,
+                        theme.components.select,
+                      ], states).sideColor ??
+                      (termHovered(states) && !parts.isError
+                          ? theme.accent
+                          : null),
                 ),
               ),
               child: parts.control,
@@ -350,10 +354,15 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
               builder: (context, _, focus) => TermFieldFrame(
                 parts: parts,
                 active: active(states),
-                edge: RawStyleOf([
-                  widget.style,
-                  theme.components.select,
-                ], states).sideColor,
+                // Under the pointer the frame's line takes the accent.
+                edge:
+                    RawStyleOf([
+                      widget.style,
+                      theme.components.select,
+                    ], states).sideColor ??
+                    (termHovered(states) && !parts.isError
+                        ? theme.accent
+                        : null),
                 style: RawStyleOf([
                   widget.style,
                   theme.components.select,

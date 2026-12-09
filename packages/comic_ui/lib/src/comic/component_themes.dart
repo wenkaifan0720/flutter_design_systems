@@ -15,7 +15,7 @@ import 'package:ui_core/ui_core.dart';
 /// | [fill] | the part or plate |
 /// | [foreground] | the text and icons on it |
 /// | [edge] | the border's colour, at the look's width |
-/// | [overlay] | the tint over the part in the states it names; the look draws one only under a press, so give one for [WidgetState.hovered] to style hover |
+/// | [overlay] | the tint over the part in the states it names, drawn as given; with none the look tints the part evenly in its letters' ink, lighter under the pointer than under a press |
 /// | [side] | the whole border, colour and width; it wins over [edge] |
 /// | [shape] | the outline: Comic's panel, balloon or burst borders, or any [OutlinedBorder] |
 /// | [padding] | the space between the border and what stands inside |

@@ -17,6 +17,7 @@ import 'states.dart';
 import 'words_fit.dart';
 import 'lists.dart' show LacquerListGroup;
 import 'theme.dart';
+import 'wide_focus.dart';
 
 /// A heading that opens and closes what it holds: its text, a brass
 /// chevron that turns as it opens; a press polishes it, keyboard focus
@@ -130,11 +131,14 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
                         metal: c.metal,
                         sheen: theme.ornament.polish,
                       ),
-                      lines: c.accent,
-                      linesT: v.focus,
-                      linesInset: 4,
                     ),
                     Directionality.of(context),
+                  ),
+                  // Keyboard focus: a wide part's end lines.
+                  foregroundPainter: LacquerWideLines(
+                    c.accent,
+                    v.focus,
+                    inset: 4,
                   ),
                   child: ConstrainedBox(
                     constraints: lacquerConstraints(

@@ -281,9 +281,13 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
                     ? civicShape(t, so, RawCorner.none)
                     : null;
                 final direction = Directionality.of(context);
-                // A keyboard focus rings it, and so does its open list.
+                // A keyboard focus rings it, and so do its open list and a
+                // press held on it: a field takes its ring as the pointer
+                // goes down, as a text field does.
                 final ringed =
-                    states.contains(WidgetState.focused) || anchor.isOpen;
+                    states.contains(WidgetState.focused) ||
+                    states.contains(WidgetState.pressed) ||
+                    anchor.isOpen;
                 return CivicSpringValue(
                   value: ringed ? 1 : 0,
                   role: CivicMotionRole.focus,

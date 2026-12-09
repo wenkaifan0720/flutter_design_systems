@@ -1,3 +1,21 @@
+## 5.0.1
+
+- A switch answers the pointer: its ebony track lifts and its brass knob polishes. By day the track's lift did not
+  show.
+- A checkbox's and a radio's well lifts further under the pointer, enough to read on so small a part.
+- A tab off the plaque takes a faint polish under the pointer, and its words sink a pixel under a press, as a key's do.
+- A page's lozenge in `LacquerPageDots`, a carousel's too, takes a faint polish of brass under the pointer and more
+  of it, a size smaller, while held. It answered neither. The shown page's lozenge stays as it is.
+- While the plaque slides to another tab, each word is light where the plaque is under it and dark where the page is:
+  the words no longer fade to a pale tone on the page half way.
+- Keyboard focus on a wide part (a list's row, a disclosure, a table's and a tree's row, a carousel): the two brass
+  lines at its ends run most of its height and are 2 px wide, so they read across the row's width.
+- A reorderable row's grip shows the keyboard's focus: the brass lines either side of it. Tab reached the grip
+  before and nothing showed.
+- The radio the first Tab reaches shows its focus, whatever came before. After a pointer's press on a page since
+  left, on a page with no other control, a radio group missed the key that brought the focus and showed nothing
+  until the next key.
+
 ## 5.0.0
 
 Lacquer stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its

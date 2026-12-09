@@ -19,16 +19,18 @@ class _FindTitleState extends State<FindTitle> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopSearchField(hintText: 'Search titles', onChanged: filter),
-        const SizedBox(height: 12),
-        Text(
-          matches.isEmpty ? 'No matching titles' : matches.join('\n'),
-          textAlign: TextAlign.center,
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopSearchField(hintText: 'Search titles', onChanged: filter),
+          const SizedBox(height: 12),
+          Text(
+            matches.isEmpty ? 'No matching titles' : matches.join('\n'),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     ),
   );
 }

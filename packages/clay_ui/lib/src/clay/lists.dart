@@ -2,6 +2,8 @@
 /// and the small tinted ball a row's glyph sits in.
 library;
 
+import 'choices.dart' show ClayCheckMark;
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -14,6 +16,7 @@ import 'shared/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/mound.dart';
 
 /// A section's header over a group: its [label] in the label style, the
 /// secondary text colour, on the rows' keyline; a [trailing] action (a text button)
@@ -409,7 +412,6 @@ class ClayListTile extends StatelessWidget {
       );
       final disabled = !enabled;
       final pressed = states.contains(WidgetState.pressed);
-      final hovered = states.contains(WidgetState.hovered);
       final focused = states.contains(WidgetState.focused);
       final ink =
           layered.foregroundColor ??
@@ -425,7 +427,11 @@ class ClayListTile extends StatelessWidget {
           : chosen
           ? c.chosenTextSecondary
           : c.textSecondary;
-      final chevron = showChevron ?? (onTap != null && trailing == null);
+      // A checkbox row with no control of its own at its end draws its
+      // tick there, where another row's chevron stands.
+      final ticks = checked != null && trailing == null;
+      final chevron =
+          ticks || (showChevron ?? (onTap != null && trailing == null));
       final rowHeight = subtitle == null
           ? theme.rowHeight
           : theme.rowHeight + 12;
@@ -441,11 +447,8 @@ class ClayListTile extends StatelessWidget {
         const EdgeInsets.all(plateInset),
       );
       final plateRadius = nested.radius;
-      final well = ClaySurfaceDecoration.well(c, radius: plateRadius);
       final ClaySurfaceDecoration plate;
-      if (pressed) {
-        plate = well;
-      } else if (chosen) {
+      if (chosen && !pressed) {
         // The chosen row's plate: the clay warmed toward the accent, level
         // with the slab.
         plate =
@@ -461,13 +464,12 @@ class ClayListTile extends StatelessWidget {
               lightOpacity: c.brightness == Brightness.dark ? 0.16 : 0.5,
             );
       } else {
-        // At rest no plate; under the pointer or the keys, a breath of the
-        // well with no depth yet.
-        plate = well.copyWith(
-          color: well.color.withValues(alpha: hovered || focused ? 0.55 : 0),
-          lightOpacity: 0,
-          shadeOpacity: 0,
-        );
+        // At rest no plate; under the pointer or the keys the row's clay
+        // comes up as a low mound, and a press sinks it into a well.
+        plate = clayMound(c, {
+          ...states,
+          if (focused) WidgetState.hovered,
+        }, radius: plateRadius);
       }
       final shown = clayStyledDecoration(
         plate.copyWith(shape: nested.shape),
@@ -563,16 +565,26 @@ class ClayListTile extends StatelessWidget {
                     return math.min(lead + w + 1, width / 2);
                   }
 
-                  final chevronMark = Transform.flip(
-                    flipX: Directionality.of(context) == TextDirection.rtl,
-                    child: SizedBox(
-                      width: 8,
-                      height: 14,
-                      child: CustomPaint(
-                        painter: ClayChevronRightPainter(muted),
-                      ),
-                    ),
-                  );
+                  final chevronMark = ticks
+                      ? ClayCheckMark(
+                          value: checked,
+                          // The row shows the keys' focus itself.
+                          states: {
+                            for (final s in states)
+                              if (s != WidgetState.focused) s,
+                          },
+                        )
+                      : Transform.flip(
+                          flipX:
+                              Directionality.of(context) == TextDirection.rtl,
+                          child: SizedBox(
+                            width: 8,
+                            height: 14,
+                            child: CustomPaint(
+                              painter: ClayChevronRightPainter(muted),
+                            ),
+                          ),
+                        );
                   final valueStyle = theme.textTheme.body.copyWith(
                     color: muted,
                   );

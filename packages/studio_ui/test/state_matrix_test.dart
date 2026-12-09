@@ -1,10 +1,11 @@
 // Every part a person acts on, in each state it has: idle, hovered, pressed,
 // focused from the keyboard, selected, disabled and in error, by day and by
 // night, at twice the size. Each state keeps the part's size (but for an
-// error, whose message takes a line under the part). Hover gives a part with
-// a lamp, a legend or an index its faintest light and leaves the rest as
-// idle; every other state paints differently from idle, so a press, the
-// focus light, a latch, a disabled face and an error can each be seen.
+// error, whose message takes a line under the part). Hover warms a part's
+// own light (its edge light, its legend, its index or its slot) and leaves
+// a text field and a knob as idle, where the text cursor and the grabbing
+// hand answer; every other state paints differently from idle, so a press,
+// the focus light, a latch, a disabled face and an error can each be seen.
 //
 // Each cell is also a golden (test/goldens/states/<part>/<state>_<brightness>
 // .png), tagged `goldens`. With STATE_MATRIX_OUT set to a directory, each
@@ -494,22 +495,8 @@ Future<void> _matrix(
       }
       final same = listEquals(pixels, idle);
       if (state == 'hovered') {
-        const lights = {
-          'Key',
-          'Key, lit',
-          'Key, capless',
-          'Key, destructive',
-          'Checkbox',
-          'Radio',
-          'Switch',
-          'Chip',
-          'Tabs',
-          'Fader',
-          'List row',
-          // Its Choose a file key.
-          'File drop',
-        };
-        expect(same, !lights.contains(part.name), reason: part.name);
+        const still = {'Knob', 'Text field'};
+        expect(same, still.contains(part.name), reason: part.name);
       } else {
         expect(same, isFalse, reason: '$state paints as idle does');
       }

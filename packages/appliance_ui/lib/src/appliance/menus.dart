@@ -14,8 +14,8 @@ import 'shared/slot.dart';
 import 'theme.dart';
 
 /// One row of an open menu, painted for its [states]. A command is a key:
-/// under the pointer or the keys its legend lights, and it sinks into the
-/// plate only while held. A choice (a [selected] row) the pointer or the keys
+/// under the pointer or the keys its legend lights and its row is backlit,
+/// and it sinks into the plate only while held. A choice (a [selected] row) the pointer or the keys
 /// are on sits down as a pressed key, as a select's highlighted row does, so every
 /// list of options in a form marks its highlighted row one way.
 /// [selected] lights its lamp at the row's end. A row that does nothing stands
@@ -81,7 +81,11 @@ class ApplianceMenuRow extends StatelessWidget {
         states.contains(WidgetState.hovered);
     final down =
         on && (states.contains(WidgetState.pressed) || (choice && lit));
-    final lamp = on && !choice ? applianceControlLight(states) : 0.0;
+    // In an open menu the pointer moves the highlighted row as the keys do,
+    // so a command lights the same under either.
+    final lamp = on && !choice && lit
+        ? applianceControlLight(const {WidgetState.focused})
+        : 0.0;
     final row = RawStyleOf([style, theme.menuStyle], states);
     final words =
         row.foregroundColor ??
@@ -90,9 +94,12 @@ class ApplianceMenuRow extends StatelessWidget {
             : isDestructiveAction
             ? c.danger
             : c.text);
+    // A lit command's row is backlit in the lamp's colour, faintly, behind
+    // its lit legend.
+    final backlight = c.signal.withValues(alpha: down ? 0 : lamp * 0.16);
     final face = ApplianceSurfaceDecoration(
-      top: down ? c.keyDownTop : c.keyDownTop.withValues(alpha: 0),
-      bottom: down ? c.keyDownBottom : c.keyDownBottom.withValues(alpha: 0),
+      top: down ? c.keyDownTop : backlight,
+      bottom: down ? c.keyDownBottom : backlight,
       lift: down ? -0.6 : 0,
       travel: down ? 0.6 : 0,
       radius: BorderRadius.circular(

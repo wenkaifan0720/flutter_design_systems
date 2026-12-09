@@ -150,13 +150,16 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
   // Whether the focus ring shows: focused, and the last input a key
   // (ui_core's RawFocusShown); a tap that focuses the summary shows none.
   bool _ring = false;
-  late final RawFocusShown _shown = RawFocusShown((on) {
-    if (mounted && on != _ring) setState(() => _ring = on);
-  });
+  // Made with the summary, not at its first focus: it hears which input came
+  // last from then on, the key that brings the focus too.
+  late final RawFocusShown _shown;
 
   @override
   void initState() {
     super.initState();
+    _shown = RawFocusShown((on) {
+      if (mounted && on != _ring) setState(() => _ring = on);
+    });
     if (widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;

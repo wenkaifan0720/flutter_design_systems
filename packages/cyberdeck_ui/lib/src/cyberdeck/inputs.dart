@@ -20,6 +20,7 @@ import 'label.dart';
 import 'text_field.dart';
 import 'text_selection.dart';
 import 'theme.dart';
+import 'touched.dart';
 
 // The room between a field and the list it opens: a select's popover gap
 // (RawPopoverPlacement.gap), which a combobox's and a tag input's lists keep
@@ -414,9 +415,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
           spec: CyberdeckPipSpec.cut(defaultCut),
           child: CyberdeckSurface(
             style: layered,
+            // Under the pointer: the text field's tint.
             fill:
                 layered.backgroundColor ??
-                (widget.enabled ? c.well : c.disabled),
+                (!widget.enabled
+                    ? c.disabled
+                    : states.contains(WidgetState.hovered)
+                    ? cyberdeckOver(c.well, c.text, 0.05)
+                    : c.well),
             edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
             width: rim,
             foreground: widget.enabled ? c.text : c.textFaint,
@@ -610,88 +616,97 @@ class CyberdeckOtpField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    return RawOtpField(
-      length: length,
-      controller: controller,
-      focusNode: focusNode,
-      onChanged: onChanged,
-      onCompleted: onCompleted,
-      enabled: enabled,
-      isError: isError,
-      obscureText: obscureText,
-      semanticLabel: semanticLabel,
-      layoutBuilder: (context, slots) => Wrap(
-        spacing: CyberdeckSpacing.small,
-        runSpacing: CyberdeckSpacing.small,
-        children: slots,
-      ),
-      slotBuilder: (context, slot) {
-        final layered = RawStyleOf(
-          [style, theme.otpFieldStyle, theme.textFieldStyle],
-          {
-            if (slot.focused) WidgetState.focused,
-            if (!slot.enabled) WidgetState.disabled,
-            if (slot.isError) WidgetState.error,
-          },
-        );
-        final (:border, :defaultCut) = cyberdeckCut(
-          theme,
-          RawCorner.small,
-          corners: layered.corners,
-          shape: layered.shape,
-          borderRadius: layered.borderRadius,
-        );
-        final edge = !slot.enabled
-            ? c.rule
-            : slot.isError
-            ? c.danger
-            : slot.active
-            ? c.line
-            : slot.filled
-            ? c.fillEdge
-            : c.edge;
-        return CyberdeckPips(
-          shown: slot.active && slot.focused,
-          color: slot.isError ? c.danger : c.focus,
-          border: border,
-          spec: CyberdeckPipSpec.cut(defaultCut),
-          child: CyberdeckSurface(
-            style: layered,
-            fill:
-                layered.backgroundColor ?? (slot.enabled ? c.well : c.disabled),
-            edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
-            width:
-                layered.side?.width ??
-                theme.stroke * (slot.active || slot.isError ? 1.5 : 1),
-            foreground: slot.enabled
-                ? layered.foregroundColor ?? c.text
-                : c.textFaint,
+    // The boxes are one field: they answer a pointer together.
+    return _Pointed(
+      builder: (context, pointed) => RawOtpField(
+        length: length,
+        controller: controller,
+        focusNode: focusNode,
+        onChanged: onChanged,
+        onCompleted: onCompleted,
+        enabled: enabled,
+        isError: isError,
+        obscureText: obscureText,
+        semanticLabel: semanticLabel,
+        layoutBuilder: (context, slots) => Wrap(
+          spacing: CyberdeckSpacing.small,
+          runSpacing: CyberdeckSpacing.small,
+          children: slots,
+        ),
+        slotBuilder: (context, slot) {
+          final layered = RawStyleOf(
+            [style, theme.otpFieldStyle, theme.textFieldStyle],
+            {
+              if (slot.focused) WidgetState.focused,
+              if (!slot.enabled) WidgetState.disabled,
+              if (slot.isError) WidgetState.error,
+            },
+          );
+          final (:border, :defaultCut) = cyberdeckCut(
+            theme,
+            RawCorner.small,
+            corners: layered.corners,
+            shape: layered.shape,
+            borderRadius: layered.borderRadius,
+          );
+          final edge = !slot.enabled
+              ? c.rule
+              : slot.isError
+              ? c.danger
+              : slot.active
+              ? c.line
+              : slot.filled
+              ? c.fillEdge
+              : c.edge;
+          return CyberdeckPips(
+            shown: slot.active && slot.focused,
+            color: slot.isError ? c.danger : c.focus,
             border: border,
-            builder: (context, fg) => SizedBox.fromSize(
-              size: cyberdeckIndicatorSize(
-                layered,
-                Size(
-                  layered.minimumSize?.width ?? 44,
-                  layered.minimumSize?.height ?? 48,
+            spec: CyberdeckPipSpec.cut(defaultCut),
+            child: CyberdeckSurface(
+              style: layered,
+              // Under the pointer: the text field's tint.
+              fill:
+                  layered.backgroundColor ??
+                  (!slot.enabled
+                      ? c.disabled
+                      : pointed
+                      ? cyberdeckOver(c.well, c.text, 0.05)
+                      : c.well),
+              edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
+              width:
+                  layered.side?.width ??
+                  theme.stroke * (slot.active || slot.isError ? 1.5 : 1),
+              foreground: slot.enabled
+                  ? layered.foregroundColor ?? c.text
+                  : c.textFaint,
+              border: border,
+              builder: (context, fg) => SizedBox.fromSize(
+                size: cyberdeckIndicatorSize(
+                  layered,
+                  Size(
+                    layered.minimumSize?.width ?? 44,
+                    layered.minimumSize?.height ?? 48,
+                  ),
                 ),
-              ),
-              child: Center(
-                child: Text(
-                  slot.filled ? (slot.obscured ? '•' : slot.character) : '',
-                  style: cyberdeckTextOf(
-                    theme.textTheme.mono.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: fg,
+                child: Center(
+                  child: Text(
+                    slot.filled ? (slot.obscured ? '•' : slot.character) : '',
+                    style: cyberdeckTextOf(
+                      theme.textTheme.mono.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: fg,
+                      ),
+                      layered.textStyle,
                     ),
-                    layered.textStyle,
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -801,6 +816,7 @@ class CyberdeckNumberField extends StatelessWidget {
       buttonBuilder: (context, btn) {
         final off = btn.states.contains(WidgetState.disabled);
         final pressed = btn.states.contains(WidgetState.pressed);
+        final hovered = btn.states.contains(WidgetState.hovered);
         final focused = btn.states.contains(WidgetState.focused);
         final own = RawStyleOf([
           style,
@@ -821,6 +837,9 @@ class CyberdeckNumberField extends StatelessWidget {
                   ? Color.alphaBlend(overlay, c.surface)
                   : pressed
                   ? c.fill
+                  // Under the pointer: the outlined button's tint and line.
+                  : hovered
+                  ? cyberdeckOver(c.surface, c.edge, 0.14)
                   : c.surface,
               edge: cyberdeckStateEdge(
                 own,
@@ -828,6 +847,8 @@ class CyberdeckNumberField extends StatelessWidget {
                     ? c.rule
                     : pressed
                     ? c.fillEdge
+                    : hovered
+                    ? c.line
                     : c.edge,
               ),
               width: own.side?.width ?? 1,
@@ -866,7 +887,13 @@ class CyberdeckNumberField extends StatelessWidget {
           spec: const CyberdeckPipSpec.cut(6),
           child: CyberdeckSurface(
             style: own,
-            fill: off ? c.disabled : own.backgroundColor ?? c.well,
+            // Under the pointer: the text field's tint.
+            fill: off
+                ? c.disabled
+                : own.backgroundColor ??
+                      (details.states.contains(WidgetState.hovered)
+                          ? cyberdeckOver(c.well, c.text, 0.05)
+                          : c.well),
             edge: cyberdeckStateEdge(
               own,
               off
@@ -1080,7 +1107,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
               ? c.rule
               : isError
               ? c.danger
-              : (anchor.isOpen || focused)
+              : (anchor.isOpen || focused || cyberdeckTouched(states))
               ? c.line
               : c.edge;
           return RawTapTargetPadding(
@@ -1092,7 +1119,15 @@ class CyberdeckSelect<T> extends StatelessWidget {
               child: CyberdeckSurface(
                 style: layered,
                 fill:
-                    layered.backgroundColor ?? (enabled ? c.well : c.disabled),
+                    layered.backgroundColor ??
+                    (enabled
+                        ? cyberdeckStateFill(
+                            layered,
+                            states,
+                            rest: c.well,
+                            stated: cyberdeckTouchedFill(c, states, c.well),
+                          )
+                        : c.disabled),
                 edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
                 width:
                     layered.side?.width ??
@@ -1732,13 +1767,16 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: CyberdeckSpacing.tight),
-              GestureDetector(
-                onTap: tag.onDeleted,
-                child: cyberdeckGlyph(
-                  context,
-                  RawGlyph.close,
-                  size: chips.iconSize ?? 14,
-                  color: tag.focused ? c.onFill : c.textMuted,
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: tag.onDeleted,
+                  child: cyberdeckGlyph(
+                    context,
+                    RawGlyph.close,
+                    size: chips.iconSize ?? 14,
+                    color: tag.focused ? c.onFill : c.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -2050,5 +2088,28 @@ class CyberdeckFormField extends StatelessWidget {
       ],
     ),
     child: child,
+  );
+}
+
+/// Tells [builder] whether a pointer rests on what it builds; the parts
+/// inside keep their own cursors and pointers.
+class _Pointed extends StatefulWidget {
+  const _Pointed({required this.builder});
+
+  final Widget Function(BuildContext context, bool pointed) builder;
+
+  @override
+  State<_Pointed> createState() => _PointedState();
+}
+
+class _PointedState extends State<_Pointed> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    opaque: false,
+    onEnter: (_) => setState(() => _on = true),
+    onExit: (_) => setState(() => _on = false),
+    child: widget.builder(context, _on),
   );
 }

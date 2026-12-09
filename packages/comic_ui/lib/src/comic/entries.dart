@@ -784,7 +784,18 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
   T? _over;
   // Whether the focused option shows its focus: Flutter's RawRadio shows it whenever the highlight mode is
   // traditional, after a mouse click too; ui_core's word hides it after a pointer's press, as a pressable's.
-  late final RawFocusShown _focus = RawFocusShown((_) => setState(() {}));
+  // Made with the group, not at its first focus: it hears which input came last from then on, the key that brings the
+  // focus too. Made at the first focus, it missed that key, and after a pointer's press the first option the keys
+  // reached did not pop.
+  late final RawFocusShown _focus;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus = RawFocusShown((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   @override
   void dispose() {

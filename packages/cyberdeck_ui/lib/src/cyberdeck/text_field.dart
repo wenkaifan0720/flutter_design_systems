@@ -537,7 +537,13 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
           layered,
           (!widget.enabled
               ? c.background.withValues(alpha: 0)
-              : (wrong ? c.danger : c.edge)),
+              // The field being typed in takes the line's ink and a heavier
+              // stroke, as a select's field and a number field's do.
+              : (wrong
+                    ? c.danger
+                    : states.contains(WidgetState.focused)
+                    ? c.line
+                    : c.edge)),
         );
         final well = MouseRegion(
           cursor: widget.enabled
@@ -560,7 +566,9 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
               width: !widget.enabled
                   ? 0
                   : layered.side?.width ??
-                        (wrong ? theme.stroke * 1.5 : theme.stroke),
+                        (wrong || states.contains(WidgetState.focused)
+                            ? theme.stroke * 1.5
+                            : theme.stroke),
               foreground: words.color!,
               duration: RawMotion.durationOf(
                 CyberdeckMotion.of(context, own: layered.motion).state,

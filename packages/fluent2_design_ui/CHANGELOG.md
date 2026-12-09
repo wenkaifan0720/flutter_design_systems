@@ -1,3 +1,33 @@
+## 5.0.1
+
+- A subtle part shows the pointer on the page. A table's row and heading, a page's number, a list's row, a tree's
+  row, a tab, a subtle button and the rest take Fluent's `subtleBackgroundHover` and `subtleBackgroundPressed` as
+  the steps they are from white, laid over what stands under them: Fluent's grey on a card, as before, and the same
+  step darker on the page. Before, the hover grey was the web page's own #F5F5F5 and did not show there. A chosen
+  row, tab or page number draws as before: Fluent's own tokens, lighter under the pointer.
+- A calendar's day takes Fluent's calendar tints: `brandBackgroundInvertedHover` under the pointer,
+  `brandBackgroundInvertedPressed` pressed, and the chosen day `brandBackgroundInvertedSelected`, a step deeper,
+  each with the static ink, as Fluent's CalendarDayGrid draws them. A date range's days take the same under the
+  pointer and a press. Before, a day showed nothing under the pointer on the page.
+- A table's row is under the pointer on its select cell too, as Fluent's TableRow is anywhere in it.
+- A button, a text field, a dropdown's and a date's field, a spin button's stepper, a tab, a menu's row and a page's
+  number out of use show the not-allowed cursor, as Fluent's do. A checkbox, a radio, a switch and a slider out of
+  use keep the arrow.
+- A switch's thumb turns colour with its track, on the same curve. Before, the thumb turned white at once and
+  stood on a track still pale for the first third of the move.
+- The grip of a reorderable list's row takes Fluent's focus indicator while the keyboard holds it. The row's Tab stop
+  showed nothing.
+- A resizable's divider shows its grip, and the focus indicator round it while the keyboard holds it. Both were laid
+  out as thin as the divider's hairline, and neither showed.
+- A slider is one Tab stop on the web. Its node says it takes the focus and takes it when the browser's Tab or a
+  screen reader gives it: before, the browser stopped on the slider twice, once with no focus indicator.
+- A slider alone on a web page shows its hand and its grab cursor from the start. It showed the arrow until some
+  control had taken the focus.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
+
 ## 5.0.0
 
 Fluent 2 on ui_core alone, without Material: fluent2_design_ui no longer depends on material_ui or cupertino_ui,

@@ -15,6 +15,7 @@ import 'label.dart';
 import 'overlays.dart' show showCyberdeckDialog;
 import 'text_field.dart';
 import 'theme.dart';
+import 'touched.dart';
 
 /// One step in a [CyberdeckBreadcrumb].
 @immutable
@@ -519,7 +520,7 @@ class CyberdeckPageDots extends StatelessWidget {
         children: [
           for (var i = 0; i < count; i++)
             RawButton(
-              mouseCursor: cyberdeckCursor([style, theme.menuBarStyle]),
+              mouseCursor: cyberdeckCursor([style, theme.pageDotsStyle]),
               onPressed: onChanged == null ? null : () => onChanged!(i),
               semanticLabel: words.positionLabel(i + 1, count),
               semanticSelected: i == selectedIndex,
@@ -528,25 +529,54 @@ class CyberdeckPageDots extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: CyberdeckSpacing.tight,
                   ),
-                  child: AnimatedContainer(
-                    duration: RawMotion.durationOf(
-                      CyberdeckMotion.of(context, own: layered.motion).state,
-                    ),
-                    curve: RawMotion.curveOf(
-                      CyberdeckMotion.of(context, own: layered.motion).state,
-                    ),
-                    width: i == selectedIndex ? size.width : size.height,
-                    height: size.height,
-                    decoration: BoxDecoration(
-                      color: i == selectedIndex
-                          ? activeInk
-                          : layered.sideColor ?? c.rule,
-                      border: Border.fromBorderSide(
-                        cyberdeckStateSide(
-                          layered.at(states),
-                          i == selectedIndex ? c.fillEdge : c.edge,
-                          1,
-                          background: i == selectedIndex ? c.background : null,
+                  // The keys' pips stand round the dot; under the pointer or
+                  // a press another page's dot is outlined in the line's
+                  // ink and takes the text's, as a checkbox's box does.
+                  child: CyberdeckPips(
+                    shown: states.contains(WidgetState.focused),
+                    color: c.focus,
+                    border: const RoundedRectangleBorder(),
+                    spec: const CyberdeckPipSpec.cut(3),
+                    child: _DotReticle(
+                      shown: i != selectedIndex && cyberdeckTouched(states),
+                      color: c.line,
+                      child: AnimatedContainer(
+                        duration: RawMotion.durationOf(
+                          CyberdeckMotion.of(
+                            context,
+                            own: layered.motion,
+                          ).state,
+                        ),
+                        curve: RawMotion.curveOf(
+                          CyberdeckMotion.of(
+                            context,
+                            own: layered.motion,
+                          ).state,
+                        ),
+                        width: i == selectedIndex ? size.width : size.height,
+                        height: size.height,
+                        decoration: BoxDecoration(
+                          color: i == selectedIndex
+                              ? activeInk
+                              : cyberdeckTouchedFill(
+                                  c,
+                                  states,
+                                  layered.sideColor ?? c.rule,
+                                ),
+                          border: Border.fromBorderSide(
+                            cyberdeckStateSide(
+                              layered.at(states),
+                              i == selectedIndex
+                                  ? c.fillEdge
+                                  : cyberdeckTouched(states)
+                                  ? c.line
+                                  : c.edge,
+                              1,
+                              background: i == selectedIndex
+                                  ? c.background
+                                  : null,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -558,6 +588,43 @@ class CyberdeckPageDots extends StatelessWidget {
       ),
     );
   }
+}
+
+// A page's dot is 8 px: the line that outlines a larger part under the
+// pointer stands off it here, a box 4 px out, where it can be seen.
+class _DotReticle extends StatelessWidget {
+  const _DotReticle({
+    required this.shown,
+    required this.color,
+    required this.child,
+  });
+
+  final bool shown;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      child,
+      Positioned(
+        left: -4,
+        top: -4,
+        right: -4,
+        bottom: -4,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: shown ? color : color.withValues(alpha: 0),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// A desktop application menu bar built on ui_core's [RawMenuBar].

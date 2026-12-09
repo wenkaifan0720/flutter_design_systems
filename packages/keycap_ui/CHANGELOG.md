@@ -1,3 +1,15 @@
+## 5.0.2
+
+- A row on a page darkens further while it is held, so the press reads at a glance (`KeycapColors.pagePressed` is a
+  shade deeper in both colourways).
+- By night a held row off a page (in a well, or straight on the case) takes the page's pressed shade; its own was
+  too near the case to see.
+- A calendar's day sinks a small well under its figure while it is held; before, only its figure dimmed.
+- The README says plainly that keys show no hover (a key is pressed or it is not) and that the hand cursor is what
+  answers a pointer.
+- A reorderable row's grip shows the keyboard's focus: the focus band round it, as round a key. Tab reached the
+  grip before and nothing showed.
+
 ## 5.0.1
 
 - A pressable list tile keeps a control at its end (a checkbox, a menu button) a node of its own, which a screen

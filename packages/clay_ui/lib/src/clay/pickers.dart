@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'fonts.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/pointed_well.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
 import 'shared/menu.dart';
@@ -22,6 +23,7 @@ import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/mound.dart';
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -64,7 +66,7 @@ String _twoDigits(RawWidgetsLocalizations words, int n) => n < 10
     : words.formatDecimal(n);
 
 /// A day's surface: a coral ball for a chosen day (or a range's end), else
-/// bare clay that dents under the pointer and presses in under a press.
+/// bare clay that comes up under the pointer and sinks under a press.
 ClaySurfaceDecoration _dayFace(
   ClayColors c,
   Set<WidgetState> states, {
@@ -87,17 +89,11 @@ ClaySurfaceDecoration _dayFace(
       focusColor: c.onColor(colour),
     );
   }
-  final well = ClaySurfaceDecoration.well(c, radius: radius);
-  final show = pressed
-      ? 1.0
-      : (states.contains(WidgetState.hovered) ? 0.5 : 0.0);
-  return well.copyWith(
-    color: well.color.withValues(alpha: well.color.a * show),
-    lightOpacity: well.lightOpacity * show,
-    shadeOpacity: well.shadeOpacity * show,
-    focus: focus,
-    focusColor: c.focus,
-  );
+  return clayMound(
+    c,
+    states,
+    radius: radius,
+  ).copyWith(focus: focus, focusColor: c.focus);
 }
 
 /// A month calendar on clay: the month and its turning keys along the top,
@@ -590,7 +586,11 @@ class _PickerField extends StatelessWidget {
         return ConstrainedBox(
           constraints: box,
           child: AnimatedClaySurface(
-            decoration: well,
+            // Under a pointer the well gives a little, as a field's does.
+            decoration:
+                states.contains(WidgetState.hovered) && !pressed && !open
+                ? clayPointedWell(c, well)
+                : well,
             child: Row(
               children: [
                 Expanded(
@@ -1557,7 +1557,8 @@ class ClayTimeField extends StatelessWidget {
           );
           return ConstrainedBox(
             constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
-            child: AnimatedClaySurface(
+            child: ClayPointedWell(
+              enabled: !states.contains(WidgetState.disabled),
               decoration: clayStyledDecoration(
                 clayEntryDecoration(
                   theme,

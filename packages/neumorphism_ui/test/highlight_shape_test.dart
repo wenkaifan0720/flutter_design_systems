@@ -1,5 +1,6 @@
-// Hover changes nothing. Under the pointer every pressable paints exactly what it paints idle, in
-// each corner family; the pointer itself says what a part does: a hand on what presses, the text beam on what takes
+// Hover is depth, never a tint. Under the pointer a pressable's face swells off the wall and a socket or a well goes
+// part of the way to its focus, in each corner family, and no wash is laid on it; a disabled part stays as it is. The
+// pointer itself says what a part does: a hand on what presses, the text beam on what takes
 // words, grab on what drags, the arrow on what is disabled. A press sinks the part in its own outline, never a
 // rectangle, and keyboard focus follows the face it belongs to: outside it, or (a pressed-in
 // cell) inside it, its corners the face's moved by the gap, around the same centres.
@@ -163,9 +164,20 @@ const _cursors = <String, MouseCursor>{
   'NeumorphicSlider': SystemMouseCursors.click,
 };
 
+/// Parts the pointer leaves as they are where this file puts it: a code's cells and a number's figure answer the
+/// caret, and a slider's thumb swells, not the track the pointer stands on here.
+const _hoverStill = {
+  'NeumorphicInputOtp',
+  'NeumorphicNumberField',
+  'NeumorphicSlider',
+};
+
 /// Where hover is information: a rating previews the stars it would set.
 // A rating previews its score; a day of a month rises under the pointer, its only face until it is chosen.
+// A radio group's options hear the pointer from Flutter's RawRadio, which reports none on this page: what they draw
+// under it is not judged here.
 const _hoverShows = {
+  'NeumorphicRadioGroup',
   'NeumorphicRating',
   'NeumorphicDatePicker',
   'NeumorphicCalendar',
@@ -389,7 +401,7 @@ void main() {
 
     for (final MapEntry(key: name, value: build) in _parts.entries) {
       testWidgets(
-        '$name $family: hover changes nothing, and the pointer says what it does',
+        '$name $family: hover is depth, never a tint, and the pointer says what it does',
         (tester) async {
           await pump(tester, build());
           final taps = find.byWidgetPredicate(
@@ -428,10 +440,23 @@ void main() {
                 changed++;
               }
             }
+            if (_hoverStill.contains(name)) {
+              expect(
+                changed,
+                0,
+                reason: '$name $family: pixels change under the pointer',
+              );
+            } else {
+              expect(
+                changed,
+                greaterThan(0),
+                reason: '$name $family: nothing answers the pointer',
+              );
+            }
             expect(
-              listEquals(idle, hovered),
-              isTrue,
-              reason: '$name $family: $changed pixels change under the pointer',
+              _painted('_Overlay'),
+              isEmpty,
+              reason: '$name $family: a wash under the pointer',
             );
           }
           if (taps.evaluate().isEmpty) return;

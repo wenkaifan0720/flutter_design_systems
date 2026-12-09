@@ -1,5 +1,4 @@
 import '../../styled.dart';
-import '../../parts/well.dart';
 
 import 'dart:math' as math;
 
@@ -13,6 +12,7 @@ import '../../parts/measure.dart';
 import '../../theme.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
+import '../../parts/subtle.dart';
 
 /// Fluent 2's SpinButton: a number in a field 32 tall (24 small), 10 in
 /// at its start, and at its end the two 24 wide steppers stacked, the
@@ -364,10 +364,15 @@ class _Stepper extends StatelessWidget {
         c.neutralBackground1Hover,
         c.neutralBackground1Pressed,
       ),
-      _ => (c.subtleBackgroundHover, fluent2Step(t, c.subtleBackgroundPressed)),
+      _ => (
+        c.subtleBackgroundHover,
+        fluent2SubtleStep(t, c.subtleBackgroundPressed),
+      ),
     };
     return MouseRegion(
-      cursor: states.enabled ? SystemMouseCursors.click : MouseCursor.defer,
+      cursor: states.enabled
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.forbidden,
       child: Container(
         decoration: BoxDecoration(
           color: states.press.pick(

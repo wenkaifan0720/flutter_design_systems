@@ -1017,13 +1017,21 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
         return Center(child: face);
       }
 
-      return FrostedPressable(
-        onPressed: allowed && change != null ? () => change(day) : null,
-        semanticLabel: shared.fullDate(day),
-        selected: chosen,
-        radius: dayCorner,
-        shape: dayCut,
-        builder: (context, states, _) => draw(states),
+      // The cell is the target; what a pointer or the keyboard lights is
+      // the bead in it, so the ring stands in from the cell's edges to it.
+      return LayoutBuilder(
+        builder: (context, box) => FrostedPressable(
+          onPressed: allowed && change != null ? () => change(day) : null,
+          semanticLabel: shared.fullDate(day),
+          selected: chosen,
+          radius: dayCorner,
+          shape: dayCut,
+          ringInsets: EdgeInsets.symmetric(
+            horizontal: math.max(0, (box.maxWidth - dayBox.width) / 2),
+            vertical: math.max(0, (box.maxHeight - dayBox.height) / 2),
+          ),
+          builder: (context, states, _) => draw(states),
+        ),
       );
     }
 

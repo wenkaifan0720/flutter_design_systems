@@ -174,6 +174,8 @@ class MinimalSwipeActions extends StatelessWidget {
     // is cut there, never hanging past the hairlines or over a neighbour.
     return ClipRect(
       child: RawSwipeActions(
+        // The arrow, as over every Minimal control but a link.
+        mouseCursor: SystemMouseCursors.basic,
         startActions: [for (final a in leading) _design(a)],
         endActions: [for (final a in trailing) _design(a)],
         actionExtent: _extent(context),
@@ -431,6 +433,8 @@ class MinimalDismissible extends StatelessWidget {
     // The row leaves through its list's edge, not over what stands beyond.
     return ClipRect(
       child: RawSwipeActions(
+        // The arrow, as over every Minimal control but a link.
+        mouseCursor: SystemMouseCursors.basic,
         endActions: [
           RawSwipeAction(
             label: words,

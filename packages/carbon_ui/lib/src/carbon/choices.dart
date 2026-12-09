@@ -945,6 +945,7 @@ class CarbonSegmentedButton<T> extends StatelessWidget {
         labelOf: (v) => of(v).semanticLabel ?? of(v).label,
         semanticLabel: semanticLabel,
         minimumSize: Size.zero,
+        mouseCursor: carbonCursor([style, theme.segmentedStyle]),
         layoutBuilder: layout,
         itemBuilder: (context, v, states) =>
             _segmentFace(context, theme, states, of(v), style),
@@ -1510,6 +1511,7 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
       controller: _controller,
       semanticLabel: widget.semanticLabel,
       isScrollable: true,
+      mouseCursor: carbonCursor([widget.style, theme.tabStyle]),
       tabs: [
         for (final s in widget.tabs)
           RawTab(

@@ -9,11 +9,12 @@ import '../theme.dart';
 /// text colour.
 const double studioUnpowered = 0.4;
 
-/// Intensity of the pilot light for the control's current state.
+/// Intensity of the pilot light for the control's current state: lit while the keyboard is on it, warming up under
+/// a pointer.
 double studioControlLight(Set<WidgetState> states) {
   if (states.contains(WidgetState.disabled)) return 0;
   if (states.contains(WidgetState.focused)) return 0.72;
-  return states.contains(WidgetState.hovered) ? 0.14 : 0;
+  return states.contains(WidgetState.hovered) ? 0.5 : 0;
 }
 
 /// The edge light of a part whose lamp is already [lit], on focus: a brighter
@@ -56,7 +57,10 @@ class StudioControlLamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amount = studioControlLight(states);
+    // The keyboard brightens the lens; a pointer does not: a lamp half lit would read as half on.
+    final amount = studioControlLight(
+      states.difference(const {WidgetState.hovered}),
+    );
     final light = color ?? StudioTheme.of(context).colors.indicator;
     return Stack(
       children: [

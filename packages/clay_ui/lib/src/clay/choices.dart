@@ -19,6 +19,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/corners.dart';
+import 'shared/mound.dart';
 
 /// A Clay checkbox: a small square well pressed into the background; checked, it
 /// puffs up into a coral volume with a dark check drawn across it. Mixed
@@ -173,6 +174,7 @@ class ClayCheckMark extends StatelessWidget {
           );
     face = face.copyWith(
       press: states.contains(WidgetState.pressed) ? 1 : 0,
+      lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
       focus: states.contains(WidgetState.focused) || isError ? 1 : 0,
       focusColor: isError ? c.danger : null,
       shadeOpacity: !on && disabled ? face.shadeOpacity * 0.4 : null,
@@ -197,6 +199,7 @@ class ClayCheckMark extends StatelessWidget {
           stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
           builder: (context, t) => _Cup(
             show: disabled ? 0 : 1 - t,
+            states: states,
             inset:
                 layered.padding(Directionality.of(context)) ??
                 EdgeInsets.all(side * 0.13),
@@ -227,16 +230,21 @@ class ClayCheckMark extends StatelessWidget {
 
 // An empty control's pale well inside its deep rim of track: the rim shows
 // its edge, the well keeps it from reading as a filled block. [show]
-// fades it as the control fills.
+// fades it as the control fills. Under the pointer its clay comes up as a
+// low mound; a press pushes it down into the track, out of sight.
 class _Cup extends StatelessWidget {
   const _Cup({
     required this.show,
+    required this.states,
     required this.inset,
     required this.outer,
     required this.child,
   });
 
   final double show;
+
+  // The control's states.
+  final Set<WidgetState> states;
 
   // How far in from the mark's edge the cup sits, and the mark it sits in:
   // its corners are the mark's less the inset (family rule 8).
@@ -246,7 +254,8 @@ class _Cup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final opacity = show.clamp(0.0, 1.0);
+    final pressed = states.contains(WidgetState.pressed);
+    final opacity = pressed ? 0.0 : show.clamp(0.0, 1.0);
     if (opacity < 0.01) return child;
     final c = ClayTheme.of(context).colors;
     return Stack(
@@ -256,9 +265,11 @@ class _Cup extends StatelessWidget {
           padding: inset,
           child: Opacity(
             opacity: opacity,
-            child: ClaySurface(
+            child: AnimatedClaySurface(
               decoration: clayNestedIn(
-                ClaySurfaceDecoration.well(c),
+                states.contains(WidgetState.hovered)
+                    ? ClaySurfaceDecoration.flat(c).copyWith(lift: 0.6)
+                    : ClaySurfaceDecoration.well(c),
                 outer,
                 inset,
               ),
@@ -513,6 +524,7 @@ class ClayRadioMark extends StatelessWidget {
             if (ball < 1) {
               return _Cup(
                 show: disabled ? 0 : 1 - t,
+                states: states,
                 inset: pad ?? EdgeInsets.all(side * 0.13),
                 outer: well,
                 child: const SizedBox.expand(),
@@ -524,6 +536,7 @@ class ClayRadioMark extends StatelessWidget {
                   ? ClaySurfaceDecoration.flat(c, color: c.textDisabled)
                   : ClaySurfaceDecoration.raised(c, color: fill).copyWith(
                       press: states.contains(WidgetState.pressed) ? 1 : 0,
+                      lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
                     ),
               well,
               EdgeInsets.all((side - ball) / 2),
@@ -898,6 +911,10 @@ class _ClaySwitchState extends State<ClaySwitch>
                             radius: _ball,
                           ).copyWith(
                             press: pressed ? 1 : 0,
+                            lift:
+                                states.contains(WidgetState.hovered) && !pressed
+                                ? 0.6
+                                : 0,
                             // The ball's shadow takes the groove's hue as it
                             // rolls into colour.
                             shade: Color.lerp(
@@ -1235,52 +1252,70 @@ class _Segment<T> extends StatelessWidget {
                     thumb.shape,
                   )
                 : null,
-            child: Transform.translate(
-              offset: Offset(0, depth),
-              child: Center(
-                child: Padding(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (segment.icon != null &&
-                          _glyphsBesideWords(context)) ...[
-                        IconTheme.merge(
-                          data: IconThemeData(
-                            size: layered.iconSize ?? 18,
-                            color: words,
-                          ),
-                          child: segment.icon!,
+            // The chosen segment's words ride its thumb; another's clay
+            // comes up in the groove under the pointer and sinks under a
+            // press, its words with it.
+            child: AnimatedClaySurface(
+              decoration: clayMound(
+                c,
+                chosen || disabled ? const {} : states,
+                // Between the groove's clay and the thumb's: the white thumb
+                // stays the choice.
+                color: Color.lerp(groove.color, c.risen, 0.5),
+                ground: groove.color,
+                edge: theme.edge,
+                radius: thumb.radius,
+                shape: thumb.shape,
+              ),
+              child: Transform.translate(
+                offset: Offset(0, chosen ? depth : 0),
+                child: Center(
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: ClaySpacing.small,
                         ),
-                        const SizedBox(width: ClaySpacing.small),
-                      ],
-                      Flexible(
-                        child: claySlot(
-                          segment.label,
-                          theme.textTheme.label
-                              .copyWith(
-                                color: words,
-                                fontWeight: weight,
-                                fontVariations: clayWeight(weight),
-                              )
-                              .merge(layered.textStyle),
-                          (w, s) => RawCapCenter(
-                            capHeightFactor: ClayTheme.of(context)
-                                .capHeightFactor,
-                            child: Text(
-                              w,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: s,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (segment.icon != null &&
+                            _glyphsBesideWords(context)) ...[
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 18,
+                              color: words,
                             ),
+                            child: segment.icon!,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: ClaySpacing.small),
+                        ],
+                        Flexible(
+                          child: claySlot(
+                            segment.label,
+                            theme.textTheme.label
+                                .copyWith(
+                                  color: words,
+                                  fontWeight: weight,
+                                  fontVariations: clayWeight(weight),
+                                )
+                                .merge(layered.textStyle),
+                            (w, s) => RawCapCenter(
+                              capHeightFactor: ClayTheme.of(context)
+                                  .capHeightFactor,
+                              child: Text(
+                                w,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: s,
+                              ),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

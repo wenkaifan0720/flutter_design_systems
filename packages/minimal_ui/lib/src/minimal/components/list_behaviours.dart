@@ -453,6 +453,8 @@ class _MinimalTreeViewState<T extends Object>
     final words = MinimalLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return RawTree<T>(
+      // The arrow, as over every Minimal control but a link.
+      mouseCursor: SystemMouseCursors.basic,
       controller: _tree,
       labelOf: widget.labelOf,
       onActivate: widget.onActivate,

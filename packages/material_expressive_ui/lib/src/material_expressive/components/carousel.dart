@@ -5,9 +5,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
 import '../parts/corners.dart';
+import '../parts/focus_ring.dart';
 import '../parts/part_style.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../parts/style_side.dart';
@@ -2537,9 +2540,11 @@ class _RenderCarouselViewport extends RenderProxyBox {
 /// current page and `outline` for the rest, a control's role, where
 /// `outlineVariant` is decoration and reads too faint, springing between pages on the fast spatial and effects springs).
 ///
-/// A tap on a dot, or an increase or decrease from a screen reader, calls
-/// [onChanged] with that page; the indicator is display-only when it is
-/// null. Pressable, it stands as tall as the minimum touch target (its dots centred
+/// A tap on a dot, an arrow key (Home and End for the ends), or an increase
+/// or decrease from a screen reader, calls [onChanged] with that page; the
+/// indicator is display-only when it is null. One that takes taps is a Tab
+/// stop with the focus ring round its dots, and the dot under the pointer
+/// wears the state layer. Pressable, it stands as tall as the minimum touch target (its dots centred
 /// as before), so a finger finds a dot; display-only,
 /// it is [touchHeight]. Announced as "Page n of count" (or [semanticLabel]).
 ///
@@ -2601,8 +2606,11 @@ class ExpressivePageDots extends StatelessWidget {
     final pill = dot * (pillLength / dotSize);
     final spacing = theme.density.padding(const EdgeInsets.all(gap)).left;
     final shape = theme.shapes.corner(ExpressiveCorner.full);
+    Set<WidgetState> statesOf(int i) => <WidgetState>{
+      if (i == page) WidgetState.selected,
+    };
     OutlinedBorder outline(int i) {
-      final states = <WidgetState>{if (i == page) WidgetState.selected};
+      final states = statesOf(i);
       final border = expressiveOutline(theme, visual, states, shape);
       final ink = expressiveStyleOutline(visual.outline, states);
       return border.copyWith(
@@ -2616,18 +2624,30 @@ class ExpressivePageDots extends StatelessWidget {
       );
     }
 
-    Color fill(int i) {
-      final states = <WidgetState>{if (i == page) WidgetState.selected};
-      return Color.alphaBlend(
-        visual.overlayColor?.resolve(states) ?? expressiveTransparent,
-        visual.backgroundColor?.resolve(states) ??
-            visual.foregroundColor?.resolve(states) ??
-            (i == page ? colors.primary : colors.outline),
-      );
+    Color tone(int i) {
+      final states = statesOf(i);
+      return visual.backgroundColor?.resolve(states) ??
+          visual.foregroundColor?.resolve(states) ??
+          (i == page ? colors.primary : colors.outline);
     }
 
+    Color fill(int i) => Color.alphaBlend(
+      visual.overlayColor?.resolve(statesOf(i)) ?? expressiveTransparent,
+      tone(i),
+    );
+
+    // The pointer's state layer (md.sys.state): the dot's own colour at the
+    // hover or pressed opacity, in the dot's shape grown to the display
+    // indicator's height, on the dot the pointer is over or holds.
+    final reach = (touchHeight - dotSize) / 2 * (dot / dotSize);
+    double layer(int i, int? hot, int? held) =>
+        theme.stateLayers.opacityOf(<WidgetState>{
+          if (i == hot) WidgetState.hovered,
+          if (i == held) WidgetState.pressed,
+        });
+
     final select = onChanged;
-    final dots = Row(
+    Widget dots(int? hot, int? held) => Row(
       mainAxisSize: MainAxisSize.min,
       spacing: spacing,
       children: <Widget>[
@@ -2638,11 +2658,26 @@ class ExpressivePageDots extends StatelessWidget {
             builder: (context, length, _) => ExpressiveSpringColor(
               value: fill(i),
               motion: ExpressiveMotionKey.fastEffects,
-              builder: (context, color, _) => SizedBox(
-                width: math.max(dot, length),
-                height: dot,
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(color: color, shape: outline(i)),
+              builder: (context, color, _) => ExpressiveSpringValue(
+                value: layer(i, hot, held),
+                motion: ExpressiveMotionKey.fastEffects,
+                builder: (context, opacity, _) => CustomPaint(
+                  painter: opacity <= 0
+                      ? null
+                      : _DotLayer(
+                          color: tone(i).withValues(alpha: opacity),
+                          reach: reach,
+                        ),
+                  child: SizedBox(
+                    width: math.max(dot, length),
+                    height: dot,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: color,
+                        shape: outline(i),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -2653,56 +2688,48 @@ class ExpressivePageDots extends StatelessWidget {
         select != null && ExpressiveMinimumInteractiveSize.enforcedAt(context);
     final target = ExpressiveMinimumInteractiveSize.minimumSizeAt(context)
         .height;
-    final Widget row = ConstrainedBox(
-      constraints: pressable
-          ? BoxConstraints(
-              minWidth: target,
-              minHeight: target,
-              maxHeight: target,
-            )
-          : BoxConstraints.tightFor(
-              height: math.max(dot, theme.density.height(touchHeight)),
-            ),
-      child: Center(widthFactor: 1, child: dots),
-    );
     late BuildContext rowContext;
-    final scrolling = Center(
-      widthFactor: 1,
-      heightFactor: 1,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Builder(
-          builder: (context) {
-            rowContext = context;
-            return row;
-          },
+    // The run of dots, as wide as it shows: the keyboard's ring goes round
+    // it, the indicator's box (a touch target, a style's padding) aside.
+    final run = dot * (pageCount - 1) + pill + spacing * (pageCount - 1);
+    Widget scrolling({int? hot, int? held, bool ring = false}) => CustomPaint(
+      foregroundPainter: ring
+          ? _DotsRing(
+              run: run,
+              height: dot,
+              shape: shape,
+              color: colors.secondary,
+              textDirection: Directionality.maybeOf(context),
+            )
+          : null,
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Builder(
+            builder: (context) {
+              rowContext = context;
+              return ConstrainedBox(
+                constraints: pressable
+                    ? BoxConstraints(
+                        minWidth: target,
+                        minHeight: target,
+                        maxHeight: target,
+                      )
+                    : BoxConstraints.tightFor(
+                        height: math.max(
+                          dot,
+                          theme.density.height(touchHeight),
+                        ),
+                      ),
+                child: Center(widthFactor: 1, child: dots(hot, held)),
+              );
+            },
+          ),
         ),
       ),
     );
-    // A dot takes a tap: the pointer says so, as a button's does (the
-    // adaptive clickable cursor: the hand on the web, the platform's arrow
-    // in a desktop app).
-    final Widget indicator = select == null
-        ? scrolling
-        : MouseRegion(
-            cursor: WidgetStateMouseCursor.adaptiveClickable,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (details) {
-                final box = rowContext.findRenderObject()! as RenderBox;
-                select(
-                  _pageAt(
-                    rowContext,
-                    box.globalToLocal(details.globalPosition),
-                    dot,
-                    pill,
-                    spacing,
-                  ),
-                );
-              },
-              child: scrolling,
-            ),
-          );
     // A style's least, most and own size bound the row (it scrolls when
     // narrower than its dots); a row that takes taps keeps the minimum touch target's
     // height whatever size it is given.
@@ -2725,6 +2752,15 @@ class ExpressivePageDots extends StatelessWidget {
         );
       }
     }
+    Widget framed(Widget indicator) => ExcludeSemantics(
+      child: ConstrainedBox(
+        constraints: bounds,
+        child: Padding(
+          padding: visual.padding?.resolve(none) ?? EdgeInsets.zero,
+          child: indicator,
+        ),
+      ),
+    );
     final label = semanticLabel;
     final value = ExpressiveLocalizations.of(context)
         .carouselPage(page + 1, pageCount);
@@ -2743,17 +2779,31 @@ class ExpressivePageDots extends StatelessWidget {
           ? () => select(page + 1)
           : null,
       onDecrease: select != null && page > 0 ? () => select(page - 1) : null,
-      child: ExcludeSemantics(
-        child: ConstrainedBox(
-          constraints: bounds,
-          child: Padding(
-            padding:
-                visual.padding?.resolve(const <WidgetState>{}) ??
-                EdgeInsets.zero,
-            child: indicator,
-          ),
-        ),
-      ),
+      child: select == null
+          ? framed(scrolling())
+          // A dot takes a tap and the keyboard: the pointer says so, as a
+          // button's does (the adaptive clickable cursor: the hand on the
+          // web, the platform's arrow in a desktop app), the dot under it
+          // wears the state layer, and the arrow keys step while the
+          // focus ring stands round the dots.
+          : _DotsControl(
+              pageCount: pageCount,
+              page: page,
+              onChanged: select,
+              pageAt: (position) {
+                final box = rowContext.findRenderObject()! as RenderBox;
+                return _pageAt(
+                  rowContext,
+                  box.globalToLocal(position),
+                  dot,
+                  pill,
+                  spacing,
+                );
+              },
+              frame: framed,
+              builder: (context, hot, held, ring) =>
+                  scrolling(hot: hot, held: held, ring: ring),
+            ),
     );
   }
 
@@ -2803,4 +2853,190 @@ class ExpressivePageDots extends StatelessWidget {
       ..add(ObjectFlagProperty<ValueChanged<int>?>.has('onChanged', onChanged))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
+}
+
+/// The pointer and the keyboard on a page indicator that takes taps: which
+/// dot the pointer is over and which it holds, the arrow keys stepping a
+/// page (Home and End to the ends), and whether the focus shows.
+class _DotsControl extends StatefulWidget {
+  const _DotsControl({
+    required this.pageCount,
+    required this.page,
+    required this.onChanged,
+    required this.pageAt,
+    required this.frame,
+    required this.builder,
+  });
+
+  final int pageCount;
+  final int page;
+  final ValueChanged<int> onChanged;
+
+  /// The page whose dot is nearest a global position.
+  final int Function(Offset position) pageAt;
+
+  /// The indicator's box round the part the pointer answers on.
+  final Widget Function(Widget indicator) frame;
+
+  /// The dots with [hot] under the pointer, [held] pressed and the focus
+  /// ring while [ring].
+  final Widget Function(BuildContext context, int? hot, int? held, bool ring)
+  builder;
+
+  @override
+  State<_DotsControl> createState() => _DotsControlState();
+}
+
+enum _PageKey { left, right, first, last }
+
+class _PageKeyIntent extends Intent {
+  const _PageKeyIntent(this.key);
+
+  final _PageKey key;
+}
+
+class _DotsControlState extends State<_DotsControl> {
+  // Whether the focus shows, as ui_core's own parts decide it: after a key,
+  // not after a pointer's press.
+  late final RawFocusShown _focusShown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
+  int? _hot;
+  int? _held;
+
+  static const _shortcuts = <ShortcutActivator, Intent>{
+    SingleActivator(LogicalKeyboardKey.arrowLeft): _PageKeyIntent(
+      _PageKey.left,
+    ),
+    SingleActivator(LogicalKeyboardKey.arrowRight): _PageKeyIntent(
+      _PageKey.right,
+    ),
+    SingleActivator(LogicalKeyboardKey.home): _PageKeyIntent(_PageKey.first),
+    SingleActivator(LogicalKeyboardKey.end): _PageKeyIntent(_PageKey.last),
+  };
+
+  @override
+  void dispose() {
+    _focusShown.dispose();
+    super.dispose();
+  }
+
+  void _point(Offset? position) {
+    final hot = position == null ? null : widget.pageAt(position);
+    if (hot != _hot) setState(() => _hot = hot);
+  }
+
+  void _hold(int? held) {
+    if (held != _held) setState(() => _held = held);
+  }
+
+  void _key(_PageKey key) {
+    final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
+    final next = switch (key) {
+      _PageKey.first => 0,
+      _PageKey.last => widget.pageCount - 1,
+      _PageKey.left => widget.page + (rtl ? 1 : -1),
+      _PageKey.right => widget.page + (rtl ? -1 : 1),
+    };
+    if (next == widget.page || next < 0 || next >= widget.pageCount) return;
+    widget.onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) => FocusableActionDetector(
+    onFocusChange: _focusShown.onFocusChange,
+    shortcuts: _shortcuts,
+    actions: <Type, Action<Intent>>{
+      _PageKeyIntent: CallbackAction<_PageKeyIntent>(
+        onInvoke: (intent) {
+          _key(intent.key);
+          return null;
+        },
+      ),
+    },
+    child: widget.frame(
+      MouseRegion(
+        cursor: WidgetStateMouseCursor.adaptiveClickable,
+        onEnter: (event) => _point(event.position),
+        onHover: (event) => _point(event.position),
+        onExit: (_) => _point(null),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (details) => _hold(widget.pageAt(details.globalPosition)),
+          onTapCancel: () => _hold(null),
+          onTapUp: (details) {
+            _hold(null);
+            widget.onChanged(widget.pageAt(details.globalPosition));
+          },
+          child: widget.builder(context, _hot, _held, _focusShown.value),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A dot's state layer: its shape, [reach] out on every side.
+class _DotLayer extends CustomPainter {
+  const _DotLayer({required this.color, required this.reach});
+
+  final Color color;
+  final double reach;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).inflate(reach);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(rect.shortestSide / 2)),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DotLayer old) => old.color != color || old.reach != reach;
+}
+
+/// The focus ring round the run of dots, centred in the indicator's box (as
+/// much of the run as the box shows).
+class _DotsRing extends CustomPainter {
+  const _DotsRing({
+    required this.run,
+    required this.height,
+    required this.shape,
+    required this.color,
+    required this.textDirection,
+  });
+
+  final double run;
+  final double height;
+  final OutlinedBorder shape;
+  final Color color;
+  final TextDirection? textDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) => expressivePaintFocusRing(
+    canvas,
+    Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: math.min(
+        run,
+        size.width -
+            2 * (ExpressiveFocusRing.offset + ExpressiveFocusRing.thickness),
+      ),
+      height: height,
+    ),
+    shape,
+    color: color,
+    thickness: ExpressiveFocusRing.thickness,
+    offset: ExpressiveFocusRing.offset,
+    textDirection: textDirection,
+  );
+
+  @override
+  bool shouldRepaint(_DotsRing old) =>
+      old.run != run ||
+      old.height != height ||
+      old.shape != shape ||
+      old.color != color ||
+      old.textDirection != textDirection;
 }

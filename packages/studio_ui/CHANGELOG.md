@@ -1,3 +1,21 @@
+## 5.0.1
+
+- A part's light warms under a pointer, as the docs say a lamp does: a key's, a chip's, a segment's, a link's, a
+  checkbox's, a radio's, a page lamp's and a calendar day's edge light comes up half-way to the keyboard's, and a
+  key's, a tab's and a list row's legend warms with it. It was drawn at a seventh of the keyboard's light, or not at
+  all. A held key stays dark, pressed home.
+- A row of an open menu or select lights its legend under the pointer as it does under the keyboard. The pointer's
+  row was read from the wrong focus node and stayed dark.
+- A list row starts into its slot under a pointer, as a tree's and a table's rows do; a press sinks it home.
+- A pointer no longer brightens a pilot lamp: a lamp half lit read as half on. The keyboard still does.
+- An unchosen radio's edge lights amber with the keyboard on it, as a checkbox's does. Only its lamp brightened
+  before, which is how a chosen radio reads.
+- A page lamp's ring lights whole while it is held, and a data table's page check sinks under a press; neither
+  showed a press.
+- A tag's and a chip's cross warms toward its danger light under a pointer.
+- A reorderable row's grip shows the keyboard's focus: its edge lit amber, warming half-way under a pointer. Tab
+  reached the grip before and nothing showed.
+
 ## 5.0.0
 
 Studio stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its parts.

@@ -5,6 +5,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../glyphs.dart';
 import '../../localizations.dart';
 import '../../parts/face.dart';
+import '../../parts/own_pointer.dart';
+import '../../parts/panel.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../move/move.dart';
@@ -771,17 +773,27 @@ class FrostedReorderableListView<T extends Object> extends StatelessWidget {
                 ),
                 // The grip drags its row: ui_core's handle shows the open
                 // hand, and grabbing for the whole drag.
-                reorder.handle(
-                  Semantics(
+                // Held by the keyboard or under a pointer its round of
+                // the row's glass clears and its dots take the text colour.
+                reorder.buildHandle(
+                  (context, states, _) => Semantics(
                     label: words.reorder,
-                    child: SizedBox.square(
-                      // The grip's target: the floor square.
-                      dimension: FrostedBreakpoints.hitTargetOf(context),
-                      child: FrostedGlyph(
-                        RawGlyph.dragHandle,
-                        size: 18,
-                        color: t.colorScheme.textTertiary,
+                    child: frostedRingFor(
+                      states,
+                      SizedBox.square(
+                        // The grip's target: the floor square.
+                        dimension: FrostedBreakpoints.hitTargetOf(context),
+                        child: FrostedGlyph(
+                          RawGlyph.dragHandle,
+                          size: 18,
+                          color:
+                              states.contains(WidgetState.focused) ||
+                                  frostedPointed(states)
+                              ? t.colorScheme.textPrimary
+                              : t.colorScheme.textTertiary,
+                        ),
                       ),
+                      radius: FrostedBreakpoints.hitTargetOf(context) / 2,
                     ),
                   ),
                 ),

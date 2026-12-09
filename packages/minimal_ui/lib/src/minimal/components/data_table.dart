@@ -462,6 +462,8 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         : 0.0;
 
     Widget tableAt(MinimalColumnPlan layout) => RawDataTable<R>(
+      // The arrow, as over every Minimal control but a link.
+      mouseCursor: SystemMouseCursors.basic,
       controller: _table,
       selectable: widget.selectable,
       onActivate: widget.onRowActivated,

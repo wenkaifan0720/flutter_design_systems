@@ -11,6 +11,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/group_clip.dart';
+import 'shared/keyed_row.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/ruled_cells.dart';
 import 'shared/state_rule.dart';
 import 'surface.dart';
@@ -23,6 +25,45 @@ import 'text_selection.dart';
 
 /// A 0-to-1 value that springs to each new target from where it stands: a
 /// check drawing in, a thumb crossing its track.
+/// Whether a box that turns over under a press (ink for paper) stands
+/// inked: while [held], the other side of the [value] the press began on,
+/// so the turn a press shows is the one letting go keeps. A quick tap is
+/// shown held a moment after it has changed [value], and must not turn the
+/// box back.
+class _TurnedOver extends StatefulWidget {
+  const _TurnedOver({
+    required this.value,
+    required this.held,
+    required this.builder,
+  });
+
+  final bool value;
+  final bool held;
+  final Widget Function(BuildContext context, bool inked) builder;
+
+  @override
+  State<_TurnedOver> createState() => _TurnedOverState();
+}
+
+class _TurnedOverState extends State<_TurnedOver> {
+  // The value the press began on; null while nothing holds the box.
+  late bool? _from = widget.held ? widget.value : null;
+
+  @override
+  void didUpdateWidget(_TurnedOver old) {
+    super.didUpdateWidget(old);
+    if (!widget.held) {
+      _from = null;
+    } else if (!old.held) {
+      _from = old.value;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, _from == null ? widget.value : !_from!);
+}
+
 class _Spring extends StatefulWidget {
   const _Spring({
     required this.value,
@@ -127,94 +168,100 @@ class BrutalCheckbox extends StatelessWidget {
       checked: value,
       isError: isError,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) {
-        final layered = RawStyleOf(
-          [style, theme.checkboxStyle],
-          {
-            ...states,
-            if (value) WidgetState.selected,
-            if (isError) WidgetState.error,
-          },
-        );
-        final disabled = states.contains(WidgetState.disabled);
-        final rule =
-            layered.ruleColor(c) ??
-            (disabled
-                ? c.disabled
-                : isError
-                ? c.danger
-                : c.foreground);
-        // Held down, it turns over: ink for paper.
-        final inked =
-            value != (states.contains(WidgetState.pressed) && !disabled);
-        final mark =
-            layered.foregroundColor ??
-            (layered.backgroundColor != null && !disabled
-                ? c.onColor(layered.backgroundColor!)
-                : disabled
-                ? c.surface
-                : inked
-                ? c.paper
-                : rule);
-        final side = layered.squareOf(layered.minimumSize?.height ?? 24);
-        final box = SizedBox.square(
-          dimension: side,
-          child: AnimatedBrutalSurface(
-            motion: BrutalTheme.of(context).motion.color,
-            decoration: layered.form(
-              BrutalSurfaceDecoration(
-                fill: layered.backgroundColor ?? (inked ? rule : c.surface),
-                border: rule,
-                foreground: mark,
-                focus: states.contains(WidgetState.focused)
-                    ? theme.focusColorOn(
-                        layered.backgroundColor ?? (inked ? rule : c.surface),
-                      )
-                    : c.foreground.withValues(alpha: 0),
-                // A box never reads as a radio: it takes the theme's corners
-                // at its own size against a control's, and a fully round
-                // theme shape rounds its corners only. Its own style's shape
-                // still wins.
-                shape: switch (theme.shape) {
-                  StadiumBorder() || CircleBorder() => RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(side / 4),
-                  ),
-                  final RoundedRectangleBorder s => s.copyWith(
-                    borderRadius: s.borderRadius * (side / theme.controlHeight),
-                  ),
-                  final BeveledRectangleBorder s => s.copyWith(
-                    borderRadius: s.borderRadius * (side / theme.controlHeight),
-                  ),
-                  _ => null,
-                },
+      builder: (context, states, _) => _TurnedOver(
+        value: value,
+        held:
+            states.contains(WidgetState.pressed) &&
+            !states.contains(WidgetState.disabled),
+        builder: (context, inked) {
+          final layered = RawStyleOf(
+            [style, theme.checkboxStyle],
+            {
+              ...states,
+              if (value) WidgetState.selected,
+              if (isError) WidgetState.error,
+            },
+          );
+          final disabled = states.contains(WidgetState.disabled);
+          final rule =
+              layered.ruleColor(c) ??
+              (disabled
+                  ? c.disabled
+                  : isError
+                  ? c.danger
+                  : c.foreground);
+          final mark =
+              layered.foregroundColor ??
+              (layered.backgroundColor != null && !disabled
+                  ? c.onColor(layered.backgroundColor!)
+                  : disabled
+                  ? c.surface
+                  : inked
+                  ? c.paper
+                  : rule);
+          final side = layered.squareOf(layered.minimumSize?.height ?? 24);
+          final box = SizedBox.square(
+            dimension: side,
+            child: BrutalRuledSurface(
+              states: states,
+              motion: BrutalTheme.of(context).motion.color,
+              decoration: layered.form(
+                BrutalSurfaceDecoration(
+                  fill: layered.backgroundColor ?? (inked ? rule : c.surface),
+                  border: rule,
+                  foreground: mark,
+                  focus: states.contains(WidgetState.focused)
+                      ? theme.focusColorOn(
+                          layered.backgroundColor ?? (inked ? rule : c.surface),
+                        )
+                      : c.foreground.withValues(alpha: 0),
+                  // A box never reads as a radio: it takes the theme's corners
+                  // at its own size against a control's, and a fully round
+                  // theme shape rounds its corners only. Its own style's shape
+                  // still wins.
+                  shape: switch (theme.shape) {
+                    StadiumBorder() || CircleBorder() => RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(side / 4),
+                    ),
+                    final RoundedRectangleBorder s => s.copyWith(
+                      borderRadius:
+                          s.borderRadius * (side / theme.controlHeight),
+                    ),
+                    final BeveledRectangleBorder s => s.copyWith(
+                      borderRadius:
+                          s.borderRadius * (side / theme.controlHeight),
+                    ),
+                    _ => null,
+                  },
+                ),
+              ),
+              child: _Spring(
+                value: value ? 1 : 0,
+                motion: BrutalTheme.of(context).motion.move,
+                builder: (context, t) =>
+                    CustomPaint(painter: _CheckPainter(t, mark)),
               ),
             ),
-            child: _Spring(
-              value: value ? 1 : 0,
-              motion: BrutalTheme.of(context).motion.move,
-              builder: (context, t) =>
-                  CustomPaint(painter: _CheckPainter(t, mark)),
-            ),
-          ),
-        );
-        return brutalTapTarget(
-          context,
-          layered,
-          child: disabled && isError
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    box,
-                    const SizedBox(width: BrutalSpacing.tight),
-                    SizedBox.square(
-                      dimension: 4,
-                      child: ColoredBox(color: c.danger),
-                    ),
-                  ],
-                )
-              : box,
-        );
-      },
+          );
+          return brutalTapTarget(
+            context,
+            layered,
+            child: disabled && isError
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      box,
+                      const SizedBox(width: BrutalSpacing.tight),
+                      SizedBox.square(
+                        dimension: 4,
+                        child: ColoredBox(color: c.danger),
+                      ),
+                    ],
+                  )
+                : box,
+          );
+        },
+      ),
     );
   }
 
@@ -430,6 +477,8 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
                           face: pressed ? rule : face,
                           dot: pressed ? face : rule,
                           width: layered.ruleWidth(theme.borderWidth),
+                          // Under a pointer its rule goes heavy.
+                          heavy: brutalPointed(states),
                           focus: focused ? theme.focusColorOn(c.paper) : null,
                         ),
                       ),
@@ -472,6 +521,7 @@ class _RadioPainter extends CustomPainter {
     required this.face,
     required this.dot,
     required this.width,
+    this.heavy = false,
     this.focus,
   });
 
@@ -480,6 +530,9 @@ class _RadioPainter extends CustomPainter {
   final Color face;
   final Color dot;
   final double width;
+
+  // A second rule's width round it, outside its edge.
+  final bool heavy;
   final Color? focus;
 
   @override
@@ -494,12 +547,13 @@ class _RadioPainter extends CustomPainter {
       );
     }
     canvas.drawCircle(centre, r, Paint()..color = face);
+    final heft = heavy ? 2 * width : width;
     canvas.drawCircle(
       centre,
-      r - width / 2,
+      r + (heavy ? width : 0) - heft / 2,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = width
+        ..strokeWidth = heft
         ..color = rule,
     );
     if (t > 0) canvas.drawCircle(centre, r / 2 * t, Paint()..color = dot);
@@ -512,6 +566,7 @@ class _RadioPainter extends CustomPainter {
       old.face != face ||
       old.dot != dot ||
       old.width != width ||
+      old.heavy != heavy ||
       old.focus != focus;
 }
 
@@ -584,97 +639,97 @@ class BrutalSwitch extends StatelessWidget {
       role: RawButtonRole.toggleSwitch,
       checked: value,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) {
-        final layered = RawStyleOf(
-          [style, theme.switchStyle],
-          {...states, if (value) WidgetState.selected},
-        );
-        final disabled = states.contains(WidgetState.disabled);
-        final rule =
-            layered.ruleColor(c) ?? (disabled ? c.disabled : c.foreground);
-        // Held down, it turns over: ink for paper. Letting go then only
-        // slides the thumb.
-        final inked =
-            value != (states.contains(WidgetState.pressed) && !disabled);
-        // A heavier rule grows the track round a thumb of one size, so the
-        // thumb never closes up.
-        final grow = 4 * (theme.borderWidth - _ownRule);
-        final size = layered.sizeOf(
-          Size(trackWidth + grow, trackHeight + grow),
-        );
-        final padding =
-            layered.padding(Directionality.of(context)) ??
-            EdgeInsets.all(theme.borderWidth);
-        // The thumb fills the track's height inside its padding, a rule's
-        // width clear of it above and below.
-        final thumb = math.max(
-          0.0,
-          size.height - padding.vertical - 2 * theme.borderWidth,
-        );
-        // The thumb's corners stand concentric with the track's, by its
-        // least room from the track's outer edge (family rule 8).
-        final room = padding.resolve(Directionality.of(context));
-        final nested = brutalNestedOutline(
-          layered.outlineIn(theme) ?? theme.shape,
-          EdgeInsets.all(
-            math.min(
-              math.min(room.left, room.right),
-              math.min(room.top, room.bottom) + theme.borderWidth,
-            ),
-          ),
-        );
-        Color ink(double lit) =>
-            Color.lerp(rule, layered.foregroundColor ?? c.paper, lit)!;
-        return brutalTapTarget(
-          context,
-          layered,
-          child: SizedBox.fromSize(
-            size: size,
-            child: AnimatedBrutalSurface(
-              motion: BrutalTheme.of(context).motion.color,
-              decoration: layered.form(
-                BrutalSurfaceDecoration(
-                  fill: layered.backgroundColor ?? (inked ? rule : c.surface),
-                  border: rule,
-                  foreground: rule,
-                  focus: states.contains(WidgetState.focused)
-                      ? theme.focusColorOn(
-                          layered.backgroundColor ?? (inked ? rule : c.surface),
-                        )
-                      : c.foreground.withValues(alpha: 0),
-                ),
+      builder: (context, states, _) => _TurnedOver(
+        value: value,
+        held:
+            states.contains(WidgetState.pressed) &&
+            !states.contains(WidgetState.disabled),
+        builder: (context, inked) {
+          final layered = RawStyleOf(
+            [style, theme.switchStyle],
+            {...states, if (value) WidgetState.selected},
+          );
+          final disabled = states.contains(WidgetState.disabled);
+          final rule =
+              layered.ruleColor(c) ?? (disabled ? c.disabled : c.foreground);
+          // A heavier rule grows the track round a thumb of one size, so the
+          // thumb never closes up.
+          final grow = 4 * (theme.borderWidth - _ownRule);
+          final size = layered.sizeOf(
+            Size(trackWidth + grow, trackHeight + grow),
+          );
+          final padding =
+              layered.padding(Directionality.of(context)) ??
+              EdgeInsets.all(theme.borderWidth);
+          // The thumb fills the track's height inside its padding, a rule's
+          // width clear of it above and below.
+          final thumb = math.max(
+            0.0,
+            size.height - padding.vertical - 2 * theme.borderWidth,
+          );
+          // The thumb's corners stand concentric with the track's, by its
+          // least room from the track's outer edge (family rule 8).
+          final room = padding.resolve(Directionality.of(context));
+          final nested = brutalNestedOutline(
+            layered.outlineIn(theme) ?? theme.shape,
+            EdgeInsets.all(
+              math.min(
+                math.min(room.left, room.right),
+                math.min(room.top, room.bottom) + theme.borderWidth,
               ),
-              child: _Spring(
-                value: inked ? 1 : 0,
-                motion: BrutalTheme.of(context).motion.color,
-                builder: (context, lit) => _Spring(
+            ),
+          );
+          final thumbInk = inked ? layered.foregroundColor ?? c.paper : rule;
+          return brutalTapTarget(
+            context,
+            layered,
+            child: SizedBox.fromSize(
+              size: size,
+              // Its two inks cut from one to the other and its thumb moves:
+              // a fade between them would pass through a grey that is
+              // neither.
+              child: BrutalRuledSurface(
+                states: states,
+                motion: RawMotion.none,
+                decoration: layered.form(
+                  BrutalSurfaceDecoration(
+                    fill: layered.backgroundColor ?? (inked ? rule : c.surface),
+                    border: rule,
+                    foreground: rule,
+                    focus: states.contains(WidgetState.focused)
+                        ? theme.focusColorOn(
+                            layered.backgroundColor ??
+                                (inked ? rule : c.surface),
+                          )
+                        : c.foreground.withValues(alpha: 0),
+                  ),
+                ),
+                child: _Spring(
                   value: value ? 1 : 0,
                   motion: BrutalTheme.of(context).motion.move,
-                  builder: (context, t) {
-                    return Padding(
-                      padding: padding,
-                      child: Align(
-                        alignment: AlignmentDirectional(t * 2 - 1, 0),
-                        child: SizedBox.square(
-                          dimension: thumb,
-                          child: nested == null
-                              ? ColoredBox(color: ink(lit))
-                              : DecoratedBox(
-                                  decoration: ShapeDecoration(
-                                    color: ink(lit),
-                                    shape: nested,
-                                  ),
+                  builder: (context, t) => Padding(
+                    padding: padding,
+                    child: Align(
+                      alignment: AlignmentDirectional(t * 2 - 1, 0),
+                      child: SizedBox.square(
+                        dimension: thumb,
+                        child: nested == null
+                            ? ColoredBox(color: thumbInk)
+                            : DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: thumbInk,
+                                  shape: nested,
                                 ),
-                        ),
+                              ),
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -993,11 +1048,11 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
             ),
           ),
           child: CustomPaint(
-            foregroundPainter: states.contains(WidgetState.focused)
-                ? BrutalInsetFocusPainter(
-                    theme.focusColorOn(lit ? c.foreground : c.surface),
-                  )
-                : null,
+            foregroundPainter: brutalCellMark(
+              states,
+              focus: theme.focusColorOn(lit ? c.foreground : c.surface),
+              ink: words,
+            ),
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
@@ -1287,11 +1342,16 @@ class BrutalStepper extends StatelessWidget {
               borderWidth: 0,
             ),
           ),
-          child: Center(
-            child: brutalGlyph(
-              context,
-              button.isIncrement ? RawGlyph.add : RawGlyph.remove,
-              size: layered.iconSize ?? 20,
+          child: CustomPaint(
+            foregroundPainter: brutalPointed(states)
+                ? BrutalKeyedRowPainter(c.foreground)
+                : null,
+            child: Center(
+              child: brutalGlyph(
+                context,
+                button.isIncrement ? RawGlyph.add : RawGlyph.remove,
+                size: layered.iconSize ?? 20,
+              ),
             ),
           ),
         ),
@@ -1337,7 +1397,6 @@ class BrutalStepper extends StatelessWidget {
             buttonBuilder: (context, button) => cell(button),
             fieldBuilder: (context, field) {
               words = field.controller.text;
-              final focused = field.states.contains(WidgetState.focused);
               // The cell's ground: a press anywhere in it (over or under the
               // number) is the number's, as a text field's is.
               return MouseRegion(
@@ -1351,9 +1410,13 @@ class BrutalStepper extends StatelessWidget {
                   child: SizedBox(
                     width: numberWidth,
                     child: CustomPaint(
-                      foregroundPainter: focused
-                          ? BrutalInsetFocusPainter(c.foreground)
-                          : null,
+                      // The keys' bar, or under a pointer the rule a cell
+                      // of a ruled group takes, as the steppers beside it.
+                      foregroundPainter: brutalCellMark(
+                        off ? const {} : field.states,
+                        focus: c.foreground,
+                        ink: c.foreground,
+                      ),
                       child: Center(
                         child: RawCapCenter(
                           capHeightFactor: theme.capHeightFactor,

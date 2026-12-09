@@ -1,3 +1,26 @@
+## 5.0.2
+
+- The pointer shows on newsprint. A part under it takes an even tint in its letters' ink, twice as deep as before, and
+  a press deepens it: one plain ground behind the words in both. Before, the tint was a shade from the paper's, hard
+  to see on a button, a chip, a tab, a card, a switch and the rest. A style's own `overlay` is drawn as given.
+- A filled part (a filled button, a chosen chip, tab, day or box) tints in its letters' colour. The text colour's did
+  not show on its fill.
+- A menu bar's names and a tree's rows answer the pointer: the name takes the tint, the row lights as a menu's row
+  does. They showed nothing.
+- The grip of a reorderable list's row pops inside its row while the keyboard holds it. The row's Tab stop showed
+  nothing.
+- The first option of a radio group the keyboard reaches pops, whatever came before. After a pointer's press on a
+  page with no other control, the group missed the key that brought the focus and the option showed nothing.
+- A slider is one Tab stop on the web. Its node says it takes the focus and takes it when the browser's Tab or a
+  screen reader gives it: before, the browser stopped on the slider twice, once with no pop.
+- A field takes the pointer's even tint, as every part a pointer can use: a text, search or password field, a text
+  area, a combo box, a field with add-ons, a tag field, a code's boxes and a command palette's field row. Before, a
+  field showed the pointer's text cursor alone. A field the keyboard holds has popped, and takes no tint as well.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
+
 ## 5.0.1
 
 - A text field or a search field inside a banner, a list section or a box an app labels is a node of its own for a

@@ -15,6 +15,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/field_frame.dart';
+import 'shared/keyed_row.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -166,6 +168,7 @@ class _Cell extends StatelessWidget {
     required this.width,
     this.fill,
     this.focus,
+    this.pointer,
   });
 
   final double height;
@@ -174,6 +177,9 @@ class _Cell extends StatelessWidget {
   final double width;
   final Color? fill;
   final Color? focus;
+
+  // The ink of the rule round it under a pointer; null away from one.
+  final Color? pointer;
 
   @override
   Widget build(BuildContext context) {
@@ -190,9 +196,11 @@ class _Cell extends StatelessWidget {
         child: Padding(
           padding: EdgeInsetsDirectional.only(start: w, top: w),
           child: CustomPaint(
-            foregroundPainter: focus == null
-                ? null
-                : BrutalInsetFocusPainter(focus!),
+            foregroundPainter: focus != null
+                ? BrutalInsetFocusPainter(focus!)
+                : pointer != null
+                ? BrutalKeyedRowPainter(pointer!)
+                : null,
             child: ColoredBox(
               color: fill ?? c.foreground.withValues(alpha: 0),
               child: Center(child: child),
@@ -465,6 +473,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                 focus: states.contains(WidgetState.focused)
                     ? theme.focusColorOn(pressed ? c.foreground : c.surface)
                     : null,
+                pointer: brutalPointed(states) ? ink : null,
                 child: brutalGlyph(
                   context,
                   icon,
@@ -577,6 +586,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                 focus: states.contains(WidgetState.focused)
                     ? theme.focusColorOn(fill ?? c.surface)
                     : null,
+                pointer: day.enabled && brutalPointed(states) ? figures : null,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -667,12 +677,14 @@ class _PickerField extends StatelessWidget {
                 : c.foreground);
         final ink =
             layered.foregroundColor ?? (enabled ? c.foreground : c.disabled);
+        final held = enabled && states.contains(WidgetState.pressed);
         // A value longer than the field at a large text size (a date at 200%
         // in a narrow column) takes a second line and the field grows with
         // it, rather than cutting the date short.
         return ConstrainedBox(
           constraints: BoxConstraints(minHeight: height),
-          child: AnimatedBrutalSurface(
+          child: BrutalRuledSurface(
+            states: states,
             motion: BrutalTheme.of(context).motion.color,
             decoration: layered.form(
               BrutalSurfaceDecoration(
@@ -721,14 +733,21 @@ class _PickerField extends StatelessWidget {
                   width: theme.borderWidth,
                   child: ColoredBox(color: rule),
                 ),
+                // Held down, the glyph's cell turns over, as a cell does
+                // under a press.
                 SizedBox(
                   width: height - 2 * theme.borderWidth,
-                  child: Center(
-                    child: brutalGlyph(
-                      context,
-                      icon,
-                      size: layered.iconSize ?? 20,
-                      color: ink,
+                  child: ColoredBox(
+                    color: held ? rule : rule.withValues(alpha: 0),
+                    child: Center(
+                      child: brutalGlyph(
+                        context,
+                        icon,
+                        size: layered.iconSize ?? 20,
+                        color: held
+                            ? layered.backgroundColor ?? c.surface
+                            : ink,
+                      ),
                     ),
                   ),
                 ),

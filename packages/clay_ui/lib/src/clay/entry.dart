@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'feedback.dart' show ClaySpinner;
 import 'shared/glyph_slot.dart';
+import 'shared/pointed_well.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
 import 'shared/keys_shown.dart';
@@ -688,7 +689,8 @@ class _ClayInputGroupState extends State<ClayInputGroup>
             constraints: layered.boxOf(
               BoxConstraints.tightFor(height: theme.controlHeight),
             ),
-            child: AnimatedClaySurface(
+            child: ClayPointedWell(
+              enabled: !states.contains(WidgetState.disabled),
               decoration: clayStyledDecoration(
                 clayEntryDecoration(
                   theme,
@@ -857,80 +859,87 @@ class ClayOtpField extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
-      child: RawOtpField(
-        length: length,
-        controller: controller,
-        focusNode: focusNode,
-        onChanged: onChanged,
-        onCompleted: onCompleted,
-        enabled: enabled,
-        isError: isError,
-        obscureText: obscureText,
-        autofocus: autofocus,
-        textDirection: TextDirection.ltr,
-        semanticLabel:
-            semanticLabel ??
-            RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
-        layoutBuilder: (context, slots) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (i, slot) in slots.indexed) ...[
-              if (i > 0)
-                SizedBox(
-                  width: length == 6 && i == 3
-                      ? ClaySpacing.large
-                      : ClaySpacing.small,
-                ),
-              slot,
+      // The boxes are one field: they answer a pointer together.
+      child: ClayPointer(
+        builder: (context, pointed) => RawOtpField(
+          length: length,
+          controller: controller,
+          focusNode: focusNode,
+          onChanged: onChanged,
+          onCompleted: onCompleted,
+          enabled: enabled,
+          isError: isError,
+          obscureText: obscureText,
+          autofocus: autofocus,
+          textDirection: TextDirection.ltr,
+          semanticLabel:
+              semanticLabel ??
+              RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
+          layoutBuilder: (context, slots) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, slot) in slots.indexed) ...[
+                if (i > 0)
+                  SizedBox(
+                    width: length == 6 && i == 3
+                        ? ClaySpacing.large
+                        : ClaySpacing.small,
+                  ),
+                slot,
+              ],
             ],
-          ],
-        ),
-        slotBuilder: (context, slot) {
-          final states = {
-            if (!slot.enabled) WidgetState.disabled,
-            if (slot.focused && slot.active) WidgetState.focused,
-            if (slot.isError) WidgetState.error,
-          };
-          final layered = RawStyleOf([style, theme.otpFieldStyle], states);
-          final cell = layered.sizeOf(Size(44, theme.controlHeight + 8));
-          return SizedBox(
-            width: cell.width,
-            height: cell.height,
-            child: AnimatedClaySurface(
-              decoration: clayStyledDecoration(
-                clayEntryDecoration(
-                  theme,
-                  states,
-                  fill: layered.backgroundColor,
-                  edge: layered.sideColor,
-                  radius: clayCornerRadius(
+          ),
+          slotBuilder: (context, slot) {
+            final states = {
+              if (!slot.enabled) WidgetState.disabled,
+              if (slot.focused && slot.active) WidgetState.focused,
+              if (slot.isError) WidgetState.error,
+            };
+            final layered = RawStyleOf([style, theme.otpFieldStyle], states);
+            final cell = layered.sizeOf(Size(44, theme.controlHeight + 8));
+            return SizedBox(
+              width: cell.width,
+              height: cell.height,
+              child: AnimatedClaySurface(
+                decoration: _pointedIf(
+                  pointed && slot.enabled,
+                  c,
+                  clayStyledDecoration(
+                    clayEntryDecoration(
+                      theme,
+                      states,
+                      fill: layered.backgroundColor,
+                      edge: layered.sideColor,
+                      radius: clayCornerRadius(
+                        theme,
+                        layered,
+                        RawCorner.medium,
+                        own: theme.shapeScheme.corners.medium - 2,
+                      ),
+                    ),
                     theme,
                     layered,
                     RawCorner.medium,
                     own: theme.shapeScheme.corners.medium - 2,
                   ),
                 ),
-                theme,
-                layered,
-                RawCorner.medium,
-                own: theme.shapeScheme.corners.medium - 2,
-              ),
-              child: Center(
-                child: Text(
-                  slot.obscured && slot.character.isNotEmpty
-                      ? '•'
-                      : slot.character,
-                  style: theme.textTheme.title
-                      .copyWith(
-                        color: slot.enabled ? c.text : c.textDisabled,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      )
-                      .merge(layered.textStyle),
+                child: Center(
+                  child: Text(
+                    slot.obscured && slot.character.isNotEmpty
+                        ? '•'
+                        : slot.character,
+                    style: theme.textTheme.title
+                        .copyWith(
+                          color: slot.enabled ? c.text : c.textDisabled,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        )
+                        .merge(layered.textStyle),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -1046,7 +1055,8 @@ class ClayNumberField extends StatelessWidget {
               child: SizedBox(
                 width: box.width,
                 height: box.height,
-                child: AnimatedClaySurface(
+                child: ClayPointedWell(
+                  enabled: enabled,
                   decoration: clayStyledDecoration(
                     clayEntryDecoration(
                       theme,
@@ -1707,7 +1717,8 @@ class _TagWellState extends State<_TagWell> {
           constraints: layered.boxOf(
             BoxConstraints(minHeight: theme.controlHeight),
           ),
-          child: AnimatedClaySurface(
+          child: ClayPointedWell(
+            enabled: widget.enabled,
             decoration: clayStyledDecoration(
               clayEntryDecoration(
                 theme,
@@ -2067,3 +2078,9 @@ class ClayFormField extends StatelessWidget {
       ..add(FlagProperty('inset', value: inset, ifFalse: 'at the edge'));
   }
 }
+
+ClaySurfaceDecoration _pointedIf(
+  bool pointed,
+  ClayColors c,
+  ClaySurfaceDecoration well,
+) => pointed ? clayPointedWell(c, well) : well;

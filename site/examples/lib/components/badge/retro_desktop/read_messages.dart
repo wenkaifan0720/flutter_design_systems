@@ -11,20 +11,22 @@ class _ReadMessagesState extends State<ReadMessages> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Inbox'),
-        const SizedBox(height: 12),
-        RetroDesktopBadge(unread, semanticLabel: '$unread unread messages'),
-        const SizedBox(height: 12),
-        RetroDesktopButton(
-          Text(unread == 0 ? 'Reset inbox' : 'Mark one read'),
-          onPressed: () =>
-              setState(() => unread = unread == 0 ? 3 : unread - 1),
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Inbox'),
+          const SizedBox(height: 12),
+          RetroDesktopBadge(unread, semanticLabel: '$unread unread messages'),
+          const SizedBox(height: 12),
+          RetroDesktopButton(
+            Text(unread == 0 ? 'Reset inbox' : 'Mark one read'),
+            onPressed: () =>
+                setState(() => unread = unread == 0 ? 3 : unread - 1),
+          ),
+        ],
+      ),
     ),
   );
 }

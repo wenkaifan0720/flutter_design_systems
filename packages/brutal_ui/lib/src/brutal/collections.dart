@@ -12,6 +12,7 @@ import 'feedback.dart';
 import 'lists.dart';
 import 'localizations.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/row_inset.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -180,9 +181,11 @@ class BrutalDataTable<R> extends StatelessWidget {
         return ColoredBox(
           color: lit ? c.paper : c.foreground,
           child: CustomPaint(
-            foregroundPainter: states.contains(WidgetState.focused)
-                ? BrutalInsetFocusPainter(c.paper)
-                : null,
+            foregroundPainter: brutalCellMark(
+              states,
+              focus: c.paper,
+              ink: lit ? c.foreground : c.paper,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: _box),
               child: Padding(
@@ -232,16 +235,27 @@ class BrutalDataTable<R> extends StatelessWidget {
                     semanticLabel: BrutalLocalizations.of(context)
                         .selectPageLabel,
                     checked: page == RawDataTableSelection.all,
-                    builder: (context, states, _) => CustomPaint(
-                      foregroundPainter: states.contains(WidgetState.focused)
-                          ? BrutalInsetFocusPainter(c.paper)
-                          : null,
-                      child: check(
-                        page == RawDataTableSelection.all,
-                        c.paper,
-                        some: page == RawDataTableSelection.some,
-                      ),
-                    ),
+                    // Held down, its cell turns over, as the head's other
+                    // cells do.
+                    builder: (context, states, _) {
+                      final lit = states.contains(WidgetState.pressed);
+                      final ink = lit ? c.foreground : c.paper;
+                      return ColoredBox(
+                        color: lit ? c.paper : c.paper.withValues(alpha: 0),
+                        child: CustomPaint(
+                          foregroundPainter: brutalCellMark(
+                            states,
+                            focus: ink,
+                            ink: ink,
+                          ),
+                          child: check(
+                            page == RawDataTableSelection.all,
+                            ink,
+                            some: page == RawDataTableSelection.some,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 for (final (i, cellWidget) in cells.indexed) ...[
                   if (i > 0 || selectable)
@@ -317,9 +331,11 @@ class BrutalDataTable<R> extends StatelessWidget {
             ColoredBox(
               color: fill,
               child: CustomPaint(
-                foregroundPainter: row.states.contains(WidgetState.focused)
-                    ? BrutalInsetFocusPainter(ink)
-                    : null,
+                foregroundPainter: brutalCellMark(
+                  row.states,
+                  focus: ink,
+                  ink: ink,
+                ),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(color: ink),
                   child: IntrinsicHeight(
@@ -738,7 +754,8 @@ class BrutalCarousel extends StatelessWidget {
                 : layered.foregroundColor ?? c.foreground;
             return SizedBox.square(
               dimension: layered.squareOf(44),
-              child: AnimatedBrutalSurface(
+              child: BrutalRuledSurface(
+                states: states,
                 decoration: layered.form(
                   BrutalSurfaceDecoration(
                     fill: lit
@@ -951,15 +968,24 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    reorder.handle(
-                      SizedBox(
-                        width: 48,
-                        height: rowHeight,
-                        child: brutalGlyph(
-                          context,
-                          RawGlyph.dragHandle,
-                          size: layered.iconSize ?? 20,
-                          color: c.textMuted,
+                    // The grip is the row's second Tab stop: the keyboard's
+                    // bar stands inside its lower edge, as in any cell.
+                    reorder.buildHandle(
+                      (context, states, _) => CustomPaint(
+                        foregroundPainter: states.contains(WidgetState.focused)
+                            ? BrutalInsetFocusPainter(c.foreground)
+                            : null,
+                        child: SizedBox(
+                          width: 48,
+                          height: rowHeight,
+                          child: brutalGlyph(
+                            context,
+                            RawGlyph.dragHandle,
+                            size: layered.iconSize ?? 20,
+                            color: states.contains(WidgetState.focused)
+                                ? c.foreground
+                                : c.textMuted,
+                          ),
                         ),
                       ),
                     ),
@@ -1116,9 +1142,11 @@ class BrutalSwipeRow extends StatelessWidget {
                   layered.padding(Directionality.of(context)) ??
                   EdgeInsetsDirectional.only(start: inset),
               child: CustomPaint(
-                foregroundPainter: details.states.contains(WidgetState.focused)
-                    ? BrutalInsetFocusPainter(pressed ? c.foreground : words)
-                    : null,
+                foregroundPainter: brutalCellMark(
+                  details.states,
+                  focus: pressed ? c.foreground : words,
+                  ink: pressed ? c.foreground : words,
+                ),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1421,9 +1449,11 @@ class BrutalTree<T extends Object> extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: plate(fill),
                     child: CustomPaint(
-                      foregroundPainter: states.contains(WidgetState.focused)
-                          ? BrutalInsetFocusPainter(ink)
-                          : null,
+                      foregroundPainter: brutalCellMark(
+                        states,
+                        focus: ink,
+                        ink: ink,
+                      ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [

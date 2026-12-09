@@ -100,9 +100,8 @@ void main() {
     await _expectKeys(tester, CarbonPagination, chosen);
   });
 
-  testWidgets('a bar turned off shows the arrow over every page', (
-    tester,
-  ) async {
+  testWidgets('a bar turned off shows the arrow over the page shown and the '
+      'not-allowed sign over the others', (tester) async {
     await tester.pumpWidget(
       _app(const CarbonPagination(page: 3, pageCount: 7, onPageChanged: null)),
     );
@@ -113,7 +112,7 @@ void main() {
     );
     expect(
       await _cursorOver(tester, _key(CarbonPagination, current: false)),
-      SystemMouseCursors.basic,
+      SystemMouseCursors.forbidden,
     );
   });
 

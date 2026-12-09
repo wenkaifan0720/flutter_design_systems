@@ -20,6 +20,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 /// A critically damped spring of [stiffness] (unit mass) as a curve over a
 /// route's duration: the curve reaches 1 where the spring has all but
@@ -684,10 +685,7 @@ class StudioSheet extends StatelessWidget {
                                     motion: StudioTheme.of(context).motion.lamp,
                                     decoration: c.recessDecoration.copyWith(
                                       radius: _slotHeight / 2,
-                                      focus:
-                                          states.contains(WidgetState.focused)
-                                          ? c.focusRing
-                                          : c.focusRing.withValues(alpha: 0),
+                                      focus: studioEdgeLight(c, states),
                                     ),
                                   ),
                                 ),
@@ -749,9 +747,7 @@ class _CloseKey extends StatelessWidget {
           decoration: c.keyDecoration.copyWith(
             radius: StudioTheme.of(context).radiusKey,
             travel: states.contains(WidgetState.pressed) ? 1 : 0,
-            focus: states.contains(WidgetState.focused)
-                ? c.focusRing
-                : c.focusRing.withValues(alpha: 0),
+            focus: studioEdgeLight(c, states),
           ),
           child: StudioGlyph(
             RawGlyph.close,
@@ -979,9 +975,7 @@ class _ToastKey extends StatelessWidget {
                     states.contains(WidgetState.hovered)
                 ? 1
                 : 0,
-            focus: states.contains(WidgetState.focused)
-                ? c.focusRing
-                : c.focusRing.withValues(alpha: 0),
+            focus: studioEdgeLight(c, states),
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(

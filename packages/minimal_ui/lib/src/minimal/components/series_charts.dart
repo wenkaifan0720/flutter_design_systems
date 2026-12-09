@@ -1282,7 +1282,6 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                 ),
                 // A slice is picked by a tap, as a control is.
                 child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
                   child: CustomPaint(
                     size: pie.size,
                     painter: _DonutPainter(

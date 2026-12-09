@@ -474,6 +474,7 @@ class CarbonEditable extends StatelessWidget {
         cursorColor: c.textPrimary,
         cursorWidth: 1,
         enabled: enabled,
+        mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
         onEditingComplete: onEditingComplete,
@@ -529,13 +530,16 @@ class CarbonFocusShown extends StatefulWidget {
 
 class _CarbonFocusShownState extends State<CarbonFocusShown> {
   bool _shown = false;
-  late final RawFocusShown _watch = RawFocusShown((shown) {
-    if (mounted && shown != _shown) setState(() => _shown = shown);
-  });
+  // Made with the part, not at its first focus: it hears which input came
+  // last from then on, the key that brings the focus too.
+  late final RawFocusShown _watch;
 
   @override
   void initState() {
     super.initState();
+    _watch = RawFocusShown((shown) {
+      if (mounted && shown != _shown) setState(() => _shown = shown);
+    });
     widget.node.addListener(_changed);
   }
 

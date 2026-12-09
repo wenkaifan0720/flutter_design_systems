@@ -192,6 +192,13 @@ class TermListTile extends StatelessWidget {
       // Under the pointer, an option's chosen bar takes the accent.
       final pointer =
           option && !disabled && states.contains(WidgetState.hovered);
+      // A row that takes a press: under the pointer its title takes the
+      // accent, as a control's brackets do.
+      final over =
+          !option &&
+          interactive &&
+          !selected &&
+          states.contains(WidgetState.hovered);
       // An app's outline: the row's ground and its bar inside it; in a
       // framed pane, the frame's corners less the inset.
       return termShapedAs(
@@ -222,10 +229,9 @@ class TermListTile extends StatelessWidget {
                 final hollow = active && selected;
                 final cursor = disabled ? 0.0 : focus;
                 final shade = termRowShade(theme);
-                // The pointer over a row changes nothing (it says "this presses"
-                // by its cursor), but over an option: its words take the
-                // accent, or its chosen bar does; a style that resolves
-                // `hovered` still can.
+                // The pointer over a row that takes a press: its title in the
+                // accent. Over an option: its words take the accent, or its
+                // chosen bar does. The cells' ground stays as it was.
                 final bar =
                     own.backgroundColor ??
                     Color.lerp(
@@ -255,6 +261,8 @@ class TermListTile extends StatelessWidget {
                                       theme.accent,
                                       mark,
                                     )!
+                                  : over
+                                  ? theme.accent
                                   : theme.foreground,
                               theme.background,
                               inverse,

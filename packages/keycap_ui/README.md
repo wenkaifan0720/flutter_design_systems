@@ -132,6 +132,9 @@ Every value Keycap draws is open.
 - **Dialogs and toasts.** A `KeycapDialog` is a panel over the keyboard, its keys at its foot with the main one last.
 - **Keyboard and focus.** Keyboard focus is the keyboard's own backlight: a band of light round a focused key's foot,
   and a lit band inside a field's well.
+- **Pointer.** A key shows no hover: a real key does not answer a finger resting over it, so a key is pressed or it is
+  not. The pointer says what presses by turning to a hand. Only the rows of an open menu, select or list light under
+  the pointer, as the highlight moves through them.
 - **Touch and motion.** Every control takes at least 40 by 40, for a finger and a pointer alike (ui_core's minimum).
 - **Languages and right to left.** In a right-to-left locale keys, menus, charts and the side column read from the
   right. `KeycapApp` carries ui_core's localized strings and Flutter's widgets words: give it `supportedLocales:

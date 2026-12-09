@@ -5,7 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/face.dart';
-import '../../parts/panel.dart';
+import '../../parts/knob.dart';
 import '../../theme.dart';
 import '../forms/forms.dart';
 import '../../parts/styled.dart';
@@ -129,7 +129,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
           shadows: t.shadows.toggleKnob,
         ),
       );
-      return Center(child: frostedRingFor(states, face, radius: 11));
+      return Center(child: frostedKnobFor(context, states, face, radius: 11));
     }
 
     return RawColorPicker(

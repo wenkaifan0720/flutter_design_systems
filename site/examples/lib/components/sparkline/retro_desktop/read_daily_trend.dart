@@ -16,28 +16,30 @@ class _ReadDailyTrendState extends State<ReadDailyTrend> {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '$period · ${requests.first.toInt()} requests on Monday, ${requests.last.toInt()} on Friday',
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: 106,
-            child: RetroDesktopSparkline(
-              values: requests,
-              semanticLabel: '$period daily requests',
+    child: RetroDesktopSurface(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$period · ${requests.first.toInt()} requests on Monday, ${requests.last.toInt()} on Friday',
             ),
-          ),
-          const SizedBox(height: 12),
-          RetroDesktopButton(
-            Text(alternate ? 'Show Week 1' : 'Show Week 2'),
-            onPressed: () => setState(() => alternate = !alternate),
-          ),
-        ],
+            const SizedBox(height: 12),
+            SizedBox(
+              width: 106,
+              child: RetroDesktopSparkline(
+                values: requests,
+                semanticLabel: '$period daily requests',
+              ),
+            ),
+            const SizedBox(height: 12),
+            RetroDesktopButton(
+              Text(alternate ? 'Show Week 1' : 'Show Week 2'),
+              onPressed: () => setState(() => alternate = !alternate),
+            ),
+          ],
+        ),
       ),
     ),
   );

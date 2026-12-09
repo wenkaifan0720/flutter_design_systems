@@ -12,29 +12,31 @@ class _EditNoteState extends State<EditNote> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 460),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopMenuBar(
-          menus: [
-            RawMenuEntry(
-              label: 'Edit',
-              children: [
-                RawMenuEntry(
-                  label: 'Mark reviewed',
-                  onPressed: () => setState(() => reviewed = true),
-                ),
-                RawMenuEntry(
-                  label: 'Clear review',
-                  onPressed: () => setState(() => reviewed = false),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(reviewed ? 'Reviewed' : 'Draft'),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopMenuBar(
+            menus: [
+              RawMenuEntry(
+                label: 'Edit',
+                children: [
+                  RawMenuEntry(
+                    label: 'Mark reviewed',
+                    onPressed: () => setState(() => reviewed = true),
+                  ),
+                  RawMenuEntry(
+                    label: 'Clear review',
+                    onPressed: () => setState(() => reviewed = false),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(reviewed ? 'Reviewed' : 'Draft'),
+        ],
+      ),
     ),
   );
 }

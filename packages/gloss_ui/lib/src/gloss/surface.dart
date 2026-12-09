@@ -809,10 +809,46 @@ void paintGlossSurface(
         ),
     );
   }
+  if (light > 0 && !highContrast) {
+    if (_lamped(decoration)) {
+      _paintLamp(canvas, inner, decoration.focus, day: day);
+    } else if (_hasPigment(decoration.middle)) {
+      // A coloured glaze lights in its own colour: its foot brightens.
+      _paintLamp(
+        canvas,
+        inner,
+        Color.lerp(
+          decoration.middle,
+          const Color(0xFFFFFFFF),
+          0.7,
+        )!.withValues(alpha: light),
+        day: day,
+        strength: 1.5,
+      );
+    }
+  }
+
+  // A flat face held down sinks into the surface it lies on, as a pocket
+  // pressed into a bar does.
+  final held = raise == 0 && sink == 0 ? decoration.travel : 0.0;
+  if (held > 0.01 && decoration.shade.a > 0) {
+    // By night a pocket is darker than the dark page round it.
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..color = (day ? decoration.shade : const Color(0xFF000000)).withValues(
+          alpha: decoration.shade.a * (day ? 0.06 : 0.3) * held,
+        ),
+    );
+  }
 
   // A sunken face: the rim's shade along its top, and a fine shade all
-  // round its edge. A pressed raised face takes a little of it too.
-  final shaded = math.max(sink, raise * decoration.travel * 0.45);
+  // round its edge. A pressed raised face takes a little of it too, and so
+  // does a flat one held down.
+  final shaded = math.max(
+    math.max(sink, raise * decoration.travel * 0.45),
+    0.4 * held,
+  );
   if (shaded > 0.01 && decoration.shade.a > 0) {
     canvas
       ..save()
@@ -995,6 +1031,54 @@ void paintGlossSurface(
   }
 }
 
+// Whether a face that holds the light lights from inside in the focus
+// colour: a pale one. A coloured glaze lights in its own colour, and a face
+// already given the focus colour's glow (a focused field, a focused row)
+// keeps that one.
+bool _lamped(GlossSurfaceDecoration decoration) =>
+    decoration.focus.a > 0 &&
+    !_hasPigment(decoration.middle) &&
+    (decoration.glow.a == 0 ||
+        decoration.glow.withValues(alpha: 1) !=
+            decoration.focus.withValues(alpha: 1));
+
+// How far the keyboard's light has come on, of a part's light (1 for the
+// keyboard, less for a pointer or a press): nothing until past a pointer's.
+double _keyed(double light) => ((light - 0.45) / 0.55).clamp(0.0, 1.0);
+
+// The light a glaze holds, glowing up from inside its foot in [light]'s
+// colour, at the strength of [light]'s alpha: a focused field's glow. Soft
+// under a pointer; under the keyboard it is stronger and climbs the face.
+void _paintLamp(
+  Canvas canvas,
+  RRect face,
+  Color light, {
+  required bool day,
+  double strength = 1,
+}) {
+  if (light.a <= 0 || face.outerRect.isEmpty) return;
+  final keyed = _keyed(light.a);
+  final lamp = light.withValues(
+    alpha:
+        ((day ? 0.2 : 0.26) *
+                math.pow(light.a, 0.6) *
+                (1 + 0.5 * keyed) *
+                strength)
+            .clamp(0, 1),
+  );
+  final foot = 0.58 - 0.26 * keyed;
+  canvas.drawRRect(
+    face,
+    Paint()
+      ..shader = ui.Gradient.linear(
+        face.outerRect.topCenter,
+        face.outerRect.bottomCenter,
+        [lamp.withValues(alpha: 0), lamp.withValues(alpha: 0), lamp],
+        [0, foot, 1],
+      ),
+  );
+}
+
 bool _hasPigment(Color color) {
   final chroma =
       math.max(color.r, math.max(color.g, color.b)) -
@@ -1117,6 +1201,7 @@ void paintGlossHalo(
   final face = inside ? shape.deflate(0.5) : shape;
   final day = brightness == Brightness.light;
   if (!day) _shadeGlaze(canvas, face, color, color.a);
+  _paintLamp(canvas, face, color, day: day);
   _paintReflection(canvas, face, color.a, pale: day);
 }
 
@@ -1244,6 +1329,33 @@ class _GlazePainter extends CustomPainter {
     final face = rtl && corners != null ? _mirrored(fromStart) : fromStart;
     final day = brightness == Brightness.light;
     if (!day) _shadeGlaze(canvas, face, color, light * (tint ? 1.18 : 1));
+    // A flat part has no rim to light: the surface it stands on lights
+    // under it, from the foot of its outline.
+    _paintLamp(canvas, face, color.withValues(alpha: light), day: day);
+    // Held down, it sinks into that surface, shaded along its top as a
+    // pocket is.
+    if (value.dy > 0.01) {
+      // By night a pocket is darker than the dark page round it.
+      final shade = day ? const Color(0xFF14283C) : const Color(0xFF000000);
+      canvas
+        ..save()
+        ..clipRRect(face)
+        ..drawRRect(
+          face,
+          Paint()
+            ..color = shade.withValues(alpha: (day ? 0.06 : 0.3) * value.dy),
+        )
+        ..drawPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(face.outerRect.inflate(12))
+            ..addRRect(face.shift(Offset(0, 0.9 * value.dy))),
+          Paint()
+            ..color = shade.withValues(alpha: 0.4 * value.dy)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
+        )
+        ..restore();
+    }
     _fromStart(
       canvas,
       face.outerRect,

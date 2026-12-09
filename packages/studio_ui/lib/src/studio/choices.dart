@@ -22,6 +22,7 @@ import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
+import 'pointer_light.dart';
 
 /// A checkbox: a small square key that latches in when checked, its check
 /// lit in the indicator light. A press sinks it; letting go latches it in or
@@ -524,7 +525,10 @@ class _RadioKey extends StatelessWidget {
             travel: chosen || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
-            edge: studioLitFocus(c, states, lit: chosen && !disabled),
+            // Its edge warms under a pointer and lights with the keyboard on it, as a checkbox's does.
+            edge: chosen && !disabled
+                ? studioLitFocus(c, states, lit: true)
+                : c.indicator.withValues(alpha: studioControlLight(states)),
           )
           .backlitIf(
             c,
@@ -1563,9 +1567,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
               fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
               presence: disabled ? studioUnpowered : 1,
               foreground: ink,
-              focus: states.contains(WidgetState.focused)
-                  ? c.focusRing
-                  : c.focusRing.withValues(alpha: 0),
+              focus: studioEdgeLight(c, states),
             )
             .backlitIf(
               c,

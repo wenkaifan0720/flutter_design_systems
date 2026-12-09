@@ -324,7 +324,7 @@ class _StudioFaderState extends State<StudioFader> {
                 _focused
                     ? 0.85
                     : _hovered
-                    ? 0.14
+                    ? 0.5
                     : 0,
               )!,
         ratio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,

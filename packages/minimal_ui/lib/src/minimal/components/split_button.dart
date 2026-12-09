@@ -201,6 +201,8 @@ class MinimalSplitButton extends StatelessWidget {
     }
 
     final split = RawSplitButton(
+      // The arrow, as over every Minimal control but a link.
+      mouseCursor: SystemMouseCursors.basic,
       label: label,
       onPressed: action,
       menuLabel: menuLabel ?? MinimalLocalizations.of(context).moreActions,

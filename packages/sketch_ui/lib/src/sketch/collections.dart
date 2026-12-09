@@ -15,7 +15,9 @@ import 'choices.dart' show SketchCheckbox;
 import 'display.dart' show SketchSpinner;
 import 'icons.dart';
 import 'parts/words.dart';
+import 'parts/choice_faces.dart' show sketchChoiceOverlay;
 import 'parts/ink_layers.dart';
+import 'parts/state_wash.dart';
 import 'parts/spring.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
@@ -598,15 +600,20 @@ class SketchDataTable<R> extends StatelessWidget {
                       mixed: page == RawDataTableSelection.some,
                       builder: (context, states, _) => SizedBox(
                         width: box,
+                        // The page's check takes the pointer's wash and the press's, as a checkbox does: its mark is
+                        // a still checkbox, so the wash is laid here.
                         child: Center(
-                          child: SketchScribble(
-                            shown: states.contains(WidgetState.focused),
-                            seed: 0x616c,
-                            child: mark(switch (page) {
-                              RawDataTableSelection.all => true,
-                              RawDataTableSelection.some => null,
-                              RawDataTableSelection.none => false,
-                            }),
+                          child: SketchStateLayer(
+                            color: sketchChoiceOverlay(c, states),
+                            child: SketchScribble(
+                              shown: states.contains(WidgetState.focused),
+                              seed: 0x616c,
+                              child: mark(switch (page) {
+                                RawDataTableSelection.all => true,
+                                RawDataTableSelection.some => null,
+                                RawDataTableSelection.none => false,
+                              }),
+                            ),
                           ),
                         ),
                       ),
@@ -1349,17 +1356,33 @@ class SketchReorderableList<T extends Object> extends StatelessWidget {
               constraints: sketchConstraints(layered, minHeight: rowHeight),
               child: Row(
                 children: [
-                  reorder.handle(
-                    MouseRegion(
+                  reorder.buildHandle(
+                    (context, states, _) => MouseRegion(
                       cursor: layered.mouseCursor ?? SystemMouseCursors.grab,
                       child: SizedBox(
                         width: 48,
                         height: rowHeight,
-                        child: sketchGlyph(
-                          context,
-                          RawGlyph.dragHandle,
-                          size: layered.iconSize ?? 20,
-                          color: layered.iconColor ?? c.textMuted,
+                        // The keyboard's focus: a short pencil zigzag under
+                        // the grip, as under a glyph key's glyph.
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              sketchGlyph(
+                                context,
+                                RawGlyph.dragHandle,
+                                size: layered.iconSize ?? 20,
+                                color: layered.iconColor ?? c.textMuted,
+                              ),
+                              SketchScribble(
+                                shown: states.contains(WidgetState.focused),
+                                seed: reorder.index + 0x6772,
+                                gap: 2,
+                                band: 2.6,
+                                child: const SizedBox(width: 12),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

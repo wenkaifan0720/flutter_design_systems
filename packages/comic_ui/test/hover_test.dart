@@ -1,7 +1,8 @@
 // A pointer over a part lays its tint on it and changes nothing else. For every pressable, field and slider on every
 // live page, in every corner family: a
 // press that takes presses changes its own face under the pointer and not one pixel more than a hairline beyond its
-// box (a grouped row's rules stand aside at its edge); a disabled or busy press, a field and a slider change nothing;
+// box (a grouped row's rules stand aside at its edge); a field that takes typing tints its frame the same way; a
+// disabled or busy press, a field that is off and a slider change nothing;
 // and the pointer shows the right cursor: the hand on what presses, the I-beam on a field, on a slider the hand over its
 // track or the open hand over its thumb (the drag-cursor family rule, held part by part in drag_cursor_test.dart), the
 // arrow on whatever is disabled. A press inside one that lights as a whole (a table's row round its pick box) may
@@ -55,6 +56,13 @@ Set<MouseCursor> _allowed(Element e, String kind) =>
     ? {SystemMouseCursors.click, SystemMouseCursors.grab}
     : {_expected(e, kind)};
 
+/// Whether the field [e] is the words of takes typing.
+bool _fieldOn(Element e) =>
+    _above<ComicTextField>(e)?.enabled ??
+    _above<ComicSearchField>(e)?.enabled ??
+    _above<ComicTextArea>(e)?.enabled ??
+    true;
+
 /// The cursor a person should see over [e]'s part.
 MouseCursor _expected(Element e, String kind) {
   switch (kind) {
@@ -63,12 +71,7 @@ MouseCursor _expected(Element e, String kind) {
           ? SystemMouseCursors.basic
           : SystemMouseCursors.grab;
     case 'field':
-      final enabled =
-          _above<ComicTextField>(e)?.enabled ??
-          _above<ComicSearchField>(e)?.enabled ??
-          _above<ComicTextArea>(e)?.enabled ??
-          true;
-      return enabled ? SystemMouseCursors.text : SystemMouseCursors.basic;
+      return _fieldOn(e) ? SystemMouseCursors.text : SystemMouseCursors.basic;
     default:
       final press = e.widget as ComicPressable;
       return press.mouseCursor ??
@@ -311,10 +314,14 @@ void main() {
               hovered.$2,
               inner,
             );
-            final live =
-                kind == 'press' &&
+            // What answers the pointer: a press that takes presses, and a field that takes typing.
+            final live = switch (kind) {
+              'press' =>
                 (element.widget as ComicPressable).onPressed != null &&
-                !(element.widget as ComicPressable).busy;
+                    !(element.widget as ComicPressable).busy,
+              'field' => _fieldOn(element),
+              _ => false,
+            };
             if (outside != 0) {
               failures.add('$where: $outside pixels change beyond it');
             }
@@ -322,7 +329,7 @@ void main() {
               failures.add('$where: no tint under the pointer');
             } else if (!live && inside != 0) {
               failures.add(
-                '$where: $inside pixels change, and it takes no press',
+                '$where: $inside pixels change, and it takes no pointer',
               );
             }
             final cursor = RendererBinding.instance.mouseTracker

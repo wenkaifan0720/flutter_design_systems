@@ -13,19 +13,21 @@ class _WriteNoteState extends State<WriteNote> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopTextArea(
-          labelText: 'Delivery note',
-          lines: 3,
-          onChanged: (note) => setState(
-            () => lines = note.isEmpty ? 0 : note.split('\n').length,
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopTextArea(
+            labelText: 'Delivery note',
+            lines: 3,
+            onChanged: (note) => setState(
+              () => lines = note.isEmpty ? 0 : note.split('\n').length,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Text('Lines: $lines'),
-      ],
+          const SizedBox(height: 12),
+          Text('Lines: $lines'),
+        ],
+      ),
     ),
   );
 }

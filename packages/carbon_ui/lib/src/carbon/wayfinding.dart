@@ -384,7 +384,11 @@ class _PageKey extends StatelessWidget {
       semanticSelected: current,
       excludeSemantics: true,
       enabled: onPressed != null || current,
-      mouseCursor: carbonCursor(layers),
+      // The shown page of a bar that is off takes no press and is not off
+      // itself: the arrow.
+      mouseCursor: onPressed == null && current
+          ? MouseCursor.defer
+          : carbonCursor(layers),
       builder: (context, given, _) {
         final states = {...given, if (current) WidgetState.selected};
         final layered = RawStyleOf(layers, states);
@@ -761,33 +765,44 @@ class CarbonPageDots extends StatelessWidget {
             small +
             (carbonIndicatorSize(on, const Size.square(12)).width - small) * t;
         final shaped = t < 0.5 ? off : on;
+        // Carbon has no page dots: one answers as its ghost icon button
+        // does, `background-hover` under a pointer and `background-active`
+        // held down.
+        final wash = states.contains(WidgetState.pressed)
+            ? c.backgroundActive
+            : states.contains(WidgetState.hovered)
+            ? c.backgroundHover
+            : const Color(0x00000000);
         return SizedBox.square(
           dimension: math.max(20, side + 8),
-          child: Center(
-            child: CarbonFocusBorder(
-              shown: states.contains(WidgetState.focused),
-              child: SizedBox.square(
-                dimension: side,
-                child: CarbonFrame(
-                  decoration:
-                      carbonStyledDecoration(
-                        theme,
-                        shaped,
-                        CarbonDecoration(round: true, stroke: theme.stroke),
-                        corners: const RawCorners.all(RawCorner.full),
-                        size: Size.square(side),
-                      ).copyWith(
-                        fill: Color.lerp(
-                          off.backgroundColor ?? c.layer01,
-                          on.backgroundColor ?? c.interactive,
-                          t,
+          child: ColoredBox(
+            color: wash,
+            child: Center(
+              child: CarbonFocusBorder(
+                shown: states.contains(WidgetState.focused),
+                child: SizedBox.square(
+                  dimension: side,
+                  child: CarbonFrame(
+                    decoration:
+                        carbonStyledDecoration(
+                          theme,
+                          shaped,
+                          CarbonDecoration(round: true, stroke: theme.stroke),
+                          corners: const RawCorners.all(RawCorner.full),
+                          size: Size.square(side),
+                        ).copyWith(
+                          fill: Color.lerp(
+                            off.backgroundColor ?? c.layer01,
+                            on.backgroundColor ?? c.interactive,
+                            t,
+                          ),
+                          edge: Color.lerp(
+                            line(off, c.borderStrong01),
+                            line(on, c.interactive),
+                            t,
+                          ),
                         ),
-                        edge: Color.lerp(
-                          line(off, c.borderStrong01),
-                          line(on, c.interactive),
-                          t,
-                        ),
-                      ),
+                  ),
                 ),
               ),
             ),

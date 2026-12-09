@@ -6,6 +6,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
 import '../../parts/content.dart';
+import '../../parts/face.dart';
+import '../../parts/pointer_wash.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
@@ -150,11 +152,14 @@ class _LedgerSliderState extends State<LedgerSlider> {
   double? _held;
   bool _keyboard = false;
 
+  // Whether the pointer is over the knob.
+  bool _over = false;
+
   // Whether the focus shows, as ui_core's parts decide it: after a key, not
-  // after a pointer's press.
-  late final RawFocusShown _focusShown = RawFocusShown(
-    (shown) => setState(() => _keyboard = shown),
-  );
+  // after a pointer's press. Made as the slider mounts, not at its first
+  // focus: on the web ui_core then has the browser show the slider's cursor
+  // over it from the start.
+  late final RawFocusShown _focusShown;
 
   bool get _live => widget.onChanged != null;
   double get _value =>
@@ -164,6 +169,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
   @override
   void initState() {
     super.initState();
+    _focusShown = RawFocusShown((shown) => setState(() => _keyboard = shown));
     _focus.addListener(_onFocus);
   }
 
@@ -303,16 +309,27 @@ class _LedgerSliderState extends State<LedgerSlider> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                CustomPaint(
-                  painter: _Track(
-                    fraction: fraction,
-                    rtl: rtl,
-                    divisions: widget.divisions,
-                    rule: so.foregroundColor ?? t.textPrimary,
-                    dots: so.sideColor ?? t.textTertiary,
-                    tick: so.side?.color ?? t.borderStrong,
-                    paper: so.backgroundColor ?? t.surface,
-                    focus: _keyboard ? t.textPrimary : null,
+                // Under a pointer the knob's paper goes toward the ink, in
+                // Ledger's one motion.
+                LedgerEase(
+                  value: _over && _live && _held == null
+                      ? LedgerPointerWash.depth
+                      : 0,
+                  builder: (context, wash, _) => CustomPaint(
+                    painter: _Track(
+                      fraction: fraction,
+                      rtl: rtl,
+                      divisions: widget.divisions,
+                      rule: so.foregroundColor ?? t.textPrimary,
+                      dots: so.sideColor ?? t.textTertiary,
+                      tick: so.side?.color ?? t.borderStrong,
+                      paper: Color.lerp(
+                        so.backgroundColor ?? t.surface,
+                        t.textPrimary,
+                        wash,
+                      )!,
+                      focus: _keyboard ? t.textPrimary : null,
+                    ),
                   ),
                 ),
                 // The knob grabs: a region over it, where _Track puts it.
@@ -326,7 +343,11 @@ class _LedgerSliderState extends State<LedgerSlider> {
                         width: 2 * _Track.knob,
                         top: 0,
                         bottom: 0,
-                        child: MouseRegion(cursor: _cursor(thumb: true)),
+                        child: MouseRegion(
+                          cursor: _cursor(thumb: true),
+                          onEnter: (_) => setState(() => _over = true),
+                          onExit: (_) => setState(() => _over = false),
+                        ),
                       ),
                     ],
                   ),
@@ -358,22 +379,24 @@ class _LedgerSliderState extends State<LedgerSlider> {
         decreasedValue: _spoken(_snap(value - _stepOf())),
         onIncrease: _live ? () => _nudge(1) : null,
         onDecrease: _live ? () => _nudge(-1) : null,
-        child: ExcludeSemantics(
-          child: Focus(
-            focusNode: _focus,
-            autofocus: widget.autofocus,
-            includeSemantics: false,
-            canRequestFocus: _live,
-            skipTraversal: !_live,
-            onKeyEvent: (node, event) {
-              if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-                return KeyEventResult.ignored;
-              }
-              final act = keys[event.logicalKey];
-              if (!_live || act == null) return KeyEventResult.ignored;
-              act();
-              return KeyEventResult.handled;
-            },
+        // The focus says itself on the slider's own node: a focus that comes
+        // through the node (the browser's on the web, a reader's anywhere)
+        // reaches the slider, and the double rule shows.
+        child: Focus(
+          focusNode: _focus,
+          autofocus: widget.autofocus,
+          canRequestFocus: _live,
+          skipTraversal: !_live,
+          onKeyEvent: (node, event) {
+            if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+              return KeyEventResult.ignored;
+            }
+            final act = keys[event.logicalKey];
+            if (!_live || act == null) return KeyEventResult.ignored;
+            act();
+            return KeyEventResult.handled;
+          },
+          child: ExcludeSemantics(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

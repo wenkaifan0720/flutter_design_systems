@@ -13,6 +13,7 @@ import '../theme.dart';
 import 'slot.dart';
 import 'corners.dart';
 import 'field_text.dart';
+import 'pointed_well.dart';
 import '../text_selection.dart';
 
 /// The well a field is typed in, for its [states] (focused, disabled,
@@ -291,7 +292,8 @@ class ClayEntryWell extends StatelessWidget {
         onTap: enabled ? focusNode?.requestFocus : null,
         child: ConstrainedBox(
           constraints: layered?.boxOf(box) ?? box,
-          child: AnimatedClaySurface(
+          child: ClayPointedWell(
+            enabled: enabled,
             decoration: decoration,
             child: Row(
               children: [

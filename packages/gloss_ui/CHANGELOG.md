@@ -1,3 +1,24 @@
+## 5.0.1
+
+- A pointer and the keyboard light a part's glaze from inside, from its foot, as a focused field and a focused row
+  already lit: softly under a pointer, stronger and further up the face while the keyboard holds it. A pale part
+  lights in the focus colour and a gel in its own. Before, both showed only a thin reflection along the top, which
+  was hard to find on a pearl key, a chip, a tab, a segment, a checkbox, a switch, a link or a plain icon. A pale
+  part's crown keeps its body colour; no ring is drawn.
+- The places of a navigation bar and a rail answer a pointer and the keyboard: the place's pocket lights. Neither
+  showed anything.
+- A flat part sinks into its surface while held: a page's number, a toggle group's item, a month's day, a plain icon,
+  a link. They showed nothing while held.
+- A page's dot lights jade under a pointer and the keyboard, and is pressed deep while held.
+- The keyboard shows on a rating's last star, on a time picker's drum and a wheel picker's lens (they light), and on
+  a colour picker's beads (the bead held turns from pearl to gel).
+- The grip of a reorderable list's row shows the keyboard on its Tab stop: the panel under it lights and its dots
+  take the text colour.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
+
 ## 5.0.0
 
 Gloss on ui_core alone, without Material: gloss_ui no longer depends on material_ui or cupertino_ui, `GlossApp` and

@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'lists.dart';
 import 'shared/ruled_column.dart';
+import 'shared/pointer_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -108,11 +109,11 @@ class BrutalDialogAction extends StatelessWidget {
             ),
           ),
           child: CustomPaint(
-            foregroundPainter: states.contains(WidgetState.focused)
-                ? BrutalInsetFocusPainter(
-                    pressed || isDefaultAction ? words : c.foreground,
-                  )
-                : null,
+            foregroundPainter: brutalCellMark(
+              states,
+              focus: pressed || isDefaultAction ? words : c.foreground,
+              ink: words,
+            ),
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
@@ -953,9 +954,11 @@ class _CloseCell extends StatelessWidget {
             borderWidth: 0,
           ),
           child: CustomPaint(
-            foregroundPainter: states.contains(WidgetState.focused)
-                ? BrutalInsetFocusPainter(lit ? c.paper : c.foreground)
-                : null,
+            foregroundPainter: brutalCellMark(
+              states,
+              focus: lit ? c.paper : c.foreground,
+              ink: lit ? c.paper : words,
+            ),
             child: Center(
               child: brutalGlyph(context, RawGlyph.close, size: 24),
             ),
@@ -1059,9 +1062,7 @@ class _Toast extends StatelessWidget {
               ),
             ),
             child: CustomPaint(
-              foregroundPainter: states.contains(WidgetState.focused)
-                  ? BrutalInsetFocusPainter(fg)
-                  : null,
+              foregroundPainter: brutalCellMark(states, focus: fg, ink: fg),
               child: Center(child: child(fg)),
             ),
           );

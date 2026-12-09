@@ -11,20 +11,22 @@ class _LabelDraftState extends State<LabelDraft> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RetroDesktopTag(
-          Text(published ? 'Published' : 'Draft'),
-          icon: Icon(RetroDesktopGlyphs.tag),
-        ),
-        const SizedBox(height: 12),
-        RetroDesktopButton(
-          Text(published ? 'Return to draft' : 'Publish'),
-          onPressed: () => setState(() => published = !published),
-        ),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RetroDesktopTag(
+            Text(published ? 'Published' : 'Draft'),
+            icon: Icon(RetroDesktopGlyphs.tag),
+          ),
+          const SizedBox(height: 12),
+          RetroDesktopButton(
+            Text(published ? 'Return to draft' : 'Publish'),
+            onPressed: () => setState(() => published = !published),
+          ),
+        ],
+      ),
     ),
   );
 }

@@ -10,9 +10,11 @@ class _ConfirmSaveState extends State<ConfirmSave> {
   int revision = 0;
 
   @override
-  Widget build(BuildContext context) => RetroDesktopButton(
-    Text('Save draft'),
-    onPressed: () =>
-        showRetroDesktopSnackBar(context, 'Revision ${++revision} saved'),
+  Widget build(BuildContext context) => RetroDesktopSurface(
+    child: RetroDesktopButton(
+      Text('Save draft'),
+      onPressed: () =>
+          showRetroDesktopSnackBar(context, 'Revision ${++revision} saved'),
+    ),
   );
 }

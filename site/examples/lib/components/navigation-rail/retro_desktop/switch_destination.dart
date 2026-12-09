@@ -24,20 +24,22 @@ class _SwitchDestinationState extends State<SwitchDestination> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 740),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        RetroDesktopNavigationRail(
-          items: destinations,
-          selectedIndex: selected,
-          onDestinationSelected: (next) => setState(() => selected = next),
-        ),
-        Expanded(
-          child: Center(
-            child: Text(selected == 0 ? 'Home page' : 'Search page'),
+    child: RetroDesktopSurface(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RetroDesktopNavigationRail(
+            items: destinations,
+            selectedIndex: selected,
+            onDestinationSelected: (next) => setState(() => selected = next),
           ),
-        ),
-      ],
+          Expanded(
+            child: Center(
+              child: Text(selected == 0 ? 'Home page' : 'Search page'),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

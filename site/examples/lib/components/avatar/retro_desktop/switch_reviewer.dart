@@ -13,19 +13,21 @@ class _SwitchReviewerState extends State<SwitchReviewer> {
     final name = ana ? 'Ana Lee' : 'Jo Ray';
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopAvatar(ana ? 'AL' : 'JR', name: name),
-          const SizedBox(height: 12),
-          Text(name),
-          const SizedBox(height: 12),
-          RetroDesktopButton(
-            Text('Switch reviewer'),
-            onPressed: () => setState(() => ana = !ana),
-          ),
-        ],
+      child: RetroDesktopSurface(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopAvatar(ana ? 'AL' : 'JR', name: name),
+            const SizedBox(height: 12),
+            Text(name),
+            const SizedBox(height: 12),
+            RetroDesktopButton(
+              Text('Switch reviewer'),
+              onPressed: () => setState(() => ana = !ana),
+            ),
+          ],
+        ),
       ),
     );
   }

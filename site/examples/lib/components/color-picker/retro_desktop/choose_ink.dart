@@ -17,19 +17,21 @@ class _ChooseInkState extends State<ChooseInk> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 320),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RetroDesktopColorPicker(controller: color),
-          const SizedBox(height: 12),
-          ListenableBuilder(
-            listenable: color,
-            builder: (context, _) => Text(
-              "Colour: #${(color.color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}",
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RetroDesktopColorPicker(controller: color),
+            const SizedBox(height: 12),
+            ListenableBuilder(
+              listenable: color,
+              builder: (context, _) => Text(
+                "Colour: #${(color.color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}",
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

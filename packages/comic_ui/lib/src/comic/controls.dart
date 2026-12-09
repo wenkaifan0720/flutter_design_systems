@@ -361,6 +361,9 @@ class _Filled extends StatelessWidget {
       autofocus: autofocus,
       outline: comicPartShapes(t, look, RawCorner.small),
       overlay: look.overlayColor,
+      // The pointer's tint is in the letters' ink: the text's own would not show on the fill.
+      tintColor:
+          look.foregroundColor ?? (isDestructiveAction ? c.card : c.onPrimary),
       plate: true,
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
@@ -712,6 +715,7 @@ class ComicIconButton extends StatelessWidget {
         semanticLabel: semanticLabel,
         focusNode: focusNode,
         selected: isSelected ? true : null,
+        tintColor: isSelected ? c.onCaption : null,
         value: badgeLabel,
         outline: comicPartShapes(t, base, RawCorner.small),
         overlay: base.overlayColor,
@@ -1288,9 +1292,15 @@ class ComicTextField extends StatelessWidget {
           // The keyboard's field pops as every part does: the frame lifts off a hard print of itself (the frame recoloured
           // to the focus ink was the same ink as its rim in light).
           builder: (context, shape) => ComicHighlight(
-            states: {if (effectiveFocus.hasFocus) WidgetState.focused},
+            // Under a pointer a field takes the page's even tint, as every part a pointer can use: no press's, and
+            // none while the keys hold it (it has popped).
+            states: {
+              if (effectiveFocus.hasFocus)
+                WidgetState.focused
+              else if (hovered && enabled)
+                WidgetState.hovered,
+            },
             shape: shape ?? const RoundedRectangleBorder(),
-            tint: false,
             child: ComicStateDecoration(
               decoration: ShapeDecoration(
                 color:
@@ -2082,6 +2092,7 @@ class ComicChip extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: comicTextOf(label),
       selected: selected,
+      tintColor: selected ? c.onCaption : null,
       outline: comicPartShapes(t, base, RawCorner.extraSmall),
       overlay: base.overlayColor,
       builder: (context, states) {
@@ -2524,6 +2535,7 @@ class ComicCheckbox extends StatelessWidget {
                 states: states,
                 shape: shape ?? box,
                 tint: onChanged != null,
+                tintColor: value != false ? c.onCaption : null,
                 overlay: onChanged == null
                     ? null
                     : base.overlayColor?.resolve(states),
@@ -2695,6 +2707,7 @@ class ComicChoiceBox extends StatelessWidget {
         button: !many && !inGroup,
         focusNode: focusNode,
         keys: onKeyEvent,
+        tintColor: selected ? c.onCaption : null,
         outline: comicPartShapes(t, look, RawCorner.small),
         overlay: look.overlayColor,
         builder: (context, states) {

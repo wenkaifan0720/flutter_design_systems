@@ -12,6 +12,7 @@ import 'cut.dart';
 import 'label.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'touched.dart';
 
 /// An inline cut-grid calendar built on ui_core's [RawCalendarDatePicker].
 /// Chosen days invert into the fill text colour; keyboard focus draws corner pips.
@@ -203,7 +204,15 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 ? c.fill
                 : inSpan
                 ? c.fill.withValues(alpha: 0.22)
-                : cyberdeckStateFill(own, states, rest: rest, stated: rest);
+                : cyberdeckStateFill(
+                    own,
+                    states,
+                    rest: rest,
+                    stated: cyberdeckTouchedFill(c, states, rest),
+                  );
+            // Under the pointer or a press a day's box is outlined, as a
+            // button's; a chosen day keeps its block.
+            final touched = !chosen && day.enabled && cyberdeckTouched(states);
             final ink = !day.enabled
                 ? c.textFaint
                 : chosen
@@ -213,7 +222,9 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 : c.textFaint;
             return RawTapTargetPadding(
               child: CyberdeckPips(
-                shown: day.focused,
+                // While the grid holds the keyboard: the day it would move
+                // from is not marked at rest.
+                shown: states.contains(WidgetState.focused),
                 color: c.focus,
                 border: dayBorder,
                 spec: const CyberdeckPipSpec.cut(4),
@@ -222,7 +233,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                   fill: fill,
                   edge: chosen
                       ? c.fillEdge
-                      : day.isToday
+                      : day.isToday || touched
                       ? c.line
                       : rest,
                   width: theme.stroke * (chosen || day.isToday ? 1.5 : 1),
@@ -392,7 +403,7 @@ class CyberdeckDatePicker extends StatelessWidget {
                   ? c.rule
                   : isError
                   ? c.danger
-                  : (anchor.isOpen || focused)
+                  : (anchor.isOpen || focused || cyberdeckTouched(states))
                   ? c.line
                   : c.edge;
               return RawTapTargetPadding(
@@ -405,7 +416,14 @@ class CyberdeckDatePicker extends StatelessWidget {
                     style: layered,
                     fill:
                         layered.backgroundColor ??
-                        (enabled ? c.well : c.disabled),
+                        (enabled
+                            ? cyberdeckStateFill(
+                                layered,
+                                states,
+                                rest: c.well,
+                                stated: cyberdeckTouchedFill(c, states, c.well),
+                              )
+                            : c.disabled),
                     edge: cyberdeckStateEdge(
                       layered,
                       edge,
@@ -613,10 +631,19 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                     style: layered,
                     fill:
                         layered.backgroundColor ??
-                        (enabled ? c.well : c.disabled),
+                        (enabled
+                            ? cyberdeckStateFill(
+                                layered,
+                                states,
+                                rest: c.well,
+                                stated: cyberdeckTouchedFill(c, states, c.well),
+                              )
+                            : c.disabled),
                     edge: cyberdeckStateEdge(
                       layered,
-                      (anchor.isOpen || focused ? c.line : c.edge),
+                      (anchor.isOpen || focused || cyberdeckTouched(states)
+                          ? c.line
+                          : c.edge),
                     ),
                     width:
                         layered.side?.width ??
@@ -938,15 +965,24 @@ class CyberdeckWheelPicker extends StatelessWidget {
                 child: SizedBox(
                   height: details.itemExtent,
                   width: double.infinity,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.fill.withValues(alpha: 0.16),
-                      border: Border.symmetric(
-                        horizontal: BorderSide(
-                          color: c.fillEdge,
-                          width: theme.stroke * 1.5,
+                  // The keyboard on the wheel pips the band its choice
+                  // stands in.
+                  child: CyberdeckPips(
+                    shown: details.states.contains(WidgetState.focused),
+                    color: c.focus,
+                    border: const RoundedRectangleBorder(),
+                    spec: const CyberdeckPipSpec.cut(4),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.fill.withValues(alpha: 0.16),
+                        border: Border.symmetric(
+                          horizontal: BorderSide(
+                            color: c.fillEdge,
+                            width: theme.stroke * 1.5,
+                          ),
                         ),
                       ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),

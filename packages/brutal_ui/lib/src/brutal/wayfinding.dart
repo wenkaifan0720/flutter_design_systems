@@ -14,6 +14,7 @@ import 'lists.dart';
 import 'localizations.dart';
 import 'menu.dart';
 import 'shared/state_rule.dart';
+import 'shared/pointer_rule.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -114,8 +115,16 @@ class BrutalBreadcrumb extends StatelessWidget {
                 crumb.label,
                 onPressed: crumb.onPressed,
                 style: BrutalStyle(
-                  textStyle: WidgetStatePropertyAll(
-                    style.copyWith(color: null),
+                  // A crumb is bare words at rest: under a pointer it takes
+                  // the heavy rule a link's goes to.
+                  textStyle: WidgetStateProperty.resolveWith(
+                    (states) => brutalPointed(states)
+                        ? style.copyWith(
+                            color: null,
+                            decoration: TextDecoration.underline,
+                            decorationThickness: theme.borderWidth * 2,
+                          )
+                        : style.copyWith(color: null),
                   ),
                 ),
               ),
@@ -185,9 +194,11 @@ class _StripCell extends StatelessWidget {
           return ConstrainedBox(
             constraints: BoxConstraints(minWidth: side, minHeight: side),
             child: CustomPaint(
-              foregroundPainter: states.contains(WidgetState.focused)
-                  ? BrutalInsetFocusPainter(lit ? c.paper : c.foreground)
-                  : null,
+              foregroundPainter: brutalCellMark(
+                states,
+                focus: lit ? c.paper : c.foreground,
+                ink: ink,
+              ),
               child: ColoredBox(
                 color: lit
                     ? (layered.backgroundColor ?? c.foreground)
@@ -714,17 +725,31 @@ class BrutalPageDots extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final reduce = rawReduceMotionOf(context);
     final layers = [style, theme.pageDotsStyle];
-    Widget dot(int i) => AnimatedContainer(
-      duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-      width: i == page ? 24 : 8,
-      height: 8,
-      color:
-          RawStyleOf(layers, {
-            if (i == page) WidgetState.selected,
-          }).foregroundColor ??
-          (i == page ? c.foreground : c.textMuted),
-    );
+    // A dot is a block 8 long, the current page's 24. Under a pointer or a
+    // press it is drawn half way there, in the current page's ink: letting
+    // go takes it the rest. Drawn only: the row keeps its places under the
+    // pointer.
+    Widget dot(int i, [Set<WidgetState> states = const {}]) {
+      final reached =
+          i != page &&
+          !states.contains(WidgetState.disabled) &&
+          (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed));
+      return AnimatedContainer(
+        duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        width: i == page ? 24 : 8,
+        height: 8,
+        transform: Matrix4.diagonal3Values(reached ? 2 : 1, 1, 1),
+        transformAlignment: Alignment.center,
+        color:
+            RawStyleOf(layers, {
+              if (i == page) WidgetState.selected,
+            }).foregroundColor ??
+            (i == page || reached ? c.foreground : c.textMuted),
+      );
+    }
+
     return Semantics(
       container: true,
       label: words.positionLabel(page + 1, pageCount),
@@ -760,7 +785,7 @@ class BrutalPageDots extends StatelessWidget {
                             const {},
                           ).padding(Directionality.of(context)) ??
                           const EdgeInsets.all(BrutalSpacing.small),
-                      child: dot(i),
+                      child: dot(i, states),
                     ),
                   ),
                 ),
@@ -964,9 +989,7 @@ class BrutalMenuBar extends StatelessWidget {
                 ? c.onColor(layered.backgroundColor ?? c.foreground)
                 : c.foreground);
         return CustomPaint(
-          foregroundPainter: states.contains(WidgetState.focused)
-              ? BrutalInsetFocusPainter(ink)
-              : null,
+          foregroundPainter: brutalCellMark(states, focus: ink, ink: ink),
           child: ColoredBox(
             color: lit
                 ? (layered.backgroundColor ?? c.foreground)

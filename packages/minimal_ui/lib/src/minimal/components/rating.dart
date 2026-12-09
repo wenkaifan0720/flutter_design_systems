@@ -226,6 +226,8 @@ class _MinimalRatingState extends State<MinimalRating> {
       includeSemantics: false,
       onFocusChange: _shown.onFocusChange,
       child: RawRating(
+        // The arrow, as over every Minimal control but a link.
+        mouseCursor: SystemMouseCursors.basic,
         value: value,
         onChanged: live ? _changed : null,
         // No onChanged: a mark, read as a value rather than as disabled.

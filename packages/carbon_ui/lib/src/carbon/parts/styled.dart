@@ -11,27 +11,25 @@ import '../layer.dart';
 import '../theme.dart';
 
 /// The cursor [layers] give a pressable part: the first layer's
-/// [RawStyle.mouseCursor] for its state, a hand (an arrow when disabled)
-/// where it gives none; null when no layer gives one, so the part keeps
-/// its own.
+/// [RawStyle.mouseCursor] for its state, and where it gives none a hand,
+/// or Carbon's not-allowed sign over a disabled part (`cursor: not-allowed`
+/// on every disabled control).
 ///
 /// ```dart
 /// RawButton(mouseCursor: carbonCursor([style, theme.cardStyle]), onPressed: open, builder: build)
 /// ```
 MouseCursor? carbonCursor(List<RawStyle?> layers) =>
-    layers.any((layer) => layer?.mouseCursor != null)
-    ? WidgetStateMouseCursor.resolveWith(
-        (states) =>
-            RawStyleOf(layers, states).mouseCursor ??
-            (states.contains(WidgetState.disabled)
-                ? SystemMouseCursors.basic
-                : SystemMouseCursors.click),
-      )
-    : null;
+    WidgetStateMouseCursor.resolveWith(
+      (states) =>
+          RawStyleOf(layers, states).mouseCursor ??
+          (states.contains(WidgetState.disabled)
+              ? SystemMouseCursors.forbidden
+              : SystemMouseCursors.click),
+    );
 
 /// The pointer over a part that is dragged (a slider's track or thumb, a
 /// reorder handle, a divider, a colour area, a wheel), as ui_core's
-/// `RawRangeSlider` has it: the basic arrow when [enabled] is false,
+/// `RawRangeSlider` has it: Carbon's not-allowed sign when [enabled] is false,
 /// grabbing for the whole drag ([dragging], wherever the pointer goes over
 /// the part), else [idle] (the click cursor over a track, a grab over a
 /// thumb). A style's [RawStyle.mouseCursor] in [layers], resolved for the
@@ -55,7 +53,7 @@ MouseCursor carbonDragCursor(
     return WidgetStateProperty.resolveAs<MouseCursor>(own, states);
   }
   return !enabled
-      ? SystemMouseCursors.basic
+      ? SystemMouseCursors.forbidden
       : dragging
       ? SystemMouseCursors.grabbing
       : idle;

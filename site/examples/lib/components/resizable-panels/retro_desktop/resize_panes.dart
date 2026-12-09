@@ -5,13 +5,15 @@ class ResizePanes extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 640),
-    child: const SizedBox(
-      height: 140,
-      child: RetroDesktopResizable(
-        minFirst: 88,
-        minSecond: 88,
-        first: Center(child: Text('Files')),
-        second: Center(child: Text('Notes')),
+    child: const RetroDesktopSurface(
+      child: SizedBox(
+        height: 140,
+        child: RetroDesktopResizable(
+          minFirst: 88,
+          minSecond: 88,
+          first: Center(child: Text('Files')),
+          second: Center(child: Text('Notes')),
+        ),
       ),
     ),
   );

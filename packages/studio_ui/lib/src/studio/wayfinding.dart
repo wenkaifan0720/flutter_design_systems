@@ -17,6 +17,7 @@ import 'theme.dart';
 import 'words.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 /// One place in a [StudioBreadcrumb].
 ///
@@ -141,9 +142,7 @@ class StudioBreadcrumb extends StatelessWidget {
                           presence: states.contains(WidgetState.pressed)
                               ? 1
                               : 0,
-                          focus: states.contains(WidgetState.focused)
-                              ? c.focusRing
-                              : c.focusRing.withValues(alpha: 0),
+                          focus: studioEdgeLight(c, states),
                         ),
                       ),
                       child: Padding(
@@ -527,10 +526,11 @@ class StudioPageDots extends StatelessWidget {
                           padding: const EdgeInsets.all(StudioSpacing.tight),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
+                            // A press lights the lamp's ring whole, as it lights a card's edge.
                             border: Border.all(
-                              color: states.contains(WidgetState.focused)
+                              color: states.contains(WidgetState.pressed)
                                   ? c.focusRing
-                                  : c.focusRing.withValues(alpha: 0),
+                                  : studioEdgeLight(c, states),
                               width: 2,
                             ),
                           ),

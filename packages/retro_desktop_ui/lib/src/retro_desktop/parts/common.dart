@@ -123,8 +123,9 @@ OutlinedBorder retroDesktopItemShape(RetroDesktopThemeData t) =>
     );
 
 /// A row of a menu, a list of options or a palette: lit in the highlight when
-/// [highlighted] (the keyboard's row, or the row a menu bar has open), its text in
-/// the colour on the highlight; quieter when disabled. Hover changes nothing.
+/// [highlighted] (the row under the pointer, the keyboard's row, or the row a
+/// menu bar has open), its text in the colour on the highlight; quieter when
+/// disabled. The row draws no hover of its own: its caller says which row is lit.
 Widget retroDesktopHighlightRow(
   BuildContext context, {
   required Widget child,

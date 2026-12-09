@@ -520,7 +520,7 @@ class CyberdeckRadioIndicator extends StatelessWidget {
         );
     final edge = cyberdeckStateEdge(
       layered,
-      (pressed
+      (pressed || hovered && !on
           ? c.line
           : on
           ? (night ? c.fill : c.fillEdge)

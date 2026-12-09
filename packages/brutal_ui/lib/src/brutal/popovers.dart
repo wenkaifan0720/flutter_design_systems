@@ -12,6 +12,7 @@ import 'button.dart';
 import 'lists.dart';
 import 'overlays.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/pointer_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -513,10 +514,11 @@ class _SidePanel extends StatelessWidget {
                             ),
                           ),
                           child: CustomPaint(
-                            foregroundPainter:
-                                states.contains(WidgetState.focused)
-                                ? BrutalInsetFocusPainter(ink)
-                                : null,
+                            foregroundPainter: brutalCellMark(
+                              states,
+                              focus: ink,
+                              ink: ink,
+                            ),
                             child: Center(
                               child: brutalGlyph(
                                 context,
@@ -661,10 +663,11 @@ Future<T?> showBrutalActionSheet<T>({
                             ),
                           ),
                           child: CustomPaint(
-                            foregroundPainter:
-                                states.contains(WidgetState.focused)
-                                ? BrutalInsetFocusPainter(ink)
-                                : null,
+                            foregroundPainter: brutalCellMark(
+                              states,
+                              focus: ink,
+                              ink: ink,
+                            ),
                             child: SizedBox(
                               height:
                                   layered.minimumSize?.height ??

@@ -503,20 +503,28 @@ void main() {
                     'tab',
                     'switch',
                   }.contains(part.name)) {
-                // The field caret and the label occupy the middle. Sample the
-                // glaze at the side of the lettering, inside the body and clear
-                // of both reflected edges. On the switch, sample the pearl.
+                // The light rises from a pale part's foot: its crown keeps
+                // its body colour. Sample the glaze at the side of the
+                // lettering, under the reflected edge and above the light.
+                // On the switch, sample the pearl.
                 final fraction = part.name == 'switch'
                     ? (direction == TextDirection.ltr ? 0.75 : 0.25)
                     : 0.82;
                 final x = ((rect.left + rect.width * fraction) * 2).floor();
-                final y = (rect.center.dy * 2).floor();
+                // The switch's pearl is small: between its reflection and
+                // its light there are two pixels.
+                final crown = part.name == 'switch' ? 0.31 : 0.26;
+                final y = ((rect.top + rect.height * crown) * 2).floor();
                 final i = (y * stride + x) * 4;
-                expect(
-                  after.sublist(i, i + 3),
-                  before.sublist(i, i + 3),
-                  reason: 'Focus changed the neutral body of ${part.name}',
-                );
+                // Within what an eye can tell (an antialiased edge moves a
+                // level).
+                for (var k = 0; k < 3; k++) {
+                  expect(
+                    (after[i + k] - before[i + k]).abs(),
+                    lessThanOrEqualTo(2),
+                    reason: 'Focus changed the crown of ${part.name}',
+                  );
+                }
               }
               expect(
                 changed,

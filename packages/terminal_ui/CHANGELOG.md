@@ -1,3 +1,22 @@
+## 5.0.1
+
+- The pointer's mark, the accent on a part's brackets or words, is drawn on the parts that showed none: a toggle
+  group's and a pagination's cells, the windows of a navigation bar, a rail's and a side bar's rows, a menu bar's
+  names, page dots, a disclosure's title, a list row and a tree row that take a press, a table's sorting headings and
+  its boxes, a calendar's days, a colour picker's swatches, a tag's `×`, and the brackets of a split button, a
+  select and a date field.
+- A link and a crumb, already in the accent, turn to the text's colour under the pointer (a crumb underlined), so
+  the pointer shows on them too.
+- A held calendar day, a held swatch and a table's held boxes are in inverse video, as a held button is.
+- A chosen tab and a navigation bar's current window switch to inverse video in one frame. The fill no longer rises
+  from the foot of the cell, which struck through the words half-way.
+- A reorderable row's grip shows the keyboard's focus, the cursor over it, and takes the accent under the pointer.
+  Tab reached the grip before and nothing showed.
+- A scroll area shows the keyboard's focus: the cursor down its bar, the bar's cells in the accent for the length of
+  the area with the track's rule cut out of them and a heavier cut where the thumb is, as a split view's divider
+  shows it. It stands there whether or not the bar shows, and when there is nothing to scroll. Tab reached the area
+  before and nothing showed.
+
 ## 5.0.0
 
 Terminal stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its

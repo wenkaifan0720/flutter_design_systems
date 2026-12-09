@@ -19,6 +19,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'pointer_light.dart';
 
 /// One of an app's places.
 @immutable
@@ -311,9 +312,7 @@ class _BankFace extends StatelessWidget {
             radius: theme.radiusBank - StudioMetrics.recessInset,
             travel: selected || pressed ? 1 : 0,
             foreground: ink,
-            focus: states.contains(WidgetState.focused)
-                ? c.focusRing
-                : c.focusRing.withValues(alpha: 0),
+            focus: studioEdgeLight(c, states),
           )
           .backlitIf(
             c,
@@ -909,9 +908,7 @@ class _SideFace extends StatelessWidget {
             radius: theme.radiusBank - StudioMetrics.recessInset,
             travel: selected || pressed ? 1 : 0,
             foreground: ink,
-            focus: states.contains(WidgetState.focused)
-                ? c.focusRing
-                : c.focusRing.withValues(alpha: 0),
+            focus: studioEdgeLight(c, states),
           )
           .backlitIf(
             c,
@@ -1151,9 +1148,16 @@ class _StudioTabBarState extends State<StudioTabBar>
                           ? Color.lerp(c.litLegend, c.legend, 0.4)!
                           : c.litLegend;
                     } else {
+                      // An unlit legend warms under a pointer and lights with the keyboard on it, with the line
+                      // under it.
                       ink = pressed
                           ? c.legend
-                          : layered.foregroundColor ?? c.legendMuted;
+                          : layered.foregroundColor ??
+                                Color.lerp(
+                                  c.legendMuted,
+                                  c.litLegend,
+                                  studioControlLight(states),
+                                )!;
                     }
                     return RawTapTargetPadding(
                       minSize: studioMinTapTargetSize(

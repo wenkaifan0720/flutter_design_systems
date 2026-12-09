@@ -72,9 +72,18 @@ class Fluent2KeyFocus extends StatefulWidget {
 
 class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
   bool _ring = false;
-  late final RawFocusShown _shown = RawFocusShown((on) {
-    if (mounted && on != _ring) setState(() => _ring = on);
-  });
+  late final RawFocusShown _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    // Made with the control, not at its first focus: ui_core gives the web
+    // page its cursors when a part that shows focus through it is built, and
+    // a slider alone on a page showed the arrow until something took focus.
+    _shown = RawFocusShown((on) {
+      if (mounted && on != _ring) setState(() => _ring = on);
+    });
+  }
 
   @override
   void dispose() {
@@ -88,8 +97,11 @@ class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
     return Focus(
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
-      // The control announces itself; focus adds no node of its own.
-      includeSemantics: false,
+      // Focus says in the control's own node that it takes the focus and
+      // whether it holds it, and takes it when a screen reader or the
+      // browser's Tab gives it to that node: on the web the browser's focus
+      // lands on the node, and without this the slider was two Tab stops,
+      // one of them with no focus indicator.
       canRequestFocus: widget.enabled,
       skipTraversal: !widget.enabled,
       onFocusChange: (focused) {

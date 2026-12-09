@@ -10,11 +10,13 @@ class _BookmarkHintState extends State<BookmarkHint> {
   bool saved = false;
 
   @override
-  Widget build(BuildContext context) => RetroDesktopTooltip(
-    message: saved ? 'Remove from Saved files' : 'Keep in Saved files',
-    child: RetroDesktopButton(
-      Text(saved ? 'Remove bookmark' : 'Bookmark'),
-      onPressed: () => setState(() => saved = !saved),
+  Widget build(BuildContext context) => RetroDesktopSurface(
+    child: RetroDesktopTooltip(
+      message: saved ? 'Remove from Saved files' : 'Keep in Saved files',
+      child: RetroDesktopButton(
+        Text(saved ? 'Remove bookmark' : 'Bookmark'),
+        onPressed: () => setState(() => saved = !saved),
+      ),
     ),
   );
 }

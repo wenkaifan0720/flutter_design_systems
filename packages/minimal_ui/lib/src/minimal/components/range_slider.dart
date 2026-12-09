@@ -186,6 +186,17 @@ class MinimalRangeSlider extends StatelessWidget {
                     color:
                         ts.resolvedOverlayColor ?? fill.withValues(alpha: 0.16),
                   ),
+                )
+              // Under the pointer, the ring at half strength round the
+              // thumb, as shadcn/ui's wears it (hover:ring-4 ring-ring/50).
+              else if (states.contains(WidgetState.hovered) && !states.off)
+                Container(
+                  width: knob + 8,
+                  height: knob + 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: t.ring.withValues(alpha: t.ring.a * 0.5),
+                  ),
                 ),
               if (states.ring)
                 Container(

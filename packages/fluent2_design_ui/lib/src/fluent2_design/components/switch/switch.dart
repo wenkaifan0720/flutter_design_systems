@@ -352,7 +352,11 @@ class _Track extends StatelessWidget {
           width: box,
           height: box,
           child: Center(
-            child: Container(
+            // The thumb's colour turns with the track's fill, on its curve:
+            // a white thumb never stands on a track still pale.
+            child: AnimatedContainer(
+              duration: duration,
+              curve: t.motion.easyEase,
               width: thumb,
               height: thumb,
               decoration: styled != null

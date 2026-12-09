@@ -18,17 +18,19 @@ class _OrderStopsState extends State<OrderStops> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: SizedBox(
-      height: 200,
-      child: RetroDesktopReorderableListView<String>(
-        items: stops,
-        labelOf: (stop) => stop,
-        onReorder: move,
-        itemBuilder: (context, stop) => RetroDesktopListTile(
-          title: Text(stop),
-          subtitle: Text('Make first'),
-          semanticLabel: '$stop, make first',
-          onPressed: () => move(stops.indexOf(stop), 0),
+    child: RetroDesktopSurface(
+      child: SizedBox(
+        height: 200,
+        child: RetroDesktopReorderableListView<String>(
+          items: stops,
+          labelOf: (stop) => stop,
+          onReorder: move,
+          itemBuilder: (context, stop) => RetroDesktopListTile(
+            title: Text(stop),
+            subtitle: Text('Make first'),
+            semanticLabel: '$stop, make first',
+            onPressed: () => move(stops.indexOf(stop), 0),
+          ),
         ),
       ),
     ),

@@ -14,6 +14,7 @@ import 'localizations.dart';
 import 'material.dart';
 import 'menus.dart';
 import 'shared/bare_field.dart';
+import 'shared/control_light.dart';
 import 'shared/corners.dart';
 import 'shared/glyphs.dart';
 import 'shared/menu_paint.dart';
@@ -738,9 +739,34 @@ class AppliancePageDots extends StatelessWidget {
                         width: ApplianceTheme.of(context).moulding.focusWidth,
                       ),
                     ),
-                    child: ApplianceLamp(
-                      lit: i == index,
-                      color: look.foregroundColor,
+                    // A held lamp's seat sinks into the plate, as a key
+                    // does, and the lamp warms; both come back as it lets
+                    // go.
+                    child: SizedBox.square(
+                      dimension: 20,
+                      child: AnimatedApplianceSurface(
+                        decoration: states.contains(WidgetState.pressed)
+                            ? ApplianceSurfaceDecoration.keyDown(
+                                c,
+                                circle: true,
+                              )
+                            : ApplianceSurfaceDecoration(
+                                top: c.keyDownTop.withValues(alpha: 0),
+                                bottom: c.keyDownBottom.withValues(alpha: 0),
+                                circle: true,
+                              ),
+                        child: Center(
+                          child: ApplianceControlLamp(
+                            lit: i == index,
+                            color: look.foregroundColor,
+                            // The pilot light a focused key's lamp takes.
+                            states: {
+                              if (states.contains(WidgetState.pressed))
+                                WidgetState.focused,
+                            },
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 );

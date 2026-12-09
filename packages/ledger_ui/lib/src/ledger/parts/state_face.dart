@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../components/pressable/pressable.dart';
 import '../theme.dart';
 import 'face.dart';
+import 'pointer_wash.dart';
 
 /// What [LedgerPressable] draws round a surface, for a surface one of ui_core's
 /// behaviours presses (a toggle group's pill, a split button's half): the
@@ -74,7 +75,16 @@ class LedgerStateSurface extends StatelessWidget {
       shown: states.contains(WidgetState.focused),
       child: sinks
           ? LedgerEase(
-              value: held ? LedgerImpression.pressed : 0,
+              // A press goes its own depth past where the pointer left the
+              // surface.
+              value: held
+                  ? LedgerImpression.pressed +
+                        (states.contains(WidgetState.hovered)
+                            ? LedgerPointerWash.depth
+                            : 0)
+                  : LedgerPointerWash.shows(states)
+                  ? LedgerPointerWash.depth
+                  : 0,
               builder: (context, depth, face) => LedgerImpression(
                 color: t.textPrimary,
                 depth: depth,

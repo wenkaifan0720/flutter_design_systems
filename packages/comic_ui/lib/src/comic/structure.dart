@@ -140,24 +140,36 @@ class ComicMenuBar extends StatelessWidget {
               : c.text;
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: comicTargetOf(context)),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: itemShape,
-                color: lit ? c.caption : const Color(0x00000000),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
-                // Its own height: under a parent that hands a tall loose height the bar stays a bar, and its menus
-                // open under it.
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    entry.label,
-                    style: comicDisplayFor(
+            // A menu's name under the pointer takes the pointer's tint, as a button does; lit, it is the open
+            // one or the keys'.
+            child: ComicHighlight(
+              states: {
+                if (!off && !lit && states.contains(WidgetState.hovered))
+                  WidgetState.hovered,
+              },
+              shape: itemShape,
+              ring: false,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: itemShape,
+                  color: lit ? c.caption : const Color(0x00000000),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ComicSpace.gap,
+                  ),
+                  // Its own height: under a parent that hands a tall loose height the bar stays a bar, and its menus
+                  // open under it.
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
                       entry.label,
-                      t.type.button.merge(look.textStyle),
-                    ).copyWith(color: ink),
+                      style: comicDisplayFor(
+                        entry.label,
+                        t.type.button.merge(look.textStyle),
+                      ).copyWith(color: ink),
+                    ),
                   ),
                 ),
               ),
@@ -215,8 +227,8 @@ RawCommandPalette _palette(
   resultsMessage: RawWidgetsLocalizations.of(context)
       .commandPaletteResultsMessage,
   // A tap anywhere in the field's row, the glass too, reaches the field: the row is the box a screen reader outlines.
-  fieldBuilder: (context, field) => MouseRegion(
-    cursor: SystemMouseCursors.text,
+  fieldBuilder: (context, field) => _PointedField(
+    focusNode: field.focusNode,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
@@ -289,6 +301,39 @@ RawCommandPalette _palette(
     ],
   ),
 );
+
+/// A command palette's field row. Under a pointer it shows the text cursor and takes the page's even tint in a
+/// row's outline, as a field's frame does; none while the keys hold the field.
+class _PointedField extends StatefulWidget {
+  const _PointedField({required this.focusNode, required this.child});
+
+  final FocusNode focusNode;
+  final Widget child;
+
+  @override
+  State<_PointedField> createState() => _PointedFieldState();
+}
+
+class _PointedFieldState extends State<_PointedField> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.text,
+    onEnter: (_) => setState(() => _on = true),
+    onExit: (_) => setState(() => _on = false),
+    child: ListenableBuilder(
+      listenable: widget.focusNode,
+      builder: (context, child) => ComicHighlight(
+        states: {if (_on && !widget.focusNode.hasFocus) WidgetState.hovered},
+        shape: comicMenuRowShape(ComicTheme.of(context)),
+        ring: false,
+        child: child!,
+      ),
+      child: widget.child,
+    ),
+  );
+}
 
 /// Rings its child while the keyboard is anywhere inside it.
 class _FocusWithin extends StatefulWidget {
@@ -1153,11 +1198,28 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
             constraints: BoxConstraints(minHeight: comicTargetOf(context)),
             child: Row(
               children: [
-                reorder.handle(
-                  comicOwnSize(
-                    width: 40,
-                    height: comicTargetOf(context),
-                    child: CustomPaint(painter: _GripPainter(c.textSecondary)),
+                // The grip is the row's second Tab stop. Rows stand edge to edge, so held by the keyboard it pops inside
+                // itself: its print along its bottom and end.
+                reorder.buildHandle(
+                  (context, states, _) => ComicPopInside(
+                    child: ComicHighlight(
+                      states: states.contains(WidgetState.focused)
+                          ? _focused
+                          : _none,
+                      shape: t.shapes.small,
+                      tint: false,
+                      child: comicOwnSize(
+                        width: 40,
+                        height: comicTargetOf(context),
+                        child: CustomPaint(
+                          painter: _GripPainter(
+                            states.contains(WidgetState.focused)
+                                ? c.text
+                                : c.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 Expanded(
@@ -1658,14 +1720,12 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       levelHint: RawWidgetsLocalizations.of(context).treeLevelHint,
       // A tree keeps a picked row, chosen as Comic prints every chosen thing (the caption's yellow, a press's dots on it),
-      // and the keyboard's row wears the ring: lit by focus as a menu's row is, it could not be told from a pointer's.
+      // and the keyboard's row wears the ring: lit by focus as a menu's row is, it could not be told from a pointer's,
+      // which lights it as it lights a menu's row.
       rowBuilder: (context, item) => Stack(
         children: [
           ComicMenuRowBox(
-            states: item.states.difference(const {
-              WidgetState.hovered,
-              WidgetState.focused,
-            }),
+            states: item.states.difference(const {WidgetState.focused}),
             checked: item.selected,
             mark: false,
             shape: look.shape,

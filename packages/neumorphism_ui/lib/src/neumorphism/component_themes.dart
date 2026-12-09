@@ -29,7 +29,7 @@ export 'package:ui_core/ui_core.dart'
 /// | [fill] | the surface or plate |
 /// | [foreground] | the text and icons on it |
 /// | [edge] | the edge's colour, at the look's width: off the look's rule (relief is the only edge), as the fine outline is what high contrast draws, so keep it for a high-contrast edge of your own |
-/// | [overlay] | a tint over the surface for the states you name; the look draws none (hover changes nothing, a press sinks) |
+/// | [overlay] | a tint over the surface for the states you name; the look draws none (a pointer swells the surface, a press sinks it) |
 /// | [side] | the whole edge, colour and width; it wins over [edge], and is off the look's rule as [edge] is |
 /// | [shape] | the outline, drawn as given: Neumorphism's own borders carry the relief (a rounded border, each corner its own if wanted, a stadium, a circle) |
 /// | [padding] | the space between the edge and what stands inside |

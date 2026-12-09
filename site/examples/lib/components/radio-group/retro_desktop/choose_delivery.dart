@@ -13,21 +13,23 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RetroDesktopRadioGroup<String>(
-          labelText: 'Delivery method',
-          value: delivery,
-          options: const [
-            RetroDesktopRadio('Pickup', 'Pickup'),
-            RetroDesktopRadio('Courier', 'Courier'),
-          ],
-          onChanged: (value) => setState(() => delivery = value),
-        ),
-        const SizedBox(height: 12),
-        Text('Delivery: $delivery'),
-      ],
+    child: RetroDesktopSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RetroDesktopRadioGroup<String>(
+            labelText: 'Delivery method',
+            value: delivery,
+            options: const [
+              RetroDesktopRadio('Pickup', 'Pickup'),
+              RetroDesktopRadio('Courier', 'Courier'),
+            ],
+            onChanged: (value) => setState(() => delivery = value),
+          ),
+          const SizedBox(height: 12),
+          Text('Delivery: $delivery'),
+        ],
+      ),
     ),
   );
 }

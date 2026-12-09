@@ -2,8 +2,10 @@
 // the state matrix that an app can press, disable or mark wrong, the
 // pressed, disabled and error faces keep idle's size (an error may add its
 // message below: the same width, no shorter) and differ from idle pixel for
-// pixel. Under a resting pointer a part only clears a little (a lighter
-// clearing than the keyboard's focus, a press distinct from both); outside the parts it clears the picture is idle's own.
+// pixel. Under a resting pointer a part answers inside its own box (a lighter
+// clearing than the keyboard's focus, a press distinct from both); outside the
+// parts it clears the picture is idle's own. A part that answers in its own
+// drawing instead (a link's words) changes and clears nothing.
 //
 // A part's disabled face is the switch an app turns: `enabled: false` where
 // the part has it, else a null handler. Parts with no such state say why in
@@ -20,6 +22,7 @@ import 'palette_fixtures.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/own_pointer.dart';
 
 void _noop() {}
 
@@ -507,6 +510,9 @@ List<(Rect, double)> _cleared = const [];
 /// The last [_cell]'s picture's width in pixels.
 int _width = 0;
 
+/// Whether the last [_cell]'s part answers a pointer in its own drawing.
+bool _ownPointer = false;
+
 /// Whether [a] and [b] are the same picture outside every part the last
 /// [_cell] cleared, but for 2 levels in a channel: glass next to a cleared
 /// part blurs a little of the clearing into its own frost.
@@ -563,6 +569,13 @@ Future<(Size, Uint8List)> _cell(
     find.byKey(_capture),
   );
   final size = boundary.size;
+  _ownPointer = find
+      .descendant(
+        of: find.byKey(_capture),
+        matching: find.byType(FrostedOwnPointer),
+      )
+      .evaluate()
+      .isNotEmpty;
   _cleared = [
     for (final e
         in find
@@ -741,7 +754,9 @@ void main() {
               part.build(true, false),
               hover: true,
             );
-            if (!_sameButCleared(pixels, idle)) {
+            // A part that answers in its own drawing changes where it
+            // draws, not only where it clears.
+            if (!_ownPointer && !_sameButCleared(pixels, idle)) {
               faults.add('$name changes under a resting pointer');
             }
             if (_fullyCleared > idleFull) {
@@ -794,7 +809,7 @@ void main() {
           part.build(true, false),
           hover: true,
         );
-        if (!_sameButCleared(hovered, idle)) {
+        if (!_ownPointer && !_sameButCleared(hovered, idle)) {
           faults.add('${part.name} changes under a resting pointer');
         }
       }

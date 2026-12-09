@@ -1,3 +1,27 @@
+## 5.0.1
+
+- Every part answers a resting mouse pointer. A part on a hard shadow (a button, a framed icon button, a slider's
+  thumb, a pressable block) slides half way into it, and the press takes it home. A flat part's rule goes heavy: a
+  field, a select, a date field, a chip, a checkbox, a radio and a switch take a second rule round them; a segment, a
+  tab, a row, a day, a navigation destination and every other cell take a rule inside their edges, as a menu's row
+  already did; a text button's and a link's rule doubles. Before, only a menu's and a select's rows showed the pointer.
+- A held text button turns over: its rule rises behind its words. It only thickened before, to the 4 px the pointer
+  now draws.
+- A date field held down turns its glyph's cell over, a data table's page box turns over with the head's other cells,
+  and a page's dot is drawn half way to the current page's block under a pointer or a press. None of them answered a
+  press.
+- A switch cuts from one ink to the other and only its thumb moves: it no longer fades through a grey on the way. A
+  quick tap on a switch or a checkbox turns it over once; it turned back for a moment before it settled.
+- The grip of a reorderable list's row shows the keyboard's bar inside its lower edge, as any cell does. The row's Tab
+  stop showed nothing.
+- A stepper's number takes the rule a cell of a ruled group takes under the pointer, as the keys beside it do, and
+  a code field's rule goes heavy, as a text field's. Before, both showed the pointer's text cursor alone.
+- A breadcrumb's link takes a link's heavy rule under the pointer. It is bare words at rest and showed nothing.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
+
 ## 5.0.0
 
 Brutal on ui_core alone, without Material: brutal_ui no longer depends on material_ui or cupertino_ui, `BrutalApp` and

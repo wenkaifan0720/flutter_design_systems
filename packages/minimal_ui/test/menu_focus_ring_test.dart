@@ -85,7 +85,9 @@ void main() {
         await tester.pumpAndSettle();
         final untouched = await _screen(tester);
         final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        await mouse.addPointer(location: Offset.zero);
+        // Parked off the row: over it, the pointer tints it.
+        const away = Offset(1439, 899);
+        await mouse.addPointer(location: away);
         addTearDown(mouse.removePointer);
         Future<void> click(Finder finder) async {
           if (web) {
@@ -114,7 +116,7 @@ void main() {
         // Back with the mouse, on the app bar's back key.
         await click(find.bySemanticsLabel('Back').last);
         await tester.pumpAndSettle();
-        await mouse.moveTo(Offset.zero);
+        await mouse.moveTo(away);
         await tester.pumpAndSettle();
         // Nothing left on the row: no ring, no wash, no key face.
         expect(await _screen(tester), untouched);

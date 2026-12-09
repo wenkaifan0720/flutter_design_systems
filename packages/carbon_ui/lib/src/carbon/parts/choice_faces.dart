@@ -353,7 +353,12 @@ class CarbonSwitchIndicator extends StatelessWidget {
       theme.toggleStyle,
     ], given);
     final off = states.contains(WidgetState.disabled);
-    final focused = showsFocus && states.contains(WidgetState.focused) && !off;
+    // Carbon rings a toggle that holds the focus and one that is held down
+    // (`.cds--toggle:active .cds--toggle__switch`).
+    final focused =
+        !off &&
+        (showsFocus && states.contains(WidgetState.focused) ||
+            states.contains(WidgetState.pressed));
     final size = carbonIndicatorSize(
       layered,
       small ? const Size(32, 16) : theme.metrics.switchSize,

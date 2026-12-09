@@ -151,7 +151,8 @@ StudioKnob(
   `onSaved` and then `onSubmit`.
 - **Dialogs and toasts.** `showStudioDialog` completes with what the dialog pops, null when dismissed.
 - **Labels and focus.** Every part reads to a screen reader with its role and name; an icon key takes a `tooltip` for
-  its name.
+  its name. The keyboard lights a part's own light, its edge or its legend; under a pointer the same light warms
+  half-way, and an open list's row lights whole.
 - **Touch and motion.** Every target is at least ui_core's minimum, `RawTapTargets.of(context).floorOn()`: 40 by 40
   for a finger, 24 by 24 for a pointer.
 - **Languages and right to left.** `StudioApp` registers the labels the parts say themselves (Cancel, Search, a

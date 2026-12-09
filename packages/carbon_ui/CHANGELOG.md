@@ -1,3 +1,22 @@
+## 5.0.1
+
+- A combo box's and a multiselect's field take `field-hover` under a pointer, as a dropdown's and a text field's did.
+- A toggle held down shows its focus ring, as Carbon's does (`.cds--toggle:active`). It showed nothing before.
+- A page's dot answers a pointer and a press as a ghost button does: `background-hover`, then `background-active`.
+- A disabled part shows Carbon's not-allowed cursor: buttons, icon buttons, checkboxes, radio buttons, toggles, tabs,
+  segments, tiles, rows, menu rows, pagination's and a calendar's keys, sliders and fields. They showed the arrow.
+- The grip of a reorderable list's row takes the focus border while the keyboard holds it. The row's Tab stop showed
+  nothing.
+- A colour picker's thumbs take the focus outline (2 px of `focus`) while the keyboard holds them, and wear their dark
+  hairline at rest. A shadow's spread was not drawn, so neither showed.
+- A field hears the keyboard and the pointer from the moment it is built, not from its first focus: a text or number
+  field, a combo box, a tag field, a field with add-ons and a command palette's. On a page with a field alone, a
+  press before the field was first focused went unheard, and what that press opened could show a keyboard's focus.
+- On ui_core 3.3.1. On the web a slider, a rating and the other parts a browser lays its own input over show their
+  cursor, a calendar's days are no longer Tab stops of the browser's, and a one-time code takes what is typed as its
+  page opens. A carousel, a scroll area, a rating and a chart show the keyboard's focus from its first key, and never
+  a click's.
+
 ## 5.0.0
 
 Carbon joins the family's numbering: carbon_ui goes from 0.2.2 to 5.0.0, the major every look of the family takes

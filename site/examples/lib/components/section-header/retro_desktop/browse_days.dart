@@ -11,20 +11,22 @@ class _BrowseDaysState extends State<BrowseDays> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          RetroDesktopSectionHeader(Text(tomorrow ? 'Tomorrow' : 'Today')),
-          const SizedBox(height: 12),
-          Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
-          const SizedBox(height: 12),
-          RetroDesktopButton(
-            Text(tomorrow ? 'Show today' : 'Show tomorrow'),
-            onPressed: () => setState(() => tomorrow = !tomorrow),
-          ),
-        ],
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RetroDesktopSectionHeader(Text(tomorrow ? 'Tomorrow' : 'Today')),
+            const SizedBox(height: 12),
+            Text(tomorrow ? '10 am · Walk' : '2 pm · Workshop'),
+            const SizedBox(height: 12),
+            RetroDesktopButton(
+              Text(tomorrow ? 'Show today' : 'Show tomorrow'),
+              onPressed: () => setState(() => tomorrow = !tomorrow),
+            ),
+          ],
+        ),
       ),
     ),
   );

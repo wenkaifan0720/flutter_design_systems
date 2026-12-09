@@ -1357,64 +1357,68 @@ class _SearchPill extends StatelessWidget {
     final (edge, edges) = s.edgeOf(null, FrostedChromeMetrics.outline);
     final cut = s.cut(FrostedCorners.full);
     final round = FrostedStyleLayers.radiusOf(cut, height, height / 2);
-    return FrostedFocusRing(
-      shown: focused,
-      radius: round,
-      child: ConstrainedBox(
-        constraints: room.copyWith(
-          minHeight: height,
-          maxHeight: math.max(height, room.maxHeight),
-        ),
-        child: FrostedGlass(
-          material: FrostedMaterial.well,
-          radius: BorderRadius.circular(round),
-          shape: cut,
-          color:
-              s.fill ??
-              (typed || (focused && !t.isDark)
-                  ? t.glass.plane.withValues(alpha: _searchTypedOpacity)
-                  : null),
-          // By day the well wears one even lit rim all round, by night the
-          // night glass's rim; holding focus the glass lights up as every
-          // part's does (FrostedFocusRing, round the pill below). Never a dark
-          // line.
-          sheen: t.isDark ? t.glass.rim : null,
-          ring: s.side != null
-              ? null
-              : s.edge ?? (t.isDark ? null : FrostedChromeMetrics.litEdge),
-          edge: s.side != null ? edge : null,
-          edges: edges,
-          shadows: s.lift([
-            if (t.isDark)
-              frostedShadow(
-                color: t.controlEdge,
-                spread: FrostedChromeMetrics.outline,
-              ),
-          ]),
-          child: Padding(
-            padding:
-                s.paddingIn(Directionality.of(context)) ??
-                EdgeInsetsDirectional.only(
-                  start: FrostedChromeMetrics.searchInset,
-                  end: clearing
-                      ? FrostedChromeMetrics.searchInset -
-                            FrostedChromeMetrics.searchClearPull
-                      : FrostedChromeMetrics.searchInset,
+    // Under a resting pointer it clears a little, as a well does.
+    return FrostedPointerHover(
+      builder: (context, hovered) => FrostedFocusRing(
+        shown: focused,
+        hovered: hovered,
+        radius: round,
+        child: ConstrainedBox(
+          constraints: room.copyWith(
+            minHeight: height,
+            maxHeight: math.max(height, room.maxHeight),
+          ),
+          child: FrostedGlass(
+            material: FrostedMaterial.well,
+            radius: BorderRadius.circular(round),
+            shape: cut,
+            color:
+                s.fill ??
+                (typed || (focused && !t.isDark)
+                    ? t.glass.plane.withValues(alpha: _searchTypedOpacity)
+                    : null),
+            // By day the well wears one even lit rim all round, by night the
+            // night glass's rim; holding focus the glass lights up as every
+            // part's does (FrostedFocusRing, round the pill below). Never a dark
+            // line.
+            sheen: t.isDark ? t.glass.rim : null,
+            ring: s.side != null
+                ? null
+                : s.edge ?? (t.isDark ? null : FrostedChromeMetrics.litEdge),
+            edge: s.side != null ? edge : null,
+            edges: edges,
+            shadows: s.lift([
+              if (t.isDark)
+                frostedShadow(
+                  color: t.controlEdge,
+                  spread: FrostedChromeMetrics.outline,
                 ),
-            // The line answers taps from the pill's top to its bottom.
-            child: FrostedFieldLineBox(
-              child: Row(
-                spacing: FrostedChromeMetrics.searchGap,
-                children: [
-                  FrostedGlyph(
-                    RawGlyph.search,
-                    size: s.iconSize ?? FrostedChromeMetrics.searchGlyph,
-                    color: typed
-                        ? t.colorScheme.textPrimary
-                        : t.colorScheme.textTertiary,
+            ]),
+            child: Padding(
+              padding:
+                  s.paddingIn(Directionality.of(context)) ??
+                  EdgeInsetsDirectional.only(
+                    start: FrostedChromeMetrics.searchInset,
+                    end: clearing
+                        ? FrostedChromeMetrics.searchInset -
+                              FrostedChromeMetrics.searchClearPull
+                        : FrostedChromeMetrics.searchInset,
                   ),
-                  Expanded(child: child),
-                ],
+              // The line answers taps from the pill's top to its bottom.
+              child: FrostedFieldLineBox(
+                child: Row(
+                  spacing: FrostedChromeMetrics.searchGap,
+                  children: [
+                    FrostedGlyph(
+                      RawGlyph.search,
+                      size: s.iconSize ?? FrostedChromeMetrics.searchGlyph,
+                      color: typed
+                          ? t.colorScheme.textPrimary
+                          : t.colorScheme.textTertiary,
+                    ),
+                    Expanded(child: child),
+                  ],
+                ),
               ),
             ),
           ),

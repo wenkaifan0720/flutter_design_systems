@@ -150,9 +150,14 @@ class TermTag extends StatelessWidget {
                   child: Text(
                     context.termGlyphs.close,
                     style: theme.textStyle.copyWith(
+                      // Under the pointer the × takes the accent.
                       color: pressed
                           ? ground
-                          : termCursorTextColor(theme, words, cursor),
+                          : termCursorTextColor(
+                              theme,
+                              termHoverTextColor(theme, words, states),
+                              cursor,
+                            ),
                     ),
                   ),
                 ),

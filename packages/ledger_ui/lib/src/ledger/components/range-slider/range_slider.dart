@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../parts/face.dart';
+import '../../parts/pointer_wash.dart';
 import '../../theme.dart';
 import '../../parts/content.dart';
 import '../../style.dart';
@@ -261,7 +262,17 @@ class _Knob extends StatelessWidget {
             LedgerSurfaceStyle(
               foregroundColor: t.textPrimary,
               decoration: BoxDecoration(
-                color: hovered || pressed ? t.selectedFill : t.surface,
+                // Under a pointer the knob's paper goes toward the ink, as a
+                // row's does.
+                color: pressed
+                    ? t.selectedFill
+                    : hovered
+                    ? Color.lerp(
+                        t.surface,
+                        t.textPrimary,
+                        LedgerPointerWash.depth,
+                      )
+                    : t.surface,
                 shape: BoxShape.circle,
                 border: Border.all(color: t.textPrimary, width: 1.5),
               ),

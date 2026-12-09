@@ -167,9 +167,18 @@ class _ComicSliderState extends State<ComicSlider> {
   FocusNode get _focus => widget.focusNode ?? _ownedFocus;
   bool _focused = false, _hovered = false, _dragging = false;
   // Focus shows after a key, not after a press of a pointer (a click on the web), as a browser's :focus-visible.
-  late final RawFocusShown _focusShown = RawFocusShown((shown) {
-    if (mounted && shown != _focused) setState(() => _focused = shown);
-  });
+  // Made with the slider, not at its first focus: it hears which input came last from then on, the key that brings the
+  // focus too.
+  late final RawFocusShown _focusShown;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusShown = RawFocusShown((shown) {
+      if (mounted && shown != _focused) setState(() => _focused = shown);
+    });
+  }
+
   double? _moved;
   double get _span => widget.max - widget.min;
   double get _step => _span / (widget.divisions ?? 20);
@@ -310,7 +319,11 @@ class _ComicSliderState extends State<ComicSlider> {
               enabled: live,
               focusNode: _focus,
               mouseCursor: _cursor(thumb: false),
-              onFocusChange: _focusShown.onFocusChange,
+              onFocusChange: (focused) {
+                _focusShown.onFocusChange(focused);
+                // The node says whether it holds the focus.
+                if (mounted) setState(() {});
+              },
               onShowHoverHighlight: (value) => setState(() => _hovered = value),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -389,6 +402,14 @@ class _ComicSliderState extends State<ComicSlider> {
       label: ComicFieldLabel.unsaid(context, widget.label),
       value: _words(widget.value),
       enabled: live,
+      // It says it takes the focus and whether it holds it, and takes it when
+      // a screen reader or the browser's Tab gives it to its node, as
+      // ui_core's sliders do: on the web the browser's focus lands on the
+      // node, and without this the slider was two Tab stops, one of them
+      // with no pop.
+      focusable: live,
+      focused: live && _focus.hasFocus,
+      onFocus: live ? _focus.requestFocus : null,
       increasedValue: live ? _words(_snap(widget.value + _step)) : null,
       decreasedValue: live ? _words(_snap(widget.value - _step)) : null,
       onIncrease: live ? () => _stepBy(_step) : null,

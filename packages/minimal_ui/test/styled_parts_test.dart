@@ -1,7 +1,9 @@
 // Per-part styles and the theme-wide knobs, read back from what each part
 // paints: the look's own frames are unchanged at the defaults; a part's
 // `style:` beats its component theme, which beats the knobs, which beat
-// the look; and a hovering pointer changes nothing but a switch's ring.
+// the look; and under a hovering pointer a control that presses takes
+// shadcn/ui's tint while the rest stay as they are (a switch rings its
+// track).
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -585,7 +587,21 @@ void main() {
     });
   });
 
-  group('a hovering pointer changes nothing', () {
+  group('under a hovering pointer', () {
+    // What presses takes shadcn/ui's tint (the accent fill under a bare or
+    // bordered part, a filled one at 90%); a checkbox, a field and what only
+    // shows stay as they are.
+    const tinted = {
+      'primary button',
+      'secondary button',
+      'danger button',
+      'icon button',
+      'chip',
+      'segmented button',
+      'ghost button',
+      'ghost icon button',
+      'tappable card',
+    };
     final parts = <String, Widget>{
       for (final c in _cases)
         if (c.name != 'switch') c.name: c.build(null),
@@ -610,7 +626,10 @@ void main() {
       ),
     };
     for (final MapEntry(key: name, value: part) in parts.entries) {
-      testWidgets(name, (tester) async {
+      final takes = tinted.contains(name);
+      testWidgets('$name ${takes ? 'takes the tint' : 'stays as it is'}', (
+        tester,
+      ) async {
         await tester.pumpWidget(
           _host(RepaintBoundary(key: _part, child: part)),
         );
@@ -622,13 +641,16 @@ void main() {
         addTearDown(mouse.removePointer);
         await mouse.moveTo(tester.getCenter(find.byKey(_part)));
         await tester.pumpAndSettle();
+        expect(_record(box), takes ? isNot(idle) : idle);
+        await mouse.moveTo(Offset.zero);
+        await tester.pumpAndSettle();
         expect(_record(box), idle);
       });
     }
 
-    // The exception: a switch rings its track while the pointer is over it,
-    // and the ring goes when the pointer leaves.
-    testWidgets('but a switch rings its track', (tester) async {
+    // A switch takes no tint: it rings its track while the pointer is over
+    // it, and the ring goes when the pointer leaves.
+    testWidgets('a switch rings its track', (tester) async {
       final part = _cases.firstWhere((c) => c.name == 'switch').build(null);
       await tester.pumpWidget(_host(RepaintBoundary(key: _part, child: part)));
       await tester.pumpAndSettle();

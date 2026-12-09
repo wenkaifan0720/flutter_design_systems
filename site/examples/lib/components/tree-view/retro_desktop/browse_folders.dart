@@ -21,11 +21,13 @@ class _BrowseFoldersState extends State<BrowseFolders> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: SingleChildScrollView(
-      child: RetroDesktopTreeView<String>(
-        semanticLabel: 'Folders',
-        controller: folders,
-        labelOf: (folder) => folder,
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: RetroDesktopTreeView<String>(
+          semanticLabel: 'Folders',
+          controller: folders,
+          labelOf: (folder) => folder,
+        ),
       ),
     ),
   );
