@@ -1,5 +1,5 @@
 // What the audit of 5.0.1 found faint or missing under the pointer: the even tint on a button, a chip, a tab and the
-// rest, and nothing on a menu bar's name or a tree's row.
+// rest, and nothing on a menu bar's name or a tree's row. The tint stays even: no screen behind words in any state.
 import 'package:comic_ui/comic_parts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -178,42 +178,62 @@ void main() {
       });
     }
 
-    testWidgets("the pointer's screen keeps off a filled button's letters "
-        '($by)', (tester) async {
-      await _show(
-        tester,
+    for (final (name, button) in [
+      ('a button', ComicButton(onPressed: () {}, child: const Text('Save'))),
+      (
+        'a filled button',
         ComicButton.filled(onPressed: () {}, child: const Text('Save')),
-        brightness: brightness,
-      );
-      // The test's letters are solid blocks of their ink, the fill between
-      // them: a dot on a letter is a pixel of that ink that changed.
-      final letters = await paintOf(tester, _words('save'), around: -3);
-      final pointer = await mouse(tester);
-      await pointer.moveTo(tester.getCenter(find.byType(ComicButton)));
-      await tester.pumpAndSettle();
-      final under = await paintOf(tester, _words('save'), around: -3);
-      final ink = letters.rgba.sublist(0, 3);
-      var inked = 0, marked = 0, screened = 0;
-      for (var i = 0; i < letters.rgba.length; i += 4) {
-        var moved = 0;
-        var isInk = true;
-        for (var k = 0; k < 3; k++) {
-          isInk = isInk && letters.rgba[i + k] == ink[k];
-          final d = (under.rgba[i + k] - letters.rgba[i + k]).abs();
-          if (d > moved) moved = d;
+      ),
+    ]) {
+      testWidgets('the pointer and a press leave one plain ground behind '
+          "$name's words ($by)", (tester) async {
+        await _show(tester, button, brightness: brightness);
+        // The face just before the word, clear of the outline and the
+        // letters, wherever a press moves them: a screen or any pattern
+        // there is more than one colour.
+        Future<Set<int>> ground() async {
+          final face = tester.getRect(find.byType(ComicButton));
+          final word = tester.getRect(_words('save'));
+          final shot = await paintOf(
+            tester,
+            find.byType(ComicButton),
+            around: 0,
+          );
+          final at = Rect.fromLTRB(
+            word.left - 10,
+            word.center.dy - 6,
+            word.left - 2,
+            word.center.dy + 6,
+          ).shift(-Offset(face.left.floorToDouble(), face.top.floorToDouble()));
+          final colours = <int>{};
+          for (var y = at.top.ceil(); y < at.bottom.floor(); y++) {
+            for (var x = at.left.ceil(); x < at.right.floor(); x++) {
+              final i = (y * shot.width + x) * 4;
+              colours.add(
+                shot.rgba[i] << 16 | shot.rgba[i + 1] << 8 | shot.rgba[i + 2],
+              );
+            }
+          }
+          return colours;
         }
-        if (isInk) {
-          inked++;
-          if (moved > 8) marked++;
-        } else if (moved > 24) {
-          screened++;
-        }
-      }
-      expect(inked, greaterThan(200));
-      expect(marked, 0);
-      // The screen does print between them.
-      expect(screened, greaterThan(0));
-    });
+
+        final rest = await ground();
+        expect(rest, hasLength(1));
+        final pointer = await mouse(tester);
+        final center = tester.getCenter(find.byType(ComicButton));
+        await pointer.moveTo(center);
+        await tester.pumpAndSettle();
+        final under = await ground();
+        expect(under, hasLength(1), reason: 'under the pointer');
+        expect(under, isNot(rest));
+        await pointer.down(center);
+        await tester.pumpAndSettle();
+        final held = await ground();
+        expect(held, hasLength(1), reason: 'held');
+        expect(held, isNot(under));
+        await pointer.up();
+      });
+    }
   }
 
   testWidgets("the pointer shows on a tree's row read from the right", (

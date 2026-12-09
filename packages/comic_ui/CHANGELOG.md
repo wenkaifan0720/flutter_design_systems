@@ -1,10 +1,11 @@
 ## 5.0.2
 
-- The pointer shows on newsprint. A part under it prints the look's screen (Ben-Day dots unless the theme's `screen`
-  says otherwise) in its letters' ink, and a press fills the tone in. Before, the pointer left an even tint a shade
-  from the paper's, hard to see on a button, a chip, a tab, a card, a switch and the rest. A style's own `overlay` is
-  drawn as given, without the screen.
-- A menu bar's names and a tree's rows answer the pointer: the name prints the screen, the row lights as a menu's row
+- The pointer shows on newsprint. A part under it takes an even tint in its letters' ink, twice as deep as before, and
+  a press deepens it: one plain ground behind the words in both. Before, the tint was a shade from the paper's, hard
+  to see on a button, a chip, a tab, a card, a switch and the rest. A style's own `overlay` is drawn as given.
+- A filled part (a filled button, a chosen chip, tab, day or box) tints in its letters' colour. The text colour's did
+  not show on its fill.
+- A menu bar's names and a tree's rows answer the pointer: the name takes the tint, the row lights as a menu's row
   does. They showed nothing.
 - The grip of a reorderable list's row pops inside its row while the keyboard holds it. The row's Tab stop showed
   nothing.

@@ -82,9 +82,8 @@ Each of these is a theme value, set with `copyWith`.
   1).
 - **The comic's own marks.** `pen` (`ComicPen`: technical, brush, marker or nib), `screen` (Ben-Day `ComicDots`,
   `ComicLines`, `ComicCrosshatch`, `ComicStipple` or `ComicScreen.flat`), `print` (the offset shadow's direction,
-  depth and colour) and `focusForm` (`pop` or `ring`). The pointer prints the screen on the part under it, and a press
-  fills it in. A balloon's style takes `ComicBalloonBorder(form: ComicBalloonForm.cloud)`: rounded, oval, cloud or
-  jagged.
+  depth and colour) and `focusForm` (`pop` or `ring`). A balloon's style takes
+  `ComicBalloonBorder(form: ComicBalloonForm.cloud)`: rounded, oval, cloud or jagged.
 - **Type.** `ComicTypeface(display:, text:)` takes a ui_core `RawTypeface` for each role, with its cap height, so a
   label centres by its capitals.
 - **Density and motion.** `ComicDensity.standard`, `.comfortable` or `.compact`. `ComicMotion.none`, or a

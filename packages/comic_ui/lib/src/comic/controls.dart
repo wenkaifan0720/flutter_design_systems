@@ -361,7 +361,7 @@ class _Filled extends StatelessWidget {
       autofocus: autofocus,
       outline: comicPartShapes(t, look, RawCorner.small),
       overlay: look.overlayColor,
-      // The pointer's screen prints in the letters' ink, so it never shows on them.
+      // The pointer's tint is in the letters' ink: the text's own would not show on the fill.
       tintColor:
           look.foregroundColor ?? (isDestructiveAction ? c.card : c.onPrimary),
       plate: true,

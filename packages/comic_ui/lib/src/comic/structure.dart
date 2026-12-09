@@ -140,7 +140,7 @@ class ComicMenuBar extends StatelessWidget {
               : c.text;
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: comicTargetOf(context)),
-            // A menu's name under the pointer prints the pointer's screen, as a button does; lit, it is the open
+            // A menu's name under the pointer takes the pointer's tint, as a button does; lit, it is the open
             // one or the keys'.
             child: ComicHighlight(
               states: {

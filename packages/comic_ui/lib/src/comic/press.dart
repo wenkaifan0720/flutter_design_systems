@@ -896,9 +896,9 @@ class ComicPressMarks extends StatelessWidget {
   }
 }
 
-/// The look's screen under the pointer, filled in to an even tint under a press, and the keyboard's pop: under the
-/// focus the part lifts up and to the start off a hard print of its outline, down and to the end, its text on a plain
-/// fill. The screen and the tint are in the letters' ink, so neither shows on the lettering.
+/// A plain tint under the pointer or a press, and the keyboard's pop: under the focus the part lifts up and to the
+/// start off a hard print of its outline, down and to the end, its text on a plain fill. The tint is uniform across the
+/// lettering.
 ///
 /// [ComicPressable] draws it over its whole surface. A part whose pressable part is smaller than its target (a tab bar's
 /// indicator above its word) turns the press's own marks off and puts this around that part.
@@ -955,7 +955,7 @@ class ComicHighlight extends StatelessWidget {
     final t = ComicTheme.of(context);
     final ringed = ring && states.focused;
     final over = overlay;
-    // A styled overlay keeps its own strength. The default is a light, even tint.
+    // A styled overlay keeps its own strength. The default is an even tint.
     final washTo = over != null
         ? 1.0
         : !tint
@@ -966,7 +966,7 @@ class ComicHighlight extends StatelessWidget {
         ? _hoverShade
         : 0.0;
     final hoverTint =
-        over ?? (tintColor ?? t.colors.text).withValues(alpha: .10);
+        over ?? (tintColor ?? t.colors.text).withValues(alpha: _pressTint);
     final motion = ComicMotion.of(context);
     final direction = Directionality.maybeOf(context);
     // The tint and the pop each move from where they are: under the keyboard the part pops off the page, lifting up
@@ -1041,14 +1041,6 @@ class ComicHighlight extends StatelessWidget {
                         hoverTint.withValues(alpha: hoverTint.a * w),
                         outline,
                         direction,
-                        // The pointer prints the look's screen on the part, in its letters' ink: a tone a reader
-                        // sees on newsprint, where the even tint alone is a shade too close to the paper's. A
-                        // press fills the tone in. A styled overlay is drawn as given, with no screen.
-                        screen: over != null ? null : t.screen,
-                        tone: (tintColor ?? t.colors.text).withValues(
-                          alpha: _hoverTone * math.min(1, w / _hoverShade),
-                        ),
-                        dpr: MediaQuery.devicePixelRatioOf(context),
                       ),
                 child: child,
               ),
@@ -1095,58 +1087,28 @@ class ComicHighlight extends StatelessWidget {
   }
 }
 
+// The even tint in the letters' ink: a press's, and the share of it a pointer leaves. Deep enough to read on
+// newsprint, and one ground behind the words: no screen in either state.
+const double _pressTint = .2;
 const double _hoverShade = .65;
 
-// The strength of the screen the pointer prints, and its dots: a fine tone, small enough for a checkbox.
-const double _hoverTone = .16;
-const double _hoverPitch = 6;
-const double _hoverDot = 1.3;
-
-/// The pointer's and the press's tint, filling the part's outline: an even [wash], and over it [screen] in [tone].
+/// The pointer's and the press's tint, filling the part's outline.
 class _WashPainter extends CustomPainter {
-  _WashPainter(
-    this.wash,
-    this.drawn,
-    this.direction, {
-    this.screen,
-    this.tone,
-    this.dpr = 1,
-  });
+  _WashPainter(this.wash, this.drawn, this.direction);
 
   final Color wash;
   final OutlinedBorder drawn;
   final TextDirection? direction;
-  final ComicScreen? screen;
-  final Color? tone;
-  final double dpr;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final area = drawn.getOuterPath(
-      Offset.zero & size,
-      textDirection: direction,
-    );
-    canvas.drawPath(area, comicFillPaint(wash));
-    final tone = this.tone;
-    if (screen == null || tone == null || tone.a <= 0) return;
-    screen!.paintPath(
-      canvas,
-      area,
-      tone,
-      dpr: dpr,
-      pitch: _hoverPitch,
-      radius: _hoverDot,
-    );
-  }
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    drawn.getOuterPath(Offset.zero & size, textDirection: direction),
+    comicFillPaint(wash),
+  );
 
   @override
   bool shouldRepaint(_WashPainter o) =>
-      o.wash != wash ||
-      o.drawn != drawn ||
-      o.direction != direction ||
-      o.screen != screen ||
-      o.tone != tone ||
-      o.dpr != dpr;
+      o.wash != wash || o.drawn != drawn || o.direction != direction;
 }
 
 /// The print a focused part pops off where it cannot lift (a row edge to edge in its list, [ComicPopInside]): a band
