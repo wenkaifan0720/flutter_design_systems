@@ -13,6 +13,11 @@
   nothing showed.
 - In the date range picker the keyboard's day wears the double rule under its round, as a focused day does in the
   calendar. It was drawn with a ring, which today wears already, so with the keys on today nothing showed.
+- The calendar's days are one stop for the keyboard, as the range picker's months are: the arrow keys move the
+  keyboard's day (Home and End to the week's ends, Page Up and Page Down by a month), which wears the double rule
+  under its round, and Enter or Space picks it. Before, every day was a Tab stop of its own and the arrow keys moved
+  nothing. A day's node still says its date, that it is a button and whether it is chosen.
+- A held date picker's days say they are disabled and take no press. They said they could be pressed, and did nothing.
 - On the web the slider shows its own cursor from the start. The browser's arrow showed over it until a part had
   been focused once.
 - On the web a Tab onto the slider shows its double rule. The slider's node now says the focus and takes it; before,

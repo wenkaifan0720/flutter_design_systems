@@ -73,7 +73,9 @@ enum LedgerDatePickerPresentation {
 /// opens with no day struck and its Done keeps it unset until a day is
 /// picked; with [onClear], a chosen date's sheet offers Clear beside Done.
 /// Each wheel is an adjustable value for a screen reader, and each day a
-/// button named by its full date.
+/// button named by its full date. The month's days are one stop for the
+/// keyboard: the arrow keys move its day (Home and End to the week's ends,
+/// Page Up and Page Down by a month), and Enter or Space picks it.
 ///
 /// ```dart
 /// LedgerDatePicker(labelText: 'Due', value: due, mode: LedgerDatePickerMode.dateAndTime, onChanged: setDue)
@@ -289,6 +291,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
               today: widget.currentDate,
               first: widget.firstDate,
               last: widget.lastDate,
+              live: live,
               onPick: (day) => _set(
                 DateTime(
                   day.year,
@@ -440,9 +443,6 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
   static const double _gap = 12;
   static const double _lineGap = 6;
 }
-
-bool _same(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
 
 /// The picker's days, months, clock and figures in the reader's language, as
 /// [LedgerFormat] writes them from ui_core's [RawWidgetsLocalizations]: its
@@ -604,7 +604,9 @@ class _Pill extends StatelessWidget {
 }
 
 /// The month on the page: its name and the ringed arrows, the weekdays, the
-/// days in rows of seven, the double rule under them.
+/// days in rows of seven, the double rule under them. It stands on ui_core's
+/// calendar, as the range picker's months do: the days are one stop for the
+/// keyboard, whose arrows move its day and whose Enter or Space picks it.
 class _Calendar extends StatefulWidget {
   const _Calendar({
     required this.value,
@@ -612,6 +614,7 @@ class _Calendar extends StatefulWidget {
     required this.today,
     required this.first,
     required this.last,
+    required this.live,
     required this.onPick,
     this.style,
   });
@@ -623,6 +626,9 @@ class _Calendar extends StatefulWidget {
   final DateTime? today;
   final DateTime? first;
   final DateTime? last;
+
+  /// Whether a day can be picked; a held picker's days take no press.
+  final bool live;
   final ValueChanged<DateTime> onPick;
 
   // The picker's style, over `components.calendar`: each day's mark.
@@ -633,20 +639,59 @@ class _Calendar extends StatefulWidget {
 }
 
 class _CalendarState extends State<_Calendar> {
-  late DateTime _month = DateTime(widget.value.year, widget.value.month);
+  late RawCalendarController _controller = _make();
+
+  DateTime? get _chosen => widget.chosen ? _day(widget.value) : null;
+
+  // The month opens on the value, which is where the keyboard's day starts;
+  // the day is struck only when it is chosen.
+  RawCalendarController _make() {
+    final first = _day(widget.first ?? _earliest);
+    final last = _day(widget.last ?? _latest);
+    return RawCalendarController(
+      firstDate: first,
+      lastDate: last.isBefore(first) ? first : last,
+      selectedDate: _chosen,
+      initialMonth: widget.value,
+      // Nothing here reads the clock: a day is ringed only when one is given.
+      currentDate: widget.today ?? widget.value,
+      selectable: widget.live ? null : (_) => false,
+    );
+  }
 
   @override
   void didUpdateWidget(_Calendar old) {
     super.didUpdateWidget(old);
-    // A value that moves to another month brings the calendar with it.
-    if (old.value.year != widget.value.year ||
-        old.value.month != widget.value.month) {
-      _month = DateTime(widget.value.year, widget.value.month);
+    // A day chosen elsewhere brings the calendar with it; one picked here is
+    // already the controller's, and leaves the shown month where it is.
+    if (_controller.selectedDate != _chosen ||
+        old.first != widget.first ||
+        old.last != widget.last ||
+        old.today != widget.today ||
+        old.live != widget.live) {
+      _renew();
     }
   }
 
-  void _step(int by) =>
-      setState(() => _month = DateTime(_month.year, _month.month + by));
+  void _renew() {
+    _controller.dispose();
+    _controller = _make();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _picked(DateTime day) {
+    widget.onPick(day);
+    // The picker shows its owner's day: where the owner kept its own, the
+    // struck day goes back to it once the owner has had its say.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.selectedDate != _chosen) setState(_renew);
+    });
+  }
 
   bool _inRange(DateTime d) =>
       (widget.first == null || !d.isBefore(_day(widget.first!))) &&
@@ -656,110 +701,139 @@ class _CalendarState extends State<_Calendar> {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final dates = _Dates.of(context);
-    final first = widget.first;
-    final last = widget.last;
-    final canBack =
-        first == null ||
-        !DateTime(_month.year, _month.month, 0).isBefore(_day(first));
-    final canOn =
-        last == null ||
-        !DateTime(_month.year, _month.month + 1).isAfter(_day(last));
-    final lead = _month.weekday - 1;
-    final length = DateTime(_month.year, _month.month + 1, 0).day;
-    final rows = ((lead + length) / 7).ceil();
+    final words = RawWidgetsLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          spacing: _arrowGap,
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                liveRegion: true,
-                // The month's name wraps at the reader's larger text, never
-                // cut short.
-                child: Text(
-                  dates.month(_month),
-                  style: t.barTitle.colored(t.textPrimary),
-                ),
-              ),
-            ),
-            LedgerIconButton.outlined(
-              const LedgerRoleGlyph(
-                RawGlyph.chevronStart,
-                LucideIcons.chevronLeft,
-              ),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .previousMonthTooltip,
-              size: LedgerIconButtonSize.small,
-              // Both on the reading end, so the last stands on the keyline.
-              tapAlignment: AlignmentDirectional.centerEnd,
-              onPressed: canBack ? () => _step(-1) : null,
-            ),
-            LedgerIconButton.outlined(
-              const LedgerRoleGlyph(
-                RawGlyph.chevronEnd,
-                LucideIcons.chevronRight,
-              ),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .nextMonthTooltip,
-              size: LedgerIconButtonSize.small,
-              tapAlignment: AlignmentDirectional.centerEnd,
-              onPressed: canOn ? () => _step(1) : null,
-            ),
-          ],
-        ),
-        const SizedBox(height: _headFoot),
-        ExcludeSemantics(
-          child: Row(
-            children: [
-              for (
-                var weekday = DateTime.monday;
-                weekday <= DateTime.sunday;
-                weekday++
-              )
+        RawCalendarDatePicker(
+          controller: _controller,
+          // Weeks start on Monday, and a month shows its own days alone.
+          firstWeekday: DateTime.monday,
+          showOutsideDays: false,
+          onChanged: _picked,
+          monthLabel: dates.month,
+          dayLabel: dates.longDay,
+          weekdayLabel: dates.weekdayHead,
+          headerBuilder: (context, header) => Padding(
+            padding: const EdgeInsets.only(bottom: _headFoot),
+            child: Row(
+              spacing: _arrowGap,
+              children: [
                 Expanded(
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        dates.weekdayHead(weekday),
-                        maxLines: 1,
-                        style: t.tag.colored(t.textTertiary),
-                      ),
+                  child: Semantics(
+                    header: true,
+                    liveRegion: true,
+                    // The month's name wraps at the reader's larger text,
+                    // never cut short.
+                    child: Text(
+                      header.label,
+                      style: t.barTitle.colored(t.textPrimary),
                     ),
                   ),
                 ),
-            ],
+                LedgerIconButton.outlined(
+                  const LedgerRoleGlyph(
+                    RawGlyph.chevronStart,
+                    LucideIcons.chevronLeft,
+                  ),
+                  semanticLabel: words.previousMonthTooltip,
+                  size: LedgerIconButtonSize.small,
+                  // Both on the reading end, so the last stands on the
+                  // keyline.
+                  tapAlignment: AlignmentDirectional.centerEnd,
+                  onPressed: header.previous,
+                ),
+                LedgerIconButton.outlined(
+                  const LedgerRoleGlyph(
+                    RawGlyph.chevronEnd,
+                    LucideIcons.chevronRight,
+                  ),
+                  semanticLabel: words.nextMonthTooltip,
+                  size: LedgerIconButtonSize.small,
+                  tapAlignment: AlignmentDirectional.centerEnd,
+                  onPressed: header.next,
+                ),
+              ],
+            ),
+          ),
+          weekdayBuilder: (context, weekday, label) => Padding(
+            padding: const EdgeInsets.only(bottom: _weekFoot),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: t.tag.colored(t.textTertiary),
+                ),
+              ),
+            ),
+          ),
+          dayBuilder: (context, day, states) => _CalendarDay(
+            day: day,
+            states: states,
+            figure: dates.figure(day.date.day),
+            open: _inRange(day.date),
+            ringed: widget.today != null && day.isToday,
+            style: widget.style,
           ),
         ),
-        const SizedBox(height: _weekFoot),
-        for (var r = 0; r < rows; r++)
-          Row(
-            children: [
-              for (var c = 0; c < 7; c++)
-                Expanded(child: _cell(t, dates, r * 7 + c - lead + 1, length)),
-            ],
-          ),
         const SizedBox(height: _ruleTop),
         ledgerTotalRule(t),
       ],
     );
   }
 
-  Widget _cell(LedgerThemeData t, _Dates dates, int n, int length) {
-    final floor = RawTapTargets.of(context).sizeOn().height;
-    if (n < 1 || n > length) return SizedBox(height: floor);
-    final d = DateTime(_month.year, _month.month, n);
-    final chosen = widget.chosen && _same(d, widget.value);
-    final ringed = widget.today != null && _same(d, widget.today!);
-    final open = _inRange(d);
+  // With no bound given the months run on either way.
+  static final DateTime _earliest = DateTime(1);
+  static final DateTime _latest = DateTime(9999, 12, 31);
+
+  // The head stands 12 over the weekdays, the arrows 8 apart.
+  static const double _arrowGap = 8;
+  static const double _headFoot = 12;
+  static const double _weekFoot = 4;
+  static const double _ruleTop = 8;
+}
+
+/// One day of the month: its figure in the mono in a 36 mark, in a cell at
+/// the tap floor. The chosen day is struck on the text colour and today is
+/// ringed; a pointer, a press and the keyboard's day are said as a pressable
+/// says them ([LedgerStateSurface]): the impression, and the double rule
+/// under the round.
+class _CalendarDay extends StatelessWidget {
+  const _CalendarDay({
+    required this.day,
+    required this.states,
+    required this.figure,
+    required this.open,
+    required this.ringed,
+    this.style,
+  });
+
+  final RawCalendarDayDetails day;
+  final Set<WidgetState> states;
+
+  /// The day's number in the reader's digits.
+  final String figure;
+
+  /// Whether the day is inside the picker's bounds; outside them it is faint.
+  final bool open;
+
+  /// Whether it is today, ringed.
+  final bool ringed;
+
+  // The picker's style, over `components.calendar`: each day's mark.
+  final LedgerStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final chosen = day.selected;
     return LayoutBuilder(
       builder: (context, box) {
         final so = LedgerStyleOf(
-          [widget.style, t.components.calendar],
+          [style, t.components.calendar],
           {if (chosen) WidgetState.selected, if (!open) WidgetState.disabled},
         );
         final box0 = so.sized(
@@ -790,28 +864,26 @@ class _CalendarState extends State<_Calendar> {
           ),
         );
         return SizedBox(
-          height: math.max(floor, box0.minHeight + 4),
+          height: math.max(
+            (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn()).height,
+            box0.minHeight + 4,
+          ),
           child: Center(
-            child: RawTapTargetPadding(
-              minSize: so.tapTargetSize,
-              child: LedgerPressable(
-                onTap: open ? () => widget.onPick(d) : null,
-                semanticLabel: dates.longDay(d),
-                selected: chosen,
-                borderRadius:
-                    face.decoration.borderRadius ??
-                    BorderRadius.circular(mark / 2),
-                child: Container(
-                  constraints: box0,
-                  alignment: Alignment.center,
-                  decoration: face.decoration,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      dates.figure(n),
-                      maxLines: 1,
-                      style: so.textStyleIn(t.amount, face.foregroundColor),
-                    ),
+            child: LedgerStateSurface(
+              states: states,
+              borderRadius:
+                  face.decoration.borderRadius ??
+                  BorderRadius.circular(mark / 2),
+              child: Container(
+                constraints: box0,
+                alignment: Alignment.center,
+                decoration: face.decoration,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    figure,
+                    maxLines: 1,
+                    style: so.textStyleIn(t.amount, face.foregroundColor),
                   ),
                 ),
               ),
@@ -822,13 +894,7 @@ class _CalendarState extends State<_Calendar> {
     );
   }
 
-  // A day's cell is
-  // the tap floor's target round a 36 mark, the head 12 over the weekdays.
   static const double _ring = 1.25;
-  static const double _arrowGap = 8;
-  static const double _headFoot = 12;
-  static const double _weekFoot = 4;
-  static const double _ruleTop = 8;
 }
 
 /// The time of day as wheels: the hour, the minute and (on the twelve hour
