@@ -6,6 +6,9 @@
 - An `ExpressivePageDots` that takes taps answers the pointer and the keyboard. The dot under the pointer wears
   the hover state layer, deeper while held; Tab stops on the dots with the focus ring round them, and the arrow keys
   step a page (Home and End go to the ends). On the web the dots were already a Tab stop, one that showed nothing.
+- An `ExpressiveScrollField` shows the focus its first Tab brings, and an `ExpressiveTooltip` opens for it,
+  whatever came before. After a pointer's press on a page since left, on a page with no other control, each missed
+  the key that brought the focus: the wheel drew no ring and the tooltip stayed shut until the next key.
 
 ## 5.0.1
 

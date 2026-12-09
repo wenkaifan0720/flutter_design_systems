@@ -5272,12 +5272,20 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
   late PageController _controller = _make();
 
   /// Whether the keyboard drives: the ring shows for its focus alone, as
-  /// ui_core's own parts show theirs (after a key, not after a press).
-  late final RawFocusShown _focusShown = RawFocusShown((_) {
-    if (mounted) setState(() {});
-  });
+  /// ui_core's own parts show theirs (after a key, not after a press). Made
+  /// with the wheel, not at its first focus: it hears which input came last
+  /// from then on, the key that brings the focus too.
+  late final RawFocusShown _focusShown;
 
   bool get _keyboard => _focusShown.value;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusShown = RawFocusShown((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   int get _pageCount => widget._looping ? _pages : widget.itemCount;
 

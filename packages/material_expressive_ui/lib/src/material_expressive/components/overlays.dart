@@ -1507,8 +1507,9 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
 
   // Whether the anchor shows its focus, as ui_core's own parts decide it:
   // after a key, not after a pointer's press. The keyboard's focus opens the
-  // tooltip.
-  late final RawFocusShown _focusShown = RawFocusShown(_focusShownChanged);
+  // tooltip. Made with the tooltip, not at the anchor's first focus: it hears
+  // which input came last from then on, the key that brings the focus too.
+  late final RawFocusShown _focusShown;
 
   void _focusChanged(bool focused) {
     _focused = focused;
@@ -1527,6 +1528,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   @override
   void initState() {
     super.initState();
+    _focusShown = RawFocusShown(_focusShownChanged);
     _listen();
   }
 
