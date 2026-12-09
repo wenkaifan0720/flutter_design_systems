@@ -11,6 +11,8 @@ import 'feedback.dart' show BrutalSpinner;
 import 'menu.dart';
 import 'options.dart';
 import 'shared/state_rule.dart';
+import 'shared/keyed_row.dart';
+import 'shared/pointer_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -229,6 +231,12 @@ class BrutalButton extends StatelessWidget {
         );
         final face = _face(theme, states);
         final text = _kind == _ButtonKind.text;
+        // Held down, a text button turns over: its rule rises behind its
+        // words, which take the other ink.
+        final held =
+            text &&
+            states.contains(WidgetState.pressed) &&
+            !states.contains(WidgetState.disabled);
         final padding =
             layered.padding(Directionality.of(context)) ??
             (text
@@ -241,7 +249,11 @@ class BrutalButton extends StatelessWidget {
           // The face's words: the label's own colour is ink, which on
           // signal by night would be light words on orange.
           style: theme.textTheme.label
-              .copyWith(color: face.foreground)
+              .copyWith(
+                color: held
+                    ? theme.colors.onColor(face.foreground)
+                    : face.foreground,
+              )
               .merge(layered.textStyle),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -272,7 +284,7 @@ class BrutalButton extends StatelessWidget {
                   ? _Underlined(
                       color: face.foreground,
                       width: theme.borderWidth,
-                      pressed: states.contains(WidgetState.pressed),
+                      press: brutalTravel(states),
                       child: words,
                     )
                   : words,
@@ -431,25 +443,29 @@ BrutalSurfaceDecoration _buttonFace(
       foreground:
           layered.foregroundColor ?? (given == null ? words : c.onColor(given)),
       shadow: theme.shadowColor,
-      travel: pressed ? 1 : 0,
+      // Half way into its shadow under a pointer; a press takes it home.
+      travel: brutalTravel(states),
       focus: focus,
     ),
   );
 }
 
-/// A text button's words over its rule: 2 px at rest, 4 px under a press,
-/// on the look's press spring.
+/// A text button's words over its rule: 2 px at rest and 4 px under a
+/// pointer; under a press it rises behind the words, a plate a little wider
+/// than they are. It moves on the look's press spring.
 class _Underlined extends StatefulWidget {
   const _Underlined({
     required this.color,
     required this.width,
-    required this.pressed,
+    required this.press,
     required this.child,
   });
 
   final Color color;
   final double width;
-  final bool pressed;
+
+  // How far into a press: 0 at rest, a half under a pointer, 1 held.
+  final double press;
   final Widget child;
 
   @override
@@ -459,17 +475,14 @@ class _Underlined extends StatefulWidget {
 class _UnderlinedState extends State<_Underlined>
     with SingleTickerProviderStateMixin {
   late final AnimationController _press = AnimationController(vsync: this)
-    ..value = widget.pressed ? 1 : 0;
+    ..value = widget.press;
 
   @override
   void didUpdateWidget(_Underlined old) {
     super.didUpdateWidget(old);
-    if (old.pressed != widget.pressed) {
-      BrutalTheme.of(context).motion.press.drive(
-        _press,
-        widget.pressed ? 1 : 0,
-        mode: RawMotionScope.of(context),
-      );
+    if (old.press != widget.press) {
+      BrutalTheme.of(context).motion.press
+          .drive(_press, widget.press, mode: RawMotionScope.of(context));
     }
   }
 
@@ -481,7 +494,7 @@ class _UnderlinedState extends State<_Underlined>
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: _RulePainter(_press, widget.color, widget.width),
+    painter: _RulePainter(_press, widget.color, widget.width),
     child: Padding(
       padding: const EdgeInsets.only(bottom: BrutalSpacing.tight),
       child: widget.child,
@@ -498,9 +511,20 @@ class _RulePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final height = width + width * press.value;
+    // To half way the rule doubles; from there it rises to the words' top
+    // and reaches past them at each side.
+    final rise = ((press.value - 0.5) * 2).clamp(0.0, 1.0);
+    final height = rise > 0
+        ? 2 * width + (size.height - 2 * width) * rise
+        : width + width * 2 * press.value.clamp(0.0, 0.5);
+    final reach = BrutalSpacing.tight * rise;
     canvas.drawRect(
-      Rect.fromLTWH(0, size.height - height, size.width, height),
+      Rect.fromLTRB(
+        -reach,
+        size.height - height,
+        size.width + reach,
+        size.height,
+      ),
       Paint()..color = color,
     );
   }
@@ -631,7 +655,7 @@ class BrutalIconButton extends StatelessWidget {
             shadow: plain || disabled
                 ? theme.shadowColor.withValues(alpha: 0)
                 : theme.shadowColor,
-            travel: !plain && pressed ? 1 : 0,
+            travel: plain ? 0 : brutalTravel(states),
             focus: focus,
             borderWidth: plain ? 0 : null,
           ),
@@ -644,11 +668,21 @@ class BrutalIconButton extends StatelessWidget {
             size: layered.sizeOf(Size.square(side)),
             child: AnimatedBrutalSurface(
               decoration: face,
-              child: Align(
-                alignment: layered.alignment ?? Alignment.center,
-                child: IconTheme.merge(
-                  data: IconThemeData(size: layered.iconSize ?? 20),
-                  child: icon,
+              // A plain key has no shadow to slide into: under a pointer
+              // it takes a cell's rule.
+              child: CustomPaint(
+                foregroundPainter:
+                    plain &&
+                        brutalPointed(states) &&
+                        !states.contains(WidgetState.focused)
+                    ? BrutalKeyedRowPainter(face.foreground)
+                    : null,
+                child: Align(
+                  alignment: layered.alignment ?? Alignment.center,
+                  child: IconTheme.merge(
+                    data: IconThemeData(size: layered.iconSize ?? 20),
+                    child: icon,
+                  ),
                 ),
               ),
             ),
@@ -1026,9 +1060,9 @@ class BrutalFloatingButton extends StatelessWidget {
 void _stay() {}
 
 /// Brutal's state tones, for [BrutalButton.styleFrom]: a surface and its text
-/// are their colours in every enabled state (a press sinks the surface into its
-/// shadow and focus marks it, so neither tints it, and a hover tint is a
-/// desktop's, not Brutal's); disabled, both fade to 38 %.
+/// are their colours in every enabled state (a pointer slides the surface
+/// half way into its shadow, a press sinks it home and focus marks it, so
+/// none of them tints it); disabled, both fade to 38 %.
 ///
 /// ```dart
 /// RawStyle.from(backgroundColor: const Color(0xFFFFD23F), tones: const BrutalStateTones())

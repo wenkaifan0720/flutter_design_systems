@@ -130,6 +130,10 @@ Every value Brutal draws is open.
 - **Forms.** Brutal has no form widget of its own: ui_core's `RawForm` checks every field's `validator` on submit, as
   Flutter's `Form` does with `TextFormField`.
 - **Keyboard and focus.** Every control reports its role, label, value and state.
+- **Pointer.** Under a mouse pointer a part on a hard shadow slides half way into it, and the press takes it home. A
+  flat part's rule goes heavy: a field, a chip or a checkbox takes a second rule round it, and a segment, a row or a
+  day takes a rule inside its edges, as a menu's row does. Nothing is tinted: Brutal has two inks, and a held part
+  turns them over.
 - **Touch and motion.** Every control takes at least 40 by 40, for a finger and a pointer alike (ui_core's minimum); a
   `RawTapTargetScope` above the theme sets an app's own.
 - **Languages and right to left.** Under a right-to-left language rows, fields, menus, charts and navigation turn, the

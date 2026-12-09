@@ -19,6 +19,7 @@ import 'feedback.dart';
 import 'lists.dart';
 import 'menu.dart';
 import 'shared/group_clip.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/drop_mark.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyph_slot.dart';
@@ -93,9 +94,11 @@ class BrutalFieldButton extends StatelessWidget {
           return SizedBox.square(
             dimension: own.squareOf(32),
             child: CustomPaint(
-              foregroundPainter: states.contains(WidgetState.focused)
-                  ? BrutalInsetFocusPainter(pressed ? c.paper : c.foreground)
-                  : null,
+              foregroundPainter: brutalCellMark(
+                states,
+                focus: pressed ? c.paper : c.foreground,
+                ink: glyph,
+              ),
               child: ColoredBox(
                 color: pressed
                     ? c.foreground
@@ -839,7 +842,8 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
         isError: widget.errorText != null,
         // Its sizes hold the box.
         builder: (context, states, child) => rest.constrain(
-          AnimatedBrutalSurface(
+          BrutalRuledSurface(
+            states: states,
             motion: BrutalTheme.of(context).motion.color,
             decoration: rest.form(
               BrutalSurfaceDecoration(
@@ -1816,6 +1820,9 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
   final _focus = FocusNode();
   final _box = GlobalKey();
 
+  // Whether a pointer rests on the box.
+  bool _pointed = false;
+
   @override
   void initState() {
     super.initState();
@@ -1872,6 +1879,8 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
           semanticLabel: widget.labelText,
           layoutBuilder: (context, tags, field) => MouseRegion(
             cursor: SystemMouseCursors.text,
+            onEnter: (_) => setState(() => _pointed = true),
+            onExit: (_) => setState(() => _pointed = false),
             // A press anywhere in the box focuses the entry: the pointer's
             // convenience, no button to a screen reader, which focuses the
             // entry itself.
@@ -1879,8 +1888,12 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
               onTap: widget.enabled ? _focus.requestFocus : null,
-              child: AnimatedBrutalSurface(
+              child: BrutalRuledSurface(
                 key: _box,
+                states: {
+                  if (!widget.enabled) WidgetState.disabled,
+                  if (_pointed) WidgetState.hovered,
+                },
                 motion: BrutalTheme.of(context).motion.color,
                 decoration: layered.form(
                   BrutalSurfaceDecoration(

@@ -14,6 +14,7 @@ import 'lists.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/pointer_rule.dart';
 
 import 'shared/glyph_slot.dart';
 
@@ -150,9 +151,11 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                         ),
                       ),
                 child: CustomPaint(
-                  foregroundPainter: states.contains(WidgetState.focused)
-                      ? BrutalInsetFocusPainter(ink)
-                      : null,
+                  foregroundPainter: brutalCellMark(
+                    states,
+                    focus: ink,
+                    ink: ink,
+                  ),
                   child: ConstrainedBox(
                     constraints: layered.boxOf(
                       BoxConstraints(

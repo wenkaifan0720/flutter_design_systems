@@ -14,6 +14,7 @@ import 'button.dart';
 import 'lists.dart';
 import 'localizations.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/ruled_cells.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -126,13 +127,13 @@ class _CellFace extends StatelessWidget {
         ),
       ),
       child: CustomPaint(
-        foregroundPainter: states.contains(WidgetState.focused)
-            ? BrutalInsetFocusPainter(
-                theme.focusColorOn(
-                  lit ? (layered.backgroundColor ?? c.foreground) : c.surface,
-                ),
-              )
-            : null,
+        foregroundPainter: brutalCellMark(
+          states,
+          focus: theme.focusColorOn(
+            lit ? (layered.backgroundColor ?? c.foreground) : c.surface,
+          ),
+          ink: words,
+        ),
         child: builder(context, words, lit, layered),
       ),
     );
@@ -1547,13 +1548,13 @@ class _BrutalTabBarState extends State<BrutalTabBar>
           ),
         ),
         child: CustomPaint(
-          foregroundPainter: states.contains(WidgetState.focused)
-              ? BrutalInsetFocusPainter(
-                  theme.focusColorOn(
-                    details.selection > 0 ? c.foreground : c.surface,
-                  ),
-                )
-              : null,
+          foregroundPainter: brutalCellMark(
+            states,
+            focus: theme.focusColorOn(
+              details.selection > 0 ? c.foreground : c.surface,
+            ),
+            ink: words,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'collections.dart' show BrutalSwipeRow;
 import 'shared/row_inset.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/ruled_column.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -387,14 +388,13 @@ class BrutalListTile extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: BrutalRowInset.of(context)),
           child: CustomPaint(
-            foregroundPainter: states.contains(WidgetState.focused)
-                ? BrutalInsetFocusPainter(
-                    theme.focusColorOn(
-                      layered.backgroundColor ??
-                          (lit ? c.foreground : c.surface),
-                    ),
-                  )
-                : null,
+            foregroundPainter: brutalCellMark(
+              states,
+              focus: theme.focusColorOn(
+                layered.backgroundColor ?? (lit ? c.foreground : c.surface),
+              ),
+              ink: ink,
+            ),
             child: ConstrainedBox(
               constraints: layered.boxOf(
                 BoxConstraints(

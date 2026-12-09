@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/glyph_slot.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -187,9 +188,11 @@ class BrutalButtonGroup extends StatelessWidget {
                 ),
               ),
               child: CustomPaint(
-                foregroundPainter: states.contains(WidgetState.focused)
-                    ? BrutalInsetFocusPainter(lit ? c.paper : c.foreground)
-                    : null,
+                foregroundPainter: brutalCellMark(
+                  states,
+                  focus: lit ? c.paper : c.foreground,
+                  ink: words,
+                ),
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
@@ -396,9 +399,11 @@ class BrutalToggleGroup<T> extends StatelessWidget {
                     ),
                   ),
                   child: CustomPaint(
-                    foregroundPainter: states.contains(WidgetState.focused)
-                        ? BrutalInsetFocusPainter(lit ? c.paper : c.foreground)
-                        : null,
+                    foregroundPainter: brutalCellMark(
+                      states,
+                      focus: lit ? c.paper : c.foreground,
+                      ink: words,
+                    ),
                     child: Center(
                       widthFactor: 1,
                       child: icon != null
@@ -550,7 +555,9 @@ class BrutalLink extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   decoration: TextDecoration.underline,
                   decorationColor: words,
-                  decorationThickness: theme.borderWidth,
+                  // Under a pointer its rule goes heavy.
+                  decorationThickness:
+                      theme.borderWidth * (brutalPointed(states) ? 2 : 1),
                 ),
               ),
               (w, s) => Text(w, style: s),

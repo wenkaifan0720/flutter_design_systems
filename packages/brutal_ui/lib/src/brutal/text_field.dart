@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/field_frame.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -426,6 +427,8 @@ class BrutalTextField extends StatefulWidget {
 }
 
 class _BrutalTextFieldState extends State<BrutalTextField> {
+  // Whether a pointer rests on the box.
+  bool _pointed = false;
   // An error given as a widget marks the box as its words would.
   String? get _errorWords =>
       widget.error == null ? null : brutalTextOf(widget.error) ?? '';
@@ -607,10 +610,13 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
           cursor: widget.enabled
               ? SystemMouseCursors.text
               : SystemMouseCursors.basic,
+          onEnter: (_) => setState(() => _pointed = true),
+          onExit: (_) => setState(() => _pointed = false),
           child: Stack(
             children: [
               Positioned.fill(
-                child: AnimatedBrutalSurface(
+                child: BrutalRuledSurface(
+                  states: {...states, if (_pointed) WidgetState.hovered},
                   decoration: face,
                   motion: BrutalTheme.of(context).motion.color,
                   child: const SizedBox.expand(),

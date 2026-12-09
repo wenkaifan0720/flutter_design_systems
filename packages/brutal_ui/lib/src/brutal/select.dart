@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/group_clip.dart';
+import 'shared/pointer_rule.dart';
 import 'shared/drop_mark.dart';
 import 'shared/field_frame.dart';
 import 'shared/keep_in_view.dart';
@@ -241,7 +242,8 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
           final held = enabled && states.contains(WidgetState.pressed);
           return ConstrainedBox(
             constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
-            child: AnimatedBrutalSurface(
+            child: BrutalRuledSurface(
+              states: states,
               motion: BrutalTheme.of(context).motion.color,
               decoration: layered.form(
                 BrutalSurfaceDecoration(
