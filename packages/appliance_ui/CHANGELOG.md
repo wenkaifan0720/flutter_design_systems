@@ -1,3 +1,14 @@
+## 5.0.1
+
+- A tab or a segment the keyboard's focus is on lights its bezel whether it is the chosen one or not, and a fader's
+  cap (a slider's, each of a range's) lights its rim. Only the tab's lamp or the cap's index line took the focus
+  colour before, too small a light to find.
+- A menu's command is lit under the pointer as it is under the arrow keys, its legend underlined and its row backlit.
+  Under the pointer its line barely showed.
+- A page lamp held down sinks its seat and warms (`AppliancePageDots` with `onChanged`, a carousel's lamps), and a
+  knob's legend held down prints as the chosen one does. Neither answered a press.
+- The README says plainly that Appliance's keys have no hover: the hand cursor is the pointer's feedback.
+
 ## 5.0.0
 
 Appliance on ui_core alone, without Material: appliance_ui no longer depends on material_ui or cupertino_ui,

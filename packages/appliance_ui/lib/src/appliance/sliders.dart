@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
 import 'material.dart';
+import 'shared/control_light.dart';
 import 'shared/slot.dart';
 import 'shared/spring_value.dart';
 import 'theme.dart';
@@ -145,6 +146,13 @@ class _Cap extends StatelessWidget {
                     : 0,
               )
             : c.textDisabled,
+        // The cap the keys are on lights its rim, as a key's does: its
+        // index line alone is too thin a light to find.
+        focus: c.focus.withValues(
+          alpha: enabled && focused
+              ? applianceControlLight(const {WidgetState.focused})
+              : 0,
+        ),
       ),
       colors: c,
     );
@@ -757,6 +765,14 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
   // until it lets go, as ui_core's RawRangeSlider holds grabbing.
   bool _turning = false;
 
+  // The legend a press is held on: it prints as the chosen one does until
+  // the press lets go, when the dial turns to it.
+  int? _held;
+
+  void _hold(int? i) {
+    if (_held != i) setState(() => _held = i);
+  }
+
   void _turn(bool on) {
     if (_turning != on) setState(() => _turning = on);
   }
@@ -821,6 +837,9 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                 cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  onTapDown: enabled ? (_) => _hold(i) : null,
+                  onTapUp: enabled ? (_) => _hold(null) : null,
+                  onTapCancel: enabled ? () => _hold(null) : null,
                   onTap: enabled ? () => _go(i) : null,
                   child: Align(
                     alignment: math.cos(_angleOf(i)) > 0
@@ -836,10 +855,10 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                               .copyWith(
                                 color: !enabled
                                     ? c.textDisabled
-                                    : i == _index
+                                    : i == _index || i == _held
                                     ? look.foregroundColor ?? c.text
                                     : c.textMuted,
-                                fontWeight: i == _index
+                                fontWeight: i == _index || i == _held
                                     ? FontWeight.w600
                                     : null,
                               ),

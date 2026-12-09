@@ -132,6 +132,10 @@ Every value Appliance draws is open.
 - **Dialogs and toasts.** `showApplianceDialog` completes with the answer the dialog pops with.
 - **Keyboard and focus.** Tab reaches each control, the arrow keys move between tabs, rail destinations and a slider's
   steps, and Escape closes menus and dialogs.
+- **Pointer.** Appliance's keys have no hover. A real key doesn't answer a finger held over it, so a pointer resting on
+  a key, a switch, a tab or a chip changes nothing a person would notice (its lamp or its rim warms by a trace): the
+  hand cursor is what says the part can be pressed. An open list is the exception: a menu's commands and a select's
+  options light the row the pointer or the arrow keys are on.
 - **Touch.** Controls stand at the theme's tap targets (`ApplianceThemeData.tapTargets`, ui_core's 40 by 40 for a
   finger unless given), or at an app's `RawTapTargetScope`.
 - **Languages and right to left.** Under a right-to-left `Directionality` the navigation, rows, sliders, steppers and

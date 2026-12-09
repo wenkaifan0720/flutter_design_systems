@@ -1459,7 +1459,9 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
           radius: BorderRadius.circular(radius),
           foreground: ink,
           travel: states.contains(WidgetState.pressed) ? 0.6 : 0,
-          focus: applianceLitFocus(c, states, lit: chosen && !disabled),
+          // The position the keys are on lights its bezel, chosen or not:
+          // an unchosen one's lamp alone is too small a light to find.
+          focus: applianceLitFocus(c, states, lit: !disabled),
         ),
         child: Padding(
           padding: stacked
