@@ -21,6 +21,7 @@ import 'internal/barrier_clip.dart';
 import 'internal/gesture_focus.dart';
 import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
+import 'internal/range_cursor.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
 import 'internal/sheet_scroll.dart';
@@ -1370,6 +1371,9 @@ class RawBottomSheetDragHandle extends StatelessWidget {
         builder: (context, states, _) => builder(context, states),
       );
     }
+    // A handle that sizes its sheet says larger and smaller (a read of one
+    // flag after the first).
+    RawRangeCursor.ensure();
     return ListenableBuilder(
       listenable: Listenable.merge([host.changes, host.dragging]),
       builder: (context, _) {

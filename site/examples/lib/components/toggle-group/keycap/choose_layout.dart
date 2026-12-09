@@ -21,6 +21,8 @@ class _ChooseLayoutState extends State<ChooseLayout> {
           KeycapToggleOption(value: 'Grid', label: Text('Grid')),
         ],
         selected: layout,
+        multiSelectionEnabled: false,
+        emptySelectionAllowed: false,
         onSelectionChanged: (next) => setState(() => layout = next),
       ),
       const SizedBox(height: 12),

@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
 
@@ -251,6 +252,7 @@ class _RawColorAreaState extends State<RawColorArea> {
   void initState() {
     super.initState();
     _focus = RawFocusShown((on) => setState(() => _focused = on));
+    RawRangeCursor.ensure();
   }
 
   @override

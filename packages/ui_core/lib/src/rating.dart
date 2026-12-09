@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'haptics.dart';
+import 'internal/range_cursor.dart';
 import 'localizations.dart';
 
 /// One item of a [RawRating], as [RawRating.itemBuilder] paints it.
@@ -256,6 +257,7 @@ class _RawRatingState extends State<RawRating> {
   void initState() {
     super.initState();
     _node.addListener(_rebuild);
+    RawRangeCursor.ensure();
   }
 
   @override
