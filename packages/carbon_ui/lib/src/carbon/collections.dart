@@ -1476,19 +1476,26 @@ class CarbonReorderableList<T extends Object> extends StatelessWidget {
               constraints: carbonConstraints(layered, minHeight: rowHeight),
               child: Row(
                 children: [
-                  reorder.handle(
-                    _Grip(
-                      cursor: layered.mouseCursor,
-                      builder: (context, held) => SizedBox(
-                        width: 48,
-                        height: rowHeight,
-                        child: carbonGlyph(
-                          context,
-                          RawGlyph.dragHandle,
-                          size: layered.iconSize ?? 20,
-                          color:
-                              layered.iconColor ??
-                              (held ? c.textPrimary : c.textSecondary),
+                  // The grip is the row's second Tab stop: Carbon's focus
+                  // border stands inside its box while the keyboard holds it.
+                  reorder.buildHandle(
+                    (context, states, _) => CarbonFocusBorder(
+                      shown: states.contains(WidgetState.focused),
+                      child: _Grip(
+                        cursor: layered.mouseCursor,
+                        builder: (context, held) => SizedBox(
+                          width: 48,
+                          height: rowHeight,
+                          child: carbonGlyph(
+                            context,
+                            RawGlyph.dragHandle,
+                            size: layered.iconSize ?? 20,
+                            color:
+                                layered.iconColor ??
+                                (held || states.contains(WidgetState.focused)
+                                    ? c.textPrimary
+                                    : c.textSecondary),
+                          ),
                         ),
                       ),
                     ),

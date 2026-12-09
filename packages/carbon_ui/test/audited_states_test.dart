@@ -4,6 +4,7 @@
 // part that is disabled.
 import 'package:carbon_ui/carbon_parts.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'state_paint.dart';
@@ -277,4 +278,51 @@ void main() {
       );
     });
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      "a reorderable row's grip shows the keys (${brightness.name})",
+      (tester) async {
+        await _show(
+          tester,
+          CarbonReorderableList<String>(
+            items: const ['Park', 'Market'],
+            labelOf: (stop) => stop,
+            onReorder: (from, to) {},
+            itemBuilder: (context, stop) => Text(stop),
+          ),
+          brightness: brightness,
+        );
+        // A row of words has one Tab stop: its grip.
+        final list = find.byType(CarbonReorderableList<String>);
+        final rest = await paintOf(tester, list);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final keyed = (await paintOf(tester, list)).since(rest);
+        // The grip is a small part of the list: its mark, not a share of it.
+        expect(keyed.over24, greaterThan(40), reason: '$keyed');
+      },
+    );
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets("a colour picker's thumbs take the focus outline "
+        '(${brightness.name})', (tester) async {
+      await _show(
+        tester,
+        CarbonColorPicker(value: const Color(0xFF0F62FE), onChanged: (_) {}),
+        brightness: brightness,
+      );
+      final picker = find.byType(CarbonColorPicker);
+      var before = await paintOf(tester, picker);
+      for (final stop in ["the area's thumb", "the hue's thumb"]) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final now = await paintOf(tester, picker);
+        final keyed = now.since(before);
+        expect(keyed.over24, greaterThan(40), reason: '$stop $keyed');
+        before = now;
+      }
+    });
+  }
 }

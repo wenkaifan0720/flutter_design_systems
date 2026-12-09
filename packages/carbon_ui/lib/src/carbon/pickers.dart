@@ -1248,7 +1248,13 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
               fill: fill,
               edge: c.background,
               stroke: 2,
-              shadows: [BoxShadow(color: c.textPrimary, spreadRadius: 1)],
+              // Held by the keyboard its hairline becomes Carbon's focus
+              // outline: 2 px of `focus`, the background's ring inside it.
+              shadows: [
+                states.contains(WidgetState.focused)
+                    ? BoxShadow(color: c.focus, spreadRadius: 2)
+                    : BoxShadow(color: c.textPrimary, spreadRadius: 1),
+              ],
             ),
           ),
         ),

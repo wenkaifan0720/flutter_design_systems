@@ -5,6 +5,10 @@
 - A page's dot answers a pointer and a press as a ghost button does: `background-hover`, then `background-active`.
 - A disabled part shows Carbon's not-allowed cursor: buttons, icon buttons, checkboxes, radio buttons, toggles, tabs,
   segments, tiles, rows, menu rows, pagination's and a calendar's keys, sliders and fields. They showed the arrow.
+- The grip of a reorderable list's row takes the focus border while the keyboard holds it. The row's Tab stop showed
+  nothing.
+- A colour picker's thumbs take the focus outline (2 px of `focus`) while the keyboard holds them, and wear their dark
+  hairline at rest. A shadow's spread was not drawn, so neither showed.
 
 ## 5.0.0
 
