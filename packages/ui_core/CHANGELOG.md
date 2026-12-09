@@ -1,3 +1,21 @@
+## 3.3.1
+
+Fixed; nothing breaks, and no API is added. Three faults that show on the web, where the engine turns the semantics
+tree into the page's own elements.
+
+- A slider, a range slider, a split view's divider, a wheel picker, a rating, a colour area, a date or time field's
+  part, a chart and a sheet's drag handle show the cursor they ask for on the web with semantics on. The engine lays
+  an `<input type="range">` over each part that says increase and decrease, and a browser draws its own arrow over an
+  input, so the grab, resize or click cursor under it never showed. ui_core adds one style rule to the page, once,
+  that has those inputs take the cursor of what is under them.
+- A calendar's days no longer tell assistive technology they can be focused. The grid is the one stop and lights the
+  keyboard's day; the days never take the focus. They said they could, and on the web each became a Tab stop of the
+  browser's: past the last stop of the view, or in a popover, Tab landed on a day that nothing focused or lit. A
+  day's node still says its date, that it is a button and whether it is selected, and still takes a press.
+- A `RawNumberField`'s node passes the focus to its entry. The node says increase and decrease, so on the web it is
+  an input of the browser's and a Tab stop of its own: focused there, or by a screen reader, it took nothing, and the
+  field showed no focus. Its node gains the focus action for this.
+
 ## 3.3.0
 
 What the design systems need to leave Material: the platform its parts follow, Flutter's widgets' words without
