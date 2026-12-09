@@ -429,10 +429,14 @@ class CyberdeckSplitButton extends StatelessWidget {
             : (isMain || open || pressed)
             ? c.onFill
             : c.text;
+        // The menu half under the pointer takes the line's ink, as a field's:
+        // seen at night too.
         final edge = off
             ? c.rule
             : (isMain || open || pressed)
             ? c.fillEdge
+            : hovered
+            ? c.line
             : c.edge;
         return RawTapTargetPadding(
           child: CyberdeckPips(

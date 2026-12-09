@@ -130,7 +130,8 @@ class CyberdeckBreadcrumb extends StatelessWidget {
                   item.semanticLabel ?? cyberdeckSemanticLabelOf(item.label),
               builder: (context, states, _) {
                 final focused = states.contains(WidgetState.focused);
-                final hovered = states.contains(WidgetState.hovered);
+                // Under the pointer or a finger: a finger draws no hover.
+                final touched = cyberdeckTouched(states);
                 return RawTapTargetPadding(
                   child: CyberdeckPips(
                     shown: focused,
@@ -145,7 +146,7 @@ class CyberdeckBreadcrumb extends StatelessWidget {
                         caps: true,
                         inherit: false,
                         style: words(
-                          hovered
+                          touched
                               ? c.text
                               : layered.foregroundColor ?? c.lineText,
                         ),
@@ -240,7 +241,7 @@ class CyberdeckPagination extends StatelessWidget {
               final mark = cyberdeckMarkOf(theme, p == page);
               final active = p == page && mark == null;
               final focused = states.contains(WidgetState.focused);
-              final hovered = states.contains(WidgetState.hovered);
+              final touched = !active && cyberdeckTouched(states);
               final rest = cyberdeckMarkedFill(
                 theme,
                 mark != null,
@@ -264,13 +265,18 @@ class CyberdeckPagination extends StatelessWidget {
                             layered,
                             states,
                             rest: rest,
-                            stated: hovered
-                                ? c.text.withValues(alpha: 0.10)
-                                : rest,
+                            stated: cyberdeckTouchedFill(c, states, rest),
                           ),
+                    // Under the pointer or held, the cut box takes the
+                    // line's ink, as a field's: seen at night too, where a
+                    // grey wash barely lifts the chip.
                     edge: cyberdeckStateEdge(
                       layered,
-                      active ? c.fillEdge : c.edge,
+                      active
+                          ? c.fillEdge
+                          : touched
+                          ? c.line
+                          : c.edge,
                     ),
                     width:
                         layered.side?.width ??

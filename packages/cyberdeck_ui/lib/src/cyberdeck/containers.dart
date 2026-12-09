@@ -112,6 +112,7 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
               builder: (context, states, _) {
                 final focused = states.contains(WidgetState.focused);
                 final hovered = states.contains(WidgetState.hovered);
+                final pressed = states.contains(WidgetState.pressed);
                 return RawTapTargetPadding(
                   child: CyberdeckPips(
                     shown: focused,
@@ -119,10 +120,14 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
                     border: border,
                     spec: const CyberdeckPipSpec.cut(10),
                     child: ColoredBox(
+                      // Held, twice the pointer's wash: a finger draws no
+                      // hover.
                       color: cyberdeckOverlay(
                         layered,
                         states,
-                        hovered
+                        pressed
+                            ? c.text.withValues(alpha: 0.12)
+                            : hovered
                             ? c.text.withValues(alpha: 0.06)
                             : c.surface.withValues(alpha: 0),
                       ),
@@ -1297,8 +1302,11 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
         final focused = states.contains(WidgetState.focused);
         final hovered = states.contains(WidgetState.hovered);
         final surface = layered.backgroundColor ?? c.surface;
-        // A wash over the row's own surface, never see-through.
-        final rest = focused
+        // A wash over the row's own surface, never see-through; held, the
+        // deepest (a finger draws no hover).
+        final rest = states.contains(WidgetState.pressed)
+            ? Color.alphaBlend(c.text.withValues(alpha: 0.12), surface)
+            : focused
             ? Color.alphaBlend(c.text.withValues(alpha: 0.08), surface)
             : hovered
             ? Color.alphaBlend(c.text.withValues(alpha: 0.05), surface)
