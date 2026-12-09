@@ -1574,6 +1574,8 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
             decoration: clayMound(
               c,
               chosen ? const {} : details.states,
+              ground: c.well,
+              edge: theme.edge,
               radius: radius,
             ),
             child: Center(

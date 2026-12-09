@@ -171,17 +171,36 @@ class _Seam extends StatelessWidget {
 }
 
 // The face of a part of a slab: bare at rest, a low mound under the
-// pointer, sunk into a dent under a press, a rim under focus.
+// pointer, a soft well pressed in under a press, a rim under focus.
 ClaySurfaceDecoration _dent(
   ClayColors c,
   Set<WidgetState> states,
   double radius,
   Color? on, {
   OutlinedBorder? shape,
-}) => clayMound(c, states, radius: radius, color: on, shape: shape).copyWith(
-  focus: states.contains(WidgetState.focused) ? 1 : 0,
-  focusColor: on == null ? c.focus : c.onColor(on),
-);
+}) {
+  final focus = states.contains(WidgetState.focused) ? 1.0 : 0.0;
+  if (states.contains(WidgetState.pressed)) {
+    final well = ClaySurfaceDecoration.well(
+      c,
+      color: on == null ? null : Color.lerp(on, c.shadeOf(on), 0.12),
+      radius: radius,
+    );
+    return well.copyWith(
+      shape: shape,
+      shadeOpacity: well.shadeOpacity * 1.3,
+      focus: focus,
+      focusColor: on == null ? null : c.onColor(on),
+    );
+  }
+  return clayMound(
+    c,
+    states,
+    radius: radius,
+    color: on,
+    shape: shape,
+  ).copyWith(focus: focus, focusColor: on == null ? c.focus : c.onColor(on));
+}
 
 class _DentKey extends StatelessWidget {
   const _DentKey({
@@ -456,6 +475,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
         // Between the groove's clay and the key's: the white key stays the
         // one that is on.
         color: Color.lerp(groove.color, c.risen, 0.5),
+        ground: groove.color,
         radius: inner,
       );
       final face =

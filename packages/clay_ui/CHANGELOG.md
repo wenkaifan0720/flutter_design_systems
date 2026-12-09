@@ -2,11 +2,12 @@
 
 - The pointer and a press now show plainly on a flat part: a place of the navigation bar, rail or side navigation, a
   tab, a list or table row, a toolbar or toggle key, an accordion's heading, a menu bar's name, a page number and a
-  day. Its clay comes up as a low mound of deeper clay under the pointer and sinks under a press. Before, the pointer left a dent too
-  faint to see, and in the dark theme a press looked the same as the pointer.
+  day. Its clay comes up as a low mound of deeper clay under the pointer, and a press sinks it into a well. Before,
+  the pointer left a dent too faint to see, and in the dark theme a press looked the same as the pointer.
 - A checkbox, a radio, a switch's ball and a page's dot lift under the pointer as a key does, and an empty checkbox or
   radio shows a press: its cup comes up under the pointer and sinks.
-- A segmented button's and a toggle group's other items sink under a press.
+- A segmented button's and a toggle group's other items come up under the pointer and sink into a well under a
+  press.
 - A list row that is a checkbox (`checked:`) with no control at its end draws its tick there. It drew a chevron, as a
   row that opens something does.
 - Page dots: the shown page's dot shows the keys' rim when Tab reaches it.

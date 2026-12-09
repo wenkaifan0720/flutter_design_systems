@@ -465,7 +465,7 @@ class ClayListTile extends StatelessWidget {
             );
       } else {
         // At rest no plate; under the pointer or the keys the row's clay
-        // comes up as a low mound, and a press sinks it into a dent.
+        // comes up as a low mound, and a press sinks it into a well.
         plate = clayMound(c, {
           ...states,
           if (focused) WidgetState.hovered,

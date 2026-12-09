@@ -1262,6 +1262,8 @@ class _Segment<T> extends StatelessWidget {
                 // Between the groove's clay and the thumb's: the white thumb
                 // stays the choice.
                 color: Color.lerp(groove.color, c.risen, 0.5),
+                ground: groove.color,
+                edge: theme.edge,
                 radius: thumb.radius,
                 shape: thumb.shape,
               ),
