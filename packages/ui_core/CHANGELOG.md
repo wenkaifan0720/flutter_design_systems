@@ -17,6 +17,10 @@ of them on the web, where the engine turns the semantics tree into the page's ow
   (`RawFocusShown`) at its first focus, after the key that brought it: on a page where no other part was hearing,
   that Tab went unheard and the slides or the area showed nothing until the next key, and a click's focus could show.
   Both make it as they mount. `RawFocusShown`'s example makes it in `initState`, and says why.
+- A rating's and a chart's `WidgetState.focused` (`RawRating`, `RawChart`, `RawPieChart`) is on while their focus
+  shows, as every other part's: after a key, not after a pointer's press. They followed the node's focus alone, so a
+  focus that came with no key showed: on the web, a click on the page showed the focus of a rating that the browser's
+  focus rested on.
 
 ## 3.3.0
 

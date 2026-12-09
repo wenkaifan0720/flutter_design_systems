@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'focus_shown.dart';
 import 'haptics.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
@@ -35,7 +36,8 @@ class RawRatingItemDetails {
   /// not its value.
   final bool isPreview;
 
-  /// The rating's states: [WidgetState.focused], [WidgetState.hovered],
+  /// The rating's states: [WidgetState.focused] while its focus shows (after
+  /// a key, not after a pointer's press), [WidgetState.hovered],
   /// [WidgetState.disabled], and [WidgetState.pressed] on the item under
   /// the held pointer as it presses or drags.
   final Set<WidgetState> states;
@@ -246,6 +248,11 @@ class _RawRatingState extends State<RawRating> {
   double? _dragged;
   int? _pressedItem;
   bool _hovered = false;
+  // The rating's focus, shown as a browser's :focus-visible shows it: after
+  // a key, not after a pointer's press or a click that reaches the app as
+  // the node's focus (the web with semantics on).
+  bool _focused = false;
+  late final RawFocusShown _focus;
 
   FocusNode get _node =>
       widget.focusNode ?? (_ownNode ??= FocusNode(debugLabel: 'rating'));
@@ -256,7 +263,10 @@ class _RawRatingState extends State<RawRating> {
   @override
   void initState() {
     super.initState();
-    _node.addListener(_rebuild);
+    _focus = RawFocusShown((on) {
+      if (mounted && on != _focused) setState(() => _focused = on);
+    });
+    _node.addListener(_focusChanged);
     RawRangeCursor.ensure();
   }
 
@@ -264,8 +274,9 @@ class _RawRatingState extends State<RawRating> {
   void didUpdateWidget(RawRating oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.focusNode != widget.focusNode) {
-      (oldWidget.focusNode ?? _ownNode)?.removeListener(_rebuild);
-      _node.addListener(_rebuild);
+      (oldWidget.focusNode ?? _ownNode)?.removeListener(_focusChanged);
+      _node.addListener(_focusChanged);
+      _focusChanged();
     }
     if (!_interactive) {
       _preview = null;
@@ -276,12 +287,13 @@ class _RawRatingState extends State<RawRating> {
 
   @override
   void dispose() {
-    _node.removeListener(_rebuild);
+    _node.removeListener(_focusChanged);
+    _focus.dispose();
     _ownNode?.dispose();
     super.dispose();
   }
 
-  void _rebuild() => setState(() {});
+  void _focusChanged() => _focus.onFocusChange(_node.hasFocus);
 
   // One whole change (a tap, a key, a screen reader's step).
   void _change(double value) {
@@ -402,7 +414,7 @@ class _RawRatingState extends State<RawRating> {
     final shown = preview ?? v;
     final disabled = widget.onChanged == null && !widget.readOnly;
     final states = <WidgetState>{
-      if (_interactive && _node.hasFocus) WidgetState.focused,
+      if (_interactive && _focused) WidgetState.focused,
       if (_interactive && _hovered) WidgetState.hovered,
       if (disabled) WidgetState.disabled,
     };

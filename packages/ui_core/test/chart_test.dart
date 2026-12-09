@@ -699,6 +699,8 @@ void main() {
     await tester.pumpWidget(
       harness(_Host(key: const ValueKey(1), focusNode: a)),
     );
+    // The focus shows after a key.
+    await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
     a.requestFocus();
     await tester.pump();
     expect(_last!.states, contains(WidgetState.focused));

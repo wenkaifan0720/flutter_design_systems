@@ -16,6 +16,7 @@ import 'package:flutter/widgets.dart';
 
 import 'chart_scale.dart';
 import 'date_field.dart' show RawTimeOfDay;
+import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
@@ -181,8 +182,8 @@ class RawChartDetails {
   /// null, the keyboard or a screen reader.
   final PointerDeviceKind? activeBy;
 
-  /// The chart's states: [WidgetState.focused] while it has keyboard focus,
-  /// [WidgetState.hovered].
+  /// The chart's states: [WidgetState.focused] while its focus shows (after
+  /// a key, not after a pointer's press), [WidgetState.hovered].
   final Set<WidgetState> states;
 
   /// Where [point] stands, as drawn (a gap at the y scale's least value).
@@ -546,12 +547,20 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
 
   FocusNode? get givenNode;
   FocusNode get _node => givenNode ?? (_ownNode ??= FocusNode());
+  // The chart's focus, shown as a browser's :focus-visible shows it: after
+  // a key, not after a pointer's press or a click that reaches the app as
+  // the node's focus (the web with semantics on).
+  bool _focusShown = false;
+  late final RawFocusShown _focusWatch;
 
   bool get hasPick;
 
   void clearPick();
 
   void initPicking() {
+    _focusWatch = RawFocusShown((on) {
+      if (mounted && on != _focusShown) setState(() => _focusShown = on);
+    });
     _node.addListener(_focusChanged);
     RawRangeCursor.ensure();
   }
@@ -560,16 +569,19 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     if (oldNode == givenNode) return;
     (oldNode ?? _ownNode)?.removeListener(_focusChanged);
     _node.addListener(_focusChanged);
+    _focusWatch.onFocusChange(_node.hasFocus);
   }
 
   void disposePicking() {
     _activeBy = null;
     _node.removeListener(_focusChanged);
+    _focusWatch.dispose();
     _ownNode?.dispose();
   }
 
   void _focusChanged() {
     if (!mounted) return;
+    _focusWatch.onFocusChange(_node.hasFocus);
     // The keys' pick goes with the keys.
     if (!_node.hasFocus && hasPick && _activeBy == null) {
       clearPick();
@@ -579,7 +591,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
   }
 
   Set<WidgetState> get pickingStates => {
-    if (_node.hasFocus) WidgetState.focused,
+    if (_focusShown) WidgetState.focused,
     if (_hovered) WidgetState.hovered,
   };
 
@@ -1233,7 +1245,8 @@ class RawPieChartDetails {
   /// null, the keyboard or a screen reader.
   final PointerDeviceKind? activeBy;
 
-  /// The chart's states: [WidgetState.focused], [WidgetState.hovered].
+  /// The chart's states: [WidgetState.focused] while its focus shows (after
+  /// a key, not after a pointer's press), [WidgetState.hovered].
   final Set<WidgetState> states;
 }
 
