@@ -12,6 +12,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'form_field.dart' show RawInputDecorator;
 import 'internal/text_field_scope.dart';
 import 'localizations.dart';
 
@@ -64,7 +65,8 @@ class RawInputGroup extends StatefulWidget {
   /// focus.
   final bool enabled;
 
-  /// Whether what it holds is wrong ([WidgetState.error]).
+  /// Whether what it holds is wrong ([WidgetState.error]). A field round it
+  /// in error ([RawInputDecorator.isErrorOf]) makes it wrong too.
   final bool isError;
 
   /// The mouse cursor shown while a pointer is over the frame.
@@ -123,7 +125,8 @@ class _RawInputGroupState extends State<RawInputGroup> {
       if (_focused && widget.enabled) WidgetState.focused,
       if (_hovered && widget.enabled) WidgetState.hovered,
       if (!widget.enabled) WidgetState.disabled,
-      if (widget.isError) WidgetState.error,
+      if (widget.isError || RawInputDecorator.isErrorOf(context))
+        WidgetState.error,
     };
     Widget group = widget.builder(context, states, widget.child);
     group = Focus(

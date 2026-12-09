@@ -53,7 +53,9 @@ class RawTextFieldDetails {
   bool get enabled => !states.contains(WidgetState.disabled);
 
   /// Whether the field is in its error state: it has [errorText], was told
-  /// so ([RawTextField.isError]), or holds more than [maxLength] characters.
+  /// so ([RawTextField.isError]), a field round it is in error
+  /// (`RawInputDecorator.isErrorOf`), or it holds more than [maxLength]
+  /// characters.
   bool get isError => states.contains(WidgetState.error);
 
   /// Whether there is no text yet: the time to show [hintText]. Draw the hint
@@ -542,6 +544,12 @@ class RawTextField extends StatefulWidget {
   /// What is wrong with the text, or null. Puts the field in its error state
   /// ([WidgetState.error]) and reaches [builder]; a `RawInputDecorator` around
   /// the field says it to a screen reader.
+  ///
+  /// A field in its error state says it is invalid on its own node
+  /// ([SemanticsValidationResult.invalid]; on the web, `aria-invalid` on its
+  /// input). A `RawInputDecorator` round it in error puts it in its error
+  /// state too (`RawInputDecorator.isErrorOf`), so a form field's error
+  /// reaches the text field it wraps.
   final String? errorText;
 
   /// Whether the field is in its error state with no [errorText], as
@@ -1353,8 +1361,15 @@ class _RawTextFieldState extends State<RawTextField>
     return _currentLength > max;
   }
 
+  // Whether a field round it is in error (a form field round the design
+  // system's text field): read as the dependencies change.
+  bool _fieldError = false;
+
   bool get _hasError =>
-      widget.errorText != null || widget.isError || _hasIntrinsicError;
+      widget.errorText != null ||
+      widget.isError ||
+      _fieldError ||
+      _hasIntrinsicError;
 
   @override
   void initState() {
@@ -1380,6 +1395,11 @@ class _RawTextFieldState extends State<RawTextField>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _effectiveFocusNode.canRequestFocus = _canRequestFocus;
+    final fieldError = RawInputDecorator.isErrorOf(context);
+    if (fieldError != _fieldError) {
+      _fieldError = fieldError;
+      _statesController.update(WidgetState.error, _hasError);
+    }
   }
 
   @override
@@ -1812,6 +1832,11 @@ class _RawTextFieldState extends State<RawTextField>
         label: controller.value.text.isEmpty ? widget.hintText : null,
         maxValueLength: semanticsMaxValueLength,
         currentValueLength: _currentLength,
+        // A field in error says so on its own node, which on the web is
+        // the input: aria-invalid.
+        validationResult: _hasError
+            ? SemanticsValidationResult.invalid
+            : SemanticsValidationResult.none,
         onTap: widget.readOnly
             ? null
             : () {

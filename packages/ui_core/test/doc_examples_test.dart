@@ -52,6 +52,17 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawInputDecorator.isErrorOf': (context) => RawInputDecorator(
+    errorText: 'Pick a size.',
+    builder: (context, parts) => parts.control,
+    child: Builder(
+      builder: (context) => RawButton(
+        isError: RawInputDecorator.isErrorOf(context),
+        onPressed: () {},
+        builder: (context, states, child) => const SizedBox(),
+      ),
+    ),
+  ),
   'RawTextSelectionControls': (context) => RawTextSelectionControls(
     handleSize: (lineHeight) => const Size(16, 16),
     handleBuilder: (context, type, lineHeight) => const DecoratedBox(

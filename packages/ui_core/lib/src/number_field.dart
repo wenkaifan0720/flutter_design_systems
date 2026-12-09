@@ -57,7 +57,9 @@ class RawNumberFieldDetails {
 
   /// The field's states: [WidgetState.focused], [WidgetState.hovered],
   /// [WidgetState.disabled] (a design system makes its input read-only), and
-  /// [WidgetState.error] while the text does not read as a number.
+  /// [WidgetState.error] while the text does not read as a number or a field
+  /// round it is in error (`RawInputDecorator.isErrorOf`). The field's node
+  /// says it is invalid while it holds [WidgetState.error].
   final Set<WidgetState> states;
 }
 
@@ -580,11 +582,14 @@ class _RawNumberFieldState extends State<RawNumberField> {
     final l = RawWidgetsLocalizations.of(context);
     final empty = _wasEmpty = _controller.text.isEmpty;
     final unread = _wasUnread = _unread;
+    // In error: text that does not read as a number, or a field round it in
+    // error.
+    final wrong = unread || RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!_enabled) WidgetState.disabled,
       if (_enabled && _node.hasFocus) WidgetState.focused,
       if (_enabled && _hovered) WidgetState.hovered,
-      if (unread) WidgetState.error,
+      if (wrong) WidgetState.error,
     };
     final up = _canStep(1) ? _stepped(1) : null;
     final down = _canStep(-1) ? _stepped(-1) : null;
@@ -620,7 +625,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
       properties: SemanticsProperties(
         label: words?.name ?? widget.semanticLabel,
         hint: words?.hint,
-        validationResult: words?.invalid ?? false
+        validationResult: wrong || (words?.invalid ?? false)
             ? SemanticsValidationResult.invalid
             : SemanticsValidationResult.none,
         isRequired: words?.required ?? false ? true : null,
