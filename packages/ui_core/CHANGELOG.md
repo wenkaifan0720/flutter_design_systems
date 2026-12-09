@@ -1,3 +1,30 @@
+## 3.4.0-dev.1
+
+A pre-release of 3.4.0: a field's error reaches the controls inside it, and a field in error says so to a screen
+reader on its own node. Nothing breaks.
+
+### Added
+
+- `RawInputDecorator.isErrorOf(context)`: whether the field round a control is in error (its `errorText` or
+  `isError`, or a field round that one in error). A form field that wraps a design system's own text field, select,
+  checkbox or picker puts that control in its error state, as Material's `TextFormField` hands its error to its
+  `TextField`; the message stays the form field's. A control on a `RawButton` (a checkbox, a radio, a select's
+  button, an upload's button) passes it as `RawButton.isError`.
+
+### Fixed
+
+- A control inside a field in error is in error too. `RawTextField`, `RawDateField`, `RawTimeField`, `RawOtpField`,
+  `RawInputGroup` and `RawNumberField` add `WidgetState.error` to their states while a `RawInputDecorator` round
+  them is in error, so a frame drawn from those states shows the error the field round it prints. A
+  `RawInputDecorator` inside one in error is in error too (`RawInputDecoratorDetails.isError`), with no message of
+  its own.
+- A text field in error says it is invalid on its own node (`SemanticsValidationResult.invalid`; on the web,
+  `aria-invalid` on its input), not only on the field's node round it. Where the field's node names a group and the
+  text entry stands apart, a screen reader heard the error as a hint but not that the field was invalid. A text past
+  `maxLength` is invalid too, as it is drawn, and so is a number field whose text does not read as a number.
+- A date or time field inside a field in error carries `WidgetState.error` on its segments and frame and says it is
+  invalid; it still says "out of range" only for a date out of range.
+
 ## 3.3.1
 
 Fixed; nothing breaks, and no API is added. Faults in where the pointer's cursor and the keyboard's focus show, most

@@ -93,9 +93,10 @@ class RawInputDecoratorDetails {
   /// Whether anything in the field has focus.
   final bool focused;
 
-  /// Whether the field is in error: it has [errorText], or the decorator
-  /// was told so with no error text ([RawInputDecorator.isError]). Paint the
-  /// error state from this.
+  /// Whether the field is in error: it has [errorText], the decorator was
+  /// told so with no error text ([RawInputDecorator.isError]), or a field
+  /// round it is in error ([RawInputDecorator.isErrorOf]). Paint the error
+  /// state from this.
   final bool isError;
 
   /// Whether the field shows error text ([errorText] is not null).
@@ -223,6 +224,34 @@ class RawInputDecorator extends StatefulWidget {
   /// group, a select or a field that merges its whole child keeps it.
   final String? requiredHint;
 
+  /// Whether the field round [context] is in error: a [RawInputDecorator]
+  /// above it has an [errorText] or [isError], or a field round that one is
+  /// in error. False outside a field.
+  ///
+  /// A field's error reaches every control inside it, so a form field that
+  /// wraps a design system's own text field, select or checkbox puts that
+  /// control in its error state too, as Material's `TextFormField` hands its
+  /// error to its `TextField`. ui_core's text entries read it themselves
+  /// (`RawTextField`, [RawDateField], [RawTimeField], `RawOtpField`,
+  /// `RawInputGroup`, `RawNumberField`): their states hold
+  /// [WidgetState.error] and their nodes say they are invalid. A control on
+  /// a `RawButton` (a checkbox, a radio, a select's button, an upload's
+  /// button) passes it as `RawButton.isError`:
+  ///
+  /// ```dart
+  /// RawButton(
+  ///   isError: RawInputDecorator.isErrorOf(context),
+  ///   onPressed: () {},
+  ///   builder: (context, states, child) => const SizedBox(),
+  /// )
+  /// ```
+  ///
+  /// The message stays the field's: a control inside draws its error state,
+  /// not the text.
+  static bool isErrorOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_FieldError>()?.isError ??
+      false;
+
   @override
   State<RawInputDecorator> createState() => _RawFieldState();
 
@@ -315,7 +344,11 @@ class _RawFieldState extends State<RawInputDecorator> {
       if (label == null) ?needed,
       if (hint.isNotEmpty) hint,
     ].join(', ');
-    final invalid = error != null || widget.isError;
+    // A field inside a field in error is in error too (a form field round a
+    // design system's own text field): it draws its error state and says it
+    // is invalid; the message stays the outer field's.
+    final invalid =
+        error != null || widget.isError || RawInputDecorator.isErrorOf(context);
     Widget control = Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -399,7 +432,10 @@ class _RawFieldState extends State<RawInputDecorator> {
       focused: _focused,
       isError: invalid,
     );
-    final field = widget.builder(context, parts);
+    final field = _FieldError(
+      isError: invalid,
+      child: widget.builder(context, parts),
+    );
     if (merge != false) return field;
     // A group: the label names the group, the error and help are its hint.
     return Semantics(
@@ -659,6 +695,17 @@ class RawFormState extends State<RawForm> {
     state: this,
     child: Form(key: _key, autovalidateMode: _mode, child: widget.child),
   );
+}
+
+// Whether the field round its child is in error, for the controls inside it
+// (RawInputDecorator.isErrorOf).
+class _FieldError extends InheritedWidget {
+  const _FieldError({required this.isError, required super.child});
+
+  final bool isError;
+
+  @override
+  bool updateShouldNotify(_FieldError old) => isError != old.isError;
 }
 
 class _RawFormScope extends InheritedWidget {

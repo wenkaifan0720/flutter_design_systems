@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'form_field.dart' show RawInputDecorator;
 import 'localizations.dart';
 
 /// Holds a code: its text, its length, whether it is whole.
@@ -280,7 +281,9 @@ class RawOtpField extends StatefulWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether the code is wrong.
+  /// Whether the code is wrong: its boxes carry it ([RawOtpSlot.isError]) and
+  /// its node says it is invalid. A field round it in error
+  /// ([RawInputDecorator.isErrorOf]) makes it wrong too.
   final bool isError;
 
   /// Whether the characters are hidden (a PIN).
@@ -567,6 +570,8 @@ class _RawOtpFieldState extends State<RawOtpField> {
   Widget build(BuildContext context) {
     final c = _controller;
     final focused = _focus.hasFocus;
+    // Its own error, or that of a field round it.
+    final wrong = widget.isError || RawInputDecorator.isErrorOf(context);
     final slots = [
       for (var i = 0; i < c.length; i++)
         widget.slotBuilder(
@@ -577,7 +582,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
             active: i == c.activeIndex && widget.enabled,
             focused: focused,
             enabled: widget.enabled,
-            isError: widget.isError,
+            isError: wrong,
             obscured: widget.obscureText,
           ),
         ),
@@ -611,7 +616,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
         null => null,
         final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
           if (!widget.enabled) WidgetState.disabled,
-          if (widget.isError) WidgetState.error,
+          if (wrong) WidgetState.error,
         }),
       },
       textAlign: TextAlign.center,
@@ -638,7 +643,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
         onFocus: widget.enabled ? _focusedFromNode : null,
         maxValueLength: c.length,
         currentValueLength: c.value.length,
-        validationResult: widget.isError
+        validationResult: wrong
             ? SemanticsValidationResult.invalid
             : SemanticsValidationResult.none,
         enabled: widget.enabled,

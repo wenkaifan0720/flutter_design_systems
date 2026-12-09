@@ -15,6 +15,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'form_field.dart' show RawInputDecorator;
 import 'internal/announce.dart';
 import 'internal/dates.dart';
 import 'internal/range_cursor.dart';
@@ -152,7 +153,8 @@ class RawDateSegmentDetails {
 
   /// Its states: [WidgetState.focused] while it has the focus,
   /// [WidgetState.disabled] when the field takes no input,
-  /// [WidgetState.error] when the field's value is out of range.
+  /// [WidgetState.error] when the field's value is out of range or a field
+  /// round it is in error (`RawInputDecorator.isErrorOf`).
   final Set<WidgetState> states;
 }
 
@@ -196,7 +198,10 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 /// back to its last day when the month or the year changes. Outside
 /// [firstDate] and [lastDate] the segments carry [WidgetState.error], the
 /// field reads as invalid and says so ([RawWidgetsLocalizations.dateOutOfRangeLabel]),
-/// and the value still comes through.
+/// and the value still comes through. Inside a field in error
+/// ([RawInputDecorator.isErrorOf]) the segments and the frame carry
+/// [WidgetState.error] too and the field reads as invalid; the message is the
+/// field's.
 ///
 /// Keys, on a segment (each a tab stop): digits type, Up and Down step it
 /// (wrapping 12 on to 1), Home and End its least and greatest, Backspace
@@ -345,7 +350,9 @@ class RawDateField extends StatefulWidget {
 /// [alwaysUse24HourFormat] (by default the platform's setting,
 /// `MediaQuery.alwaysUse24HourFormatOf`) says so; seconds when [showSeconds].
 /// AM/PM takes the first letter of either word, and Up and Down swap it. The
-/// keyboard works as in [RawDateField].
+/// keyboard works as in [RawDateField]. Inside a field in error
+/// ([RawInputDecorator.isErrorOf]) the segments and the frame carry
+/// [WidgetState.error] and the field reads as invalid, as a date field's do.
 ///
 /// ```dart
 /// RawTimeField(
@@ -791,6 +798,10 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   RawDateFieldFrameBuilder? get frameBuilder;
   MouseCursor? get mouseCursor;
   bool get hasError => false;
+
+  // In its error state: its own (a date out of range), or that of a field
+  // round it (RawInputDecorator.isErrorOf).
+  bool get _wrong => hasError || RawInputDecorator.isErrorOf(context);
 
   String patternOf(RawWidgetsLocalizations l);
   void patternChanged(List<PatternPart> parts) {}
@@ -1241,7 +1252,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     final states = <WidgetState>{
       if (!enabled) WidgetState.disabled,
       if (enabled && node.hasFocus) WidgetState.focused,
-      if (hasError) WidgetState.error,
+      if (_wrong) WidgetState.error,
     };
     final up = enabled ? stepFrom(part, 1) : null;
     final down = enabled ? stepFrom(part, -1) : null;
@@ -1372,7 +1383,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       if (!enabled) WidgetState.disabled,
       if (enabled && focused) WidgetState.focused,
       if (enabled && _hovered) WidgetState.hovered,
-      if (hasError) WidgetState.error,
+      if (_wrong) WidgetState.error,
     };
     final value = fieldValue(l);
     return Semantics(
@@ -1381,7 +1392,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       label: semanticLabel,
       value: value,
       hint: hasError ? l.dateOutOfRangeLabel : null,
-      validationResult: hasError
+      validationResult: _wrong
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
       child: FocusTraversalGroup(
