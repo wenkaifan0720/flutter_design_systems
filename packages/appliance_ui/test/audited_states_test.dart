@@ -237,4 +237,30 @@ void main() {
       expect(print('12').color, isNot(chosen.color));
     });
   }
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      "a reorderable row's grip shows the keys (${brightness.name})",
+      (tester) async {
+        await _show(
+          tester,
+          ApplianceReorderableList<String>(
+            items: const ['Park', 'Market'],
+            labelOf: (stop) => stop,
+            onReorder: (from, to) {},
+            title: (stop) => stop,
+          ),
+          brightness: brightness,
+        );
+        // A row of words has one Tab stop: its grip.
+        final list = find.byType(ApplianceReorderableList<String>);
+        final rest = await paintOf(tester, list);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final keyed = (await paintOf(tester, list)).since(rest);
+        // The grip is a small part of the list: its mark, not a share of it.
+        expect(keyed.over24, greaterThan(40), reason: '$keyed');
+      },
+    );
+  }
 }

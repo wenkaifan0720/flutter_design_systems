@@ -8,6 +8,8 @@
 - A page lamp held down sinks its seat and warms (`AppliancePageDots` with `onChanged`, a carousel's lamps), and a
   knob's legend held down prints as the chosen one does. Neither answered a press.
 - The README says plainly that Appliance's keys have no hover: the hand cursor is the pointer's feedback.
+- The grip of a reorderable list's row lights its ridges in the signal colour while the keyboard holds it. The row's Tab
+  stop showed nothing.
 
 ## 5.0.0
 

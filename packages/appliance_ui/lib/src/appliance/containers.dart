@@ -1132,7 +1132,10 @@ class _Arrow extends StatelessWidget {
 /// A grip: three ridges moulded in, where a row is held to move it, a
 /// finger's minimum square on every input.
 class _Grip extends StatelessWidget {
-  const _Grip();
+  const _Grip({this.lit = false});
+
+  /// Whether the keyboard holds it: its ridges light.
+  final bool lit;
 
   @override
   Widget build(BuildContext context) {
@@ -1147,11 +1150,14 @@ class _Grip extends StatelessWidget {
             children: [
               for (var i = 0; i < 3; i++) ...[
                 if (i > 0) const SizedBox(height: ApplianceSpacing.nudge),
-                Container(
+                AnimatedContainer(
+                  duration: rawReduceMotionOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 160),
                   width: 16,
                   height: 2,
                   decoration: BoxDecoration(
-                    color: c.seamShade,
+                    color: lit ? c.signal : c.seamShade,
                     border: Border(bottom: BorderSide(color: c.seamLight)),
                   ),
                 ),
@@ -1288,7 +1294,12 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
                   ),
                 },
               ),
-              reorder.handle(const _Grip()),
+              // The grip is the row's second Tab stop: its ridges light in
+              // the signal while the keyboard holds it.
+              reorder.buildHandle(
+                (context, states, _) =>
+                    _Grip(lit: states.contains(WidgetState.focused)),
+              ),
             ],
           ),
         );
