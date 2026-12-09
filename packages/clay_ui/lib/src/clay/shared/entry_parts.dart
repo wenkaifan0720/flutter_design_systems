@@ -13,6 +13,7 @@ import '../theme.dart';
 import 'slot.dart';
 import 'corners.dart';
 import 'field_text.dart';
+import 'error_rims.dart';
 import 'pointed_well.dart';
 import '../text_selection.dart';
 
@@ -35,11 +36,13 @@ ClaySurfaceDecoration clayEntryDecoration(
     color: fill,
     radius: radius ?? theme.shapeScheme.corners.medium,
   );
-  return face.copyWith(
+  return clayErrorRims(
     // Off, the well fills nearly level with the ground.
-    shadeOpacity: enabled ? null : face.shadeOpacity * 0.4,
-    focusColor: error ? c.danger : (edge ?? c.focus),
-    focus: focused || error ? 1 : 0,
+    face.copyWith(shadeOpacity: enabled ? null : face.shadeOpacity * 0.4),
+    c,
+    error: error,
+    focused: focused,
+    focusColor: edge ?? c.focus,
   );
 }
 

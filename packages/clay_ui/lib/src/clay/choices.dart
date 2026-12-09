@@ -19,6 +19,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/corners.dart';
+import 'shared/error_rims.dart';
 import 'shared/mound.dart';
 
 /// A Clay checkbox: a small square well pressed into the background; checked, it
@@ -172,12 +173,15 @@ class ClayCheckMark extends StatelessWidget {
             color: disabled ? c.trackOff : c.track,
             radius: radius,
           );
-    face = face.copyWith(
-      press: states.contains(WidgetState.pressed) ? 1 : 0,
-      lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-      focus: states.contains(WidgetState.focused) || isError ? 1 : 0,
-      focusColor: isError ? c.danger : null,
-      shadeOpacity: !on && disabled ? face.shadeOpacity * 0.4 : null,
+    face = clayErrorRims(
+      face.copyWith(
+        press: states.contains(WidgetState.pressed) ? 1 : 0,
+        lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
+        shadeOpacity: !on && disabled ? face.shadeOpacity * 0.4 : null,
+      ),
+      c,
+      error: isError,
+      focused: states.contains(WidgetState.focused),
     );
     face = clayStyledDecoration(
       face,
