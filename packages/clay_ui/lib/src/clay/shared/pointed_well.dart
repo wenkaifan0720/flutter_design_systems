@@ -11,8 +11,9 @@ import '../theme.dart';
 /// [well] with a pointer resting on it: the clay gives a little under the
 /// hand. By day it deepens: its floor a touch nearer its shade, its shade
 /// twice as strong. By night, where a well is as dark as clay gets, its
-/// floor catches a little light instead, half of what a pressed part's
-/// does. A well the keys hold, or one in error, keeps its rim alone.
+/// floor catches a little light, half of what a pressed part's does, and
+/// its lip three times its light: its shade has no darker clay to reach
+/// for, so the light carries the dent. A well the keys hold, or one in error, keeps its rim alone.
 ClaySurfaceDecoration clayPointedWell(
   ClayColors c,
   ClaySurfaceDecoration well,
@@ -21,7 +22,7 @@ ClaySurfaceDecoration clayPointedWell(
     : c.brightness == Brightness.dark
     ? well.copyWith(
         color: Color.lerp(well.color, c.risen, 0.16),
-        lightOpacity: math.min(1, well.lightOpacity * 1.5),
+        lightOpacity: math.min(1, well.lightOpacity * 3),
       )
     : well.copyWith(
         color: Color.lerp(well.color, well.shade, 0.07),
