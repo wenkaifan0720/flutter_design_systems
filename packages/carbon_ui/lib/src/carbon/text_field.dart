@@ -476,6 +476,9 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
       onChanged: onChanged,
       onSubmitted: widget.onSubmitted,
       enabled: widget.enabled,
+      // Carbon's not-allowed sign over a field that is off
+      // (`.cds--text-input:disabled`); the text cursor otherwise.
+      mouseCursor: widget.enabled ? null : SystemMouseCursors.forbidden,
       readOnly: widget.readOnly,
       autofocus: widget.autofocus,
       maxLines: widget.maxLines,
@@ -526,7 +529,7 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
               layered.mouseCursor ??
               (widget.enabled
                   ? SystemMouseCursors.text
-                  : SystemMouseCursors.basic),
+                  : SystemMouseCursors.forbidden),
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: ConstrainedBox(

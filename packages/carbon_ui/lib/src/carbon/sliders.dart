@@ -778,7 +778,12 @@ class CarbonRangeSlider extends StatelessWidget {
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
       thumbSize: const Size(2 * _inset, _trackHeight),
-      mouseCursor: carbonCursor([style, theme.sliderStyle]),
+      // Its own cursors (a hand on the track, a grab on a thumb) unless a
+      // style gives one.
+      mouseCursor:
+          style?.mouseCursor == null && theme.sliderStyle?.mouseCursor == null
+          ? null
+          : carbonCursor([style, theme.sliderStyle]),
       trackBuilder: (context, track) => SizedBox(
         height: _trackHeight,
         child: CustomPaint(

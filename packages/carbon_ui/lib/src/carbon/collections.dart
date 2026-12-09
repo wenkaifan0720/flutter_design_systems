@@ -762,6 +762,7 @@ class CarbonDataTable<R> extends StatelessWidget {
                       role: RawButtonRole.checkbox,
                       checked: page == RawDataTableSelection.all,
                       mixed: page == RawDataTableSelection.some,
+                      mouseCursor: carbonCursor(const []),
                       builder: (context, states, _) => SizedBox(
                         width: box,
                         child: Center(

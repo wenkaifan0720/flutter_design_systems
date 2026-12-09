@@ -99,13 +99,17 @@ class CarbonGroupRadio<T> extends StatefulWidget {
 }
 
 class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
+  // Whether a pointer rests on it, and whether one is down on it.
+  bool _hovered = false;
+  bool _down = false;
+
   final FocusNode _node = FocusNode();
 
   // A click while it can be chosen, else the pointer round it.
   static final WidgetStateProperty<MouseCursor> _cursor =
       WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
-            ? MouseCursor.defer
+            ? SystemMouseCursors.forbidden
             : SystemMouseCursors.click,
       );
 
@@ -118,6 +122,7 @@ class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
   @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
+    final enabled = widget.enabled && registry != null;
     return MergeSemantics(
       child: RawRadio<T>(
         value: widget.value,
@@ -126,16 +131,29 @@ class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
         focusNode: _node,
         autofocus: false,
         groupRegistry: registry,
-        enabled: widget.enabled && registry != null,
+        enabled: enabled,
         builder: (context, radio) => Semantics(
           label: widget.label,
           child: ExcludeSemantics(
-            child: MetaData(
-              behavior: HitTestBehavior.opaque,
-              child: widget.builder(context, {
-                ...radio.states,
-                if (radio.downPosition != null) WidgetState.pressed,
-              }),
+            // The pointer's states are kept here. Flutter's radio reports a
+            // hover only in the traditional highlight mode, which a web page
+            // leaves when its screen reader's tree moves the focus, and a
+            // press only once its tap has won.
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (_) => setState(() => _down = true),
+                onPointerUp: (_) => setState(() => _down = false),
+                onPointerCancel: (_) => setState(() => _down = false),
+                child: widget.builder(context, {
+                  ...radio.states,
+                  if (enabled && _hovered) WidgetState.hovered,
+                  if (enabled && (_down || radio.downPosition != null))
+                    WidgetState.pressed,
+                }),
+              ),
             ),
           ),
         ),

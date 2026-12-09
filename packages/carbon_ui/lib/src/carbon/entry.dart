@@ -1275,6 +1275,8 @@ class CarbonCombobox<T extends Object> extends StatefulWidget {
 }
 
 class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
+  // Whether a pointer rests on the field.
+  bool _hovered = false;
   FocusNode? _own;
   FocusNode get _focus =>
       widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'CarbonCombobox'));
@@ -1314,40 +1316,48 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
           semanticLabel: widget.labelText,
           fieldBuilder: (context, field) => CarbonFocusShown(
             node: field.focusNode,
-            builder: (context, focused, shown) => CarbonFieldBox(
-              style: RawStyleOf(layers, {
-                if (!widget.enabled) WidgetState.disabled,
-                if (focused) WidgetState.focused,
-                if (wrong) WidgetState.error,
-              }),
-              enabled: widget.enabled,
-              focused: focused,
-              focusShown: shown,
-              isError: wrong,
-              padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: CarbonEditable(
-                      controller: field.controller,
-                      focusNode: field.focusNode,
-                      hintText: widget.hintText,
-                      hint: widget.hint,
-                      enabled: widget.enabled,
-                      onEditingComplete: field.submit,
-                      textStyle: rest.textStyle,
-                      color: rest.foregroundColor,
+            // A list box's field takes `field-hover` under a pointer
+            // (`.cds--list-box:hover`).
+            builder: (context, focused, shown) => MouseRegion(
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: CarbonFieldBox(
+                style: RawStyleOf(layers, {
+                  if (!widget.enabled) WidgetState.disabled,
+                  if (focused) WidgetState.focused,
+                  if (_hovered) WidgetState.hovered,
+                  if (wrong) WidgetState.error,
+                }),
+                enabled: widget.enabled,
+                focused: focused,
+                focusShown: shown,
+                hovered: _hovered,
+                isError: wrong,
+                padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: CarbonEditable(
+                        controller: field.controller,
+                        focusNode: field.focusNode,
+                        hintText: widget.hintText,
+                        hint: widget.hint,
+                        enabled: widget.enabled,
+                        onEditingComplete: field.submit,
+                        textStyle: rest.textStyle,
+                        color: rest.foregroundColor,
+                      ),
                     ),
-                  ),
-                  carbonGlyph(
-                    context,
-                    CarbonGlyph.combobox,
-                    size: rest.iconSize ?? 18,
-                    color: widget.enabled
-                        ? rest.iconColor ?? c.textSecondary
-                        : c.textDisabled,
-                  ),
-                ],
+                    carbonGlyph(
+                      context,
+                      CarbonGlyph.combobox,
+                      size: rest.iconSize ?? 18,
+                      color: widget.enabled
+                          ? rest.iconColor ?? c.textSecondary
+                          : c.textDisabled,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1485,6 +1495,8 @@ class CarbonTagInput<T extends Object> extends StatefulWidget {
 }
 
 class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
+  // Whether a pointer rests on the field.
+  bool _hovered = false;
   FocusNode? _own;
   FocusNode get _focus =>
       widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'CarbonTagInput'));
@@ -1585,6 +1597,7 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                         onPressed: tag.onDeleted,
                         semanticLabel: '${words.deleteButtonTooltip} $label',
                         excludeSemantics: true,
+                        mouseCursor: carbonCursor(const []),
                         builder: (context, states, _) => RawTapTargetPadding(
                           child: SizedBox.square(
                             dimension: 30,
@@ -1602,29 +1615,37 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                 ),
               );
             },
-            layoutBuilder: (context, tags, field) => CarbonFieldBox(
-              style: RawStyleOf(layers, {
-                if (focused) WidgetState.focused,
-                if (wrong) WidgetState.error,
-              }),
-              focused: focused,
-              focusShown: shown,
-              isError: wrong,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-              child: Wrap(
-                spacing: CarbonSpacing.spacing03,
-                runSpacing: CarbonSpacing.spacing03,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  ...tags,
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minWidth: 120,
-                      maxWidth: 480,
+            // A list box's field takes `field-hover` under a pointer
+            // (`.cds--list-box:hover`).
+            layoutBuilder: (context, tags, field) => MouseRegion(
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: CarbonFieldBox(
+                style: RawStyleOf(layers, {
+                  if (focused) WidgetState.focused,
+                  if (_hovered) WidgetState.hovered,
+                  if (wrong) WidgetState.error,
+                }),
+                focused: focused,
+                focusShown: shown,
+                hovered: _hovered,
+                isError: wrong,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                child: Wrap(
+                  spacing: CarbonSpacing.spacing03,
+                  runSpacing: CarbonSpacing.spacing03,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ...tags,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: 120,
+                        maxWidth: 480,
+                      ),
+                      child: IntrinsicWidth(child: field),
                     ),
-                    child: IntrinsicWidth(child: field),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

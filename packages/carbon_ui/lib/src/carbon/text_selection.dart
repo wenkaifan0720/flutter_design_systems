@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import 'layer.dart' show CarbonFocusBorder;
 import 'parts/menu.dart';
 import 'theme.dart';
+import 'parts/styled.dart';
 
 /// Carbon's menu over a selection: Cut, Copy, Paste, Select all and what else
 /// the platform offers, in the app's language. On a phone or a tablet a row of
@@ -61,6 +62,7 @@ class CarbonTextSelectionMenu extends StatelessWidget {
           enabled: item.onPressed != null,
           semanticLabel: item.label,
           excludeSemantics: true,
+          mouseCursor: carbonCursor(const []),
           builder: (context, states, _) {
             final row = CarbonMenuRow(
               label: item.label,

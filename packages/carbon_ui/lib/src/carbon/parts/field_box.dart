@@ -474,6 +474,7 @@ class CarbonEditable extends StatelessWidget {
         cursorColor: c.textPrimary,
         cursorWidth: 1,
         enabled: enabled,
+        mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
         keyboardType: keyboardType,
         inputFormatters: inputFormatters,
         onEditingComplete: onEditingComplete,
