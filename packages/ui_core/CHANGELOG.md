@@ -8,7 +8,7 @@ tree into the page's own elements.
   an `<input type="range">` over each part that says increase and decrease, and a browser draws its own arrow over an
   input, so the grab, resize or click cursor under it never showed. ui_core adds one style rule to the page, once,
   that has those inputs take the cursor of what is under them. A design system's own slider gets it too, from the
-  first part on the page that shows a focus through ui_core, and a `RawNumberField` shows its entry's text cursor.
+  first part on the page that shows a focus through ui_core.
 - A calendar's days no longer tell assistive technology they can be focused. The grid is the one stop and lights the
   keyboard's day; the days never take the focus. They said they could, and on the web each became a Tab stop of the
   browser's: past the last stop of the view, or in a popover, Tab landed on a day that nothing focused or highlighted.
