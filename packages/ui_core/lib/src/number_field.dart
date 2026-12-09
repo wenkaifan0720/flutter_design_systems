@@ -632,6 +632,9 @@ class _RawNumberFieldState extends State<RawNumberField> {
         decreasedValue: down == null || empty ? null : say(down),
         onIncrease: up == null ? null : () => _step(1),
         onDecrease: down == null ? null : () => _step(-1),
+        // On the web this node is an input of the browser's, and a Tab stop
+        // there: focused, it passes the focus to the entry.
+        onFocus: _enabled ? _node.requestFocus : null,
       ),
       textDirection: Directionality.maybeOf(context),
       child: ExcludeFocus(
