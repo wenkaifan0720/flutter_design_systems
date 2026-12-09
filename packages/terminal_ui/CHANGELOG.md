@@ -1,3 +1,10 @@
+## 5.1.0
+
+- A select's and a date field's value line goes under the keyboard's cursor alone: the label in the frame's top line
+  and the help or error in its bottom line stay drawn. The cursor's block covered all three lines before.
+- A select and a date field show a press under a finger at once: the value line fills in as a key's face does. They
+  showed nothing until the list or the calendar opened.
+
 ## 5.0.1
 
 - The pointer's mark, the accent on a part's brackets or words, is drawn on the parts that showed none: a toggle

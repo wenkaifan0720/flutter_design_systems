@@ -736,16 +736,19 @@ class _DateFieldState extends State<_DateField> {
                   // The frame doubles as every field's does; the keys' focus
                   // puts the value line under the cursor, as a select's.
                   return TermStateSprings(
-                    pressed: false,
+                    pressed: states.contains(WidgetState.pressed),
                     focused: states.contains(WidgetState.focused),
-                    builder: (context, _, focus) => TermFieldFrame(
+                    builder: (context, press, focus) => TermFieldFrame(
                       parts: parts,
                       active:
                           states.contains(WidgetState.focused) || anchor.isOpen,
-                      // Under the pointer the frame's line takes the accent.
+                      // Under the pointer or a finger the frame's line takes
+                      // the accent.
                       edge:
                           own.sideColor ??
-                          (termHovered(states) && !parts.isError
+                          ((termHovered(states) ||
+                                      states.contains(WidgetState.pressed)) &&
+                                  !parts.isError
                               ? theme.accent
                               : null),
                       style: own,
@@ -753,8 +756,10 @@ class _DateFieldState extends State<_DateField> {
                       label: widget.label,
                       helper: widget.helper,
                       error: widget.error,
+                      // Held, the value line fills in as a key's face does,
+                      // at once under a finger.
                       child: TermFieldCursor(
-                        focus: focus,
+                        focus: math.max(press, focus),
                         child: parts.control,
                       ),
                     ),
