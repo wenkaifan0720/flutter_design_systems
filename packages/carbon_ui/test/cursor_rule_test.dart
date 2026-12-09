@@ -22,7 +22,7 @@ Future<TestGesture> _mouseAt(WidgetTester tester, Offset at) async {
 
 void main() {
   testWidgets('a slider: click on the track, grab on the thumb, grabbing '
-      'while dragged, basic when off', (tester) async {
+      'while dragged, not-allowed when off', (tester) async {
     var value = 0.5;
     await pumpCarbon(
       tester,
@@ -74,7 +74,8 @@ void main() {
     );
     await mouse.moveTo(tester.getRect(find.byType(CarbonSlider)).center);
     await tester.pump();
-    expect(_shown(), SystemMouseCursors.basic);
+    // Carbon's own: `.cds--slider--disabled` is `cursor: not-allowed`.
+    expect(_shown(), SystemMouseCursors.forbidden);
   });
 
   testWidgets('a range slider keeps the rule as Carbon draws it', (

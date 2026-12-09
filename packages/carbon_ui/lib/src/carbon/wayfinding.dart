@@ -384,7 +384,11 @@ class _PageKey extends StatelessWidget {
       semanticSelected: current,
       excludeSemantics: true,
       enabled: onPressed != null || current,
-      mouseCursor: carbonCursor(layers),
+      // The shown page of a bar that is off takes no press and is not off
+      // itself: the arrow.
+      mouseCursor: onPressed == null && current
+          ? MouseCursor.defer
+          : carbonCursor(layers),
       builder: (context, given, _) {
         final states = {...given, if (current) WidgetState.selected};
         final layered = RawStyleOf(layers, states);
