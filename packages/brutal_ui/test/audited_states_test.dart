@@ -480,4 +480,61 @@ void main() {
       },
     );
   }
+  group('a typed-in cell answers the pointer', () {
+    for (final brightness in Brightness.values) {
+      testWidgets("a stepper's number (${brightness.name})", (tester) async {
+        await _show(
+          tester,
+          BrutalStepper(value: 1, onChanged: (_) {}),
+          brightness: brightness,
+        );
+        // The number's cell, between the two keys: a rule inside its edges.
+        final under = await _pointed(
+          tester,
+          find.descendant(
+            of: find.byType(BrutalStepper),
+            matching: find.byType(RawTextField),
+          ),
+          around: 12,
+        );
+        expect(under.missing, isFalse, reason: '$under');
+        expect(under.over24, greaterThan(40), reason: '$under');
+      });
+
+      testWidgets("a code's boxes (${brightness.name})", (tester) async {
+        await _show(
+          tester,
+          const BrutalCodeField(length: 4, labelText: 'Code'),
+          brightness: brightness,
+        );
+        // The boxes stand in one rule: it goes heavy, outside its edges.
+        final under = await _pointed(
+          tester,
+          find.descendant(
+            of: find.byType(BrutalCodeField),
+            matching: find.byType(RawOtpField),
+          ),
+          around: 6,
+        );
+        expect(under.missing, isFalse, reason: '$under');
+        expect(under.over24, greaterThan(40), reason: '$under');
+      });
+    }
+
+    testWidgets("a code that is off stays as it is", (tester) async {
+      await _show(
+        tester,
+        const BrutalCodeField(length: 4, labelText: 'Code', enabled: false),
+      );
+      final under = await _pointed(
+        tester,
+        find.descendant(
+          of: find.byType(BrutalCodeField),
+          matching: find.byType(RawOtpField),
+        ),
+        around: 6,
+      );
+      expect(under.most, 0, reason: '$under');
+    });
+  });
 }

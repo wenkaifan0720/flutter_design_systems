@@ -1122,6 +1122,9 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
     }
   }
 
+  // A pointer rests on the boxes.
+  bool _pointed = false;
+
   void _changed() => setState(() {});
 
   @override
@@ -1155,7 +1158,7 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
         .sizeOf(Size(0, theme.controlHeight + BrutalSpacing.small))
         .height;
     final decorate = widget.decorate;
-    final otp = RawOtpField(
+    final code = RawOtpField(
       length: widget.length,
       controller: widget.controller,
       focusNode: _focus,
@@ -1169,7 +1172,10 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
       onEditingComplete: widget.onEditingComplete,
       onChanged: widget.onChanged,
       onCompleted: widget.onCompleted,
-      layoutBuilder: (context, slots) => AnimatedBrutalSurface(
+      // The boxes are one field in its own rule: under a pointer the rule goes
+      // heavy, as a text field's.
+      layoutBuilder: (context, slots) => BrutalRuledSurface(
+        states: {if (_pointed && widget.enabled) WidgetState.hovered},
         motion: BrutalTheme.of(context).motion.color,
         decoration: layered.form(
           BrutalSurfaceDecoration(
@@ -1240,6 +1246,13 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
           ),
         );
       },
+    );
+    final otp = MouseRegion(
+      // The boxes keep their own cursor.
+      opaque: false,
+      onEnter: (_) => setState(() => _pointed = true),
+      onExit: (_) => setState(() => _pointed = false),
+      child: code,
     );
     return BrutalFieldFrame(
       labelText: widget.labelText,

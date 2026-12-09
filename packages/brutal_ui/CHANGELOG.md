@@ -14,6 +14,8 @@
   quick tap on a switch or a checkbox turns it over once; it turned back for a moment before it settled.
 - The grip of a reorderable list's row shows the keyboard's bar inside its lower edge, as any cell does. The row's Tab
   stop showed nothing.
+- A stepper's number takes the rule a cell of a ruled group takes under the pointer, as the keys beside it do, and
+  a code field's rule goes heavy, as a text field's. Before, both showed the pointer's text cursor alone.
 
 ## 5.0.0
 

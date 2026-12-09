@@ -1397,7 +1397,6 @@ class BrutalStepper extends StatelessWidget {
             buttonBuilder: (context, button) => cell(button),
             fieldBuilder: (context, field) {
               words = field.controller.text;
-              final focused = field.states.contains(WidgetState.focused);
               // The cell's ground: a press anywhere in it (over or under the
               // number) is the number's, as a text field's is.
               return MouseRegion(
@@ -1411,9 +1410,13 @@ class BrutalStepper extends StatelessWidget {
                   child: SizedBox(
                     width: numberWidth,
                     child: CustomPaint(
-                      foregroundPainter: focused
-                          ? BrutalInsetFocusPainter(c.foreground)
-                          : null,
+                      // The keys' bar, or under a pointer the rule a cell
+                      // of a ruled group takes, as the steppers beside it.
+                      foregroundPainter: brutalCellMark(
+                        off ? const {} : field.states,
+                        focus: c.foreground,
+                        ink: c.foreground,
+                      ),
                       child: Center(
                         child: RawCapCenter(
                           capHeightFactor: theme.capHeightFactor,
