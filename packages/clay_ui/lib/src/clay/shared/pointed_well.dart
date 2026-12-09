@@ -9,10 +9,10 @@ import '../surface.dart';
 import '../theme.dart';
 
 /// [well] with a pointer resting on it: the clay gives a little under the
-/// hand. By day its shade and the light on its lip are half as strong
-/// again; by night, where a well is as dark as clay gets, its floor catches
-/// a little light instead, half of what a pressed part's does. A well the
-/// keys hold, or one in error, keeps its rim alone.
+/// hand. By day it deepens: its floor a touch nearer its shade, its shade
+/// twice as strong. By night, where a well is as dark as clay gets, its
+/// floor catches a little light instead, half of what a pressed part's
+/// does. A well the keys hold, or one in error, keeps its rim alone.
 ClaySurfaceDecoration clayPointedWell(
   ClayColors c,
   ClaySurfaceDecoration well,
@@ -24,8 +24,9 @@ ClaySurfaceDecoration clayPointedWell(
         lightOpacity: math.min(1, well.lightOpacity * 1.5),
       )
     : well.copyWith(
-        shadeOpacity: math.min(1, well.shadeOpacity * 1.5),
-        lightOpacity: math.min(1, well.lightOpacity * 1.5),
+        color: Color.lerp(well.color, well.shade, 0.07),
+        shadeOpacity: math.min(1, well.shadeOpacity * 2),
+        lightOpacity: math.min(1, well.lightOpacity * 1.3),
       );
 
 /// Rebuilds [builder] as a pointer comes to rest on it and leaves: for a
