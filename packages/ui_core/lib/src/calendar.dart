@@ -22,6 +22,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'internal/dates.dart';
+import 'internal/focus_semantics.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 import 'tap_target.dart';
@@ -821,12 +822,16 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
         face = MouseRegion(onEnter: (_) => c._hover(date), child: face);
       }
       final shown = face;
-      return ExcludeFocus(
-        child: Builder(
-          builder: (context) {
-            if (day.focused && day.inMonth) _focusedCell = context;
-            return shown;
-          },
+      // The grid holds the focus and lights the keyboard's day: a day takes
+      // none, and does not tell assistive technology it could.
+      return RawNoFocusSemantics(
+        child: ExcludeFocus(
+          child: Builder(
+            builder: (context) {
+              if (day.focused && day.inMonth) _focusedCell = context;
+              return shown;
+            },
+          ),
         ),
       );
     }

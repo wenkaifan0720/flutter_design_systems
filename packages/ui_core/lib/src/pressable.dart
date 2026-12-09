@@ -25,6 +25,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'internal/focus_semantics.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
 
@@ -811,6 +812,9 @@ class RawButtonState extends State<RawButton> {
       enabled: enabled,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
+      // A button that is never focused itself (a calendar's day) does not say
+      // it can be.
+      includeFocusSemantics: !RawNoFocusSemantics.isIn(context),
       mouseCursor: WidgetStateProperty.resolveAs<MouseCursor>(cursor, current),
       shortcuts: widget.shortcuts,
       // The focus itself, not the detector's highlight: the detector reads
