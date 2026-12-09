@@ -1047,13 +1047,36 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
               children: [
                 reorder.buildHandle(
                   (context, states, _) => RawTapTargetPadding(
-                    child: cyberdeckGlyph(
-                      context,
-                      RawGlyph.dragHandle,
-                      size: layered.iconSize ?? 18,
-                      color: states.contains(WidgetState.focused)
-                          ? c.focus
-                          : layered.foregroundColor ?? c.textMuted,
+                    // The keys on the grip: pips stand round it, a little
+                    // out from its dots, and take no room in the row.
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        cyberdeckGlyph(
+                          context,
+                          RawGlyph.dragHandle,
+                          size: layered.iconSize ?? 18,
+                          color: states.contains(WidgetState.focused)
+                              ? c.focus
+                              : layered.foregroundColor ?? c.textMuted,
+                        ),
+                        Positioned(
+                          left: -4,
+                          top: -4,
+                          right: -4,
+                          bottom: -4,
+                          child: CyberdeckPips(
+                            shown: states.contains(WidgetState.focused),
+                            color: c.focus,
+                            border: cyberdeckBorder(
+                              theme,
+                              RawCorner.extraSmall,
+                            ),
+                            spec: const CyberdeckPipSpec.cut(4),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

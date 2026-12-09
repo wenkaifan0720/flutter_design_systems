@@ -416,4 +416,42 @@ void main() {
       expect(keyed.over24, greaterThan(20), reason: '$keyed');
     });
   }
+  for (final brightness in Brightness.values) {
+    testWidgets("a reorderable row's grip is pipped while the keys hold it "
+        '(${brightness.name})', (tester) async {
+      await _show(
+        tester,
+        CyberdeckReorderableList<String>(
+          items: const ['Park', 'Market'],
+          labelOf: (item) => item,
+          onReorder: (from, to) {},
+        ),
+        brightness: brightness,
+      );
+      final list = find.byType(CyberdeckReorderableList<String>);
+      // How far down the picture the keys' mark reaches.
+      int reach(StatePaint now, StatePaint rest) {
+        int? first, last;
+        for (var i = 0; i < now.rgba.length; i += 4) {
+          var moved = 0;
+          for (var k = 0; k < 3; k++) {
+            final d = (now.rgba[i + k] - rest.rgba[i + k]).abs();
+            if (d > moved) moved = d;
+          }
+          if (moved > 24) {
+            final row = i ~/ 4 ~/ now.width;
+            first ??= row;
+            last = row;
+          }
+        }
+        return first == null ? 0 : last! - first + 1;
+      }
+
+      final rest = await paintOf(tester, list);
+      // The first Tab stop is the first row's grip. Its dots stand 18 high:
+      // the pips stand outside them.
+      await tab(tester);
+      expect(reach(await paintOf(tester, list), rest), greaterThan(20));
+    });
+  }
 }

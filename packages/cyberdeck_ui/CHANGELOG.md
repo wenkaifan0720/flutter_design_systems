@@ -16,6 +16,8 @@
   Before, they showed the pointer's text cursor alone.
 - A carousel shows the keyboard's pips at its frame's cut corners while the keys hold its slides. Its first Tab stop
   showed nothing.
+- The grip of a reorderable list's row is pipped while the keyboard holds it. Only its dots took the focus colour,
+  too small a mark to find.
 
 ## 5.0.1
 
