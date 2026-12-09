@@ -99,9 +99,8 @@ class CarbonGroupRadio<T> extends StatefulWidget {
 }
 
 class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
-  // Whether a pointer rests on it, and whether one is down on it.
+  // Whether a pointer rests on it.
   bool _hovered = false;
-  bool _down = false;
 
   final FocusNode _node = FocusNode();
 
@@ -135,23 +134,18 @@ class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
         builder: (context, radio) => Semantics(
           label: widget.label,
           child: ExcludeSemantics(
-            // The pointer's states are kept here. Flutter's radio reports a
-            // hover only in the traditional highlight mode, which a web page
-            // leaves when its screen reader's tree moves the focus, and a
-            // press only once its tap has won.
+            // The hover is kept here: Flutter's radio reports one only in the
+            // traditional highlight mode, which a web page leaves when its
+            // screen reader's tree moves the focus.
             child: MouseRegion(
               onEnter: (_) => setState(() => _hovered = true),
               onExit: (_) => setState(() => _hovered = false),
-              child: Listener(
+              child: MetaData(
                 behavior: HitTestBehavior.opaque,
-                onPointerDown: (_) => setState(() => _down = true),
-                onPointerUp: (_) => setState(() => _down = false),
-                onPointerCancel: (_) => setState(() => _down = false),
                 child: widget.builder(context, {
                   ...radio.states,
                   if (enabled && _hovered) WidgetState.hovered,
-                  if (enabled && (_down || radio.downPosition != null))
-                    WidgetState.pressed,
+                  if (radio.downPosition != null) WidgetState.pressed,
                 }),
               ),
             ),
