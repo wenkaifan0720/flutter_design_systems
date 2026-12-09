@@ -1,3 +1,12 @@
+## 5.0.2
+
+- A segment's label stays on one line while `ExpressiveSegmentedButton` or a connected `ExpressiveButtonGroup`
+  settles after a press. The press spring's rebound narrowed the pressed segment under its label's width, so the
+  label wrapped and the group stood twice as tall for a few frames.
+- An `ExpressivePageDots` that takes taps answers the pointer and the keyboard. The dot under the pointer wears
+  the hover state layer, deeper while held; Tab stops on the dots with the focus ring round them, and the arrow keys
+  step a page (Home and End go to the ends). On the web the dots were already a Tab stop, one that showed nothing.
+
 ## 5.0.1
 
 - `ExpressiveSearchField`'s input is a node of its own for a screen reader inside a box an app labels, named by

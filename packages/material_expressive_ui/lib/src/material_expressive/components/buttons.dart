@@ -2649,6 +2649,8 @@ class _RenderGroup extends RenderBox
   /// icon-only button (one with an [ExpressiveSqueezeLimit]) keeps Compose's
   /// squeeze down to its glyph's box. The pressed button widens by what its
   /// neighbours can give, and keeps its width when they can give nothing.
+  /// As the spring rebounds past rest the pressed button narrows in turn, by
+  /// the same rule: never under its own one-line width.
   /// (Compose narrows a neighbour sized to its label until the label wraps.)
   /// [widths] are one row's; [index] maps them to the children (and their
   /// press progress).
@@ -2668,18 +2670,23 @@ class _RenderGroup extends RenderBox
       final at = index[i];
       final p = at < _progress.length ? _progress[at].value : 0.0;
       if (p == 0) continue;
+      // On the spring's rebound the progress passes rest and the pressed
+      // button itself narrows: it too stops at its one-line width, so its
+      // label never wraps as it settles.
       double growth;
       if (i > 0 && i < n - 1) {
         final target = p * math.min(_expandedRatio * widths[i] / 2, limit);
-        final left = math.min(target, room(i - 1));
-        final right = math.min(target, room(i + 1));
+        final each = target < 0 ? math.max(target, -room(i) / 2) : target;
+        final left = math.min(each, room(i - 1));
+        final right = math.min(each, room(i + 1));
         widths[i - 1] -= left;
         widths[i + 1] -= right;
         growth = left + right;
       } else {
         final neighbour = i == 0 ? 1 : n - 2;
         final target = p * math.min(_expandedRatio * widths[i], limit);
-        growth = math.min(target, room(neighbour));
+        final own = target < 0 ? math.max(target, -room(i)) : target;
+        growth = math.min(own, room(neighbour));
         widths[neighbour] -= growth;
       }
       widths[i] += growth;
