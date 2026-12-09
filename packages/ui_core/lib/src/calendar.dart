@@ -692,6 +692,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     super.initState();
     _focus = RawFocusShown((on) => setState(() => _keyboard = on));
     widget.controller.addListener(_changed);
+    _node.addListener(_changed);
   }
 
   @override
@@ -701,11 +702,16 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
       oldWidget.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
     }
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _own)?.removeListener(_changed);
+      _node.addListener(_changed);
+    }
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_changed);
+    (widget.focusNode ?? _own)?.removeListener(_changed);
     _focus.dispose();
     _own?.dispose();
     super.dispose();
@@ -722,6 +728,10 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
+    // The keys are the grid's while it holds the focus itself: on a part
+    // inside it (a header's arrow) they are that part's, and move no day
+    // out of sight, as Material's day grid leaves its header's keys alone.
+    if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
     final c = widget.controller;
     final n = widget.months;
     final key = event.logicalKey;
@@ -788,7 +798,10 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     final weekdays = [
       for (var i = 0; i < 7; i++) (_firstWeekday - 1 + i) % 7 + 1,
     ];
-    final focusShows = _keyboard && _node.hasFocus;
+    // The keyboard's day is lit while the grid itself holds the focus, not
+    // while a part inside it does (a header's arrow, which shows its own):
+    // one part reads focused, as in Material's CalendarDatePicker.
+    final focusShows = _keyboard && _node.hasPrimaryFocus;
     Widget cell(DateTime date) {
       final day = c.dayOf(
         date,

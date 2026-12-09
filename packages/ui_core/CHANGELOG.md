@@ -1,7 +1,7 @@
 ## 3.3.1
 
 Fixed; nothing breaks, and no API is added. Two faults that show on the web, where the engine turns the semantics
-tree into the page's own elements.
+tree into the page's own elements, and one in a calendar's focus.
 
 - A slider, a range slider, a split view's divider, a wheel picker, a rating, a colour area, a date or time field's
   part, a chart and a sheet's drag handle show the cursor they ask for on the web with semantics on. The engine lays
@@ -13,6 +13,10 @@ tree into the page's own elements.
   keyboard's day; the days never take the focus. They said they could, and on the web each became a Tab stop of the
   browser's: past the last stop of the view, or in a popover, Tab landed on a day that nothing focused or highlighted.
   A day's node still says its date, that it is a button and whether it is selected, and still takes a press.
+- A calendar lights the keyboard's day only while the grid itself holds the focus. With the focus on a part inside the
+  grid (a header's arrow) the day stayed lit, so two parts read focused; now the arrow alone does, as in Material's
+  `CalendarDatePicker`. The grid's keys (the arrows, Home, End, Page Up and Page Down, Enter and Space) are its own
+  too: pressed on a header's arrow they no longer move a day that is not shown as the keyboard's.
 
 ## 3.3.0
 
