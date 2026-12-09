@@ -3,6 +3,7 @@
 // field, a press held on a toggle and on a page's dot, and the pointer over a
 // part that is disabled.
 import 'package:carbon_ui/carbon_parts.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -325,4 +326,56 @@ void main() {
       }
     });
   }
+
+  testWidgets("a field's box hears the key that brings its focus, after a "
+      "pointer's press on a page since left", (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    bool? keyed;
+    await _show(
+      tester,
+      CarbonFocusShown(
+        node: node,
+        builder: (context, focused, shown) {
+          keyed = shown;
+          return Focus(
+            focusNode: node,
+            child: const SizedBox(width: 120, height: 40),
+          );
+        },
+      ),
+    );
+    // As a browser decides: the last input says whether the focus shows.
+    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic;
+    // A part of a page since left heard a pointer's press as the last input.
+    final other = RawFocusShown((_) {});
+    await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    other.dispose();
+    await tab(tester);
+    expect(node.hasFocus, isTrue);
+    expect(keyed, isTrue);
+  });
+
+  testWidgets('a text field hears the input from the moment it is built', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      const SizedBox(width: 280, child: CarbonTextField(labelText: 'Name')),
+    );
+    // As a browser decides: the last input says whether the focus shows.
+    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic;
+    // A pointer's press on the bare page: the field is the one part there to
+    // hear it.
+    await tester.tapAt(const Offset(5, 5), kind: PointerDeviceKind.mouse);
+    await tester.pump();
+    // What takes the focus next (a menu the press opened, a dialog's first
+    // control) shows none.
+    bool? shown;
+    final next = RawFocusShown((on) => shown = on);
+    addTearDown(next.dispose);
+    next.onFocusChange(true);
+    expect(shown, isFalse);
+  });
 }
