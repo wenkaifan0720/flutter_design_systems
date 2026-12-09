@@ -95,7 +95,11 @@ class CivicMenuRow extends StatelessWidget {
         role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) {
-          final grey = Color.lerp(t.surface, t.rule, w.clamp(0.5, 0.8))!;
+          final grey = Color.lerp(
+            t.surface,
+            civicRowWash(t),
+            w.clamp(0.5, 0.8),
+          )!;
           final fill = Color.lerp(
             t.background,
             grey,

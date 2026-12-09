@@ -330,9 +330,13 @@ class CivicTable<R> extends StatelessWidget {
             {...row.states, if (row.selected) WidgetState.selected},
           );
           final words = so.foregroundColor ?? t.textPrimary;
+          // Held, the row greys a step deeper than under a pointer, as a
+          // list row: a finger draws no hover.
           final rest =
               so.backgroundColor ??
-              (row.selected || hovered
+              (row.states.contains(WidgetState.pressed)
+                  ? Color.lerp(t.surface, civicRowWash(t), 0.6)!
+                  : row.selected || hovered
                   ? t.surface
                   : t.surface.withValues(alpha: 0));
           return CivicSpringValue(

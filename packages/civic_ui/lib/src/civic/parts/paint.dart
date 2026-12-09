@@ -350,3 +350,8 @@ class CivicWellPainter extends CustomPainter {
       old.shape != shape ||
       old.textDirection != textDirection;
 }
+
+/// The grey a row leans to under a pointer or a press: the rows' rule by day;
+/// by night the floating surfaces' lighter hairline, so the row lifts off a
+/// dark panel as clearly as it sinks into a white one.
+Color civicRowWash(CivicThemeData t) => t.isDark ? t.floatingEdge : t.rule;

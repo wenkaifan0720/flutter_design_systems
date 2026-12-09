@@ -269,7 +269,7 @@ class CivicListRow extends StatelessWidget {
                           )!
                         : Color.lerp(
                             t.surface.withValues(alpha: 0),
-                            Color.lerp(t.surface, t.rule, 0.6)!,
+                            Color.lerp(t.surface, civicRowWash(t), 0.6)!,
                             touch.clamp(0.0, 1.0),
                           )!,
                     child: CivicSpringValue(

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -176,8 +177,10 @@ class CivicFileUpload extends StatelessWidget {
                 ? control
                 : MouseRegion(
                     cursor: SystemMouseCursors.click,
-                    onEnter: (_) => held.update(WidgetState.hovered, true),
-                    onHover: (_) => held.update(WidgetState.hovered, true),
+                    // A finger's hover (the web sends one as it lifts) is no
+                    // pointer resting there: no exit ever follows it.
+                    onEnter: (event) => _hover(held, event),
+                    onHover: (event) => _hover(held, event),
                     onExit: (_) => held.update(WidgetState.hovered, false),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
@@ -271,6 +274,12 @@ class CivicFileUpload extends StatelessWidget {
 }
 
 // The choose button's states, kept for its row.
+void _hover(WidgetStatesController held, PointerEvent event) {
+  if (event.kind != PointerDeviceKind.touch) {
+    held.update(WidgetState.hovered, true);
+  }
+}
+
 class _RowStates extends StatefulWidget {
   const _RowStates({required this.builder});
 
