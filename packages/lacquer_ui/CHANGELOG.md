@@ -12,6 +12,9 @@
   lines at its ends run most of its height and are 2 px wide, so they read across the row's width.
 - A reorderable row's grip shows the keyboard's focus: the brass lines either side of it. Tab reached the grip
   before and nothing showed.
+- The radio the first Tab reaches shows its focus, whatever came before. After a pointer's press on a page since
+  left, on a page with no other control, a radio group missed the key that brought the focus and showed nothing
+  until the next key.
 
 ## 5.0.0
 
