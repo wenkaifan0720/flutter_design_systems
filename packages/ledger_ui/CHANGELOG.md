@@ -1,3 +1,13 @@
+## 5.0.1
+
+- Every part that takes a press answers the mouse pointer: its paper and its marks go a shade toward the text colour,
+  lighter than a press, and a press goes as far past it as it goes on a touch screen. Before, only a filled button, a
+  toggle and a few rows' marks changed.
+- A split button's halves, a slider's and a range slider's knob and a day of a date range answer the pointer the same
+  way. A day of a date range now shows a press.
+- In an open select or menu, the option the keyboard is on is washed across its row, as under the pointer, and keeps
+  the double rule under its words.
+
 ## 5.0.0
 
 Ledger stands on ui_core alone: no material_ui or cupertino_ui in the package, and none of their words under its

@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../parts/cap_center.dart';
 import '../../parts/corners.dart';
 import '../../parts/face.dart';
+import '../../parts/pointer_wash.dart';
 import '../../parts/option_paper.dart';
 import '../../parts/presence.dart';
 import '../../parts/side_inset.dart';
@@ -185,7 +186,20 @@ class LedgerSplitButton extends StatelessWidget {
                 half.foregroundColor ??
                 (off ? (filled ? ink : t.textTertiary) : ink),
             decoration: BoxDecoration(
-              color: held ? Color.lerp(own, t.textPrimary, _impression) : own,
+              // Under a pointer a half goes toward the ink too, less far
+              // than a press takes it.
+              color: held
+                  ? Color.lerp(
+                      own,
+                      t.textPrimary,
+                      _impression +
+                          (states.contains(WidgetState.hovered)
+                              ? LedgerPointerWash.depth
+                              : 0),
+                    )
+                  : LedgerPointerWash.shows(states)
+                  ? Color.lerp(own, t.textPrimary, LedgerPointerWash.depth)
+                  : own,
               borderRadius: corners.resolve(direction),
             ),
           ),

@@ -6,6 +6,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
 import '../../parts/content.dart';
+import '../../parts/face.dart';
+import '../../parts/pointer_wash.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
@@ -149,6 +151,9 @@ class _LedgerSliderState extends State<LedgerSlider> {
   /// The value while a finger holds the knob.
   double? _held;
   bool _keyboard = false;
+
+  // Whether the pointer is over the knob.
+  bool _over = false;
 
   // Whether the focus shows, as ui_core's parts decide it: after a key, not
   // after a pointer's press.
@@ -303,16 +308,27 @@ class _LedgerSliderState extends State<LedgerSlider> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                CustomPaint(
-                  painter: _Track(
-                    fraction: fraction,
-                    rtl: rtl,
-                    divisions: widget.divisions,
-                    rule: so.foregroundColor ?? t.textPrimary,
-                    dots: so.sideColor ?? t.textTertiary,
-                    tick: so.side?.color ?? t.borderStrong,
-                    paper: so.backgroundColor ?? t.surface,
-                    focus: _keyboard ? t.textPrimary : null,
+                // Under a pointer the knob's paper goes toward the ink, in
+                // Ledger's one motion.
+                LedgerEase(
+                  value: _over && _live && _held == null
+                      ? LedgerPointerWash.depth
+                      : 0,
+                  builder: (context, wash, _) => CustomPaint(
+                    painter: _Track(
+                      fraction: fraction,
+                      rtl: rtl,
+                      divisions: widget.divisions,
+                      rule: so.foregroundColor ?? t.textPrimary,
+                      dots: so.sideColor ?? t.textTertiary,
+                      tick: so.side?.color ?? t.borderStrong,
+                      paper: Color.lerp(
+                        so.backgroundColor ?? t.surface,
+                        t.textPrimary,
+                        wash,
+                      )!,
+                      focus: _keyboard ? t.textPrimary : null,
+                    ),
                   ),
                 ),
                 // The knob grabs: a region over it, where _Track puts it.
@@ -326,7 +342,11 @@ class _LedgerSliderState extends State<LedgerSlider> {
                         width: 2 * _Track.knob,
                         top: 0,
                         bottom: 0,
-                        child: MouseRegion(cursor: _cursor(thumb: true)),
+                        child: MouseRegion(
+                          cursor: _cursor(thumb: true),
+                          onEnter: (_) => setState(() => _over = true),
+                          onExit: (_) => setState(() => _over = false),
+                        ),
                       ),
                     ],
                   ),
