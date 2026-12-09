@@ -1,6 +1,6 @@
-// The look's error mark: the warning glyph in the danger ink, raised on a bead of the material. A field that fails
-// carries it at its end, and the line under it in its place where the field has none, so the field itself reads as
-// failed with no colour of its own: the danger ink is the glyph's and the words', never the material's.
+// The look's error mark: the warning glyph in the danger ink, raised on a bead of the material. It leads the failure
+// line under every field, whatever stands at the field's end, so sibling fields read their failures alike: the danger
+// ink is the glyph's and the words', never the material's.
 import 'package:flutter/widgets.dart';
 
 import '../frames.dart';

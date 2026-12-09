@@ -516,6 +516,11 @@ class _MenuPlaceScope extends InheritedWidget {
   bool updateShouldNotify(_MenuPlaceScope old) => old.keys != keys;
 }
 
+/// A row's lip by night: the wall's light taken [lift] times as far from the wall, so a sink on the dark panel shows its
+/// edge as it does by day.
+Color _nightRowLip(NeumorphicColors c, double lift) =>
+    Color.lerp(c.background, c.highlight, lift)!;
+
 /// The pointer's row, or one whose menu is open, in a raised panel: it sinks a little into the panel, one quiet soft
 /// sink in its exact outline (concentric with the panel, the same inset all round), its surface the panel's own and no
 /// pigment, so it never reads as the chosen row (pressed in under the tint) or as a raised key in the raised panel.
@@ -553,15 +558,22 @@ class NeumorphicPanelRowRaise extends CustomPainter {
     // The keys' place sinks the same, a little deeper and darker.
     final deep = focus || shadingOnly;
     const clear = Color(0x00000000);
+    // By night the wall's light and shade sit close to the dark panel: the row's lip lifts and its shade deepens
+    // further than by day, so the sink reads as the day's does.
+    final night = colors.dark;
     neumorphicPaintPressed(
       canvas,
       shape,
       colors,
       light: deep ? (const Offset(-3, -3), 8) : (const Offset(-2, -2), 6),
+      lightColor: night ? _nightRowLip(colors, deep ? 3.4 : 2.8) : null,
       dark: deep ? (const Offset(3, 3), 8) : (const Offset(2, 2), 6),
-      darkColor: deep
+      darkColor: deep || night
           ? colors.shadowInset.withValues(
-              alpha: math.min(1, colors.shadowInset.a * 1.6),
+              alpha: math.min(
+                1,
+                colors.shadowInset.a * (deep ? 1.6 : 1) * (night ? 1.6 : 1),
+              ),
             )
           : null,
       surface: shadingOnly
@@ -612,12 +624,20 @@ class NeumorphicPanelRowRelief extends CustomPainter {
           colors.pigment.withValues(alpha: .08),
           colors.background,
         );
+    // By night a row held lifts its lip and deepens its shade further than by day (as the pointer's row does).
+    final night = colors.dark;
     neumorphicPaintPressed(
       canvas,
       shape,
       colors,
-      light: (const Offset(-1, -1), 3),
-      dark: (const Offset(1, 1), 3),
+      light: night ? (const Offset(-2, -2), 4) : (const Offset(-1, -1), 3),
+      lightColor: night ? _nightRowLip(colors, 3.4) : null,
+      dark: night ? (const Offset(2, 2), 4) : (const Offset(1, 1), 3),
+      darkColor: night
+          ? colors.shadowInset.withValues(
+              alpha: math.min(1, colors.shadowInset.a * 2),
+            )
+          : null,
       surface: LinearGradient(colors: [tint, tint]).createShader(box),
       tone: neumorphicIsColourSurface(fill, colors) ? fill : null,
       elevation: elevation,

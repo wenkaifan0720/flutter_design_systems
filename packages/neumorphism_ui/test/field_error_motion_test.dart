@@ -1,7 +1,7 @@
 // A field turning wrong, and right again, eases: its failure line fades in as the room under the field opens (what
-// stands below slides, it never jumps), and the error mark at its end fades in as the entry gives it room. A date
-// field's calendar crosses to the mark, and a label lights in the pigment's ink as its field takes the focus, easing
-// across. Under Reduce Motion each cuts.
+// stands below slides, it never jumps), the error mark leading the line as under every field. A date field keeps its
+// calendar, and a label lights in the pigment's ink as its field takes the focus, easing across. Under Reduce Motion
+// each cuts.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -51,8 +51,9 @@ Color _ink(WidgetTester t, String words) =>
 
 double _belowTop(WidgetTester t) => t.getTopLeft(find.byKey(_below)).dy;
 
-// The mark at the field's end (the failure line leads with one of its own).
-final _mark = find.descendant(
+// The mark leading the failure line; none stands in the field itself.
+final _mark = find.byType(NeumorphicErrorMark);
+final _markInField = find.descendant(
   of: find.byType(NeumorphicFieldBox),
   matching: find.byType(NeumorphicErrorMark),
 );
@@ -87,6 +88,7 @@ void main() {
     final top1 = _belowTop(t);
     expect(_shown(t, find.text(_message)), 1);
     expect(_shown(t, _mark), 1);
+    expect(_markInField, findsNothing);
     expect(top1, greaterThan(top0 + 8));
     expect(
       _between(topMid, top0, top1),
@@ -140,7 +142,8 @@ void main() {
     expect(find.text(help), findsNothing);
   });
 
-  testWidgets("a date field's calendar crosses to the mark", (t) async {
+  testWidgets('a date field keeps its calendar; its failure line eases in, '
+      'the mark leading it', (t) async {
     Widget date(String? error) => NeumorphicDateField(
       labelText: 'Started',
       value: null,
@@ -155,10 +158,13 @@ void main() {
     expect(calendar, findsOneWidget);
     await t.pumpWidget(_stage(date('Pick a day')));
     await _midway(t);
-    expect(_shown(t, calendar), inExclusiveRange(0, 1));
+    expect(_shown(t, calendar), 1);
     expect(_shown(t, find.text('Pick a day')), inExclusiveRange(0, 1));
+    expect(_shown(t, _mark), inExclusiveRange(0, 1));
     await t.pumpAndSettle();
-    expect(calendar, findsNothing);
+    expect(calendar, findsOneWidget);
+    expect(_mark, findsOneWidget);
+    expect(_markInField, findsNothing);
   });
 
   testWidgets('a label lights as its field takes the focus, easing across', (

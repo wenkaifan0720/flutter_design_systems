@@ -1,3 +1,12 @@
+## 5.1.0
+
+- By night a checkbox's socket keeps its rim (a lighter lip and a deeper shade), so the box stands off the wall as
+  far as by day, and its hover, press and focus move it as far as by day. Before, the box nearly vanished.
+- By night an open list's row sinks under the pointer and presses in under a finger as clearly as by day.
+- Every field in error shows the error mark in one place: leading the message under the field. A text field, a text
+  area and a search field carried it inside the field before, while a select, a password field and the others led
+  the message with it. A date field keeps its calendar in error.
+
 ## 5.0.1
 
 - Parts answer the pointer, in depth as every state is. Under a pointer a button, a chip, a tab, a row, a link, a

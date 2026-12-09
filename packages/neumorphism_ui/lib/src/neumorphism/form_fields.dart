@@ -9,7 +9,6 @@ import 'format.dart';
 import 'helpers/cap_label.dart';
 import 'helpers/eased_lines.dart';
 import 'helpers/error_line.dart';
-import 'helpers/error_mark.dart';
 import 'helpers/moulded.dart' show neumorphicGivenSize, neumorphicStyleOf;
 import 'helpers/out_of_use.dart';
 import 'localizations.dart';
@@ -376,24 +375,13 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      // Failed, the mark takes the calendar's place, crossing to it.
-                      AnimatedSwitcher(
-                        duration: NeumorphicMotion.of(context).state,
-                        child: error != null
-                            ? const NeumorphicErrorMark(
-                                key: ValueKey<bool>(true),
-                              )
-                            : KeyedSubtree(
-                                key: const ValueKey<bool>(false),
-                                child: neumorphicGlyph(
-                                  context,
-                                  RawGlyph.calendar,
-                                  size: look.iconSize ?? 18,
-                                  color:
-                                      look.foregroundColor ??
-                                      t.colors.textSecondary,
-                                ),
-                              ),
+                      // The calendar stays in a failed field too: the mark leads the line under it, as under
+                      // every field.
+                      neumorphicGlyph(
+                        context,
+                        RawGlyph.calendar,
+                        size: look.iconSize ?? 18,
+                        color: look.foregroundColor ?? t.colors.textSecondary,
                       ),
                     ],
                   ),
@@ -423,12 +411,7 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
           // The help or the failure eases in under the face.
           NeumorphicHintSlot(
             child: error != null
-                // The field carries the mark at its end, in the calendar's place.
-                ? NeumorphicErrorLine(
-                    live: false,
-                    mark: false,
-                    child: parts.error!,
-                  )
+                ? NeumorphicErrorLine(live: false, child: parts.error!)
                 : helper != null
                 ? DefaultTextStyle.merge(
                     style: t.textTheme.caption,

@@ -24,7 +24,6 @@ import 'helpers/corners.dart';
 import 'helpers/cell_bank.dart';
 import 'helpers/eased_lines.dart';
 import 'helpers/error_line.dart';
-import 'helpers/error_mark.dart';
 import 'helpers/field_hooks.dart';
 import 'helpers/geometry.dart';
 import 'helpers/pointer_depth.dart';
@@ -4395,23 +4394,7 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                     child: end,
                   ),
                 ),
-              ] else
-                // The mark fades in where a key would stand, the entry giving it its room as it comes.
-                NeumorphicMarkSlot(
-                  shown: widget.errorText != null,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(width: math.max(0, _keyGap - keyAir)),
-                      band(
-                        const NeumorphicSurfacePlace(
-                          alignment: AlignmentDirectional.center,
-                          child: NeumorphicErrorMark(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              ],
             ],
           ),
         );
@@ -4493,10 +4476,10 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                         key: const ValueKey<bool>(true),
                         child: (failureLine ?? (child) => child)(
                           // The decorator's error line is the field's announcement; a form's own is the form's.
+                          // The mark leads the line, as under every field: one place for it, whatever stands at the
+                          // field's end.
                           NeumorphicErrorLine(
                             live: !own && failureLine == null,
-                            // The field carries the mark at its end unless a key stands there.
-                            mark: end != null,
                             child: widget.error ?? parts.error ?? Text(error),
                           ),
                         ),
