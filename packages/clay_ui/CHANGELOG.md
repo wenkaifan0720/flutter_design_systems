@@ -10,6 +10,8 @@
 - A list row that is a checkbox (`checked:`) with no control at its end draws its tick there. It drew a chevron, as a
   row that opens something does.
 - Page dots: the shown page's dot shows the keys' rim when Tab reaches it.
+- The grip of a reorderable list's row opens a small well, rimmed in the focus colour, while the keyboard holds it, as
+  a bare glyph button does. The row's Tab stop showed nothing.
 
 ## 5.0.0
 

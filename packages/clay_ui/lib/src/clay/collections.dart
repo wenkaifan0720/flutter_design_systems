@@ -1037,21 +1037,48 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
                     constraints: BoxConstraints(minHeight: rowHeight),
                     child: Row(
                       children: [
-                        reorder.handle(
-                          MouseRegion(
+                        // The grip is the row's second Tab stop: held by the
+                        // keyboard a small well opens under it in the focus
+                        // colour's rim, as under a bare glyph key.
+                        reorder.buildHandle((context, states, _) {
+                          final focused = states.contains(WidgetState.focused);
+                          return MouseRegion(
                             cursor: SystemMouseCursors.grab,
                             child: SizedBox(
                               width: 48,
                               height: rowHeight,
-                              child: clayGlyph(
-                                context,
-                                RawGlyph.dragHandle,
-                                size: layered.iconSize ?? 20,
-                                color: c.textSecondary,
+                              child: Center(
+                                child: SizedBox.square(
+                                  dimension: 36,
+                                  child: AnimatedClaySurface(
+                                    decoration:
+                                        ClaySurfaceDecoration.well(
+                                          c,
+                                          radius: 18,
+                                        ).copyWith(
+                                          lightOpacity: focused ? null : 0,
+                                          shadeOpacity: focused ? null : 0,
+                                          color: focused
+                                              ? null
+                                              : c.well.withValues(alpha: 0),
+                                          focus: focused ? 1 : 0,
+                                        ),
+                                    child: Center(
+                                      child: clayGlyph(
+                                        context,
+                                        RawGlyph.dragHandle,
+                                        size: layered.iconSize ?? 20,
+                                        color: focused
+                                            ? c.text
+                                            : c.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
+                          );
+                        }),
                         Expanded(child: itemBuilder(context, item)),
                         const SizedBox(width: ClaySpacing.regular),
                       ],
