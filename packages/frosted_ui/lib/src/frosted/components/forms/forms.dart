@@ -1913,23 +1913,30 @@ class FrostedPickerRow extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      spacing: FrostedChromeMetrics.fieldLabelGap,
-      children: [
-        FrostedFieldLabel(label),
-        FrostedPressable(
-          focusNode: focusNode,
-          autofocus: autofocus,
-          onPressed: onPressed,
-          semanticLabel: subtitle == null
-              ? '${frostedPlainText(label) ?? ''}: ${frostedPlainText(title) ?? ''}'
-              : '${frostedPlainText(label) ?? ''}: ${frostedPlainText(title) ?? ''}, ${frostedPlainText(subtitle) ?? ''}',
-          radius: t.corner(RawCorner.medium, FrostedChromeMetrics.pickerRadius),
-          child: well,
-        ),
-      ],
+    // Off, the label dims with the row, once (FrostedDim).
+    return FrostedDim(
+      off: onPressed == null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: FrostedChromeMetrics.fieldLabelGap,
+        children: [
+          FrostedFieldLabel(label),
+          FrostedPressable(
+            focusNode: focusNode,
+            autofocus: autofocus,
+            onPressed: onPressed,
+            semanticLabel: subtitle == null
+                ? '${frostedPlainText(label) ?? ''}: ${frostedPlainText(title) ?? ''}'
+                : '${frostedPlainText(label) ?? ''}: ${frostedPlainText(title) ?? ''}, ${frostedPlainText(subtitle) ?? ''}',
+            radius: t.corner(
+              RawCorner.medium,
+              FrostedChromeMetrics.pickerRadius,
+            ),
+            child: well,
+          ),
+        ],
+      ),
     );
   }
 

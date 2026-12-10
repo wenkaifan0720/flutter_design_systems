@@ -624,7 +624,13 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
         ),
       ),
     );
-    return labelled ? _Labelled(label, child: group) : group;
+    // Off, the label dims with the strip, once (FrostedDim).
+    return labelled
+        ? FrostedDim(
+            off: onChanged == null,
+            child: _Labelled(label, child: group),
+          )
+        : group;
   }
 
   @override
@@ -1469,7 +1475,13 @@ class FrostedIconPicker extends StatelessWidget {
         ),
       ),
     );
-    return labelled ? _Labelled(label, child: group) : group;
+    // Off, the label dims with the wells, once (FrostedDim).
+    return labelled
+        ? FrostedDim(
+            off: onChanged == null,
+            child: _Labelled(label, child: group),
+          )
+        : group;
   }
 
   @override
