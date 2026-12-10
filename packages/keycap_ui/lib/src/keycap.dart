@@ -28,6 +28,7 @@ export 'keycap/display.dart';
 export 'keycap/editing.dart';
 export 'keycap/feedback.dart';
 export 'keycap/fields.dart';
+export 'keycap/fieldset.dart';
 export 'keycap/fonts.dart'
     hide keycapCapHeightFactor, keycapFontPackage, keycapRegisteredFamily;
 export 'keycap/lists.dart' hide KeycapValueCap;

@@ -94,6 +94,8 @@ class StudioDisclosure extends StatefulWidget {
       heading: section != null || headingLevel != null,
       headingLevel: headingLevel ?? section?.headingLevel,
       regionLabel: words,
+      // The answer keeps its state while shut, as it always has.
+      maintainState: true,
       // The body slides out on an ease-out over 200 ms.
       motion: const RawMotion.timed(
         duration: Duration(milliseconds: 200),

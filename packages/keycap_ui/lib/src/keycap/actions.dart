@@ -21,6 +21,12 @@ export 'package:ui_core/ui_core.dart' show RawSplitAction;
 /// for a screen reader. Below 600 wide the keys share the row
 /// ([expand]); from 600 each keeps its own width.
 ///
+/// The cluster is one tab stop: Tab lands on the key used last (the first
+/// at first), the next Tab leaves. Left and Right (mirrored right to left)
+/// move between the keys and wrap, Home and End go to the ends, turned-off
+/// keys are passed over and a text field keeps its own arrows. Built on
+/// ui_core's RawToolbar.
+///
 /// ```dart
 /// KeycapToolbar(semanticLabel: 'Formatting', children: [KeycapIconButton(icon: const Icon(LucideIcons.bold), semanticLabel: 'Bold', isSelected: bold, onPressed: toggleBold)])
 /// ```
@@ -33,10 +39,17 @@ class KeycapToolbar extends StatelessWidget {
     this.expand,
     this.trailing,
     this.style,
+    this.overflowBuilder,
   });
 
   /// The keys.
   final List<Widget> children;
+
+  /// Builds a "More" key for the keys that do not fit (a [KeycapMenu]
+  /// of them, say), given the indexes of the hidden [children], while the
+  /// keys keep their own widths and there is no [trailing]; null: the row
+  /// scrolls along instead.
+  final RawToolbarOverflowBuilder? overflowBuilder;
 
   /// The cluster's name, for a screen reader.
   final String semanticLabel;
@@ -64,18 +77,38 @@ class KeycapToolbar extends StatelessWidget {
     final wide = expand ?? MediaQuery.widthOf(context) < 600;
     final plate = layered.backgroundColor;
     final pad = layered.padding(Directionality.of(context));
-    Widget row = Row(
-      mainAxisSize: wide || trailing != null
-          ? MainAxisSize.max
-          : MainAxisSize.min,
-      children: [
-        for (final (i, k) in children.indexed) ...[
-          if (i > 0) const SizedBox(width: KeycapMetrics.keyGap),
-          wide ? Expanded(child: k) : k,
-        ],
-        if (!wide && trailing != null) ...[const Spacer(), trailing!],
-      ],
-    );
+    final loose = !wide && trailing == null;
+    final overflow = overflowBuilder;
+    Widget row = loose && overflow != null
+        ? RawToolbarOverflow(
+            spacing: KeycapMetrics.keyGap,
+            overflowBuilder: overflow,
+            children: children,
+          )
+        : Row(
+            mainAxisSize: wide || trailing != null
+                ? MainAxisSize.max
+                : MainAxisSize.min,
+            children: [
+              for (final (i, k) in children.indexed) ...[
+                if (i > 0) const SizedBox(width: KeycapMetrics.keyGap),
+                wide ? Expanded(child: k) : k,
+              ],
+              if (!wide && trailing != null) ...[const Spacer(), trailing!],
+            ],
+          );
+    if (loose && overflow == null) {
+      // Keys wider than the row scroll along it; only the row's ends clip,
+      // so a key's walls and its focus ring stand whole above and below.
+      row = ClipRect(
+        clipper: const _RowEnds(),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: row,
+        ),
+      );
+    }
     if (pad != null) row = Padding(padding: pad, child: row);
     final edge = layered.side;
     if (keycapShaped(layered) || edge != null) {
@@ -110,12 +143,7 @@ class KeycapToolbar extends StatelessWidget {
       );
     }
     row = keycapSized(layered, row);
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      explicitChildNodes: true,
-      child: row,
-    );
+    return RawToolbar(semanticLabel: semanticLabel, child: row);
   }
 
   @override
@@ -123,8 +151,30 @@ class KeycapToolbar extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('keys', children.length));
+      ..add(IntProperty('keys', children.length))
+      ..add(
+        ObjectFlagProperty<RawToolbarOverflowBuilder>.has(
+          'overflowBuilder',
+          overflowBuilder,
+        ),
+      );
   }
+}
+
+// Clips a scrolling row at its two ends only, a ring's width past them.
+class _RowEnds extends CustomClipper<Rect> {
+  const _RowEnds();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    -KeycapMetrics.focusWidth * 2,
+    -size.height,
+    size.width + KeycapMetrics.focusWidth * 2,
+    size.height * 2,
+  );
+
+  @override
+  bool shouldReclip(_RowEnds oldClipper) => false;
 }
 
 /// One key of a [KeycapToggleGroup]: a glyph, text, or both.
