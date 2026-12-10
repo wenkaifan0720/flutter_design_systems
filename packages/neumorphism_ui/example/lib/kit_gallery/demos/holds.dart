@@ -12,6 +12,9 @@ Widget kitHoldsDemo(Brightness brightness) => kitScreen(
     kitSection('A divider', children: [kitSpecimenDivider()]),
     kitSection('Grouped rows', children: [kitSpecimenGroupedList()]),
     kitSection('More in place', children: [kitSpecimenDisclosure()]),
+    kitSection('Questions, one open', children: [kitSpecimenAccordion()]),
+    kitSection('A checkbox group', children: [kitSpecimenCheckboxGroup()]),
+    kitSection('A toolbar', children: [kitSpecimenToolbar()]),
     kitSection('Records', children: [kitSpecimenTable()]),
   ],
 );
@@ -48,6 +51,55 @@ Widget kitSpecimenDisclosure() => const Column(
     ),
   ],
 );
+Widget kitSpecimenAccordion() => const NeumorphicAccordion<String>(
+  multiple: false,
+  initiallyExpanded: {'when'},
+  children: [
+    NeumorphicDisclosure(
+      value: 'when',
+      title: Text('When does it arrive?'),
+      child: Text('Most orders arrive in two to four days.'),
+    ),
+    NeumorphicDisclosure(
+      value: 'return',
+      title: Text('Can I send it back?'),
+      child: Text('Within thirty days, in its box.'),
+    ),
+  ],
+);
+
+Widget kitSpecimenCheckboxGroup() => NeumorphicCheckboxGroup<String>(
+  labelText: 'Sounds',
+  helperText: 'Choose what you hear.',
+  options: const ['Chimes', 'Clicks', 'Alarms'],
+  labelOf: (sound) => sound,
+  selectAllLabel: 'Every sound',
+  initialValue: const {'Chimes'},
+  onChanged: (_) {},
+);
+
+Widget kitSpecimenToolbar() => NeumorphicToolbar(
+  semanticLabel: 'Text formatting',
+  children: [
+    NeumorphicIconButton(
+      const ExcludeSemantics(
+        child: Text('B', style: TextStyle(fontWeight: FontWeight.w700)),
+      ),
+      semanticLabel: 'Bold',
+      selected: true,
+      onPressed: () {},
+    ),
+    NeumorphicIconButton(
+      const ExcludeSemantics(
+        child: Text('I', style: TextStyle(fontStyle: FontStyle.italic)),
+      ),
+      semanticLabel: 'Italic',
+      onPressed: () {},
+    ),
+    NeumorphicButton(onPressed: () {}, child: const Text('Clear')),
+  ],
+);
+
 Widget kitSpecimenTable() => NeumorphicTable(
   semanticLabel: 'Purchases',
   columns: const [

@@ -15,7 +15,11 @@ import 'controls.dart';
 import 'component_themes.dart';
 import 'editing.dart';
 import 'entries.dart'
-    show NeumorphicRadioGroup, NeumorphicRating, NeumorphicSegmentedButton;
+    show
+        NeumorphicCheckRow,
+        NeumorphicRadioGroup,
+        NeumorphicRating,
+        NeumorphicSegmentedButton;
 import 'frames.dart';
 import 'helpers/cap_label.dart';
 import 'helpers/eased_lines.dart';
@@ -1277,7 +1281,25 @@ class NeumorphicFormField extends StatelessWidget {
     this.required = false,
     this.enabled = true,
     this.group,
-  });
+  }) : _fieldset = false;
+
+  // A fieldset round several controls: the label names them as a group, each keeps its node, and the group's node says
+  // the error (ui_core's own choice for several controls).
+  const NeumorphicFormField._fieldset({
+    required this.child,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.enabled = true,
+  }) : style = null,
+       label = null,
+       helper = null,
+       error = null,
+       group = true,
+       _fieldset = true;
+
+  final bool _fieldset;
 
   /// The control.
   final Widget child;
@@ -1381,7 +1403,7 @@ class NeumorphicFormField extends StatelessWidget {
         own.isNotEmpty &&
         own == labelWords?.trim().toLowerCase();
     return RawInputDecorator(
-      mergeSemantics: !isGroup,
+      mergeSemantics: _fieldset ? null : !isGroup,
       labelText: heard ? null : labelWords,
       helperText: helperWords,
       errorText: errorWords,
@@ -2323,3 +2345,245 @@ const TextStyle _materialBody = TextStyle(
   leadingDistribution: TextLeadingDistribution.even,
   decoration: TextDecoration.none,
 );
+
+/// Controls that answer one question together, set as a [NeumorphicFormField] sets one: the [labelText] (the legend)
+/// over them in the caption's bold, the [children] down a column (or along a row, [direction]), and under them the
+/// [helperText], or in its place the [errorText] on the look's error line.
+///
+/// A screen reader hears the legend as the group's name, the error and help as its hint, and the group invalid while
+/// [errorText] is set; each control keeps its own node, and the error sinks every control inside into its error state.
+/// Built on ui_core's RawInputDecorator.
+///
+/// ```dart
+/// NeumorphicFieldset(labelText: 'Alerts', children: [NeumorphicCheckRow(label: const Text('Messages'), value: messages, onChanged: setMessages)])
+/// ```
+class NeumorphicFieldset extends StatelessWidget {
+  /// A fieldset round [children].
+  const NeumorphicFieldset({
+    super.key,
+    required this.children,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.enabled = true,
+    this.direction = Axis.vertical,
+  });
+
+  /// The controls.
+  final List<Widget> children;
+
+  /// The legend: what the controls answer.
+  final String? labelText;
+
+  /// Supporting text under the controls.
+  final String? helperText;
+
+  /// What is wrong with the set, in the help's place, or null.
+  final String? errorText;
+
+  /// Whether an answer is required: a mark after the legend, "required" spoken.
+  final bool required;
+
+  /// Whether the controls take input.
+  final bool enabled;
+
+  /// Down (the default) or along, wrapping.
+  final Axis direction;
+
+  @override
+  Widget build(BuildContext context) => NeumorphicFormField._fieldset(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    required: required,
+    enabled: enabled,
+    child: direction == Axis.vertical
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          )
+        : Wrap(
+            spacing: 20,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: children,
+          ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      );
+  }
+}
+
+/// Checks that answer one question, any number of them on, in a [NeumorphicFieldset]: a [NeumorphicCheckRow] per
+/// option (its socketed check and its words, one target), the legend ([labelText]) over them and the help or error
+/// under them. With [selectAllLabel], a parent row heads the set, the options indented under it: checked while every
+/// option is, clear while none is, and mixed between; a press checks every option that takes one, or clears them once
+/// all are checked.
+///
+/// The options checked are [value], the page's, or the group's own from [initialValue]; [onChanged] hears each change
+/// in the options' order, and a null [onChanged] turns every row off ([isEnabled] turns off one). Each row is a tab
+/// stop and Space checks it. Built on ui_core's RawCheckboxGroup.
+///
+/// ```dart
+/// NeumorphicCheckboxGroup<String>(labelText: 'Sounds', options: const ['Chimes', 'Clicks'], labelOf: (o) => o, value: sounds, onChanged: setSounds)
+/// ```
+class NeumorphicCheckboxGroup<T> extends StatelessWidget {
+  /// A check row per option in [options], in a fieldset.
+  const NeumorphicCheckboxGroup({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.isEnabled,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+    this.semanticLabel,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// The words on an option's row.
+  final String Function(T option) labelOf;
+
+  /// The options checked, the page's; null keeps them here, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Told the options checked, in the options' order; null turns every row off.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// The legend: the question the rows answer.
+  final String? labelText;
+
+  /// Supporting text under the rows.
+  final String? helperText;
+
+  /// What is wrong with the set, or null: every check sinks into its error state.
+  final String? errorText;
+
+  /// Whether an answer is required.
+  final bool required;
+
+  /// Whether an option takes a press; null: all do.
+  final bool Function(T option)? isEnabled;
+
+  /// The words of a parent row over the options ("Select all"); null: none.
+  final String? selectAllLabel;
+
+  /// Down (the default) or along, wrapping.
+  final Axis direction;
+
+  /// What a screen reader calls the group when it has no [labelText].
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final legend = labelText != null || helperText != null || errorText != null;
+    final group = RawCheckboxGroup<T>(
+      options: options,
+      value: value,
+      initialValue: initialValue,
+      onChanged: onChanged,
+      isEnabled: isEnabled,
+      semanticLabel: legend ? null : semanticLabel,
+      builder: (context, group) {
+        final all = selectAllLabel;
+        final rows = [
+          for (final item in group.items)
+            NeumorphicCheckRow(
+              label: Text(labelOf(item.value)),
+              value: item.checked,
+              isError: group.isError,
+              onChanged: item.onChanged,
+            ),
+        ];
+        final set = direction == Axis.vertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: rows,
+              )
+            : Wrap(spacing: 20, children: rows);
+        if (all == null) return set;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            NeumorphicCheckRow(
+              label: Text(all),
+              value: group.allChecked,
+              tristate: true,
+              isError: group.isError,
+              onChanged: group.onAllChanged,
+            ),
+            // The options under the parent, their checks under its words (a 28 check and 12 of air).
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 40),
+              child: set,
+            ),
+          ],
+        );
+      },
+    );
+    return NeumorphicFieldset(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      required: required,
+      enabled: onChanged != null,
+      children: [group],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(ObjectFlagProperty<String Function(T)>.has('labelOf', labelOf))
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has('onChanged', onChanged),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(ObjectFlagProperty<bool Function(T)>.has('isEnabled', isEnabled))
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
+}

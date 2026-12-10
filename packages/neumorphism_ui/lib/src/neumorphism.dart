@@ -71,6 +71,7 @@ export 'neumorphism/shows.dart';
 export 'neumorphism/chart.dart' hide NeumorphicChart, NeumorphicChartKind;
 export 'neumorphism/chart_kinds.dart';
 export 'neumorphism/actions.dart';
+export 'neumorphism/toolbar.dart';
 export 'neumorphism/records.dart';
 export 'neumorphism/sheets.dart';
 export 'neumorphism/wheel_picker.dart';

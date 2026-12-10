@@ -6,6 +6,7 @@ import 'component_themes.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'controls.dart';
 import 'frames.dart';
@@ -167,7 +168,9 @@ class NeumorphicListSection extends StatelessWidget {
   }
 }
 
-/// A heading that opens in place. The child keeps its state while it is hidden.
+/// A heading that opens in place. The child keeps its state while it is hidden. A screen reader hears the heading
+/// expanded or collapsed and the open content as a region named by it; in a [NeumorphicAccordion] its [value] makes it
+/// one of the accordion's sections. Built on ui_core's RawDisclosure.
 ///
 /// ```dart
 /// NeumorphicDisclosure(title: Text('What is included?'), child: Text(details))
@@ -187,7 +190,17 @@ class NeumorphicDisclosure extends StatefulWidget {
     this.enabled = true,
     this.isFirst = false,
     this.focusNode,
+    this.value,
+    this.headingLevel,
   });
+
+  /// Which section of a [NeumorphicAccordion] it is: the accordion keeps its open state by this value. Null: it keeps
+  /// its own, and still joins the accordion's arrow keys.
+  final Object? value;
+
+  /// The heading's level (1 to 6), as the page's outline places it; a [NeumorphicAccordion]'s sections take the
+  /// accordion's. Given, or in an accordion, a screen reader hears the title as a heading too.
+  final int? headingLevel;
 
   /// The primary heading.
   final Widget title;
@@ -266,40 +279,27 @@ class NeumorphicDisclosure extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<bool>('autofocus', autofocus, defaultValue: false),
-      );
+      )
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
-  late bool _inner = widget.initiallyExpanded;
   final _ownFocus = FocusNode();
-  final _bodyFocus = FocusScopeNode();
-  bool get _open => widget.expanded ?? _inner;
   FocusNode get _headFocus => widget.focusNode ?? _ownFocus;
-  @override
-  void didUpdateWidget(NeumorphicDisclosure old) {
-    super.didUpdateWidget(old);
-    if (!_open && _bodyFocus.hasFocus) _headFocus.requestFocus();
-  }
 
   @override
   void dispose() {
     _ownFocus.dispose();
-    _bodyFocus.dispose();
     super.dispose();
-  }
-
-  void _toggle() {
-    final next = !_open;
-    if (!next && _bodyFocus.hasFocus) _headFocus.requestFocus();
-    if (widget.expanded == null) setState(() => _inner = next);
-    widget.onExpansionChanged?.call(next);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final motion = NeumorphicMotion.of(context);
+    final section = _NeumorphicAccordionScope.maybeOf(context);
     final enabled =
         widget.enabled &&
         (widget.expanded == null || widget.onExpansionChanged != null);
@@ -308,125 +308,231 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
       widget.style,
       t.disclosureStyle,
     ], const {}).side;
+    final words = neumorphicStringOf(widget.title);
     return NeumorphicRuled(
       rule: !NeumorphicListPosition.isFirst(context, widget.isFirst),
       style: rule == null
           ? null
           : NeumorphicStyle(side: WidgetStatePropertyAll(rule)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          NeumorphicTap(
-            autofocus: widget.autofocus,
-            semanticLabel: [
-              ?neumorphicStringOf(widget.title),
-              ?neumorphicStringOf(widget.subtitle),
-            ].join(', '),
-            expanded: _open,
-            focusNode: _headFocus,
-            onPressed: enabled ? _toggle : null,
-            style: widget.style,
-            themeStyle: t.disclosureStyle,
-            child: NeumorphicOutOfUse(
-              off: !enabled,
-              // On the column's keyline, as every ruled row's words are: 6 in, its title would stand off the rows
-              // beside it.
-              child: Builder(
-                builder: (context) {
-                  final look = neumorphicStyleOf(
-                    [widget.style, t.disclosureStyle],
-                    {
-                      ...NeumorphicStatesScope.of(context),
-                      if (_open) WidgetState.selected,
-                    },
-                  );
-                  return Padding(
-                    padding:
-                        look.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(vertical: 14),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+      child: RawDisclosure(
+        value: widget.value,
+        expanded: widget.expanded,
+        initiallyExpanded: widget.initiallyExpanded,
+        onExpansionChanged: widget.onExpansionChanged,
+        enabled: enabled,
+        heading: section != null || widget.headingLevel != null,
+        headingLevel: widget.headingLevel ?? section?.headingLevel,
+        regionLabel: words,
+        // The child keeps its state (what was typed in it) while it is hidden.
+        maintainState: true,
+        motion: RawMotion.timed(duration: motion.move, curve: motion.enter),
+        layoutBuilder: (context, header, body) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [header, ?body],
+        ),
+        headerBuilder: (context, details) => NeumorphicTap(
+          autofocus: widget.autofocus,
+          semanticLabel: [
+            ?words,
+            ?neumorphicStringOf(widget.subtitle),
+          ].join(', '),
+          focusNode: _headFocus,
+          onPressed: details.toggle,
+          style: widget.style,
+          themeStyle: t.disclosureStyle,
+          child: NeumorphicOutOfUse(
+            off: !enabled,
+            // On the column's keyline, as every ruled row's words are: 6 in, its title would stand off the rows
+            // beside it.
+            child: Builder(
+              builder: (context) {
+                final look = neumorphicStyleOf(
+                  [widget.style, t.disclosureStyle],
+                  {
+                    ...NeumorphicStatesScope.of(context),
+                    if (details.isExpanded) WidgetState.selected,
+                  },
+                );
+                return Padding(
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(vertical: 14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            neumorphicText(
+                              widget.title,
+                              style: t.textTheme.title
+                                  .merge(look.textStyle)
+                                  .copyWith(color: look.foregroundColor),
+                            ),
+                            if (widget.subtitle != null)
                               neumorphicText(
-                                widget.title,
-                                style: t.textTheme.title
+                                widget.subtitle!,
+                                style: t.textTheme.caption
                                     .merge(look.textStyle)
                                     .copyWith(color: look.foregroundColor),
                               ),
-                              if (widget.subtitle != null)
-                                neumorphicText(
-                                  widget.subtitle!,
-                                  style: t.textTheme.caption
-                                      .merge(look.textStyle)
-                                      .copyWith(color: look.foregroundColor),
-                                ),
-                            ],
-                          ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        AnimatedRotation(
-                          turns: _open ? .5 : 0,
-                          duration: motion.move,
-                          child: neumorphicGlyph(
-                            context,
-                            RawGlyph.expand,
-                            color: look.foregroundColor ?? t.colors.text,
-                            size: look.iconSize ?? 20,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-          IgnorePointer(
-            ignoring: !_open,
-            child: ExcludeSemantics(
-              excluding: !_open,
-              child: ExcludeFocus(
-                excluding: !_open,
-                child: TweenAnimationBuilder<double>(
-                  duration: motion.move,
-                  curve: motion.enter,
-                  tween: Tween(end: _open ? 1 : 0),
-                  // The body comes down from under the head: cut along its foot while it moves, never at its sides
-                  // or once open, where a raised part inside casts past the body's box.
-                  // One clip throughout, off once open: a tree that changed shape would drop the body's state (what
-                  // was typed in it).
-                  builder: (context, value, child) => ClipRect(
-                    clipper: const _FootCut(),
-                    clipBehavior: value >= 1 ? Clip.none : Clip.hardEdge,
-                    child: Align(
-                      alignment: AlignmentDirectional.topStart,
-                      heightFactor: value,
-                      child: child,
-                    ),
-                  ),
-                  child: FocusScope(
-                    node: _bodyFocus,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: DefaultTextStyle.merge(
-                        style: t.textTheme.body,
-                        child: widget.child,
                       ),
-                    ),
+                      const SizedBox(width: 12),
+                      AnimatedRotation(
+                        turns: details.isExpanded ? .5 : 0,
+                        duration: motion.move,
+                        child: neumorphicGlyph(
+                          context,
+                          RawGlyph.expand,
+                          color: look.foregroundColor ?? t.colors.text,
+                          size: look.iconSize ?? 20,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
-        ],
+        ),
+        bodyBuilder: (context, details) => AnimatedBuilder(
+          animation: details.animation,
+          // The body comes down from under the head: cut along its foot while it moves, never at its sides or once
+          // open, where a raised part inside casts past the body's box. One clip throughout, off once open: a tree
+          // that changed shape would drop the body's state (what was typed in it).
+          builder: (context, child) {
+            final value = details.animation.value.clamp(0.0, 1.0);
+            return ClipRect(
+              clipper: const _FootCut(),
+              clipBehavior: value >= 1 ? Clip.none : Clip.hardEdge,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                heightFactor: value,
+                child: child,
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: DefaultTextStyle.merge(
+              style: t.textTheme.body,
+              child: widget.child,
+            ),
+          ),
+        ),
       ),
     );
   }
+}
+
+/// Sections one under another, a rule between them, as a [NeumorphicList]'s rows: a settings page's groups, a help
+/// page's questions. Several may be open at once ([multiple], the default) or one ([multiple] false), the open one
+/// closing on its own press unless [collapsible] is false.
+///
+/// Give each [NeumorphicDisclosure] a `value`: the accordion keeps which are open, from [initiallyExpanded], or the page
+/// does with [expanded] and [onExpansionChanged]. Each heading is a tab stop; with one focused, Up and Down move to the
+/// previous and next heading, Home and End to the first and last, wrapping at the ends. A screen reader hears each as a
+/// heading (at [headingLevel]), expanded or collapsed. Built on ui_core's RawAccordion.
+///
+/// ```dart
+/// NeumorphicAccordion<String>(multiple: false, children: const [NeumorphicDisclosure(value: 'shipping', title: Text('Shipping'), child: Text('Three days.')), NeumorphicDisclosure(value: 'returns', title: Text('Returns'), child: Text('Thirty days.'))])
+/// ```
+class NeumorphicAccordion<T> extends StatelessWidget {
+  /// An accordion of [children], usually [NeumorphicDisclosure]s.
+  const NeumorphicAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.headingLevel,
+  });
+
+  /// The sections, top to bottom.
+  final List<Widget> children;
+
+  /// The values of the open sections, when the page holds them; null keeps them here, from [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open on first build, when the page does not hold them.
+  final Set<T> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or closes one.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true.
+  final bool multiple;
+
+  /// Whether the open section of a one-open accordion ([multiple] false) closes on its own press. Defaults to true.
+  final bool collapsible;
+
+  /// The sections' level as headings, 1 to 6; a disclosure's own `headingLevel` wins.
+  final int? headingLevel;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _NeumorphicAccordionScope(
+      headingLevel: headingLevel,
+      child: NeumorphicList(children: children),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'not collapsible',
+        ),
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
+  }
+}
+
+// Tells a NeumorphicDisclosure it is a section of a NeumorphicAccordion: a heading, at the accordion's level.
+class _NeumorphicAccordionScope extends InheritedWidget {
+  const _NeumorphicAccordionScope({
+    required this.headingLevel,
+    required super.child,
+  });
+
+  final int? headingLevel;
+
+  static _NeumorphicAccordionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_NeumorphicAccordionScope>();
+
+  @override
+  bool updateShouldNotify(_NeumorphicAccordionScope old) =>
+      headingLevel != old.headingLevel;
 }
 
 /// A cut along a box's foot alone: above it and to its sides, what is painted shows.

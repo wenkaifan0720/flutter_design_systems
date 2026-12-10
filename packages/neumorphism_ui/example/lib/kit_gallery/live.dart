@@ -12,6 +12,8 @@ import 'demos/moves.dart' show kitSlide;
 import 'demos/collections.dart';
 import 'demos/fields.dart';
 import 'demos/foundations.dart' show kitPaletteSamples;
+import 'demos/holds.dart'
+    show kitSpecimenAccordion, kitSpecimenCheckboxGroup, kitSpecimenToolbar;
 import 'demos/overlays.dart';
 import 'demos/pickers.dart'
     show kitPickerToday, kitSpecimenCalendar, kitSpecimenDateRangePicker;
@@ -666,6 +668,7 @@ class _LiveExampleState extends State<LiveExample> {
         const NeumorphicButton(child: Text('Unavailable')),
       ]),
     ]),
+    _part('Toolbar', [kitSpecimenToolbar()]),
     _part('Icon and round keys', [
       _wrap([
         NeumorphicIconButton(
@@ -841,6 +844,7 @@ class _LiveExampleState extends State<LiveExample> {
         runGap: 12,
       ),
     ]),
+    _part('Checkbox group', [kitSpecimenCheckboxGroup()]),
     _part('Radio group', [
       NeumorphicRadioGroup<String>(
         key: const Key('live-radio'),
@@ -1448,6 +1452,7 @@ class _LiveExampleState extends State<LiveExample> {
         child: const Text('Your data stays on your devices.'),
       ),
     ]),
+    _part('Accordion', [kitSpecimenAccordion()]),
     _part('Table', [
       NeumorphicTable(
         columns: const [
