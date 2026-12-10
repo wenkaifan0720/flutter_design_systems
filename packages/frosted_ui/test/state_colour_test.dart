@@ -119,7 +119,18 @@ void main() {
       ]);
       final [ok, off] = find.byType(FrostedWell).evaluate().toList();
       expect(_fadeOf(ok).opacity, 1);
-      expect(_fadeOf(off).opacity, .5);
+      // The field dims once as a whole, its label and words with its well:
+      // the well takes no second fade of its own.
+      expect(_fadeOf(off).opacity, 1);
+      final whole = tester.widget<FrostedFade>(
+        find
+            .ancestor(
+              of: find.byWidget(off.widget),
+              matching: find.byType(FrostedFade),
+            )
+            .first,
+      );
+      expect(whole.opacity, FrostedChromeMetrics.disabledOpacity);
       expect(_wells()[1].edges, const EdgeInsets.all(2));
     });
 

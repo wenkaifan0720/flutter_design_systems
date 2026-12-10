@@ -408,7 +408,7 @@ abstract final class FrostedBreakpoints {
           .shortestSide;
 
   static RawTapTargets _targetsOf(BuildContext context) =>
-      FrostedTheme.maybeOf(context)?.tapTargets ??
+      FrostedTheme.maybeOf(context)?.tapTargetsAtDensity ??
       FrostedThemeData.defaultTapTargets;
 
   /// The sidebar's width on the desktop.
@@ -1826,6 +1826,7 @@ class FrostedThemeData with Diagnosticable {
     this.thickness = FrostedGlassThickness.regular,
     this.grain = FrostedGrain.none,
     this.rim = FrostedRim.look,
+    this.controlHeights = FrostedControlHeights.look,
   });
 
   /// A theme from every value by name, as the presets and the token rules set
@@ -2743,6 +2744,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedGlassThickness? thickness,
     FrostedGrain? grain,
     FrostedRim? rim,
+    FrostedControlHeights? controlHeights,
   }) => _preset('opal', brightness).copyWith(
     id: id,
     colorScheme: colorScheme,
@@ -2771,6 +2773,7 @@ class FrostedThemeData with Diagnosticable {
     thickness: thickness,
     grain: grain,
     rim: rim,
+    controlHeights: controlHeights,
   );
 
   /// Opal, the default: the look as it was drawn, a pale canvas under
@@ -3381,6 +3384,12 @@ class FrostedThemeData with Diagnosticable {
   // The knobs: each the look's own unless the app sets it, as Material's
   // ThemeData carries its shape, density and component themes.
 
+  /// The heights the controls stand at, one scale for all of them
+  /// ([FrostedControlHeights]: 32, 44 and 48 at standard density); [density]
+  /// moves every step together. Read a control's height through
+  /// `controlHeights.atDensity(density)`.
+  final FrostedControlHeights controlHeights;
+
   /// How compact the controls stand; the touch target never shrinks. Unset,
   /// it follows the platform ([FrostedDensity.adaptivePlatformDensity]:
   /// compact on macOS, Windows and Linux, standard on touch).
@@ -3437,15 +3446,32 @@ class FrostedThemeData with Diagnosticable {
   final FrostedMotion motion;
 
   /// The least area a tap reaches, for a finger and for a pointer, that the
-  /// theme declares round the app (a `RawTapTargetScope`); an app's own
-  /// scope wins. Frosted's: 40 for both.
+  /// theme declares round the app (a `RawTapTargetScope`, as
+  /// [tapTargetsAtDensity] reads them); an app's own scope wins. Frosted's:
+  /// 40 for both, a pointer's the part's face at the compact density.
   final RawTapTargets tapTargets;
 
   /// Frosted's minimums: 40 for a finger and for a pointer (a mouse or a
-  /// trackpad), as Material's desktop density keeps its targets 40.
+  /// trackpad). At the compact density (a desktop's by default) a pointer's
+  /// target is the part's face, never under 24 ([tapTargetsAtDensity]).
   static const RawTapTargets defaultTapTargets = RawTapTargets(
     pointer: Size.square(40),
   );
+
+  /// The targets in force: [tapTargets] as given, but Frosted's own
+  /// ([defaultTapTargets]) at the compact [density] or a denser one take a
+  /// pointer's target at 24, so a part's face is its target there, as
+  /// Material's desktop shrink-wraps its targets: a 36 button and a 36 field
+  /// share a top and a foot. A finger's stays 40 at every density.
+  ///
+  /// ```dart
+  /// FrostedThemeData(density: FrostedDensity.compact).tapTargetsAtDensity.pointer // Size(24, 24)
+  /// ```
+  RawTapTargets get tapTargetsAtDensity =>
+      tapTargets == defaultTapTargets &&
+          density.vertical <= FrostedDensity.compact.vertical
+      ? tapTargets.copyWith(pointer: RawTapTargets.fallback.pointer)
+      : tapTargets;
 
   /// An app's own tokens on the theme, one of each type ([extension]).
   final RawThemeExtensions extensions;
@@ -3818,6 +3844,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedGlassThickness? thickness,
     FrostedGrain? grain,
     FrostedRim? rim,
+    FrostedControlHeights? controlHeights,
   }) {
     final (fromText, fromDisplay) = (this.typeface, this.displayTypeface);
     final (toText, toDisplay) = (
@@ -3872,6 +3899,7 @@ class FrostedThemeData with Diagnosticable {
       thickness: thickness ?? this.thickness,
       grain: grain ?? this.grain,
       rim: rim ?? this.rim,
+      controlHeights: controlHeights ?? this.controlHeights,
     );
   }
 
@@ -3933,6 +3961,11 @@ class FrostedThemeData with Diagnosticable {
       thickness: t < .5 ? a.thickness : b.thickness,
       grain: FrostedGrain.lerp(a.grain, b.grain, t),
       rim: FrostedRim.lerp(a.rim, b.rim, t),
+      controlHeights: FrostedControlHeights.lerp(
+        a.controlHeights,
+        b.controlHeights,
+        t,
+      ),
     );
   }
 
@@ -3965,6 +3998,7 @@ class FrostedThemeData with Diagnosticable {
     thickness,
     grain,
     rim,
+    controlHeights,
   ];
 
   @override
@@ -4034,6 +4068,13 @@ class FrostedThemeData with Diagnosticable {
       ..add(EnumProperty<FrostedGlassThickness>('thickness', thickness))
       ..add(DiagnosticsProperty<FrostedGrain>('grain', grain))
       ..add(DiagnosticsProperty<FrostedRim>('rim', rim))
+      ..add(
+        DiagnosticsProperty<FrostedControlHeights>(
+          'controlHeights',
+          controlHeights,
+          defaultValue: FrostedControlHeights.look,
+        ),
+      )
       ..add(
         DiagnosticsProperty<FrostedComponentThemes>('components', components),
       )
@@ -6044,7 +6085,10 @@ class _FrostedInstall extends StatelessWidget {
     var under = child;
     // Frosted's floors, unless the app declared its own.
     if (RawTapTargets.maybeOf(context) == null) {
-      under = RawTapTargetScope(targets: data.tapTargets, child: under);
+      under = RawTapTargetScope(
+        targets: data.tapTargetsAtDensity,
+        child: under,
+      );
     }
     // The theme's faces, so every label centres its capitals by its own
     // face's cap height (ui_core's RawCapCenter); an app's scope below wins.

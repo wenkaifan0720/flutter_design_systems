@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'dim.dart';
+import '../theme.dart';
+import 'press_timing.dart';
 
 /// The surface's opacity under a finger, as `FrostedPressable` draws its own.
 const double _pressedOpacity = 0.7;
@@ -74,8 +75,8 @@ class _PressScope extends InheritedNotifier<ValueNotifier<bool>> {
   const _PressScope({required super.notifier, required super.child});
 }
 
-/// The surface a [FrostedPressArea] above it presses: it eases to the pressed
-/// opacity and back.
+/// The surface a [FrostedPressArea] above it presses: it lands on the pressed
+/// opacity almost at once and eases back on release.
 class FrostedPressedSurface extends StatelessWidget {
   /// Creates a [FrostedPressedSurface].
   const FrostedPressedSurface({required this.child, super.key});
@@ -87,6 +88,12 @@ class FrostedPressedSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_PressScope>();
     final down = scope?.notifier?.value ?? false;
-    return FrostedFade(opacity: down ? _pressedOpacity : 1, child: child);
+    final motion = FrostedMotion.of(context);
+    return AnimatedOpacity(
+      opacity: down ? _pressedOpacity : 1,
+      duration: frostedPressTiming(motion, pressed: down),
+      curve: motion.curve,
+      child: child,
+    );
   }
 }

@@ -99,6 +99,9 @@ class FrostedRadio<T> extends StatelessWidget {
     const look = Size.square(_radioMark);
     final box = layers.sizeConstraints?.constrain(look) ?? look;
     final d = box.shortestSide;
+    // An option that cannot be chosen, or one of a group that takes no
+    // choice: its bead is an opening that takes no input.
+    final live = enabled && slot.takesChoice;
     Widget draw(Set<WidgetState> states, bool on) {
       final s = layers.at(states);
       final shape = s.cut(FrostedCorners.full);
@@ -114,17 +117,13 @@ class FrostedRadio<T> extends StatelessWidget {
         size: box,
         child: FrostedGlass(
           material: fill == null
-              ? frostedOpeningMaterial(
-                  t,
-                  FrostedMaterial.well,
-                  enabled: enabled,
-                )
+              ? frostedOpeningMaterial(t, FrostedMaterial.well, enabled: live)
               : FrostedMaterial.paint,
           radius: BorderRadius.circular(
             FrostedStyleLayers.radiusOf(shape, d, d / 2),
           ),
           shape: shape,
-          color: fill ?? (on ? null : frostedOpening(t, enabled: enabled)),
+          color: fill ?? (on ? null : frostedOpening(t, enabled: live)),
           overlayColor: on ? t.glass.tint : null,
           edge: side?.color,
           edges: side == null
@@ -193,7 +192,7 @@ class FrostedRadio<T> extends StatelessWidget {
           ],
         ),
       );
-      row = FrostedDim(off: !enabled, child: row);
+      row = FrostedDim(off: !live, child: row);
       return row;
     }
 
@@ -411,56 +410,61 @@ class FrostedRadioGroup<T> extends StatelessWidget {
         error != null ||
         errorText != null ||
         RawInputDecorator.isErrorOf(context);
+    // A group that takes no choice is drawn off once, as one thing: its
+    // label, its options' words and their beads together (FrostedDim).
     return Semantics(
       container: true,
       label: labelText ?? frostedPlainText(label),
       explicitChildNodes: true,
-      child: RadioGroup<T>(
-        groupValue: value,
-        // A group that takes no choice turns each radio off.
-        onChanged: (choice) {
-          if (choice != null) onChanged?.call(choice);
-        },
-        child: RawRadioGroupTraversal<T>(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ExcludeSemantics(
-                child: label != null
-                    ? DefaultTextStyle.merge(
-                        style: t.textTheme.labelMedium.c(
-                          t.colorScheme.textSecondary,
+      child: FrostedDim(
+        off: onChanged == null,
+        child: RadioGroup<T>(
+          groupValue: value,
+          // A group that takes no choice turns each radio off.
+          onChanged: (choice) {
+            if (choice != null) onChanged?.call(choice);
+          },
+          child: RawRadioGroupTraversal<T>(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(
+                  child: label != null
+                      ? DefaultTextStyle.merge(
+                          style: t.textTheme.labelMedium.c(
+                            t.colorScheme.textSecondary,
+                          ),
+                          child: label!,
+                        )
+                      : Text(
+                          labelText!,
+                          style: t.textTheme.labelMedium.c(
+                            t.colorScheme.textSecondary,
+                          ),
                         ),
-                        child: label!,
-                      )
-                    : Text(
-                        labelText!,
-                        style: t.textTheme.labelMedium.c(
-                          t.colorScheme.textSecondary,
-                        ),
-                      ),
-              ),
-              const SizedBox(height: FrostedSpacing.s4),
-              for (final option in options)
-                _RadioSlot<T>(
-                  key: ObjectKey(option.value),
-                  takesChoice: onChanged != null,
-                  error: wrong,
-                  child: option,
                 ),
-              // What is wrong eases in under the choices.
-              FrostedHintSlot(
-                child: switch (error ??
-                    (errorText == null ? null : Text(errorText!))) {
-                  final wrong? => Semantics(
-                    liveRegion: true,
-                    child: FrostedErrorText(child: wrong),
+                const SizedBox(height: FrostedSpacing.s4),
+                for (final option in options)
+                  _RadioSlot<T>(
+                    key: ObjectKey(option.value),
+                    takesChoice: onChanged != null,
+                    error: wrong,
+                    child: option,
                   ),
-                  null => null,
-                },
-              ),
-            ],
+                // What is wrong eases in under the choices.
+                FrostedHintSlot(
+                  child: switch (error ??
+                      (errorText == null ? null : Text(errorText!))) {
+                    final wrong? => Semantics(
+                      liveRegion: true,
+                      child: FrostedErrorText(child: wrong),
+                    ),
+                    null => null,
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -584,7 +588,7 @@ class FrostedChip extends StatelessWidget {
     // 200% the words would fill a 32 pill to its rim.
     final h = frostedGrownHeight(
       context,
-      layers.heightOr(t.density.height(FrostedChromeMetrics.filterChip)),
+      layers.heightOr(t.controlHeights.atDensity(t.density).small),
       t.textTheme.labelSmall,
     );
     Widget draw(Set<WidgetState> states) {
