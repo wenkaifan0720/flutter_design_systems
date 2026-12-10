@@ -174,9 +174,8 @@ class MinimalFieldset extends StatelessWidget {
 /// The options checked are [value], the page's, or the group's own from
 /// [initialValue]; [onChanged] hears each change in the options' order, and
 /// a null [onChanged] turns every box off ([isEnabled] turns off one).
-/// Each box is a tab stop and Space checks it, as shadcn/ui's checkboxes;
-/// the arrow keys do not move between them. The behaviour is ui_core's
-/// ([RawCheckboxGroup]).
+/// Each box is a tab stop and Space checks it, as shadcn/ui's checkboxes.
+/// The behaviour is ui_core's ([RawCheckboxGroup]).
 ///
 /// ```dart
 /// MinimalCheckboxGroup<String>(labelText: 'Sidebar', options: const ['Recents', 'Home'], labelOf: (o) => o, value: shown, onChanged: setShown)
