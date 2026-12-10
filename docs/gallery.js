@@ -23,10 +23,11 @@ function showGallery() {
   document.querySelector('#preset-name').textContent = appearance.styles.find(([id]) => id === preset)[1];
   const app = new URL('../../stint/', location.href);
   app.search = new URLSearchParams(options);
-  document.querySelector('#gallery-stint').href = app;
+  document.querySelector('#gallery-stint').href = withReaderMode(app);
   for (const [index, frame] of pairs.entries()) {
     const url = new URL('../../examples/', location.href);
     url.search = new URLSearchParams({stint:id, preset:index ? preset : 'default', palette, theme});
+    if (readerMode) url.searchParams.set('a11y', '1');
     if (frame.src !== url.href) {
       frame.parentElement.setAttribute('aria-busy', 'true');
       frame.inert = true;
@@ -99,4 +100,6 @@ document.querySelector('[data-copy-palette]').addEventListener('click', async ev
     event.target.textContent = 'Code selected';
   }
 });
+// Screen reader mode opens both apps again, with their semantics on or off.
+document.addEventListener('reader-mode', showGallery);
 showGallery();

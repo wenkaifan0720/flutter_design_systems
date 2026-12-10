@@ -29,6 +29,7 @@ function frameUrl(id) {
   url.searchParams.set('stint', id);
   for (const key of ['page', 'state']) if (params.has(key)) url.searchParams.set(key, params.get(key));
   for (const [key, value] of Object.entries(chosen)) url.searchParams.set(key, value);
+  if (readerMode) url.searchParams.set('a11y', '1');
   return url;
 }
 
@@ -261,6 +262,11 @@ function showStudy() {
 }
 
 followFrame(studyFrame);
+// Screen reader mode opens the app again, with its semantics on or off.
+document.addEventListener('reader-mode', () => {
+  openLook = null;
+  showStudy();
+});
 new ResizeObserver(sizeStudy).observe(stage.closest('.stint-app'));
 selector.value = selectedLook([...selector.options].map(o => o.value), study.dataset.start);
 // Palettes belong to a look: another look opens in its own.
