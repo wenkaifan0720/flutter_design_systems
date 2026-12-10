@@ -195,6 +195,34 @@ class _TablesState extends State<_Tables> {
         ],
       ),
       const SizedBox(height: ApplianceSpacing.extraLarge),
+      const KitSection(
+        title: 'Lids on one plate',
+        note: 'An accordion: one lid open at a time; the arrows move between the rows.',
+        children: [
+          ApplianceAccordion<String>(
+            multiple: false,
+            initiallyExpanded: {'filter'},
+            children: [
+              ApplianceDisclosure(
+                value: 'filter',
+                title: Text('Filter'),
+                child: Text('Rinse the filter under the tap every week.'),
+              ),
+              ApplianceDisclosure(
+                value: 'descale',
+                title: Text('Descaling'),
+                child: Text('Run a descaling cycle once a month.'),
+              ),
+              ApplianceDisclosure(
+                value: 'parts',
+                title: Text('Spare parts'),
+                child: Text('Order filters and seals from the shop.'),
+              ),
+            ],
+          ),
+        ],
+      ),
+      const SizedBox(height: ApplianceSpacing.extraLarge),
       KitSection(
         title: 'Lists that move',
         note: 'Drag a row by its grip; swipe a row for the keys behind it.',
