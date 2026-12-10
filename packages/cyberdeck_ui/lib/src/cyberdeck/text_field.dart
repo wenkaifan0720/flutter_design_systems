@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cut.dart';
+import 'error_cap.dart';
 import 'field_text.dart';
 import 'label.dart';
 import 'text_selection.dart';
@@ -425,7 +426,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final forced = widget.statesController?.value ?? const <WidgetState>{};
-    final wrong = errorText != null;
+    // Its own error, or that of a field round it.
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (widget.enabled &&
@@ -459,6 +461,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     return RawTextField(
       controller: _controller,
       focusNode: _focus,
+      // The textbox itself says it is invalid.
+      isError: wrong,
       style: cyberdeckFieldBaseStyle(theme).merge(words),
       cursorColor: c.line,
       cursorWidth: 2,
@@ -527,7 +531,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
               : base,
         );
         final glyph = layered.iconSize ?? 20;
-        const cap = 26.0;
+        const cap = cyberdeckErrorCapWidth;
         final clampInk = wrong
             ? c.danger
             : (states.contains(WidgetState.hovered)
@@ -601,29 +605,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                           : null),
                 child: Stack(
                   children: [
-                    if (wrong)
-                      Positioned.fill(
-                        child: ClipPath(
-                          clipper: ShapeBorderClipper(
-                            shape: border,
-                            textDirection: dir,
-                          ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: SizedBox(
-                              width: cap,
-                              height: double.infinity,
-                              child: CustomPaint(
-                                painter: _ErrorCapPainter(
-                                  fill: c.danger,
-                                  mark: c.onDanger,
-                                  direction: dir,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    if (wrong) cyberdeckErrorCap(context, border),
                     Row(
                       crossAxisAlignment: oneLine
                           ? CrossAxisAlignment.center
@@ -728,51 +710,4 @@ class _LabelDiamondPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LabelDiamondPainter old) => old.color != color;
-}
-
-class _ErrorCapPainter extends CustomPainter {
-  const _ErrorCapPainter({
-    required this.fill,
-    required this.mark,
-    required this.direction,
-  });
-
-  final Color fill;
-  final Color mark;
-  final TextDirection direction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rtl = direction == TextDirection.rtl;
-    // Solid danger cap
-    canvas.drawRect(Offset.zero & size, Paint()..color = fill);
-    // Crisp 4px inner vertical hazard seam
-    final seamX = rtl ? size.width - 4 : 0.0;
-    canvas
-      ..save()
-      ..clipRect(Rect.fromLTWH(seamX, 0, 4, size.height));
-    final seamPaint = Paint()..color = mark.withValues(alpha: 0.35);
-    for (var y = -6.0; y < size.height + 6; y += 6) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(seamX, y + 3)
-          ..lineTo(seamX + 4, y)
-          ..lineTo(seamX + 4, y + 3)
-          ..lineTo(seamX, y + 6)
-          ..close(),
-        seamPaint,
-      );
-    }
-    canvas.restore();
-    // Bold geometric exclamation mark (colorblind-safe alert glyph)
-    final cx = rtl ? (size.width - 4) / 2 : 4 + (size.width - 4) / 2;
-    final cy = size.height / 2;
-    final markPaint = Paint()..color = mark;
-    canvas.drawRect(Rect.fromLTWH(cx - 1.25, cy - 7, 2.5, 9), markPaint);
-    paintCyberdeckDiamond(canvas, Offset(cx, cy + 5.5), 2.0, markPaint);
-  }
-
-  @override
-  bool shouldRepaint(_ErrorCapPainter old) =>
-      old.fill != fill || old.mark != mark || old.direction != direction;
 }

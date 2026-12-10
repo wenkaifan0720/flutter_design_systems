@@ -9,6 +9,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cut.dart';
+import 'error_cap.dart';
+import 'error_field.dart';
 import 'label.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -349,7 +351,10 @@ class CyberdeckDatePicker extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
-    final isError = errorText != null || error != null;
+    final isError =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     final hintWords =
         hintText ?? cyberdeckSemanticLabelOf(hint) ?? words.datePickerHelpText;
     final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
@@ -386,6 +391,7 @@ class CyberdeckDatePicker extends StatelessWidget {
             semanticValue: formatted ?? hintWords,
             // The field's words are its value: heard once, from the value.
             excludeSemantics: true,
+            isError: isError,
             builder: (context, states, _) {
               final focused = states.contains(WidgetState.focused);
               final layered = RawStyleOf(
@@ -409,7 +415,9 @@ class CyberdeckDatePicker extends StatelessWidget {
               return RawTapTargetPadding(
                 child: CyberdeckPips(
                   shown: focused,
-                  color: isError ? c.danger : c.focus,
+                  // The pips keep the focus colour in error, so focus reads
+                  // against the danger rim.
+                  color: c.focus,
                   border: border,
                   spec: CyberdeckPipSpec.cut(defaultCut),
                   child: CyberdeckSurface(
@@ -441,36 +449,48 @@ class CyberdeckDatePicker extends StatelessWidget {
                       RawControlBox(
                         minHeight:
                             layered.minimumSize?.height ?? theme.controlHeight,
-                        child: Padding(
-                          padding:
-                              layered.padding(Directionality.of(context)) ??
-                              const EdgeInsets.symmetric(
-                                horizontal: CyberdeckSpacing.medium,
-                              ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: cyberdeckText(
-                                  context,
-                                  formatted == null
-                                      ? hint ?? Text(hintWords)
-                                      : Text(formatted),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: cyberdeckTextOf(
-                                    theme.textTheme.body.copyWith(color: fg),
-                                    layered.textStyle,
+                        child: Stack(
+                          fit: StackFit.passthrough,
+                          children: [
+                            if (isError) cyberdeckErrorCap(context, border),
+                            Padding(
+                              padding:
+                                  layered.padding(Directionality.of(context)) ??
+                                  const EdgeInsets.symmetric(
+                                    horizontal: CyberdeckSpacing.medium,
                                   ),
-                                ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: cyberdeckText(
+                                      context,
+                                      formatted == null
+                                          ? hint ?? Text(hintWords)
+                                          : Text(formatted),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: cyberdeckTextOf(
+                                        theme.textTheme.body.copyWith(
+                                          color: fg,
+                                        ),
+                                        layered.textStyle,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: CyberdeckSpacing.small),
+                                  cyberdeckGlyph(
+                                    context,
+                                    RawGlyph.calendar,
+                                    size: layered.iconSize ?? 16,
+                                    color: enabled ? c.textMuted : c.textFaint,
+                                  ),
+                                  if (isError)
+                                    const SizedBox(
+                                      width: cyberdeckErrorCapWidth,
+                                    ),
+                                ],
                               ),
-                              const SizedBox(width: CyberdeckSpacing.small),
-                              cyberdeckGlyph(
-                                context,
-                                RawGlyph.calendar,
-                                size: layered.iconSize ?? 16,
-                                color: enabled ? c.textMuted : c.textFaint,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -528,6 +548,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     this.hintText,
     this.label,
     this.hint,
+    this.errorText,
     this.style,
     this.calendarStyle,
   });
@@ -556,6 +577,10 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// What shows while [value] is null, any widget, in place of [hintText].
   final Widget? hint;
 
+  /// What is wrong, under the field; it draws the field in error and says
+  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  final String? errorText;
+
   /// Overrides for the field, over [CyberdeckThemeData.selectStyle], as
   /// [CyberdeckSelect.style].
   ///
@@ -574,6 +599,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
+    final isError = errorText != null || RawInputDecorator.isErrorOf(context);
     final hintWords = hintText ?? cyberdeckSemanticLabelOf(hint);
     final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
     final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
@@ -602,7 +628,11 @@ class CyberdeckDateRangePicker extends StatelessWidget {
           if (shownLabel != null)
             // The picker's button says the label; the drawn one is silent.
             ExcludeSemantics(
-              child: CyberdeckFieldLabel(shownLabel, enabled: enabled),
+              child: CyberdeckFieldLabel(
+                shownLabel,
+                enabled: enabled,
+                isError: isError,
+              ),
             ),
           RawButton(
             mouseCursor: cyberdeckCursor([style, theme.selectStyle]),
@@ -611,9 +641,13 @@ class CyberdeckDateRangePicker extends StatelessWidget {
             semanticValue: formatted ?? hintWords,
             // The field's words are its value: heard once, from the value.
             excludeSemantics: true,
+            isError: isError,
             builder: (context, states, _) {
               final focused = states.contains(WidgetState.focused);
-              final layered = RawStyleOf([style, theme.selectStyle], states);
+              final layered = RawStyleOf(
+                [style, theme.selectStyle],
+                {...states, if (isError) WidgetState.error},
+              );
               final (:border, :defaultCut) = cyberdeckCut(
                 theme,
                 RawCorner.medium,
@@ -641,9 +675,14 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                             : c.disabled),
                     edge: cyberdeckStateEdge(
                       layered,
-                      (anchor.isOpen || focused || cyberdeckTouched(states)
-                          ? c.line
-                          : c.edge),
+                      isError
+                          ? c.danger
+                          : (anchor.isOpen ||
+                                    focused ||
+                                    cyberdeckTouched(states)
+                                ? c.line
+                                : c.edge),
+                      errorColor: c.danger,
                     ),
                     width:
                         layered.side?.width ??
@@ -657,36 +696,48 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                       RawControlBox(
                         minHeight:
                             layered.minimumSize?.height ?? theme.controlHeight,
-                        child: Padding(
-                          padding:
-                              layered.padding(Directionality.of(context)) ??
-                              const EdgeInsets.symmetric(
-                                horizontal: CyberdeckSpacing.medium,
-                              ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: cyberdeckText(
-                                  context,
-                                  formatted == null
-                                      ? shownHint ?? const Text('')
-                                      : Text(formatted),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: cyberdeckTextOf(
-                                    theme.textTheme.body.copyWith(color: fg),
-                                    layered.textStyle,
+                        child: Stack(
+                          fit: StackFit.passthrough,
+                          children: [
+                            if (isError) cyberdeckErrorCap(context, border),
+                            Padding(
+                              padding:
+                                  layered.padding(Directionality.of(context)) ??
+                                  const EdgeInsets.symmetric(
+                                    horizontal: CyberdeckSpacing.medium,
                                   ),
-                                ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: cyberdeckText(
+                                      context,
+                                      formatted == null
+                                          ? shownHint ?? const Text('')
+                                          : Text(formatted),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: cyberdeckTextOf(
+                                        theme.textTheme.body.copyWith(
+                                          color: fg,
+                                        ),
+                                        layered.textStyle,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: CyberdeckSpacing.small),
+                                  cyberdeckGlyph(
+                                    context,
+                                    CyberdeckGlyph.dateRange,
+                                    size: layered.iconSize ?? 16,
+                                    color: enabled ? c.textMuted : c.textFaint,
+                                  ),
+                                  if (isError)
+                                    const SizedBox(
+                                      width: cyberdeckErrorCapWidth,
+                                    ),
+                                ],
                               ),
-                              const SizedBox(width: CyberdeckSpacing.small),
-                              cyberdeckGlyph(
-                                context,
-                                CyberdeckGlyph.dateRange,
-                                size: layered.iconSize ?? 16,
-                                color: enabled ? c.textMuted : c.textFaint,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -715,7 +766,14 @@ class CyberdeckDateRangePicker extends StatelessWidget {
         ),
       ),
     );
-    return picker;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        picker,
+        if (isError) CyberdeckFieldMessage(errorText: errorText),
+      ],
+    );
   }
 }
 
@@ -733,6 +791,7 @@ class CyberdeckTimePicker extends StatelessWidget {
     this.labelText,
     this.label,
     this.alwaysUse24HourFormat,
+    this.errorText,
     this.style,
   });
 
@@ -747,6 +806,10 @@ class CyberdeckTimePicker extends StatelessWidget {
 
   /// Overrides 12/24-hour clock display.
   final bool? alwaysUse24HourFormat;
+
+  /// What is wrong, under the field; it draws the field in error and says
+  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  final String? errorText;
 
   /// The label above the field, any widget, in place of [labelText].
   final Widget? label;
@@ -790,6 +853,8 @@ class CyberdeckTimePicker extends StatelessWidget {
           RawWidgetsLocalizations.of(context).timePickerDialHelpText,
       frameBuilder: (context, states, segments) {
         final focused = states.contains(WidgetState.focused);
+        // Its own error or a field's round it, as the text field reads it.
+        final wrong = RawInputDecorator.isErrorOf(context);
         return CyberdeckPips(
           shown: focused,
           color: c.focus,
@@ -802,32 +867,44 @@ class CyberdeckTimePicker extends StatelessWidget {
               layered.at(states),
               !enabled
                   ? c.rule
+                  : wrong
+                  ? c.danger
                   : focused
                   ? c.line
                   : c.edge,
+              errorColor: c.danger,
             ),
-            width: layered.side?.width ?? theme.stroke * (focused ? 1.5 : 1),
+            width:
+                layered.side?.width ??
+                theme.stroke * (focused || wrong ? 1.5 : 1),
             foreground: enabled ? c.text : c.textFaint,
             border: border,
-            builder: (context, _) => Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(
-                    horizontal: CyberdeckSpacing.small,
+            builder: (context, _) => Stack(
+              fit: StackFit.passthrough,
+              children: [
+                if (wrong) cyberdeckErrorCap(context, border),
+                Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: CyberdeckSpacing.small,
+                      ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      segments,
+                      const SizedBox(width: CyberdeckSpacing.small),
+                      cyberdeckGlyph(
+                        context,
+                        RawGlyph.clock,
+                        size: layered.iconSize ?? 16,
+                        color: enabled ? c.textMuted : c.textFaint,
+                      ),
+                      if (wrong) const SizedBox(width: cyberdeckErrorCapWidth),
+                    ],
                   ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  segments,
-                  const SizedBox(width: CyberdeckSpacing.small),
-                  cyberdeckGlyph(
-                    context,
-                    RawGlyph.clock,
-                    size: layered.iconSize ?? 16,
-                    color: enabled ? c.textMuted : c.textFaint,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -864,18 +941,30 @@ class CyberdeckTimePicker extends StatelessWidget {
       },
     );
     final shown = label ?? (labelText == null ? null : Text(labelText!));
-    if (shown == null) return field;
-    return cyberdeckSized(
-      layered,
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // The field's group says the label; the drawn one is silent.
-          ExcludeSemantics(child: CyberdeckFieldLabel(shown, enabled: enabled)),
-          field,
-        ],
-      ),
+    final isError = errorText != null || RawInputDecorator.isErrorOf(context);
+    return cyberdeckErrorField(
+      errorText: errorText,
+      enabled: enabled,
+      child: shown == null
+          ? field
+          : cyberdeckSized(
+              layered,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // The field's group says the label; the drawn one is silent.
+                  ExcludeSemantics(
+                    child: CyberdeckFieldLabel(
+                      shown,
+                      enabled: enabled,
+                      isError: isError,
+                    ),
+                  ),
+                  field,
+                ],
+              ),
+            ),
     );
   }
 }

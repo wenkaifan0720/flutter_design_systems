@@ -1,6 +1,7 @@
 // One radio of a Flutter [RadioGroup], drawn by Cyberdeck.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -117,6 +118,8 @@ class _DeckGroupRadioState<T> extends State<CyberdeckGroupRadio<T>> {
   @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
+    // In a field in error each radio draws it and says it is invalid.
+    final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
       child: RawRadio<T>(
         value: widget.value,
@@ -128,12 +131,16 @@ class _DeckGroupRadioState<T> extends State<CyberdeckGroupRadio<T>> {
         enabled: widget.enabled && registry != null,
         builder: (context, radio) => Semantics(
           label: widget.label,
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           child: ExcludeSemantics(
             child: MetaData(
               behavior: HitTestBehavior.opaque,
               child: widget.builder(context, {
                 ...radio.states,
                 if (radio.downPosition != null) WidgetState.pressed,
+                if (wrong) WidgetState.error,
               }),
             ),
           ),

@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cut.dart';
+import 'error_field.dart';
 import 'frame.dart';
 import 'group_radio.dart';
 import 'label.dart';
@@ -161,7 +162,8 @@ class CyberdeckCheckbox extends StatelessWidget {
       semanticLabel: semanticLabel,
       checked: value ?? false,
       mixed: tristate && value == null,
-      isError: isError,
+      // Its own error, or that of a field round it.
+      isError: isError || RawInputDecorator.isErrorOf(context),
       statesController: statesController,
       builder: (context, states, _) => RawTapTargetPadding(
         child: cyberdeckAround(
@@ -494,6 +496,7 @@ class CyberdeckRadioIndicator extends StatelessWidget {
     final night = c.brightness == Brightness.dark;
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
+    final error = states.contains(WidgetState.error);
     final box = layered.minimumSize?.shortestSide ?? CyberdeckMetrics.radio;
     // The diamond unless the style gives a shape or corners.
     final cut = layered.shape == null && layered.corners == null
@@ -520,7 +523,10 @@ class CyberdeckRadioIndicator extends StatelessWidget {
         );
     final edge = cyberdeckStateEdge(
       layered,
-      (pressed || hovered && !on
+      // In error the rim takes the danger colour, as the checkbox's does.
+      (error
+          ? c.danger
+          : pressed || hovered && !on
           ? c.line
           : on
           ? (night ? c.fill : c.fillEdge)
@@ -620,6 +626,7 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
     this.secondaryOf,
     this.direction = Axis.vertical,
     this.semanticLabel,
+    this.errorText,
     this.style,
   });
 
@@ -664,6 +671,11 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
 
   /// The group's name, for a screen reader.
   final String? semanticLabel;
+
+  /// What is wrong, under the group; it draws each radio in error and each
+  /// says it is invalid. A [CyberdeckFormField] in error round it does the
+  /// same.
+  final String? errorText;
 
   /// Overrides for the radios, over [CyberdeckThemeData.radioStyle]:
   /// `textStyle` is the text's.
@@ -747,7 +759,7 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
           },
         ),
     ];
-    return CyberdeckGroupRadios<T>(
+    final group = CyberdeckGroupRadios<T>(
       value: groupValue,
       onChanged: (v) {
         if (v != null) change?.call(v);
@@ -760,6 +772,16 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
               children: rows,
             )
           : Wrap(children: rows),
+    );
+    // Each radio says the error; the group keeps its own node.
+    return cyberdeckErrorField(
+      errorText: errorText,
+      enabled: change != null,
+      mergeSemantics: false,
+      crossAxisAlignment: direction == Axis.vertical
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.start,
+      child: group,
     );
   }
 }
