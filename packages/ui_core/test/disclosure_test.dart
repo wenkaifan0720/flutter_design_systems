@@ -212,6 +212,41 @@ void main() {
     expect(_body('Shipping'), findsNothing);
   });
 
+  testWidgets("maintainState keeps the body's state through shut and open", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      harness(
+        RawDisclosure(
+          maintainState: true,
+          initiallyExpanded: true,
+          headerBuilder: (context, d) => RawButton(
+            onPressed: d.toggle,
+            semanticLabel: 'Notes',
+            builder: (context, states, _) => plainFace('Notes'),
+          ),
+          bodyBuilder: (context, d) => const _Kept(),
+        ),
+      ),
+    );
+    final before = tester.state<_KeptState>(find.byType(_Kept));
+    before.count = 3;
+    expect(before.ticking, isTrue);
+    await tester.tap(find.text('Notes'));
+    await tester.pumpAndSettle();
+    final shut = tester.state<_KeptState>(
+      find.byType(_Kept, skipOffstage: false),
+    );
+    expect(shut, same(before));
+    expect(shut.ticking, isFalse);
+    await tester.tap(find.text('Notes'));
+    await tester.pumpAndSettle();
+    final after = tester.state<_KeptState>(find.byType(_Kept));
+    expect(after, same(before));
+    expect(after.count, 3);
+    expect(after.ticking, isTrue);
+  });
+
   testWidgets('a screen reader hears the header expanded or not, a heading, '
       'and the region it controls, named', (tester) async {
     final semantics = tester.ensureSemantics();
@@ -374,4 +409,23 @@ void main() {
       expect(headerA.hasPrimaryFocus, isTrue);
     });
   });
+}
+
+// A body with state of its own, and whether its tickers run.
+class _Kept extends StatefulWidget {
+  const _Kept();
+
+  @override
+  State<_Kept> createState() => _KeptState();
+}
+
+class _KeptState extends State<_Kept> {
+  int count = 0;
+  bool ticking = false;
+
+  @override
+  Widget build(BuildContext context) {
+    ticking = TickerMode.valuesOf(context).enabled;
+    return Text('$count');
+  }
 }

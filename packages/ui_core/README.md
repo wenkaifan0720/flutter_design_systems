@@ -69,6 +69,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Anchored overlay (popover, menu surface) | `RawPopover` | `RawMenuAnchor` |
 | Calendar | `RawCalendarDatePicker`, `RawCalendarController` | `CalendarDatePicker` |
 | Carousel | `RawCarousel`, `RawCarouselController` | `CarouselView`, `CarouselController` |
+| Chat message (runs of one sender, its status in words, a retry) | `RawChatMessage` | (none) |
 | Colour picker | `RawColorPicker`, `RawColorArea`, `RawColorSlider` | |
 | Combobox | `RawCombobox` | `RawAutocomplete` |
 | Select (one of fixed options, in a popover, a sheet or a wheel) | `RawSelect`, `RawSelectPresentation`, `RawSelectOpenPlace` | `DropdownMenu`, `DropdownButton` |
@@ -85,9 +86,12 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Pagination (page keys, the ways back and on, gaps) | `RawPagination`, `RawPageWindow` | (none) |
 | Password reveal | `RawPasswordReveal` | |
 | Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
+| Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
+| Stat (a figure, its move in words, good or bad news; its units and footnote, a row lined up on the figures) | `RawStat`, `RawStatValue` | (none) |
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
+| Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keys) | `RawRulerPicker`, `RawDialPicker` | (none) |
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | Scroll area | `RawScrollArea` | `RawScrollbar` |
 | Side sheet | `RawSideSheetRoute` | |
@@ -120,9 +124,12 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
 | Dialog and sheet actions | `RawActionBar` | `OverflowBar` |
 | Date and time fields | `RawDateField`, `RawTimeField`, `RawTimeOfDay` | `InputDatePickerFormField`, `TimeOfDay` |
+| Date-time picker (a day and a time, one commit) and field | `RawDateTimePicker`, `RawDateTimeField` | (none) |
+| Tour (a spotlight and a card per step over a screen; focus, Escape, step n of m) | `RawTour`, `RawTourStep`, `RawTourBarrier` | (none) |
 | Number field | `RawNumberField` | `TextField` with `keyboardType: number` |
 | Rating | `RawRating` | (none) |
 | Charts | `RawChart`, `RawPieChart`, `RawChartTable`; `RawLinearScale`, `RawTimeScale`, `RawBandScale` | (none) |
+| Heatmap (a grid of values as colour, picked by pointer and keys) | `RawHeatmap` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |
 | A design system's named palettes, for an app's palette picker | `RawNamedPalette` | (none) |

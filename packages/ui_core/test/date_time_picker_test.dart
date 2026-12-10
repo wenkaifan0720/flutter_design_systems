@@ -1,0 +1,327 @@
+// RawDateTimePicker and RawDateTimeField: a draft committed once, the
+// keyboard through the calendar and the time, Escape, the joined field.
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'behaviour_harness.dart';
+
+RawDateTimePickerDetails? _picker;
+Set<WidgetState>? _frame;
+
+Widget _segment(BuildContext context, RawDateSegmentDetails s) =>
+    Text(s.text, key: ValueKey(s.type));
+
+Widget _pickerHost({
+  Key? key,
+  DateTime? initialValue,
+  RawTimeOfDay? initialTime,
+  required ValueChanged<DateTime> onCommit,
+  VoidCallback? onCancel,
+}) => Align(
+  alignment: Alignment.topLeft,
+  child: SizedBox(
+    width: 360,
+    child: RawDateTimePicker(
+      key: key,
+      initialValue: initialValue,
+      initialTime: initialTime,
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027, 12, 31),
+      currentDate: DateTime(2026, 12, 10),
+      onCommit: onCommit,
+      onCancel: onCancel,
+      builder: (context, picker) {
+        _picker = picker;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RawCalendarDatePicker(
+              controller: picker.calendar,
+              autofocus: true,
+              dayBuilder: (context, day, states) => SizedBox(
+                width: 40,
+                height: 40,
+                child: Center(child: Text('${day.date.day}')),
+              ),
+            ),
+            RawTimeField(
+              value: picker.time,
+              onChanged: picker.onTimeChanged,
+              onEditingComplete: picker.commit,
+              alwaysUse24HourFormat: true,
+              segmentBuilder: _segment,
+            ),
+          ],
+        );
+      },
+    ),
+  ),
+);
+
+Future<void> _type(WidgetTester tester, String digits) async {
+  for (final c in digits.split('')) {
+    await tester.sendKeyEvent(
+      LogicalKeyboardKey(LogicalKeyboardKey.digit0.keyId + int.parse(c)),
+      character: c,
+    );
+    await tester.pump();
+  }
+}
+
+class _Field extends StatefulWidget {
+  const _Field({this.value, this.firstDate, this.enabled = true});
+
+  final DateTime? value;
+  final DateTime? firstDate;
+  final bool enabled;
+
+  @override
+  State<_Field> createState() => _FieldState();
+}
+
+class _FieldState extends State<_Field> {
+  late DateTime? value = widget.value;
+  final List<DateTime?> sent = [];
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topLeft,
+    child: RawDateTimeField(
+      value: value,
+      semanticLabel: 'Starts',
+      firstDate: widget.firstDate,
+      alwaysUse24HourFormat: true,
+      onChanged: widget.enabled
+          ? (next) => setState(() {
+              sent.add(next);
+              value = next;
+            })
+          : null,
+      segmentBuilder: _segment,
+      frameBuilder: (context, states, segments) {
+        _frame = states;
+        return segments;
+      },
+    ),
+  );
+}
+
+_FieldState _field(WidgetTester tester) =>
+    tester.state<_FieldState>(find.byType(_Field));
+
+void main() {
+  group('RawDateTimePicker', () {
+    testWidgets('a day and a time change only the draft; commit sends one '
+        'value', (tester) async {
+      final committed = <DateTime>[];
+      await tester.pumpWidget(
+        harness(
+          _pickerHost(
+            initialValue: DateTime(2026, 12, 10, 9, 30),
+            onCommit: committed.add,
+          ),
+        ),
+      );
+      expect(_picker!.value, DateTime(2026, 12, 10, 9, 30));
+      await tester.tap(find.text('17'));
+      await tester.pump();
+      expect(_picker!.value, DateTime(2026, 12, 17, 9, 30));
+      expect(committed, isEmpty);
+      _picker!.commit!();
+      expect(committed, [DateTime(2026, 12, 17, 9, 30)]);
+    });
+
+    testWidgets('a fresh draft: no commit until a day and a time; the '
+        'initial time fills the time', (tester) async {
+      final committed = <DateTime>[];
+      await tester.pumpWidget(harness(_pickerHost(onCommit: committed.add)));
+      expect(_picker!.canCommit, isFalse);
+      await tester.tap(find.text('17'));
+      await tester.pump();
+      expect(_picker!.canCommit, isFalse);
+      await tester.pumpWidget(
+        harness(
+          _pickerHost(
+            key: const ValueKey('fresh'),
+            initialTime: const RawTimeOfDay(hour: 9, minute: 0),
+            onCommit: committed.add,
+          ),
+        ),
+      );
+      await tester.tap(find.text('17'));
+      await tester.pump();
+      expect(_picker!.value, DateTime(2026, 12, 17, 9));
+    });
+
+    testWidgets('keyboard: the grid, then Tab into the time; Enter in the '
+        'time commits', (tester) async {
+      final committed = <DateTime>[];
+      await tester.pumpWidget(
+        harness(
+          _pickerHost(
+            initialValue: DateTime(2026, 12, 10, 9, 30),
+            onCommit: committed.add,
+          ),
+        ),
+      );
+      await tester.pump();
+      // The arrows move the day; Enter picks it.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(_picker!.value, DateTime(2026, 12, 11, 9, 30));
+      // Tab goes on to the time's hour; type 14:45.
+      final before = FocusManager.instance.primaryFocus;
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus, isNot(before));
+      await _type(tester, '1445');
+      expect(_picker!.value, DateTime(2026, 12, 11, 14, 45));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(committed, [DateTime(2026, 12, 11, 14, 45)]);
+    });
+
+    testWidgets('Escape cancels; without onCancel it goes on to the popup', (
+      tester,
+    ) async {
+      var cancelled = 0;
+      await tester.pumpWidget(
+        harness(
+          _pickerHost(
+            initialValue: DateTime(2026, 12, 10, 9, 30),
+            onCommit: (_) {},
+            onCancel: () => cancelled++,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(cancelled, 1);
+      _picker!.cancel();
+      expect(cancelled, 2);
+      var outer = 0;
+      await tester.pumpWidget(
+        harness(
+          CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): () => outer++,
+            },
+            child: _pickerHost(
+              key: const ValueKey('no cancel'),
+              initialValue: DateTime(2026, 12, 10, 9, 30),
+              onCommit: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(outer, 1);
+    });
+
+    testWidgets('right to left and 200% text: it lays out', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          SingleChildScrollView(
+            child: _pickerHost(
+              initialValue: DateTime(2026, 12, 10, 9, 30),
+              onCommit: (_) {},
+            ),
+          ),
+          textDirection: TextDirection.rtl,
+          textScale: 2,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('30'), findsWidgets);
+    });
+  });
+
+  group('RawDateTimeField', () {
+    testWidgets('typing the day then the time sends one value; clearing a '
+        'segment sends null and keeps the rest', (tester) async {
+      await tester.pumpWidget(harness(const _Field()));
+      await tester.tap(find.byType(RawDateField));
+      await tester.pump();
+      await _type(tester, '12102026');
+      expect(_field(tester).sent, isEmpty);
+      // Tab from the year goes on to the hour.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await _type(tester, '0930');
+      // Each segment's digit sends, as a time field's do.
+      expect(_field(tester).sent.last, DateTime(2026, 12, 10, 9, 30));
+      expect(_field(tester).sent, isNot(contains(null)));
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      expect(_field(tester).sent.last, isNull);
+      // The day is still typed.
+      expect(find.text('2026'), findsOneWidget);
+      await _type(tester, '5');
+      expect(_field(tester).sent.last, DateTime(2026, 12, 10, 9, 5));
+    });
+
+    testWidgets('a value from the app fills both parts', (tester) async {
+      await tester.pumpWidget(
+        harness(_Field(value: DateTime(2026, 3, 4, 17, 5))),
+      );
+      expect(find.text('17'), findsOneWidget);
+      expect(find.text('05'), findsOneWidget);
+      expect(find.text('2026'), findsOneWidget);
+    });
+
+    testWidgets('one frame: focused while either part has the focus; error '
+        'out of range and in a field in error; disabled', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          _Field(value: DateTime(2025, 3, 4, 17, 5), firstDate: DateTime(2026)),
+        ),
+      );
+      expect(_frame, contains(WidgetState.error));
+      expect(_frame, isNot(contains(WidgetState.focused)));
+      await tester.tap(find.text('17'));
+      await tester.pump();
+      expect(_frame, contains(WidgetState.focused));
+      await tester.pumpWidget(
+        harness(
+          RawInputDecorator(
+            errorText: 'Pick a later time',
+            builder: (context, parts) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [parts.control, ?parts.error],
+            ),
+            child: _Field(value: DateTime(2026, 3, 4, 17, 5)),
+          ),
+        ),
+      );
+      expect(_frame, contains(WidgetState.error));
+      await tester.pumpWidget(harness(const _Field(enabled: false)));
+      expect(_frame, contains(WidgetState.disabled));
+    });
+
+    testWidgets('a screen reader hears one node named for the field', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        harness(_Field(value: DateTime(2026, 3, 4, 17, 5))),
+      );
+      expect(find.bySemanticsLabel('Starts'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('right to left and 200% text: it lays out', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          _Field(value: DateTime(2026, 3, 4, 17, 5)),
+          textDirection: TextDirection.rtl,
+          textScale: 2,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
