@@ -1,0 +1,8 @@
+{
+  "order": 91,
+  "group": "Inputs",
+  "title": "Checkbox group",
+  "examples": {
+    "choose-alerts": "Choose alerts"
+  }
+}

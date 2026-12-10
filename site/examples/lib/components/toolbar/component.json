@@ -1,0 +1,8 @@
+{
+  "order": 92,
+  "group": "Actions",
+  "title": "Toolbar",
+  "examples": {
+    "format-note": "Format a note"
+  }
+}

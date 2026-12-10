@@ -1,0 +1,9 @@
+{
+  "widget": "ExpansionPanelList.radio",
+  "parameters": {
+    "children": "The sections, as `ExpansionPanelRadio`s in reading order.",
+    "initialOpenPanelValue": "The value of the section that starts open.",
+    "expansionCallback": "Called with a section's index and whether it is opening.",
+    "expandedHeaderPadding": "The space round an open section's header."
+  }
+}
