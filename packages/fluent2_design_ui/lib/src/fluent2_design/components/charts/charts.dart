@@ -425,13 +425,15 @@ class Fluent2BarChart extends StatelessWidget {
                     : t.caption1.figuresIn(t).c(t.textSecondary),
               ),
               SizedBox(height: t.spacing.xs),
+              // A column with Fluent's small corner all round; nought a
+              // 2 px stub on the base line, told from a value missing.
               Container(
                 width: width,
-                height: h,
+                height: math.max(h, 2),
                 decoration: BoxDecoration(
                   color: highlight == null || lit ? color : rest,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(t.radiusMedium),
+                  borderRadius: BorderRadius.circular(
+                    math.min(t.radiusSmall, math.max(h, 2) / 2),
                   ),
                 ),
               ),
