@@ -753,50 +753,52 @@ class ExpressiveChart extends StatelessWidget {
       aspectRatio: aspectRatio,
       child: _ChartValues(
         values: <double>[for (final p in points) math.max(0, p.value)],
-        builder: (shown) => RawPieChart(
-          semanticLabel: semanticLabel ?? summary,
-          semanticSummary: semanticLabel == null ? null : summary,
-          slices: <RawPieSlice>[
-            for (var i = 0; i < points.length; i++)
-              RawPieSlice(label: points[i].label, value: shown[i]),
-          ],
-          padding: const EdgeInsets.all(_ringGrow),
-          holeRadius: 1 - _ringBand,
-          formatValue: _number,
-          builder: (context, pie) {
-            final at = pie.active;
-            final picked = at == null || at >= points.length
-                ? null
-                : points[at];
-            return CustomPaint(
-              size: Size.infinite,
-              painter: _DonutPainter(
-                pie: pie,
-                colors: parts,
-                focus: pie.states.contains(WidgetState.focused)
-                    ? colors.secondary
-                    : null,
-              ),
-              child: Center(
-                child: ExcludeSemantics(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (picked != null) ...<Widget>[
-                        Text(share(picked), maxLines: 1, style: middle),
-                        Text(picked.label, maxLines: 1, style: under),
-                      ] else ...<Widget>[
-                        if (centerValue case final value?)
-                          Text(value, maxLines: 1, style: middle),
-                        if (centerLabel case final words?)
-                          Text(words, maxLines: 1, style: under),
+        builder: (shown) => _live(
+          RawPieChart(
+            semanticLabel: semanticLabel ?? summary,
+            semanticSummary: semanticLabel == null ? null : summary,
+            slices: <RawPieSlice>[
+              for (var i = 0; i < points.length; i++)
+                RawPieSlice(label: points[i].label, value: shown[i]),
+            ],
+            padding: const EdgeInsets.all(_ringGrow),
+            holeRadius: 1 - _ringBand,
+            formatValue: _number,
+            builder: (context, pie) {
+              final at = pie.active;
+              final picked = at == null || at >= points.length
+                  ? null
+                  : points[at];
+              return CustomPaint(
+                size: Size.infinite,
+                painter: _DonutPainter(
+                  pie: pie,
+                  colors: parts,
+                  focus: pie.states.contains(WidgetState.focused)
+                      ? colors.secondary
+                      : null,
+                ),
+                child: Center(
+                  child: ExcludeSemantics(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (picked != null) ...<Widget>[
+                          Text(share(picked), maxLines: 1, style: middle),
+                          Text(picked.label, maxLines: 1, style: under),
+                        ] else ...<Widget>[
+                          if (centerValue case final value?)
+                            Text(value, maxLines: 1, style: middle),
+                          if (centerLabel case final words?)
+                            Text(words, maxLines: 1, style: under),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -885,78 +887,81 @@ class ExpressiveChart extends StatelessWidget {
     // [highlight]'s look, its value in a tooltip's pill over it.
     Widget plot(ValueChanged<int?> pick) => AspectRatio(
       aspectRatio: aspectRatio,
-      child: RawChart(
-        onActivePointChanged: (ref) => pick(ref?.index),
-        // Unnamed, the chart is called by its values, as it was.
-        semanticLabel: semanticLabel ?? summary,
-        semanticSummary: semanticLabel == null ? null : summary,
-        series: <RawChartSeries>[
-          RawChartSeries(
-            label: semanticLabel ?? '',
-            points: <RawChartPoint>[
-              for (var i = 0; i < values.length; i++)
-                RawChartPoint(i.toDouble(), values[i]),
-            ],
-          ),
-        ],
-        xAxis: RawChartXAxis.band,
-        categories: <String>[for (final p in points) p.label],
-        formatY: _number,
-        builder: (context, chart) {
-          final picked = chart.active?.index;
-          final focused = chart.states.contains(WidgetState.focused);
-          return _ChartValues(
-            values: values,
-            builder: (shown) => Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                CustomPaint(
-                  size: Size.infinite,
-                  painter: _ChartPainter(
-                    direction: Directionality.of(context),
-                    kind: kind,
-                    values: shown,
-                    highlight: picked ?? highlight,
-                    gap: gap,
-                    stroke:
-                        ExpressiveLinearProgressIndicatorTokens.trackThickness,
-                    bar: _restTone(accent, colors.surface),
-                    accent: accent,
-                    area: colors.primaryContainer,
-                    ground: colors.surface,
-                    baseline: colors.outlineVariant,
-                    zero: colors.outline,
-                    ruleWidth: 1,
-                    target: kind == ExpressiveChartType.bar
-                        ? target?.value
-                        : null,
-                    targetColor: colors.outline,
-                    focus: focused ? colors.secondary : null,
-                  ),
-                ),
-                if (tooltip && picked != null && picked < points.length)
-                  _ValuePill(
-                    words:
-                        '${points[picked].label} · ${_number(points[picked].value)}',
-                    centre: _ChartPainter.centreOf(
-                      picked,
-                      points.length,
-                      chart.size.width,
-                      gap,
-                      Directionality.of(context),
-                    ),
-                    top:
-                        chart.size.height -
-                        (peak <= 0
-                                ? 0.0
-                                : math.max(0.0, points[picked].value) / peak) *
-                            chart.size.height,
-                    width: chart.size.width,
-                  ),
+      child: _live(
+        RawChart(
+          onActivePointChanged: (ref) => pick(ref?.index),
+          // Unnamed, the chart is called by its values, as it was.
+          semanticLabel: semanticLabel ?? summary,
+          semanticSummary: semanticLabel == null ? null : summary,
+          series: <RawChartSeries>[
+            RawChartSeries(
+              label: semanticLabel ?? '',
+              points: <RawChartPoint>[
+                for (var i = 0; i < values.length; i++)
+                  RawChartPoint(i.toDouble(), values[i]),
               ],
             ),
-          );
-        },
+          ],
+          xAxis: RawChartXAxis.band,
+          categories: <String>[for (final p in points) p.label],
+          formatY: _number,
+          builder: (context, chart) {
+            final picked = chart.active?.index;
+            final focused = chart.states.contains(WidgetState.focused);
+            return _ChartValues(
+              values: values,
+              builder: (shown) => Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  CustomPaint(
+                    size: Size.infinite,
+                    painter: _ChartPainter(
+                      direction: Directionality.of(context),
+                      kind: kind,
+                      values: shown,
+                      highlight: picked ?? highlight,
+                      gap: gap,
+                      stroke: ExpressiveLinearProgressIndicatorTokens
+                          .trackThickness,
+                      bar: _restTone(accent, colors.surface),
+                      accent: accent,
+                      area: colors.primaryContainer,
+                      ground: colors.surface,
+                      baseline: colors.outlineVariant,
+                      zero: colors.outline,
+                      ruleWidth: 1,
+                      target: kind == ExpressiveChartType.bar
+                          ? target?.value
+                          : null,
+                      targetColor: colors.outline,
+                      focus: focused ? colors.secondary : null,
+                    ),
+                  ),
+                  if (tooltip && picked != null && picked < points.length)
+                    _ValuePill(
+                      words:
+                          '${points[picked].label} · ${_number(points[picked].value)}',
+                      centre: _ChartPainter.centreOf(
+                        picked,
+                        points.length,
+                        chart.size.width,
+                        gap,
+                        Directionality.of(context),
+                      ),
+                      top:
+                          chart.size.height -
+                          (peak <= 0
+                                  ? 0.0
+                                  : math.max(0.0, points[picked].value) /
+                                        peak) *
+                              chart.size.height,
+                      width: chart.size.width,
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
     return _frame(
@@ -1198,55 +1203,57 @@ class ExpressiveChart extends StatelessWidget {
                 : (px(allX.reduce(math.min)), px(allX.reduce(math.max)));
             final from = math.min(ends.$1, ends.$2);
             final to = math.max(ends.$1, ends.$2);
-            return RawChart(
-              // Unnamed, the chart is called by what it shows, as it was.
-              semanticLabel: semanticLabel ?? summary,
-              semanticSummary: semanticLabel == null ? null : summary,
-              series: <RawChartSeries>[
-                for (var s = 0; s < series.length; s++)
-                  RawChartSeries(
-                    label: paired
-                        ? (s == 0 ? first! : second!).label
-                        : semanticLabel ?? '',
-                    points: <RawChartPoint>[
-                      for (var i = 0; i < series[s].length; i++)
-                        RawChartPoint(xs[s][i], series[s][i].value),
-                    ],
-                  ),
-              ],
-              formatX: (x) {
-                for (final s in series) {
-                  for (var i = 0; i < s.length; i++) {
-                    if ((s[i].at ?? i.toDouble()) == x) return s[i].label;
+            return _live(
+              RawChart(
+                // Unnamed, the chart is called by what it shows, as it was.
+                semanticLabel: semanticLabel ?? summary,
+                semanticSummary: semanticLabel == null ? null : summary,
+                series: <RawChartSeries>[
+                  for (var s = 0; s < series.length; s++)
+                    RawChartSeries(
+                      label: paired
+                          ? (s == 0 ? first! : second!).label
+                          : semanticLabel ?? '',
+                      points: <RawChartPoint>[
+                        for (var i = 0; i < series[s].length; i++)
+                          RawChartPoint(xs[s][i], series[s][i].value),
+                      ],
+                    ),
+                ],
+                formatX: (x) {
+                  for (final s in series) {
+                    for (var i = 0; i < s.length; i++) {
+                      if ((s[i].at ?? i.toDouble()) == x) return s[i].label;
+                    }
                   }
-                }
-                return axis.format(x);
-              },
-              formatY: axis.format,
-              yIncludesZero: false,
-              padding: EdgeInsets.fromLTRB(
-                math.max(0, from),
-                math.max(0, r.top),
-                math.max(0, size.width - to),
-                math.max(0, size.height - r.bottom),
-              ),
-              builder: (context, chart) => _ChartValues(
-                values: values,
-                builder: (shown) => CustomPaint(
-                  size: Size.infinite,
-                  painter: painterFor(
-                    shown,
-                    active: switch (chart.active) {
-                      final a? => (a.series, a.index),
-                      null => null,
-                    },
-                    focus: chart.states.contains(WidgetState.focused)
-                        ? colors.secondary
-                        : null,
-                    pill: switch (chart.active) {
-                      final a? => words(a.series, a.index),
-                      null => null,
-                    },
+                  return axis.format(x);
+                },
+                formatY: axis.format,
+                yIncludesZero: false,
+                padding: EdgeInsets.fromLTRB(
+                  math.max(0, from),
+                  math.max(0, r.top),
+                  math.max(0, size.width - to),
+                  math.max(0, size.height - r.bottom),
+                ),
+                builder: (context, chart) => _ChartValues(
+                  values: values,
+                  builder: (shown) => CustomPaint(
+                    size: Size.infinite,
+                    painter: painterFor(
+                      shown,
+                      active: switch (chart.active) {
+                        final a? => (a.series, a.index),
+                        null => null,
+                      },
+                      focus: chart.states.contains(WidgetState.focused)
+                          ? colors.secondary
+                          : null,
+                      pill: switch (chart.active) {
+                        final a? => words(a.series, a.index),
+                        null => null,
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -1464,6 +1471,11 @@ class _ChartValues extends StatelessWidget {
     builder: (context, shown, _) => builder(shown.list),
   );
 }
+
+/// A live chart under the pointer Material shows over what a click acts on:
+/// the hand, as over a slider, since a click there picks a value.
+Widget _live(Widget chart) =>
+    MouseRegion(cursor: SystemMouseCursors.click, child: chart);
 
 /// A list of values with value equality.
 @immutable
