@@ -15,6 +15,7 @@ import 'face.dart';
 import 'menu_wake.dart';
 import 'styled.dart';
 import 'words.dart';
+import 'soft_routes.dart' show frostedForming;
 
 /// The look's floating panel, as a menu stands (`.menu`): the menu fill,
 /// its hairline ring and soft drop, corners at [FrostedCorners.medium],
@@ -118,10 +119,12 @@ class FrostedPanel extends StatelessWidget {
     if (grow == null) return sized;
     return AnimatedBuilder(
       animation: grow,
-      child: sized,
+      // Its frost forms as it opens and melts as it closes
+      // (FrostedPresence: the blur, tint and rows together).
+      child: frostedForming(grow, sized),
       // Glass is never faded from above: under an Opacity its blur reads an
       // empty layer and draws a grey plate until the fade ends. It grows in
-      // frosted from its first frame instead; closed (0) it is not drawn,
+      // as its frost forms instead; closed (0) it is not drawn,
       // but its rows stay in the tree, so a menu or a popover opened by a
       // key can give its first row the focus on the frame it opens.
       builder: (context, child) {

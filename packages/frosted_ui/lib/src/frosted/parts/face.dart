@@ -130,6 +130,35 @@ class _RimClaim {
   bool taken = false;
 }
 
+/// How far the frost of the glass under [child] has formed: 1 whole, 0 none.
+/// A panel opening (a menu, a select's list, a dialog, a sheet) forms its
+/// frost as it comes: the outermost [FrostedGlass] under it grows its
+/// backdrop's blur and colour from none to its own and lays its tint, rim
+/// and what stands on it at [value]'s share, never an Opacity over its blur
+/// (one there reads an empty layer); as the panel closes the frost melts
+/// back. The glass hands 1 to the surfaces it holds, so nothing fades
+/// twice. Without one, glass stands whole.
+class FrostedPresence extends InheritedWidget {
+  /// Forms the frost under [child] to [value].
+  const FrostedPresence({required this.value, required super.child, super.key});
+
+  /// How far the frost has formed: 0 to 1.
+  final double value;
+
+  /// The nearest presence's value, or null where none is set.
+  static double? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrostedPresence>()?.value;
+
+  @override
+  bool updateShouldNotify(FrostedPresence old) => old.value != value;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('value', value));
+  }
+}
+
 /// Marks a part that draws its own clearing (a menu's or a list's row, lit
 /// by its place in the menu as well as by focus): a [FrostedFocusRing] under
 /// it draws nothing, so the row never clears twice.
@@ -1041,6 +1070,13 @@ class FrostedGlass extends StatelessWidget {
     final clearing = FrostedClearing.of(context);
     final lit = FrostedClearing.litOf(context);
     if (inside != null) inside = FrostedClearing(level: 0, child: inside);
+    // A panel forming: this glass's frost at the presence's share, the
+    // surfaces it holds whole within it.
+    final presence = FrostedPresence.maybeOf(context);
+    final formed = (presence ?? 1).clamp(0.0, 1.0);
+    if (inside != null && presence != null) {
+      inside = FrostedPresence(value: 1, child: inside);
+    }
     if (inside != null && clipChild) inside = clip(inside);
     // Glass's own layers under the face's: the tint (raised on glass, opaque
     // without transparency), then the face's fill over it.
@@ -1129,6 +1165,10 @@ class FrostedGlass extends StatelessWidget {
       curve: motion.curve,
       child: inside ?? SizedBox(width: room.horizontal, height: room.vertical),
     );
+    // Forming, the face (its tint, fill, rim, shadows and what stands on
+    // it) lays at the presence's share: an Opacity over paint alone, the
+    // blur under it its own layer, never faded.
+    if (presence != null) face = Opacity(opacity: formed, child: face);
     // Always a stack, the face its last child: a face turning from glass to
     // paint (a chip chosen) keeps its paint's state and eases.
     final shares =
@@ -1147,11 +1187,11 @@ class FrostedGlass extends StatelessWidget {
                 curve: motion.curve,
                 builder: (context, cleared, _) => shares
                     ? BackdropFilter.grouped(
-                        filter: recipe.clearedFilter(cleared),
+                        filter: recipe.clearedFilter(cleared, presence: formed),
                         child: const SizedBox.expand(),
                       )
                     : BackdropFilter(
-                        filter: recipe.clearedFilter(cleared),
+                        filter: recipe.clearedFilter(cleared, presence: formed),
                         child: const SizedBox.expand(),
                       ),
               ),
@@ -1160,7 +1200,7 @@ class FrostedGlass extends StatelessWidget {
           // Light glass's floor, added over the filtered backdrop.
           if (recipe.floor > 0)
             Positioned.fill(
-              child: clip(CustomPaint(painter: _Lift(recipe.floor))),
+              child: clip(CustomPaint(painter: _Lift(recipe.floor * formed))),
             ),
           // The theme's grain over the blur.
           if (!t.grain.isNone)
@@ -1170,6 +1210,7 @@ class FrostedGlass extends StatelessWidget {
                   painter: _Grain(
                     t.grain,
                     MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+                    formed,
                   ),
                 ),
               ),
@@ -1180,8 +1221,8 @@ class FrostedGlass extends StatelessWidget {
             child: clip(
               BackdropFilter(
                 filter: ui.ImageFilter.blur(
-                  sigmaX: t.materials.sheer.blur,
-                  sigmaY: t.materials.sheer.blur,
+                  sigmaX: t.materials.sheer.blur * formed,
+                  sigmaY: t.materials.sheer.blur * formed,
                 ),
                 child: const SizedBox.expand(),
               ),
@@ -1220,11 +1261,14 @@ class _Lift extends CustomPainter {
 /// on a sharp screen as on a coarse one, and a larger speck is smoothed into
 /// a soft grain, as sandblasted glass's is, never a block.
 class _Grain extends CustomPainter {
-  const _Grain(this.grain, this.devicePixelRatio);
+  const _Grain(this.grain, this.devicePixelRatio, [this.formed = 1]);
 
   final FrostedGrain grain;
 
   final double devicePixelRatio;
+
+  // How far the frost has formed: the grain lies at that share.
+  final double formed;
 
   static ui.Image? _tile;
 
@@ -1261,7 +1305,12 @@ class _Grain extends CustomPainter {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
-        ..color = Color.fromRGBO(0, 0, 0, grain.amount.clamp(0.0, 1.0))
+        ..color = Color.fromRGBO(
+          0,
+          0,
+          0,
+          (grain.amount * formed).clamp(0.0, 1.0),
+        )
         ..filterQuality = speck > 1 ? FilterQuality.low : FilterQuality.none
         ..shader = ImageShader(
           tile,
@@ -1275,7 +1324,8 @@ class _Grain extends CustomPainter {
   @override
   bool shouldRepaint(_Grain oldDelegate) =>
       oldDelegate.grain != grain ||
-      oldDelegate.devicePixelRatio != devicePixelRatio;
+      oldDelegate.devicePixelRatio != devicePixelRatio ||
+      oldDelegate.formed != formed;
 }
 
 /// What a surface paints for its state: the part that eases when the state
