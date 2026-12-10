@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_clay/stint_clay.dart';
+import 'package:ui_core/ui_core.dart';
 
 void main() {
   void window(WidgetTester tester, double width) {
@@ -519,29 +520,34 @@ void main() {
     );
   });
 
-  testWidgets('Today\'s past days rise in the palette\'s own pastel', (
+  // Until 5.2 the past days rose in the palette's pastel, 1.00:1 on their
+  // well: the week read as empty wells. They rise in the accent now, at a
+  // tone that reads as a chart's marks do.
+  testWidgets('Today\'s past days read 3:1 on their well in every palette', (
     tester,
   ) async {
     window(tester, 390);
-    final pastels = <Color>{};
     for (final accent in sitePalettes.map((p) => p.id)) {
-      await launch(tester, StintLaunch(accent: accent));
-      final slot = find.byKey(const ValueKey('today-day-slot-0'));
-      final monday = tester
-          .widgetList<ClaySurface>(
-            find.descendant(of: slot, matching: find.byType(ClaySurface)),
-          )
-          .last
-          .decoration
-          .color;
-      expect(
-        tester.element(slot).clayTheme.colors.tints.values,
-        contains(monday),
-        reason: accent,
-      );
-      pastels.add(monday);
+      for (final appearance in [Appearance.day, Appearance.night]) {
+        await launch(
+          tester,
+          StintLaunch(accent: accent, appearance: appearance),
+        );
+        final slot = find.byKey(const ValueKey('today-day-slot-0'));
+        final monday = tester
+            .widgetList<ClaySurface>(
+              find.descendant(of: slot, matching: find.byType(ClaySurface)),
+            )
+            .last
+            .decoration
+            .color!;
+        final well = tester.element(slot).clayTheme.colors.well;
+        expect(
+          RawPalette.contrastRatio(monday, well),
+          greaterThanOrEqualTo(3),
+          reason: '$accent, ${appearance.name}',
+        );
+      }
     }
-    // Clay's own clay and peach are both moulded from peach.
-    expect(pastels, hasLength(sitePalettes.map((p) => p.id).length - 1));
   });
 }
