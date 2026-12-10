@@ -3,6 +3,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_parts.dart';
 
@@ -86,6 +87,52 @@ void main() {
       expect(find.text('Required'), findsOneWidget);
       expect(_anyInvalid(tester), isTrue);
       semantics.dispose();
+    });
+  }
+
+  for (final (name, build) in <(String, Widget Function(String?))>[
+    (
+      'radio group',
+      (e) => CarbonRadioGroup<String>(
+        semanticLabel: 'Delivery',
+        options: const ['Pickup', 'Courier'],
+        groupValue: 'Pickup',
+        labelOf: (n) => n,
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'time picker',
+      (e) => CarbonTimeField(
+        labelText: 'Reminder',
+        value: const CarbonTime(hour: 9, minute: 30),
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'file upload',
+      (e) => CarbonFileUpload(
+        buttonLabel: const Text('Choose file'),
+        labelText: 'Attachment',
+        onPressed: () {},
+        files: const [],
+        onRemoved: (_) {},
+        errorText: e,
+      ),
+    ),
+  ]) {
+    testWidgets("a $name keeps the keyboard's focus as its error comes", (
+      tester,
+    ) async {
+      await _show(tester, build(null));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final focused = FocusManager.instance.primaryFocus;
+      expect(focused, isNotNull);
+      await _show(tester, build('Required'));
+      expect(FocusManager.instance.primaryFocus, same(focused));
     });
   }
 }

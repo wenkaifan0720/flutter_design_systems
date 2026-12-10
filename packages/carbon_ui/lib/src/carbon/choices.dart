@@ -280,15 +280,15 @@ Widget _carbonFieldset(
   required double legendGap,
   required Widget child,
 }) {
-  if (legendText == null && helperText == null && errorText == null) {
-    return child;
-  }
+  // The same widgets stand with words and without, so a radio keeps its
+  // focus as an error comes and goes.
+  final bare = legendText == null && helperText == null && errorText == null;
   final theme = CarbonTheme.of(context);
   final c = theme.colors;
   final small = theme.textTheme.helperText01;
   return Semantics(
-    container: true,
-    explicitChildNodes: true,
+    container: !bare,
+    explicitChildNodes: !bare,
     label: legendText,
     child: Column(
       mainAxisSize: MainAxisSize.min,
