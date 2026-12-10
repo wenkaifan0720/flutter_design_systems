@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawChart,
+        RawChartInteraction,
         RawChartPoint,
         RawChartSeries,
         RawChartXAxis,
@@ -26,6 +27,7 @@ import '../theme.dart';
 import '../internal/tokens/shape_tokens.g.dart';
 import '../parts/focus_ring.dart';
 import '../parts/style_layers.dart';
+import '../internal/card_taps.dart';
 import '../states.dart' show ExpressiveFocusRing;
 import 'feedback.dart' show ExpressiveSkeleton;
 
@@ -451,6 +453,7 @@ class ExpressiveChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.tooltip = false,
+    this.interaction,
     super.key,
   }) : kind = ExpressiveChartType.bar,
        centerLabel = null,
@@ -484,6 +487,7 @@ class ExpressiveChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.tooltip = false,
+    this.interaction,
     super.key,
   }) : kind = ExpressiveChartType.line,
        first = null,
@@ -505,6 +509,7 @@ class ExpressiveChart extends StatelessWidget {
     this.emptyLabel,
     this.style,
     this.loading = false,
+    this.interaction,
     super.key,
   }) : kind = ExpressiveChartType.paired,
        points = const <ExpressiveChartPoint>[],
@@ -525,6 +530,7 @@ class ExpressiveChart extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.loading = false,
+    this.interaction,
     super.key,
   }) : kind = ExpressiveChartType.donut,
        highlight = null,
@@ -546,6 +552,14 @@ class ExpressiveChart extends StatelessWidget {
   /// Whether a count chart (bars, or a line from zero) shows the point under
   /// a pointer in a tooltip.
   final bool tooltip;
+
+  /// How a touch and a click reach the chart. Null picks for where it
+  /// stands: in a pressable [ExpressiveCard] a drag scrubs and a tap opens
+  /// the card ([RawChartInteraction.dragOnly]); in a page that swipes
+  /// sideways both go on to the page ([RawChartInteraction.hoverOnly]);
+  /// elsewhere both pick ([RawChartInteraction.tapAndDrag]). A hover, the
+  /// keys and a screen reader pick in every case.
+  final RawChartInteraction? interaction;
 
   /// A donut's figure in its hole (`1,240`); none when null.
   final String? centerValue;
@@ -757,6 +771,7 @@ class ExpressiveChart extends StatelessWidget {
           RawPieChart(
             semanticLabel: semanticLabel ?? summary,
             semanticSummary: semanticLabel == null ? null : summary,
+            interaction: _interactionIn(context, interaction),
             slices: <RawPieSlice>[
               for (var i = 0; i < points.length; i++)
                 RawPieSlice(label: points[i].label, value: shown[i]),
@@ -893,6 +908,7 @@ class ExpressiveChart extends StatelessWidget {
           // Unnamed, the chart is called by its values, as it was.
           semanticLabel: semanticLabel ?? summary,
           semanticSummary: semanticLabel == null ? null : summary,
+          interaction: _interactionIn(context, interaction),
           series: <RawChartSeries>[
             RawChartSeries(
               label: semanticLabel ?? '',
@@ -1208,6 +1224,7 @@ class ExpressiveChart extends StatelessWidget {
                 // Unnamed, the chart is called by what it shows, as it was.
                 semanticLabel: semanticLabel ?? summary,
                 semanticSummary: semanticLabel == null ? null : summary,
+                interaction: _interactionIn(context, interaction),
                 series: <RawChartSeries>[
                   for (var s = 0; s < series.length; s++)
                     RawChartSeries(
@@ -1393,7 +1410,14 @@ class ExpressiveChart extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(ColorProperty('color', color, defaultValue: null));
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -1470,6 +1494,24 @@ class _ChartValues extends StatelessWidget {
     lerp: (a, b, t) => _Values(ExpressiveChart._lerp(a.list, b.list, t)),
     builder: (context, shown, _) => builder(shown.list),
   );
+}
+
+/// How touches reach a chart that names none: a card that opens on a tap
+/// gets the tap, a page that swipes sideways gets the swipe.
+RawChartInteraction _interactionIn(
+  BuildContext context,
+  RawChartInteraction? given,
+) {
+  if (given != null) return given;
+  for (var s = Scrollable.maybeOf(context); s != null;) {
+    if (axisDirectionToAxis(s.axisDirection) == Axis.horizontal) {
+      return RawChartInteraction.hoverOnly;
+    }
+    s = Scrollable.maybeOf(s.context);
+  }
+  return ExpressiveCardTaps.of(context)
+      ? RawChartInteraction.dragOnly
+      : RawChartInteraction.tapAndDrag;
 }
 
 /// A live chart under the pointer Material shows over what a click acts on:
@@ -2619,6 +2661,7 @@ class ExpressiveLineChart extends StatelessWidget {
     this.color,
     this.style,
     this.loading = false,
+    this.interaction,
     super.key,
   });
 
@@ -2670,6 +2713,10 @@ class ExpressiveLineChart extends StatelessWidget {
   /// Whether the plot is a skeleton while the data loads.
   final bool loading;
 
+  /// How a touch and a click reach the chart; null picks for where it
+  /// stands ([ExpressiveChart.interaction]).
+  final RawChartInteraction? interaction;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.line(
     points: points,
@@ -2686,6 +2733,7 @@ class ExpressiveLineChart extends StatelessWidget {
     color: color,
     style: style,
     loading: loading,
+    interaction: interaction,
   );
 
   @override
@@ -2741,7 +2789,14 @@ class ExpressiveLineChart extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'));
+      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -2765,6 +2820,7 @@ class ExpressiveAreaChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.tooltip = false,
+    this.interaction,
     super.key,
   });
 
@@ -2798,6 +2854,10 @@ class ExpressiveAreaChart extends StatelessWidget {
   /// Whether a pointer shows the point under it.
   final bool tooltip;
 
+  /// How a touch and a click reach the chart; null picks for where it
+  /// stands ([ExpressiveChart.interaction]).
+  final RawChartInteraction? interaction;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.line(
     points: points,
@@ -2808,6 +2868,7 @@ class ExpressiveAreaChart extends StatelessWidget {
     style: style,
     loading: loading,
     tooltip: tooltip,
+    interaction: interaction,
   );
 
   @override
@@ -2833,7 +2894,14 @@ class ExpressiveAreaChart extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
-      ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'));
+      ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -2856,6 +2924,7 @@ class ExpressiveBarChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.tooltip = false,
+    this.interaction,
     super.key,
   });
 
@@ -2889,6 +2958,10 @@ class ExpressiveBarChart extends StatelessWidget {
   /// Whether a pointer shows the bar under it.
   final bool tooltip;
 
+  /// How a touch and a click reach the chart; null picks for where it
+  /// stands ([ExpressiveChart.interaction]).
+  final RawChartInteraction? interaction;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.bar(
     points: points,
@@ -2899,6 +2972,7 @@ class ExpressiveBarChart extends StatelessWidget {
     style: style,
     loading: loading,
     tooltip: tooltip,
+    interaction: interaction,
   );
 
   @override
@@ -2924,7 +2998,14 @@ class ExpressiveBarChart extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
-      ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'));
+      ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -2947,6 +3028,7 @@ class ExpressivePieChart extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.loading = false,
+    this.interaction,
     super.key,
   });
 
@@ -2977,6 +3059,10 @@ class ExpressivePieChart extends StatelessWidget {
   /// Whether the plot is a skeleton while the data loads.
   final bool loading;
 
+  /// How a touch and a click reach the chart; null picks for where it
+  /// stands ([ExpressiveChart.interaction]).
+  final RawChartInteraction? interaction;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.donut(
     points: points,
@@ -2986,6 +3072,7 @@ class ExpressivePieChart extends StatelessWidget {
     semanticLabel: semanticLabel,
     style: style,
     loading: loading,
+    interaction: interaction,
   );
 
   @override
@@ -3004,7 +3091,14 @@ class ExpressivePieChart extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'));
+      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      );
   }
 }
 

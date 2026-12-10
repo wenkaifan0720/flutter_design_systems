@@ -17,6 +17,7 @@ import '../parts/style_side.dart';
 import '../states.dart';
 import '../theme.dart';
 import '../parts/style_layers.dart';
+import '../internal/card_taps.dart';
 
 /// A card's three styles (Compose's `ElevatedCard`, `Card`, `OutlinedCard`).
 enum ExpressiveCardVariant {
@@ -422,7 +423,9 @@ class ExpressiveCard extends StatelessWidget {
       onLongPress: enabled ? onLongPress : null,
       semanticLabel: semanticLabel,
       focusNode: focusNode,
-      child: content,
+      child: onPressed == null && onLongPress == null
+          ? content
+          : ExpressiveCardTaps(child: content),
     );
   }
 
