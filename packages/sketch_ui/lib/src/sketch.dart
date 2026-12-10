@@ -19,6 +19,7 @@ export 'sketch/fonts.dart';
 export 'sketch/hatch.dart';
 export 'sketch/icons.dart';
 export 'sketch/lists.dart';
+export 'sketch/message_bubble.dart';
 export 'sketch/navigation.dart';
 export 'sketch/overlays.dart';
 export 'sketch/page_transitions.dart';

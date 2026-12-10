@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'charts.dart';
 import 'icons.dart';
 import 'parts/choice_faces.dart';
 import 'parts/ink_layers.dart';
@@ -938,6 +939,18 @@ class SketchCard extends StatelessWidget {
 
 /// A number with its name under it, in a card: a figure for an overview.
 ///
+/// With a [change] it says how the figure moved: a pencilled arrow the way
+/// it went and the signed change in the success or the danger ink (by
+/// [increaseIsPositive]), with [note] after it as what it is measured
+/// against. [history] draws a sparkline under it and [footnote] a quiet
+/// line at the card's foot.
+///
+/// A screen reader hears one node: [label]'s words as its name, and the
+/// figure, the change, [note], [historySummary] and [footnote] as its value.
+/// When [label] or [value] is not a [Text], give its words as
+/// [semanticLabel] and [semanticValue]; without them the card's text is
+/// merged as before and the change is not drawn.
+///
 /// ```dart
 /// const SketchStat(value: Text('14'), label: Text('Books this year'))
 /// ```
@@ -951,7 +964,15 @@ class SketchStat extends StatelessWidget {
     required this.label,
     this.note,
     this.style,
-  });
+    this.change,
+    this.trend,
+    this.increaseIsPositive = true,
+    this.footnote,
+    this.history,
+    this.historySummary,
+    this.semanticLabel,
+    this.semanticValue,
+  }) : assert(change == null || trend != null, 'A change needs its trend');
 
   /// The figure (a [Text] takes the figure hand, large).
   final Widget value;
@@ -959,7 +980,8 @@ class SketchStat extends StatelessWidget {
   /// What it counts.
   final Widget label;
 
-  /// A line under it ("4 more than last year").
+  /// A line under it ("4 more than last year"); with a [change], what the
+  /// change is measured against ("vs last year"), after it.
   final Widget? note;
 
   /// Overrides, over [SketchThemeData.statStyle] (then
@@ -974,47 +996,156 @@ class SketchStat extends StatelessWidget {
   /// `foregroundBuilder`.
   final SketchStyle? style;
 
+  /// How much the figure moved, unsigned ("12%", "4"): drawn signed after
+  /// the [trend]'s arrow. Needs a [trend].
+  final String? change;
+
+  /// Which way the figure moved.
+  final RawStatTrend? trend;
+
+  /// Whether a rise is good news: true for revenue, false for refunds or a
+  /// response time. Picks the success or the danger ink for the [change].
+  final bool increaseIsPositive;
+
+  /// A quiet line at the card's foot ("Updated 5 min ago").
+  final String? footnote;
+
+  /// Recent values, oldest first: a sparkline under the figure.
+  final List<double>? history;
+
+  /// What a screen reader hears for [history] ("rising all week"); null
+  /// leaves the line unsaid.
+  final String? historySummary;
+
+  /// The figure's name for a screen reader, when [label] is not a [Text].
+  final String? semanticLabel;
+
+  /// The figure as a screen reader says it, when [value] is not a [Text].
+  final String? semanticValue;
+
   @override
   Widget build(BuildContext context) {
+    final name = semanticLabel ?? sketchStringOf(label);
+    final figure = semanticValue ?? sketchStringOf(value);
+    if (name == null || figure == null) {
+      return MergeSemantics(child: _card(context, null));
+    }
+    return RawStat(
+      label: name,
+      value: figure,
+      change: change,
+      trend: trend,
+      increaseIsPositive: increaseIsPositive,
+      comparison: sketchStringOf(note),
+      footnote: footnote,
+      history: history,
+      historySummary: historySummary,
+      builder: _card,
+    );
+  }
+
+  Widget _card(BuildContext context, RawStatDetails? d) {
     final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final type = theme.textTheme;
     final own = style?.merge(theme.statStyle) ?? theme.statStyle;
     final layered = RawStyleOf([own], const {});
-    return MergeSemantics(
-      child: SketchCard(
-        style: own,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            sketchSlotText(
-              label,
-              style: theme.textTheme.label.copyWith(
-                color: theme.colors.textMuted,
-              ),
-            ),
-            const SizedBox(height: SketchSpacing.tight),
-            RawCapCenter(
-              capHeightFactor: theme.textTheme.textCapHeightFactor,
-              child: sketchSlotText(
-                value,
-                style: theme.textTheme.figure
-                    .copyWith(
-                      fontSize: 28,
-                      height: 36 / 28,
-                      fontWeight: FontWeight.w700,
-                    )
-                    .merge(layered.textStyle)
-                    .copyWith(color: layered.foregroundColor),
-              ),
-            ),
-            if (note != null) ...[
-              const SizedBox(height: SketchSpacing.tight),
-              sketchSlotText(note!, style: theme.textTheme.bodySmall),
-            ],
-          ],
-        ),
+    final Widget figure = RawCapCenter(
+      capHeightFactor: type.textCapHeightFactor,
+      child: sketchSlotText(
+        value,
+        style: type.figure
+            .copyWith(
+              fontSize: 28,
+              height: 36 / 28,
+              fontWeight: FontWeight.w700,
+            )
+            .merge(layered.textStyle)
+            .copyWith(color: layered.foregroundColor),
       ),
     );
+    final signed = d?.signedChange;
+    final tone = switch (d?.sentiment) {
+      RawStatSentiment.positive => c.success,
+      RawStatSentiment.negative => c.danger,
+      _ => c.textMuted,
+    };
+    final series = d?.history ?? history ?? const <double>[];
+    final foot = d?.footnote ?? footnote;
+    return SketchCard(
+      style: own,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          sketchSlotText(label, style: type.label.copyWith(color: c.textMuted)),
+          const SizedBox(height: SketchSpacing.tight),
+          if (d == null) figure else RawStatValue(child: figure),
+          if (signed != null) ...[
+            const SizedBox(height: SketchSpacing.tight),
+            Row(
+              children: [
+                if (d!.trend != RawStatTrend.flat) ...[
+                  SketchIcon(
+                    d.trend == RawStatTrend.up
+                        ? SketchIcons.arrowUp
+                        : SketchIcons.arrowDown,
+                    size: 16,
+                    color: tone,
+                  ),
+                  const SizedBox(width: SketchSpacing.tight),
+                ],
+                Text(signed, style: type.strong.copyWith(color: tone)),
+                if (note != null) ...[
+                  const SizedBox(width: SketchSpacing.small),
+                  Flexible(child: sketchSlotText(note!, style: type.bodySmall)),
+                ],
+              ],
+            ),
+          ] else if (note != null) ...[
+            const SizedBox(height: SketchSpacing.tight),
+            sketchSlotText(note!, style: type.bodySmall),
+          ],
+          if (series.length > 1) ...[
+            const SizedBox(height: SketchSpacing.small),
+            LayoutBuilder(
+              builder: (context, box) => SketchSparkline(
+                values: series,
+                semanticLabel: d?.label ?? '',
+                width: box.maxWidth,
+                height: 32,
+              ),
+            ),
+          ],
+          if (foot != null) ...[
+            const SizedBox(height: SketchSpacing.small),
+            Text(foot, style: type.labelSmall.copyWith(color: c.textMuted)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('change', change, defaultValue: null))
+      ..add(EnumProperty<RawStatTrend>('trend', trend, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'increaseIsPositive',
+          value: increaseIsPositive,
+          ifFalse: 'increase is negative',
+        ),
+      )
+      ..add(StringProperty('footnote', footnote, defaultValue: null))
+      ..add(IterableProperty<double>('history', history, defaultValue: null))
+      ..add(
+        StringProperty('historySummary', historySummary, defaultValue: null),
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null));
   }
 }
 
