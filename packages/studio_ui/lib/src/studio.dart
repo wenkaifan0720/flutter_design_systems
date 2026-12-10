@@ -24,6 +24,7 @@ export 'studio/editing.dart';
 export 'studio/display.dart';
 export 'studio/entry.dart';
 export 'studio/feedback.dart';
+export 'studio/fieldset.dart';
 export 'studio/fonts.dart';
 export 'studio/form.dart';
 export 'studio/glyphs.dart';

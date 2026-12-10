@@ -1,3 +1,14 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "StudioCheckboxGroup",
+  "parameters": {
+    "labelText": "The legend: the question the boxes answer.",
+    "helperText": "Says what to choose.",
+    "errorText": "Says what to fix beside a lit danger lamp; every key's edge lights in the danger colour.",
+    "options": "Orders, Messages and Offers, in reading order.",
+    "labelOf": "Each option's words.",
+    "value": "The checked options.",
+    "onChanged": "Called with the checked options after a press.",
+    "selectAllLabel": "Adds a parent box that checks or clears them all, mixed while some are checked.",
+    "direction": "Down a column, or along a row."
+  }
 }

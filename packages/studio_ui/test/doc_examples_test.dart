@@ -235,6 +235,21 @@ final Map<String, DocExample> _examples = {
       ],
     );
   },
+  'StudioToolbar': (context) {
+    var bold = false;
+    void toggleBold() => setState(() => bold = !bold);
+    return StudioToolbar(
+      semanticLabel: 'Text formatting',
+      children: [
+        StudioIconButton(
+          icon: const Icon(LucideIcons.bold),
+          tooltip: 'Bold',
+          selected: bold,
+          onPressed: toggleBold,
+        ),
+      ],
+    );
+  },
   'StudioToggleBank': (context) {
     var on = <String>{'Solo'};
     return StudioToggleBank<String>(
@@ -612,6 +627,46 @@ final Map<String, DocExample> _examples = {
     return const StudioDisclosure(
       title: Text('Show notes'),
       child: Text(notes),
+    );
+  },
+  'StudioAccordion': (context) => const StudioAccordion<String>(
+    multiple: false,
+    children: [
+      StudioDisclosure(
+        value: 'notes',
+        title: Text('Show notes'),
+        child: Text('Recorded live.'),
+      ),
+      StudioDisclosure(
+        value: 'credits',
+        title: Text('Credits'),
+        child: Text('Mixed by Ana.'),
+      ),
+    ],
+  ),
+  'StudioFieldset': (context) {
+    var talkback = false;
+    void setTalkback(bool value) => setState(() => talkback = value);
+    return StudioFieldset(
+      labelText: 'Monitor',
+      children: [
+        StudioSwitch(
+          value: talkback,
+          onChanged: setTalkback,
+          semanticLabel: 'Talkback',
+        ),
+      ],
+    );
+  },
+  'StudioCheckboxGroup': (context) {
+    var formats = <String>{'MP3'};
+    void setFormats(Set<String> next) => setState(() => formats = next);
+    return StudioCheckboxGroup<String>(
+      labelText: 'Export',
+      options: const ['MP3', 'WAV'],
+      labelOf: (o) => o,
+      value: formats,
+      onChanged: setFormats,
     );
   },
   'StudioTable': (context) => const StudioTable(
