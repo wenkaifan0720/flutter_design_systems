@@ -93,6 +93,21 @@ enum RawChartXAxis {
   band,
 }
 
+/// How a [RawChart] picks a point under a pointer and moves between series.
+///
+/// {@category Data display}
+enum RawChartPicking {
+  /// Along x: the point nearest the pointer along x (bars: the band under
+  /// it), its series the nearest by y; Up and Down go to the series above
+  /// and below at the same x. Lines, areas and bars.
+  alongX,
+
+  /// The nearest point to the pointer in both directions; Up and Down go to
+  /// the next and the previous series, at its point nearest along x, and
+  /// the x scale is widened to round ticks. A scatter (a bubble chart).
+  nearest,
+}
+
 /// A point of a chart: the [index]th point of the [series]th series.
 ///
 /// {@category Data display}
@@ -255,7 +270,8 @@ String _xText(
 /// picks points, says them, and springs from one set of data to the next.
 ///
 /// Picking: a mouse shows the point nearest it along x (bars: the band under
-/// it), its series the nearest by y, and leaving clears it; a finger scrubs
+/// it), its series the nearest by y (a scatter's, [RawChartPicking.nearest]:
+/// the nearest point), and leaving clears it; a finger scrubs
 /// with a horizontal drag (a list still scrolls vertically) and lifting clears
 /// it; a tap holds the point until a tap elsewhere. The keyboard (a single tab
 /// stop): Left and Right the previous and next point along x as drawn (mirrored
@@ -298,6 +314,7 @@ class RawChart extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     this.yIncludesZero = true,
     this.tickCount = 5,
+    this.picking = RawChartPicking.alongX,
     this.formatX,
     this.formatY,
     this.valueFormat,
@@ -343,6 +360,12 @@ class RawChart extends StatefulWidget {
 
   /// About how many ticks each axis has.
   final int tickCount;
+
+  /// How a pointer picks a point and the arrow keys move between series:
+  /// [RawChartPicking.alongX] (the default) for lines, areas and bars,
+  /// [RawChartPicking.nearest] for a scatter, whose series hold points in
+  /// order along x but share no x values.
+  final RawChartPicking picking;
 
   /// The x values' labels, readout and speech; null: the scale's own (the
   /// reader's numbers, dates, or [categories]).
@@ -436,6 +459,13 @@ class RawChart extends StatefulWidget {
         ),
       )
       ..add(IntProperty('tickCount', tickCount, defaultValue: 5))
+      ..add(
+        EnumProperty<RawChartPicking>(
+          'picking',
+          picking,
+          defaultValue: RawChartPicking.alongX,
+        ),
+      )
       ..add(ObjectFlagProperty<RawChartFormat>.has('formatX', formatX))
       ..add(ObjectFlagProperty<RawChartFormat>.has('formatY', formatY))
       ..add(
@@ -715,7 +745,8 @@ class _RawChartState extends State<RawChart>
     if (listEquals(oldWidget.series, widget.series) &&
         oldWidget.xAxis == widget.xAxis &&
         oldWidget.yIncludesZero == widget.yIncludesZero &&
-        oldWidget.tickCount == widget.tickCount) {
+        oldWidget.tickCount == widget.tickCount &&
+        oldWidget.picking == widget.picking) {
       return;
     }
     final t = _motion.value;
@@ -787,6 +818,18 @@ class _RawChartState extends State<RawChart>
       tickCount: w.tickCount,
       includeZero: w.yIncludesZero,
     );
+    if (w.picking == RawChartPicking.nearest &&
+        w.xAxis == RawChartXAxis.linear) {
+      // A scatter's points keep clear of the plot's edges: round ticks.
+      final x = RawLinearScale.nice(
+        min: xMin,
+        max: xMax,
+        start: 0,
+        end: 1,
+        tickCount: w.tickCount,
+      );
+      return _Domain(x.min, x.max, y.min, y.max);
+    }
     return _Domain(xMin, xMax, y.min, y.max);
   }
 
@@ -903,6 +946,7 @@ class _RawChartState extends State<RawChart>
   RawChartPointRef? _nearest(Offset at) {
     final d = _details;
     if (d == null) return null;
+    if (widget.picking == RawChartPicking.nearest) return _closest(d, at);
     final x = d.x;
     final band = x is RawBandScale ? x.indexAt(at.dx) : null;
     if (x is RawBandScale && band == null) return null;
@@ -925,6 +969,51 @@ class _RawChartState extends State<RawChart>
       }
     }
     return best;
+  }
+
+  // The point nearest [at] in both directions; ties by series order.
+  RawChartPointRef? _closest(RawChartDetails d, Offset at) {
+    RawChartPointRef? best;
+    var bestDistance = double.infinity;
+    for (var i = 0; i < widget.series.length; i++) {
+      final points = d.series[i].points;
+      for (var j = 0; j < points.length; j++) {
+        final y = points[j].y;
+        if (y == null) continue;
+        final distance =
+            (Offset(d.x.map(points[j].x), d.y.map(y)) - at).distanceSquared;
+        if (distance < bestDistance) {
+          best = RawChartPointRef(i, j);
+          bestDistance = distance;
+        }
+      }
+    }
+    return best;
+  }
+
+  // The live point of the next (or previous, [way] -1) series that has
+  // one, nearest [from] along x.
+  RawChartPointRef? _nextSeries(RawChartPointRef from, int way) {
+    final x0 = widget.series[from.series].points[from.index].x;
+    for (
+      var i = from.series + way;
+      i >= 0 && i < widget.series.length;
+      i += way
+    ) {
+      final points = widget.series[i].points;
+      RawChartPointRef? best;
+      var bestDx = double.infinity;
+      for (var j = 0; j < points.length; j++) {
+        if (points[j].y == null) continue;
+        final dx = (points[j].x - x0).abs();
+        if (dx < bestDx) {
+          best = RawChartPointRef(i, j);
+          bestDx = dx;
+        }
+      }
+      if (best != null) return best;
+    }
+    return null;
   }
 
   // The live point [way] (1 after, -1 before) [from] in its series; [from]'s
@@ -1005,7 +1094,12 @@ class _RawChartState extends State<RawChart>
     } else if (key == LogicalKeyboardKey.arrowUp ||
         key == LogicalKeyboardKey.arrowDown) {
       final way = key == LogicalKeyboardKey.arrowUp ? 1 : -1;
-      to = a == null ? _end(0, last: false) : _across(a, way) ?? a;
+      to = a == null
+          ? _end(0, last: false)
+          : (widget.picking == RawChartPicking.nearest
+                    ? _nextSeries(a, way)
+                    : _across(a, way)) ??
+                a;
     } else if (key == LogicalKeyboardKey.home ||
         key == LogicalKeyboardKey.end) {
       to = _end(a?.series ?? 0, last: key == LogicalKeyboardKey.end);
@@ -1949,5 +2043,587 @@ class RawChartTable extends StatelessWidget {
       ..add(IntProperty('series', series?.length, defaultValue: null))
       ..add(IntProperty('slices', slices?.length, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
+}
+
+/// A cell of a [RawHeatmap]: its [row] and [column].
+///
+/// {@category Data display}
+@immutable
+class RawHeatmapCell {
+  /// The cell in [row] and [column].
+  const RawHeatmapCell(this.row, this.column);
+
+  /// Its row, from the top.
+  final int row;
+
+  /// Its column, from the reading start.
+  final int column;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RawHeatmapCell && other.row == row && other.column == column;
+
+  @override
+  int get hashCode => Object.hash(row, column);
+
+  @override
+  String toString() => 'RawHeatmapCell($row, $column)';
+}
+
+/// A [RawHeatmap] as its builder draws it.
+///
+/// {@category Data display}
+@immutable
+class RawHeatmapDetails {
+  /// The heatmap's details; the heatmap makes them.
+  const RawHeatmapDetails({
+    required this.size,
+    required this.grid,
+    required this.values,
+    required this.columns,
+    required this.min,
+    required this.max,
+    required this.active,
+    required this.activeBy,
+    required this.states,
+    this.textDirection = TextDirection.ltr,
+  });
+
+  /// The heatmap's whole size.
+  final Size size;
+
+  /// Where the cells go: the size less [RawHeatmap.padding].
+  final Rect grid;
+
+  /// The values, a list per row; null, a cell with no value (drawn empty or
+  /// not at all).
+  final List<List<double?>> values;
+
+  /// How many columns: the longest row's length.
+  final int columns;
+
+  /// The scale's least value: the coolest colour.
+  final double min;
+
+  /// The scale's greatest value: the hottest colour.
+  final double max;
+
+  /// The cell a pointer, a finger or the keyboard picked; null, none.
+  final RawHeatmapCell? active;
+
+  /// What picked [active]: a touch puts its readout clear of the finger;
+  /// null, the keyboard or a screen reader.
+  final PointerDeviceKind? activeBy;
+
+  /// Its states: [WidgetState.focused] while its focus shows,
+  /// [WidgetState.hovered].
+  final Set<WidgetState> states;
+
+  /// The reader's direction: the first column is at the right when it is
+  /// [TextDirection.rtl].
+  final TextDirection textDirection;
+
+  /// How many rows.
+  int get rows => values.length;
+
+  /// The value of [cell]; null when it has none.
+  double? valueAt(RawHeatmapCell cell) => cell.column < values[cell.row].length
+      ? values[cell.row][cell.column]
+      : null;
+
+  /// Where [value] stands between [min] and [max], 0 to 1: the colour
+  /// scale's place.
+  double fractionOf(double value) =>
+      max <= min ? 1 : ((value - min) / (max - min)).clamp(0.0, 1.0);
+
+  /// Where [cell] stands: its column counted from the reading start.
+  Rect cellRect(RawHeatmapCell cell) {
+    final width = columns == 0 ? 0.0 : grid.width / columns;
+    final height = rows == 0 ? 0.0 : grid.height / rows;
+    final column = textDirection == TextDirection.rtl
+        ? columns - 1 - cell.column
+        : cell.column;
+    return Rect.fromLTWH(
+      grid.left + column * width,
+      grid.top + cell.row * height,
+      width,
+      height,
+    );
+  }
+
+  /// Where [active] stands: the readout's anchor.
+  Rect? get activeRect {
+    final a = active;
+    return a == null ? null : cellRect(a);
+  }
+}
+
+/// Draws a [RawHeatmap] from its details.
+///
+/// {@category Data display}
+typedef RawHeatmapBuilder = Widget Function(
+  BuildContext context,
+  RawHeatmapDetails details,
+);
+
+/// A grid of values shown as colour: hours by weekdays, days by weeks (a
+/// contribution calendar), a correlation matrix. [builder] paints every
+/// cell from the details' [RawHeatmapDetails.cellRect] and
+/// [RawHeatmapDetails.fractionOf], the labels and a legend; the heatmap
+/// picks cells and says them.
+///
+/// Picking: a mouse shows the cell under it and leaving clears it; a tap
+/// holds a cell until a tap elsewhere; a finger scrubs along a row. The
+/// keyboard (a single tab stop): the arrows move a cell at a time (Left
+/// and Right as drawn, mirrored right to left), passing over cells with no
+/// value; Home and End the row's first and last cell, with Control (or
+/// Command) the grid's; Escape lets go.
+///
+/// A screen reader hears [semanticLabel], then the data in a sentence ("168
+/// points, lowest 0, highest 12"; [semanticSummary] overrides it), or the
+/// picked cell ("Mon, 9 AM: 4"); increase and decrease step through the
+/// cells row by row, each said, and "Show data table" ([onShowTable])
+/// offers a [RawChartTable] of [seriesOf].
+///
+/// Colour is never the only way to tell values apart: a design system that
+/// colours cells also shows the value in the readout and in the table.
+/// The keyboard and the table follow WAI-ARIA's grid; the cells are Carbon's and
+/// Fluent's heatmap charts'.
+///
+/// The heatmap fills the width it is given (300 when unbounded) and is as
+/// tall as square cells make it, within the height it is given.
+///
+/// ```dart
+/// RawHeatmap(
+///   semanticLabel: 'Commits',
+///   values: const [
+///     [1, 0, 4],
+///     [2, 6, null],
+///   ],
+///   rowLabels: const ['Mon', 'Tue'],
+///   columnLabels: const ['9 AM', '10 AM', '11 AM'],
+///   builder: (context, heatmap) => CustomPaint(size: heatmap.size),
+/// )
+/// ```
+///
+/// {@category Data display}
+class RawHeatmap extends StatefulWidget {
+  /// A heatmap of [values], a list per row.
+  const RawHeatmap({
+    super.key,
+    required this.values,
+    required this.rowLabels,
+    required this.columnLabels,
+    required this.builder,
+    required this.semanticLabel,
+    this.min,
+    this.max,
+    this.padding = EdgeInsets.zero,
+    this.valueFormat,
+    this.formatValue,
+    this.semanticSummary,
+    this.onActiveCellChanged,
+    this.onShowTable,
+    this.focusNode,
+    this.autofocus = false,
+  });
+
+  /// The values, a list per row, each in column order; null, a cell with
+  /// no value.
+  final List<List<double?>> values;
+
+  /// Each row's name, as a screen reader says it ("Mon").
+  final List<String> rowLabels;
+
+  /// Each column's name ("9 AM").
+  final List<String> columnLabels;
+
+  /// Draws the heatmap.
+  final RawHeatmapBuilder builder;
+
+  /// Its name, said first ("Commits by hour").
+  final String semanticLabel;
+
+  /// The colour scale's least value; null: the least value given.
+  final double? min;
+
+  /// The colour scale's greatest value; null: the greatest value given.
+  final double? max;
+
+  /// The room kept round the grid for the labels [builder] draws; start
+  /// and end follow the reader's direction.
+  final EdgeInsetsGeometry padding;
+
+  /// How a value is written in the readout and what a screen reader hears,
+  /// as [RawChart.valueFormat]; null: the reader's numbers.
+  final RawChartValueFormat? valueFormat;
+
+  /// A value's text, in place of [valueFormat].
+  final RawChartFormat? formatValue;
+
+  /// What a screen reader hears of the data; null: a sentence built from
+  /// it.
+  final String? semanticSummary;
+
+  /// Called as the picked cell changes (null: none).
+  final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
+
+  /// Shows the data as a table: offered to a screen reader as "Show data
+  /// table". Null: not offered.
+  final VoidCallback? onShowTable;
+
+  /// Its focus; null: its own. A node given is never disposed here.
+  final FocusNode? focusNode;
+
+  /// Whether it takes focus when it first shows.
+  final bool autofocus;
+
+  /// [values] as series for a [RawChartTable] (a column per series, named
+  /// by [columnLabels]); the table's rows are the heatmap's, given as
+  /// `xAxis: RawChartXAxis.band` with `categories:` the row labels.
+  static List<RawChartSeries> seriesOf(
+    List<List<double?>> values,
+    List<String> columnLabels,
+  ) => [
+    for (var c = 0; c < columnLabels.length; c++)
+      RawChartSeries(
+        label: columnLabels[c],
+        points: [
+          for (var r = 0; r < values.length; r++)
+            RawChartPoint(
+              r.toDouble(),
+              c < values[r].length ? values[r][c] : null,
+            ),
+        ],
+      ),
+  ];
+
+  @override
+  State<RawHeatmap> createState() => _RawHeatmapState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<List<double?>>('values', values))
+      ..add(IterableProperty<String>('rowLabels', rowLabels))
+      ..add(IterableProperty<String>('columnLabels', columnLabels))
+      ..add(ObjectFlagProperty<RawHeatmapBuilder>.has('builder', builder))
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(DoubleProperty('min', min, defaultValue: null))
+      ..add(DoubleProperty('max', max, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'padding',
+          padding,
+          defaultValue: EdgeInsets.zero,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawChartValueFormat>(
+          'valueFormat',
+          valueFormat,
+          defaultValue: null,
+        ),
+      )
+      ..add(ObjectFlagProperty<RawChartFormat>.has('formatValue', formatValue))
+      ..add(
+        StringProperty('semanticSummary', semanticSummary, defaultValue: null),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawHeatmapCell?>>.has(
+          'onActiveCellChanged',
+          onActiveCellChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback>.has('onShowTable', onShowTable))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'autofocus',
+          value: autofocus,
+          ifTrue: 'autofocus',
+          defaultValue: false,
+        ),
+      );
+  }
+}
+
+class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
+  RawHeatmapCell? _active;
+  RawHeatmapDetails? _details;
+
+  @override
+  FocusNode? get givenNode => widget.focusNode;
+
+  @override
+  bool get hasPick => _active != null;
+
+  @override
+  void clearPick() => _setActive(null, null);
+
+  @override
+  void initState() {
+    super.initState();
+    initPicking();
+  }
+
+  @override
+  void didUpdateWidget(RawHeatmap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    updatePicking(oldWidget.focusNode);
+    final a = _active;
+    if (a != null && _value(a) == null) {
+      _active = null;
+      _activeBy = null;
+      _held = false;
+      widget.onActiveCellChanged?.call(null);
+    }
+  }
+
+  @override
+  void dispose() {
+    disposePicking();
+    super.dispose();
+  }
+
+  int get _columns =>
+      widget.values.fold(0, (n, row) => math.max(n, row.length));
+
+  double? _value(RawHeatmapCell c) =>
+      c.row >= 0 &&
+          c.row < widget.values.length &&
+          c.column >= 0 &&
+          c.column < widget.values[c.row].length
+      ? widget.values[c.row][c.column]
+      : null;
+
+  String _valueText(double v, RawWidgetsLocalizations l) =>
+      widget.formatValue?.call(v) ??
+      widget.valueFormat?.format(v, l) ??
+      l.formatDecimal(v);
+
+  String _label(List<String> labels, int i, RawWidgetsLocalizations l) =>
+      i < labels.length ? labels[i] : l.formatDecimal(i + 1);
+
+  String _cellLabel(RawHeatmapCell c, RawWidgetsLocalizations l) =>
+      l.chartPointLabel(
+        _label(widget.rowLabels, c.row, l),
+        _label(widget.columnLabels, c.column, l),
+        _valueText(_value(c)!, l),
+      );
+
+  (double, double)? _extent() {
+    var lo = double.infinity;
+    var hi = double.negativeInfinity;
+    for (final row in widget.values) {
+      for (final v in row) {
+        if (v == null) continue;
+        lo = math.min(lo, v);
+        hi = math.max(hi, v);
+      }
+    }
+    return lo > hi ? null : (lo, hi);
+  }
+
+  String _summary(RawWidgetsLocalizations l) {
+    final given = widget.semanticSummary;
+    if (given != null) return given;
+    final count = widget.values.fold(
+      0,
+      (n, row) => n + row.where((v) => v != null).length,
+    );
+    final extent = _extent();
+    return [
+      l.chartPointCountLabel(count),
+      if (extent case (final lo, final hi))
+        l.chartExtremesLabel(_valueText(lo, l), _valueText(hi, l)),
+    ].join(l.listSeparator);
+  }
+
+  void _setActive(
+    RawHeatmapCell? cell,
+    PointerDeviceKind? by, {
+    bool say = false,
+  }) {
+    if (cell == null) _held = false;
+    final changed = cell != _active;
+    if (!changed && by == _activeBy) return;
+    setState(() {
+      _active = cell;
+      _activeBy = cell == null ? null : by;
+    });
+    if (!changed) return;
+    widget.onActiveCellChanged?.call(cell);
+    if (say && cell != null) {
+      rawAnnounce(
+        context,
+        _cellLabel(cell, RawWidgetsLocalizations.of(context)),
+      );
+    }
+  }
+
+  RawHeatmapCell? _cellAt(Offset at) {
+    final d = _details;
+    if (d == null || d.rows == 0 || d.columns == 0) return null;
+    final grid = d.grid;
+    if (!grid.contains(at)) return null;
+    final row = ((at.dy - grid.top) / grid.height * d.rows).floor();
+    var column = ((at.dx - grid.left) / grid.width * d.columns).floor();
+    if (d.textDirection == TextDirection.rtl) column = d.columns - 1 - column;
+    final cell = RawHeatmapCell(
+      row.clamp(0, d.rows - 1),
+      column.clamp(0, d.columns - 1),
+    );
+    return _value(cell) == null ? null : cell;
+  }
+
+  // The first live cell [way] (1 on, -1 back) from [from] along a row
+  // ([across]) or down a column; null at the edge.
+  RawHeatmapCell? _step(RawHeatmapCell from, int way, {required bool across}) {
+    var r = from.row;
+    var c = from.column;
+    while (true) {
+      if (across) {
+        c += way;
+      } else {
+        r += way;
+      }
+      if (r < 0 || r >= widget.values.length || c < 0 || c >= _columns) {
+        return null;
+      }
+      final cell = RawHeatmapCell(r, c);
+      if (_value(cell) != null) return cell;
+    }
+  }
+
+  // Every live cell, row by row.
+  Iterable<RawHeatmapCell> get _cells sync* {
+    for (var r = 0; r < widget.values.length; r++) {
+      for (var c = 0; c < widget.values[r].length; c++) {
+        if (widget.values[r][c] != null) yield RawHeatmapCell(r, c);
+      }
+    }
+  }
+
+  // The cell [way] (1 on, -1 back) from the picked one, row by row: a
+  // screen reader's steps.
+  RawHeatmapCell? _stepThrough(int way) {
+    final cells = _cells.toList();
+    if (cells.isEmpty) return null;
+    final a = _active;
+    if (a == null) return way > 0 ? cells.first : cells.last;
+    final i = cells.indexOf(a) + way;
+    return i >= 0 && i < cells.length ? cells[i] : null;
+  }
+
+  RawHeatmapCell? _rowEnd(int row, {required bool last}) {
+    final cells = _cells.where((c) => c.row == row);
+    return last ? cells.lastOrNull : cells.firstOrNull;
+  }
+
+  KeyEventResult _onKey(LogicalKeyboardKey key) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final a = _active;
+    final first = _cells.firstOrNull;
+    if (first == null && key != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    RawHeatmapCell? to;
+    if (key == LogicalKeyboardKey.escape) {
+      if (a == null) return KeyEventResult.ignored;
+      clearPick();
+      return KeyEventResult.handled;
+    } else if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowLeft) {
+      final way = (key == LogicalKeyboardKey.arrowRight) != rtl ? 1 : -1;
+      to = a == null ? first : _step(a, way, across: true) ?? a;
+    } else if (key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowDown) {
+      final way = key == LogicalKeyboardKey.arrowDown ? 1 : -1;
+      to = a == null ? first : _step(a, way, across: false) ?? a;
+    } else if (key == LogicalKeyboardKey.home ||
+        key == LogicalKeyboardKey.end) {
+      final last = key == LogicalKeyboardKey.end;
+      final keyboard = HardwareKeyboard.instance;
+      if (a == null || keyboard.isControlPressed || keyboard.isMetaPressed) {
+        to = last ? _cells.last : first;
+      } else {
+        to = _rowEnd(a.row, last: last);
+      }
+    } else {
+      return KeyEventResult.ignored;
+    }
+    if (to != null) _setActive(to, null, say: true);
+    return KeyEventResult.handled;
+  }
+
+  RawHeatmapDetails _layout(Size size) {
+    final direction = Directionality.of(context);
+    final grid = widget.padding
+        .resolve(direction)
+        .deflateRect(Offset.zero & size);
+    final extent = _extent() ?? (0.0, 1.0);
+    return RawHeatmapDetails(
+      size: size,
+      grid: grid,
+      values: widget.values,
+      columns: _columns,
+      min: widget.min ?? extent.$1,
+      max: widget.max ?? extent.$2,
+      active: _active,
+      activeBy: _activeBy,
+      states: pickingStates,
+      textDirection: direction,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = RawWidgetsLocalizations.of(context);
+    final a = _active;
+    final next = _stepThrough(1);
+    final previous = _stepThrough(-1);
+    return picking(
+      label: widget.semanticLabel,
+      value: a == null ? _summary(l) : _cellLabel(a, l),
+      autofocus: widget.autofocus,
+      pick: (at, kind) => _setActive(_cellAt(at), kind),
+      onKey: _onKey,
+      onNext: next == null ? null : () => _setActive(next, null, say: true),
+      onPrevious: previous == null
+          ? null
+          : () => _setActive(previous, null, say: true),
+      nextValue: next == null ? null : _cellLabel(next, l),
+      previousValue: previous == null ? null : _cellLabel(previous, l),
+      onShowTable: widget.onShowTable,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : 300.0;
+          final padding = widget.padding.resolve(Directionality.of(context));
+          final columns = math.max(1, _columns);
+          final cell = math.max(0.0, width - padding.horizontal) / columns;
+          // Square cells, within the height it is given.
+          final height = (cell * widget.values.length + padding.vertical).clamp(
+            constraints.minHeight,
+            constraints.maxHeight,
+          );
+          final details = _details = _layout(Size(width, height));
+          return SizedBox.fromSize(
+            size: details.size,
+            child: widget.builder(context, details),
+          );
+        },
+      ),
+    );
   }
 }

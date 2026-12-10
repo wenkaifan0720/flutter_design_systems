@@ -930,6 +930,24 @@ final Map<String, DocExample> _examples = {
       Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
   'RawPartWords': (context) =>
       Text(RawWidgetsLocalizations.of(context).tourStepLabel(2, 5)),
+  'RawGauge': (context) => RawGauge(
+    value: 72,
+    max: 120,
+    high: 100,
+    semanticLabel: 'Speed',
+    valueFormat: const RawChartValueFormat(suffix: ' km/h'),
+    builder: (context, details) => Text(details.valueLabel),
+  ),
+  'RawHeatmap': (context) => RawHeatmap(
+    semanticLabel: 'Commits',
+    values: const [
+      [1, 0, 4],
+      [2, 6, null],
+    ],
+    rowLabels: const ['Mon', 'Tue'],
+    columnLabels: const ['9 AM', '10 AM', '11 AM'],
+    builder: (context, heatmap) => CustomPaint(size: heatmap.size),
+  ),
   'RawStat': (context) => RawStat(
     label: 'Revenue',
     value: r'$12,400',

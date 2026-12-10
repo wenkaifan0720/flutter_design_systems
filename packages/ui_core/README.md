@@ -86,6 +86,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Pagination (page keys, the ways back and on, gaps) | `RawPagination`, `RawPageWindow` | (none) |
 | Password reveal | `RawPasswordReveal` | |
 | Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
+| Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
 | Stat (a figure, its move in words, good or bad news) | `RawStat` | (none) |
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
@@ -125,6 +126,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Number field | `RawNumberField` | `TextField` with `keyboardType: number` |
 | Rating | `RawRating` | (none) |
 | Charts | `RawChart`, `RawPieChart`, `RawChartTable`; `RawLinearScale`, `RawTimeScale`, `RawBandScale` | (none) |
+| Heatmap (a grid of values as colour, picked by pointer and keys) | `RawHeatmap` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |
 | A design system's named palettes, for an app's palette picker | `RawNamedPalette` | (none) |

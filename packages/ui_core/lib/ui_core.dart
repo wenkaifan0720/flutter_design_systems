@@ -34,6 +34,7 @@ export 'src/dialog.dart';
 export 'src/disclosure.dart';
 export 'src/focus_shown.dart';
 export 'src/form_field.dart';
+export 'src/gauge.dart';
 export 'src/glyphs.dart';
 export 'src/haptics.dart';
 export 'src/input_group.dart';

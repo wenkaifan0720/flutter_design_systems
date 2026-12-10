@@ -1,3 +1,20 @@
+## 3.5.0-dev.3
+
+### Added
+
+- `RawChart.picking`: `RawChartPicking.nearest` makes a scatter. A pointer picks the nearest point in both directions,
+  Up and Down go to the next and the previous series at its point nearest along x, and the x scale is rounded out so
+  no point sits on the plot's edge. `RawChartPicking.alongX`, the default, is how a chart picked before.
+- `RawHeatmap`: a grid of values shown as colour (hours by weekdays, a contribution calendar). The builder paints the
+  cells from `RawHeatmapDetails` (`cellRect` in reading order, `fractionOf` for the colour scale, `valueAt`, the
+  picked cell). A mouse shows the cell under it, a tap holds one, a finger scrubs a row; the arrows move a cell at a
+  time past cells with no value, Home and End go to the row's ends (with Control, the grid's), Escape lets go. A
+  screen reader hears the data in a sentence or the picked cell ("Mon, 9 AM: 4"), steps through the cells and is
+  offered the data table, which `RawHeatmap.seriesOf` feeds.
+- `RawGauge`: a `RawMeter` on an arc. `RawGaugeDetails` adds the arc's `startAngle` and `sweepAngle`, `angleOf`,
+  `valueAngle`, ticks at their angles and the reading written by `valueFormat`, which a screen reader hears. Right to
+  left the arc runs from the right (`matchTextDirection`).
+
 ## 3.5.0-dev.2
 
 ### Added
