@@ -42,24 +42,20 @@ class ApplianceChartSeries {
 // Whether the display is a pale LCD (by day) rather than smoked glass.
 bool _lcd(ApplianceColors c) => c.display.computeLuminance() > 0.4;
 
-/// The display's traces, in order: the signal on the glass
-/// ([ApplianceColors.displaySignal]), then colours that stay apart from it
-/// and from each other: text colours on the day's LCD, lights on the night's glass.
-List<Color> _traces(ApplianceColors c) => _lcd(c)
-    ? [
-        c.displaySignal,
-        const Color(0xFF1D6A7A),
-        c.onDisplay,
-        c.ready,
-        const Color(0xFF7B3F8F),
-      ]
-    : [
-        c.displaySignal,
-        const Color(0xFF7FC8D8),
-        c.onDisplay,
-        c.ready,
-        const Color(0xFFD9A6E8),
-      ];
+/// The display's inks, in order: its own ink ([ApplianceColors.onDisplay])
+/// first, the ready lamp's colour ([ApplianceColors.ready]) second, then the
+/// ink and the lamp a step softer. The signal ([ApplianceColors.displaySignal])
+/// is no series' colour: it lights only the reading picked (and an app's
+/// today), as a monitor lights the one figure it shows.
+List<Color> _traces(ApplianceColors c) {
+  final soft = _lcd(c) ? 0.34 : 0.3;
+  return [
+    c.onDisplay,
+    c.ready,
+    Color.lerp(c.onDisplay, c.display, soft)!,
+    Color.lerp(c.ready, c.display, soft)!,
+  ];
+}
 
 // The display's faint words (the scale, a caption): [night]'s strength on
 // the glass, stronger on the LCD, where dark ink fades faster.
@@ -378,6 +374,8 @@ class _SeriesChartState extends State<_SeriesChart> {
                   labels: widget.labels,
                   foot: foot,
                   glass: c.display,
+                  slot: c.onDisplay.withValues(alpha: _lcd(c) ? 0.09 : 0.1),
+                  signal: c.displaySignal,
                 ),
               ),
             ),
@@ -510,6 +508,8 @@ class _SeriesPainter extends CustomPainter {
     required this.labels,
     required this.foot,
     required this.glass,
+    required this.slot,
+    required this.signal,
   });
 
   final _Mark mark;
@@ -525,6 +525,9 @@ class _SeriesPainter extends CustomPainter {
   final List<String> labels;
   final double foot;
   final Color glass;
+  // A bar's slot in the glass, and the light of the reading picked.
+  final Color slot;
+  final Color signal;
 
   // [within]: the start and the end the words keep between (a label at
   // either end of the plot stays on the glass, clear of the scale's figures,
@@ -575,6 +578,14 @@ class _SeriesPainter extends CustomPainter {
         align: rtl ? 0 : 1,
       );
     }
+    // The floor: the scale's nought in the display's ink.
+    canvas.drawLine(
+      Offset(plot.left, plot.bottom),
+      Offset(plot.right, plot.bottom),
+      Paint()
+        ..color = grid.withValues(alpha: math.min(1.0, grid.a * 3))
+        ..strokeWidth = 1,
+    );
     // The labels under it: every one that fits, within the glass's width, so
     // the first and last stand clear of the scale's figures at its side.
     final every = math.max(
@@ -597,7 +608,7 @@ class _SeriesPainter extends CustomPainter {
         Offset(x(cursor), plot.top),
         Offset(x(cursor), plot.bottom),
         Paint()
-          ..color = grid.withValues(alpha: 0.5)
+          ..color = signal
           ..strokeWidth = 1,
       );
     }
@@ -606,26 +617,54 @@ class _SeriesPainter extends CustomPainter {
       final band = (chart.x as RawBandScale).step.abs();
       final gap = band * 0.24;
       final w = (band - gap) / n;
+      const corner = Radius.circular(2);
       for (final (si, values) in series.indexed) {
         for (var i = 0; i < math.min(count, values.length); i++) {
           final left = rtl
               ? x(i) + band / 2 - gap / 2 - w * (si + 1)
               : x(i) - band / 2 + gap / 2 + w * si;
-          final rect = Rect.fromLTRB(
-            left + 0.5,
-            y(values[i]),
-            left + w - 0.5,
-            plot.bottom,
-          );
-          final lit = cursor == null || cursor == i;
+          final across = (left + 0.5, left + w - 0.5);
+          // The slot sunk in the glass, the plot's height: the reading's
+          // place, lit or not.
           canvas.drawRRect(
-            RRect.fromRectAndCorners(
-              rect,
-              topLeft: const Radius.circular(2),
-              topRight: const Radius.circular(2),
+            RRect.fromLTRBR(
+              across.$1,
+              plot.top,
+              across.$2,
+              plot.bottom,
+              corner,
             ),
-            Paint()..color = colours[si].withValues(alpha: lit ? 0.95 : 0.45),
+            Paint()..color = slot,
           );
+          // The reading in the display's ink; nought a stub at the slot's
+          // floor, told from a missing one.
+          final top = math.min(y(values[i]), plot.bottom - 2);
+          final picked = cursor == i;
+          final bar = RRect.fromLTRBR(
+            across.$1,
+            top,
+            across.$2,
+            plot.bottom,
+            corner,
+          );
+          canvas.drawRRect(
+            bar,
+            Paint()..color = picked && n == 1 ? signal : colours[si],
+          );
+          // Grouped, the picked group's bars keep their inks and take the
+          // signal's cap.
+          if (picked && n > 1) {
+            canvas.drawRRect(
+              RRect.fromLTRBR(
+                across.$1,
+                top,
+                across.$2,
+                math.min(plot.bottom, top + 3),
+                corner,
+              ),
+              Paint()..color = signal,
+            );
+          }
         }
       }
       return;
@@ -678,8 +717,9 @@ class _SeriesPainter extends CustomPainter {
       if (cursor != null && cursor < n) {
         final p = Offset(x(cursor), y(values[cursor]));
         canvas
-          ..drawCircle(p, 4.5, Paint()..color = glass)
-          ..drawCircle(p, 3.5, Paint()..color = colours[si]);
+          ..drawCircle(p, 5, Paint()..color = signal)
+          ..drawCircle(p, 3, Paint()..color = glass)
+          ..drawCircle(p, 2, Paint()..color = colours[si]);
       }
     }
   }

@@ -404,7 +404,7 @@ void main() {
   });
 
   testWidgets(
-    'Today\'s week bars are the Time chart\'s trace in every palette',
+    'Today\'s week bars are the Time chart\'s ink, today lit, in every palette',
     (tester) async {
       window(tester, 390);
       for (final accent in sitePalettes.map((p) => p.id)) {
@@ -413,25 +413,29 @@ void main() {
             tester,
             StintLaunch(accent: accent, appearance: appearance),
           );
-          final bar = find.byKey(const ValueKey('today-day-slot-0'));
-          await tester.ensureVisible(bar);
+          Color fill(int day) {
+            final bar = find.byKey(ValueKey('today-day-slot-$day'));
+            final face = tester.widget<DecoratedBox>(bar).decoration;
+            return (face as BoxDecoration).color!;
+          }
+
+          final monday = find.byKey(const ValueKey('today-day-slot-0'));
+          await tester.ensureVisible(monday);
           await tester.pumpAndSettle();
-          final colors = ApplianceTheme.of(tester.element(bar)).colors;
-          // The package chart's trace: on the day's LCD the signal's tone
-          // that stands 3:1 there, on the night's glass the signal.
-          final trace = colors.display.computeLuminance() > 0.4
+          final colors = ApplianceTheme.of(tester.element(monday)).colors;
+          // The package chart's first trace, the display's ink; today (the
+          // study's Friday) in the signal: on the day's LCD the signal's
+          // tone that stands 3:1 there, on the night's glass the signal.
+          final signal = colors.display.computeLuminance() > 0.4
               ? RawPalette.readableTone(
                   colors.signal,
                   on: [colors.display],
                   ratio: 3,
                 )
               : colors.signal;
-          final face = tester.widget<DecoratedBox>(bar).decoration;
-          expect(
-            (face as BoxDecoration).color,
-            trace,
-            reason: '$accent, ${appearance.name}',
-          );
+          final reason = '$accent, ${appearance.name}';
+          expect(fill(0), colors.onDisplay, reason: reason);
+          expect(fill(4), signal, reason: reason);
         }
       }
     },
