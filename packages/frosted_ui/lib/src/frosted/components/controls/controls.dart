@@ -574,10 +574,14 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
     final pill = _Band(
       reach: reach,
       inset: inset,
+      // By day the strip is a step deeper (an empty opening's), so the
+      // chosen plate stands off it as the selected tab's pill stands off the
+      // page; by night the well's own dark glass reads.
       band: FrostedGlass(
         material: FrostedMaterial.well,
         radius: BorderRadius.circular(height / 2 + inset),
         shape: band,
+        color: frostedOpening(t, enabled: onChanged != null),
       ),
       child: FrostedSlidingPill(
         count: segments.length,
@@ -953,7 +957,11 @@ class FrostedSwitch extends StatelessWidget {
     // it, never filled); the knob is a disc of glass with the glass's own
     // light rim.
     final dark = t.brightness == Brightness.dark;
-    final onWash = t.colorScheme.accent.withValues(alpha: dark ? .2 : .32);
+    // By night on is the act's tint on the glass; by day the track holds it
+    // in ink (the main act's fill, without its lift), its check in the
+    // act's light word.
+    final onWash = t.colorScheme.accent.withValues(alpha: .2);
+    final inked = !dark;
     final slide = Padding(
       padding: inset,
       child: AnimatedAlign(
@@ -999,7 +1007,8 @@ class FrostedSwitch extends StatelessWidget {
                 curve: motion.curve,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
-                    color: onWash,
+                    color: inked ? null : onWash,
+                    gradient: inked ? t.colorScheme.buttonFill : null,
                     shape:
                         FrostedStyleLayers.around(
                           cut,
@@ -1034,7 +1043,11 @@ class FrostedSwitch extends StatelessWidget {
               size:
                   s.iconSize ??
                   _toggleCheck * height / FrostedChromeMetrics.toggleHeight,
-              color: s.foreground ?? t.colorScheme.textPrimary,
+              color:
+                  s.foreground ??
+                  (inked && s.overlay == null
+                      ? t.colorScheme.onButton
+                      : t.colorScheme.textPrimary),
             ),
           ),
         ),

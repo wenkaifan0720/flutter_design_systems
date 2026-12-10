@@ -44,12 +44,13 @@ void main() {
   for (final b in Brightness.values) {
     for (final p in testPalettes) {
       testWidgets(
-        'an on switch tints its glass with the act (${p.id}, ${b.name})',
+        'an on switch holds its value: in ink by day, tinted with the act by '
+        'night (${p.id}, ${b.name})',
         (t) async {
           final theme = testTheme(p.id, b);
-          // The act's tint: a layer on the glass inside the rim, shown while the
-          // switch is on.
-          Color? wash(bool on) {
+          // The on layer on the glass inside the rim, shown while the switch
+          // is on: by day the ink act's fill, by night the act's tint.
+          ShapeDecoration? wash(bool on) {
             for (final layer in t.widgetList<AnimatedOpacity>(
               find.descendant(
                 of: find.byType(FrostedSwitch),
@@ -60,7 +61,7 @@ void main() {
               if (layer.opacity > 0 &&
                   box is DecoratedBox &&
                   box.decoration is ShapeDecoration) {
-                return (box.decoration as ShapeDecoration).color;
+                return box.decoration as ShapeDecoration;
               }
             }
             return null;
@@ -88,11 +89,16 @@ void main() {
             brightness: b,
           );
           final on = wash(true)!;
+          if (b == Brightness.light) {
+            expect(on.gradient, theme.colorScheme.buttonFill);
+            expect(on.color, isNull);
+            return;
+          }
           expect(
-            on.withValues(alpha: 1),
+            on.color!.withValues(alpha: 1),
             theme.colorScheme.accent.withValues(alpha: 1),
           );
-          expect(on.a, greaterThan(.15));
+          expect(on.color!.a, greaterThan(.15));
         },
       );
     }
