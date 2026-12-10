@@ -520,6 +520,13 @@ class _DeckCartesianChart extends StatelessWidget {
               painter: _CartesianPainter(
                 details: details,
                 inks: inks,
+                // The first series a column of the fill text colour, edged
+                // in the colour that holds it on paper; the reading picked
+                // in the focus block's colour.
+                body: c.fill,
+                bodyEdge: c.fillEdge,
+                picked: c.focus,
+                capitals: theme.textTheme.lettering.capitals,
                 ruleColor: c.rule,
                 axisColor: c.edge,
                 labelStyle: cyberdeckTextOf(
@@ -544,6 +551,10 @@ class _CartesianPainter extends CustomPainter {
   const _CartesianPainter({
     required this.details,
     required this.inks,
+    required this.body,
+    required this.bodyEdge,
+    required this.picked,
+    required this.capitals,
     required this.ruleColor,
     required this.axisColor,
     required this.labelStyle,
@@ -553,6 +564,14 @@ class _CartesianPainter extends CustomPainter {
 
   final RawChartDetails details;
   final List<Color> inks;
+  final Color body;
+  final Color bodyEdge;
+  final Color picked;
+
+  /// Whether the category names are set in capitals, as the theme's
+  /// lettering sets its labels (a script without capitals keeps its
+  /// letters).
+  final bool capitals;
   final Color ruleColor;
   final Color axisColor;
   final TextStyle labelStyle;
@@ -568,7 +587,10 @@ class _CartesianPainter extends CustomPainter {
     bool centerY = false,
   }) {
     final tp = TextPainter(
-      text: TextSpan(text: text, style: labelStyle),
+      text: TextSpan(
+        text: capitals ? text.toUpperCase() : text,
+        style: labelStyle,
+      ),
       textDirection: details.textDirection,
       maxLines: 1,
     )..layout();
@@ -600,7 +622,14 @@ class _CartesianPainter extends CustomPainter {
 
     for (final tick in details.yTicks) {
       final y = details.y.map(tick.value);
-      canvas.drawLine(Offset(area.left, y), Offset(area.right, y), gridPaint);
+      // The HUD's rules dashed, under the solid axes.
+      for (var x = area.left; x < area.right; x += 10) {
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(math.min(x + 6, area.right), y),
+          gridPaint,
+        );
+      }
       _drawLabel(
         canvas,
         tick.label,
@@ -619,6 +648,31 @@ class _CartesianPainter extends CustomPainter {
       Offset(axisX, area.bottom),
       axisPaint,
     );
+    // The plot's far corners bracketed, as the deck frames a readout.
+    const arm = 8.0;
+    final farX = rtl ? area.left : area.right;
+    final inward = rtl ? arm : -arm;
+    canvas
+      ..drawLine(
+        Offset(farX, area.top),
+        Offset(farX + inward, area.top),
+        axisPaint,
+      )
+      ..drawLine(
+        Offset(farX, area.top),
+        Offset(farX, area.top + arm),
+        axisPaint,
+      )
+      ..drawLine(
+        Offset(axisX, area.top),
+        Offset(axisX - inward, area.top),
+        axisPaint,
+      )
+      ..drawLine(
+        Offset(farX, area.bottom),
+        Offset(farX, area.bottom - arm),
+        axisPaint,
+      );
 
     if (mode == _ChartMode.bar) {
       final sCount = math.max(1, details.series.length);
@@ -626,7 +680,7 @@ class _CartesianPainter extends CustomPainter {
           ? 1
           : math.max(1, details.series.first.points.length);
       final slotW = area.width / pCount;
-      final barW = ((slotW * 0.62) / sCount).clamp(4.0, 28.0);
+      final barW = ((slotW * 0.62) / sCount).clamp(4.0, 40.0);
       // The first point's slot at the reading start.
       double slotCentre(int i) =>
           rtl ? area.right - slotW * (i + 0.5) : area.left + slotW * (i + 0.5);
@@ -639,14 +693,26 @@ class _CartesianPainter extends CustomPainter {
                   : '${i + 1}');
         _drawLabel(canvas, cat, Offset(cx, area.bottom + 6), centerX: true);
       }
+      final active = details.active;
+      final edge = Paint()
+        ..color = bodyEdge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5;
       for (var s = 0; s < details.series.length; s++) {
-        final paint = Paint()..color = inks[s % inks.length];
         final pts = details.series[s].points;
         for (var i = 0; i < pts.length; i++) {
           final yVal = pts[i].y;
           if (yVal == null) continue;
           final cx = slotCentre(i);
-          final top = details.y.map(yVal);
+          // Nought a stub on the base line, told from a reading missing.
+          final top = math.min(details.y.map(yVal), area.bottom - 2);
+          final lit = active?.series == s && active?.index == i;
+          final paint = Paint()
+            ..color = lit
+                ? picked
+                : s == 0
+                ? body
+                : inks[s % inks.length];
           // A slot's series run from its reading start too.
           final Rect bar;
           if (rtl) {
@@ -657,6 +723,7 @@ class _CartesianPainter extends CustomPainter {
             bar = Rect.fromLTRB(left, top, left + barW - 2, area.bottom);
           }
           canvas.drawRect(bar, paint);
+          if (s == 0 && !lit) canvas.drawRect(bar.deflate(0.75), edge);
         }
       }
       return;
@@ -721,7 +788,7 @@ class _CartesianPainter extends CustomPainter {
           ..close();
         canvas.drawPath(
           fillPath,
-          Paint()..color = color.withValues(alpha: 0.18),
+          Paint()..color = color.withValues(alpha: 0.22),
         );
       }
       canvas.drawPath(
@@ -737,14 +804,24 @@ class _CartesianPainter extends CustomPainter {
         final pos = Offset(mapX(pts[i].x), details.y.map(pts[i].y!));
         final active =
             details.active?.series == s && details.active?.index == i;
-        paintCyberdeckDiamond(canvas, pos, active ? 5.0 : 3.2, marker);
+        paintCyberdeckDiamond(
+          canvas,
+          pos,
+          active ? 5.0 : 3.2,
+          active ? (Paint()..color = picked) : marker,
+        );
       }
     }
   }
 
   @override
   bool shouldRepaint(_CartesianPainter old) =>
-      old.details != details || old.mode != mode;
+      old.details != details ||
+      old.mode != mode ||
+      old.body != body ||
+      old.bodyEdge != bodyEdge ||
+      old.picked != picked ||
+      old.capitals != capitals;
 }
 
 class _SparklinePainter extends CustomPainter {
