@@ -13,6 +13,8 @@
   and the help or error in its bottom line stay drawn. The cursor's block covered all three lines before.
 - A select and a date field show a press under a finger at once: the value line fills in as a key's face does. They
   showed nothing until the list or the calendar opened.
+- A `TermMenuBar` name held under a finger or the pointer shows in inverse video at once, as a held destination does
+  and as the name shows once its menu opens on lift. Under a finger it showed nothing until the menu opened.
 
 ## 5.0.1
 

@@ -9,7 +9,8 @@
   `RetroDesktopDatePicker`, `RetroDesktopDateRangePicker`, `RetroDesktopTimePicker` and `RetroDesktopFileUpload`.
   The note with the warning sign stands under the part, its box takes the heavier edge, and a screen reader hears it
   as invalid, with the words as its hint.
-- By night a list row darkens while it is held, as by day. Before, the held row took the window's own grey and nothing
+- By night a held list row changes as it does by day: on a window's grey it darkens, and in a list box (a reorderable
+  list's well) it lightens off the box's dark ground. Before, the held row took the window's own grey and nothing
   changed.
 - By night a split view's bar shows its sides and its grip in the control line's grey, 3:1 from the window. They were
   under 2:1.

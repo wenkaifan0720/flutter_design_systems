@@ -812,9 +812,13 @@ class TermMenuBar extends StatelessWidget {
           return _menuRow(context, entry, states);
         }
         final own = RawStyleOf([style, theme.components.menuBar], states);
-        // The open menu's name in inverse video; the keyboard's focus the
+        // The open menu's name in inverse video, and a name held under a
+        // finger or the pointer, as a held destination is lit: the press
+        // shows before the menu opens on lift. The keyboard's focus the
         // cursor over it (on the open one, hollow).
-        final lit = states.contains(WidgetState.selected);
+        final lit =
+            states.contains(WidgetState.selected) ||
+            (entry.enabled && states.contains(WidgetState.pressed));
         final cursor = entry.enabled && states.contains(WidgetState.focused)
             ? 1.0
             : 0.0;
