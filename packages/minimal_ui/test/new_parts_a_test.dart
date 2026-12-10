@@ -409,7 +409,9 @@ void main() {
             )
             .at(1),
       );
-      expect(box.left, greaterThanOrEqualTo(words.right - 1));
+      // The box's press target grows toward the end, over the words; the
+      // 16 lp box itself stands at its start, right of the words.
+      expect(box.right - 16, greaterThanOrEqualTo(words.right - 1));
     });
 
     testWidgets('at 200% text long labels wrap and nothing overflows', (

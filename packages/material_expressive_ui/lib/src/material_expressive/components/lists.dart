@@ -2754,38 +2754,42 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
             child: child,
           ),
         ),
+        // The answer's container spans the heading's width, open or opening.
         child: Padding(
           padding: const EdgeInsets.only(
             top: ExpressiveListTokens.segmentedGap,
           ),
-          child: ExpressiveSurface(
-            style: widget.style,
-            componentStyle: t.listTileTheme,
-            states: {
-              WidgetState.selected,
-              if (!widget.enabled) WidgetState.disabled,
-            },
-            padding:
-                widget.contentPadding ??
-                ExpressiveListTile.defaultContentPadding,
-            shape: body,
-            color: container,
-            contentColor: t.colors.role(
-              ExpressiveListTokens.itemSupportingTextColor,
-            ),
-            child: DefaultTextStyle.merge(
-              style: t.type
-                  .of(ExpressiveListTokens.itemSupportingTextFont)
-                  .merge(
-                    t.listTileTheme
-                        .layeredUnder(widget.style)
-                        .textStyle
-                        ?.resolve({
-                          WidgetState.selected,
-                          if (!widget.enabled) WidgetState.disabled,
-                        }),
-                  ),
-              child: widget.child,
+          child: SizedBox(
+            width: double.infinity,
+            child: ExpressiveSurface(
+              style: widget.style,
+              componentStyle: t.listTileTheme,
+              states: {
+                WidgetState.selected,
+                if (!widget.enabled) WidgetState.disabled,
+              },
+              padding:
+                  widget.contentPadding ??
+                  ExpressiveListTile.defaultContentPadding,
+              shape: body,
+              color: container,
+              contentColor: t.colors.role(
+                ExpressiveListTokens.itemSupportingTextColor,
+              ),
+              child: DefaultTextStyle.merge(
+                style: t.type
+                    .of(ExpressiveListTokens.itemSupportingTextFont)
+                    .merge(
+                      t.listTileTheme
+                          .layeredUnder(widget.style)
+                          .textStyle
+                          ?.resolve({
+                            WidgetState.selected,
+                            if (!widget.enabled) WidgetState.disabled,
+                          }),
+                    ),
+                child: widget.child,
+              ),
             ),
           ),
         ),

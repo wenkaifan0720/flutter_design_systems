@@ -435,12 +435,16 @@ class LacquerIconButton extends StatelessWidget {
                     Directionality.of(context),
                   ),
                   child: Center(
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        color: ink,
-                        size: layered.iconSize ?? 20,
+                    // A letter for a glyph ("B") takes the glyph's ink too.
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(color: ink),
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          color: ink,
+                          size: layered.iconSize ?? 20,
+                        ),
+                        child: icon,
                       ),
-                      child: icon,
                     ),
                   ),
                 ),

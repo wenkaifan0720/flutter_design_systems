@@ -205,11 +205,15 @@ class LedgerIconButton extends StatelessWidget {
                   builder: (context, s, _) => DecoratedBox(
                     decoration: s.decoration,
                     child: Center(
-                      child: ledgerIcon(
-                        context,
-                        icon,
-                        size: so.iconSize ?? size.glyph,
-                        color: s.foregroundColor,
+                      // A letter for a glyph ("B") takes the glyph's ink too.
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(color: s.foregroundColor),
+                        child: ledgerIcon(
+                          context,
+                          icon,
+                          size: so.iconSize ?? size.glyph,
+                          color: s.foregroundColor,
+                        ),
                       ),
                     ),
                   ),

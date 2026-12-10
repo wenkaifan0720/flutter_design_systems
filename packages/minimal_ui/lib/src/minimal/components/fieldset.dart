@@ -2,10 +2,13 @@
 /// checkbox group in one.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../helpers/controls.dart' show minimalTapTargetHeight;
 import '../helpers/field.dart';
 import '../helpers/message_reveal.dart';
 import '../localizations.dart';
@@ -270,23 +273,19 @@ class MinimalCheckboxGroup<T> extends StatelessWidget {
                   invalid: group.isError,
                 ),
             ];
+            // Each line stands as tall as its press target: the targets
+            // meet, and the lines need no space of their own between them.
             final set = direction == Axis.vertical
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: MinimalSpacing.s12,
                     children: boxes,
                   )
-                : Wrap(
-                    spacing: MinimalSpacing.s24,
-                    runSpacing: MinimalSpacing.s12,
-                    children: boxes,
-                  );
+                : Wrap(spacing: MinimalSpacing.s24, children: boxes);
             if (all == null) return set;
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: MinimalSpacing.s12,
               children: [
                 _MinimalCheckLine(
                   label: all,
@@ -357,31 +356,41 @@ class _MinimalCheckLine extends StatelessWidget {
     final style = t.body.c(onChanged == null ? t.textTertiary : t.foreground);
     final line = MediaQuery.textScalerOf(context)
         .scale((style.fontSize ?? 14) * (style.height ?? 1.4));
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(top: ((line - 16) / 2).clamp(0, 99)),
-          child: MinimalCheckbox(
-            value: value,
-            mixed: mixed,
-            semanticLabel: label,
-            invalid: invalid,
-            onChanged: onChanged == null ? null : (next) => onChanged(next),
-          ),
-        ),
-        const SizedBox(width: MinimalSpacing.s12),
-        Flexible(
-          child: ExcludeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onChanged == null ? null : () => onChanged(!value),
-              child: Text(label, style: style),
+    // The box's target is taller than the box and grows toward the end, over
+    // the words' start: the words stand 12 after the box itself, and the box
+    // centres on their first line.
+    final target = minimalTapTargetHeight(context);
+    final box = MinimalCheckbox(
+      value: value,
+      mixed: mixed,
+      semanticLabel: label,
+      invalid: invalid,
+      onChanged: onChanged == null ? null : (next) => onChanged(next),
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: target),
+      child: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: 16 + MinimalSpacing.s12,
+              top: math.max(0, (target - line) / 2),
+            ),
+            child: ExcludeSemantics(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onChanged == null ? null : () => onChanged(!value),
+                child: Text(label, style: style),
+              ),
             ),
           ),
-        ),
-      ],
+          PositionedDirectional(
+            start: 0,
+            top: math.max(0, (line - target) / 2),
+            child: box,
+          ),
+        ],
+      ),
     );
   }
 }

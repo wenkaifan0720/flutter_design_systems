@@ -52,13 +52,19 @@ class NeumorphicToolbar extends StatelessWidget {
       orientation: direction,
       semanticLabel: semanticLabel,
       child: overflow == null
-          ? SingleChildScrollView(
-              scrollDirection: direction,
-              child: Flex(
-                direction: direction,
-                mainAxisSize: MainAxisSize.min,
-                spacing: 12,
-                children: children,
+          ? _ShadowsOut(
+              direction: direction,
+              child: SingleChildScrollView(
+                scrollDirection: direction,
+                // The controls' light and shade reach past the line: they
+                // are cut only at the line's ends, and only while it scrolls.
+                clipBehavior: Clip.none,
+                child: Flex(
+                  direction: direction,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 12,
+                  children: children,
+                ),
               ),
             )
           : RawToolbarOverflow(
@@ -89,4 +95,53 @@ class NeumorphicToolbar extends StatelessWidget {
         ),
       );
   }
+}
+
+// Cuts the line at its two ends while it scrolls (what is scrolled out of
+// view stays out of view) and nowhere else: the controls' light and shade
+// reach past its sides, and past its ends while it fits.
+class _ShadowsOut extends StatefulWidget {
+  const _ShadowsOut({required this.direction, required this.child});
+
+  final Axis direction;
+  final Widget child;
+
+  @override
+  State<_ShadowsOut> createState() => _ShadowsOutState();
+}
+
+class _ShadowsOutState extends State<_ShadowsOut> {
+  bool _scrolls = false;
+
+  bool _heard(ScrollMetricsNotification note) {
+    final scrolls = note.metrics.maxScrollExtent > 0;
+    if (scrolls != _scrolls) setState(() => _scrolls = scrolls);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: _heard,
+        child: _scrolls
+            ? ClipRect(clipper: _Ends(widget.direction), child: widget.child)
+            : widget.child,
+      );
+}
+
+class _Ends extends CustomClipper<Rect> {
+  const _Ends(this.direction);
+
+  final Axis direction;
+
+  // As far past the sides as any light or shade reaches.
+  static const double _reach = 1000;
+
+  @override
+  Rect getClip(Size size) => direction == Axis.horizontal
+      ? Rect.fromLTRB(0, -_reach, size.width, size.height + _reach)
+      : Rect.fromLTRB(-_reach, 0, size.width + _reach, size.height);
+
+  @override
+  bool shouldReclip(_Ends oldClipper) => oldClipper.direction != direction;
 }
