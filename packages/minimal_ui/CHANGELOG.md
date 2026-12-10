@@ -14,6 +14,15 @@
   field keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
   `RawToolbar`.
 - `MinimalCheckbox` and `MinimalPressable` take `mixed`: the box shows a dash and a screen reader hears it mixed.
+- `MinimalStat` is built on ui_core's `RawStat` and takes `valueParts` (units set apart), `footnote` and
+  `historySummary`; its `spark` is the stat's history. A screen reader now hears the label as the node's name and
+  the figure, the change in ui_core's words and the detail as its value (before, one merged label).
+  `MinimalLocalizations.trend` is deprecated: the change is said through ui_core's `RawWidgetsLocalizations`.
+- New `MinimalMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0

@@ -57,37 +57,38 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets("a table's sort action says the app's words, a stat's change ui_core's", (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _app(
-        Column(
-          children: [
-            MinimalTable(
-              columns: const [
-                MinimalColumn(
-                  'Menge',
-                  width: 60,
-                  numeric: true,
-                  sortable: true,
-                ),
-                MinimalColumn('Name'),
-              ],
-              rows: const [
-                MinimalTableRow([MinimalCell('3'), MinimalCell('Hanna')]),
-              ],
-              onSort: (_, _) {},
-            ),
-            const MinimalStat(label: 'Umsatz', value: '4,2k', delta: '12%'),
-          ],
+  testWidgets(
+    "a table's sort action says the app's words, a stat's change ui_core's",
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              MinimalTable(
+                columns: const [
+                  MinimalColumn(
+                    'Menge',
+                    width: 60,
+                    numeric: true,
+                    sortable: true,
+                  ),
+                  MinimalColumn('Name'),
+                ],
+                rows: const [
+                  MinimalTableRow([MinimalCell('3'), MinimalCell('Hanna')]),
+                ],
+                onSort: (_, _) {},
+              ),
+              const MinimalStat(label: 'Umsatz', value: '4,2k', delta: '12%'),
+            ],
+          ),
         ),
-      ),
-    );
-    expect(find.bySemanticsLabel('Menge, sortieren'), findsOneWidget);
-    final stat = tester.getSemantics(find.bySemanticsLabel('Umsatz'));
-    expect(stat.getSemanticsData().value, '4,2k, up 12%');
-    semantics.dispose();
-  });
+      );
+      expect(find.bySemanticsLabel('Menge, sortieren'), findsOneWidget);
+      final stat = tester.getSemantics(find.bySemanticsLabel('Umsatz'));
+      expect(stat.getSemanticsData().value, '4,2k, up 12%');
+      semantics.dispose();
+    },
+  );
 }

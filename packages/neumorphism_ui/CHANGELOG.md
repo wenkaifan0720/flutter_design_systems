@@ -13,6 +13,16 @@
   right to left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a
   text field keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
   `RawToolbar`.
+- New `NeumorphicStatTile`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
+  (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
+  sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
+  change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
+  (`NeumorphicStat` stays the figure of a `NeumorphicStats` row.)
+- New `NeumorphicMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0

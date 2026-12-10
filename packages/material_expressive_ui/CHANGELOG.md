@@ -13,6 +13,12 @@
   lands on the control used last and the next Tab leaves, Left and Right (mirrored right to left) move between the
   controls, Home and End go to the ends. Before, Tab stopped on every control.
 - An open `ExpressiveDisclosure`'s answer container spans the heading's width. Before, it shrank to its words.
+- `ExpressiveStat` is built on ui_core's `RawStat` and takes `unit`, `change`, `increaseIsPositive`,
+  `footnote`, `history` and `historySummary`. A screen reader now hears the label as the node's name and the
+  figure with its change and supporting line as its value (before, one merged label).
+- `ExpressiveMessageBubble` takes `semanticText`, `time` and `onRetry`. With `semanticText` it is built on
+  ui_core's `RawChatMessage`: one sentence per message (who, the words, the time, what became of it) and Try again
+  as an action when it was not sent. Without it, it reads as before.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0

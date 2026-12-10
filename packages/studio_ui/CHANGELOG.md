@@ -16,6 +16,15 @@
 - `StudioCheckbox`, `StudioCheckRow` and `StudioKeyRow` take `mixed`: the key latched in with a lit dash, heard as
   mixed.
 - A `StudioDisclosure` keeps what is inside it (a field's text, a scroll position) while it is shut.
+- New `StudioStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
+  (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
+  sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
+  change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
+- New `StudioMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0

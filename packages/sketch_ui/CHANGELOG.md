@@ -13,6 +13,16 @@
   left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
   keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
   `RawToolbar`.
+- `SketchStat` takes `change`, `trend`, `increaseIsPositive`, `footnote`, `history` and `historySummary`: a
+  pencilled arrow and the signed change in the success or the danger ink, a sparkline and a quiet line at the foot.
+  When its label and value are `Text`s (or `semanticLabel` and `semanticValue` give their words) it is built on
+  ui_core's `RawStat`, and a screen reader hears the label as the node's name and the figure, the change and the
+  note as its value; otherwise its words merge as before.
+- New `SketchMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition` and `RawChatStatus` are exported with the parts.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0

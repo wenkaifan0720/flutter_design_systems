@@ -15,6 +15,15 @@
   `RawToolbar`.
 - `LedgerIconButton` takes `selected`: on, a toggle is filled in the text colour with its glyph in the paper, as a
   chosen filter pill, and a screen reader hears it pressed. A letter for a glyph ("B") takes the glyph's ink too.
+- New `LedgerStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
+  (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
+  sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
+  change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
+- New `LedgerMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0
