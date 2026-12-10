@@ -1277,6 +1277,46 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   /// [RawWidgetsLocalizations].
   String get timePickerDialHelpText => 'Select time';
 
+  /// What a screen reader says of a chat message on its way: Sending.
+  /// [RawPartWords] reads it from any [RawWidgetsLocalizations].
+  String get chatMessageSendingLabel => 'Sending';
+
+  /// What a screen reader says of a sent chat message: Sent.
+  String get chatMessageSentLabel => 'Sent';
+
+  /// What a screen reader says of a chat message that reached the other
+  /// side: Delivered.
+  String get chatMessageDeliveredLabel => 'Delivered';
+
+  /// What a screen reader says of a chat message the other side read: Read.
+  String get chatMessageReadLabel => 'Read';
+
+  /// What a screen reader says of a chat message that could not be sent:
+  /// Not sent.
+  String get chatMessageFailedLabel => 'Not sent';
+
+  /// Who a screen reader says sent the app user's own chat messages: You.
+  String get chatMessageFromYouLabel => 'You';
+
+  /// A stat that rose by [change], already formatted: up 12%.
+  String statIncreaseLabel(String change) => 'up $change';
+
+  /// A stat that fell by [change], already formatted: down 3%.
+  String statDecreaseLabel(String change) => 'down $change';
+
+  /// A stat that did not change: no change.
+  String get statNoChangeLabel => 'no change';
+
+  /// Where a guided tour is: Step 2 of 5.
+  String tourStepLabel(int step, int count) =>
+      'Step ${formatDecimal(step)} of ${formatDecimal(count)}';
+
+  /// A guided tour's button to the next step: Next.
+  String get tourNextButtonLabel => 'Next';
+
+  /// A guided tour's button that ends it early: Skip.
+  String get tourSkipButtonLabel => 'Skip';
+
   @override
   String get dateFieldYearLabel => 'Year';
 
@@ -1476,6 +1516,65 @@ extension RawPickerWords on RawWidgetsLocalizations {
     final DefaultRawWidgetsLocalizations words => words.timePickerDialHelpText,
     _ => const DefaultRawWidgetsLocalizations().timePickerDialHelpText,
   };
+}
+
+/// What a screen reader says of a chat message's status and sender, a stat's
+/// change and a guided tour's place, and a tour's buttons, in the app's
+/// language: in the 30 languages ui_core speaks.
+///
+/// [DefaultRawWidgetsLocalizations] holds them, as it holds
+/// [RawPickerWords]': an app or a design system words them its own way in its
+/// subclass. The words of a [RawWidgetsLocalizations] that is not one are
+/// English. A later major version makes them [RawWidgetsLocalizations]' own,
+/// and reading them stays the same.
+///
+/// ```dart
+/// Text(RawWidgetsLocalizations.of(context).tourStepLabel(2, 5))
+/// ```
+///
+/// {@category Localization}
+extension RawPartWords on RawWidgetsLocalizations {
+  DefaultRawWidgetsLocalizations get _words => switch (this) {
+    final DefaultRawWidgetsLocalizations words => words,
+    _ => const DefaultRawWidgetsLocalizations(),
+  };
+
+  /// A chat message on its way: Sending.
+  String get chatMessageSendingLabel => _words.chatMessageSendingLabel;
+
+  /// A sent chat message: Sent.
+  String get chatMessageSentLabel => _words.chatMessageSentLabel;
+
+  /// A chat message that reached the other side: Delivered.
+  String get chatMessageDeliveredLabel => _words.chatMessageDeliveredLabel;
+
+  /// A chat message the other side read: Read.
+  String get chatMessageReadLabel => _words.chatMessageReadLabel;
+
+  /// A chat message that could not be sent: Not sent.
+  String get chatMessageFailedLabel => _words.chatMessageFailedLabel;
+
+  /// The app user, as the sender of a chat message: You.
+  String get chatMessageFromYouLabel => _words.chatMessageFromYouLabel;
+
+  /// A stat that rose by [change]: up 12%.
+  String statIncreaseLabel(String change) => _words.statIncreaseLabel(change);
+
+  /// A stat that fell by [change]: down 3%.
+  String statDecreaseLabel(String change) => _words.statDecreaseLabel(change);
+
+  /// A stat that did not change: no change.
+  String get statNoChangeLabel => _words.statNoChangeLabel;
+
+  /// Where a guided tour is: Step 2 of 5.
+  String tourStepLabel(int step, int count) =>
+      _words.tourStepLabel(step, count);
+
+  /// A guided tour's button to the next step: Next.
+  String get tourNextButtonLabel => _words.tourNextButtonLabel;
+
+  /// A guided tour's button that ends it early: Skip.
+  String get tourSkipButtonLabel => _words.tourSkipButtonLabel;
 }
 
 // Flutter's WidgetsLocalizations in ui_core's languages: flutter_localizations'
@@ -2232,6 +2331,63 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get timePickerDialHelpText =>
       _word('timePickerDialHelpText', super.timePickerDialHelpText);
+
+  @override
+  String get chatMessageSendingLabel =>
+      _word('chatMessageSendingLabel', super.chatMessageSendingLabel);
+
+  @override
+  String get chatMessageSentLabel =>
+      _word('chatMessageSentLabel', super.chatMessageSentLabel);
+
+  @override
+  String get chatMessageDeliveredLabel =>
+      _word('chatMessageDeliveredLabel', super.chatMessageDeliveredLabel);
+
+  @override
+  String get chatMessageReadLabel =>
+      _word('chatMessageReadLabel', super.chatMessageReadLabel);
+
+  @override
+  String get chatMessageFailedLabel =>
+      _word('chatMessageFailedLabel', super.chatMessageFailedLabel);
+
+  @override
+  String get chatMessageFromYouLabel =>
+      _word('chatMessageFromYouLabel', super.chatMessageFromYouLabel);
+
+  @override
+  String statIncreaseLabel(String change) => _message(
+    'statIncreaseLabel',
+    super.statIncreaseLabel(change),
+    {'change': change},
+  );
+
+  @override
+  String statDecreaseLabel(String change) => _message(
+    'statDecreaseLabel',
+    super.statDecreaseLabel(change),
+    {'change': change},
+  );
+
+  @override
+  String get statNoChangeLabel =>
+      _word('statNoChangeLabel', super.statNoChangeLabel);
+
+  @override
+  String tourStepLabel(int step, int count) => _message(
+    'tourStepLabel',
+    super.tourStepLabel(step, count),
+    {'step': step, 'count': count},
+  );
+
+  @override
+  String get tourNextButtonLabel =>
+      _word('tourNextButtonLabel', super.tourNextButtonLabel);
+
+  @override
+  String get tourSkipButtonLabel =>
+      _word('tourSkipButtonLabel', super.tourSkipButtonLabel);
 
   @override
   String get dateFieldYearLabel =>

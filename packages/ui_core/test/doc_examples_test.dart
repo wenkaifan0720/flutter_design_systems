@@ -928,6 +928,21 @@ final Map<String, DocExample> _examples = {
   ),
   'RawPickerWords': (context) =>
       Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
+  'RawPartWords': (context) =>
+      Text(RawWidgetsLocalizations.of(context).tourStepLabel(2, 5)),
+  'RawStat': (context) => RawStat(
+    label: 'Revenue',
+    value: r'$12,400',
+    change: '12%',
+    trend: RawStatTrend.up,
+    builder: (context, details) => Text(details.value),
+  ),
+  'RawChatMessage': (context) => RawChatMessage(
+    side: RawChatSide.outgoing,
+    text: 'See you at six',
+    status: RawChatStatus.read,
+    builder: (context, details) => const Text('See you at six'),
+  ),
   'RawDateField': (context) => RawDateField(
     value: DateTime(2026, 11, 16),
     onChanged: (day) {},

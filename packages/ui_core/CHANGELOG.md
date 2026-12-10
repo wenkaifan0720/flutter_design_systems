@@ -1,3 +1,21 @@
+## 3.5.0-dev.2
+
+### Added
+
+- `RawStat`: a figure with its name and how it moved. The builder draws it from `RawStatDetails`: the change without
+  a sign and its `RawStatTrend`, `signedChange` ("+12%", "−3%"), and the `RawStatSentiment` its colour follows
+  (`increaseIsPositive: false` where less is better). A screen reader hears one node: the name, then the figure, the
+  move in words and what it is measured against ("Revenue, $12,400, up 12%, vs last month"). `RawStat.changeOf`
+  writes the change between two numbers, as a share or a difference, in the reader's digits.
+- `RawChatMessage`: one chat message, incoming at the reading start or outgoing at the end. The builder draws it from
+  `RawChatMessageDetails`: its `RawChatRunPosition` in a run of one sender's messages, its `RawChatStatus` (sending,
+  sent, delivered, read, failed) in words, its time on the reader's clock and a retry for a failed one. A screen
+  reader hears one sentence ("You, See you at six, 9:41 AM, Read") and finds "Try again" on a failed message.
+  `RawChatMessage.runPositionsOf` and `breaksOf` work out the runs and the time headings from a list of messages.
+- `RawPartWords`: a chat message's statuses and "You", a stat's "up 12%", "down 3%" and "no change", and a guided
+  tour's "Step 2 of 5", "Next" and "Skip", in the 30 languages. `DefaultRawWidgetsLocalizations` holds them, as it
+  holds `RawPickerWords`'.
+
 ## 3.5.0-dev.1
 
 A pre-release of 3.5.0: an accordion answers the arrow keys, a checkbox group and a toolbar. Nothing breaks.

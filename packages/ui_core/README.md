@@ -69,6 +69,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Anchored overlay (popover, menu surface) | `RawPopover` | `RawMenuAnchor` |
 | Calendar | `RawCalendarDatePicker`, `RawCalendarController` | `CalendarDatePicker` |
 | Carousel | `RawCarousel`, `RawCarouselController` | `CarouselView`, `CarouselController` |
+| Chat message (runs of one sender, its status in words, a retry) | `RawChatMessage` | (none) |
 | Colour picker | `RawColorPicker`, `RawColorArea`, `RawColorSlider` | |
 | Combobox | `RawCombobox` | `RawAutocomplete` |
 | Select (one of fixed options, in a popover, a sheet or a wheel) | `RawSelect`, `RawSelectPresentation`, `RawSelectOpenPlace` | `DropdownMenu`, `DropdownButton` |
@@ -85,6 +86,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Pagination (page keys, the ways back and on, gaps) | `RawPagination`, `RawPageWindow` | (none) |
 | Password reveal | `RawPasswordReveal` | |
 | Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
+| Stat (a figure, its move in words, good or bad news) | `RawStat` | (none) |
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
