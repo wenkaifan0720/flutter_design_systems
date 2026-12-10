@@ -1,3 +1,11 @@
+## 3.5.0-dev.6
+
+### Fixed
+
+- `RawDisclosure(maintainState: true)` kept a shut body built but lost its state on every open and shut (a field's
+  typed text, a scroll offset): the body sat in a different set of widgets open and shut. It now sits in the same ones,
+  offstage and without tickers while shut. 3.4.0 has the same fault.
+
 ## 3.5.0-dev.5
 
 ### Added
