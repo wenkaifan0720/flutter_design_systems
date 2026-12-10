@@ -323,14 +323,22 @@ void main() {
       expect(find.text('No data yet'), findsOneWidget);
     });
 
-    testWidgets('a tooltip shows the point under a pointer, and a card '
-        'still takes the tap', (tester) async {
+    testWidgets('a tooltip shows the point under a pointer; a tap on the '
+        'chart picks its point, and the card takes a tap beside it', (
+      tester,
+    ) async {
       var tapped = 0;
       await tester.pumpWidget(
         _kit(
           ExpressiveCard(
             onPressed: () => tapped++,
-            child: const ExpressiveChart.bar(points: week, tooltip: true),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text('This week'),
+                ExpressiveChart.bar(points: week, tooltip: true),
+              ],
+            ),
           ),
         ),
       );
@@ -338,14 +346,22 @@ void main() {
       final plot = find.byType(AspectRatio).first;
       final box = tester.getRect(plot);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: box.center);
+      await mouse.addPointer(location: box.center - const Offset(1, 0));
+      await mouse.moveTo(box.center);
       await tester.pump();
       expect(find.text('Tue · 45'), findsOneWidget);
       await mouse.moveTo(Offset(box.left + 4, box.center.dy));
       await tester.pump();
       expect(find.text('Mon · 10'), findsOneWidget);
       await mouse.removePointer();
+      await tester.pump();
+      // A finger on the chart picks its point (the chart's, as every
+      // look's chart does); the card takes a tap beside it.
       await tester.tapAt(box.center);
+      await tester.pumpAndSettle();
+      expect(find.text('Tue · 45'), findsOneWidget);
+      expect(tapped, 0);
+      await tester.tap(find.text('This week'));
       await tester.pumpAndSettle();
       expect(tapped, 1);
     });
