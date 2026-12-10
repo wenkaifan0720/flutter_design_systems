@@ -2,7 +2,6 @@
 // highlighted row stands on a plate that reads against the panel, and a
 // checkbox, a switch's slot and a field's well show their edge 3:1 from the
 // case.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_parts.dart';
 
@@ -11,28 +10,26 @@ import 'support/plain_page.dart';
 
 const _frame = ValueKey('frame');
 
-Widget _app(Brightness brightness, Widget child, {bool panel = false}) =>
-    WidgetsApp(
-      color: const Color(0xFF000000),
-      pageRouteBuilder: keycapPages,
-      debugShowCheckedModeBanner: false,
-      builder: (context, app) =>
-          KeycapHost(brightness: brightness, child: app!),
-      home: KeycapScreen(
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: RepaintBoundary(
-            key: _frame,
-            child: Builder(
-              builder: (context) => ColoredBox(
-                color: KeycapTheme.of(context).colors.background,
-                child: Padding(padding: const EdgeInsets.all(16), child: child),
-              ),
-            ),
+Widget _app(Brightness brightness, Widget child) => WidgetsApp(
+  color: const Color(0xFF000000),
+  pageRouteBuilder: keycapPages,
+  debugShowCheckedModeBanner: false,
+  builder: (context, app) => KeycapHost(brightness: brightness, child: app!),
+  home: KeycapScreen(
+    body: Align(
+      alignment: Alignment.topCenter,
+      child: RepaintBoundary(
+        key: _frame,
+        child: Builder(
+          builder: (context) => ColoredBox(
+            color: KeycapTheme.of(context).colors.background,
+            child: Padding(padding: const EdgeInsets.all(16), child: child),
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 Widget _row({required bool highlighted}) => SizedBox(
   width: 280,

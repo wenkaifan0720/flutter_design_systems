@@ -457,7 +457,10 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
               {
                 if (!widget.enabled) WidgetState.disabled,
                 if (field.focusNode.hasFocus) WidgetState.focused,
-                if (widget.errorText != null) WidgetState.error,
+                // Its own error, or the error of a field round it.
+                if (widget.errorText != null ||
+                    RawInputDecorator.isErrorOf(context))
+                  WidgetState.error,
               },
               widget.style,
               hasErrorWidget: widget.error != null,
@@ -655,7 +658,9 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (_within) WidgetState.focused,
-      if (widget.errorText != null) WidgetState.error,
+      // Its own error, or the error of a field round it.
+      if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
+        WidgetState.error,
     };
     // The well's inset above and below. A run of tags stands at the touch
     // floor, so with the rest of the field's height above and below it a

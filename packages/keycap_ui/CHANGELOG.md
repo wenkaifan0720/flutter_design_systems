@@ -5,6 +5,12 @@
   to see. A shortcut at the row's end keeps 4.5:1 on it.
 - By night the edge round a key, a well and a panel is lighter (`KeycapColors.dark.edge` is a third of white), so a
   checkbox, a switch's slot and a field stand 3:1 from the case, as Material's outlines do. They were under 2.2:1.
+- `KeycapCheckbox` and `KeycapRadio` take `isError`; `KeycapRadioGroup` and `KeycapStepper` take `errorText`, written
+  under them as a `KeycapField` writes it. In error the key's or the well's edge, and its focus ring, take the danger
+  text colour, and a screen reader hears the part as invalid.
+- A `KeycapField` in error now marks the part inside it: a checkbox, a radio, a stepper, a text field, an input group, a
+  code field, a select, a date picker, a combobox and a tag field each show the error on their own edge and are heard as
+  invalid. Before, only the message under them showed it.
 
 ## 5.0.2
 

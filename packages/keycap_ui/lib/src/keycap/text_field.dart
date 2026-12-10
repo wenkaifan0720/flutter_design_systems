@@ -384,7 +384,8 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final focused = _focus.hasFocus;
-    final wrong = errorText != null;
+    // Its own error, or the error of a field round it.
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,

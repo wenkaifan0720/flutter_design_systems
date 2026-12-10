@@ -189,6 +189,8 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
       ),
     ).height;
     final walls = theme.profile.walls(theme.controlHeight);
+    // The error of a field round it, as its own.
+    final wrongField = RawInputDecorator.isErrorOf(context);
 
     Widget key(RawOverlayAnchor? anchor) {
       final open = anchor?.isOpen ?? false;
@@ -228,12 +230,13 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
           semanticLabel: widget.semanticLabel,
           semanticValue: chosen?.labelText,
           excludeSemantics: true,
+          isError: errorText != null || widget.error != null || wrongField,
           builder: (context, states, _) {
             final layered = RawStyleOf(
               [style, theme.selectStyle],
               {
                 ...states,
-                if (errorText != null || widget.error != null)
+                if (errorText != null || widget.error != null || wrongField)
                   WidgetState.error,
               },
             );
@@ -248,7 +251,7 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
             if (!states.contains(WidgetState.focused) || open) {
               face = face.copyWith(focus: c.focus.withValues(alpha: 0));
             }
-            if ((errorText != null && enabled) ||
+            if (((errorText != null || wrongField) && enabled) ||
                 (layered.states.contains(WidgetState.error) &&
                     (layered.side != null || layered.sideColor != null))) {
               face = face.copyWith(
