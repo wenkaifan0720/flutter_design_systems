@@ -53,6 +53,7 @@ export 'retro_desktop/shapes.dart';
 export 'retro_desktop/desk.dart';
 
 export 'retro_desktop/chart.dart';
+export 'retro_desktop/stat_message.dart';
 export 'retro_desktop/wayfinding.dart';
 
 export 'retro_desktop/fonts.dart';
