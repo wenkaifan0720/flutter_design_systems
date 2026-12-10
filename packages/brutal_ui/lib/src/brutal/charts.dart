@@ -35,16 +35,18 @@ class BrutalSeries {
   /// Its values, left to right.
   final List<double> values;
 
-  /// Its colour; null takes the next of text colour, blue, pink, the lead block's colour and violet.
+  /// Its colour; null takes the next of blue, pink, the lead block's colour,
+  /// violet and the signal: the look's block colours, each edged in text
+  /// colour and set on its hard shadow.
   final Color? color;
 }
 
 List<Color> _palette(BrutalColors c) => [
-  c.foreground,
   c.blue,
   c.pink,
   c.lead,
   c.violet,
+  c.signal,
 ];
 
 Color _colorOf(BrutalColors c, List<BrutalSeries> series, int i) =>
@@ -153,7 +155,16 @@ abstract class _AxesPainter extends CustomPainter {
     required this.numbers,
     required this.textScaler,
     required this.valueFormat,
+    this.shadow = Offset.zero,
+    this.shadowColor,
   }) : super(repaint: PaintingBinding.instance.systemFonts);
+
+  /// Where a block's hard shadow stands from it, as drawn (toward the end
+  /// side); zero for none.
+  final Offset shadow;
+
+  /// The hard shadow's colour; null takes [edge].
+  final Color? shadowColor;
 
   final BrutalColors colors;
   final TextStyle text;
@@ -263,11 +274,14 @@ abstract class _AxesPainter extends CustomPainter {
     for (final (i, t) in ticks.indexed) {
       final y = plot.bottom - plot.height * t / top;
       if (i > 0) {
-        canvas.drawLine(
-          Offset(flip(plot.left), y),
-          Offset(flip(plot.right), y),
-          grid,
-        );
+        // The grid dashed, under the solid axes: guides, not rules.
+        for (var x = plot.left; x < plot.right; x += 8) {
+          canvas.drawLine(
+            Offset(flip(x), y),
+            Offset(flip(math.min(x + 4, plot.right)), y),
+            grid,
+          );
+        }
       }
       // The numbers end 8 px before the value axis: flush to it.
       final p = tickLabels[i];
@@ -335,6 +349,8 @@ abstract class _AxesPainter extends CustomPainter {
       old.direction != direction ||
       old.textScaler != textScaler ||
       old.valueFormat != valueFormat ||
+      old.shadow != shadow ||
+      old.shadowColor != shadowColor ||
       old.text != text;
 }
 
@@ -351,6 +367,8 @@ class _LinePainter extends _AxesPainter {
     required super.numbers,
     required super.textScaler,
     required super.valueFormat,
+    super.shadow,
+    super.shadowColor,
     required this.area,
   });
 
@@ -380,8 +398,7 @@ class _LinePainter extends _AxesPainter {
           ..close();
         canvas.drawPath(
           fill,
-          Paint()
-            ..color = color.withValues(alpha: series.length > 1 ? 0.45 : 0.8),
+          Paint()..color = color.withValues(alpha: series.length > 1 ? 0.6 : 1),
         );
       }
       canvas.drawPath(
@@ -396,15 +413,16 @@ class _LinePainter extends _AxesPainter {
         for (final (i, v) in s.values.indexed) {
           final r = Rect.fromCenter(
             center: Offset(x(i), y(v)),
-            width: 9,
-            height: 9,
+            width: 10,
+            height: 10,
           );
+          // A block of the series' colour, edged as the bars are.
           canvas
-            ..drawRect(r, Paint()..color = colors.surface)
+            ..drawRect(r, Paint()..color = color)
             ..drawRect(
               r,
               Paint()
-                ..color = color
+                ..color = edge
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = width,
             );
@@ -427,6 +445,8 @@ class _BarPainter extends _AxesPainter {
     required super.numbers,
     required super.textScaler,
     required super.valueFormat,
+    super.shadow,
+    super.shadowColor,
   });
 
   @override
@@ -441,18 +461,36 @@ class _BarPainter extends _AxesPainter {
       ..color = edge
       ..style = PaintingStyle.stroke
       ..strokeWidth = width;
-    for (var i = 0; i < n; i++) {
-      final start = plot.left + slot * i + (slot - group) / 2;
-      for (final (si, s) in series.indexed) {
-        if (i >= s.values.length) continue;
-        final h = plot.height * s.values[i] / top;
-        final r = flipRect(
-          Rect.fromLTWH(start + bar * si, plot.bottom - h, bar, h),
-        );
-        canvas
-          ..drawRect(r, Paint()..color = _colorOf(colors, series, si))
-          ..drawRect(r.deflate(width / 2), rule);
+    // Each block's rectangle: nought a stub on the axis, told from a value
+    // that is missing.
+    final blocks = <(Rect, Color)>[
+      for (var i = 0; i < n; i++)
+        for (final (si, s) in series.indexed)
+          if (i < s.values.length)
+            (
+              flipRect(
+                Rect.fromLTWH(
+                  plot.left + slot * i + (slot - group) / 2 + bar * si,
+                  plot.bottom - math.max(plot.height * s.values[i] / top, 2),
+                  bar,
+                  math.max(plot.height * s.values[i] / top, 2),
+                ),
+              ),
+              _colorOf(colors, series, si),
+            ),
+    ];
+    // The hard shadows first, so a group's next block stands on its
+    // neighbour's shadow as the look's cards do; then the blocks.
+    if (shadow != Offset.zero) {
+      final cast = Paint()..color = shadowColor ?? edge;
+      for (final (r, _) in blocks) {
+        if (r.height > 2) canvas.drawRect(r.shift(shadow), cast);
       }
+    }
+    for (final (r, color) in blocks) {
+      canvas
+        ..drawRect(r, Paint()..color = color)
+        ..drawRect(r.deflate(width / 2), rule);
     }
     paintXLabels(canvas, plot, n, (i) => plot.left + slot * (i + 0.5));
   }
@@ -591,6 +629,8 @@ class BrutalLineChart extends BrutalAxesChart {
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
+    shadow: theme.shadow.shiftIn(direction),
+    shadowColor: theme.shadow.color,
     area: false,
   );
 }
@@ -631,6 +671,8 @@ class BrutalAreaChart extends BrutalAxesChart {
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
+    shadow: theme.shadow.shiftIn(direction),
+    shadowColor: theme.shadow.color,
     area: true,
   );
 }
@@ -671,6 +713,8 @@ class BrutalBarChart extends BrutalAxesChart {
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
+    shadow: theme.shadow.shiftIn(direction),
+    shadowColor: theme.shadow.color,
   );
 }
 
@@ -749,6 +793,10 @@ class BrutalPieChart extends StatelessWidget {
           ink: rule,
           width: theme.borderWidth,
           hole: donut ? c.surface : null,
+          // The painter mirrors itself right to left: its shadow stands
+          // toward the end side as drawn.
+          shadow: theme.shadow.offset,
+          shadowColor: theme.shadow.color ?? rule,
         ),
       ),
     );
@@ -833,7 +881,14 @@ class _PiePainter extends CustomPainter {
     required this.ink,
     required this.width,
     required this.hole,
+    this.shadow = Offset.zero,
+    this.shadowColor,
   });
+
+  /// The whole pie's hard shadow, left to right (the painter mirrors it);
+  /// zero for none.
+  final Offset shadow;
+  final Color? shadowColor;
 
   final List<double> values;
   final List<Color> colors;
@@ -852,7 +907,18 @@ class _PiePainter extends CustomPainter {
         ..scale(-1, 1);
     }
     final total = values.fold<double>(0, (a, v) => a + v);
-    final rect = (Offset.zero & size).deflate(width / 2);
+    // The pie keeps its shadow inside its square.
+    final side = math.max(
+      0.0,
+      math.min(size.width - shadow.dx.abs(), size.height - shadow.dy.abs()),
+    );
+    final rect =
+        (Offset(
+                  shadow.dx < 0 ? -shadow.dx : 0,
+                  shadow.dy < 0 ? -shadow.dy : 0,
+                ) &
+                Size.square(side))
+            .deflate(width / 2);
     final rule = Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
@@ -862,6 +928,20 @@ class _PiePainter extends CustomPainter {
       canvas.drawOval(rect, rule);
       return;
     }
+    final inner = Rect.fromCenter(
+      center: rect.center,
+      width: rect.width * 0.5,
+      height: rect.height * 0.5,
+    );
+    if (shadow != Offset.zero && shadowColor != null) {
+      // The disc's hard shadow; a donut's has its hole, cut by the even-odd
+      // rule (Path.combine draws wrong on the web).
+      final cast = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(rect.inflate(width / 2));
+      if (hole != null) cast.addOval(inner.deflate(width / 2));
+      canvas.drawPath(cast.shift(shadow), Paint()..color = shadowColor!);
+    }
     var start = -math.pi / 2;
     for (final (i, v) in values.indexed) {
       final sweep = 2 * math.pi * v / total;
@@ -870,11 +950,6 @@ class _PiePainter extends CustomPainter {
       start += sweep;
     }
     if (hole != null) {
-      final inner = Rect.fromCenter(
-        center: rect.center,
-        width: rect.width * 0.5,
-        height: rect.height * 0.5,
-      );
       canvas
         ..drawOval(inner, Paint()..color = hole!)
         ..drawOval(inner, rule);
@@ -888,6 +963,8 @@ class _PiePainter extends CustomPainter {
       old.ink != ink ||
       old.width != width ||
       old.direction != direction ||
+      old.shadow != shadow ||
+      old.shadowColor != shadowColor ||
       old.hole != hole;
 }
 
