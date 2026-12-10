@@ -961,6 +961,55 @@ final Map<String, DocExample> _examples = {
     status: RawChatStatus.read,
     builder: (context, details) => const Text('See you at six'),
   ),
+  'RawStatValue': (context) => const RawStatValue(child: Text(r'$12,400')),
+  'RawRulerPicker': (context) => RawRulerPicker(
+    value: 72,
+    min: 30,
+    max: 200,
+    onChanged: (kg) {},
+    semanticLabel: 'Weight',
+    tickBuilder: (context, tick) => Container(
+      width: 1,
+      height: tick.isMajor ? 24 : 12,
+      color: const Color(0xFF000000),
+    ),
+  ),
+  'RawDialPicker': (context) => RawDialPicker(
+    value: 21,
+    min: 10,
+    max: 30,
+    step: 0.5,
+    onChanged: (celsius) {},
+    semanticLabel: 'Temperature',
+    builder: (context, dial) =>
+        SizedBox.square(dimension: 160, child: Center(child: Text(dial.label))),
+  ),
+  'RawDateTimePicker': (context) => RawDateTimePicker(
+    initialValue: DateTime(2026, 12, 10, 9, 30),
+    firstDate: DateTime(2026),
+    lastDate: DateTime(2027),
+    onCommit: (when) {},
+    builder: (context, picker) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RawCalendarDatePicker(
+          controller: picker.calendar,
+          dayBuilder: (context, day, states) => Text('${day.date.day}'),
+        ),
+        RawTimeField(
+          value: picker.time,
+          onChanged: picker.onTimeChanged,
+          onEditingComplete: picker.commit,
+          segmentBuilder: (context, segment) => Text(segment.text),
+        ),
+      ],
+    ),
+  ),
+  'RawDateTimeField': (context) => RawDateTimeField(
+    value: DateTime(2026, 12, 10, 9, 30),
+    onChanged: (when) {},
+    segmentBuilder: (context, segment) => Text(segment.text),
+  ),
   'RawDateField': (context) => RawDateField(
     value: DateTime(2026, 11, 16),
     onChanged: (day) {},

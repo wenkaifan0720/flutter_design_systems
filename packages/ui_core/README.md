@@ -87,10 +87,11 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Password reveal | `RawPasswordReveal` | |
 | Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
 | Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
-| Stat (a figure, its move in words, good or bad news) | `RawStat` | (none) |
+| Stat (a figure, its move in words, good or bad news; its units and footnote, a row lined up on the figures) | `RawStat`, `RawStatValue` | (none) |
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
+| Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keys) | `RawRulerPicker`, `RawDialPicker` | (none) |
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | Scroll area | `RawScrollArea` | `RawScrollbar` |
 | Side sheet | `RawSideSheetRoute` | |
@@ -123,6 +124,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
 | Dialog and sheet actions | `RawActionBar` | `OverflowBar` |
 | Date and time fields | `RawDateField`, `RawTimeField`, `RawTimeOfDay` | `InputDatePickerFormField`, `TimeOfDay` |
+| Date-time picker (a day and a time, one commit) and field | `RawDateTimePicker`, `RawDateTimeField` | (none) |
 | Number field | `RawNumberField` | `TextField` with `keyboardType: number` |
 | Rating | `RawRating` | (none) |
 | Charts | `RawChart`, `RawPieChart`, `RawChartTable`; `RawLinearScale`, `RawTimeScale`, `RawBandScale` | (none) |

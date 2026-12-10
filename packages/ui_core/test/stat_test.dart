@@ -196,4 +196,121 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(r'$12,400'), findsOneWidget);
   });
+  testWidgets('value parts: figures and units for the builder; the reader '
+      'still hears the whole value', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: RawStat(
+            label: 'Focus time',
+            value: '15h 45m',
+            valueParts: const [
+              RawStatValuePart('15'),
+              RawStatValuePart.unit('h'),
+              RawStatValuePart(' 45'),
+              RawStatValuePart.unit('m'),
+            ],
+            builder: (context, d) => _tile(d),
+          ),
+        ),
+      ),
+    );
+    expect(_last!.valueParts, hasLength(4));
+    expect(_last!.valueParts[1], const RawStatValuePart.unit('h'));
+    expect(_last!.valueParts.where((p) => p.isUnit), hasLength(2));
+    expect(tester.getSemantics(find.byType(RawStat)).value, '15h 45m');
+    // Without parts: the value as one figure.
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: RawStat(
+            label: 'Revenue',
+            value: r'$12,400',
+            builder: (context, d) => _tile(d),
+          ),
+        ),
+      ),
+    );
+    expect(_last!.valueParts, const [RawStatValuePart(r'$12,400')]);
+    handle.dispose();
+  });
+
+  testWidgets('a row of stats aligned by baseline lines up the figures where '
+      'a name wraps', (tester) async {
+    Widget stat(String label) => SizedBox(
+      width: 90,
+      child: RawStat(
+        label: label,
+        value: '42',
+        builder: (context, d) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(d.label, style: const TextStyle(fontSize: 12)),
+            RawStatValue(
+              child: Text(
+                d.value,
+                key: ValueKey(label),
+                style: const TextStyle(fontSize: 28),
+              ),
+            ),
+            const Text('vs last week', style: TextStyle(fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              stat('Users'),
+              stat('Average session length across all devices'),
+            ],
+          ),
+        ),
+      ),
+    );
+    final a = tester.getRect(find.byKey(const ValueKey('Users')));
+    final b = tester.getRect(
+      find.byKey(const ValueKey('Average session length across all devices')),
+    );
+    expect(b.top - a.top, 0);
+    // The wrapped name pushes its own figure down inside the tile, and the
+    // row lifts that tile instead.
+    final ta = tester.getRect(find.byType(RawStat).first);
+    final tb = tester.getRect(find.byType(RawStat).last);
+    expect(ta.top, greaterThan(tb.top));
+  });
+  testWidgets('footnote and micro chart: the chart is a picture, heard as '
+      'its summary; the footnote is read last', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: RawStat(
+            label: 'Signups',
+            value: '1,204',
+            change: '8%',
+            trend: RawStatTrend.up,
+            history: const [3, 5, 4, 7, 9],
+            historySummary: 'rising for 5 weeks',
+            footnote: 'Updated 5 min ago',
+            builder: (context, d) => _tile(d),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(RawStat)).value,
+      '1,204, up 8%, rising for 5 weeks, Updated 5 min ago',
+    );
+    expect(_last!.history, [3, 5, 4, 7, 9]);
+    expect(_last!.footnote, 'Updated 5 min ago');
+    handle.dispose();
+  });
 }

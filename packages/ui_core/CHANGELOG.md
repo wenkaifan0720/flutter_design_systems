@@ -1,3 +1,31 @@
+## 3.5.0-dev.4
+
+### Added
+
+- `RawRulerPicker`: a value picked on a scale of ticks that scrolls under a fixed indicator (a weight, an age, a
+  tempo). A drag moves the scale, a fling coasts on and settles on a step, a mouse wheel or a trackpad moves it, each
+  step crossed plays `RawHaptics.selectionChanged`. The values grow towards the reading end (mirrored right to left)
+  or upwards. The keyboard and the screen reader work it as a slider (`RawValueHandle`): the arrows a step, Page Up and Page
+  Down a major step, Home and End the ends, the value written by `format`. A key's change glides the scale there,
+  without overshoot under Reduce Motion. `tickBuilder` draws each tick in view from `RawRulerTickDetails`
+  (`isMajor`, `label`, `distance` from the indicator); `builder` frames the scale.
+- `RawDialPicker`: the same picking round an arc (a thermostat, a volume knob). A press or a drag points the value at
+  the pointer's angle and holds the nearer end past the arc; `RawDialDetails` gives the angles, `angleOf`,
+  `valueAngle` and ticks as a `RawGauge`'s.
+- `RawDateTimePicker`: a day and a time in one surface with one commit, a popup's content. The builder lays out a
+  `RawCalendarDatePicker` over `RawDateTimePickerDetails.calendar` and a `RawTimeField` on its `time`; both change
+  a draft, `commit` sends it as one `DateTime` (null until complete; give it to the time field's
+  `onEditingComplete` so Enter commits), `cancel` and Escape drop it.
+- `RawDateTimeField`: a `RawDateField` and a `RawTimeField` in one frame and one value, sent once both are complete;
+  each part keeps what was typed while the other is empty. The frame is focused while either part has the focus and in
+  error out of range or inside a field in error.
+- `RawStat.valueParts` (`RawStatValuePart`, `.unit`): the figure as runs of figures and units ("15h 45m") so units
+  can be set smaller on its baseline; the screen reader still hears `value`. `RawStatValue` marks the drawn figure:
+  the stat's baseline becomes the figure's, so a `Row` of stats aligned by baseline lines up the figures where a name
+  wraps.
+- `RawStat.footnote`, `history` and `historySummary`: a footnote line and the values of a micro chart (now last). The
+  chart is a picture; a screen reader hears its one-phrase summary and the footnote after the comparison.
+
 ## 3.5.0-dev.3
 
 ### Added
