@@ -501,7 +501,7 @@ class _RawDisclosureState extends State<RawDisclosure>
 /// [loop]; a header that takes no focus (turned off) is passed over. Keys
 /// inside an open region are its controls' own. Each move is a
 /// [RawRovingFocusIntent], which an [Actions] round the accordion overrides;
-/// [shortcuts] changes the keys, `const {}` turns them off.
+/// [shortcuts] changes the key bindings, `const {}` turns them off.
 ///
 /// ```dart
 /// RawAccordion<String>(
@@ -626,7 +626,11 @@ class RawAccordion<T> extends StatefulWidget {
       )
       ..add(FlagProperty('loop', value: loop, ifFalse: 'no loop'))
       ..add(
-        FlagProperty('homeAndEnd', value: homeAndEnd, ifFalse: 'no Home and End'),
+        FlagProperty(
+          'homeAndEnd',
+          value: homeAndEnd,
+          ifFalse: 'no Home and End',
+        ),
       )
       ..add(
         DiagnosticsProperty<Map<ShortcutActivator, Intent>>(

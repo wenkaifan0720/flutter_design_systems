@@ -89,7 +89,9 @@ Widget _accordion({
         : Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [for (final s in sections) SizedBox(width: 150, child: s)],
+            children: [
+              for (final s in sections) SizedBox(width: 150, child: s),
+            ],
           ),
   );
 }
@@ -158,9 +160,7 @@ void main() {
     final nodes = _nodes('header');
     await tester.pumpWidget(
       harness(
-        Center(
-          child: _accordion(nodes: nodes, loop: false, homeAndEnd: false),
-        ),
+        Center(child: _accordion(nodes: nodes, loop: false, homeAndEnd: false)),
       ),
     );
     nodes['Contact']!.requestFocus();
@@ -178,7 +178,11 @@ void main() {
   testWidgets('a header turned off is passed over', (tester) async {
     final nodes = _nodes('header');
     await tester.pumpWidget(
-      harness(Center(child: _accordion(nodes: nodes, off: {'Returns'}))),
+      harness(
+        Center(
+          child: _accordion(nodes: nodes, off: {'Returns'}),
+        ),
+      ),
     );
     nodes['Shipping']!.requestFocus();
     await tester.pump();
@@ -254,7 +258,9 @@ void main() {
       final nodes = _nodes('header $direction');
       await tester.pumpWidget(
         harness(
-          Center(child: _accordion(nodes: nodes, orientation: Axis.horizontal)),
+          Center(
+            child: _accordion(nodes: nodes, orientation: Axis.horizontal),
+          ),
           textDirection: direction,
         ),
       );
@@ -333,7 +339,11 @@ void main() {
     final nodes = _nodes('header');
     final told = <Set<String>>[];
     await tester.pumpWidget(
-      harness(Center(child: _accordion(nodes: nodes, onExpansionChanged: told.add))),
+      harness(
+        Center(
+          child: _accordion(nodes: nodes, onExpansionChanged: told.add),
+        ),
+      ),
     );
     nodes['Shipping']!.requestFocus();
     await tester.pump();
@@ -349,7 +359,9 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(harness(Center(child: _accordion(headingLevel: 3))));
+    await tester.pumpWidget(
+      harness(Center(child: _accordion(headingLevel: 3))),
+    );
     final data = tester.getSemantics(find.text('Returns')).getSemanticsData();
     expect(data.flagsCollection.isHeader, isTrue);
     expect(data.headingLevel, 3);
@@ -435,7 +447,9 @@ void main() {
       final seen = <double>[];
       await tester.pumpWidget(
         harness(
-          Center(child: _accordion(seen: seen, motion: bounce)),
+          Center(
+            child: _accordion(seen: seen, motion: bounce),
+          ),
           reduceMotion: reduce,
         ),
       );

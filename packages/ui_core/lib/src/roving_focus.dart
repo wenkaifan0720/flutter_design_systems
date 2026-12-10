@@ -10,9 +10,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/toolbar_scope.dart';
 import 'pressable.dart' show RawButton;
 import 'roving_focus_intent.dart';
 import 'tabs.dart' show RawTabGroup;
+import 'toolbar.dart' show RawToolbar;
 
 /// One tab stop over its [RawRovingFocusItem]s, the arrows moving the
 /// focus between them.
@@ -25,7 +27,9 @@ import 'tabs.dart' show RawTabGroup;
 ///   next item and Left to the previous (mirrored right to left); along a
 ///   vertical one, Down and Up; with no [orientation], all four. Home and
 ///   End go to the first and the last ([homeAndEnd]). Items turned off are
-///   passed over, and the ends wrap round when [loop] is true.
+///   passed over, and the ends wrap round when [loop] is true. Inside a
+///   [RawToolbar], an arrow past either end, Home and End go on to the
+///   toolbar, which moves to its controls beyond the group.
 /// - **The order.** By each item's [RawRovingFocusItem.order] when every
 ///   item gives one, else by where the items are drawn, in reading order.
 ///
@@ -227,6 +231,21 @@ class _RawRovingFocusGroupState extends State<RawRovingFocusGroup> {
     return null;
   }
 
+  // Whether [move] goes on to the toolbar round the group: Home, End, and
+  // an arrow past either end of the group.
+  bool _passesOn(RawRovingFocusMove move) {
+    if (!ToolbarScope.isIn(context)) return false;
+    final from = _focusedItem();
+    if (from == null) return false;
+    final all = _ordered();
+    final at = all.indexOf(from);
+    return switch (move) {
+      RawRovingFocusMove.first || RawRovingFocusMove.last => true,
+      RawRovingFocusMove.next => at < 0 || at == all.length - 1,
+      RawRovingFocusMove.previous => at <= 0,
+    };
+  }
+
   // Moves the focus from the focused item, the move [move]; the key is
   // taken whether or not the focus could move.
   bool _moveFocus(RawRovingFocusMove move) {
@@ -296,7 +315,9 @@ class _MoveAction extends Action<RawRovingFocusIntent> {
 
   @override
   bool isEnabled(RawRovingFocusIntent intent) =>
-      _group.mounted && _group._focusedItem() != null;
+      _group.mounted &&
+      _group._focusedItem() != null &&
+      !_group._passesOn(intent.move);
 
   @override
   Object? invoke(RawRovingFocusIntent intent) => _group._moveFocus(intent.move);

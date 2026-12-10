@@ -283,6 +283,58 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawCheckboxGroup': (context) => RawCheckboxGroup<String>(
+    options: const ['Mail', 'Text'],
+    initialValue: const {'Mail'},
+    onChanged: (checked) {},
+    builder: (context, group) => Column(
+      children: [
+        for (final item in group.items)
+          RawButton(
+            checked: item.checked,
+            onPressed: item.onChanged == null
+                ? null
+                : () => item.onChanged!(!item.checked),
+            semanticLabel: item.value,
+            builder: (context, states, _) => Text(item.value),
+          ),
+      ],
+    ),
+  ),
+  'RawToolbar': (context) => RawToolbar(
+    semanticLabel: 'Text formatting',
+    child: Row(
+      children: [
+        RawButton(
+          onPressed: () {},
+          semanticLabel: 'Bold',
+          builder: (context, states, _) => const Text('B'),
+        ),
+        RawButton(
+          onPressed: () {},
+          semanticLabel: 'Italic',
+          builder: (context, states, _) => const Text('I'),
+        ),
+      ],
+    ),
+  ),
+  'RawToolbarOverflow': (context) => RawToolbar(
+    semanticLabel: 'Editing',
+    child: RawToolbarOverflow(
+      overflowBuilder: (context, hidden) => RawButton(
+        onPressed: () {},
+        semanticLabel: 'More, ${hidden.length}',
+        builder: (context, states, _) => const Text('...'),
+      ),
+      children: [
+        for (final label in const ['Cut', 'Copy', 'Paste'])
+          RawButton(
+            onPressed: () {},
+            builder: (context, states, _) => Text(label),
+          ),
+      ],
+    ),
+  ),
   'RawSearchError': (context) =>
       RawSearchError(error: StateError('offline'), retry: () {}),
   'RawCommandPalette': (context) => RawCommandPalette(
