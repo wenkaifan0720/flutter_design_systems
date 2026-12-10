@@ -54,6 +54,7 @@ export 'material_expressive/components/display.dart';
 export 'material_expressive/components/fab.dart';
 export 'material_expressive/components/feedback.dart';
 export 'material_expressive/components/file_input.dart';
+export 'material_expressive/components/fieldset.dart';
 export 'material_expressive/components/form.dart';
 export 'material_expressive/components/host.dart';
 export 'material_expressive/components/icon_buttons.dart';

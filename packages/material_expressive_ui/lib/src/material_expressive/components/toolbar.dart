@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart' show SpringSimulation;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawToolbar;
 
 import '../component_themes.dart';
 import '../parts/corners.dart';
@@ -335,12 +336,9 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
         child: toolbar,
       );
     }
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: widget.semanticLabel,
-      child: toolbar,
-    );
+    // The action row is the named toolbar (RawToolbar, one Tab stop); the
+    // FAB stands outside it, its own stop, as Material 3's.
+    return toolbar;
   }
 
   /// `HorizontalFloatingToolbarLayout` / `VerticalFloatingToolbarLayout`.
@@ -370,44 +368,48 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
             : BoxConstraints(
                 minWidth: context.expressiveTheme.density.width(48),
               ),
-        child: SingleChildScrollView(
-          scrollDirection: axis,
-          child: Flex(
-            direction: axis,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (widget.leading.isNotEmpty)
-                _Expand(
-                  visible: expanded,
-                  axis: axis,
-                  // Leading content expands from its start and shrinks
-                  // towards the end (horizontal); from and towards the
-                  // bottom (vertical).
-                  enter: horizontal
-                      ? AlignmentDirectional.centerStart
-                      : AlignmentDirectional.bottomCenter,
-                  exit: horizontal
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.bottomCenter,
-                  child: _line(axis, widget.leading),
+        child: RawToolbar(
+          orientation: axis,
+          semanticLabel: widget.semanticLabel,
+          child: SingleChildScrollView(
+            scrollDirection: axis,
+            child: Flex(
+              direction: axis,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (widget.leading.isNotEmpty)
+                  _Expand(
+                    visible: expanded,
+                    axis: axis,
+                    // Leading content expands from its start and shrinks
+                    // towards the end (horizontal); from and towards the
+                    // bottom (vertical).
+                    enter: horizontal
+                        ? AlignmentDirectional.centerStart
+                        : AlignmentDirectional.bottomCenter,
+                    exit: horizontal
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.bottomCenter,
+                    child: _line(axis, widget.leading),
+                  ),
+                Semantics(
+                  customSemanticsActions: _actions(expanded),
+                  child: _line(axis, widget.children),
                 ),
-              Semantics(
-                customSemanticsActions: _actions(expanded),
-                child: _line(axis, widget.children),
-              ),
-              if (widget.trailing.isNotEmpty)
-                _Expand(
-                  visible: expanded,
-                  axis: axis,
-                  enter: horizontal
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.topCenter,
-                  exit: horizontal
-                      ? AlignmentDirectional.centerStart
-                      : AlignmentDirectional.topCenter,
-                  child: _line(axis, widget.trailing),
-                ),
-            ],
+                if (widget.trailing.isNotEmpty)
+                  _Expand(
+                    visible: expanded,
+                    axis: axis,
+                    enter: horizontal
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.topCenter,
+                    exit: horizontal
+                        ? AlignmentDirectional.centerStart
+                        : AlignmentDirectional.topCenter,
+                    child: _line(axis, widget.trailing),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -431,7 +433,11 @@ class _ExpressiveFloatingToolbarState extends State<ExpressiveFloatingToolbar> {
       onNotification: (_) => true,
       child: SingleChildScrollView(
         scrollDirection: axis,
-        child: _line(axis, widget.children),
+        child: RawToolbar(
+          orientation: axis,
+          semanticLabel: widget.semanticLabel,
+          child: _line(axis, widget.children),
+        ),
       ),
     );
     final theme = context.expressiveTheme;
@@ -1122,12 +1128,15 @@ class ExpressiveDockedToolbar extends StatelessWidget {
         ? MediaQuery.paddingOf(context).copyWith(top: 0)
         : EdgeInsets.zero;
     final fixed = arrangement == ExpressiveDockedToolbarArrangement.fixed;
-    Widget row = Row(
-      mainAxisAlignment: fixed
-          ? MainAxisAlignment.center
-          : MainAxisAlignment.spaceBetween,
-      spacing: fixed ? ExpressiveDockedToolbarTokens.containerMaxSpacing : 0,
-      children: children,
+    Widget row = RawToolbar(
+      semanticLabel: semanticLabel,
+      child: Row(
+        mainAxisAlignment: fixed
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.spaceBetween,
+        spacing: fixed ? ExpressiveDockedToolbarTokens.containerMaxSpacing : 0,
+        children: children,
+      ),
     );
     if (safeArea) {
       row = MediaQuery.removePadding(
@@ -1171,12 +1180,7 @@ class ExpressiveDockedToolbar extends StatelessWidget {
         child: bar,
       );
     }
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
-      child: bar,
-    );
+    return bar;
   }
 
   @override

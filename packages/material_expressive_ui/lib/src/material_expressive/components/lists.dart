@@ -2544,7 +2544,10 @@ class _RevealButton extends StatelessWidget {
 /// (`ExpressiveExpandedListTokens.ContainerShape`), 2dp apart.
 ///
 /// Uncontrolled with [initiallyExpanded]; controlled when [expanded] is
-/// given (then [onExpansionChanged] must change it).
+/// given (then [onExpansionChanged] must change it). A screen reader hears
+/// the header expanded or collapsed and the open content as a region named
+/// by the title. In an [ExpressiveAccordion] its [value] makes it one of the
+/// accordion's sections. Built on ui_core's RawDisclosure.
 ///
 /// ```dart
 /// ExpressiveDisclosure(title: Text('Shipping'), child: Text('Ships in two days.'))
@@ -2565,6 +2568,8 @@ class ExpressiveDisclosure extends StatefulWidget {
     this.style,
     this.focusNode,
     this.autofocus = false,
+    this.value,
+    this.headingLevel,
     super.key,
   });
 
@@ -2573,6 +2578,16 @@ class ExpressiveDisclosure extends StatefulWidget {
 
   /// Whether the header takes focus when first built.
   final bool autofocus;
+
+  /// Which section of an [ExpressiveAccordion] it is: the accordion keeps
+  /// its open state by this value. Null: it keeps its own, and still joins
+  /// the accordion's arrow keys.
+  final Object? value;
+
+  /// The header's level as a heading (1 to 6), as the page's outline places
+  /// it; an [ExpressiveAccordion]'s sections take the accordion's. Given, or
+  /// in an accordion, a screen reader hears the title as a heading too.
+  final int? headingLevel;
 
   /// Stateful visual overrides for the header and expanded panel.
   ///
@@ -2660,27 +2675,19 @@ class ExpressiveDisclosure extends StatefulWidget {
           contentPadding,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
-  late bool _open = widget.initiallyExpanded;
-
-  bool get _expanded => widget.expanded ?? _open;
-
-  void _toggle() {
-    final next = !_expanded;
-    if (widget.expanded == null) setState(() => _open = next);
-    widget.onExpansionChanged?.call(next);
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final s = t.shapes;
     final segment = _Segment.of(context);
-    final expanded = _expanded;
+    final section = _ExpressiveAccordionScope.maybeOf(context);
     final outer = s.of(ExpressiveExpandedListTokens.containerShape);
     final inner = s.of(ExpressiveListTokens.itemContainerExpressiveShape);
     final header = ExpressiveCornerBorder(
@@ -2704,80 +2711,218 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
         t.colors.role(
           ExpressiveExpandedListTokens.expandedItemSegmentedContainerColor,
         );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _Segment(
-          index: segment?.index,
-          count: segment?.count,
-          containerColor: segment?.containerColor,
-          corners: expanded ? header : segment?.corners,
-          child: ExpressiveListTile(
+    return RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      enabled: widget.enabled,
+      heading: section != null || widget.headingLevel != null,
+      headingLevel: widget.headingLevel ?? section?.headingLevel,
+      regionLabel: expressiveChildText(widget.title),
+      // The content opens on the default spatial spring; Reduce Motion cuts.
+      motion: t.motion.tokenOf(ExpressiveMotionKey.defaultSpatial),
+      layoutBuilder: (context, header, body) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[header, ?body],
+      ),
+      headerBuilder: (context, details) => _Segment(
+        index: segment?.index,
+        count: segment?.count,
+        containerColor: segment?.containerColor,
+        corners: details.isExpanded ? header : segment?.corners,
+        child: ExpressiveListTile(
+          style: widget.style,
+          title: widget.title,
+          overline: widget.overline,
+          subtitle: widget.subtitle,
+          leading: widget.leading,
+          trailing: _ExpandGlyph(expanded: details.isExpanded),
+          enabled: widget.enabled,
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          onTap: details.toggle ?? () {},
+        ),
+      ),
+      bodyBuilder: (context, details) => AnimatedBuilder(
+        animation: details.animation,
+        builder: (context, child) => ClipRect(
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: math.max(0, details.animation.value),
+            child: child,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(
+            top: ExpressiveListTokens.segmentedGap,
+          ),
+          child: ExpressiveSurface(
             style: widget.style,
-            title: widget.title,
-            overline: widget.overline,
-            subtitle: widget.subtitle,
-            leading: widget.leading,
-            trailing: _ExpandGlyph(expanded: expanded),
-            expanded: expanded,
-            enabled: widget.enabled,
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            onTap: _toggle,
-          ),
-        ),
-        ExpressiveSpringValue(
-          value: expanded ? 1 : 0,
-          motion: ExpressiveMotionKey.defaultSpatial,
-          builder: (context, open, child) => open <= 0
-              ? const SizedBox.shrink()
-              : ClipRect(
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    heightFactor: math.max(0, open),
-                    child: child,
+            componentStyle: t.listTileTheme,
+            states: {
+              WidgetState.selected,
+              if (!widget.enabled) WidgetState.disabled,
+            },
+            padding:
+                widget.contentPadding ??
+                ExpressiveListTile.defaultContentPadding,
+            shape: body,
+            color: container,
+            contentColor: t.colors.role(
+              ExpressiveListTokens.itemSupportingTextColor,
+            ),
+            child: DefaultTextStyle.merge(
+              style: t.type
+                  .of(ExpressiveListTokens.itemSupportingTextFont)
+                  .merge(
+                    t.listTileTheme
+                        .layeredUnder(widget.style)
+                        .textStyle
+                        ?.resolve({
+                          WidgetState.selected,
+                          if (!widget.enabled) WidgetState.disabled,
+                        }),
                   ),
-                ),
-          child: Padding(
-            padding: const EdgeInsets.only(
-              top: ExpressiveListTokens.segmentedGap,
-            ),
-            child: ExpressiveSurface(
-              style: widget.style,
-              componentStyle: t.listTileTheme,
-              states: {
-                WidgetState.selected,
-                if (!widget.enabled) WidgetState.disabled,
-              },
-              padding:
-                  widget.contentPadding ??
-                  ExpressiveListTile.defaultContentPadding,
-              shape: body,
-              color: container,
-              contentColor: t.colors.role(
-                ExpressiveListTokens.itemSupportingTextColor,
-              ),
-              child: DefaultTextStyle.merge(
-                style: t.type
-                    .of(ExpressiveListTokens.itemSupportingTextFont)
-                    .merge(
-                      t.listTileTheme
-                          .layeredUnder(widget.style)
-                          .textStyle
-                          ?.resolve({
-                            WidgetState.selected,
-                            if (!widget.enabled) WidgetState.disabled,
-                          }),
-                    ),
-                child: widget.child,
-              ),
+              child: widget.child,
             ),
           ),
         ),
-      ],
+      ),
     );
   }
+}
+
+/// Expandable list items in a segmented group (Material's expanded list in
+/// an [ExpressiveListSection]): each [ExpressiveDisclosure] a segment, 2dp
+/// apart, 16dp corners on the group's outer edges. Several may be open at
+/// once ([multiple], the default) or one ([multiple] false), the open one
+/// closing on its own press unless [collapsible] is false.
+///
+/// Give each disclosure a `value`: the accordion keeps which are open, from
+/// [initiallyExpanded], or the page does with [expanded] and
+/// [onExpansionChanged]. Each header is a tab stop; with one focused, Up and
+/// Down move to the previous and next header, Home and End to the first and
+/// last, wrapping at the ends. A screen reader hears each as a heading (at
+/// [headingLevel]), expanded or collapsed. Built on ui_core's RawAccordion.
+///
+/// ```dart
+/// ExpressiveAccordion<String>(multiple: false, children: const [ExpressiveDisclosure(value: 'shipping', title: Text('Shipping'), child: Text('Ships in two days.')), ExpressiveDisclosure(value: 'returns', title: Text('Returns'), child: Text('Thirty days.'))])
+/// ```
+class ExpressiveAccordion<T> extends StatelessWidget {
+  /// An accordion of [children], usually [ExpressiveDisclosure]s.
+  const ExpressiveAccordion({
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.headingLevel,
+    this.header,
+    this.containerColor,
+    super.key,
+  });
+
+  /// The sections, top to bottom.
+  final List<Widget> children;
+
+  /// The values of the open sections, when the page holds them; null keeps
+  /// them here, from [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open on first build, when the page does not hold them.
+  final Set<T> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or closes one.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true.
+  final bool multiple;
+
+  /// Whether the open section of a one-open accordion ([multiple] false)
+  /// closes on its own press. Defaults to true.
+  final bool collapsible;
+
+  /// The sections' level as headings, 1 to 6; a disclosure's own
+  /// `headingLevel` wins.
+  final int? headingLevel;
+
+  /// The group's title, above it, as [ExpressiveListSection.header].
+  final Widget? header;
+
+  /// The sections' container colour at rest, as
+  /// [ExpressiveListSection.containerColor]; null: `surfaceContainer`.
+  final Color? containerColor;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _ExpressiveAccordionScope(
+      headingLevel: headingLevel,
+      child: ExpressiveListSection(
+        header: header,
+        containerColor: containerColor,
+        children: children,
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'not collapsible',
+        ),
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('header', header, defaultValue: null))
+      ..add(
+        ColorProperty('containerColor', containerColor, defaultValue: null),
+      );
+  }
+}
+
+// Tells an ExpressiveDisclosure it is a section of an ExpressiveAccordion: a
+// heading, at the accordion's level.
+class _ExpressiveAccordionScope extends InheritedWidget {
+  const _ExpressiveAccordionScope({
+    required this.headingLevel,
+    required super.child,
+  });
+
+  final int? headingLevel;
+
+  static _ExpressiveAccordionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ExpressiveAccordionScope>();
+
+  @override
+  bool updateShouldNotify(_ExpressiveAccordionScope old) =>
+      headingLevel != old.headingLevel;
 }
 
 /// The accordion's chevron: `expand_more` in a round container that turns

@@ -651,6 +651,21 @@ final Map<String, DocExample> _examples = {
     title: Text('Shipping'),
     child: Text('Ships in two days.'),
   ),
+  'ExpressiveAccordion': (context) => const ExpressiveAccordion<String>(
+    multiple: false,
+    children: [
+      ExpressiveDisclosure(
+        value: 'shipping',
+        title: Text('Shipping'),
+        child: Text('Ships in two days.'),
+      ),
+      ExpressiveDisclosure(
+        value: 'returns',
+        title: Text('Returns'),
+        child: Text('Thirty days.'),
+      ),
+    ],
+  ),
   'ExpressiveGrid': (context) {
     const photos = ['Fern', 'Cactus', 'Monstera'];
     Widget photoTile(String photo) => Text(photo);
@@ -909,6 +924,40 @@ final Map<String, DocExample> _examples = {
         value: receipts,
         onChanged: (v) => setState(() => receipts = v),
       ),
+    );
+  },
+  'ExpressiveFieldset': (context) {
+    var messages = true;
+    return StatefulBuilder(
+      builder: (context, setState) {
+        void setMessages(bool v) => setState(() => messages = v);
+        return ExpressiveFieldset(
+          labelText: 'Notify me',
+          children: [
+            ExpressiveSwitchRow(
+              label: const Text('Messages'),
+              value: messages,
+              onChanged: setMessages,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ],
+        );
+      },
+    );
+  },
+  'ExpressiveCheckboxGroup': (context) {
+    var toppings = {'Basil'};
+    return StatefulBuilder(
+      builder: (context, setState) {
+        void setToppings(Set<String> v) => setState(() => toppings = v);
+        return ExpressiveCheckboxGroup<String>(
+          labelText: 'Toppings',
+          options: const ['Basil', 'Olives'],
+          labelOf: (o) => o,
+          value: toppings,
+          onChanged: setToppings,
+        );
+      },
     );
   },
   'ExpressiveRadioRow': (context) {

@@ -309,6 +309,20 @@ final _parts = <String, _Part>{
     ),
     disables: false,
   ),
+  // Its sections open and close themselves with no callback, as the disclosure.
+  'ExpressiveAccordion': _Part(
+    (hit) => ExpressiveAccordion<String>(
+      onExpansionChanged: _on(hit),
+      children: const [
+        ExpressiveDisclosure(
+          value: 'shipping',
+          title: Text('Shipping'),
+          child: Text('Ships in two days.'),
+        ),
+      ],
+    ),
+    disables: false,
+  ),
   'ExpressiveTableRow': _Part(
     (hit) => ExpressiveTable(
       columns: const [
@@ -456,6 +470,14 @@ final _parts = <String, _Part>{
     (hit) => ExpressiveCheckboxRow(
       label: const Text('Email me receipts'),
       value: false,
+      onChanged: _on(hit),
+    ),
+  ),
+  'ExpressiveCheckboxGroup': _Part(
+    (hit) => ExpressiveCheckboxGroup<String>(
+      labelText: 'Toppings',
+      options: const ['Basil', 'Olives'],
+      labelOf: (o) => o,
       onChanged: _on(hit),
     ),
   ),
