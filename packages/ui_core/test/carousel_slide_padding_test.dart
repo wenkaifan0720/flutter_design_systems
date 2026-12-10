@@ -1,7 +1,6 @@
 // RawCarousel.slidePadding: room round each slide inside its page (as for a
 // slide's shadow). A slow swipe turns at half the slide, as on a carousel
 // whose slide fills its page; a fling turns as a page's does.
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -40,7 +39,6 @@ Widget _view({
 Future<void> _swipe(WidgetTester tester, double by) async {
   final gesture = await tester.startGesture(
     tester.getCenter(find.byType(RawCarousel)),
-    kind: PointerDeviceKind.touch,
   );
   for (var i = 1; i <= 8; i++) {
     await gesture.moveBy(Offset(by / 8, 0));

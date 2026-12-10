@@ -166,6 +166,7 @@ class RawInputDecorator extends StatefulWidget {
     this.mergeSemantics,
     this.requiredHint,
     this.isError = false,
+    this.errorMarksInside = true,
   });
 
   /// Lays out the parts.
@@ -190,6 +191,15 @@ class RawInputDecorator extends StatefulWidget {
   /// field with [errorText], and the builder's
   /// [RawInputDecoratorDetails.isError] is true. As `RawButton.isError`.
   final bool isError;
+
+  /// Whether the field's error puts the controls inside it in error too
+  /// ([isErrorOf]). True by default: a form field hands its error to the
+  /// field it wraps. False for a group whose fields say for themselves which
+  /// of them is wrong, as a date's day, month and year boxes or a fieldset
+  /// of choices do: the group is in error, a field inside only by its own
+  /// [errorText] or [isError]. A field round the group in error stops here
+  /// too.
+  final bool errorMarksInside;
 
   /// Whether it must be filled. Its node carries the required flag
   /// ([SemanticsProperties.isRequired]); where the platform says nothing
@@ -247,7 +257,8 @@ class RawInputDecorator extends StatefulWidget {
   /// ```
   ///
   /// The message stays the field's: a control inside draws its error state,
-  /// not the text.
+  /// not the text. A group whose fields say for themselves which is wrong
+  /// stops it with [errorMarksInside].
   static bool isErrorOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FieldError>()?.isError ??
       false;
@@ -296,6 +307,14 @@ class RawInputDecorator extends StatefulWidget {
         ),
       )
       ..add(StringProperty('requiredHint', requiredHint, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'errorMarksInside',
+          value: errorMarksInside,
+          ifFalse: 'errorMarksInside: false',
+          defaultValue: true,
+        ),
+      )
       ..add(
         FlagProperty(
           'isError',
@@ -433,7 +452,7 @@ class _RawFieldState extends State<RawInputDecorator> {
       isError: invalid,
     );
     final field = _FieldError(
-      isError: invalid,
+      isError: invalid && widget.errorMarksInside,
       child: widget.builder(context, parts),
     );
     if (merge != false) return field;
