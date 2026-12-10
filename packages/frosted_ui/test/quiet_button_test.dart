@@ -5,7 +5,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart';
 
@@ -30,7 +29,7 @@ Future<void> _app(
             mainAxisSize: MainAxisSize.min,
             spacing: 16,
             children: [
-              FrostedButton.glass(onPressed: _tap, child: const Text('Back')),
+              const FrostedButton.glass(onPressed: _tap, child: Text('Back')),
               child,
             ],
           ),

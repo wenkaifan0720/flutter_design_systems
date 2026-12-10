@@ -1,3 +1,31 @@
+## 5.2.0
+
+- New `FrostedButton.quiet`, Material's text button in glass: its word alone on the page at rest, the glass act's pane
+  forming under a pointer, the keyboard or a press and melting as they leave. It stands as tall as the other acts.
+- One height scale for the controls: new `FrostedControlHeights` (small 32, medium 44, large 48) on
+  `FrostedThemeData.controlHeights`, and the density moves all three together (4 a step). The buttons, the icon
+  buttons, the text, password, search and number fields, the select, the date and time fields, the combobox and the
+  segmented strip take the medium step; a small button, a small icon button and a chip the small one; a wide button and
+  a large icon button the large one. A menu's or a select list's row takes the medium step, never under the 40 touch
+  floor. A field now stands 44 tall at the standard density (it was 48 at every density); a compact field keeps its 40
+  touch band round it. `FrostedChromeMetrics.segmentHeight` and `segmentFillHeight` are deprecated: the strip follows
+  the scale.
+- A menu, a select's list, a dialog, a sheet and a popover form their frost as they open and melt it as they close: the
+  blur, the tint and the words grow together from none, never an Opacity over the blur, and the grow stays. Under
+  `FrostedMotion.still` and Reduce Motion the frost stands whole at once. New `FrostedPresence` and the
+  `presence` of `FrostedMaterialRecipe.clearedFilter` let an app's own panel do the same.
+- A pointer over a part reads by day on glass: its face steps about 1.3:1 from rest (it was about 1.15:1). A switch's
+  knob clears with its track under a pointer. Night is unchanged.
+- By day a held value reads in ink: a checked box is an ink disc with a light tick, a switch that is on has an ink
+  track, and the chosen segment stands on a deeper strip as the tab bar's chosen tab does. Night keeps its own reading.
+- A field or a group out of use dims once as a whole, its label, words and options with it: a radio group, a labelled
+  segmented button, an icon picker, a one-time code and a picker row too. Before, the label stayed at full strength or
+  a part dimmed twice.
+- A press lands in about 60 ms and its release eases out over `FrostedMotion.base`; `FrostedMotion.still` stills
+  both.
+- The keyboard's plate round a link's words takes the theme's smallest corner (6 in Frosted's own shapes); it was
+  square.
+
 ## 5.1.0
 
 - New `errorText` on `FrostedNumberField`, `FrostedTimePicker`, `FrostedDatePicker` and `FrostedDateRangePicker`,

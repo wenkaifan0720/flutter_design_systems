@@ -4,7 +4,6 @@
 // one it was. A switch's knob clears under the pointer as its track does.
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
@@ -21,8 +20,8 @@ final _parts = <String, (Widget Function(), Finder Function())>{
     () => find.text('Share'),
   ),
   'icon button': (
-    () => FrostedIconButton(
-      const Icon(FrostedGlyphs.close),
+    () => const FrostedIconButton(
+      Icon(FrostedGlyphs.close),
       semanticLabel: 'Close',
       onPressed: _none,
     ),

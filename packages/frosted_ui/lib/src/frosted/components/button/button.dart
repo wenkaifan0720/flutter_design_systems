@@ -26,12 +26,14 @@ enum _Face { ink, glass, quiet, danger }
 
 /// How large a [FrostedButton] stands.
 enum FrostedButtonSize {
-  /// 44 tall and 20 in, its word 14 and its glyph 18: a page's or a
-  /// sheet's act.
+  /// The theme's medium control height (44 at the standard density,
+  /// [FrostedControlHeights]) and 20 in, its word 14 and its glyph 18: a
+  /// page's or a sheet's act.
   regular,
 
-  /// 32 tall and 14 in, its word 12 and its glyph 14: a button in a tile's head
-  /// or a line of words (See all, Edit).
+  /// The theme's small control height (32 at the standard density) and 14 in,
+  /// its word 12 and its glyph 14: a button in a tile's head or a line of
+  /// words (See all, Edit).
   small,
 }
 
@@ -44,9 +46,10 @@ const LinearGradient _shadedLight = LinearGradient(
 );
 
 /// A pill wearing a word: [child] in the label type, an optional [icon] 8
-/// before it, 44 tall and as wide as its word; with [expand] it takes all
-/// the width there is, 48 tall with its word 16 (a sheet's
-/// foot); a small one ([size]) is 32 tall. A null [onPressed] draws it at the
+/// before it, the theme's medium control height (44 at the standard
+/// density, [FrostedThemeData.controlHeights]) and as wide as its word; with
+/// [expand] it takes all the width there is, the large height (48) with its
+/// word 16 (a sheet's foot); a small one ([size]) takes the small height (32). A null [onPressed] draws it at the
 /// disabled share without its lift, and makes it inert.
 ///
 /// ```dart

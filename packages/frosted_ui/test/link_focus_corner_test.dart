@@ -2,7 +2,6 @@
 // (the theme's extra-small step, 6 in Frosted's own shapes): a square plate
 // read as a text selection.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart';
 
