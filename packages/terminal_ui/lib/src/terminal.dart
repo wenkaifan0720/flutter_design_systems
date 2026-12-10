@@ -17,6 +17,7 @@ export 'terminal/cursor.dart';
 export 'terminal/components/actions.dart';
 export 'terminal/components/button.dart';
 export 'terminal/components/charts.dart';
+export 'terminal/components/stat_message.dart';
 export 'terminal/components/chips.dart';
 export 'terminal/components/command_palette.dart' hide termMatchRanges;
 export 'terminal/components/containers.dart' hide termRowShade;
