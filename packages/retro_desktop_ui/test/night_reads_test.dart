@@ -1,6 +1,7 @@
 // By night as by day (state audit round 2, F6 and F7): a list row darkens
-// while a finger holds it, as by day; and a split view's bar shows its sides
-// and its grip 3:1 from the window, as by day its black lines do.
+// while a finger holds it, as by day, and a row in a list box's paper changes
+// there too; and a split view's bar shows its sides and its grip 3:1 from the
+// window, as by day its black lines do.
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -70,6 +71,40 @@ void main() {
         final rest = await paintedPixels(tester, find.byKey(_frame));
         final finger = await tester.startGesture(
           tester.getCenter(find.text('Route change')),
+          kind: PointerDeviceKind.touch,
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        final held = await paintedPixels(tester, find.byKey(_frame));
+        await finger.up();
+        await tester.pumpAndSettle();
+        expect(paintedChange(rest, held), readsAtAGlance);
+      });
+
+      testWidgets('a row in a list box changes under a finger ($name)', (
+        tester,
+      ) async {
+        await _mount(
+          tester,
+          brightness,
+          direction,
+          SizedBox(
+            width: 360,
+            height: 200,
+            child: RetroDesktopReorderableListView<String>(
+              items: const ['Park', 'Market'],
+              labelOf: (stop) => stop,
+              onReorder: (_, _) {},
+              itemBuilder: (context, stop) => RetroDesktopListTile(
+                title: Text(stop),
+                subtitle: const Text('Make first'),
+                onPressed: () {},
+              ),
+            ),
+          ),
+        );
+        final rest = await paintedPixels(tester, find.byKey(_frame));
+        final finger = await tester.startGesture(
+          tester.getCenter(find.text('Park')),
           kind: PointerDeviceKind.touch,
         );
         await tester.pump(const Duration(milliseconds: 200));

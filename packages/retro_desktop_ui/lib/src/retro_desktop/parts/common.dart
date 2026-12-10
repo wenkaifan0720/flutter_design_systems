@@ -20,6 +20,7 @@ import 'caps.dart';
 import 'face.dart';
 import '../tokens.dart';
 import 'words.dart';
+import '../row_ground.dart';
 
 import 'package:ui_core/ui_core.dart';
 
@@ -451,7 +452,8 @@ Widget retroDesktopSunkenBox(
     style: style,
     sunken: true,
     padding: padding,
-    child: child,
+    // A list box's rows stand on its paper, not on the window's face.
+    child: RetroDesktopRowGround(color: t.colors.paper, child: child),
   );
 }
 
