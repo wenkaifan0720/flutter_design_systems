@@ -19,6 +19,7 @@ import '../../parts/styled.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
 import '../button/button.dart';
+import '../entry/entry.dart' show FrostedFormField;
 import '../forms/forms.dart' show FrostedSelectOption;
 import '../marks/marks.dart' show FrostedCheckbox;
 import '../pressable/pressable.dart';
@@ -1518,6 +1519,257 @@ class FrostedCheckRow extends StatelessWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(FlagProperty('tristate', value: tristate, ifTrue: 'tristate'));
+  }
+}
+
+/// Checkboxes for one question, under one label: a [FrostedFormField]'s
+/// [labelText] over a check per one of [options], each before its words
+/// with the whole row one target, and the help or the error under them. The
+/// set's value is one [Set]. [selectAllLabel] adds a check over the
+/// options, mixed (a bar) while only some are checked, the options set in
+/// under it. [direction] [Axis.horizontal] lays them along a row, wrapping.
+///
+/// Each row is its own Tab stop and Space checks it. The label names the
+/// group to a screen reader and the error (else the help) is its hint; in
+/// error each check prints its mark in the over ink and says it is invalid.
+/// A null [onChanged] disables them.
+///
+/// Reads [style] as [FrostedCheckbox] does, over the theme's
+/// `components.checkbox`.
+///
+/// ```dart
+/// FrostedCheckboxGroup<String>(labelText: 'Notify me about', options: const ['Bills', 'Budgets'], labelOf: (v) => v, value: topics, onChanged: (next) => setState(() => topics = next))
+/// ```
+class FrostedCheckboxGroup<T> extends StatelessWidget {
+  /// A check per one of [options], under one label.
+  const FrostedCheckboxGroup({
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.isEnabled,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+    this.style,
+    super.key,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// Each option's words, beside its check, which a screen reader says too.
+  final String Function(T value) labelOf;
+
+  /// The checked options, the caller's; null: its own, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Called with the checked options after a press; null disables the
+  /// group.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether one option can be changed; all can when null. One that can't
+  /// keeps its state, also under the select-all check's press.
+  final bool Function(T value)? isEnabled;
+
+  /// The question the checks answer, over them.
+  final String? labelText;
+
+  /// Help under the checks.
+  final String? helperText;
+
+  /// What is wrong, under the checks; null while the answer is fine.
+  final String? errorText;
+
+  /// Whether it must be answered.
+  final bool required;
+
+  /// The words of a check over the options that checks or clears them all;
+  /// null: none.
+  final String? selectAllLabel;
+
+  /// Down the page (the default) or along a row.
+  final Axis direction;
+
+  /// The checks' style, over the theme's `components.checkbox`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
+  @override
+  Widget build(BuildContext context) => FrostedFormField(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    required: required,
+    enabled: onChanged != null,
+    // Each check keeps its own node under the field's name and hint, so a
+    // tap through semantics reaches the check it lands on.
+    mergeSemantics: false,
+    child: RawCheckboxGroup<T>(
+      options: options,
+      value: value,
+      initialValue: initialValue,
+      onChanged: onChanged,
+      isEnabled: isEnabled,
+      builder: (context, group) {
+        final rows = [
+          for (final item in group.items)
+            _GroupCheckRow(
+              key: ObjectKey(item.value),
+              label: labelOf(item.value),
+              value: item.checked,
+              onChanged: item.onChanged,
+              style: style,
+            ),
+        ];
+        final list = direction == Axis.vertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: rows,
+              )
+            : Wrap(spacing: FrostedSpacing.s16, children: rows);
+        final all = selectAllLabel;
+        if (all == null) return list;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _GroupCheckRow(
+              label: all,
+              value: group.allChecked,
+              onChanged: group.onAllChanged,
+              style: style,
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: FrostedSpacing.s24,
+              ),
+              child: list,
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(
+        ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
+      )
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(T value)?>.has('isEnabled', isEnabled),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// One row of a FrostedCheckboxGroup: the check before its words, the whole
+// row one checkbox that takes the tap, the focus and Space, ringed as a
+// pressable is.
+class _GroupCheckRow extends StatelessWidget {
+  const _GroupCheckRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.style,
+  });
+
+  final String label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final FrostedStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.frostedTheme;
+    final wrong = RawInputDecorator.isErrorOf(context);
+    final change = onChanged;
+    final h = t.controlHeights.atDensity(t.density).medium;
+    return RawButton(
+      // Mixed goes to checked.
+      onPressed: change == null ? null : () => change(value != true),
+      role: RawButtonRole.checkbox,
+      checked: value ?? false,
+      mixed: value == null,
+      isError: wrong,
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) => frostedPressableSurface(
+        context,
+        states,
+        FrostedDim(
+          off: change == null,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: h),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: FrostedSpacing.s8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: FrostedSpacing.s8,
+                children: [
+                  // The check is the row's picture: the row is the control.
+                  ExcludeFocus(
+                    child: IgnorePointer(
+                      child: ExcludeSemantics(
+                        child: FrostedCheckbox(
+                          value: value,
+                          semanticLabel: label,
+                          tristate: true,
+                          error: wrong,
+                          style: style,
+                          onChanged: change == null ? null : (_) {},
+                        ),
+                      ),
+                    ),
+                  ),
+                  Flexible(child: Text(label, style: t.textTheme.titleMedium)),
+                ],
+              ),
+            ),
+          ),
+        ),
+        radius: t.corner(RawCorner.small, FrostedCorners.r10),
+      ),
+    );
   }
 }
 

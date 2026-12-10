@@ -48,8 +48,14 @@ class FrostedButtonGroupItem {
 /// redo, a zoom out and in, bold, italic and underline): the brighter
 /// glass with its rim of light and hairline edge round all of them, a
 /// hairline between each two, each act its glyph and word in the text colour, 44
-/// tall, the chosen one on the tint. Each act is its own target; Tab moves
-/// between them.
+/// tall, the chosen one on the tint. Acts too wide for their row scroll
+/// along the capsule.
+///
+/// It is a toolbar: one Tab stop, Tab entering on the act last used, else
+/// the first, and the next Tab leaving. Left and Right move between the
+/// acts, round the ends, mirrored right to left; Home and End go to the
+/// first and the last; acts that are off are passed over. A screen reader
+/// hears one toolbar named by [semanticLabel].
 ///
 /// ```dart
 /// FrostedButtonGroup(items: [FrostedButtonGroupItem(label: Text('Undo'), icon: Icon(FrostedGlyphs.back), showLabel: false, onPressed: undo), FrostedButtonGroupItem(label: Text('Redo'), icon: Icon(FrostedGlyphs.forward), showLabel: false, onPressed: redo)])
@@ -66,7 +72,7 @@ class FrostedButtonGroup extends StatelessWidget {
   /// The acts, start to end.
   final List<FrostedButtonGroupItem> items;
 
-  /// What a screen reader calls the group.
+  /// What a screen reader calls the toolbar.
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.buttonGroup`: its own
@@ -161,21 +167,25 @@ class FrostedButtonGroup extends StatelessWidget {
         ),
       );
     }
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      explicitChildNodes: true,
-      child: FocusTraversalGroup(
-        child: FrostedGlass(
-          material: FrostedMaterial.paint,
-          radius: BorderRadius.circular(h / 2),
-          color: t.glass.fillHigh,
-          edge: t.glass.edge,
-          sheen: t.glass.rim,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: children,
+    return RawToolbar(
+      semanticLabel: semanticLabel,
+      child: FrostedGlass(
+        material: FrostedMaterial.paint,
+        radius: BorderRadius.circular(h / 2),
+        color: t.glass.fillHigh,
+        edge: t.glass.edge,
+        sheen: t.glass.rim,
+        // Acts too wide for their row (long words, large text) scroll along
+        // the capsule, cut at its rounded ends, rather than spill out of it.
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(h / 2),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: children,
+            ),
           ),
         ),
       ),

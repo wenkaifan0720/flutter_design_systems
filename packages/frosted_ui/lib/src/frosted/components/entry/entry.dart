@@ -19,7 +19,7 @@ import '../actions/actions.dart' show FrostedButtonGroup;
 import '../forms/forms.dart';
 import '../icon-button/round_button.dart';
 import '../choices/choices.dart'
-    show FrostedChoices, FrostedRadioGroup, FrostedRating;
+    show FrostedCheckboxGroup, FrostedChoices, FrostedRadioGroup, FrostedRating;
 import '../color_picker/color_picker.dart' show FrostedColorPicker;
 import '../controls/controls.dart'
     show
@@ -939,6 +939,7 @@ class FrostedFormField extends StatelessWidget {
   static bool _isGroup(Widget w) => switch (w) {
     FrostedSegmentedButton() ||
     FrostedRadioGroup() ||
+    FrostedCheckboxGroup() ||
     FrostedChoices() ||
     FrostedToggleGroup() ||
     FrostedButtonGroup() ||
@@ -963,6 +964,7 @@ class FrostedFormField extends StatelessWidget {
     FrostedRating(:final semanticLabel) => semanticLabel,
     FrostedSegmentedButton(:final label) => label,
     FrostedRadioGroup(labelText: final label) => label,
+    FrostedCheckboxGroup(labelText: final label) => label,
     FrostedNumberField(labelText: final label) => label,
     FrostedChoices(:final semanticLabel) => semanticLabel,
     FrostedToggleGroup(:final semanticLabel) => semanticLabel,

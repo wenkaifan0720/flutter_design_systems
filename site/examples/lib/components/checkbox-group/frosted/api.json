@@ -1,3 +1,13 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "FrostedCheckboxGroup",
+  "parameters": {
+    "labelText": "The question, over the boxes.",
+    "helperText": "Says how to answer.",
+    "errorText": "Says what to fix in the over ink; each check prints its mark in it and says it is invalid.",
+    "options": "Orders, Messages and Offers, in reading order.",
+    "labelOf": "Each option's words.",
+    "value": "The checked options.",
+    "onChanged": "Called with the checked options after a press.",
+    "selectAllLabel": "Adds a box over the options that checks or clears them all."
+  }
 }

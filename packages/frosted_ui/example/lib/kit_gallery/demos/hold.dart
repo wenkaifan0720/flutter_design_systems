@@ -1,4 +1,4 @@
-/// [FrostedDisclosure], [FrostedDivider], [FrostedBadge], [FrostedTimeline]
+/// [FrostedDisclosure], [FrostedAccordion], [FrostedDivider], [FrostedBadge], [FrostedTimeline]
 /// and [FrostedTable]: what holds and orders content.
 library;
 
@@ -25,6 +25,32 @@ Widget kitHoldDemo(Brightness brightness) => kitScreen(
           title: Text('Can I cancel at any time?'),
           meta: Text('Billing'),
           child: Text('Yes. Your plan runs to the end of the period.'),
+        ),
+      ],
+    ),
+    kitSection(
+      'Accordion',
+      children: [
+        const FrostedAccordion<String>(
+          multiple: false,
+          initiallyExpanded: {'plan'},
+          children: [
+            FrostedDisclosure(
+              value: 'plan',
+              title: Text('What does the plan include?'),
+              child: Text('Every account, synced daily, and shared budgets.'),
+            ),
+            FrostedDisclosure(
+              value: 'cancel',
+              title: Text('Can I cancel at any time?'),
+              child: Text('Yes. Your plan runs to the end of the period.'),
+            ),
+            FrostedDisclosure(
+              value: 'data',
+              title: Text('Where is my data kept?'),
+              child: Text('On your devices and in your own iCloud.'),
+            ),
+          ],
         ),
       ],
     ),

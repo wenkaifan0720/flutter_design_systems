@@ -1,4 +1,5 @@
-/// [FrostedRadioGroup], [FrostedCheckRow], [FrostedChip], [FrostedChoices],
+/// [FrostedRadioGroup], [FrostedCheckRow], [FrostedCheckboxGroup],
+/// [FrostedChip], [FrostedChoices],
 /// [FrostedRating] and [FrostedFileUpload]: one of many, several of many,
 /// a score and a file.
 library;
@@ -55,6 +56,32 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
           label: Text('Locked by your admin'),
           value: false,
           enabled: false,
+        ),
+      ],
+    ),
+    kitSection(
+      'Checkbox group',
+      children: [
+        KitHeld<Set<String>>(
+          const {'Bills'},
+          (on, set) => FrostedCheckboxGroup<String>(
+            labelText: 'Notify me about',
+            helperText: 'Sent to this phone',
+            selectAllLabel: 'Everything',
+            options: const ['Bills', 'Budgets', 'Large purchases'],
+            labelOf: (v) => v,
+            value: on,
+            onChanged: set,
+          ),
+        ),
+        FrostedCheckboxGroup<String>(
+          labelText: 'Accounts to sync',
+          errorText: 'Choose at least one account.',
+          required: true,
+          options: const ['Checking', 'Savings'],
+          labelOf: (v) => v,
+          value: const {},
+          onChanged: (_) {},
         ),
       ],
     ),
