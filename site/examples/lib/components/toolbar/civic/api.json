@@ -1,3 +1,8 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CivicToolbar",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "children": "Bold, Italic and Underline toggles and Clear formatting, in reading order.",
+    "direction": "Along a row, or down a column."
+  }
 }

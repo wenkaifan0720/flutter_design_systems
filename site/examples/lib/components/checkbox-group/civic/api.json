@@ -1,3 +1,14 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CivicCheckboxGroup",
+  "parameters": {
+    "labelText": "The question, the group's legend.",
+    "helperText": "Says how to answer, under the legend.",
+    "errorText": "Says what to fix; the group stands on Civic's error rule.",
+    "options": "Orders, Messages and Offers, in reading order.",
+    "labelOf": "Each option's words.",
+    "value": "The ticked options.",
+    "onChanged": "Called with the ticked options after a press.",
+    "selectAllLabel": "Adds a box over the options that ticks or clears them all."
+  },
+  "keyboardNote": "Civic draws the error on the group alone, as GOV.UK does: the boxes do not each say they are wrong."
 }
