@@ -122,40 +122,72 @@ class LedgerPieChart extends StatelessWidget {
     String part(double v) =>
         RawWidgetsLocalizations.of(context)
             .formatPercent(total == 0 ? 0 : v / total);
+    final name = ledgerTextOf(label) ?? '';
+    // ui_core's pie picks a share (a pointer, a finger, the arrow keys once
+    // focused) and says each; the picked share's arc stands wider and the
+    // middle reads its amount and name. Its focus, while it shows after a
+    // key, is Ledger's double rule drawn round the ring.
     final ring = SizedBox.square(
-      dimension: _across,
-      child: CustomPaint(
-        painter: _Ring(
-          values: [for (final s in shares) s.value],
-          inks: inks,
-          paper: t.background,
-          drawn: 1,
-        ),
-        // The whole inside the ring, set smaller at a large text size rather
-        // than spill over it.
-        child: Padding(
-          padding: const EdgeInsets.all(_Ring._thick + LedgerSpacing.s8),
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _print(context, total),
-                    style: t.figureSmall.colored(t.textPrimary),
-                  ),
-                  if (word != null)
-                    ledgerText(
-                      word,
-                      upper: true,
-                      style: t.meta.colored(t.textTertiary),
+      dimension: _across + _Ring._room * 2,
+      child: RawPieChart(
+        semanticLabel: '$name, ${_print(context, total)}',
+        semanticSummary: [
+          for (final s in shares)
+            '${s.label} ${_print(context, s.value)}, ${part(s.value)}',
+        ].join('; '),
+        slices: [
+          for (final s in shares) RawPieSlice(label: s.label, value: s.value),
+        ],
+        padding: const EdgeInsets.all(_Ring._room),
+        holeRadius: 1 - _Ring._thick / (_across / 2),
+        formatValue: (v) => _print(context, v),
+        builder: (context, pie) {
+          final at = pie.active;
+          final picked = at == null || at >= shares.length ? null : shares[at];
+          return CustomPaint(
+            painter: _Ring(
+              pie: pie,
+              inks: inks,
+              ink: t.textPrimary,
+              paper: t.background,
+              focused: pie.states.contains(WidgetState.focused),
+            ),
+            // The whole inside the ring, set smaller at a large text size
+            // rather than spill over it.
+            child: Padding(
+              padding: const EdgeInsets.all(
+                _Ring._room + _Ring._thick + LedgerSpacing.s8,
+              ),
+              child: Center(
+                child: ExcludeSemantics(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _print(context, picked?.value ?? total),
+                          style: t.figureSmall.colored(t.textPrimary),
+                        ),
+                        if (picked != null)
+                          Text(
+                            picked.label.toUpperCase(),
+                            style: t.meta.colored(t.textTertiary),
+                          )
+                        else if (word != null)
+                          ledgerText(
+                            word,
+                            upper: true,
+                            style: t.meta.colored(t.textTertiary),
+                          ),
+                      ],
                     ),
-                ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     final key = Column(
@@ -219,34 +251,25 @@ class LedgerPieChart extends StatelessWidget {
           ),
       ],
     );
-    return Semantics(
-      container: true,
-      label: [
-        '${ledgerTextOf(label) ?? ''}, ${_print(context, total)}',
-        for (final s in shares)
-          '${s.label} ${_print(context, s.value)}, ${part(s.value)}',
-      ].join('; '),
-      excludeSemantics: true,
-      child: LayoutBuilder(
-        builder: (context, box) =>
-            box.maxWidth >= MediaQuery.textScalerOf(context).scale(_beside)
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                spacing: LedgerSpacing.s24,
-                children: [
-                  ring,
-                  Expanded(child: key),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: LedgerSpacing.s16,
-                children: [
-                  Center(child: ring),
-                  key,
-                ],
-              ),
-      ),
+    return LayoutBuilder(
+      builder: (context, box) =>
+          box.maxWidth >= MediaQuery.textScalerOf(context).scale(_beside)
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: LedgerSpacing.s24,
+              children: [
+                ring,
+                Expanded(child: ExcludeSemantics(child: key)),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: LedgerSpacing.s16,
+              children: [
+                Center(child: ring),
+                ExcludeSemantics(child: key),
+              ],
+            ),
     );
   }
 
@@ -256,70 +279,90 @@ class LedgerPieChart extends StatelessWidget {
   static const double _beside = 480;
 }
 
+/// The ring as ui_core lays it out: each share an arc in its ink from twelve
+/// o'clock, a hair of the paper between shares; the picked share's arc
+/// wider, out past the ring; while the focus shows, Ledger's double rule
+/// drawn round it in ink.
 class _Ring extends CustomPainter {
   _Ring({
-    required this.values,
+    required this.pie,
     required this.inks,
+    required this.ink,
     required this.paper,
-    required this.drawn,
+    required this.focused,
   });
 
-  final List<double> values;
+  final RawPieChartDetails pie;
   final List<Color> inks;
+  final Color ink;
   final Color paper;
-  final double drawn;
+  final bool focused;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final total = values.fold<double>(0, (a, v) => a + v);
-    if (total <= 0) return;
-    final rect = (Offset.zero & size).deflate(_thick / 2);
-    var start = -math.pi / 2;
-    final reach = 2 * math.pi * drawn;
-    var used = 0.0;
-    for (final (i, v) in values.indexed) {
-      final sweep = v / total * 2 * math.pi;
-      final shown = math.min(sweep, math.max(0.0, reach - used));
-      if (shown > 0) {
-        canvas.drawArc(
-          rect,
-          start,
-          shown,
-          false,
-          Paint()
-            ..color = inks[i]
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = _thick,
-        );
-      }
-      start += sweep;
-      used += sweep;
+    if (pie.radius <= 0) return;
+    final c = pie.centre;
+    final outer = pie.radius;
+    final inner = pie.holeRadius;
+    final band = outer - inner;
+    final rect = Rect.fromCircle(center: c, radius: inner + band / 2);
+    for (final (i, s) in pie.slices.indexed) {
+      if (s.sweepAngle == 0) continue;
+      final picked = i == pie.active;
+      canvas.drawArc(
+        picked
+            ? Rect.fromCircle(center: c, radius: inner + (band + _grow) / 2)
+            : rect,
+        s.startAngle,
+        s.sweepAngle,
+        false,
+        Paint()
+          ..color = inks[i % inks.length]
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = picked ? band + _grow : band,
+      );
     }
     // A hair of the paper between shares.
-    if (values.length > 1) {
-      var at = -math.pi / 2;
-      final c = size.center(Offset.zero);
-      final outer = size.width / 2;
-      final inner = outer - _thick;
-      for (final v in values) {
-        final p = Offset(math.cos(at), math.sin(at));
+    final drawn = pie.slices.where((s) => s.sweepAngle != 0).length;
+    if (drawn > 1) {
+      for (final s in pie.slices) {
+        if (s.sweepAngle == 0) continue;
+        final p = Offset(math.cos(s.startAngle), math.sin(s.startAngle));
         canvas.drawLine(
           c + p * (inner - 1),
-          c + p * (outer + 1),
+          c + p * (outer + _grow + 1),
           Paint()
             ..color = paper
             ..strokeWidth = 2,
         );
-        at += v / total * 2 * math.pi;
       }
+    }
+    if (focused) {
+      final rule = Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1;
+      canvas
+        ..drawCircle(c, outer + _grow + 2, rule)
+        ..drawCircle(c, outer + _grow + 5, rule);
     }
   }
 
   static const double _thick = 18;
 
+  // How far the picked share's arc stands out past the ring.
+  static const double _grow = 3;
+
+  // The room round the ring for the picked arc and the focus's rule.
+  static const double _room = _grow + 6;
+
   @override
   bool shouldRepaint(_Ring old) =>
-      old.drawn != drawn || old.paper != paper || old.values != values;
+      old.pie != pie ||
+      !listEquals(old.inks, inks) ||
+      old.ink != ink ||
+      old.paper != paper ||
+      old.focused != focused;
 }
 
 /// A figure's short history (a balance's last 30 days) as one fine line in

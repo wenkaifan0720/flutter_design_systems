@@ -588,7 +588,7 @@ void main() {
           grid: _grid(_dailyGrid),
         ),
         (wide) {
-          expect(_spoken(t), ['Spent per day']);
+          expect(_spoken(t), ['Spent per day', startsWith('1 series, ')]);
           expect(
             _plotSize(t),
             _about(_plot(wide, phone: 132, desk: const Size(712, 236))),
@@ -616,7 +616,7 @@ void main() {
           deskHeight: 268,
         ),
         (wide) {
-          expect(_spoken(t), ['Spent per day']);
+          expect(_spoken(t), ['Spent per day', startsWith('1 series, ')]);
           expect(_plotSize(t), _about(Size(_column(wide), wide ? 268 : 120)));
         },
       );
@@ -643,7 +643,11 @@ void main() {
           ],
         ),
         (wide) {
-          expect(_spoken(t), ['Balance through the month']);
+          // Named, then its values in brief (ui_core's chart's summary).
+          expect(_spoken(t), [
+            'Balance through the month',
+            startsWith('1 series, 28 points'),
+          ]);
           expect(
             _plotSize(t),
             _about(_plot(wide, phone: 196, desk: const Size(712, 300))),
@@ -699,7 +703,8 @@ void main() {
         months: _months,
       ),
       (wide) {
-        expect(_spoken(t), ['By month']);
+        // Named, then its values in brief (ui_core's chart's summary).
+        expect(_spoken(t), ['By month', startsWith('1 series, 12 points')]);
         expect(
           _plotSize(t),
           _about(_plot(wide, phone: 164, desk: const Size(712, 240))),

@@ -9,6 +9,7 @@ import '../../parts/engraving.dart';
 import '../../parts/plot.dart';
 import '../../localizations.dart';
 import '../gauge/gauge.dart';
+import '../pressable/pressable.dart' show LedgerFocusRing;
 import '../../theme.dart';
 import '../../parts/content.dart';
 import '../../style.dart';
@@ -289,7 +290,7 @@ String _rulerDay(BuildContext context, DateTime month, int day) {
 class _WithRuler extends StatelessWidget {
   const _WithRuler({required this.plot, required this.ruler});
 
-  final LedgerPlot plot;
+  final Widget plot;
   final List<LedgerRulerMark> Function(double width, bool wide) ruler;
 
   @override
@@ -301,15 +302,173 @@ class _WithRuler extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           plot,
-          LedgerDayRulerLabels(
-            marks: ruler(box.maxWidth, wide),
-            width: box.maxWidth,
+          // The chart says its days itself, as it is stepped through.
+          ExcludeSemantics(
+            child: LedgerDayRulerLabels(
+              marks: ruler(box.maxWidth, wide),
+              width: box.maxWidth,
+            ),
           ),
         ],
       ),
     );
   }
 }
+
+/// A figure as a chart's picked point reads it: whole, or to two places,
+/// in the reader's digits.
+String _figure(BuildContext context, double v) {
+  final words = RawWidgetsLocalizations.of(context);
+  return v == v.roundToDouble()
+      ? words.formatDecimal(v.toInt())
+      : words.formatDecimal(v, fractionDigits: 2);
+}
+
+/// A Ledger plot stood in ui_core's chart, which picks a point (a pointer,
+/// a finger, the arrow keys once focused) and says the chart's [label], its
+/// [summary] and each value picked to a screen reader. The plot reads left
+/// to right in any page, as [LedgerPlot] draws it, so the chart picks and
+/// steps left to right too. [draw] draws it with the point picked; [inset]
+/// is the plot's room round the first and last points, at its size; its
+/// focus is [focusNode], whose rule [_FocusRuled] draws under the chart.
+Widget _pickable(
+  BuildContext context, {
+  required String label,
+  required String? summary,
+  required List<double> values,
+  required RawChartXAxis xAxis,
+  required double phoneAspect,
+  required double deskAspect,
+  required double? height,
+  required EdgeInsets Function(Size size, bool wide) inset,
+  required LedgerPlotParts Function(Size size, bool wide, int? picked) draw,
+  required FocusNode focusNode,
+  double firstX = 0,
+  List<String>? categories,
+  String Function(double x)? formatX,
+}) {
+  final wide = LedgerLayout.isWide(context);
+  final page = Directionality.of(context);
+  return LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth.isFinite ? box.maxWidth : _plotFallbackWidth;
+      final h = height ?? w * (wide ? deskAspect : phoneAspect);
+      final size = Size(w, h);
+      return SizedBox(
+        width: w,
+        height: h,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: RawChart(
+            semanticLabel: label,
+            semanticSummary: summary,
+            series: [
+              RawChartSeries(
+                label: label,
+                points: [
+                  for (var i = 0; i < values.length; i++)
+                    RawChartPoint(firstX + i, values[i]),
+                ],
+              ),
+            ],
+            xAxis: xAxis,
+            categories: categories,
+            yIncludesZero: false,
+            formatX: formatX,
+            formatY: (v) => _figure(context, v),
+            padding: inset(size, wide),
+            focusNode: focusNode,
+            builder: (context, chart) => Directionality(
+              textDirection: page,
+              child: LedgerPlot(
+                phoneAspect: phoneAspect,
+                deskAspect: deskAspect,
+                height: h,
+                draw: (size, wide) => draw(size, wide, chart.active?.index),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A day of [month] as a screen reader hears a picked point's ("Oct 8").
+String Function(double x) _dayWords(BuildContext context, DateTime month) =>
+    (x) =>
+        RawWidgetsLocalizations.of(context)
+            .formatShortMonthDay(DateTime(month.year, month.month, x.round()));
+
+/// A month plot's room round its first day's point and its last's: the
+/// days stand [x] across the plot before its scale's [gutter].
+EdgeInsets _dayInset(Size size, double gutter, int days, int count) {
+  final wp = size.width - gutter;
+  return EdgeInsets.only(
+    left: wp / days,
+    right: math.max(0, size.width - count / days * wp),
+  );
+}
+
+/// A picked point as the engraving marks it: an ink ring, wider than a
+/// month's, and a dashed drop to the base line [yb].
+void _pickedPoint(Canvas c, Offset p, double yb, Color ink, Color paper) {
+  ledgerDrop(c, p, Offset(p.dx, yb), ink, width: .8);
+  ledgerRing(c, p, ink, paper, radius: 3.6, width: 1.5);
+}
+
+/// A chart whose focus, while it shows after a key, is Ledger's double rule
+/// under the whole of it (its plot and the keys or ruler under the plot):
+/// [builder] gives the chart the node to focus.
+class _FocusRuled extends StatefulWidget {
+  const _FocusRuled({required this.builder});
+
+  final Widget Function(BuildContext context, FocusNode node) builder;
+
+  @override
+  State<_FocusRuled> createState() => _FocusRuledState();
+}
+
+class _FocusRuledState extends State<_FocusRuled> {
+  final FocusNode _node = FocusNode(debugLabel: 'Ledger chart');
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _node.addListener(_update);
+    FocusManager.instance.addHighlightModeListener(_mode);
+  }
+
+  void _mode(FocusHighlightMode _) => _update();
+
+  void _update() {
+    final shown =
+        _node.hasFocus &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    if (shown != _shown && mounted) setState(() => _shown = shown);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_mode);
+    _node
+      ..removeListener(_update)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LedgerFocusRing(
+    borderRadius: BorderRadius.zero,
+    color: context.ledgerTheme.textPrimary,
+    shown: _shown,
+    child: widget.builder(context, _node),
+  );
+}
+
+// A plot's width with no bound, as LedgerPlot takes it.
+const double _plotFallbackWidth = 342;
 
 /// The net worth over a year of month ends (`art.net_worth`): an engraved
 /// area under the dark line, each month ringed, today's point green with
@@ -414,29 +573,49 @@ class LedgerNetWorthChart extends StatelessWidget {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
     final s = wide ? _desk : _phone;
-    final plot = LedgerPlot(
-      phoneAspect: _phone.h / _phone.w,
-      deskAspect: _desk.h / _desk.w,
-      height: height,
-      draw: (size, wide) => _draw(t, size, wide ? _desk : _phone),
-    );
-    return Semantics(
-      label: (semanticLabel ?? LedgerLocalizations.of(context).netWorthChart),
-      value: ledgerTextOf(endLabel),
-      excludeSemantics: true,
-      child: Column(
+    return _FocusRuled(
+      builder: (context, node) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          plot,
+          _pickable(
+            context,
+            focusNode: node,
+            label:
+                semanticLabel ?? LedgerLocalizations.of(context).netWorthChart,
+            summary: ledgerTextOf(endLabel),
+            values: values,
+            xAxis: RawChartXAxis.band,
+            categories: months?.length == values.length ? months : null,
+            phoneAspect: _phone.h / _phone.w,
+            deskAspect: _desk.h / _desk.w,
+            height: height,
+            // The points stand in the slots before the scale's gutter.
+            inset: (size, wide) =>
+                EdgeInsets.only(right: (wide ? _desk : _phone).gut),
+            draw: (size, wide, picked) =>
+                _draw(context, t, size, wide ? _desk : _phone, picked),
+          ),
           if (months case final keys?)
-            _PointKeys(keys: keys, gutter: s.gut, now: keys.length - 1),
+            ExcludeSemantics(
+              child: _PointKeys(
+                keys: keys,
+                gutter: s.gut,
+                now: keys.length - 1,
+              ),
+            ),
         ],
       ),
     );
   }
 
-  LedgerPlotParts _draw(LedgerThemeData t, Size size, _Spec s) {
+  LedgerPlotParts _draw(
+    BuildContext context,
+    LedgerThemeData t,
+    Size size,
+    _Spec s,
+    int? picked,
+  ) {
     final w = size.width, h = size.height;
     const top = 6.0;
     final wp = w - s.gut, yb = h - 5.5;
@@ -463,6 +642,8 @@ class LedgerNetWorthChart extends StatelessWidget {
           Offset(w, h - 1.5),
           ledgerStroke(ink, .6),
         ),
+      if (picked case final i? when i < pts.length - 1)
+        (c) => _pickedPoint(c, pts[i], yb, ink, paper),
     ];
     final wide = s.w == _desk.w;
     return (
@@ -471,6 +652,8 @@ class LedgerNetWorthChart extends StatelessWidget {
         for (final g in [...grid]..sort((a, b) => b.value.compareTo(a.value)))
           _scaleLabel(t, wide, y(g.value), Text(g.label)),
         _pointLabel(t, last, endLabel),
+        if (picked case final i? when i < pts.length - 1)
+          _pointLabel(t, pts[i], Text(_figure(context, values[i]))),
       ],
     );
   }
@@ -641,16 +824,28 @@ class LedgerCumulativeChart extends StatelessWidget {
   Widget _chart(BuildContext context) {
     final t = context.ledgerTheme;
     final today = cumulative.length;
-    return Semantics(
-      label: (semanticLabel ?? LedgerLocalizations.of(context).cumulativeChart),
-      value: ledgerTextOf(budgetLabel),
-      excludeSemantics: true,
-      child: _WithRuler(
-        plot: LedgerPlot(
+    return _FocusRuled(
+      builder: (context, node) => _WithRuler(
+        plot: _pickable(
+          context,
+          focusNode: node,
+          label:
+              semanticLabel ?? LedgerLocalizations.of(context).cumulativeChart,
+          summary: ledgerTextOf(budgetLabel),
+          values: cumulative,
+          xAxis: RawChartXAxis.linear,
+          firstX: 1,
+          formatX: _dayWords(context, month),
           phoneAspect: _phone.h / _phone.w,
           deskAspect: _desk.h / _desk.w,
           height: height,
-          draw: (size, wide) => _draw(t, size, wide),
+          inset: (size, wide) => _dayInset(
+            size,
+            (wide ? _desk : _phone).gut,
+            days,
+            cumulative.length,
+          ),
+          draw: (size, wide, picked) => _draw(context, t, size, wide, picked),
         ),
         ruler: (width, wide) {
           final wp = width - (wide ? _desk : _phone).gut;
@@ -667,7 +862,13 @@ class LedgerCumulativeChart extends StatelessWidget {
     );
   }
 
-  LedgerPlotParts _draw(LedgerThemeData t, Size size, bool wide) {
+  LedgerPlotParts _draw(
+    BuildContext context,
+    LedgerThemeData t,
+    Size size,
+    bool wide,
+    int? picked,
+  ) {
     final s = wide ? _desk : _phone;
     final w = size.width, h = size.height;
     const top = 4.0;
@@ -721,8 +922,12 @@ class LedgerCumulativeChart extends StatelessWidget {
       (c) => ledgerRing(c, first, ink, paper, radius: 2.6),
       (c) => c.drawLine(Offset(0, yb), Offset(wp, yb), ledgerStroke(ink, 1)),
       (c) => ledgerRulerTicks(c, x, yb, days, today, ink),
+      if (picked case final i? when i < cumulative.length)
+        (c) => _pickedPoint(c, pts[i + 1], yb, ink, paper),
     ];
     final labels = [
+      if (picked case final i? when i < cumulative.length)
+        _pointLabel(t, pts[i + 1], Text(_figure(context, cumulative[i]))),
       for (final g in [...grid]..sort((a, b) => b.value.compareTo(a.value)))
         _scaleLabel(t, wide, y(g.value), Text(g.label)),
       _budgetLabel(t, wide, y(budget) - 3, budgetLabel),
@@ -873,15 +1078,29 @@ class LedgerDayBars extends StatelessWidget {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
     final today = values.length;
-    return Semantics(
-      label: (semanticLabel ?? LedgerLocalizations.of(context).dayBars),
-      excludeSemantics: true,
-      child: _WithRuler(
-        plot: LedgerPlot(
+    return _FocusRuled(
+      builder: (context, node) => _WithRuler(
+        plot: _pickable(
+          context,
+          focusNode: node,
+          label: semanticLabel ?? LedgerLocalizations.of(context).dayBars,
+          summary: null,
+          values: values,
+          xAxis: RawChartXAxis.linear,
+          firstX: 1,
+          formatX: _dayWords(context, month),
           phoneAspect: _phone.h / _phone.w,
           deskAspect: _desk.h / _desk.w,
           height: wide ? deskHeight : height,
-          draw: (size, wide) => _draw(t, size, wide),
+          // Each day's bar stands in the middle of its slot.
+          inset: (size, wide) {
+            final slot = (size.width - (wide ? _desk : _phone).gut) / days;
+            return EdgeInsets.only(
+              left: slot / 2,
+              right: math.max(0, size.width - (values.length - .5) * slot),
+            );
+          },
+          draw: (size, wide, picked) => _draw(context, t, size, wide, picked),
         ),
         ruler: (width, wide) {
           final slot = (width - (wide ? _desk : _phone).gut) / days;
@@ -898,7 +1117,13 @@ class LedgerDayBars extends StatelessWidget {
     );
   }
 
-  LedgerPlotParts _draw(LedgerThemeData t, Size size, bool wide) {
+  LedgerPlotParts _draw(
+    BuildContext context,
+    LedgerThemeData t,
+    Size size,
+    bool wide,
+    int? picked,
+  ) {
     final s = wide ? _desk : _phone;
     final w = size.width, h = size.height;
     const top = 6.0;
@@ -955,12 +1180,20 @@ class LedgerDayBars extends StatelessWidget {
       if (yb - top0 < 1.2) top0 = yb - 1.2;
       final bar = Rect.fromLTRB(x0, top0, x1, yb);
       final hatch = ledgerHatchRect(x0, top0, x1, yb, s.hatch);
-      ops
-        ..add(
-          (c) =>
-              c.drawPath(hatch, ledgerStroke(ledgerWithOpacity(color, .6), .6)),
-        )
-        ..add((c) => c.drawRect(bar, ledgerStroke(color, .75)));
+      if (i == picked) {
+        // The picked day solid, its figure over it.
+        ops.add((c) => c.drawRect(bar, Paint()..color = color));
+        labels.add(_markLabel(t, cx, top0 - 2, _figure(context, v)));
+      } else {
+        ops
+          ..add(
+            (c) => c.drawPath(
+              hatch,
+              ledgerStroke(ledgerWithOpacity(color, .6), .6),
+            ),
+          )
+          ..add((c) => c.drawRect(bar, ledgerStroke(color, .75)));
+      }
       if (cap != null && v > cap!) {
         final yk = top + 14;
         for (final dy in const [0.0, 4.5]) {
@@ -1149,16 +1382,23 @@ class LedgerMonthLine extends StatelessWidget {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
     final today = values.length;
-    return Semantics(
-      label: (semanticLabel ?? LedgerLocalizations.of(context).monthLine),
-      value: ledgerTextOf(endLabel),
-      excludeSemantics: true,
-      child: _WithRuler(
-        plot: LedgerPlot(
+    return _FocusRuled(
+      builder: (context, node) => _WithRuler(
+        plot: _pickable(
+          context,
+          focusNode: node,
+          label: semanticLabel ?? LedgerLocalizations.of(context).monthLine,
+          summary: ledgerTextOf(endLabel),
+          values: values,
+          xAxis: RawChartXAxis.linear,
+          firstX: 1,
+          formatX: _dayWords(context, month),
           phoneAspect: _phone.h / _phone.w,
           deskAspect: _desk.h / _desk.w,
           height: wide ? deskHeight : height,
-          draw: (size, wide) => _draw(t, size, wide),
+          inset: (size, wide) =>
+              _dayInset(size, (wide ? _desk : _phone).gut, days, values.length),
+          draw: (size, wide, picked) => _draw(context, t, size, wide, picked),
         ),
         ruler: (width, wide) {
           final wp = width - (wide ? _desk : _phone).gut;
@@ -1175,7 +1415,13 @@ class LedgerMonthLine extends StatelessWidget {
     );
   }
 
-  LedgerPlotParts _draw(LedgerThemeData t, Size size, bool wide) {
+  LedgerPlotParts _draw(
+    BuildContext context,
+    LedgerThemeData t,
+    Size size,
+    bool wide,
+    int? picked,
+  ) {
     final s = wide ? _desk : _phone;
     final w = size.width, h = size.height;
     const top = 10.0;
@@ -1221,6 +1467,14 @@ class LedgerMonthLine extends StatelessWidget {
         (c) => c.drawLine(Offset(0, yb), Offset(wp, yb), ledgerStroke(ink, 1)),
       )
       ..add((c) => ledgerRulerTicks(c, x, yb, days, today, ink));
+    // A picked day's point, ringed and dropped, its figure beside it (the
+    // last one's words are the end's own, when it has them).
+    if (picked case final i?
+        when i < values.length &&
+            !(i == values.length - 1 && endLabel != null)) {
+      ops.add((c) => _pickedPoint(c, pts[i + 1], yb, ink, paper));
+      labels.add(_pointLabel(t, pts[i + 1], Text(_figure(context, values[i]))));
+    }
     for (final g in [...grid]..sort((a, b) => b.value.compareTo(a.value))) {
       labels.add(_scaleLabel(t, wide, y(g.value), Text(g.label)));
     }
@@ -1366,27 +1620,41 @@ class LedgerMonthBars extends StatelessWidget {
       "the bracket's first and last are bars, in order",
     );
     final t = context.ledgerTheme;
-    return Semantics(
-      label: (semanticLabel ?? LedgerLocalizations.of(context).monthBars),
-      excludeSemantics: true,
-      child: Column(
+    return _FocusRuled(
+      builder: (context, node) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          LedgerPlot(
+          _pickable(
+            context,
+            focusNode: node,
+            label: semanticLabel ?? LedgerLocalizations.of(context).monthBars,
+            summary: null,
+            values: values,
+            xAxis: RawChartXAxis.band,
+            categories: months?.length == values.length ? months : null,
             phoneAspect: _phone.h / _phone.w,
             deskAspect: _desk.h / _desk.w,
             height: height,
-            draw: (size, wide) => _draw(t, size, wide),
+            inset: (size, wide) => EdgeInsets.zero,
+            draw: (size, wide, picked) => _draw(context, t, size, wide, picked),
           ),
           if (months case final keys?)
-            LedgerMonthKeys(keys: keys, now: keys.length - 1),
+            ExcludeSemantics(
+              child: LedgerMonthKeys(keys: keys, now: keys.length - 1),
+            ),
         ],
       ),
     );
   }
 
-  LedgerPlotParts _draw(LedgerThemeData t, Size size, bool wide) {
+  LedgerPlotParts _draw(
+    BuildContext context,
+    LedgerThemeData t,
+    Size size,
+    bool wide,
+    int? picked,
+  ) {
     final s = wide ? _desk : _phone;
     final w = size.width, h = size.height;
     final n = values.length;
@@ -1401,7 +1669,8 @@ class LedgerMonthBars extends StatelessWidget {
     for (var i = 0; i < n; i++) {
       final x0 = cx(i) - bw / 2, y0 = y(values[i]);
       final bar = Rect.fromLTRB(x0, y0, x0 + bw, yb);
-      if (i == n - 1) {
+      // The latest, and the one picked, solid; the rest engraved.
+      if (i == n - 1 || i == picked) {
         ops.add((c) => c.drawRect(bar, Paint()..color = color));
       } else {
         final hatch = ledgerHatchRect(x0, y0, x0 + bw, yb, s.hatch);
@@ -1447,6 +1716,12 @@ class LedgerMonthBars extends StatelessWidget {
         i == n - 1
             ? _markLabel(t, cx(i) + bw / 2, y(values[i]) - 2, m.text, end: true)
             : _markLabel(t, cx(i), y(values[i]) - 2, m.text),
+      );
+    }
+    // The picked bar's figure over it, unless a mark already words it.
+    if (picked case final i? when i < n && marks.every((m) => m.day != i)) {
+      labels.add(
+        _markLabel(t, cx(i), y(values[i]) - 2, _figure(context, values[i])),
       );
     }
     ops.add((c) => ledgerDoubleRule(c, yb + 3, 0, w, ink));
