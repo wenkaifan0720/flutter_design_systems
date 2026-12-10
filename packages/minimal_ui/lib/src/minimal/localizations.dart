@@ -237,6 +237,11 @@ abstract class MinimalLocalizations {
   String get sort => 'sort';
 
   /// A stat's change as a screen reader says it: "up 12%", "down 3".
+  @Deprecated(
+    "MinimalStat says its change in ui_core's words: "
+    'RawWidgetsLocalizations.statIncreaseLabel and statDecreaseLabel. '
+    'Deprecated in 5.2.0.',
+  )
   String trend(String change, {required bool up}) =>
       '${up ? 'up' : 'down'} $change';
 

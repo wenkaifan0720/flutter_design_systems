@@ -87,6 +87,7 @@ export 'minimal/components/sign_in.dart';
 export 'minimal/components/slider.dart';
 export 'minimal/components/split_button.dart';
 export 'minimal/components/stat.dart';
+export 'minimal/components/message_bubble.dart';
 export 'minimal/components/states.dart';
 export 'minimal/components/status.dart';
 export 'minimal/components/stepper.dart';

@@ -11,7 +11,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../helpers/styled.dart';
 import '../component_themes.dart';
-import '../localizations.dart';
 import '../shapes.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
@@ -54,6 +53,9 @@ class MinimalStat extends StatelessWidget {
     this.icon,
     this.tone,
     this.spark,
+    this.valueParts,
+    this.footnote,
+    this.historySummary,
     this.large = false,
     this.weight = 1,
     this.selected = false,
@@ -92,6 +94,18 @@ class MinimalStat extends StatelessWidget {
 
   /// A series drawn as a sparkline under the figure, in the delta's colour.
   final List<double>? spark;
+
+  /// The figure in parts, so a unit prints smaller and quieter on the
+  /// figure's baseline (`15h 45m` as `15`, `h`, ` 45`, `m`); null prints
+  /// [value] as one run. A screen reader hears [value].
+  final List<RawStatValuePart>? valueParts;
+
+  /// A line under the figure, read last (`Updated 5 min ago`).
+  final String? footnote;
+
+  /// [spark] in one phrase (`rising for 6 weeks`), heard in place of the
+  /// sparkline, which a screen reader skips.
+  final String? historySummary;
 
   /// Prints a tile's value at the giant step, for the one figure a screen
   /// leads with.
@@ -209,23 +223,102 @@ class MinimalStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final place = _JoinedScope.of(context);
-    return place != null ? _cell(context, place) : _tile(context);
+    final signed = delta;
+    // One node: the label, then the figure, its change, the comparison, the
+    // sparkline's phrase and the footnote, in the reader's words.
+    final stat = RawStat(
+      label: label,
+      value: value,
+      valueParts: valueParts,
+      change: signed == null ? null : magnitude(signed),
+      trend: signed == null
+          ? null
+          : deltaUp
+          ? RawStatTrend.up
+          : RawStatTrend.down,
+      // deltaGood owns the colour: a rise is good unless it says otherwise.
+      increaseIsPositive: (deltaGood ?? deltaUp) == deltaUp,
+      comparison: detail,
+      footnote: footnote,
+      history: spark,
+      historySummary: historySummary,
+      builder: (context, d) =>
+          place != null ? _cell(context, place, d) : _tile(context, d),
+    );
+    final tap = onPressed;
+    if (tap == null) {
+      return MergeSemantics(
+        child: Semantics(selected: selected ? true : null, child: stat),
+      );
+    }
+    final t = context.minimalTheme;
+    final so = RawStyleOf(
+      [style, t.components.stat],
+      {if (selected) WidgetState.selected},
+    );
+    // The control takes the stat's node: one button that says the label and
+    // the whole sentence.
+    return MinimalPressable(
+      focusNode: focusNode,
+      autofocus: autofocus,
+      onPressed: tap,
+      shape: place == null
+          ? so.outlineOr(t, RawCorner.medium, t.shapes.medium)
+          : null,
+      radius: place == null ? null : 0,
+      style: so.press,
+      selected: selected,
+      child: stat,
+    );
   }
 
-  Widget _tile(BuildContext context) {
+  /// The sentiment's ink for words and glyphs, and its fill for marks.
+  static (Color, Color) _deltaInks(MinimalThemeData t, RawStatDetails d) =>
+      switch (d.sentiment) {
+        RawStatSentiment.positive => (t.successText, t.success),
+        RawStatSentiment.negative => (t.destructiveText, t.destructive),
+        RawStatSentiment.neutral => (t.mutedForeground, t.primary),
+      };
+
+  /// The figure: its parts in one line, a unit smaller and quieter on the
+  /// figure's baseline; the stat's baseline is the figure's.
+  static Widget _figure(
+    MinimalThemeData t,
+    TextStyle style,
+    RawStatDetails d,
+  ) => RawStatValue(
+    child: Text.rich(
+      TextSpan(
+        children: [
+          for (final part in d.valueParts)
+            TextSpan(
+              text: part.text,
+              style: part.isUnit
+                  ? TextStyle(
+                      fontSize: style.fontSize! * 0.6,
+                      letterSpacing: 0,
+                      color: t.mutedForeground,
+                    )
+                  : null,
+            ),
+        ],
+      ),
+      style: style,
+    ),
+  );
+
+  Widget _tile(BuildContext context, RawStatDetails d) {
     final t = context.minimalTheme;
     final so = RawStyleOf(
       [style, t.components.stat],
       {if (selected) WidgetState.selected},
     );
     final face = so.outlineOr(t, RawCorner.medium, t.shapes.medium);
-    final signed = delta;
-    final change = signed == null ? null : magnitude(signed);
-    final good = deltaGood ?? deltaUp;
+    final change = d.change;
     // Words and the arrow glyph take the tone's ink; the sparkline's line
     // is a mark, so it keeps the fill.
-    final deltaColor = good ? t.successText : t.destructiveText;
-    final deltaMark = good ? t.success : t.destructive;
+    final (deltaColor, deltaMark) = _deltaInks(t, d);
+    final foot = d.footnote;
     final valueStyle = large ? t.giant : valueStyleOf(t);
     final note = detail;
     final series = spark;
@@ -267,7 +360,7 @@ class MinimalStat extends StatelessWidget {
           const SizedBox.square(dimension: MinimalSpacing.s4),
           // Whole, at its size: a row too narrow for it stacks its figures
           // rather than shrink one.
-          Text(value, style: _valued(t, valueStyle, so)),
+          _figure(t, _valued(t, valueStyle, so), d),
           if (change != null || note != null) ...[
             const SizedBox.square(dimension: MinimalSpacing.s4),
             Wrap(
@@ -275,26 +368,21 @@ class MinimalStat extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (change != null)
-                  Semantics(
-                    label: MinimalLocalizations.of(context)
-                        .trend(change, up: deltaUp),
-                    excludeSemantics: true,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Mirrored right to left, where time (a
-                        // sparkline's too) runs from the right.
-                        MinimalIcon(
-                          deltaUp
-                              ? LucideIcons.arrowUpRightDir
-                              : LucideIcons.arrowDownRightDir,
-                          size: MinimalIconSize.i14,
-                          color: deltaColor,
-                        ),
-                        const SizedBox.square(dimension: MinimalSpacing.s2),
-                        Text(change, style: t.mono.medium.c(deltaColor)),
-                      ],
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Mirrored right to left, where time (a
+                      // sparkline's too) runs from the right.
+                      MinimalIcon(
+                        deltaUp
+                            ? LucideIcons.arrowUpRightDir
+                            : LucideIcons.arrowDownRightDir,
+                        size: MinimalIconSize.i14,
+                        color: deltaColor,
+                      ),
+                      const SizedBox.square(dimension: MinimalSpacing.s2),
+                      Text(change, style: t.mono.medium.c(deltaColor)),
+                    ],
                   ),
                 if (note != null) Text(note, style: t.caption),
               ],
@@ -308,40 +396,26 @@ class MinimalStat extends StatelessWidget {
               color: change != null ? deltaMark : t.primary,
             ),
           ],
+          if (foot != null) ...[
+            const SizedBox.square(dimension: MinimalSpacing.s8),
+            Text(foot, style: t.caption),
+          ],
         ],
       ),
     );
 
-    final tap = onPressed;
-    if (tap == null) {
-      return MergeSemantics(
-        child: Semantics(selected: selected ? true : null, child: tile),
-      );
-    }
-    return MinimalPressable(
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: tap,
-      shape: face,
-      style: so.press,
-      selected: selected,
-      child: tile,
-    );
+    return tile;
   }
 
-  Widget _cell(BuildContext context, _JoinedScope place) {
+  Widget _cell(BuildContext context, _JoinedScope place, RawStatDetails d) {
     final t = context.minimalTheme;
-    final signed = delta;
-    final change = signed == null
-        ? null
-        : '${deltaUp ? '+' : '−'}${magnitude(signed)}';
+    final change = d.signedChange;
     final note = detail;
     final series = spark;
-    final good = deltaGood ?? deltaUp;
+    final foot = d.footnote;
     // The signed figure is words: the tone's ink. The sparkline is a mark
     // and keeps the fill.
-    final deltaColor = good ? t.successText : t.destructiveText;
-    final deltaMark = good ? t.success : t.destructive;
+    final (deltaColor, deltaMark) = _deltaInks(t, d);
     final so = RawStyleOf(
       [style, t.components.stat],
       {if (selected) WidgetState.selected},
@@ -358,13 +432,10 @@ class MinimalStat extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox.square(dimension: MinimalSpacing.s2),
-          Text(
-            value,
-            style: _valued(
-              t,
-              valueStyleOf(t, joined: true).c(t.foreground),
-              so,
-            ),
+          _figure(
+            t,
+            _valued(t, valueStyleOf(t, joined: true).c(t.foreground), so),
+            d,
           ),
           if (change != null || note != null)
             Text.rich(
@@ -396,6 +467,13 @@ class MinimalStat extends StatelessWidget {
               color: change != null ? deltaMark : t.primary,
             ),
           ],
+          if (foot != null)
+            Text(
+              foot,
+              style: t.caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
         ],
       ),
     );
@@ -415,21 +493,7 @@ class MinimalStat extends StatelessWidget {
             ),
             child: cell,
           );
-    final tap = onPressed;
-    if (tap == null) {
-      return MergeSemantics(
-        child: Semantics(selected: selected ? true : null, child: body),
-      );
-    }
-    return MinimalPressable(
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: tap,
-      radius: 0,
-      style: so.press,
-      selected: selected,
-      child: body,
-    );
+    return body;
   }
 
   /// [style] in [tone]'s foreground, or as it is with no tone.
@@ -454,6 +518,17 @@ class MinimalStat extends StatelessWidget {
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(EnumProperty<MinimalTone>('tone', tone, defaultValue: null))
       ..add(IterableProperty<double>('spark', spark, defaultValue: null))
+      ..add(
+        IterableProperty<RawStatValuePart>(
+          'valueParts',
+          valueParts,
+          defaultValue: null,
+        ),
+      )
+      ..add(StringProperty('footnote', footnote, defaultValue: null))
+      ..add(
+        StringProperty('historySummary', historySummary, defaultValue: null),
+      )
       ..add(FlagProperty('large', value: large, ifTrue: 'large'))
       ..add(DoubleProperty('weight', weight, defaultValue: 1))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))

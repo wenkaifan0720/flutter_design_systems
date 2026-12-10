@@ -2,9 +2,13 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import 'buttons.dart';
+import 'chart.dart';
 import '../parts/styled_content.dart';
 import '../parts/part_style.dart';
 import '../component_themes.dart';
@@ -440,6 +444,12 @@ class ExpressiveStat extends StatelessWidget {
     this.size = ExpressiveStatSize.medium,
     this.emphasized = false,
     this.crossAxisAlignment = CrossAxisAlignment.start,
+    this.unit,
+    this.change,
+    this.increaseIsPositive = true,
+    this.footnote,
+    this.history,
+    this.historySummary,
     this.style,
     super.key,
   });
@@ -483,6 +493,32 @@ class ExpressiveStat extends StatelessWidget {
   /// How the lines align: start, or centred in a dial or a tile.
   final CrossAxisAlignment crossAxisAlignment;
 
+  /// A unit after the number, with any space it takes (`' h'`, `'%'`):
+  /// smaller and quieter, on the number's baseline. A screen reader hears it
+  /// with the number.
+  final String? unit;
+
+  /// The change's magnitude (`'12%'`), signed by [trend] before
+  /// [supporting] and said in words ("up 12%"); null leaves [supporting]
+  /// the whole line, as before.
+  final String? change;
+
+  /// Whether a rise is good news: with a [change], the line takes `primary`
+  /// when the news is good and `error` when it is bad (a fall in latency is
+  /// good: set false). Without one, [trend] colours the line.
+  final bool increaseIsPositive;
+
+  /// A line under everything, read last (`'Updated 5 min ago'`).
+  final String? footnote;
+
+  /// The figure over time, oldest first, the last now: a sparkline under the
+  /// number, which a screen reader skips.
+  final List<double>? history;
+
+  /// [history] in one phrase (`'rising for 6 weeks'`), heard in place of
+  /// the sparkline.
+  final String? historySummary;
+
   @override
   Widget build(BuildContext context) {
     final theme = context.expressiveTheme;
@@ -490,11 +526,6 @@ class ExpressiveStat extends StatelessWidget {
     final quiet = colors.onSurfaceVariant;
     final glyph = icon;
     final line = supporting;
-    final trendColor = switch (trend) {
-      ExpressiveTrend.up => colors.primary,
-      ExpressiveTrend.down => colors.error,
-      ExpressiveTrend.flat || null => quiet,
-    };
     final trendGlyph = switch (trend) {
       ExpressiveTrend.up => ExpressiveSymbols.trendingUp,
       ExpressiveTrend.down => ExpressiveSymbols.trendingDown,
@@ -512,15 +543,52 @@ class ExpressiveStat extends StatelessWidget {
       );
     }
 
-    return Semantics(
-      container: true,
-      label: <String>[
-        ?expressiveChildText(label),
-        rendered,
-        ?expressiveChildText(line),
-      ].join(', '),
-      child: ExcludeSemantics(
-        child: framed(
+    final rawTrend = switch (trend) {
+      ExpressiveTrend.up => RawStatTrend.up,
+      ExpressiveTrend.down => RawStatTrend.down,
+      ExpressiveTrend.flat => RawStatTrend.flat,
+      null => null,
+    };
+    final measure = unit;
+    // One node: the label, then the number, its change, the line, the
+    // sparkline's phrase and the footnote, in the reader's words.
+    return RawStat(
+      label: expressiveChildText(label) ?? '',
+      value: measure == null ? rendered : '$rendered$measure',
+      valueParts: measure == null
+          ? null
+          : [RawStatValuePart(rendered), RawStatValuePart.unit(measure)],
+      change: rawTrend == null ? null : change,
+      trend: rawTrend,
+      increaseIsPositive: increaseIsPositive,
+      comparison: expressiveChildText(line),
+      footnote: footnote,
+      history: history,
+      historySummary: historySummary,
+      builder: (context, d) {
+        // With a change the news colours the line; without one, the
+        // direction does, as Material's trend glyphs read.
+        final trendColor = d.change != null
+            ? switch (d.sentiment) {
+                RawStatSentiment.positive => colors.primary,
+                RawStatSentiment.negative => colors.error,
+                RawStatSentiment.neutral => quiet,
+              }
+            : switch (trend) {
+                ExpressiveTrend.up => colors.primary,
+                ExpressiveTrend.down => colors.error,
+                ExpressiveTrend.flat || null => quiet,
+              };
+        final numberStyle = own.text(
+          theme.type.of(
+            expressiveTypeKeyOf(size.role, size.size, emphasized: emphasized),
+          ),
+          color: colors.onSurface,
+        );
+        final signed = d.signedChange;
+        final series = d.history;
+        final foot = d.footnote;
+        return framed(
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: crossAxisAlignment,
@@ -547,22 +615,29 @@ class ExpressiveStat extends StatelessWidget {
                   ),
                 ],
               ),
-              ExpressiveCounter(
-                value,
-                style: own.text(
-                  theme.type.of(
-                    expressiveTypeKeyOf(
-                      size.role,
-                      size.size,
-                      emphasized: emphasized,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: <Widget>[
+                  Flexible(
+                    child: RawStatValue(
+                      child: ExpressiveCounter(
+                        value,
+                        style: numberStyle,
+                        format: format,
+                        fractionDigits: fractionDigits,
+                      ),
                     ),
                   ),
-                  color: colors.onSurface,
-                ),
-                format: format,
-                fractionDigits: fractionDigits,
+                  if (measure != null)
+                    Text(
+                      measure,
+                      style: theme.type.titleMedium.copyWith(color: quiet),
+                    ),
+                ],
               ),
-              if (line != null)
+              if (line != null || signed != null)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: ExpressiveSpacing.s4,
@@ -574,22 +649,43 @@ class ExpressiveStat extends StatelessWidget {
                         opticalSize: ExpressiveIconSize.small.dimension,
                         color: trendColor,
                       ),
-                    Flexible(
-                      child: expressiveTextChild(
-                        line,
-                        style: theme.type.bodyMedium.copyWith(
+                    if (signed != null)
+                      Text(
+                        signed,
+                        style: theme.type.labelLarge.copyWith(
                           color: trendColor,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
+                    if (line != null)
+                      Flexible(
+                        child: expressiveTextChild(
+                          line,
+                          style: theme.type.bodyMedium.copyWith(
+                            color: signed != null ? quiet : trendColor,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                   ],
                 ),
+              if (series.length > 1)
+                SizedBox(
+                  width: 120,
+                  child: ExpressiveSparkline(
+                    points: <ExpressiveChartPoint>[
+                      for (var i = 0; i < series.length; i++)
+                        ExpressiveChartPoint('${i + 1}', series[i]),
+                    ],
+                    color: signed != null ? trendColor : colors.primary,
+                  ),
+                ),
+              if (foot != null)
+                Text(foot, style: theme.type.bodySmall.copyWith(color: quiet)),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -626,6 +722,20 @@ class ExpressiveStat extends StatelessWidget {
           crossAxisAlignment,
           defaultValue: CrossAxisAlignment.start,
         ),
+      )
+      ..add(StringProperty('unit', unit, defaultValue: null))
+      ..add(StringProperty('change', change, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'increaseIsPositive',
+          value: increaseIsPositive,
+          ifFalse: 'increase is bad news',
+        ),
+      )
+      ..add(StringProperty('footnote', footnote, defaultValue: null))
+      ..add(IterableProperty<double>('history', history, defaultValue: null))
+      ..add(
+        StringProperty('historySummary', historySummary, defaultValue: null),
       )
       ..add(
         DiagnosticsProperty<ExpressiveComponentThemeData?>(
@@ -1082,6 +1192,9 @@ class ExpressiveMessageBubble extends StatelessWidget {
     this.author,
     this.timestamp,
     this.status,
+    this.semanticText,
+    this.time,
+    this.onRetry,
     this.style,
     super.key,
   });
@@ -1112,6 +1225,20 @@ class ExpressiveMessageBubble extends StatelessWidget {
 
   /// What became of an outgoing message, shown under the last of a run.
   final ExpressiveMessageStatus? status;
+
+  /// [text] as words, for the message's one sentence from ui_core's
+  /// [RawChatMessage] ("Ana, On my way, 9:41 AM"; "You, See you at six,
+  /// 9:41 AM, Read"). Null keeps the sentence this bubble says from its own
+  /// words.
+  final String? semanticText;
+
+  /// When it was sent, on the reader's clock, under the last of a run when
+  /// [timestamp] is null.
+  final DateTime? time;
+
+  /// Sends a failed message again: a Try again button under it, and the same
+  /// action for a screen reader.
+  final VoidCallback? onRetry;
 
   bool get _outgoing => side == ExpressiveMessageSide.outgoing;
 
@@ -1154,6 +1281,66 @@ class ExpressiveMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final words = semanticText;
+    if (words != null) {
+      return RawChatMessage(
+        side: _outgoing ? RawChatSide.outgoing : RawChatSide.incoming,
+        text: words,
+        position: switch (position) {
+          ExpressiveMessagePosition.single => RawChatRunPosition.single,
+          ExpressiveMessagePosition.first => RawChatRunPosition.first,
+          ExpressiveMessagePosition.middle => RawChatRunPosition.middle,
+          ExpressiveMessagePosition.last => RawChatRunPosition.last,
+        },
+        sender: expressiveChildText(author),
+        time: time,
+        status: switch (status) {
+          ExpressiveMessageStatus.sending => RawChatStatus.sending,
+          ExpressiveMessageStatus.sent => RawChatStatus.sent,
+          ExpressiveMessageStatus.read => RawChatStatus.read,
+          ExpressiveMessageStatus.failed => RawChatStatus.failed,
+          null => null,
+        },
+        onRetry: onRetry,
+        builder: (context, d) => _drawn(context, d.timeLabel, d.retry),
+      );
+    }
+    final strings = ExpressiveLocalizations.of(context);
+    final state = _outgoing ? status : null;
+    final timeLabel = _timeLabel(context);
+    final retry = state == ExpressiveMessageStatus.failed ? onRetry : null;
+    final spoken = <String>[
+      if (_outgoing) strings.messageFromYou else ?expressiveChildText(author),
+      ?expressiveChildText(text),
+      ?(expressiveChildText(timestamp) ?? timeLabel),
+      if (state != null) _statusText(strings),
+    ].join(', ');
+    return Semantics(
+      container: true,
+      label: spoken,
+      customSemanticsActions: retry == null
+          ? null
+          : {
+              CustomSemanticsAction(
+                label: RawWidgetsLocalizations.of(context).retryButtonLabel,
+              ): retry,
+            },
+      child: ExcludeSemantics(child: _drawn(context, timeLabel, retry)),
+    );
+  }
+
+  /// [time] on the reader's clock, as ui_core's message writes it.
+  String? _timeLabel(BuildContext context) {
+    final at = time;
+    if (at == null) return null;
+    return RawWidgetsLocalizations.of(context).formatTimeOfDay(
+      RawTimeOfDay.fromDateTime(at.toLocal()),
+      alwaysUse24HourFormat:
+          MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false,
+    );
+  }
+
+  Widget _drawn(BuildContext context, String? timeLabel, VoidCallback? retry) {
     final theme = context.expressiveTheme;
     final strings = ExpressiveLocalizations.of(context);
     final colors = theme.colors;
@@ -1161,7 +1348,8 @@ class ExpressiveMessageBubble extends StatelessWidget {
     final ink = _outgoing ? colors.onPrimary : colors.onSurface;
     final quiet = colors.onSurfaceVariant;
     final name = author;
-    final time = timestamp;
+    final Widget? time =
+        timestamp ?? (timeLabel == null ? null : Text(timeLabel));
     final state = _outgoing ? status : null;
     final showMeta = _closesRun && (time != null || state != null);
     final failed = state == ExpressiveMessageStatus.failed;
@@ -1225,7 +1413,8 @@ class ExpressiveMessageBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: ExpressiveSpacing.s4,
               children: <Widget>[
-                if (time != null) expressiveTextChild(time, style: metaStyle),
+                if (time != null)
+                  Flexible(child: expressiveTextChild(time, style: metaStyle)),
                 if (statusGlyph != null)
                   ExpressiveIcon(
                     statusGlyph,
@@ -1236,44 +1425,38 @@ class ExpressiveMessageBubble extends StatelessWidget {
                         ? colors.primary
                         : metaColor,
                   ),
-                if (failed) Text(_statusText(strings), style: metaStyle),
+                if (failed)
+                  Flexible(child: Text(_statusText(strings), style: metaStyle)),
               ],
             ),
           ),
+        if (retry != null)
+          ExpressiveTextButton(
+            onPressed: retry,
+            icon: const Icon(ExpressiveSymbols.refresh),
+            child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
+          ),
       ],
     );
-
-    final spoken = <String>[
-      if (_outgoing) strings.messageFromYou else ?expressiveChildText(name),
-      ?expressiveChildText(text),
-      ?expressiveChildText(time),
-      if (state != null) _statusText(strings),
-    ].join(', ');
 
     return Padding(
       padding: EdgeInsetsDirectional.only(
         bottom: _closesRun ? ExpressiveSpacing.s12 : ExpressiveSpacing.s2,
       ),
-      child: Semantics(
-        container: true,
-        label: spoken,
-        child: ExcludeSemantics(
-          child: Row(
-            children: <Widget>[
-              if (_outgoing) const Spacer(),
-              Flexible(
-                flex: 4,
-                child: Align(
-                  alignment: _outgoing
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.centerStart,
-                  child: column,
-                ),
-              ),
-              if (!_outgoing) const Spacer(),
-            ],
+      child: Row(
+        children: <Widget>[
+          if (_outgoing) const Spacer(),
+          Flexible(
+            flex: 4,
+            child: Align(
+              alignment: _outgoing
+                  ? AlignmentDirectional.centerEnd
+                  : AlignmentDirectional.centerStart,
+              child: column,
+            ),
           ),
-        ),
+          if (!_outgoing) const Spacer(),
+        ],
       ),
     );
   }
@@ -1308,6 +1491,9 @@ class ExpressiveMessageBubble extends StatelessWidget {
           status,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(StringProperty('semanticText', semanticText, defaultValue: null))
+      ..add(DiagnosticsProperty<DateTime>('time', time, defaultValue: null))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry));
   }
 }
