@@ -966,25 +966,41 @@ class _ChartInk extends CustomPainter {
         }
         final point = Offset(x(i), y(value));
         if (bars) {
+          // A drawn block, three fifths of its slot: inked round, cast on
+          // the page by a hard shadow toward the end side. Nought keeps a
+          // stub on the base line, told from a value that is missing.
           final width = math.min(
-            26.0,
-            plot.width / math.max(1, count) * .8 / math.max(1, series.length),
+            44.0,
+            plot.width / math.max(1, count) * .6 / math.max(1, series.length),
           );
           final dx = (si - (series.length - 1) / 2) * width * (rtl ? -1 : 1);
           final rect = Rect.fromLTRB(
             point.dx + dx - width / 2,
-            math.min(point.dy, y(0)),
+            math.min(math.min(point.dy, y(0)), y(0) - 2),
             point.dx + dx + width / 2,
             math.max(point.dy, y(0)),
           );
-          canvas.drawRect(rect, Paint()..color = color);
-          canvas.drawRect(
-            rect,
-            Paint()
-              ..color = i == at ? colors.outline : colors.text
-              ..strokeWidth = i == at ? 2.5 : 1
-              ..style = PaintingStyle.stroke,
-          );
+          final picked = i == at;
+          canvas
+            ..drawRect(
+              rect.shift(Offset(rtl ? -3 : 3, 3)),
+              Paint()..color = colors.outline,
+            )
+            // The bar picked takes the fill to press, alone; in a group
+            // each keeps its colour and takes the heavier contour.
+            ..drawRect(
+              rect,
+              Paint()
+                ..color = picked && series.length == 1 ? colors.primary : color,
+            )
+            ..drawRect(
+              rect.deflate(1.25),
+              Paint()
+                ..color = colors.outline
+                ..strokeWidth = picked && series.length > 1 ? 3.5 : 2.5
+                ..style = PaintingStyle.stroke
+                ..strokeJoin = StrokeJoin.miter,
+            );
         } else {
           if (connected) {
             path.lineTo(point.dx, point.dy);
