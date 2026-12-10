@@ -7,7 +7,6 @@ import 'package:ui_core/ui_core.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -29,6 +28,7 @@ import 'raised.dart';
 import 'slider.dart' show ComicSlider;
 import 'styled.dart';
 import 'theme.dart';
+import 'parts/field_error.dart';
 import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
@@ -159,31 +159,34 @@ Widget _fieldColumn(
     );
     wrong = failureLine?.call(line) ?? line;
   }
-  return Semantics(
-    validationResult: error == null
-        ? SemanticsValidationResult.none
-        : SemanticsValidationResult.invalid,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (label != null) ...[
-          ExcludeSemantics(child: Text(label, style: t.type.title)),
-          const SizedBox(height: ComicSpace.close),
+  // The error reaches the editor inside, which says it is invalid itself (the
+  // textbox, not a wrapper round it), and the frame, which takes the danger
+  // tone.
+  return Builder(
+    builder: (context) => comicFieldTrouble(
+      error: error != null || comicFieldInError(context),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (label != null) ...[
+            ExcludeSemantics(child: Text(label, style: t.type.title)),
+            const SizedBox(height: ComicSpace.close),
+          ],
+          child,
+          if (error != null || helper != null) ...[
+            const SizedBox(height: ComicSpace.close),
+            error == null
+                ? ExcludeSemantics(
+                    child: Text(
+                      helper!,
+                      style: t.type.small.copyWith(color: c.textSecondary),
+                    ),
+                  )
+                : wrong!,
+          ],
         ],
-        child,
-        if (error != null || helper != null) ...[
-          const SizedBox(height: ComicSpace.close),
-          error == null
-              ? ExcludeSemantics(
-                  child: Text(
-                    helper!,
-                    style: t.type.small.copyWith(color: c.textSecondary),
-                  ),
-                )
-              : wrong!,
-        ],
-      ],
+      ),
     ),
   );
 }
@@ -269,6 +272,8 @@ class ComicBareEditor extends StatelessWidget {
           controller: controller,
           focusNode: focusNode,
           enabled: enabled,
+          // In a field in error the textbox itself says it is invalid.
+          isError: comicFieldInError(context),
           onChanged: onChanged,
           onSubmitted: onSubmitted,
           onEditingComplete: onEditingComplete,
@@ -1751,7 +1756,9 @@ class _CalendarDay extends StatelessWidget {
         ? null
         : _DayRule(
             shape: shape,
-            color: c.divider,
+            // In error the month's rules take the danger tone, as a field's
+            // rim does.
+            color: comicFieldInError(context) ? c.tones.danger : c.divider,
             after: column < 6 && day.date.day < last,
             below: day.date.day + 7 <= last,
             direction: Directionality.of(context),
@@ -1913,6 +1920,7 @@ class ComicDateRangePicker extends StatefulWidget {
     required this.lastDate,
     this.value,
     this.onChanged,
+    this.errorText,
     this.months = 1,
     this.currentDate,
     this.firstWeekday = DateTime.monday,
@@ -1938,6 +1946,11 @@ class ComicDateRangePicker extends StatefulWidget {
   /// Hears a whole span; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
+  /// What is wrong, under the month, as a text field shows it: its month takes the danger
+  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
+  /// the same with its own error.
+  final String? errorText;
+
   /// How many months show side by side.
   final int months;
 
@@ -1953,6 +1966,7 @@ class ComicDateRangePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
@@ -2027,31 +2041,36 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
         ? ComicLocalizations.of(context).chooseDate
         : '${(end == null || end.year == span.start.year ? dates.formatShortMonthDay : dates.formatMediumDate)(span.start)} – '
               '${end == null ? '…' : (end.year == span.start.year && end.year == year ? dates.formatShortMonthDay : dates.formatMediumDate)(end)}';
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          liveRegion: true,
-          child: Text(words, style: comicDisplayFor(words, t.type.section)),
-        ),
-        const SizedBox(height: ComicSpace.close),
-        ComicCalendar(
-          style: widget.style,
-          controller: _calendar,
-          months: widget.months,
-          firstWeekday: widget.firstWeekday,
-          onChanged: widget.onChanged == null
-              ? null
-              : (_) {
-                  setState(() {});
-                  final next = _calendar.selectedRange;
-                  if (next != null && next.isComplete) {
-                    widget.onChanged?.call(next);
-                  }
-                },
-        ),
-      ],
+    return comicErrorField(
+      errorText: widget.errorText,
+      enabled: widget.onChanged != null,
+      mergeSemantics: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(words, style: comicDisplayFor(words, t.type.section)),
+          ),
+          const SizedBox(height: ComicSpace.close),
+          ComicCalendar(
+            style: widget.style,
+            controller: _calendar,
+            months: widget.months,
+            firstWeekday: widget.firstWeekday,
+            onChanged: widget.onChanged == null
+                ? null
+                : (_) {
+                    setState(() {});
+                    final next = _calendar.selectedRange;
+                    if (next != null && next.isComplete) {
+                      widget.onChanged?.call(next);
+                    }
+                  },
+          ),
+        ],
+      ),
     );
   }
 }
