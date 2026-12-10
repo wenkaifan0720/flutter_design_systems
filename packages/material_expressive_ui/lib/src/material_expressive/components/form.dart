@@ -183,7 +183,7 @@ class _ExpressiveInputGroupState extends State<ExpressiveInputGroup> {
     return RawInputGroup(
       focusNode: _node,
       enabled: widget.enabled,
-      isError: widget.isError,
+      isError: widget.isError || RawInputDecorator.isErrorOf(context),
       builder: (context, states, child) => ExpressiveFieldFrame(
         states: states,
         style: widget.style,

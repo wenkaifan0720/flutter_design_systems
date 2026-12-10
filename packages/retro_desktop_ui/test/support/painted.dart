@@ -1,6 +1,7 @@
 // What a part paints, and how far a state moves it from rest, measured as the
 // state audit measured it: the share of pixels whose strongest channel moved
 // more than 24 levels (strong) or more than 8 (any), and the largest move.
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -64,3 +65,36 @@ final Matcher showsOnThePart = predicate<PaintedChange>(
   paintedShows,
   'shows (reads at a glance, or 15% of the part moved 10 levels)',
 );
+
+/// The relative luminance of [r], [g], [b] (0-255), as WCAG measures it.
+double paintedLuminance(int r, int g, int b) {
+  double lin(int v) {
+    final c = v / 255;
+    return c <= 0.03928
+        ? c / 12.92
+        : math.pow((c + 0.055) / 1.055, 2.4) as double;
+  }
+
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/// The contrast ratio of two luminances.
+double paintedRatio(double a, double b) =>
+    (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+
+/// The share (percent) of [pixels] (RGBA) that stand at least [ratio] from
+/// [ground]: a part's outline over its ground reads where this is above the
+/// outline's own share of the frame (about 1% for a 1 px edge).
+double paintedShareAt(Uint8List pixels, Color ground, double ratio) {
+  final g = paintedLuminance(
+    (ground.r * 255).round(),
+    (ground.g * 255).round(),
+    (ground.b * 255).round(),
+  );
+  var n = 0;
+  for (var i = 0; i < pixels.length; i += 4) {
+    final l = paintedLuminance(pixels[i], pixels[i + 1], pixels[i + 2]);
+    if (paintedRatio(l, g) >= ratio) n++;
+  }
+  return 100 * n / (pixels.length / 4);
+}

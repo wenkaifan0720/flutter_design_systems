@@ -1756,7 +1756,11 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
         (errorWidget == null ? formError : expressiveChildText(errorWidget));
     final helperWidget = widget.helperText == null ? widget.helper : null;
     final helperWords = widget.helperText ?? expressiveChildText(helperWidget);
-    final isError = errorWords != null || errorWidget != null;
+    // Its own error, or the error of a field round it.
+    final isError =
+        errorWords != null ||
+        errorWidget != null ||
+        RawInputDecorator.isErrorOf(context);
     final focused = _owning;
     final states = <WidgetState>{
       if (!enabled) WidgetState.disabled,
@@ -3165,7 +3169,10 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
       tonal: false,
     );
     final enabled = widget.enabled;
-    final isError = widget.isError || widget.errorText != null;
+    final isError =
+        widget.isError ||
+        widget.errorText != null ||
+        RawInputDecorator.isErrorOf(context);
     final outlined = widget.kind == ExpressiveTextFieldKind.outlined;
     final glyph = theme.type.headlineSmall;
 

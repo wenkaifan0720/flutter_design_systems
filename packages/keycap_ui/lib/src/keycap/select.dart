@@ -189,6 +189,8 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
       ),
     ).height;
     final walls = theme.profile.walls(theme.controlHeight);
+    // The error of a field round it, as its own.
+    final wrongField = RawInputDecorator.isErrorOf(context);
 
     Widget key(RawOverlayAnchor? anchor) {
       final open = anchor?.isOpen ?? false;
@@ -228,12 +230,13 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
           semanticLabel: widget.semanticLabel,
           semanticValue: chosen?.labelText,
           excludeSemantics: true,
+          isError: errorText != null || widget.error != null || wrongField,
           builder: (context, states, _) {
             final layered = RawStyleOf(
               [style, theme.selectStyle],
               {
                 ...states,
-                if (errorText != null || widget.error != null)
+                if (errorText != null || widget.error != null || wrongField)
                   WidgetState.error,
               },
             );
@@ -248,7 +251,7 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
             if (!states.contains(WidgetState.focused) || open) {
               face = face.copyWith(focus: c.focus.withValues(alpha: 0));
             }
-            if ((errorText != null && enabled) ||
+            if (((errorText != null || wrongField) && enabled) ||
                 (layered.states.contains(WidgetState.error) &&
                     (layered.side != null || layered.sideColor != null))) {
               face = face.copyWith(
@@ -466,8 +469,9 @@ class KeycapMenuPanel extends StatelessWidget {
 }
 
 /// One row of an open list: its text on the panel, the [highlighted] row on a
-/// plate of modifier plastic inset in it, the [chosen] row in medium weight
-/// with a tick at its end.
+/// plate inset in it (modifier plastic by day; by night, when the panel is as
+/// dark as a modifier key, alpha plastic, a step lighter than the panel), the
+/// [chosen] row in medium weight with a tick at its end.
 ///
 /// ```dart
 /// KeycapMenuRow(label: const Text('Markdown'), height: 40, chosen: true)
@@ -532,11 +536,7 @@ class KeycapMenuRow extends StatelessWidget {
     );
     final plate =
         (highlighted ? style.overlayColor?.resolve(style.states) : null) ??
-        Color.lerp(
-          c.panel,
-          c.modifier.top,
-          c.brightness == Brightness.light ? 0.42 : 0.9,
-        )!;
+        _menuPlate(c);
     final words =
         style.foregroundColor ??
         (!enabled
@@ -594,6 +594,9 @@ class KeycapMenuRow extends StatelessWidget {
       ),
     );
     const glyph = 18 + KeycapSpacing.medium;
+    // On the night plate a row's end takes a key's hint, which reads on alpha
+    // plastic; by day the two are the same.
+    final muted = highlighted && enabled ? c.hintOnKey : c.textMuted;
     return [
       if (leading != null) ...[
         IconTheme.merge(
@@ -630,10 +633,10 @@ class KeycapMenuRow extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: DefaultTextStyle(
                   style: theme.textTheme.figure.copyWith(
-                    color: enabled ? c.textMuted : c.textDisabled,
+                    color: enabled ? muted : c.textDisabled,
                   ),
                   child: IconTheme.merge(
-                    data: IconThemeData(size: 16, color: c.textMuted),
+                    data: IconThemeData(size: 16, color: muted),
                     child: trailing!,
                   ),
                 ),
@@ -660,6 +663,13 @@ class KeycapMenuRow extends StatelessWidget {
       ..add(FlagProperty('highlighted', value: highlighted, ifTrue: 'lit'));
   }
 }
+
+/// The plate under an open list's highlighted row: modifier plastic by day
+/// (darker than the panel); by night alpha plastic, a step lighter than the
+/// panel, since there the panel is already as light as a modifier key.
+Color _menuPlate(KeycapColors c) => c.brightness == Brightness.light
+    ? Color.lerp(c.panel, c.modifier.top, 0.42)!
+    : Color.lerp(c.panel, c.alpha.top, 0.9)!;
 
 class _SelectList<T> extends StatefulWidget {
   const _SelectList({

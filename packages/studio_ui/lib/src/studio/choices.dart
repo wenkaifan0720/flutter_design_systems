@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -18,6 +19,7 @@ import 'package:ui_core/ui_core.dart';
 import 'component_themes.dart';
 import 'parts/control_light.dart';
 import 'parts/corners.dart';
+import 'parts/field_frame.dart';
 
 import 'surface.dart';
 import 'theme.dart';
@@ -81,31 +83,35 @@ class StudioCheckbox extends StatelessWidget {
   static const double size = 24;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onChanged == null ? null : () => onChanged!(!value),
-    focusNode: focusNode,
-    autofocus: autofocus,
-    // A checkbox, not a button, as Flutter's Checkbox reads.
-    role: RawButtonRole.checkbox,
-    checked: value,
-    isError: isError,
-    semanticLabel: semanticLabel,
-    builder: (context, states, _) => RawTapTargetPadding(
-      minSize: studioMinTapTargetSize(
-        context,
-        RawStyleOf([
-          style,
-          StudioTheme.of(context).components.checkbox,
-        ], states).tapTargetSize,
+  Widget build(BuildContext context) {
+    // Its own error, or the field's round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
+    return RawButton(
+      onPressed: onChanged == null ? null : () => onChanged!(!value),
+      focusNode: focusNode,
+      autofocus: autofocus,
+      // A checkbox, not a button, as Flutter's Checkbox reads.
+      role: RawButtonRole.checkbox,
+      checked: value,
+      isError: wrong,
+      semanticLabel: semanticLabel,
+      builder: (context, states, _) => RawTapTargetPadding(
+        minSize: studioMinTapTargetSize(
+          context,
+          RawStyleOf([
+            style,
+            StudioTheme.of(context).components.checkbox,
+          ], states).tapTargetSize,
+        ),
+        child: _CheckKey(
+          value: value,
+          isError: wrong,
+          style: style,
+          states: states,
+        ),
       ),
-      child: _CheckKey(
-        value: value,
-        isError: isError,
-        style: style,
-        states: states,
-      ),
-    ),
-  );
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -157,12 +163,18 @@ class _CheckKey extends StatelessWidget {
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
             edge: isError ? c.danger : c.indicator.withValues(alpha: cue),
+            focus: isError && states.contains(WidgetState.focused)
+                ? c.focusRing
+                : c.focusRing.withValues(alpha: 0),
           )
           .backlitIf(
             c,
             value && !disabled,
             focused: states.contains(WidgetState.focused),
-          ),
+          )
+          // Checked by day its edge is backlit; in error it stays the danger
+          // light.
+          .copyWith(edge: isError ? c.danger : null),
     );
     final light = layered.foregroundColor ?? c.litLegend;
     // A style's size is the key's; the check scales with it.
@@ -249,6 +261,8 @@ class StudioCheckRow extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final off = onChanged == null;
+    // Its own error, or the field's round it.
+    final isError = this.isError || RawInputDecorator.isErrorOf(context);
     return RawButton(
       onPressed: off ? null : () => onChanged!(!value),
       focusNode: focusNode,
@@ -438,6 +452,7 @@ class StudioRadio<T> extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.isError = false,
   });
 
   /// What choosing it sets.
@@ -466,9 +481,15 @@ class StudioRadio<T> extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
+  /// Whether the choice is wrong: the key takes the danger light on its edge, as a checkbox's `isError` lights its
+  /// box, and a screen reader hears it as invalid. A radio inside a [StudioFormField] in error shows it too.
+  final bool isError;
+
   @override
   Widget build(BuildContext context) {
     final chosen = value == groupValue;
+    // Its own error, or the error of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged!(value),
       focusNode: focusNode,
@@ -476,6 +497,7 @@ class StudioRadio<T> extends StatelessWidget {
       // A radio, not a button, as Flutter's Radio reads.
       role: RawButtonRole.radio,
       checked: chosen,
+      isError: wrong,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => RawTapTargetPadding(
         minSize: studioMinTapTargetSize(
@@ -485,9 +507,20 @@ class StudioRadio<T> extends StatelessWidget {
             StudioTheme.of(context).components.radio,
           ], states).tapTargetSize,
         ),
-        child: _RadioKey(chosen: chosen, style: style, states: states),
+        child: _RadioKey(
+          chosen: chosen,
+          style: style,
+          states: states,
+          error: wrong,
+        ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('isError', value: isError, ifTrue: 'isError'));
   }
 }
 
@@ -498,9 +531,11 @@ class _RadioKey extends StatelessWidget {
     required this.chosen,
     required this.style,
     required this.states,
+    this.error = false,
   });
 
   final bool chosen;
+  final bool error;
   final StudioStyle? style;
   final Set<WidgetState> states;
 
@@ -525,16 +560,24 @@ class _RadioKey extends StatelessWidget {
             travel: chosen || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
-            // Its edge warms under a pointer and lights with the keyboard on it, as a checkbox's does.
-            edge: chosen && !disabled
+            // Its edge warms under a pointer and lights with the keyboard on it, as a checkbox's does; in
+            // error it is the danger light, the keyboard's lying inside it.
+            edge: error
+                ? c.danger
+                : chosen && !disabled
                 ? studioLitFocus(c, states, lit: true)
                 : c.indicator.withValues(alpha: studioControlLight(states)),
+            focus: error && states.contains(WidgetState.focused)
+                ? c.focusRing
+                : c.focusRing.withValues(alpha: 0),
           )
           .backlitIf(
             c,
             chosen && !disabled,
             focused: states.contains(WidgetState.focused),
-          ),
+          )
+          // Chosen by day its edge is backlit; in error it stays the danger light.
+          .copyWith(edge: error ? c.danger : null),
     );
     return SizedBox.fromSize(
       size: drawn,
@@ -582,6 +625,8 @@ class StudioRadioGroup<T> extends StatelessWidget {
     this.isEnabled,
     this.direction = Axis.vertical,
     this.semanticLabel,
+    this.errorText,
+    this.error,
     this.style,
   });
 
@@ -611,6 +656,15 @@ class StudioRadioGroup<T> extends StatelessWidget {
 
   /// What a screen reader calls the group.
   final String? semanticLabel;
+
+  /// What is wrong, under the group beside a lit lamp, as under a text
+  /// field; every key's edge lights in the danger colour and each radio is
+  /// heard as invalid. Empty marks the group invalid with the lamp alone.
+  final String? errorText;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it
+  /// marks the group invalid.
+  final Widget? error;
 
   /// The keys' style, over [StudioComponentThemes.radio].
   ///
@@ -722,7 +776,7 @@ class _StudioRadioGroupBodyState<T> extends State<_StudioRadioGroupBody<T>> {
           )
         : Wrap(spacing: StudioSpacing.large, children: rows);
     final label = group.semanticLabel;
-    return CallbackShortcuts(
+    final Widget body = CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.home): () =>
             _toEnd(last: false),
@@ -744,6 +798,15 @@ class _StudioRadioGroupBodyState<T> extends State<_StudioRadioGroupBody<T>> {
               : Semantics(label: label, child: layout),
         ),
       ),
+    );
+    // In error, the group stands in a field that says what is wrong under it;
+    // its radios read the field's error.
+    if (group.errorText == null && group.error == null) return body;
+    return StudioFieldFrame(
+      errorText: group.errorText,
+      error: group.error,
+      enabled: onChanged != null,
+      child: body,
     );
   }
 }
@@ -775,6 +838,8 @@ class _StudioRadioRow<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
+    // The group's error, or a field's round it.
+    final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
       child: RawRadio<T>(
         value: value,
@@ -795,6 +860,9 @@ class _StudioRadioRow<T> extends StatelessWidget {
           final layered = RawStyleOf([style, theme.components.radio], states);
           return Semantics(
             label: label,
+            validationResult: wrong
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
             child: ExcludeSemantics(
               // All of the row takes a press, its gaps too: RawRadio's
               // detector finds only what the face paints.
@@ -815,6 +883,7 @@ class _StudioRadioRow<T> extends StatelessWidget {
                       children: [
                         _RadioKey(
                           chosen: states.contains(WidgetState.selected),
+                          error: wrong,
                           style: style,
                           states: states,
                         ),

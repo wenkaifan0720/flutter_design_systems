@@ -3,7 +3,8 @@
 // parts' own examples are gallery_live_test's.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/neumorphism_parts.dart' show NeumorphicChart;
+import 'package:neumorphism_ui/neumorphism_parts.dart'
+    show NeumorphicChart, NeumorphicMarkSlot;
 
 // ignore_for_file: avoid_relative_lib_imports — the gallery under test is the example app, not a package dependency.
 import '../example/lib/gallery.dart';
@@ -277,7 +278,11 @@ void main() {
       // Not a part of an app's screen: the app's frame, which stands round
       // every page (the example app is built on it). The gallery's preview is
       // the example's shell, which the main library doesn't export.
-      final notOnAPage = {'$NeumorphicAppShell'};
+      // A field's end slot for the error mark, from the parts library: since
+      // 5.1.0 every Neumorphism field leads its error line with the mark, so
+      // none of the look's own parts builds it; it stays for an app's own
+      // fields built on the parts.
+      final notOnAPage = {'$NeumorphicAppShell', '$NeumorphicMarkSlot'};
       expect(
         exportedWidgets().difference(seen).difference(notOnAPage),
         isEmpty,

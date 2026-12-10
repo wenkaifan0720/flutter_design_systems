@@ -586,6 +586,10 @@ void neumorphicPaintFocusLift(
   canvas.restore();
 }
 
+/// How far toward the wall's light a socket's lip lifts at rest by night (1 is the light as given): a box or a radio
+/// found by its edge reads by night as by day.
+const double _nightSocketLip = 2.4;
+
 /// The lit lip of a well that deepens for focus, by [focus]. In light mode the light is already strong and the deeper shade
 /// carries the depth. In dark mode that shade is lost on the dark background, so the lip along the bottom and end lifts from
 /// the faint edge toward twice its reach: still a edge, never a glow. Null in light mode: the wall's own light.
@@ -685,19 +689,23 @@ class _CastPainter extends CustomPainter {
       // as an edge at a glance, day and night.
       // Focus deepens it: a longer, softer, darker inset (it stays a hollow, never raised: a raised field read as a
       // slab), and the caret does the rest.
+      // By night the wall's light and shade both sit close to the dark wall: the socket's lip lifts further and its
+      // shade goes deeper than by day, so its edge (and each state's change of it) reads as the day's does.
       final f = focus;
       neumorphicPaintPressed(
         canvas,
         shape,
         c,
         light: (Offset(-3 - 2 * f, -3 - 2 * f), 5 + 5 * f),
-        lightColor: _deeperLip(c, f),
+        lightColor: c.dark
+            ? Color.lerp(c.background, c.highlight, _nightSocketLip + 2.6 * f)
+            : _deeperLip(c, f),
         dark: (Offset(3 + 3 * f, 3 + 3 * f), 5 + 7 * f),
         darkColor: c.shadowInset.withValues(
           alpha: math.min(
             1,
             c.shadowInset.a *
-                ((c.dark ? 1.15 : 1.35) + (c.dark ? .5 : .75) * f),
+                ((c.dark ? 1.7 : 1.35) + (c.dark ? 1.3 : .75) * f),
           ),
         ),
         surface: face,

@@ -530,7 +530,11 @@ class _SketchTextFieldState extends State<SketchTextField> {
   ) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    final wrong = errorText != null || widget.error != null;
+    // Its own error, or the field's round it (a form field's).
+    final wrong =
+        errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (_focus.hasFocus) WidgetState.focused,
@@ -640,8 +644,14 @@ class _SketchTextFieldState extends State<SketchTextField> {
                         ? c.accent
                         : c.pencil,
                     stroke: theme.stroke,
-                    // The second pass: an error, or the focus after a key.
+                    // The second pass: an error, or the focus after a key; in
+                    // error with the focus, the accent's pencil over the
+                    // danger line.
                     emphasis: widget.enabled && (wrong || _shown) ? 1 : 0,
+                    emphasisColor:
+                        widget.enabled && wrong && (_focus.hasFocus || _shown)
+                        ? c.accent
+                        : null,
                     overlay:
                         layered.overlayColor?.resolve(states) ??
                         (widget.enabled && _hovered && !_focus.hasFocus

@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -267,7 +268,8 @@ class TermCheckbox extends StatelessWidget {
         onPressed: onChanged == null ? null : _toggle,
         focusNode: focusNode,
         autofocus: autofocus,
-        isError: isError,
+        // Its own error, or a field's round it.
+        isError: isError || RawInputDecorator.isErrorOf(context),
         checked: value ?? false,
         mixed: value == null,
         semanticLabel: semanticLabel ?? termTextOf(label),
@@ -365,6 +367,7 @@ class TermRadio<T> extends StatelessWidget {
     this.autofocus = false,
     this.style,
     this.trailing,
+    this.isError = false,
   });
 
   /// The value this radio stands for.
@@ -412,6 +415,12 @@ class TermRadio<T> extends StatelessWidget {
   /// radio's name.
   final Widget? trailing;
 
+  /// Whether the choice shows an error (one left unmade), as
+  /// [TermCheckbox.isError]: a `✗` in the danger colour after it, its
+  /// brackets in that colour while it is enabled, and heard as invalid. A
+  /// field round it in error (a `RawInputDecorator`) turns it the same.
+  final bool isError;
+
   @override
   Widget build(BuildContext context) => _TermRadioControl<T>(radio: this);
 
@@ -429,7 +438,8 @@ class TermRadio<T> extends StatelessWidget {
       ..add(ObjectFlagProperty<ValueChanged<T?>>.has('onChanged', onChanged))
       ..add(
         DiagnosticsProperty<Widget>('trailing', trailing, defaultValue: null),
-      );
+      )
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'));
   }
 }
 
@@ -479,6 +489,7 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
         group != null && radio.groupValue == null && radio.onChanged == null;
     final enabled = radio.enabled ?? (inGroup || radio.onChanged != null);
     final label = radio.label;
+    final wrong = radio.isError || RawInputDecorator.isErrorOf(context);
     return TermTapTarget(
       alignment: AlignmentDirectional.centerStart,
       size: RawStyleOf([
@@ -508,6 +519,9 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
               final chosen = state.value ?? false;
               return Semantics(
                 label: radio.semanticLabel ?? termTextOf(label),
+                validationResult: wrong
+                    ? SemanticsValidationResult.invalid
+                    : SemanticsValidationResult.none,
                 child: ExcludeSemantics(
                   child: MouseRegion(
                     onEnter: (_) => _hover(true),
@@ -525,6 +539,7 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
                               s,
                           if (_pointerOver && enabled) WidgetState.hovered,
                           if (state.downPosition != null) WidgetState.pressed,
+                          if (wrong) WidgetState.error,
                         },
                         label: label,
                         trailing: radio.trailing,

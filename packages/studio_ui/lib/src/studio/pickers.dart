@@ -548,9 +548,12 @@ class _PickerWindow extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final open = anchor?.isOpen ?? false;
+    // Its own error, or the field's round it.
+    final error = this.error || RawInputDecorator.isErrorOf(context);
     return RawButton(
       onPressed: anchor?.toggle,
       expanded: anchor?.isOpen,
+      isError: error,
       // Named by its field, which reads the label on this node; a name of
       // its own would be read twice.
       semanticValue: text,
@@ -1216,8 +1219,12 @@ Widget _housing(
   double radius,
   Widget child, {
   required RawStyleOf layered,
+  bool error = false,
 }) => StudioSurface(
-  decoration: layered.reliefOn(c.readoutDecoration.copyWith(radius: radius)),
+  // In error its rim is the danger light; the field round it says so.
+  decoration: layered.reliefOn(
+    c.readoutDecoration.copyWith(radius: radius, edge: error ? c.danger : null),
+  ),
   child: ClipRRect(
     borderRadius: BorderRadius.circular(radius),
     child: Padding(
@@ -1338,6 +1345,8 @@ class StudioTimePicker extends StatelessWidget {
     required this.onChanged,
     this.minuteInterval = 5,
     this.semanticLabel,
+    this.errorText,
+    this.error,
     this.style,
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
@@ -1362,13 +1371,32 @@ class StudioTimePicker extends StatelessWidget {
   /// "Minute" in the reader's language.
   final String? semanticLabel;
 
+  /// What is wrong, under the picker beside a lit lamp, as under a text
+  /// field; the window's rim lights in the danger colour and the picker is
+  /// heard as invalid. Empty marks it invalid with the lamp alone.
+  final String? errorText;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it
+  /// marks the picker invalid.
+  final Widget? error;
+
   @override
-  Widget build(BuildContext context) => studioPartStyled(
-    context,
-    style: style,
-    component: StudioTheme.of(context).components.timePicker,
-    child: _build(context),
-  );
+  Widget build(BuildContext context) {
+    final picker = studioPartStyled(
+      context,
+      style: style,
+      component: StudioTheme.of(context).components.timePicker,
+      child: _build(context),
+    );
+    if (errorText == null && error == null) return picker;
+    return StudioFieldFrame(
+      errorText: errorText,
+      error: error,
+      enabled: onChanged != null,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      child: picker,
+    );
+  }
 
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
@@ -1385,6 +1413,11 @@ class StudioTimePicker extends StatelessWidget {
     String two(int n) => n < 10
         ? '${words.formatDecimal(0)}${words.formatDecimal(n)}'
         : words.formatDecimal(n);
+    // Its own error, or a field's round it.
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     return _housing(
       layered: RawStyleOf([
         style,
@@ -1392,6 +1425,7 @@ class StudioTimePicker extends StatelessWidget {
       ], const {}),
       c,
       StudioTheme.of(context).radiusBank,
+      error: wrong,
       // Hours then minutes, left to right, in a right-to-left language too,
       // as Material's time picker keeps them.
       Directionality(

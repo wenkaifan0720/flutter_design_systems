@@ -406,7 +406,9 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final wrong = widget.errorText != null;
+    // Its own error, or the error of a field round it.
+    final wrong =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     final sized = RawStyleOf([widget.style, theme.textFieldStyle], const {});
     final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
     final entryPad =
@@ -704,7 +706,7 @@ class KeycapOtpField extends StatelessWidget {
       onChanged: onChanged,
       onCompleted: onCompleted,
       semanticLabel: semanticLabel,
-      isError: invalid,
+      isError: invalid || RawInputDecorator.isErrorOf(context),
       enabled: enabled,
       autofocus: autofocus,
       obscureText: obscureText,
@@ -803,6 +805,7 @@ class KeycapStepper extends StatelessWidget {
     this.unit,
     this.focusNode,
     this.style,
+    this.errorText,
   });
 
   /// The number; null when empty.
@@ -839,8 +842,29 @@ class KeycapStepper extends StatelessWidget {
   /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
+  /// What is wrong, under the stepper after the error glyph, as a
+  /// [KeycapField] writes it: the well's edge turns to the danger text
+  /// colour, as a text field's, and the number is heard as invalid. Inside a
+  /// [KeycapField], leave it null and give the field the error.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _stepper(context);
+    // The field writes the message; the number inside it takes the error.
+    return KeycapField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      mergeSemantics: false,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Builder(builder: _stepper),
+      ),
+    );
+  }
+
+  Widget _stepper(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final sized = RawStyleOf([style, theme.textFieldStyle], const {});
@@ -872,6 +896,7 @@ class KeycapStepper extends StatelessWidget {
         final layered = RawStyleOf([style, theme.textFieldStyle], d.states);
         final enabled = !d.states.contains(WidgetState.disabled);
         final focused = d.states.contains(WidgetState.focused);
+        final wrong = d.states.contains(WidgetState.error);
         // The whole well takes a tap into the number, as a text field's
         // does: the words alone are a sliver of a finger's reach.
         return SizedBox(
@@ -890,8 +915,14 @@ class KeycapStepper extends StatelessWidget {
                 backgroundColor:
                     layered.backgroundColor ??
                     (enabled ? null : Color.lerp(c.well, c.background, 0.6)),
-                borderColor: focused ? c.focus : null,
-                borderWidth: KeycapMetrics.focusWidth,
+                // In error the edge takes the danger text colour, as a text
+                // field's: full while focused, softer at rest.
+                borderColor: focused
+                    ? (wrong ? c.dangerText : c.focus)
+                    : wrong
+                    ? c.dangerText.withValues(alpha: 0.55)
+                    : null,
+                borderWidth: focused ? KeycapMetrics.focusWidth : 1,
                 padding:
                     layered.padding(Directionality.of(context)) ??
                     const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
@@ -997,7 +1028,8 @@ class KeycapStepper extends StatelessWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: null))
-      ..add(DoubleProperty('max', max, defaultValue: null));
+      ..add(DoubleProperty('max', max, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 

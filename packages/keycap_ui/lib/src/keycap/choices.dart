@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'fields.dart' show KeycapField;
 import 'parts/group_radio.dart';
 import 'parts/row_toggle.dart';
 import 'parts/spring_value.dart';
@@ -36,6 +37,7 @@ class KeycapCheckbox extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.isError = false,
   }) : assert(tristate || value != null);
 
   /// Checked, unchecked, or (with [tristate]) null for mixed.
@@ -64,6 +66,12 @@ class KeycapCheckbox extends StatelessWidget {
   /// `mouseCursor`, `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
+  /// Whether its value is wrong, as Material's `Checkbox.isError`: the key's
+  /// edge and focus ring in the danger text colour, heard as invalid. A
+  /// checkbox takes no message; a [KeycapField] round it gives one, and
+  /// marks it wrong as this does.
+  final bool isError;
+
   /// The key's side.
   static const double size = 24;
 
@@ -91,6 +99,7 @@ class KeycapCheckbox extends StatelessWidget {
         mixed: value == null,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
+        isError: isError || RawInputDecorator.isErrorOf(context),
         builder: (context, states, _) => RawTapTargetPadding(
           child: KeycapToggleKey(
             states: states,
@@ -116,7 +125,8 @@ class KeycapCheckbox extends StatelessWidget {
       ..add(FlagProperty('tristate', value: tristate, ifTrue: 'tristate'))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
-      );
+      )
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'));
   }
 }
 
@@ -193,6 +203,17 @@ class KeycapToggleKey extends StatelessWidget {
           ? side / 2
           : theme.radius(RawCorner.extraSmall),
     );
+    // In error (its own, or a field's round it) the key's edge takes the
+    // danger text colour, and so does its focus ring, as a select's key does.
+    if (states.contains(WidgetState.error) &&
+        !states.contains(WidgetState.disabled)) {
+      face = face.copyWith(
+        edge: theme.colors.dangerText,
+        focus: states.contains(WidgetState.focused)
+            ? theme.colors.dangerText
+            : null,
+      );
+    }
     face = layered.on(face, theme.shapeScheme.corners);
     // The legend grows with a key the style draws larger.
     final grow = side / KeycapCheckbox.size;
@@ -268,6 +289,7 @@ class KeycapRadio<T> extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.style,
+    this.isError = false,
   });
 
   /// What this radio chooses.
@@ -293,6 +315,10 @@ class KeycapRadio<T> extends StatelessWidget {
   /// `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
+  /// Whether the choice is wrong, as [KeycapCheckbox.isError]: the key's edge
+  /// and focus ring in the danger text colour, heard as invalid.
+  final bool isError;
+
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
@@ -305,6 +331,7 @@ class KeycapRadio<T> extends StatelessWidget {
         checked: chosen,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
+        isError: isError || RawInputDecorator.isErrorOf(context),
         builder: (context, states, _) => RawTapTargetPadding(
           child: KeycapToggleKey(
             theme: theme,
@@ -324,7 +351,8 @@ class KeycapRadio<T> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<T>('value', value))
-      ..add(DiagnosticsProperty<T>('groupValue', groupValue));
+      ..add(DiagnosticsProperty<T>('groupValue', groupValue))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'));
   }
 }
 
@@ -371,6 +399,7 @@ class KeycapRadioGroup<T> extends StatelessWidget {
     this.direction = Axis.vertical,
     this.semanticLabel,
     this.style,
+    this.errorText,
   });
 
   /// The choices.
@@ -412,8 +441,28 @@ class KeycapRadioGroup<T> extends StatelessWidget {
   /// `textStyle`, `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
+  /// What is wrong, under the choices after the error glyph, as a
+  /// [KeycapField] writes it: every key's edge turns to the danger text
+  /// colour and each choice is heard as invalid. Inside a [KeycapField],
+  /// leave it null and give the field the error.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    final group = _group(context);
+    if (errorText == null) return group;
+    // The field writes the message and marks the choices inside it; each
+    // choice keeps its own node.
+    return KeycapField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      mergeSemantics: false,
+      child: group,
+    );
+  }
+
+  Widget _group(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
@@ -502,7 +551,8 @@ class KeycapRadioGroup<T> extends StatelessWidget {
       )
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
-      );
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 

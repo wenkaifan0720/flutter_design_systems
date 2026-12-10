@@ -173,7 +173,8 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
       [widget.style, t.components.select],
       {
         if (!enabled) WidgetState.disabled,
-        if (widget.errorText != null) WidgetState.error,
+        if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
+          WidgetState.error,
       },
     );
     return RawInputDecorator(
@@ -210,7 +211,9 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
             semanticLabel: widget.labelText == null ? hint : null,
             value: chosen?.label,
             expanded: anchor.isOpen,
-            isError: widget.errorText != null,
+            isError:
+                widget.errorText != null ||
+                RawInputDecorator.isErrorOf(context),
             child: ConstrainedBox(
               constraints: so.sized(
                 BoxConstraints.tightFor(height: LedgerTextField.heightOf(t)),

@@ -17,7 +17,9 @@ import 'words.dart';
 
 /// A field's box: paper pressed in, a pencil line round it; the line in the
 /// accent with focus, twice after a key ([focusShown]); in the danger colour,
-/// twice, when wrong.
+/// twice, when wrong, its second pass in the accent while it has the focus.
+/// Pressed (its style's states hold [WidgetState.pressed]), the pencil's
+/// wash lies over it and its line is pressed harder.
 class SketchFieldBox extends StatelessWidget {
   /// A box round [child].
   const SketchFieldBox({
@@ -83,6 +85,9 @@ class SketchFieldBox extends StatelessWidget {
       if (isError) WidgetState.error,
     };
     final height = minHeight ?? theme.fieldHeight;
+    // Held (a field that opens a choice, as a button is): the pencil's wash
+    // and the line pressed harder, as soon as the finger is down.
+    final pressed = enabled && states.contains(WidgetState.pressed);
     return ConstrainedBox(
       constraints: sketchConstraints(layered, minHeight: height),
       child: sketchLayers(
@@ -103,11 +108,20 @@ class SketchFieldBox extends StatelessWidget {
                   : focused
                   ? c.accent
                   : c.pencil,
-              stroke: theme.stroke,
+              stroke: pressed ? theme.stroke * 1.6 : theme.stroke,
               emphasis: enabled && (isError || focusShown) ? 1 : 0,
+              // In error with the focus, the second pass is the accent's: a
+              // second pencil over the danger line, so both show.
+              emphasisColor: enabled && isError && (focused || focusShown)
+                  ? c.accent
+                  : null,
               overlay:
                   layered.overlayColor?.resolve(states) ??
-                  (enabled && hovered && !focused ? c.hoverOverlay : null),
+                  (pressed
+                      ? c.pressOverlay
+                      : enabled && hovered && !focused
+                      ? c.hoverOverlay
+                      : null),
               radii: theme.radiiFor(
                 const RawCorners.all(RawCorner.small),
                 Size(64, height),
@@ -197,9 +211,12 @@ class SketchPickerBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
+    // Its own error, or the field's round it.
+    final isError = this.isError || RawInputDecorator.isErrorOf(context);
     return RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
+      isError: isError,
       semanticLabel: semanticLabel,
       semanticValue: spoken ?? text ?? hint ?? sketchStringOf(hintWidget),
       excludeSemantics: true,

@@ -1,3 +1,20 @@
+## 5.1.0
+
+- A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe
+  uncovers an action as tall as the row. In a box with room to spare (a page's middle, a preview) the row took all of
+  it, and a swipe slid in a page-tall action.
+- `LedgerField` takes `errorText`, written under it in the danger ink as a text field writes its error. Its typed line's
+  rule turns to the danger red, and a control in its `child` (a checkbox, radios, a select, a date picker, any field)
+  shows its own error state; a screen reader hears the field as invalid, the error as its hint.
+- `LedgerRadio` takes `isError`: its ring and dot in the danger red, heard as invalid.
+- `LedgerDatePicker`, `LedgerDateRangePicker` and `LedgerFileUpload` take `errorText`, written under them. A date
+  picker's pills, or its calendar's closing rule, turn to the danger red; the range picker's months close on the danger
+  rule; the file slip's dashes turn to the danger red. Each is heard as invalid.
+- A `LedgerStepper` at its default figure size shows its `errorText`: the error under the sum in the danger ink, its
+  rings in the danger red, heard as invalid with the error as its hint. Before, only a field-size stepper drew it, and
+  a figure in a `LedgerField` in error showed nothing.
+- `ledgerTotalRule` takes a `color`.
+
 ## 5.0.1
 
 - Every part that takes a press answers the mouse pointer: its paper and its marks go a shade toward the text colour,

@@ -1,3 +1,19 @@
+## 5.1.0
+
+- A `LacquerListTile` stands as tall as its lines in a loose box, and so does a `LacquerSwipeRow` round it: a swipe
+  uncovers an action as tall as the row. In a box with room to spare (a page's middle, a preview) the row took all of
+  it, and a swipe slid in a page-tall action.
+- A select and a date field answer a finger as soon as it is down: the wash a pointer brings lies over the well while
+  it is held. They showed nothing until the menu or the calendar opened.
+- `LacquerCheckbox` and `LacquerRadio` take `isError`; `LacquerRadioGroup`, `LacquerNumberField` and
+  `LacquerTimePicker` take `errorText`, written under them as a `LacquerField` writes it. In error a checkbox's or a
+  radio's bezel and a drum well's border take the danger lacquer, a number field sets the seal at its well's end as a
+  text field does, and a screen reader hears the part as invalid.
+- A `LacquerField` in error now marks the part inside it: a checkbox, a radio, a number field, a text field, a select,
+  the date and time fields, a code field, a combobox, a tag field and the drums each show the error and are heard as
+  invalid. Before, only the label and the message showed it.
+- A file drop in error draws its dashes in the danger lacquer; before, only the message under it showed the error.
+
 ## 5.0.1
 
 - A switch answers the pointer: its ebony track lifts and its brass knob polishes. By day the track's lift did not

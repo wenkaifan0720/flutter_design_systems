@@ -1,7 +1,7 @@
 name: studio_ui
 description: >-
   Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
-version: 5.0.1
+version: 5.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/studio/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/studio_ui
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.3.1
+  ui_core: ^3.4.0-dev.5
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:

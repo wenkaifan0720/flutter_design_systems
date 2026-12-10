@@ -19,6 +19,7 @@ import 'group_radio.dart';
 import 'paint.dart';
 import 'plate.dart';
 import 'states.dart';
+import 'text_field.dart' show LacquerField;
 import 'tracking.dart';
 import 'theme.dart';
 
@@ -41,6 +42,7 @@ class LacquerCheckbox extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.style,
+    this.isError = false,
   });
 
   /// Checked, unchecked, or (with [tristate]) null: mixed.
@@ -70,6 +72,12 @@ class LacquerCheckbox extends StatelessWidget {
   /// `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
+  /// Whether its value is wrong, as Material's `Checkbox.isError`: its bezel
+  /// turns to the danger lacquer and a screen reader hears it as invalid. A
+  /// checkbox takes no message; a [LacquerField] round it gives one, and
+  /// marks it wrong as this does.
+  final bool isError;
+
   bool? get _next => switch (value) {
     false => true,
     true => tristate ? null : false,
@@ -87,6 +95,7 @@ class LacquerCheckbox extends StatelessWidget {
       mixed: value == null,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
+      isError: isError || RawInputDecorator.isErrorOf(context),
       builder: (context, states, _) => RawTapTargetPadding(
         child: LacquerCheckIndicator(
           states: states,
@@ -100,7 +109,9 @@ class LacquerCheckbox extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<bool?>('value', value));
+    properties
+      ..add(DiagnosticsProperty<bool?>('value', value))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'));
   }
 }
 
@@ -169,7 +180,7 @@ class LacquerCheckIndicator extends StatelessWidget {
                   : null,
               side: lacquerStateSide(layered, theme),
               stroke: theme.stroke,
-              edge: layered.sideColor,
+              edge: _errorEdge(layered, theme) ?? layered.sideColor,
               well: layered.backgroundColor,
               mark: layered.iconColor,
               direction: dir,
@@ -181,6 +192,21 @@ class LacquerCheckIndicator extends StatelessWidget {
       },
     );
   }
+}
+
+// In error (not off) a choice's bezel takes the danger lacquer, as a field's
+// border does (lacquerStateSide), or the colour its style gives at the error
+// state; null otherwise.
+Color? _errorEdge(RawStyleOf style, LacquerThemeData theme) {
+  final states = style.states;
+  if (!states.contains(WidgetState.error) ||
+      states.contains(WidgetState.disabled)) {
+    return null;
+  }
+  final edge = style.sideColor;
+  final rest = style.at({...states}..remove(WidgetState.error));
+  if (edge != null && edge != rest.sideColor) return edge;
+  return theme.colors.danger;
 }
 
 // A choice's well is small: under the pointer its lift goes half as far again
@@ -350,6 +376,7 @@ class LacquerRadio<T> extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.style,
+    this.isError = false,
   });
 
   /// What it chooses.
@@ -379,6 +406,10 @@ class LacquerRadio<T> extends StatelessWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
+  /// Whether the choice is wrong, as [LacquerCheckbox.isError]: its bezel
+  /// turns to the danger lacquer and a screen reader hears it as invalid.
+  final bool isError;
+
   @override
   Widget build(BuildContext context) {
     final chosen = value == groupValue;
@@ -389,6 +420,7 @@ class LacquerRadio<T> extends StatelessWidget {
       checked: chosen,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
+      isError: isError || RawInputDecorator.isErrorOf(context),
       builder: (context, states, _) => RawTapTargetPadding(
         child: LacquerRadioIndicator(
           states: states,
@@ -405,6 +437,7 @@ class LacquerRadio<T> extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<T>('value', value))
       ..add(DiagnosticsProperty<T?>('groupValue', groupValue))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'))
       ..add(
         DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
       );
@@ -453,7 +486,7 @@ class LacquerRadioIndicator extends StatelessWidget {
           painter: _RadioPainter(
             colors: theme.colors,
             v: v,
-            edge: layered.sideColor,
+            edge: _errorEdge(layered, theme) ?? layered.sideColor,
             well: layered.backgroundColor,
             side: lacquerStateSide(layered, theme),
             // A disc unless the style gives an outline.
@@ -623,6 +656,7 @@ class LacquerRadioGroup<T> extends StatelessWidget {
     this.semanticLabel,
     this.secondaryOf,
     this.style,
+    this.errorText,
   });
 
   /// The choices.
@@ -677,8 +711,27 @@ class LacquerRadioGroup<T> extends StatelessWidget {
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LacquerStyle? style;
 
+  /// What is wrong, under the choices after the seal glyph, as a
+  /// [LacquerField] writes it: every radio's bezel turns to the danger
+  /// lacquer and each choice is heard as invalid. Inside a [LacquerField],
+  /// leave it null and give the field the error.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _group(context);
+    // The field writes the message and marks the choices inside it; each
+    // choice keeps its own node.
+    return LacquerField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      mergeSemantics: false,
+      child: Builder(builder: _group),
+    );
+  }
+
+  Widget _group(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final change = onChanged;

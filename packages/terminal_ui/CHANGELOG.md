@@ -1,3 +1,21 @@
+## 5.1.0
+
+- Every part that takes a value can now show an error. `TermNumberField`, `TermCombobox`, `TermTagInput`,
+  `TermFileField` and `TermTimeField` take `errorText`, and `TermRadio` takes `isError`, as a checkbox does. They
+  draw it as a field's error: the frame line or the value in the danger colour, a `✗` and the message, and a screen
+  reader hears them as invalid. A number in error keeps a `✗` after it while it has the keyboard.
+- `TermCombobox.errorText` and `TermTagInput.errorText` are the field's error, as 0.4.0 meant when it renamed the
+  search failure's words to `searchFailedText`. `dart fix` no longer renames an `errorText` on these two: code from
+  before 0.4.0 that still passes the search failure as `errorText` renames it to `searchFailedText` by hand.
+- These parts, the checkbox, and the text, select and date fields now show the error of a field around them (any field
+  built on ui_core's `RawInputDecorator`). Before, they showed their own error only.
+- A select's and a date field's value line goes under the keyboard's cursor alone: the label in the frame's top line
+  and the help or error in its bottom line stay drawn. The cursor's block covered all three lines before.
+- A select and a date field show a press under a finger at once: the value line fills in as a key's face does. They
+  showed nothing until the list or the calendar opened.
+- A `TermMenuBar` name held under a finger or the pointer shows in inverse video at once, as a held destination does
+  and as the name shows once its menu opens on lift. Under a finger it showed nothing until the menu opened.
+
 ## 5.0.1
 
 - The pointer's mark, the accent on a part's brackets or words, is drawn on the parts that showed none: a toggle

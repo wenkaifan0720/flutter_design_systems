@@ -1,3 +1,25 @@
+## 5.1.0
+
+- A control inside a `NeumorphicFormField` in error is in its error state and heard as invalid: a checkbox's and a
+  radio's box take the look's ink on their rim, and a text field, select field, text area, search field, password
+  field, input group, combobox, multi-select, select, date field and code input carry the error state, so an outline
+  of the app's own takes the failure ink. Before, only the field's message showed the error.
+- Parts that take a value and had no error of their own now take `errorText`: `NeumorphicRadioGroup`,
+  `NeumorphicNumberField`, `NeumorphicSelectField`, `NeumorphicDatePicker`, `NeumorphicDateRangePicker`,
+  `NeumorphicTimePicker` and `NeumorphicFileUpload`. The look's error mark leads the words under the part, as under
+  every field, and a screen reader hears the part as invalid, with the words as its hint.
+- A `NeumorphicCheckbox` or `NeumorphicCheckRow` with `isError` is heard as invalid; it was only drawn. A
+  `NeumorphicTap` takes `isError` for a press that holds a value.
+- A carousel turns to the next slide once a swipe passes half the slide, as the other looks' carousels do. Before, it
+  turned only past half the strip, which also holds the room for the slide's relief, so a 200 px swipe across a 350 px
+  slide sprang back.
+- By night a checkbox's socket keeps its rim (a lighter lip and a deeper shade), so the box stands off the wall as
+  far as by day, and its hover, press and focus move it as far as by day. Before, the box nearly vanished.
+- By night an open list's row sinks under the pointer and presses in under a finger as clearly as by day.
+- Every field in error shows the error mark in one place: leading the message under the field. A text field, a text
+  area and a search field carried it inside the field before, while a select, a password field and the others led
+  the message with it. A date field keeps its calendar in error.
+
 ## 5.0.1
 
 - Parts answer the pointer, in depth as every state is. Under a pointer a button, a chip, a tab, a row, a link, a

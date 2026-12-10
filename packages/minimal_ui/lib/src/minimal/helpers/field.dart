@@ -197,12 +197,15 @@ class MinimalFieldErrorScope extends InheritedWidget {
   static bool around(BuildContext context) =>
       context.getInheritedWidgetOfExactType<MinimalFieldErrorScope>() != null;
 
-  /// Whether a form field round [context] shows an error.
+  /// Whether a form field round [context] shows an error: a
+  /// [MinimalFormField]'s, or any field built on ui_core's
+  /// [RawInputDecorator].
   static bool of(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<MinimalFieldErrorScope>()
-          ?.wrong ??
-      false;
+      (context
+              .dependOnInheritedWidgetOfExactType<MinimalFieldErrorScope>()
+              ?.wrong ??
+          false) ||
+      RawInputDecorator.isErrorOf(context);
 
   @override
   bool updateShouldNotify(MinimalFieldErrorScope oldWidget) =>

@@ -23,6 +23,7 @@ import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
 import 'button.dart';
+import 'form_field.dart';
 import 'icon_button.dart';
 import 'pressable.dart';
 
@@ -497,6 +498,8 @@ class MinimalDateRangePicker extends StatefulWidget {
     this.firstWeekday,
     this.selectable,
     this.style,
+    this.errorText,
+    this.invalid = false,
   });
 
   /// The earliest day it offers.
@@ -537,6 +540,17 @@ class MinimalDateRangePicker extends StatefulWidget {
   /// panel's days take `components.calendar`.
   final MinimalStyle? style;
 
+  /// What is wrong, under the field in the destructive colour, as a
+  /// [MinimalFormField] prints it; the field's border and focus ring turn
+  /// destructive and it is heard as invalid. Inside a [MinimalFormField],
+  /// leave it null and give the field the error.
+  final String? errorText;
+
+  /// Whether the range is wrong with no message of its own (shadcn/ui's
+  /// `aria-invalid`): the border and the focus ring in the destructive
+  /// colour, heard as invalid.
+  final bool invalid;
+
   @override
   State<MinimalDateRangePicker> createState() => _MinimalDateRangePickerState();
 
@@ -573,7 +587,9 @@ class MinimalDateRangePicker extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 
@@ -617,6 +633,10 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
     final text = value == null
         ? (widget.hintText ?? words.choose)
         : _range(words, value);
+    final wrong =
+        widget.invalid ||
+        widget.errorText != null ||
+        MinimalFieldErrorScope.of(context);
 
     final overlay = RawPopover(
       semanticLabel: label,
@@ -636,16 +656,17 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
         }
       },
       anchorBuilder: (context, anchor) {
-        final so = RawStyleOf([
-          widget.style,
-          t.components.dateRangePicker,
-        ], minimalStates(enabled: enabled, focused: anchor.isOpen));
+        final so = RawStyleOf(
+          [widget.style, t.components.dateRangePicker],
+          minimalStates(enabled: enabled, focused: anchor.isOpen, error: wrong),
+        );
         final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
         return MinimalPressable(
           onPressed: enabled ? anchor.toggle : null,
           enabled: enabled,
           shape: shape,
           style: so.press,
+          invalid: wrong,
           semanticLabel: label == null ? text : '$label, $text',
           child: Container(
             // As tall as every field, grown with its words.
@@ -668,8 +689,14 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
             decoration: minimalFrame(
               shape,
               fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
+              // In error the border keeps the destructive colour, open
+              // or not, as a text field's does while it is focused.
               side: so.borderSide(
-                anchor.isOpen ? t.ring : t.border,
+                wrong
+                    ? t.destructive
+                    : anchor.isOpen
+                    ? t.ring
+                    : t.border,
                 t.borderWidth,
               ),
               shadows: so.lift(t, null),
@@ -743,7 +770,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
       },
     );
 
-    return Column(
+    final field = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -756,6 +783,14 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
         // At a finger the field stands in a band as tall as the floor.
         MinimalTapBand(child: overlay),
       ],
+    );
+    final errorText = widget.errorText;
+    if (errorText == null) return field;
+    // The message under the field, as a form field prints it.
+    return MinimalFormField(
+      errorText: errorText,
+      enabled: enabled,
+      child: field,
     );
   }
 }

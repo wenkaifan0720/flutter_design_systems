@@ -5,11 +5,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'controls.dart';
+import 'fields.dart' show NeumorphicFormField;
 import 'frames.dart';
 import 'helpers/cell_bank.dart' show neumorphicControlWidth;
 import 'helpers/panel.dart';
@@ -642,10 +644,16 @@ class NeumorphicDateRangePicker extends StatefulWidget {
     this.onChanged,
     this.nightsLabel,
     this.style,
+    this.errorText,
   }) : assert(
          controller != null || (firstDate != null && lastDate != null),
          'A NeumorphicDateRangePicker without a controller needs a firstDate and a lastDate.',
        );
+
+  /// What is wrong, said under the calendar as a field says it: the look's error mark leads the words, and a screen
+  /// reader hears the calendar as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
+  /// the field the error.
+  final String? errorText;
 
   /// The days and the range. The caller keeps it and disposes it; when null, the picker makes its own in range mode
   /// from [firstDate], [lastDate] and [initialDateRange] and disposes it with itself.
@@ -680,6 +688,7 @@ class NeumorphicDateRangePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<RawCalendarController>(
@@ -763,6 +772,21 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
 
   @override
   Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return NeumorphicFormField(
+      errorText: errorText,
+      group: true,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
+  Widget _built(BuildContext context) {
     final controller = _controller;
     final onChanged = widget.onChanged;
     final nightsLabel = widget.nightsLabel;

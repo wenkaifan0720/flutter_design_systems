@@ -68,6 +68,7 @@ class MinimalPressable extends StatefulWidget {
     this.outset,
     this.tapTarget = true,
     this.tapAlignment,
+    this.invalid = false,
   }) : assert(
          (child == null) != (builder == null),
          'a pressable takes a child or a builder, one of them',
@@ -157,6 +158,12 @@ class MinimalPressable extends StatefulWidget {
   /// The colour of the text on [backgroundColor]. Null reads the page's text
   /// colour.
   final Color? foregroundColor;
+
+  /// Whether the value the control holds is wrong (shadcn/ui's
+  /// `aria-invalid`): a screen reader hears it as invalid, the builder's
+  /// states hold [WidgetState.error] and the focus ring is drawn in the
+  /// destructive colour. The part draws its own border in error.
+  final bool invalid;
 
   /// Whether the control is laid out at least the minimum tap target
   /// ([RawTapTargetPadding]); false for a part whose larger control lays the
@@ -252,6 +259,7 @@ class MinimalPressable extends StatefulWidget {
           ifFalse: 'tapTarget: false',
         ),
       )
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(
         DiagnosticsProperty<AlignmentGeometry>(
           'tapAlignment',
@@ -304,6 +312,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
           (widget.selected ?? false) ||
           (widget.toggled ?? false) ||
           (widget.checked ?? false),
+      error: widget.invalid,
     );
     final child = widget.child ?? widget.builder!(context, states);
     if (widget.enabled && widget.onPressed == null) return child;
@@ -327,6 +336,9 @@ class _MinimalPressableState extends State<MinimalPressable> {
       toggled: widget.toggled,
       checked: widget.checked,
       inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup ? true : null,
+      validationResult: widget.invalid
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       label: widget.semanticLabel,
       child: _interactionScope(
         FocusableActionDetector(
@@ -381,6 +393,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
               backgroundColor: widget.backgroundColor,
               foregroundColor: widget.foregroundColor,
               outset: widget.outset,
+              invalid: widget.invalid,
               child: child,
             ),
           ),

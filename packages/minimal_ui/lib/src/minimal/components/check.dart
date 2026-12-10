@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
+import '../helpers/field.dart' show MinimalFieldErrorScope;
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
 import '../theme.dart';
@@ -44,6 +45,7 @@ class MinimalCheckbox extends StatelessWidget {
     this.style,
     this.focusNode,
     this.autofocus = false,
+    this.invalid = false,
   });
 
   /// Whether it is checked.
@@ -73,10 +75,17 @@ class MinimalCheckbox extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// Whether its value is wrong (shadcn/ui's `aria-invalid`): its border in
+  /// the destructive colour, its focus ring too, and heard as invalid. A
+  /// checkbox takes no message of its own; a [MinimalFormField] round it
+  /// says what is wrong, and marks it wrong as this does.
+  final bool invalid;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final onChanged = this.onChanged;
+    final wrong = invalid || MinimalFieldErrorScope.of(context);
     final layers = <MinimalStyle?>[style, t.components.checkbox];
     final rest = RawStyleOf(layers, const {});
     final box = rest.boxSize(Size.square(size));
@@ -100,6 +109,7 @@ class MinimalCheckbox extends StatelessWidget {
         checked: value,
         focusNode: focusNode,
         autofocus: autofocus,
+        invalid: wrong,
         builder: (context, states) => _CheckFace(
           value: value,
           box: box,
@@ -128,7 +138,8 @@ class MinimalCheckbox extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 
@@ -237,7 +248,14 @@ class _CheckFace extends StatelessWidget {
         // The edge keeps its width in both states so the square never
         // changes size as it fills. Idle, it is the control edge (3:1 on
         // every ground), never a hairline an empty box would vanish into.
-        side: so.borderSide(value ? t.primary : t.input, t.borderWidth),
+        side: so.borderSide(
+          states.contains(WidgetState.error)
+              ? t.destructive
+              : value
+              ? t.primary
+              : t.input,
+          t.borderWidth,
+        ),
       ),
       child: AnimatedOpacity(
         opacity: value ? 1 : 0,

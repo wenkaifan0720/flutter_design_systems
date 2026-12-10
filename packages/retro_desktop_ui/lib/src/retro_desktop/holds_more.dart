@@ -758,11 +758,15 @@ class RetroDesktopResizable extends StatelessWidget {
           t,
           held: states.contains(WidgetState.pressed),
           child: DecoratedBox(
+            // The bar's sides are a control's line, which night lifts off
+            // the graphite (the day's is the outline's black); by night the
+            // bevel's shade sits too near the bar's grey, so the grip takes
+            // that line too.
             decoration: BoxDecoration(
               color: c.platinum,
               border: axis == Axis.horizontal
-                  ? Border.symmetric(vertical: BorderSide(color: c.outline))
-                  : Border.symmetric(horizontal: BorderSide(color: c.outline)),
+                  ? Border.symmetric(vertical: BorderSide(color: c.control))
+                  : Border.symmetric(horizontal: BorderSide(color: c.control)),
             ),
             child: Center(
               child: RotatedBox(
@@ -770,7 +774,11 @@ class RetroDesktopResizable extends StatelessWidget {
                 child: SizedBox(
                   width: 2,
                   height: 16,
-                  child: ColoredBox(color: c.bevelDark),
+                  child: ColoredBox(
+                    color: c.brightness == Brightness.dark
+                        ? c.control
+                        : c.bevelDark,
+                  ),
                 ),
               ),
             ),

@@ -253,7 +253,8 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
       [widget.style, t.components.textField],
       {
         if (!enabled) WidgetState.disabled,
-        if (errorText != null) WidgetState.error,
+        if (errorText != null || RawInputDecorator.isErrorOf(context))
+          WidgetState.error,
       },
     );
     return RawTextField(

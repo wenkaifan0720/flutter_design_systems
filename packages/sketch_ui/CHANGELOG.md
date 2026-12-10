@@ -1,3 +1,16 @@
+## 5.1.0
+
+- A field in error shows the keyboard's focus: the line's second pass is drawn in the accent over the red line, on a
+  text field, a text area, a password field, an input group, a one-time code's slot, a select and a date field.
+  Before, the red line stayed as it was and only the caret, or nothing, showed the focus.
+- A select and a date field answer a finger as soon as it is down: the pencil's wash and a heavier line, as a plain
+  button is pressed. They showed nothing until the menu or the calendar opened.
+- `SketchRadioGroup` takes `errorText` and `error`, drawn as a text field's error: the message under it, every
+  circle and the chosen dot in the danger colour, the circle drawn twice, each radio heard as invalid.
+- A checkbox, a radio group, a select, a date or time field, a number field, a combobox, a tag input and a text field
+  inside a `SketchField` in error draw their error state, and the controls are heard as invalid.
+- `SketchDecoration.emphasisColor` draws the line's second pass in its own colour.
+
 ## 5.0.1
 
 - Page dots, a carousel's too, take the pencil wash under a pointer and a darker one while held, each in its own

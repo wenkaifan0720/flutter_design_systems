@@ -1,3 +1,19 @@
+## 5.1.0
+
+- By night a field's well, a checkbox and a sheet's handle stand 3:1 off the dark panel round them, as by day: a
+  recess's lower lip and a key's top edge catch the light. They were under 2:1.
+- By night a breadcrumb sinks under a finger as clearly as by day.
+- A text field, a text area, a password field, a code field and a checkbox in error show the keyboard's focus: its
+  amber light sits beside the red edge, as on a select. Before, the red edge replaced it.
+- A checked checkbox in error keeps its red edge by day.
+- A combobox in error shows one error lamp, on its message's line. It showed a second, empty one above it.
+- A text field, a checkbox, a select and a date or time picker inside a `StudioFormField` in error draw their error
+  state and are heard as invalid.
+- `StudioRadioGroup`, `StudioStepper` and `StudioTimePicker` take `errorText` and `error`, drawn as a text field's
+  error: the message and its lamp under them and the red edge, each radio and the stepper heard as invalid.
+- A lone `StudioRadio` takes `isError`, as a checkbox does: its key takes the danger light on its edge and a screen
+  reader hears it as invalid. Inside a `StudioFormField` in error it shows the field's error the same way.
+
 ## 5.0.1
 
 - A part's light warms under a pointer, as the docs say a lamp does: a key's, a chip's, a segment's, a link's, a

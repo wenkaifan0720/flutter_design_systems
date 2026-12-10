@@ -1439,12 +1439,23 @@ class _MenuRowRelief extends CustomPainter {
           colors.pigment.withValues(alpha: .08),
           colors.background,
         );
+    // By night a held row lifts its lip and deepens its shade further than by day: the wall's own pair sits too close
+    // to the dark panel for a press to read.
+    final night = colors.dark;
     neumorphicPaintPressed(
       canvas,
       shape,
       colors,
-      light: (const Offset(-1, -1), 3),
-      dark: (const Offset(1, 1), 3),
+      light: night ? (const Offset(-2, -2), 4) : (const Offset(-1, -1), 3),
+      lightColor: night
+          ? Color.lerp(colors.background, colors.highlight, 3.4)
+          : null,
+      dark: night ? (const Offset(2, 2), 4) : (const Offset(1, 1), 3),
+      darkColor: night
+          ? colors.shadowInset.withValues(
+              alpha: math.min(1, colors.shadowInset.a * 2),
+            )
+          : null,
       surface: LinearGradient(colors: [tint, tint]).createShader(box),
       tone: neumorphicIsColourSurface(fill, colors) ? fill : null,
       elevation: elevation,

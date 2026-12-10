@@ -22,6 +22,7 @@ import 'theme.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
+import 'row_ground.dart';
 
 /// Tells the first row of a list that nothing stands above it.
 class _FirstRow extends InheritedWidget {
@@ -66,8 +67,21 @@ class _RowFrame extends StatelessWidget {
     Widget draw(Set<WidgetState> states) {
       // Held, a row shows the press as the appearance's buttons do: Platinum a
       // darker fill, Chisel a sunken two-step bevel over the row, its words
-      // unmoved. A chosen row keeps the highlight.
+      // unmoved. A chosen row keeps the highlight. By night graphite's steps
+      // sit close together, so the held fill steps away from what the row
+      // stands on: on the window's lighter grey, past the buttons' pressed
+      // grey toward the bevel's shade; on a list box's dark paper, the light
+      // grey. Either reads as the day's does.
       final held = states.contains(WidgetState.pressed) && !selected;
+      Color nightHeld() {
+        final ground = RetroDesktopRowGround.of(context) ?? c.platinumLight;
+        final darker = Color.lerp(c.platinumDark, c.bevelDark, .5)!;
+        final lighter = c.platinumLight;
+        double away(Color fill) =>
+            (fill.computeLuminance() - ground.computeLuminance()).abs();
+        return away(lighter) > away(darker) ? lighter : darker;
+      }
+
       final face = retroDesktopSurface(
         states: states,
         style: style,
@@ -81,7 +95,7 @@ class _RowFrame extends StatelessWidget {
                   ? c.highlight
                   : held && !t.chisel
                   ? (c.brightness == Brightness.dark
-                        ? c.platinumLight
+                        ? nightHeld()
                         : c.platinumDark)
                   : const Color(0x00000000),
             ),

@@ -245,6 +245,7 @@ class _Layer extends CustomPainter {
           edge: ink.edge,
           stroke: ink.stroke,
           emphasis: ink.emphasis,
+          emphasisColor: ink.emphasisColor,
           round: ink.round,
           radii: ink.radii,
           wobbleScale: ink.wobbleScale,

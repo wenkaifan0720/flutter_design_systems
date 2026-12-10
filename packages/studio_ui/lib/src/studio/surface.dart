@@ -434,6 +434,10 @@ class StudioLight {
   double get _sheen => _night ? 0.8 : 0;
   double get _lowerWall => _night ? 1.6 : 0;
 
+  // How much of the edge light a recess's lower lip catches: by night the
+  // edge light is faint, so the lip takes more of it.
+  double get _lowerLip => _night ? 3.4 : 0.9;
+
   @override
   bool operator ==(Object other) =>
       other is StudioLight &&
@@ -899,9 +903,10 @@ void _paintBody(
       if (key.dome > 0) _dome(canvas, body, key.dome, edge, shadow, light, top);
       if (key.printed) _printedFrame(canvas, body, shadow, light, s);
       // The top edge catches the light; pressed home it is in shadow. A
-      // brushed graphite cap (the lit key) catches more of it, so by night
-      // its edge still parts it from the dark bar it stands on.
-      final catchLight = face.brushed ? 2.5 : 1.0;
+      // brushed graphite cap (the lit key) catches more of it, and by night
+      // every cap does, so its edge still parts it from the dark metal it
+      // stands on (a checkbox's key 3:1 from the chassis).
+      final catchLight = face.brushed || light._night ? 2.5 : 1.0;
       _edgeLine(
         canvas,
         body,
@@ -959,13 +964,18 @@ void _paintBody(
         width: s,
       );
     case StudioDepth.sunk:
-      // The lower lip catches the light below the recess.
+      // The lower lip catches the light below the recess: by night as
+      // strongly as the day's bevel, so a well stands 3:1 from the dark
+      // metal round it.
       if (d > 0) {
         rest
             .shift(Offset(0, d))
             .draw(
               canvas,
-              Paint()..color = edge.withValues(alpha: edge.a * 0.9),
+              Paint()
+                ..color = edge.withValues(
+                  alpha: math.min(1, edge.a * light._lowerLip),
+                ),
             );
       }
       // A recess is shaded under its top lip and catches the light low

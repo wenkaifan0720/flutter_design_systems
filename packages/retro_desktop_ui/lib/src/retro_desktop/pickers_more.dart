@@ -5,6 +5,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
+
+import 'fields_more.dart' show RetroDesktopFormField;
+
 import 'package:ui_core/ui_core.dart';
 
 import 'controls.dart';
@@ -1117,7 +1121,13 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
     this.labelText,
     this.label,
     this.initialMonth,
+    this.errorText,
   });
+
+  /// What is wrong, said under the calendar as a field says it, the warning sign leading the words; the calendar's box
+  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
+  /// [RetroDesktopFormField], leave it null and give the field the error.
+  final String? errorText;
 
   /// The first day that can be chosen.
   final DateTime firstDate;
@@ -1155,6 +1165,7 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties.add(
       DiagnosticsProperty<RetroDesktopStyle>(
         'style',
@@ -1202,7 +1213,32 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
   }
 
   @override
-  Widget build(BuildContext context) => retroDesktopPartStyled(
+  Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    if (errorText == null) return _edged(context);
+    // The field writes the failure under the part, the warning sign leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return RetroDesktopFormField(
+      errorText: errorText,
+      enabled: widget.onChanged != null,
+      mergeSemantics: false,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _edged),
+      ),
+    );
+  }
+
+  // The part's box takes the heavier edge while it is wrong (its own error, or a field's round it), as a field's box
+  // does.
+  Widget _edged(BuildContext context) => retroDesktopErrorEdge(
+    RetroDesktopTheme.of(context),
+    RetroDesktopTheme.of(context).shapes.small,
+    on: RawInputDecorator.isErrorOf(context),
+    child: _built(context),
+  );
+
+  Widget _built(BuildContext context) => retroDesktopPartStyled(
     context,
     component: RetroDesktopTheme.of(context).calendarTheme,
     style: widget.style,

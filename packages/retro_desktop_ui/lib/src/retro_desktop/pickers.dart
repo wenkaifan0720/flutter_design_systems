@@ -5,6 +5,11 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
+
+import 'fields_more.dart' show RetroDesktopFormField;
+import 'parts/face.dart' show retroDesktopErrorEdge;
+
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
@@ -42,7 +47,13 @@ class RetroDesktopDatePicker extends StatefulWidget {
     this.today,
     this.style,
     this.autofocus = false,
+    this.errorText,
   });
+
+  /// What is wrong, said under the calendar as a field says it, the warning sign leading the words; the calendar's box
+  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
+  /// [RetroDesktopFormField], leave it null and give the field the error.
+  final String? errorText;
 
   /// The selected calendar day, without its time-of-day fields.
   final DateTime? value;
@@ -79,6 +90,7 @@ class RetroDesktopDatePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
       ..add(
@@ -195,6 +207,31 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    if (errorText == null) return _edged(context);
+    // The field writes the failure under the part, the warning sign leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return RetroDesktopFormField(
+      errorText: errorText,
+      enabled: widget.onChanged != null,
+      mergeSemantics: false,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _edged),
+      ),
+    );
+  }
+
+  // The part's box takes the heavier edge while it is wrong (its own error, or a field's round it), as a field's box
+  // does.
+  Widget _edged(BuildContext context) => retroDesktopErrorEdge(
+    RetroDesktopTheme.of(context),
+    RetroDesktopTheme.of(context).shapes.small,
+    on: RawInputDecorator.isErrorOf(context),
+    child: _built(context),
+  );
+
+  Widget _built(BuildContext context) {
     final words = RetroDesktopLocalizations.of(context);
     final t = RetroDesktopTheme.of(context);
     final month = _showing;
@@ -790,7 +827,13 @@ class RetroDesktopTimePicker extends StatelessWidget {
     this.onChanged,
     this.use24Hour,
     this.style,
+    this.errorText,
   });
+
+  /// What is wrong, said under the picker as a field says it, the warning sign leading the words; the picker's box
+  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
+  /// [RetroDesktopFormField], leave it null and give the field the error.
+  final String? errorText;
 
   /// The current value to display or edit.
   final RetroDesktopTime? value;
@@ -811,6 +854,31 @@ class RetroDesktopTimePicker extends StatelessWidget {
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _edged(context);
+    // The field writes the failure under the part, the warning sign leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return RetroDesktopFormField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      mergeSemantics: false,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _edged),
+      ),
+    );
+  }
+
+  // The part's box takes the heavier edge while it is wrong (its own error, or a field's round it), as a field's box
+  // does.
+  Widget _edged(BuildContext context) => retroDesktopErrorEdge(
+    RetroDesktopTheme.of(context),
+    RetroDesktopTheme.of(context).shapes.small,
+    on: RawInputDecorator.isErrorOf(context),
+    child: _built(context),
+  );
+
+  Widget _built(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final appearance = (style ?? const RetroDesktopStyle()).over(
       t.timePickerTheme,
@@ -898,6 +966,7 @@ class RetroDesktopTimePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<RetroDesktopTime>(

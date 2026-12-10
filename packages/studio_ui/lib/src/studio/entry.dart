@@ -9,6 +9,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -836,6 +837,9 @@ class StudioCodeField extends StatelessWidget {
                           : slot.active && slot.focused
                           ? c.readoutLit.withValues(alpha: 0.9)
                           : c.readoutLit.withValues(alpha: 0),
+                      focus: slot.isError && slot.active && slot.focused
+                          ? c.focusRing
+                          : c.focusRing.withValues(alpha: 0),
                     ),
                   ),
               child: Center(
@@ -894,6 +898,8 @@ class StudioStepper extends StatelessWidget {
     this.format,
     this.decreaseLabel,
     this.increaseLabel,
+    this.errorText,
+    this.error,
     this.style,
   });
 
@@ -935,13 +941,32 @@ class StudioStepper extends StatelessWidget {
   /// [StudioLocalizations.stepperIncreaseLabel] ("More").
   final String? increaseLabel;
 
+  /// What is wrong, under the stepper beside a lit lamp, as under a text
+  /// field; the readout's rim lights in the danger colour and the count is
+  /// heard as invalid. Empty marks it invalid with the lamp alone.
+  final String? errorText;
+
+  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it
+  /// marks the stepper invalid.
+  final Widget? error;
+
   @override
-  Widget build(BuildContext context) => studioPartStyled(
-    context,
-    style: style,
-    component: StudioTheme.of(context).components.stepper,
-    child: _build(context),
-  );
+  Widget build(BuildContext context) {
+    final stepper = studioPartStyled(
+      context,
+      style: style,
+      component: StudioTheme.of(context).components.stepper,
+      child: _build(context),
+    );
+    if (errorText == null && error == null) return stepper;
+    return StudioFieldFrame(
+      errorText: errorText,
+      error: error,
+      enabled: onChanged != null,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      child: stepper,
+    );
+  }
 
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
@@ -969,10 +994,18 @@ class StudioStepper extends StatelessWidget {
     final keyStyle = StudioStyle(
       minimumSize: WidgetStatePropertyAll(Size.square(height)),
     );
+    // Its own error, or a field's round it.
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     return Semantics(
       container: true,
       label: semanticLabel,
       value: text(value),
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       increasedValue: canUp ? text(value + step) : null,
       decreasedValue: canDown ? text(value - step) : null,
       onIncrease: canUp ? up : null,
@@ -1023,9 +1056,14 @@ class StudioStepper extends StatelessWidget {
                         ], const {}).reliefOn(
                           c.readoutDecoration.copyWith(
                             radius: StudioTheme.of(context).radiusSmall,
-                            edge: focused
+                            edge: wrong
+                                ? c.danger
+                                : focused
                                 ? c.readoutLit.withValues(alpha: 0.9)
                                 : c.readoutLit.withValues(alpha: 0),
+                            focus: wrong && focused
+                                ? c.focusRing
+                                : c.focusRing.withValues(alpha: 0),
                           ),
                         ),
                     child: ConstrainedBox(
@@ -1522,7 +1560,8 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
             focusNode: field.focusNode,
             hintText: hintText,
             hint: hint,
-            errorText: errorText == null && error == null ? null : '',
+            // The entry reads the field's error round it: its rim lights, and
+            // the one message and lamp are the field's.
             semanticLabel: labelText ?? studioPlainText(label),
             enabled: enabled,
             style: style,

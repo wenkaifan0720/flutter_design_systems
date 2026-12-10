@@ -602,11 +602,9 @@ void main() {
             addTearDown(node.dispose);
             await _stage(
               t,
-              MinimalInputOtp(
-                length: 4,
-                errorText: 'Invalid code',
-                focusNode: node,
-              ),
+              // The ring's geometry on a code that is right: in error the
+              // cell keeps the destructive colour (field_error_reaches_test).
+              MinimalInputOtp(length: 4, focusNode: node),
               theme,
               width,
               direction,

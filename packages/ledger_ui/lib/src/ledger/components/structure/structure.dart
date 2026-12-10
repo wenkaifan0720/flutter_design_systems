@@ -715,6 +715,9 @@ class LedgerRow extends StatelessWidget {
                   ),
           Expanded(
             child: Column(
+              // As tall as its lines: in a loose box (a swipe row's, a
+              // page's) the row stands at its own height, not the room's.
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 line,

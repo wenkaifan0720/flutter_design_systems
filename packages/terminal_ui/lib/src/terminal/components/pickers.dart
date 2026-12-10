@@ -736,16 +736,19 @@ class _DateFieldState extends State<_DateField> {
                   // The frame doubles as every field's does; the keys' focus
                   // puts the value line under the cursor, as a select's.
                   return TermStateSprings(
-                    pressed: false,
+                    pressed: states.contains(WidgetState.pressed),
                     focused: states.contains(WidgetState.focused),
-                    builder: (context, _, focus) => TermFieldFrame(
+                    builder: (context, press, focus) => TermFieldFrame(
                       parts: parts,
                       active:
                           states.contains(WidgetState.focused) || anchor.isOpen,
-                      // Under the pointer the frame's line takes the accent.
+                      // Under the pointer or a finger the frame's line takes
+                      // the accent.
                       edge:
                           own.sideColor ??
-                          (termHovered(states) && !parts.isError
+                          ((termHovered(states) ||
+                                      states.contains(WidgetState.pressed)) &&
+                                  !parts.isError
                               ? theme.accent
                               : null),
                       style: own,
@@ -753,8 +756,10 @@ class _DateFieldState extends State<_DateField> {
                       label: widget.label,
                       helper: widget.helper,
                       error: widget.error,
+                      // Held, the value line fills in as a key's face does,
+                      // at once under a finger.
                       child: TermFieldCursor(
-                        focus: focus,
+                        focus: math.max(press, focus),
                         child: parts.control,
                       ),
                     ),
@@ -876,6 +881,7 @@ class TermTimeField extends StatefulWidget {
     this.helper,
     this.step = 15,
     this.style,
+    this.errorText,
   });
 
   /// The time, or null.
@@ -909,13 +915,20 @@ class TermTimeField extends StatefulWidget {
   /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
+  /// What is wrong with the time, in the frame's bottom line after a `✗`, as
+  /// [TermTextField.errorText]. Words typed that are no time say so in its
+  /// place until they are one.
+  final String? errorText;
+
   @override
   State<TermTimeField> createState() => _TermTimeFieldState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('step', step, defaultValue: 15));
+    properties
+      ..add(IntProperty('step', step, defaultValue: 15))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -1010,7 +1023,7 @@ class _TermTimeFieldState extends State<TermTimeField> {
         helperText: widget.helperText == _timeHelp
             ? '$_range · ↑↓'
             : widget.helperText,
-        errorText: _error,
+        errorText: _error ?? widget.errorText,
         label: widget.label,
         helper: widget.helper,
         hintText: '--:--',

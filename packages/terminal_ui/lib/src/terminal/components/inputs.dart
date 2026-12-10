@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -410,6 +411,7 @@ class TermNumberField extends StatelessWidget {
     this.step = 1,
     this.unit,
     this.style,
+    this.errorText,
   });
 
   /// Overrides for the two steppers, over the theme's
@@ -441,12 +443,19 @@ class TermNumberField extends StatelessWidget {
   /// Dim text after the number: `GB`, `min`.
   final String? unit;
 
+  /// What is wrong with the number, on the line under it after a `✗`, as a
+  /// field's error: the number turns to the danger colour and a screen
+  /// reader hears it as invalid. A field round it in error (a
+  /// `RawInputDecorator`) turns it the same, its message the field's.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final l = RawWidgetsLocalizations.of(context);
     final change = onChanged;
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final down = change != null && value > min
         ? () => change(math.max(min, value - step))
         : null;
@@ -471,12 +480,15 @@ class TermNumberField extends StatelessWidget {
         ),
       ),
     );
-    return Row(
+    final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         key('-', down),
         Semantics(
           label: semanticLabel,
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           value: unit == null ? shown : '$shown $unit',
           increasedValue: up == null
               ? null
@@ -513,7 +525,11 @@ class TermNumberField extends StatelessWidget {
                         .copyWith(
                           color: TermCursorCells.textColorOf(
                             context,
-                            change == null ? theme.rule : theme.foreground,
+                            change == null
+                                ? theme.rule
+                                : wrong
+                                ? theme.danger
+                                : theme.foreground,
                             focus,
                           ),
                         ),
@@ -524,6 +540,17 @@ class TermNumberField extends StatelessWidget {
           ),
         ),
         key('+', up),
+        // In error a `✗` in the danger colour a cell after it, outside the
+        // cursor, as a checkbox's: the error still reads while it is focused.
+        if (wrong) ...[
+          SizedBox(width: grid.cellWidth),
+          ExcludeSemantics(
+            child: Text(
+              context.termGlyphs.cross,
+              style: theme.textStyle.copyWith(color: theme.danger),
+            ),
+          ),
+        ],
         if (unit != null) ...[
           SizedBox(width: grid.cellWidth),
           // Where the line ends first (larger text on a phone), the unit is
@@ -542,6 +569,21 @@ class TermNumberField extends StatelessWidget {
         ],
       ],
     );
+    final message = errorText;
+    if (message == null) return row;
+    // The note under the number, as a field's error and the code's.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        row,
+        Text(
+          '${context.termGlyphs.cross} $message',
+          semanticsLabel: message,
+          style: theme.textStyle.copyWith(color: theme.danger),
+        ),
+      ],
+    );
   }
 
   @override
@@ -550,7 +592,8 @@ class TermNumberField extends StatelessWidget {
     properties
       ..add(IntProperty('value', value))
       ..add(IntProperty('min', min))
-      ..add(IntProperty('max', max));
+      ..add(IntProperty('max', max))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -631,6 +674,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     this.controller,
     this.focusNode,
     this.style,
+    this.errorText,
   });
 
   /// Overrides for the field, over the theme's
@@ -718,6 +762,10 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   /// {@macro term.focusNode}
   final FocusNode? focusNode;
 
+  /// What is wrong, in the frame's bottom line after a `✗`, the frame in the
+  /// danger colour, as [TermTextField.errorText].
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
@@ -778,6 +826,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
           labelText: labelText,
           hintText: hintText,
           helperText: helperText,
+          errorText: errorText,
           prompt: prompt,
           label: label,
           hint: hint,
@@ -826,7 +875,8 @@ class TermCombobox<T extends Object> extends StatelessWidget {
           isOptionEnabled,
         ),
       )
-      ..add(StringProperty('labelText', labelText, defaultValue: null));
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -951,6 +1001,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     this.searchFailedText,
     this.retryText,
     this.style,
+    this.errorText,
   });
 
   /// Looks the suggestions up for the text typed, in place of filtering
@@ -1030,6 +1081,10 @@ class TermTagInput<T extends Object> extends StatelessWidget {
   /// The most tags it takes.
   final int? maxTags;
 
+  /// What is wrong, in the frame's bottom line after a `✗`, the frame in the
+  /// danger colour, as [TermTextField.errorText].
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
     final grid = context.termGrid;
@@ -1079,6 +1134,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
         hint: hint,
         // Read on the words' node, as the label is; the frame draws both.
         helperText: helperText,
+        errorText: errorText,
         autocorrect: false,
         style: style,
         framed: false,
@@ -1112,16 +1168,21 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     layoutBuilder: (context, tags, field) => _TagFrame(
       label: labelText ?? termTextOf(label),
       helper: helperText ?? termTextOf(helper),
+      error: errorText,
+      wrong: errorText != null || RawInputDecorator.isErrorOf(context),
       labelWidget: labelText == null && termTextOf(label) == null
           ? label
           : null,
       helperWidget: helperText == null && termTextOf(helper) == null
           ? helper
           : null,
-      style: RawStyleOf([
-        style,
-        TermTheme.of(context).components.textField,
-      ], const {}),
+      style: RawStyleOf(
+        [style, TermTheme.of(context).components.textField],
+        {
+          if (errorText != null || RawInputDecorator.isErrorOf(context))
+            WidgetState.error,
+        },
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1143,7 +1204,8 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('values', values.length))
-      ..add(StringProperty('labelText', labelText, defaultValue: null));
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -1157,12 +1219,19 @@ class _TagFrame extends StatefulWidget {
     required this.helper,
     this.labelWidget,
     this.helperWidget,
+    this.error,
+    this.wrong = false,
     required this.style,
     required this.child,
   });
 
   final String? label;
   final String? helper;
+
+  // The error, after a `✗` in the help's place, and whether the frame is in
+  // error (its own, or a field's round it): the line in the danger colour.
+  final String? error;
+  final bool wrong;
 
   // A label or help that is a widget with no words: the label laid out in
   // the top line, the line cut round it; the help under the frame.
@@ -1216,7 +1285,13 @@ class _TagFrameState extends State<_TagFrame> {
           final label = widget.label == null
               ? null
               : grid.fit(widget.label!, room);
-          final helper = widget.helper;
+          final error = widget.error;
+          final helper = error == null
+              ? widget.helper
+              : '${context.termGlyphs.cross} $error';
+          final noteStyle = error == null
+              ? theme.dimStyle
+              : theme.textStyle.copyWith(color: theme.danger);
           // The help in the bottom line, where it fits there.
           final inLine = helper != null && grid.widthOf(helper) <= room
               ? helper
@@ -1272,7 +1347,13 @@ class _TagFrameState extends State<_TagFrame> {
                     color:
                         termSideGiven(widget.style)?.color ??
                         widget.style.sideColor ??
-                        Color.lerp(theme.rule, theme.accent, t.clamp(0, 1))!,
+                        (widget.wrong
+                            ? theme.danger
+                            : Color.lerp(
+                                theme.rule,
+                                theme.accent,
+                                t.clamp(0, 1),
+                              )!),
                     stroke:
                         termSideOf(
                           widget.style,
@@ -1350,7 +1431,7 @@ class _TagFrameState extends State<_TagFrame> {
                         bottom: 0,
                         start: cw * 2,
                         end: cw * 2,
-                        child: words(inLine, theme.dimStyle),
+                        child: words(inLine, noteStyle),
                       ),
                   ],
                 ),
@@ -1363,7 +1444,7 @@ class _TagFrameState extends State<_TagFrame> {
             widthFactor: termSizes(widget.style) ? 1 : null,
             child:
                 (helper == null || inLine != null) &&
-                    widget.helperWidget == null
+                    (widget.helperWidget == null || error != null)
                 ? frame
                 : Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1376,8 +1457,10 @@ class _TagFrameState extends State<_TagFrame> {
                         ),
                         child: termLabel(
                           context,
-                          widget.helperWidget ?? Text(helper!),
-                          style: theme.dimStyle,
+                          error == null
+                              ? widget.helperWidget ?? Text(helper!)
+                              : Text(helper!),
+                          style: noteStyle,
                         ),
                       ),
                     ],

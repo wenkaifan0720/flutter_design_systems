@@ -24,6 +24,7 @@ import '../localizations.dart';
 import '../shapes.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
+import 'form_field.dart';
 import 'button.dart';
 import 'icon_button.dart';
 import 'menu.dart';
@@ -123,6 +124,8 @@ class MinimalDatePicker extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.errorText,
+    this.invalid = false,
   });
 
   /// What it picks.
@@ -139,6 +142,17 @@ class MinimalDatePicker extends StatefulWidget {
   /// `tapTargetSize` the press target. The calendar and the time columns it
   /// opens keep the look's own.
   final MinimalStyle? style;
+
+  /// What is wrong, under the picker in the destructive colour, as a
+  /// [MinimalFormField] prints it; the value's edge and focus ring turn
+  /// destructive and each value is heard as invalid. Inside a
+  /// [MinimalFormField], leave it null and give the field the error.
+  final String? errorText;
+
+  /// Whether the value is wrong with no message of its own (shadcn/ui's
+  /// `aria-invalid`): the edge and the focus ring in the destructive colour,
+  /// heard as invalid.
+  final bool invalid;
 
   /// The moment it shows; null shows [hintText] until one is picked.
   final DateTime? value;
@@ -255,7 +269,9 @@ class MinimalDatePicker extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 
@@ -411,6 +427,26 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    final picker = _picker(context);
+    if (errorText == null) return picker;
+    // The message under the picker, as a form field prints it; the field
+    // keeps the values' own nodes (a date and a time are two).
+    return MinimalFormField(
+      errorText: errorText,
+      group: true,
+      enabled: widget.onChanged != null,
+      child: picker,
+    );
+  }
+
+  // Whether its value is wrong: its own error, or a form field's round it.
+  bool _wrong(BuildContext context) =>
+      widget.invalid ||
+      widget.errorText != null ||
+      MinimalFieldErrorScope.of(context);
+
+  Widget _picker(BuildContext context) {
     final t = context.minimalTheme;
     return switch (widget.presentation) {
       MinimalDatePickerPresentation.compact => _compact(context),
@@ -457,13 +493,10 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     final icon = widget.icon;
     final value = widget.value;
     final enabled = widget.onChanged != null;
-    final so = RawStyleOf(
-      [widget.style, t.components.datePicker],
-      minimalStates(
-        enabled: enabled,
-        error: MinimalFieldErrorScope.of(context),
-      ),
-    );
+    final so = RawStyleOf([
+      widget.style,
+      t.components.datePicker,
+    ], minimalStates(enabled: enabled, error: _wrong(context)));
     final pillShape = so.outlineOr(
       t,
       RawCorner.small,
@@ -477,9 +510,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       final label =
           '${widget.labelText}, '
           '${mode == MinimalDatePickerMode.time ? MinimalLocalizations.of(context).time : MinimalLocalizations.of(context).date}';
-      // In a form field showing an error the pill's edge takes the danger
-      // colour, as a text field's does.
-      final wrong = MinimalFieldErrorScope.of(context);
+      // In error (its own, or a form field's round it) the pill's edge takes
+      // the danger colour, as a text field's does.
+      final wrong = _wrong(context);
       final face = Container(
         constraints: so.boxConstraints(
           const BoxConstraints(minHeight: MinimalChromeMetrics.controlSm),
@@ -562,6 +595,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                     onPressed: () => _open(mode, pillContext),
                     shape: pillShape,
                     style: so.press,
+                    invalid: wrong,
                     outset: EdgeInsets.symmetric(vertical: -inset),
                     semanticLabel: label,
                     child: slot,
@@ -664,9 +698,9 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     final t = context.minimalTheme;
     final value = widget.value;
     final enabled = widget.onChanged != null;
-    // In a form field showing an error the boxes' rims take the danger
-    // colour, as a text field's does.
-    final wrong = MinimalFieldErrorScope.of(context);
+    // In error (its own, or a form field's round it) the boxes' rims take
+    // the danger colour, as a text field's does.
+    final wrong = _wrong(context);
     final height = minimalGrownHeight(
       context,
       t.density.height(MinimalChromeMetrics.control),
@@ -735,6 +769,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                 onPressed: () => _open(mode, boxContext),
                 shape: shape,
                 style: so.press,
+                invalid: wrong,
                 semanticLabel: label,
                 child: face,
               ),

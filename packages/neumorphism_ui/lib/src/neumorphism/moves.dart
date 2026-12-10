@@ -1435,13 +1435,10 @@ class _NeumorphicCarouselState extends State<NeumorphicCarouselView> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       // Each slide stands in the frame as on a face (NeumorphicSeat): a card casts as a part does, within the reach.
-      itemBuilder: (context, i) => Padding(
-        padding: room,
-        child: NeumorphicSeat(
-          on: NeumorphicDraw.slab,
-          child: widget.children[i],
-        ),
-      ),
+      // The reach is the slide's room inside its page, so a swipe turns past half the slide, as the other looks'.
+      slidePadding: room,
+      itemBuilder: (context, i) =>
+          NeumorphicSeat(on: NeumorphicDraw.slab, child: widget.children[i]),
       layoutBuilder: (context, viewport, controls) {
         final side = look.side;
         final frame = CustomPaint(

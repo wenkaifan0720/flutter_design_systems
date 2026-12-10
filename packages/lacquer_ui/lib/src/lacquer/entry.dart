@@ -661,6 +661,8 @@ class LacquerOtpField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    // Its own error, or the error of a field round it.
+    final wrong = error || RawInputDecorator.isErrorOf(context);
     // The wells start under the label, as every field's words do.
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -672,7 +674,7 @@ class LacquerOtpField extends StatelessWidget {
         onChanged: onChanged,
         onCompleted: onCompleted,
         enabled: enabled,
-        isError: error,
+        isError: wrong,
         obscureText: obscureText,
         autofocus: autofocus,
         // A code reads left to right in every script.
@@ -690,7 +692,7 @@ class LacquerOtpField extends StatelessWidget {
                 ),
               slot,
             ],
-            if (error && enabled)
+            if (wrong && enabled)
               const Padding(
                 padding: EdgeInsets.only(left: LacquerSpacing.medium),
                 child: LacquerSeal(),
@@ -785,6 +787,7 @@ class LacquerNumberField extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.style,
+    this.errorText,
   });
 
   /// The number; null for none yet.
@@ -831,8 +834,29 @@ class LacquerNumberField extends StatelessWidget {
   /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
+  /// What is wrong, under the field after the seal glyph, as a [LacquerField]
+  /// writes it: the seal is set at the well's end, as a text field's, and the
+  /// number is heard as invalid. Inside a [LacquerField], leave it null and
+  /// give the field the error.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _field(context);
+    // The field writes the message; the number inside it takes the error.
+    return LacquerField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      mergeSemantics: false,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Builder(builder: _field),
+      ),
+    );
+  }
+
+  Widget _field(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
@@ -887,6 +911,7 @@ class LacquerNumberField extends StatelessWidget {
                           builder: (context, hover, _) => LacquerWell(
                             focus: focus,
                             hover: hover,
+                            error: field.states.contains(WidgetState.error),
                             enabled: enabled,
                             fill: layered.backgroundColor,
                             corners: layered.corners,
@@ -1002,7 +1027,8 @@ class LacquerNumberField extends StatelessWidget {
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: null))
       ..add(DoubleProperty('max', max, defaultValue: null))
-      ..add(DoubleProperty('step', step, defaultValue: 1));
+      ..add(DoubleProperty('step', step, defaultValue: 1))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -1231,7 +1257,8 @@ class _LacquerComboboxState<T extends Object>
           controller: field.controller,
           focusNode: field.focusNode,
           style: widget.style,
-          error: widget.errorText != null,
+          error:
+              widget.errorText != null || RawInputDecorator.isErrorOf(context),
           hintText: widget.hintText,
           semanticLabel: widget.semanticLabel ?? widget.labelText,
           expanded: field.isOpen,
@@ -1419,7 +1446,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
       errorBuilder: _failed,
       layoutBuilder: (context, tags, field) => _TagWell(
         enabled: enabled,
-        error: errorText != null,
+        error: errorText != null || RawInputDecorator.isErrorOf(context),
         style: style,
         tags: tags,
         field: field,
@@ -1721,14 +1748,13 @@ class LacquerFileDrop extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final enabled = onChoose != null;
+    // Its own error, or the error of a field round it.
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final look = RawStyleOf(
       [style],
-      {
-        if (!enabled) WidgetState.disabled,
-        if (errorText != null) WidgetState.error,
-      },
+      {if (!enabled) WidgetState.disabled, if (wrong) WidgetState.error},
     );
-    final side = !enabled || errorText != null
+    final side = !enabled || wrong
         ? lacquerStateSide(
             RawStyleOf([style, theme.textFieldStyle], look.states),
             theme,
@@ -1752,7 +1778,13 @@ class LacquerFileDrop extends StatelessWidget {
                 color:
                     side?.color ??
                     look.sideColor ??
-                    (enabled ? c.metal.withValues(alpha: 0.7) : c.line),
+                    // In error the dashes take the danger lacquer, as a
+                    // field's border does.
+                    (!enabled
+                        ? c.line
+                        : wrong
+                        ? c.danger
+                        : c.metal.withValues(alpha: 0.7)),
                 fill: look.backgroundColor ?? (enabled ? c.sunk : c.disabled),
                 stroke: side?.style == BorderStyle.none
                     ? 0

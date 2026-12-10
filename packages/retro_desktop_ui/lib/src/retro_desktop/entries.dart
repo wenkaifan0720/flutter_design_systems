@@ -346,7 +346,7 @@ class _DateFieldState extends State<RetroDesktopDateField> {
           widget.semanticLabel,
       value: shown ?? hint,
       hint: error ?? widget.helperText ?? retroDesktopPlainText(widget.helper),
-      isError: errorWords != null,
+      isError: errorWords != null || RawInputDecorator.isErrorOf(context),
       focusShape: shape,
       onPressed: changed == null ? null : () => _open(changed),
       builder: (context, states) {
@@ -393,7 +393,7 @@ class _DateFieldState extends State<RetroDesktopDateField> {
           child: retroDesktopErrorEdge(
             t,
             shape,
-            on: errorWords != null,
+            on: errorWords != null || RawInputDecorator.isErrorOf(context),
             child: face,
           ),
         );
@@ -931,7 +931,7 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       enabled: enabled,
-      isError: errorWords != null,
+      isError: errorWords != null || RawInputDecorator.isErrorOf(context),
       obscureText: widget.obscureText,
       semanticLabel: hooks?.decorate != null ? null : widget.labelText,
       textInputAction: widget.textInputAction,
@@ -1260,97 +1260,107 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
         label: widget.labelText ?? retroDesktopPlainText(widget.label) ?? shown,
         value: selected?.label,
         expanded: _opening,
-        isError: widget.errorText != null || widget.error != null,
+        isError:
+            widget.errorText != null ||
+            widget.error != null ||
+            RawInputDecorator.isErrorOf(context),
         onPressed:
             widget.onChanged == null || !widget.options.any((o) => o.enabled)
             ? null
             : () => _show(context),
-        builder: (context, states) => t.chisel
-            // The PC's: a sunken field holding the choice, with a bevelled
-            // arrow button at its end. To the shared checks it is its box, as
-            // a Chisel button is: its shade row on top sits barely off the
-            // window's grey by night, and read from the pixels the face
-            // started a row late.
-            ? RetroDesktopFaceBounds(
-                child: retroDesktopSurface(
-                  states: states,
-                  sunken: true,
-                  component: t.optionTheme.over(
-                    RetroDesktopStyle(
-                      backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+        // While its value is wrong (its own error, or a field's round it) the box takes the heavier edge, as a field's
+        // does.
+        builder: (context, states) => retroDesktopErrorEdge(
+          t,
+          t.chisel ? t.shapes.small : t.shapes.button,
+          on: states.contains(WidgetState.error),
+          child: t.chisel
+              // The PC's: a sunken field holding the choice, with a bevelled
+              // arrow button at its end. To the shared checks it is its box, as
+              // a Chisel button is: its shade row on top sits barely off the
+              // window's grey by night, and read from the pixels the face
+              // started a row late.
+              ? RetroDesktopFaceBounds(
+                  child: retroDesktopSurface(
+                    states: states,
+                    sunken: true,
+                    component: t.optionTheme.over(
+                      RetroDesktopStyle(
+                        backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+                      ),
                     ),
-                  ),
-                  style: widget.style,
-                  // Its words start where a field's do (8 in).
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    RetroDesktopSpacing.s8,
-                    RetroDesktopSpacing.s2,
-                    RetroDesktopSpacing.s2,
-                    RetroDesktopSpacing.s2,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.max,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        choice(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: RetroDesktopSpacing.s6,
-                          ),
-                        ),
-                        const SizedBox(width: RetroDesktopSpacing.s6),
-                        SizedBox(
-                          width: 18,
-                          child: RetroDesktopPixelPaint(
-                            painter: RetroDesktopArrowButtonPainter(
-                              t.colors,
-                              states.contains(WidgetState.pressed),
-                              t.strokes.regular,
-                              t.strokes.hairline,
+                    style: widget.style,
+                    // Its words start where a field's do (8 in).
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      RetroDesktopSpacing.s8,
+                      RetroDesktopSpacing.s2,
+                      RetroDesktopSpacing.s2,
+                      RetroDesktopSpacing.s2,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.max,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          choice(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: RetroDesktopSpacing.s6,
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: RetroDesktopSpacing.s6),
+                          SizedBox(
+                            width: 18,
+                            child: RetroDesktopPixelPaint(
+                              painter: RetroDesktopArrowButtonPainter(
+                                t.colors,
+                                states.contains(WidgetState.pressed),
+                                t.strokes.regular,
+                                t.strokes.hairline,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                )
+              // Platinum's: a popup button, its double arrow at its end.
+              : retroDesktopSurface(
+                  states: states,
+                  scale: RetroDesktopSurfaceScale.button,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: states.contains(WidgetState.pressed)
+                        ? [t.colors.platinum, t.colors.platinumDark]
+                        : [t.colors.platinumLight, t.colors.platinum],
+                  ),
+                  component: t.optionTheme,
+                  style: widget.style,
+                  // Its words start where a field's do (8 in): stacked in one
+                  // column, a field and a popup read as one.
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    RetroDesktopSpacing.s8,
+                    RetroDesktopSpacing.s8,
+                    RetroDesktopSpacing.s12,
+                    RetroDesktopSpacing.s8,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    children: [
+                      choice(),
+                      const SizedBox(width: RetroDesktopSpacing.s8),
+                      const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          RetroDesktopTriangleMark(AxisDirection.up, size: 8),
+                          RetroDesktopTriangleMark(AxisDirection.down, size: 8),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              )
-            // Platinum's: a popup button, its double arrow at its end.
-            : retroDesktopSurface(
-                states: states,
-                scale: RetroDesktopSurfaceScale.button,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: states.contains(WidgetState.pressed)
-                      ? [t.colors.platinum, t.colors.platinumDark]
-                      : [t.colors.platinumLight, t.colors.platinum],
-                ),
-                component: t.optionTheme,
-                style: widget.style,
-                // Its words start where a field's do (8 in): stacked in one
-                // column, a field and a popup read as one.
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  RetroDesktopSpacing.s8,
-                  RetroDesktopSpacing.s8,
-                  RetroDesktopSpacing.s12,
-                  RetroDesktopSpacing.s8,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.max,
-                  children: [
-                    choice(),
-                    const SizedBox(width: RetroDesktopSpacing.s8),
-                    const Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        RetroDesktopTriangleMark(AxisDirection.up, size: 8),
-                        RetroDesktopTriangleMark(AxisDirection.down, size: 8),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+        ),
       ),
     );
     return _labelled(
@@ -1854,7 +1864,10 @@ class RetroDesktopRadioGroup<T> extends StatelessWidget {
                       option: option,
                       chosen: option.value == value,
                       enabled: option.enabled && takesChoice,
-                      error: errorText != null || error != null,
+                      error:
+                          errorText != null ||
+                          error != null ||
+                          RawInputDecorator.isErrorOf(context),
                       style: style,
                     ),
                 ],

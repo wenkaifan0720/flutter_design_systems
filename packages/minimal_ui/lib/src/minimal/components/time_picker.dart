@@ -33,6 +33,8 @@ class MinimalTimePicker extends StatelessWidget {
     this.confirmSelection = false,
     this.icon,
     this.style,
+    this.errorText,
+    this.invalid = false,
   });
 
   /// What it picks.
@@ -64,6 +66,14 @@ class MinimalTimePicker extends StatelessWidget {
   /// space, size, colour and text style, the row's glyph and the press target.
   final MinimalStyle? style;
 
+  /// What is wrong, under the picker in the destructive colour, as
+  /// [MinimalDatePicker.errorText] prints it.
+  final String? errorText;
+
+  /// Whether the time is wrong with no message of its own, as
+  /// [MinimalDatePicker.invalid].
+  final bool invalid;
+
   @override
   Widget build(BuildContext context) {
     final change = onChanged;
@@ -78,6 +88,8 @@ class MinimalTimePicker extends StatelessWidget {
       confirmSelection: confirmSelection,
       icon: icon,
       style: style,
+      errorText: errorText,
+      invalid: invalid,
       onChanged: change == null
           ? null
           : (d) => change(
@@ -111,6 +123,8 @@ class MinimalTimePicker extends StatelessWidget {
         ),
       )
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );

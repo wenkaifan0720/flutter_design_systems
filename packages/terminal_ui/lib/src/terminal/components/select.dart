@@ -2,6 +2,8 @@
 /// press opens a menu of the choices, as wide as the field.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -339,7 +341,9 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                         widget.style,
                         theme.components.select,
                       ], states).sideColor ??
-                      (termHovered(states) && !parts.isError
+                      ((termHovered(states) ||
+                                  states.contains(WidgetState.pressed)) &&
+                              !parts.isError
                           ? theme.accent
                           : null),
                 ),
@@ -349,18 +353,21 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
           }
           return press(
             (states) => TermStateSprings(
-              pressed: false,
+              pressed: states.contains(WidgetState.pressed),
               focused: states.contains(WidgetState.focused),
-              builder: (context, _, focus) => TermFieldFrame(
+              builder: (context, press, focus) => TermFieldFrame(
                 parts: parts,
                 active: active(states),
-                // Under the pointer the frame's line takes the accent.
+                // Under the pointer or a finger the frame's line takes the
+                // accent.
                 edge:
                     RawStyleOf([
                       widget.style,
                       theme.components.select,
                     ], states).sideColor ??
-                    (termHovered(states) && !parts.isError
+                    ((termHovered(states) ||
+                                states.contains(WidgetState.pressed)) &&
+                            !parts.isError
                         ? theme.accent
                         : null),
                 style: RawStyleOf([
@@ -370,7 +377,12 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                 label: widget.label,
                 helper: widget.helper,
                 error: widget.error,
-                child: TermFieldCursor(focus: focus, child: parts.control),
+                // Held, the value line fills in as a key's face does, at
+                // once under a finger: the line the list opens on.
+                child: TermFieldCursor(
+                  focus: math.max(press, focus),
+                  child: parts.control,
+                ),
               ),
             ),
           );

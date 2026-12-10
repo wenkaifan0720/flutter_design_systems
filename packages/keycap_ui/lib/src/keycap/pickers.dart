@@ -9,6 +9,7 @@ import 'editing.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -457,7 +458,10 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
               {
                 if (!widget.enabled) WidgetState.disabled,
                 if (field.focusNode.hasFocus) WidgetState.focused,
-                if (widget.errorText != null) WidgetState.error,
+                // Its own error, or the error of a field round it.
+                if (widget.errorText != null ||
+                    RawInputDecorator.isErrorOf(context))
+                  WidgetState.error,
               },
               widget.style,
               hasErrorWidget: widget.error != null,
@@ -655,7 +659,9 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (_within) WidgetState.focused,
-      if (widget.errorText != null) WidgetState.error,
+      // Its own error, or the error of a field round it.
+      if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
+        WidgetState.error,
     };
     // The well's inset above and below. A run of tags stands at the touch
     // floor, so with the rest of the field's height above and below it a
@@ -1105,7 +1111,13 @@ class KeycapDropZone extends StatelessWidget {
     this.icon,
     this.active = false,
     this.style,
+    this.errorText,
   });
+
+  /// What is wrong, under the zone in the danger ink as a field writes it: the zone's well takes the danger edge and
+  /// a screen reader hears it as invalid, the words as its hint. Inside a [KeycapField], leave it null and give the
+  /// field the error.
+  final String? errorText;
 
   /// Overrides, over [KeycapThemeData.dropZoneStyle], per state (a file
   /// held over it is hovered): [RawStyle.backgroundColor] the well's background,
@@ -1137,67 +1149,110 @@ class KeycapDropZone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _zone(context);
+    // The field writes the message under the zone and says it as the zone's hint; the zone is heard as invalid. Its
+    // button is a helper and stays as it is.
+    return KeycapField(
+      errorText: errorText,
+      enabled: onPressed != null,
+      mergeSemantics: false,
+      child: Builder(builder: _zone),
+    );
+  }
+
+  // The zone's well, watching the focus inside it (its button's): in error its edge takes the full danger ink while
+  // the focus is in it, as a field's does.
+  Widget _zone(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    child: Builder(builder: _well),
+  );
+
+  Widget _well(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final enabled = onPressed != null;
+    // Its own error, or the error of a field round it.
+    final wrong = enabled && RawInputDecorator.isErrorOf(context);
     final layered = RawStyleOf(
       [style, theme.dropZoneStyle],
-      {if (active) WidgetState.hovered, if (!enabled) WidgetState.disabled},
+      {
+        if (active) WidgetState.hovered,
+        if (!enabled) WidgetState.disabled,
+        if (wrong) WidgetState.error,
+      },
     );
-    return keycapSized(
-      layered,
-      KeycapWell(
-        outlineStyle: layered,
-        backgroundColor:
-            layered.backgroundColor ?? (active ? c.wellPressed : null),
-        borderColor: layered.sideColor ?? (active ? c.focus : null),
-        padding:
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.symmetric(
-              horizontal: KeycapSpacing.large,
-              vertical: KeycapSpacing.large,
-            ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ExcludeSemantics(
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  size: layered.iconSize ?? 28,
-                  color:
-                      layered.foregroundColor ??
-                      (enabled ? c.textMuted : c.textDisabled),
-                ),
-                child: icon ?? keycapGlyph(context, RawGlyph.upload),
+    // In error the zone is heard as invalid; its button is a helper and is not.
+    return Semantics(
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
+      child: keycapSized(
+        layered,
+        KeycapWell(
+          outlineStyle: layered,
+          backgroundColor:
+              layered.backgroundColor ?? (active ? c.wellPressed : null),
+          // In error the well takes the danger edge, as a field's does; a file held over it still shows the focus.
+          borderColor:
+              layered.sideColor ??
+              (active
+                  ? c.focus
+                  : wrong
+                  ? (Focus.of(context).hasFocus
+                        ? c.dangerText
+                        : c.dangerText.withValues(alpha: 0.55))
+                  : null),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: KeycapSpacing.large,
+                vertical: KeycapSpacing.large,
               ),
-            ),
-            const SizedBox(height: KeycapSpacing.medium),
-            keycapText(
-              label,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.body
-                  .merge(layered.textStyle)
-                  .copyWith(
-                    color: enabled ? c.text : c.textDisabled,
-                    fontWeight:
-                        layered.textStyle?.fontWeight ?? FontWeight.w500,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    size: layered.iconSize ?? 28,
+                    color:
+                        layered.foregroundColor ??
+                        (enabled ? c.textMuted : c.textDisabled),
                   ),
-            ),
-            if (hint != null)
-              Padding(
-                padding: const EdgeInsets.only(top: KeycapSpacing.tight),
-                child: keycapText(
-                  hint!,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.secondary,
+                  child: icon ?? keycapGlyph(context, RawGlyph.upload),
                 ),
               ),
-            const SizedBox(height: KeycapSpacing.regular),
-            KeycapButton(
-              onPressed: onPressed,
-              child: buttonLabel ?? const Text('Choose a file'),
-            ),
-          ],
+              const SizedBox(height: KeycapSpacing.medium),
+              keycapText(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.body
+                    .merge(layered.textStyle)
+                    .copyWith(
+                      color: enabled ? c.text : c.textDisabled,
+                      fontWeight:
+                          layered.textStyle?.fontWeight ?? FontWeight.w500,
+                    ),
+              ),
+              if (hint != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: KeycapSpacing.tight),
+                  child: keycapText(
+                    hint!,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.secondary,
+                  ),
+                ),
+              const SizedBox(height: KeycapSpacing.regular),
+              KeycapButton(
+                onPressed: onPressed,
+                child: buttonLabel ?? const Text('Choose a file'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1208,7 +1263,8 @@ class KeycapDropZone extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Widget>('label', label))
-      ..add(FlagProperty('active', value: active, ifTrue: 'active'));
+      ..add(FlagProperty('active', value: active, ifTrue: 'active'))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -94,6 +95,7 @@ class LedgerDatePicker extends StatefulWidget {
     this.use24hFormat = false,
     this.onClear,
     this.style,
+    this.errorText,
     super.key,
   });
 
@@ -146,6 +148,12 @@ class LedgerDatePicker extends StatefulWidget {
   /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final LedgerStyle? style;
 
+  /// What is wrong, under the picker in the danger ink, as a field writes its
+  /// error: the pills' rims, or the calendar's closing rule, in the danger
+  /// red, and the picker heard as invalid, the error as its hint. A picker
+  /// in a [LedgerField] in error shows it too.
+  final String? errorText;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -186,7 +194,8 @@ class LedgerDatePicker extends StatefulWidget {
           ifTrue: 'use24hFormat',
         ),
       )
-      ..add(ObjectFlagProperty<VoidCallback>.has('onClear', onClear));
+      ..add(ObjectFlagProperty<VoidCallback>.has('onClear', onClear))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
     );
@@ -276,6 +285,9 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
   @override
   Widget build(BuildContext context) {
     final live = widget.onChanged != null;
+    // Its own error, or the error of a field round it.
+    final wrong =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     final body = switch (widget.presentation) {
       LedgerDatePickerPresentation.compact => _compact(context),
       LedgerDatePickerPresentation.inline => Column(
@@ -292,6 +304,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
               first: widget.firstDate,
               last: widget.lastDate,
               live: live,
+              wrong: wrong,
               onPick: (day) => _set(
                 DateTime(
                   day.year,
@@ -344,6 +357,28 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
     // column spreads its days 150 apart. On a sheet's card the card is their
     // measure, as it is its acts': the month, its arrows and its rule span
     // the card under the title's rule (a tablet's 640 sheet, not 416 of it).
+    // The error under the picker, in the danger ink; the picker's node says
+    // it as its hint.
+    final errorText = widget.errorText;
+    final withError = errorText == null
+        ? body
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: _lineGap,
+            children: [
+              body,
+              ExcludeSemantics(
+                child: Text(
+                  errorText,
+                  style: context.ledgerTheme.bodySmall
+                      .sized(12)
+                      .line(16)
+                      .colored(context.ledgerTheme.over),
+                ),
+              ),
+            ],
+          );
     final measured =
         widget.presentation != LedgerDatePickerPresentation.compact &&
         MediaQuery.widthOf(context) >= LedgerLayout.measuredFrom &&
@@ -357,16 +392,20 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
         label: widget.presentation == LedgerDatePickerPresentation.compact
             ? null
             : (widget.labelText ?? LedgerLocalizations.of(context).date),
+        hint: widget.errorText,
+        validationResult: wrong
+            ? SemanticsValidationResult.invalid
+            : SemanticsValidationResult.none,
         child: measured
             ? Align(
                 alignment: AlignmentDirectional.topStart,
                 heightFactor: 1,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: _measure),
-                  child: body,
+                  child: withError,
                 ),
               )
-            : body,
+            : withError,
       ),
     );
   }
@@ -378,6 +417,8 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
   Widget _compact(BuildContext context) {
     final t = context.ledgerTheme;
     final live = widget.onChanged != null;
+    final wrong =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     final v = widget.value;
     final dates = _Dates.of(context);
     return Padding(
@@ -400,6 +441,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
             if (v == null)
               _Pill(
                 style: widget.style,
+                wrong: wrong,
                 _hasDate ? dates.ask : '--:--',
                 label:
                     (widget.labelText ?? LedgerLocalizations.of(context).date),
@@ -416,6 +458,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
               if (_hasDate)
                 _Pill(
                   style: widget.style,
+                  wrong: wrong,
                   dates.day(v),
                   label:
                       (widget.labelText ??
@@ -425,6 +468,7 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
               if (_hasTime)
                 _Pill(
                   style: widget.style,
+                  wrong: wrong,
                   dates.clock(v, use24h: widget.use24hFormat),
                   label:
                       (widget.labelText ??
@@ -540,12 +584,16 @@ class _Pill extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.unset = false,
+    this.wrong = false,
     this.style,
   });
 
   final String text;
   final String label;
   final VoidCallback? onTap;
+
+  // In error: its rim in the danger red, heard as invalid.
+  final bool wrong;
 
   // The picker's style, over `components.calendar`.
   final LedgerStyle? style;
@@ -568,6 +616,7 @@ class _Pill extends StatelessWidget {
         onTap: onTap,
         semanticLabel: label,
         value: text,
+        isError: wrong,
         borderRadius: corners,
         child: Container(
           constraints: so.sized(const BoxConstraints(minHeight: _height)),
@@ -578,7 +627,7 @@ class _Pill extends StatelessWidget {
             BoxDecoration(
               color: t.surface,
               borderRadius: corners,
-              border: Border.all(color: t.border),
+              border: Border.all(color: wrong ? t.danger : t.border),
             ),
           ),
           child: Center(
@@ -616,8 +665,12 @@ class _Calendar extends StatefulWidget {
     required this.last,
     required this.live,
     required this.onPick,
+    this.wrong = false,
     this.style,
   });
+
+  // In error: the closing rule in the danger red.
+  final bool wrong;
 
   final DateTime value;
 
@@ -780,7 +833,7 @@ class _CalendarState extends State<_Calendar> {
           ),
         ),
         const SizedBox(height: _ruleTop),
-        ledgerTotalRule(t),
+        ledgerTotalRule(t, color: widget.wrong ? t.danger : null),
       ],
     );
   }

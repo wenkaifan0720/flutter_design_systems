@@ -532,7 +532,11 @@ class _PickerWell extends StatelessWidget {
       builder: (context, states, _) {
         final open = anchor.isOpen;
         final focus = states.contains(WidgetState.focused) || open;
-        final hover = states.contains(WidgetState.hovered);
+        // Held, it shows the brass wash a pointer brings, as a button does
+        // on a touch screen.
+        final hover =
+            states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed);
         return RawTapTargetPadding(
           child: LacquerSpringValue(
             value: focus ? 1 : 0,
@@ -740,7 +744,7 @@ class LacquerDatePicker extends StatelessWidget {
           hint: hintText,
           icon: RawGlyph.calendar,
           enabled: enabled,
-          error: errorText != null,
+          error: errorText != null || RawInputDecorator.isErrorOf(context),
           // The field names it by its label; with none, its hint names it.
           semanticLabel: labelText == null ? hintText : null,
           style: style,
@@ -880,7 +884,7 @@ class LacquerDateRangePicker extends StatelessWidget {
           hint: hintText,
           icon: LacquerGlyph.dateRange,
           enabled: enabled,
-          error: errorText != null,
+          error: errorText != null || RawInputDecorator.isErrorOf(context),
           semanticLabel: labelText == null ? hintText : null,
           style: style,
         ),
@@ -1003,6 +1007,9 @@ class LacquerTimeField extends StatelessWidget {
           final layered = RawStyleOf([style, theme.textFieldStyle], states);
           final focused = states.contains(WidgetState.focused);
           final hovered = states.contains(WidgetState.hovered);
+          // Its own error, or the error of a field round it.
+          final wrong =
+              errorText != null || RawInputDecorator.isErrorOf(context);
           return LacquerSpringValue(
             value: focused && enabled ? 1 : 0,
             spring: LacquerMotion.of(context).focusSpring,
@@ -1018,17 +1025,14 @@ class LacquerTimeField extends StatelessWidget {
                   LacquerWell(
                     focus: f,
                     hover: h,
-                    error: errorText != null,
+                    error: wrong,
                     enabled: enabled,
                     fill: layered.backgroundColor,
                     corners: layered.corners,
                     shape: layered.shape,
                     borderRadius: layered.borderRadius,
                     side: lacquerStateSide(
-                      layered.at({
-                        ...states,
-                        if (errorText != null) WidgetState.error,
-                      }),
+                      layered.at({...states, if (wrong) WidgetState.error}),
                       theme,
                     ),
                     minHeight: height,
@@ -1252,13 +1256,25 @@ Widget _drums(
 }
 
 // The sunk well the drums turn in, its brass hairline rim.
-Widget _drumWell(LacquerThemeData theme, Widget child, LacquerStyle? style) {
+Widget _drumWell(
+  BuildContext context,
+  LacquerThemeData theme,
+  Widget child,
+  LacquerStyle? style, {
+  bool enabled = true,
+}) {
   final c = theme.colors;
-  final look = RawStyleOf([style], const {});
+  // In a field in error (its own errorText puts it in one) the well's border
+  // takes the danger lacquer, as a field's border does.
+  final wrong = enabled && RawInputDecorator.isErrorOf(context);
+  final look = RawStyleOf([style], {if (wrong) WidgetState.error});
   final shape = lacquerShape(
     theme,
     RawCorner.small,
-    side: BorderSide(color: c.lineStrong, width: theme.stroke),
+    side: BorderSide(
+      color: wrong ? c.danger : c.lineStrong,
+      width: theme.stroke,
+    ),
     styleSide: look.side,
     corners: look.corners,
     shape: look.shape,
@@ -1350,6 +1366,7 @@ class LacquerWheelPicker<T> extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final at = math.max(0, items.indexOf(value));
     return _drumWell(
+      context,
       theme,
       _drums(
         context,
@@ -1371,6 +1388,7 @@ class LacquerWheelPicker<T> extends StatelessWidget {
             : (picked) => onChanged!(items[picked.single]),
       ),
       style,
+      enabled: onChanged != null,
     );
   }
 
@@ -1402,6 +1420,7 @@ class LacquerTimePicker extends StatelessWidget {
     this.minuteInterval = 5,
     this.semanticLabel,
     this.style,
+    this.errorText,
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
   /// The chosen time.
@@ -1429,8 +1448,29 @@ class LacquerTimePicker extends StatelessWidget {
   /// `textStyle`.
   final LacquerStyle? style;
 
+  /// What is wrong, under the drums after the seal glyph, as a [LacquerField]
+  /// writes it: the well's border turns to the danger lacquer and the drums
+  /// are heard as invalid. Inside a [LacquerField], leave it null and give
+  /// the field the error.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _picker(context);
+    // The field writes the message; the drums inside it take the error.
+    return LacquerField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      mergeSemantics: false,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Builder(builder: _picker),
+      ),
+    );
+  }
+
+  Widget _picker(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
@@ -1494,6 +1534,7 @@ class LacquerTimePicker extends StatelessWidget {
     final change = onChanged;
     final row = _rowHeight(context);
     return _drumWell(
+      context,
       theme,
       Directionality(
         // A clock reads hour then minute in every language.
@@ -1549,6 +1590,7 @@ class LacquerTimePicker extends StatelessWidget {
         ),
       ),
       style,
+      enabled: enabled,
     );
   }
 
@@ -1558,6 +1600,7 @@ class LacquerTimePicker extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<LacquerTime>('value', value))
       ..add(IntProperty('minuteInterval', minuteInterval))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
       );

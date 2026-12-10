@@ -1109,7 +1109,9 @@ class _NeumorphicMultiSelectState<T extends Object>
                   shape: shape,
                   states: {
                     if (_editing && !open) WidgetState.focused,
-                    if (widget.errorText != null) WidgetState.error,
+                    if (widget.errorText != null ||
+                        RawInputDecorator.isErrorOf(context))
+                      WidgetState.error,
                     if (off) WidgetState.disabled,
                   },
                   // The chips start where the words of any field start, and the words line goes on after the last chip,

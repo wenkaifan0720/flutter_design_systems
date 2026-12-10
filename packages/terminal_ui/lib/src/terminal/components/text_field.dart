@@ -354,7 +354,10 @@ class _TermTextFieldState extends State<TermTextField> {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final enabled = widget.enabled;
-    final hasError = widget.errorText != null || widget.error != null;
+    final hasError =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!enabled) WidgetState.disabled,
       if (hasError) WidgetState.error,

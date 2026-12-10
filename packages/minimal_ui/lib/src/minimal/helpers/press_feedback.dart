@@ -36,6 +36,7 @@ class MinimalPressFeedback extends StatelessWidget {
     this.backgroundColor,
     this.foregroundColor,
     this.outset,
+    this.invalid = false,
   });
 
   /// The press's states, for the style's shape and overlay.
@@ -77,6 +78,9 @@ class MinimalPressFeedback extends StatelessWidget {
 
   /// See `MinimalPressable.outset`.
   final EdgeInsetsGeometry? outset;
+
+  /// See `MinimalPressable.invalid`: the ring in the destructive colour.
+  final bool invalid;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +135,7 @@ class MinimalPressFeedback extends StatelessWidget {
                 fill: wash,
                 side: ringed
                     ? minimalLineSide(
-                        t.ring,
+                        invalid ? t.destructive : t.ring,
                         t.focusWidth,
                       ).copyWith(strokeAlign: BorderSide.strokeAlignInside)
                     : BorderSide.none,
@@ -139,7 +143,7 @@ class MinimalPressFeedback extends StatelessWidget {
             : minimalRingFrame(
                 shape,
                 overlayColor: wash,
-                ring: ringed ? t.ring : null,
+                ring: ringed ? (invalid ? t.destructive : t.ring) : null,
                 gapColor: minimalBackgroundColor(context),
                 width: t.focusWidth,
               ),

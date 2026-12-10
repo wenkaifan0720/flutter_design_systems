@@ -240,6 +240,9 @@ class SketchRadioIndicator extends StatelessWidget {
     final layered = style ?? const RawStyleOf([], {});
     final off = states.contains(WidgetState.disabled);
     final on = states.contains(WidgetState.selected);
+    // In error the circle is drawn in the danger colour, twice, and so is
+    // its dot, as a checkbox's box and tick are.
+    final wrong = !off && states.contains(WidgetState.error);
     final fill = layered.backgroundColor ?? (off ? c.disabledFill : c.sunk);
     final hatched = showsFocus && states.contains(WidgetState.focused);
     final face = sketchControlSize(
@@ -247,7 +250,9 @@ class SketchRadioIndicator extends StatelessWidget {
       Size.square(SketchMetrics.of(context).checkSide),
       least: false,
     );
-    final ink = off ? c.disabledText : layered.iconColor ?? c.accent;
+    final ink = off
+        ? c.disabledText
+        : layered.iconColor ?? (wrong ? c.danger : c.accent);
     final side = layered.iconSize ?? 10;
     return SizedBox.square(
       dimension: 40,
@@ -268,9 +273,12 @@ class SketchRadioIndicator extends StatelessWidget {
                   fill: fill,
                   edge: off
                       ? c.disabledLine
+                      : wrong
+                      ? c.danger
                       : on
                       ? c.accent
                       : c.pencil,
+                  emphasis: wrong ? 1 : 0,
                   focus: hatched ? c.accent : null,
                   stroke: theme.stroke,
                 ),
