@@ -881,6 +881,7 @@ class TermTimeField extends StatefulWidget {
     this.helper,
     this.step = 15,
     this.style,
+    this.errorText,
   });
 
   /// The time, or null.
@@ -914,13 +915,20 @@ class TermTimeField extends StatefulWidget {
   /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
+  /// What is wrong with the time, in the frame's bottom line after a `✗`, as
+  /// [TermTextField.errorText]. Words typed that are no time say so in its
+  /// place until they are one.
+  final String? errorText;
+
   @override
   State<TermTimeField> createState() => _TermTimeFieldState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('step', step, defaultValue: 15));
+    properties
+      ..add(IntProperty('step', step, defaultValue: 15))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -1015,7 +1023,7 @@ class _TermTimeFieldState extends State<TermTimeField> {
         helperText: widget.helperText == _timeHelp
             ? '$_range · ↑↓'
             : widget.helperText,
-        errorText: _error,
+        errorText: _error ?? widget.errorText,
         label: widget.label,
         helper: widget.helper,
         hintText: '--:--',

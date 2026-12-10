@@ -1,5 +1,11 @@
 ## 5.1.0
 
+- Every part that takes a value can now show an error. `TermNumberField`, `TermCombobox`, `TermTagInput`,
+  `TermFileField` and `TermTimeField` take `errorText`, and `TermRadio` takes `isError`, as a checkbox does. They
+  draw it as a field's error: the frame line or the value in the danger colour, a `✗` and the message, and a screen
+  reader hears them as invalid. A number in error keeps a `✗` after it while it has the keyboard.
+- These parts, the checkbox, and the text, select and date fields now show the error of a field around them (any field
+  built on ui_core's `RawInputDecorator`). Before, they showed their own error only.
 - A select's and a date field's value line goes under the keyboard's cursor alone: the label in the frame's top line
   and the help or error in its bottom line stay drawn. The cursor's block covered all three lines before.
 - A select and a date field show a press under a finger at once: the value line fills in as a key's face does. They

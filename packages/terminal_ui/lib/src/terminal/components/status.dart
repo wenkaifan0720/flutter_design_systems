@@ -4,11 +4,12 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 
 import '../primitives/words.dart';
 
-import 'package:ui_core/ui_core.dart' show RawStyleOf;
+import 'package:ui_core/ui_core.dart' show RawInputDecorator, RawStyleOf;
 
 import '../primitives/style_slots.dart';
 import '../style.dart';
@@ -258,6 +259,7 @@ class TermFileField extends StatelessWidget {
     this.hint,
     this.helper,
     this.style,
+    this.errorText,
   });
 
   /// The files' names.
@@ -299,14 +301,31 @@ class TermFileField extends StatelessWidget {
   /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
   final TermStyle? style;
 
+  /// What is wrong, under the box after a `✗` in place of the help, the box
+  /// in the danger colour, as a field's error; a screen reader hears the
+  /// field as invalid. A field round it in error (a `RawInputDecorator`)
+  /// turns it the same, its message the field's.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
-    final layered = TermStyle.layered([style, theme.components.textField]);
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
+    // In error the box takes the danger colour, unless the app's style
+    // gives it a line of its own.
+    final layered = TermStyle.layered([
+      style,
+      if (wrong) TermStyle.from(sideColor: theme.danger),
+      theme.components.textField,
+    ]);
     final grid = context.termGrid;
+    final message = errorText;
     return Semantics(
       container: true,
       label: labelText ?? termTextOf(label),
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -353,7 +372,16 @@ class TermFileField extends StatelessWidget {
               ],
             ),
           ),
-          if (helper != null || helperText != null)
+          if (message != null)
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
+              child: Text(
+                '${context.termGlyphs.cross} $message',
+                semanticsLabel: message,
+                style: theme.textStyle.copyWith(color: theme.danger),
+              ),
+            )
+          else if (helper != null || helperText != null)
             Padding(
               padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
               child: termLabel(
@@ -372,6 +400,7 @@ class TermFileField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('files', files.length))
-      ..add(StringProperty('labelText', labelText, defaultValue: null));
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
