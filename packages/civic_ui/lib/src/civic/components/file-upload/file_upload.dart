@@ -150,21 +150,25 @@ class CivicFileUpload extends StatelessWidget {
                 color: so.sideColor ?? so.side?.color ?? t.danger,
                 width: so.side?.width ?? CivicMetrics.edge * 2,
               );
-          final control = !wrong && stateSide == null
-              ? parts.control
-              : DecoratedBox(
-                  decoration: civicGivesOutline(so)
-                      ? ShapeDecoration(
-                          shape: civicShape(t, so, RawCorner.none, side: frame),
-                        )
-                      : BoxDecoration(border: Border.fromBorderSide(frame)),
-                  child: Padding(
-                    padding:
-                        so.padding(Directionality.of(context)) ??
+          // The same widgets stand in error and out of it, so the button
+          // keeps its focus as an error comes and goes.
+          final framed = wrong || stateSide != null;
+          final control = DecoratedBox(
+            decoration: !framed
+                ? const BoxDecoration()
+                : civicGivesOutline(so)
+                ? ShapeDecoration(
+                    shape: civicShape(t, so, RawCorner.none, side: frame),
+                  )
+                : BoxDecoration(border: Border.fromBorderSide(frame)),
+            child: Padding(
+              padding: !framed
+                  ? EdgeInsets.zero
+                  : so.padding(Directionality.of(context)) ??
                         const EdgeInsets.all(CivicSpacing.s12),
-                    child: parts.control,
-                  ),
-                );
+              child: parts.control,
+            ),
+          );
           final choose = onChoose;
           return CivicFieldFrame(
             parts: civicFieldSlots(

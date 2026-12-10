@@ -3,6 +3,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:civic_ui/civic_parts.dart';
 
@@ -172,4 +173,61 @@ void main() {
       );
     }
   });
+  for (final (name, build) in <(String, Widget Function(String?))>[
+    (
+      'number field',
+      (e) => CivicNumberField(
+        labelText: 'Copies',
+        value: 2,
+        min: 1,
+        max: 10,
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'radio group',
+      (e) => CivicRadioGroup<String>(
+        labelText: 'Delivery',
+        groupValue: 'Pickup',
+        onChanged: (_) {},
+        errorText: e,
+        children: const [
+          CivicRadio(value: 'Pickup', labelText: 'Pickup'),
+          CivicRadio(value: 'Courier', labelText: 'Courier'),
+        ],
+      ),
+    ),
+    (
+      'time input',
+      (e) => CivicTimeInput(
+        labelText: 'Reminder',
+        alwaysUse24HourFormat: true,
+        value: const RawTimeOfDay(hour: 9, minute: 30),
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'color picker',
+      (e) => CivicColorPicker(
+        labelText: 'Colour',
+        value: const Color(0xFF1D70B8),
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+  ]) {
+    testWidgets("a $name keeps the keyboard's focus as its error comes", (
+      tester,
+    ) async {
+      await _show(tester, build(null));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final focused = FocusManager.instance.primaryFocus;
+      expect(focused, isNotNull);
+      await _show(tester, build('Required'));
+      expect(FocusManager.instance.primaryFocus, same(focused));
+    });
+  }
 }
