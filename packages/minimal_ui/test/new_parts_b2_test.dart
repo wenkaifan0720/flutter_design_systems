@@ -89,8 +89,10 @@ const _series = [
   ),
 ];
 
-Widget _scatter() =>
-    const MinimalScatterChart(semanticLabel: 'Height and weight', series: _series);
+Widget _scatter() => const MinimalScatterChart(
+  semanticLabel: 'Height and weight',
+  series: _series,
+);
 
 Widget _gauge({double value = 72, String label = 'Speed'}) => MinimalGauge(
   value: value,
@@ -109,6 +111,18 @@ void main() {
       await tester.pumpWidget(host(Center(child: _gauge())));
       expect(_data(tester, 'Speed').value, '72 km/h');
       expect(find.text('72 km/h'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('with no unit it reads as a share of the scale', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(const Center(child: MinimalGauge(value: 0.6, label: 'Storage'))),
+      );
+      expect(_data(tester, 'Storage').value, '60%');
+      expect(find.text('60%'), findsOneWidget);
       handle.dispose();
     });
 

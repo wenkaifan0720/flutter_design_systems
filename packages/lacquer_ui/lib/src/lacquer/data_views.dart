@@ -96,6 +96,13 @@ class LacquerGauge extends StatelessWidget {
     final ink = _LacquerDataInk.of(context);
     final scaler = MediaQuery.textScalerOf(context);
     final label = this.label;
+    final words = RawWidgetsLocalizations.of(context);
+    final format = valueFormat;
+    // The scale's ends as the reading is written: in its unit, else as a
+    // share of the scale.
+    final ends = format == null
+        ? (words.formatPercent(0), words.formatPercent(1))
+        : (format.format(min, words), format.format(max, words));
     return RawGauge(
       value: value,
       min: min,
@@ -110,7 +117,7 @@ class LacquerGauge extends StatelessWidget {
       builder: (context, gauge) => SizedBox.square(
         dimension: size,
         child: CustomPaint(
-          painter: _LacquerGaugePainter(gauge, ink, scaler),
+          painter: _LacquerGaugePainter(gauge, ink, scaler, ends),
           child: Padding(
             padding: ink.gaugeInner(size),
             child: Center(
@@ -120,7 +127,9 @@ class LacquerGauge extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      gauge.valueLabel,
+                      format == null
+                          ? words.formatPercent(gauge.fraction)
+                          : gauge.valueLabel,
                       style: ink.readingOf(gauge),
                       maxLines: 1,
                     ),
@@ -162,27 +171,33 @@ class LacquerGauge extends StatelessWidget {
 }
 
 class _LacquerGaugePainter extends CustomPainter {
-  _LacquerGaugePainter(this.gauge, this.ink, this.scaler);
+  _LacquerGaugePainter(this.gauge, this.ink, this.scaler, this.ends);
 
   final RawGaugeDetails gauge;
   final _LacquerDataInk ink;
   final TextScaler scaler;
 
+  /// The scale's least and greatest values, written.
+  final (String, String) ends;
+
   @override
   void paint(Canvas canvas, Size size) {
     ink.paintGauge(canvas, size, gauge);
     // The scale's ends, written under the arc's ends.
-    if (gauge.ticks.length < 2) return;
     final centre = size.center(Offset.zero);
     final radius = ink.gaugeRadius(size);
-    for (final tick in [gauge.ticks.first, gauge.ticks.last]) {
+    for (final (value, written) in [
+      (gauge.min, ends.$1),
+      (gauge.max, ends.$2),
+    ]) {
       final text = TextPainter(
-        text: TextSpan(text: tick.label, style: ink.figure),
+        text: TextSpan(text: written, style: ink.figure),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
       )..layout();
-      final end = centre + RawGaugeDetails.offsetOf(tick.position, radius);
+      final end =
+          centre + RawGaugeDetails.offsetOf(gauge.angleOf(value), radius);
       final at = Offset(
         clampDouble(
           end.dx - text.width / 2,
@@ -198,7 +213,10 @@ class _LacquerGaugePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LacquerGaugePainter old) =>
-      old.gauge != gauge || old.ink != ink || old.scaler != scaler;
+      old.gauge != gauge ||
+      old.ink != ink ||
+      old.scaler != scaler ||
+      old.ends != ends;
 }
 
 /// A grid of values as square lacquer tiles, as Lacquer draws a chart: each

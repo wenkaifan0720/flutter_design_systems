@@ -115,6 +115,18 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('with no unit it reads as a share of the scale', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(const Center(child: LacquerGauge(value: 0.6, label: 'Storage'))),
+      );
+      expect(_data(tester, 'Storage').value, '60%');
+      expect(find.text('60%'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('a reading past the scale is held at its end', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(host(Center(child: _gauge(value: 140))));
