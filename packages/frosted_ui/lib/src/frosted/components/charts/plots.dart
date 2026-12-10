@@ -418,6 +418,9 @@ class _XYChart extends StatelessWidget {
           chart: t.charts,
           note: t.textTheme.bodySmall,
           now: t.colorScheme.textPrimary,
+          well: t.glass.track,
+          wellRing: t.sheens.tubeRing,
+          sheen: t.sheens.tubeSheen,
         ),
       ),
     );
@@ -501,7 +504,16 @@ class _XYPainter extends CustomPainter {
     required this.chart,
     required this.note,
     required this.now,
+    required this.well,
+    required this.wellRing,
+    required this.sheen,
   });
+
+  /// A bar's glass tube: its frosted well, the ring round it, and the sheen
+  /// down the middle of its fill.
+  final Color well;
+  final Color wellRing;
+  final Color sheen;
 
   final _Kind kind;
   final List<FrostedChartSeries> series;
@@ -694,43 +706,74 @@ class _XYPainter extends CustomPainter {
   ) {
     final k = series.length;
     final slot = plot.width / n;
-    final group = math.min(slot * .7, 20.0 * k + 6);
-    const gap = 2.0;
-    final bar = math.max(1.0, (group - gap * (k - 1)) / k);
+    final group = math.min(slot * .62, 28.0 * k + 4 * (k - 1));
+    const gap = 4.0;
+    final bar = math.max(2.0, (group - gap * (k - 1)) / k);
     final zero = y(math.max(lo, 0));
+    final end = Radius.circular(bar / 2);
     for (var i = 0; i < n; i++) {
-      final lit = current == null || current == i;
+      final picked = current == i;
       for (final (si, s) in series.indexed) {
         if (i >= s.values.length) continue;
+        final left = x(i) - group / 2 + si * (bar + gap);
+        // A glass tube: its frosted well the plot's height, round at both
+        // ends, ringed; the value a luminous fill risen in it.
+        final tube = RRect.fromLTRBR(
+          left,
+          plot.top,
+          left + bar,
+          plot.bottom,
+          end,
+        );
+        canvas
+          ..drawRRect(tube, Paint()..color = well)
+          ..drawRRect(
+            tube.deflate(.5),
+            Paint()
+              ..color = wellRing
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1,
+          );
         final v = s.values[i];
         if (v == null) continue;
-        final left = x(i) - group / 2 + si * (bar + gap);
-        final top = math.min(y(v), zero);
-        final foot = math.max(y(v), zero);
-        if (foot - top < .5) continue;
-        final r = Radius.circular(math.min(4, bar / 2));
-        final rect = v >= 0
-            ? RRect.fromLTRBAndCorners(
-                left,
-                top,
-                left + bar,
-                foot,
-                topLeft: r,
-                topRight: r,
-              )
-            : RRect.fromLTRBAndCorners(
-                left,
-                top,
-                left + bar,
-                foot,
-                bottomLeft: r,
-                bottomRight: r,
-              );
+        // Nought a 2 px stub at the foot, told from a value missing.
+        final top = v < 0 ? zero : math.min(y(v), zero - 2);
+        final foot = v < 0 ? math.max(y(v), zero + 2) : zero;
+        final rect = RRect.fromLTRBR(
+          left,
+          top,
+          left + bar,
+          foot,
+          Radius.circular(math.min(bar, foot - top) / 2),
+        );
         final ink = inks[si];
-        final paint = ink == null
-            ? frostedBarPaint(hues[si], top, foot, opacity: lit ? 1 : .45)
-            : (Paint()..color = ink.withValues(alpha: ink.a * (lit ? 1 : .45)));
-        canvas.drawRRect(rect, paint);
+        canvas.drawRRect(
+          rect,
+          ink == null
+              ? frostedBarPaint(hues[si], top, foot)
+              : (Paint()..color = ink),
+        );
+        // The sheen down the fill's middle, even both sides.
+        canvas.drawRRect(
+          rect,
+          Paint()
+            ..shader = ui.Gradient.linear(
+              Offset(left, 0),
+              Offset(left + bar, 0),
+              [sheen.withValues(alpha: 0), sheen, sheen.withValues(alpha: 0)],
+              const [0, .5, 1],
+            ),
+        );
+        // The reading picked glows: the end dot's ring round its fill.
+        if (picked) {
+          canvas.drawRRect(
+            rect.inflate(1.5),
+            Paint()
+              ..color = chart.endRing
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.5,
+          );
+        }
       }
     }
   }
@@ -746,7 +789,10 @@ class _XYPainter extends CustomPainter {
       old.curved != curved ||
       old.chart != chart ||
       old.note != note ||
-      old.now != now;
+      old.now != now ||
+      old.well != well ||
+      old.wellRing != wellRing ||
+      old.sheen != sheen;
 }
 
 // ---------------------------------------------------------------------------
