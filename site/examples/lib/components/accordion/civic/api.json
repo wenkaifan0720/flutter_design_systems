@@ -1,3 +1,11 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CivicAccordion",
+  "parameters": {
+    "sections": "The sections, `CivicAccordionSection`s in reading order.",
+    "initiallyExpanded": "The indexes of the sections open at first.",
+    "expanded": "The open sections' indexes, when the caller keeps them.",
+    "onExpandedChanged": "Called with the open sections' indexes after a press.",
+    "headingLevel": "Each heading's level to a screen reader."
+  },
+  "keyboardNote": "Civic keeps every section a reader opens, as GOV.UK's accordion does, and adds Show all sections over them; the arrows move between the section headings, not to Show all sections."
 }

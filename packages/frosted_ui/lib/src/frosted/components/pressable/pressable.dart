@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/one_choice.dart';
 import '../../parts/own_pointer.dart';
+import '../../parts/press_timing.dart';
 import '../../theme.dart';
 
 /// What a [FrostedPressable] is to assistive technology.
@@ -327,16 +327,23 @@ Widget frostedPressableSurface(
   // and going eases (from where it is, when it turns mid-way) and the
   // face's own state is kept. A press sinks the glass a little, its
   // words at full strength: a face fading to 0.7 read as a disabled
-  // one and took its words under 4.5:1.
+  // one and took its words under 4.5:1. The press lands almost at once and
+  // the release eases out (frostedPressTiming).
   final pressed = states.contains(WidgetState.pressed);
   final motion = FrostedMotion.of(context);
+  final timing = frostedPressTiming(motion, pressed: pressed);
   child = AnimatedScale(
     scale: pressed ? _pressedScale : 1,
-    duration: motion.fast,
+    duration: timing,
     curve: motion.curve,
     child: child,
   );
-  child = FrostedFade(opacity: pressed ? pressedOpacity : 1, child: child);
+  child = AnimatedOpacity(
+    opacity: pressed ? pressedOpacity : 1,
+    duration: timing,
+    curve: motion.curve,
+    child: child,
+  );
   child = FrostedFocusRing(
     shown: states.contains(WidgetState.focused),
     hovered: states.contains(WidgetState.hovered),

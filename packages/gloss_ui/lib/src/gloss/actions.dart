@@ -30,6 +30,7 @@ class GlossButtonGroupItem {
     this.semanticLabel,
     required this.onPressed,
     this.icon,
+    this.selected,
   });
 
   /// What the key says; with [GlossButtonGroup.iconsOnly], what a screen
@@ -48,12 +49,25 @@ class GlossButtonGroupItem {
   /// The key's glyph, before its text: an [Icon] (sized and coloured by the
   /// key), an SVG, a painted mark.
   final Widget? icon;
+
+  /// Whether the key latches: on (true) it stays sunk into the trough, as a
+  /// key held down, and a screen reader hears it selected; off (false) it
+  /// stands up. Null: a plain key.
+  final bool? selected;
 }
 
 /// A row of pearl keys set side by side in one trough: a toolbar.
 ///
 /// Each key presses on its own, sinking into the trough; the trough stands
-/// a control's height, so a group sits level with the fields beside it.
+/// a control's height, so a group sits level with the fields beside it. A
+/// key can latch ([GlossButtonGroupItem.selected]). Keys too wide for their
+/// row scroll along the trough.
+///
+/// The trough is one Tab stop: Tab enters on the key last used, else the
+/// first, and the next Tab leaves. Left and Right move between the keys,
+/// round the ends, mirrored right to left; Home and End go to the first and
+/// the last; keys that are off are passed over. It is one toolbar to a
+/// screen reader, named by [semanticLabel].
 ///
 /// ```dart
 /// GlossButtonGroup(items: [GlossButtonGroupItem(label: Text('Copy'), onPressed: () {}), GlossButtonGroupItem(label: Text('Share'), onPressed: () {})])
@@ -67,11 +81,15 @@ class GlossButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
+    this.semanticLabel,
     this.style,
   });
 
   /// The keys, in order.
   final List<GlossButtonGroupItem> items;
+
+  /// What a screen reader calls the toolbar.
+  final String? semanticLabel;
 
   /// Whether the keys show their glyphs only (each item needs an icon).
   final bool iconsOnly;
@@ -105,9 +123,8 @@ class GlossButtonGroup extends StatelessWidget {
       RawCorner.small,
       Directionality.of(context),
     );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
+    return RawToolbar(
+      semanticLabel: semanticLabel,
       child: SizedBox(
         height: height,
         child: GlossSurface(
@@ -156,7 +173,8 @@ class GlossButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('iconsOnly', value: iconsOnly, ifTrue: 'icons only'));
+      ..add(FlagProperty('iconsOnly', value: iconsOnly, ifTrue: 'icons only'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -182,9 +200,15 @@ class _GroupKey extends StatelessWidget {
     final c = theme.colors;
     return RawButton(
       onPressed: item.onPressed,
+      selected: item.selected ?? false,
+      semanticSelected: item.selected,
       semanticLabel: iconOnly ? item.spokenLabel : null,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.buttonGroupStyle], states);
+        // A latched key stays sunk into the trough.
+        final down =
+            states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.selected);
         final disabled = states.contains(WidgetState.disabled);
         var face = GlossSurfaceDecoration.pearl(c, radius: corner);
         if (layered.backgroundColor != null) {
@@ -196,7 +220,7 @@ class _GroupKey extends StatelessWidget {
               layered.foregroundColor ?? (disabled ? c.textDisabled : c.text),
           lens: disabled ? 0.25 : null,
           lift: disabled ? 0.3 : null,
-          travel: states.contains(WidgetState.pressed) ? 1 : 0,
+          travel: down ? 1 : 0,
           focus: glossGlazeOf(c, states),
         );
         final glyph = item.icon == null

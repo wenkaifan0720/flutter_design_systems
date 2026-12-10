@@ -1,3 +1,9 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CyberdeckButtonGroup",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "framed": "Sets the controls on a quiet cut bar.",
+    "children": "Bold, Italic and Underline icon buttons that invert while `isSelected`, and Clear formatting."
+  },
+  "keyboardNote": "Cyberdeck's toolbar is its button group: controls that wrap onto a second row when the first is full."
 }

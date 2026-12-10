@@ -1,3 +1,8 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "FrostedButtonGroup",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "items": "Bold, Italic and Underline glyph acts that stand on the tint while `selected` (`showLabel: false` keeps their names spoken), and Clear formatting."
+  },
+  "keyboardNote": "Frosted's toolbar is its button group: acts on one glass capsule, a hairline between each two; a capsule too long for its row scrolls along itself."
 }

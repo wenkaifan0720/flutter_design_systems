@@ -1,3 +1,13 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CarbonCheckboxOptions",
+  "parameters": {
+    "legendText": "Names the question the boxes answer.",
+    "helperText": "Says what to choose, under the boxes.",
+    "errorText": "Says what to fix; the group and every box show Carbon's invalid state.",
+    "options": "Orders, Messages and Offers, in reading order.",
+    "labelOf": "Each option's words.",
+    "value": "The checked options.",
+    "onChanged": "Called with the checked options after a press.",
+    "selectAllLabel": "Adds a parent box that checks or clears them all, mixed while some are checked."
+  }
 }

@@ -86,6 +86,29 @@ class _Disclosures extends StatelessWidget {
           ),
         ],
       ),
+      SizedBox(height: ClaySpacing.regular),
+      // An accordion: one open at a time, the arrows between the rows.
+      ClayAccordion<String>(
+        multiple: false,
+        initiallyExpanded: {'water'},
+        children: [
+          ClayDisclosure(
+            value: 'water',
+            title: Text('Water'),
+            child: Text('A glass before coffee, another after lunch.'),
+          ),
+          ClayDisclosure(
+            value: 'walk',
+            title: Text('Walk'),
+            child: Text('Ten minutes after lunch, any pace.'),
+          ),
+          ClayDisclosure(
+            value: 'read',
+            title: Text('Read'),
+            child: Text('Ten pages before bed.'),
+          ),
+        ],
+      ),
     ],
   );
 }

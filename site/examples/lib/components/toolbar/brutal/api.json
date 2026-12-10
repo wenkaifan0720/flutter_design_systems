@@ -1,3 +1,8 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "BrutalButtonGroup",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "items": "Bold, Italic and Underline cells that stay on while `selected`, and Clear formatting."
+  },
+  "keyboardNote": "Brutal's toolbar is its button group: one ruled strip that scrolls inside its frame when too long for the row."
 }

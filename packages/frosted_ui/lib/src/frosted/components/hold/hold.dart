@@ -376,9 +376,12 @@ class FrostedBadge extends StatelessWidget {
 /// [meta] under it) beside a chevron that turns as it opens, over [child]
 /// once open, its height easing open and shut (a cut under Reduce Motion).
 /// One target: a press, Enter or Space opens and shuts it; a screen reader
-/// hears a button that is expanded or collapsed. Open by itself from
-/// [initiallyExpanded]; with [expanded] the page holds it, told by
-/// [onExpansionChanged].
+/// hears a button that is expanded or collapsed, a heading too in a
+/// [FrostedAccordion] or at a [headingLevel], and what it holds, open, as a
+/// region named by its title. Open by itself from [initiallyExpanded]; with
+/// [expanded] the page holds it, told by [onExpansionChanged]; in a
+/// [FrostedAccordion] its [value] names it in the accordion's open set, and
+/// the arrows move between the headings.
 ///
 /// ```dart
 /// FrostedDisclosure(title: Text('What does the plan include?'), child: Text(answer))
@@ -399,9 +402,14 @@ class FrostedDisclosure extends StatefulWidget {
     this.onExpansionChanged,
     this.focusNode,
     this.autofocus = false,
+    this.value,
+    this.headingLevel,
     this.style,
     super.key,
-  });
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// The heading's words.
   final Widget title;
@@ -429,6 +437,14 @@ class FrostedDisclosure extends StatefulWidget {
 
   /// {@macro frosted.autofocus}
   final bool autofocus;
+
+  /// Its name in a [FrostedAccordion]'s open set; null keeps its own state.
+  final Object? value;
+
+  /// The heading's level to a screen reader, 1 to 6, where the page's
+  /// outline places it. Null: a heading with no level in an accordion, none
+  /// alone.
+  final int? headingLevel;
 
   /// This part's style, over the theme's `components.disclosure`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
@@ -471,21 +487,13 @@ class FrostedDisclosure extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _FrostedDisclosureState extends State<FrostedDisclosure> {
-  late bool _open = widget.initiallyExpanded;
-
-  bool get _isOpen => widget.expanded ?? _open;
-
-  void _toggle() {
-    final next = !_isOpen;
-    if (widget.expanded == null) setState(() => _open = next);
-    widget.onExpansionChanged?.call(next);
-  }
-
   @override
   Widget build(BuildContext context) => FrostedStyled(
     layers: [widget.style, FrostedTheme.of(context).components.disclosure],
@@ -495,8 +503,7 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
   Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final motion = FrostedMotion.of(context);
-    final open = _isOpen;
-    final head = ConstrainedBox(
+    Widget head(bool open) => ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: FrostedBreakpoints.hitTargetOf(context),
       ),
@@ -535,38 +542,160 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
         ],
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FrostedPressable(
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          onPressed: _toggle,
-          semanticLabel: frostedPlainText(widget.title),
-          value: frostedPlainText(widget.meta),
-          expanded: open,
-          radius: t.corner(RawCorner.medium, FrostedCorners.r12),
-          child: head,
-        ),
-        ClipRect(
-          child: AnimatedSize(
-            duration: motion.base,
-            curve: motion.curve,
+    return RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      heading: _InAccordion.of(context) || widget.headingLevel != null,
+      headingLevel: widget.headingLevel,
+      regionLabel: frostedPlainText(widget.title),
+      // Its height eases open and shut; a cut under Reduce Motion.
+      motion: motion.base == Duration.zero
+          ? RawMotion.none
+          : RawMotion.timed(duration: motion.base, curve: motion.curve),
+      layoutBuilder: (context, header, body) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [header, ?body],
+      ),
+      headerBuilder: (context, details) => FrostedPressable(
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        onPressed: details.toggle,
+        semanticLabel: frostedPlainText(widget.title),
+        value: frostedPlainText(widget.meta),
+        radius: t.corner(RawCorner.medium, FrostedCorners.r12),
+        child: head(details.isExpanded),
+      ),
+      bodyBuilder: (context, details) => AnimatedBuilder(
+        animation: details.animation,
+        builder: (context, held) => ClipRect(
+          child: Align(
             alignment: AlignmentDirectional.topStart,
-            child: open
-                ? Padding(
-                    padding: const EdgeInsets.only(
-                      top: FrostedSpacing.s4,
-                      bottom: FrostedSpacing.s12,
-                    ),
-                    child: widget.child,
-                  )
-                : const SizedBox(width: double.infinity),
+            heightFactor: details.animation.value.clamp(0.0, 1.0),
+            child: held,
           ),
         ),
-      ],
+        child: Padding(
+          padding: const EdgeInsets.only(
+            top: FrostedSpacing.s4,
+            bottom: FrostedSpacing.s12,
+          ),
+          child: widget.child,
+        ),
+      ),
     );
+  }
+}
+
+// Marks the disclosures of a FrostedAccordion: their titles are headings.
+class _InAccordion extends InheritedWidget {
+  const _InAccordion({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InAccordion>() != null;
+
+  @override
+  bool updateShouldNotify(_InAccordion old) => false;
+}
+
+/// An accordion: [children] ([FrostedDisclosure]s, each with its own
+/// [FrostedDisclosure.value]) one under another, a hairline between each.
+/// One or several open at once ([multiple]); the open one shuts again when
+/// [collapsible]. Which are open is the caller's ([expanded], told through
+/// [onExpansionChanged]) or the accordion's own from [initiallyExpanded].
+/// It stands on the glass it is set on (a card's, a sheet's).
+///
+/// Each heading is a Tab stop; while one has the focus, Down and Up move to
+/// the next and the previous heading, round the ends, and Home and End to
+/// the first and the last. Each is a heading to a screen reader.
+///
+/// ```dart
+/// FrostedAccordion<String>(multiple: false, initiallyExpanded: const {'plan'}, children: const [FrostedDisclosure(value: 'plan', title: Text('What does the plan include?'), child: Text('Every account, synced daily.')), FrostedDisclosure(value: 'cancel', title: Text('Can I cancel?'), child: Text('Any time, from Settings.'))])
+/// ```
+class FrostedAccordion<T> extends StatelessWidget {
+  /// An accordion of [children].
+  const FrostedAccordion({
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    super.key,
+  }) : assert(
+         collapsible || !multiple,
+         'every section of a multiple accordion can shut',
+       );
+
+  /// The disclosures, each with a value.
+  final List<Widget> children;
+
+  /// The open disclosures' values, the caller's; null: its own, from
+  /// [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The disclosures open at first, by value.
+  final Set<T> initiallyExpanded;
+
+  /// Called with the open disclosures' values after a press.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether more than one may stand open.
+  final bool multiple;
+
+  /// Whether the open one may be shut again (with none open after).
+  final bool collapsible;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _InAccordion(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, child) in children.indexed) ...[
+            if (i > 0) const FrostedDivider(),
+            child,
+          ],
+        ],
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('children', children.length))
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'collapsible: false',
+        ),
+      );
   }
 }
 

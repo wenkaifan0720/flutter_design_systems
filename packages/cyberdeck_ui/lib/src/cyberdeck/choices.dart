@@ -1,4 +1,5 @@
-/// Cyberdeck's choices: a cut [CyberdeckCheckbox], a diamond
+/// Cyberdeck's choices: a cut [CyberdeckCheckbox] (and
+/// [CyberdeckCheckboxGroup]), a diamond
 /// [CyberdeckRadio] (and [CyberdeckRadioGroup]), a cut [CyberdeckSwitch]
 /// whose thumb carries grip ticks, a [CyberdeckChip] that inverts when
 /// chosen, and a [CyberdeckSegmentedButton] whose chosen cell is an inverted
@@ -15,6 +16,7 @@ import 'cut.dart';
 import 'error_field.dart';
 import 'frame.dart';
 import 'group_radio.dart';
+import 'inputs.dart' show CyberdeckFormField;
 import 'label.dart';
 import 'theme.dart';
 
@@ -179,6 +181,250 @@ class CyberdeckCheckbox extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<bool?>('value', value))
       ..add(FlagProperty('tristate', value: tristate, ifTrue: 'tristate'));
+  }
+}
+
+/// Checkboxes for one question, under one label: a [CyberdeckFormField]'s
+/// [labelText] over a box per one of [options], each beside its words with
+/// the whole row one target, and the help or the error under them. The
+/// set's value is one [Set]. [selectAllLabel] adds a box over the options,
+/// a dash while only some are checked, the options set in under it.
+/// [direction] [Axis.horizontal] lays them along a row, wrapping.
+///
+/// Each box is its own Tab stop and Space checks it. The label names the
+/// group to a screen reader and the error (else the help) is its hint; in
+/// error each box's line turns the danger colour and says it is invalid. A
+/// null [onChanged] disables them.
+///
+/// Reads [style] as [CyberdeckCheckbox] does, over
+/// [CyberdeckThemeData.checkboxStyle]; its `textStyle` is the words'.
+///
+/// ```dart
+/// CyberdeckCheckboxGroup<String>(labelText: 'Formats', options: const ['Print', 'Audio'], labelOf: (v) => v, value: formats, onChanged: (next) => setState(() => formats = next))
+/// ```
+class CyberdeckCheckboxGroup<T> extends StatelessWidget {
+  /// A checkbox per one of [options], under one label.
+  const CyberdeckCheckboxGroup({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.isEnabled,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+    this.style,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// Each option's words, beside its box, which a screen reader says too.
+  final String Function(T value) labelOf;
+
+  /// The checked options, the caller's; null: its own, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Called with the checked options after a press; null disables the
+  /// group.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether one option can be changed; all can when null. One that can't
+  /// keeps its state, also under the select-all box's press.
+  final bool Function(T value)? isEnabled;
+
+  /// The question the boxes answer, over them.
+  final String? labelText;
+
+  /// Help under the boxes.
+  final String? helperText;
+
+  /// What is wrong, under the boxes in the danger colour; null while the
+  /// answer is fine.
+  final String? errorText;
+
+  /// Whether it must be answered.
+  final bool required;
+
+  /// The words of a box over the options that checks or clears them all;
+  /// null: none.
+  final String? selectAllLabel;
+
+  /// Down the page (the default) or along a row.
+  final Axis direction;
+
+  /// Overrides for the boxes, over [CyberdeckThemeData.checkboxStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) => CyberdeckFormField(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    required: required,
+    enabled: onChanged != null,
+    child: RawCheckboxGroup<T>(
+      options: options,
+      value: value,
+      initialValue: initialValue,
+      onChanged: onChanged,
+      isEnabled: isEnabled,
+      builder: (context, group) {
+        final rows = [
+          for (final item in group.items)
+            _GroupCheckRow(
+              key: ObjectKey(item.value),
+              label: labelOf(item.value),
+              value: item.checked,
+              onChanged: item.onChanged,
+              style: style,
+            ),
+        ];
+        final list = direction == Axis.vertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: rows,
+              )
+            : Wrap(spacing: CyberdeckSpacing.regular, children: rows);
+        final all = selectAllLabel;
+        if (all == null) return list;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _GroupCheckRow(
+              label: all,
+              value: group.allChecked,
+              onChanged: group.onAllChanged,
+              style: style,
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: CyberdeckSpacing.large,
+              ),
+              child: list,
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(
+        ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
+      )
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(T value)?>.has('isEnabled', isEnabled),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(
+        DiagnosticsProperty<CyberdeckStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// One row of a CyberdeckCheckboxGroup: the box beside its words, the whole
+// row one checkbox that takes the tap, the focus and Space.
+class _GroupCheckRow extends StatelessWidget {
+  const _GroupCheckRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.style,
+  });
+
+  final String label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final change = onChanged;
+    final own = RawStyleOf([style, theme.checkboxStyle], const {}).textStyle;
+    return RawButton(
+      mouseCursor: cyberdeckCursor([style, theme.checkboxStyle]),
+      // Mixed goes to checked.
+      onPressed: change == null ? null : () => change(value != true),
+      role: RawButtonRole.checkbox,
+      checked: value ?? false,
+      mixed: value == null,
+      isError: RawInputDecorator.isErrorOf(context),
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) => ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: CyberdeckMetrics.controlHeight,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            cyberdeckAround(
+              CyberdeckCheckIndicator(
+                value: value,
+                states: states,
+                style: style,
+              ),
+            ),
+            const SizedBox(width: CyberdeckSpacing.small),
+            Flexible(
+              child: Text(
+                label,
+                style: cyberdeckTextOf(
+                  theme.textTheme.body.copyWith(
+                    color: states.contains(WidgetState.disabled)
+                        ? theme.colors.textFaint
+                        : theme.colors.text,
+                  ),
+                  own,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

@@ -271,6 +271,12 @@ class CarbonCheckbox extends StatelessWidget {
 /// `RadioButtonGroup`): its legend in `label-01` `text-secondary`,
 /// [legendGap] over the choices, the helper (or the error) 6 under them in
 /// `helper-text-01`.
+///
+/// On a [RawInputDecorator]: the legend names the group, the error (else the
+/// help) is its hint, and a group in error is invalid and marks every choice
+/// in it (Carbon's `.cds--checkbox-group--invalid`,
+/// `.cds--radio-button-group--invalid`). Off, it shows its help, not its
+/// error, as Carbon does.
 Widget _carbonFieldset(
   BuildContext context, {
   required String? legendText,
@@ -280,67 +286,62 @@ Widget _carbonFieldset(
   required double legendGap,
   required Widget child,
 }) {
-  // The same widgets stand with words and without, so a radio keeps its
-  // focus as an error comes and goes.
-  final bare = legendText == null && helperText == null && errorText == null;
   final theme = CarbonTheme.of(context);
   final c = theme.colors;
   final small = theme.textTheme.helperText01;
-  return Semantics(
-    container: !bare,
-    explicitChildNodes: !bare,
-    label: legendText,
-    child: Column(
+  // The same widgets stand with words and without, so a choice keeps its
+  // focus as an error comes and goes.
+  return RawInputDecorator(
+    labelText: legendText,
+    helperText: helperText,
+    errorText: enabled ? errorText : null,
+    enabled: enabled,
+    builder: (context, parts) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (legendText != null) ...[
-          ExcludeSemantics(
-            child: Text(
-              legendText,
-              style: theme.textTheme.label01.copyWith(
-                color: enabled ? c.textSecondary : c.textDisabled,
-              ),
+        if (parts.label case final legend?) ...[
+          DefaultTextStyle.merge(
+            style: theme.textTheme.label01.copyWith(
+              color: enabled ? c.textSecondary : c.textDisabled,
             ),
+            child: legend,
           ),
           SizedBox(height: legendGap),
         ],
-        child,
-        // Off, the group shows no error, its help instead (Carbon's).
-        if (errorText != null && enabled) ...[
+        parts.control,
+        if (parts.error case final error?) ...[
           const SizedBox(height: 6),
-          Semantics(
-            liveRegion: true,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Carbon's `__invalid-icon`: WarningFilled before the words.
-                CarbonIcon(
-                  CarbonIcons.warningFilled,
-                  size: 16,
-                  color: c.supportError,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Carbon's `__invalid-icon`: WarningFilled before the words.
+              CarbonIcon(
+                CarbonIcons.warningFilled,
+                size: 16,
+                color: c.supportError,
+              ),
+              const SizedBox(width: CarbonSpacing.spacing03),
+              Flexible(
+                child: DefaultTextStyle.merge(
+                  style: small.copyWith(color: c.textError),
+                  child: error,
                 ),
-                const SizedBox(width: CarbonSpacing.spacing03),
-                Flexible(
-                  child: Text(
-                    errorText,
-                    style: small.copyWith(color: c.textError),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ] else if (helperText != null) ...[
+        ] else if (parts.helper case final help?) ...[
           const SizedBox(height: 6),
-          Text(
-            helperText,
+          DefaultTextStyle.merge(
             style: small.copyWith(
               color: enabled ? c.textHelper : c.textDisabled,
             ),
+            child: help,
           ),
         ],
       ],
     ),
+    child: child,
   );
 }
 
@@ -402,6 +403,152 @@ class CarbonCheckboxGroup extends StatelessWidget {
     properties
       ..add(StringProperty('legendText', legendText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
+  }
+}
+
+/// Carbon's checkbox group (`CheckboxGroup`) built from [options]: one
+/// [CarbonCheckbox] per option in Carbon's fieldset, the set's value one
+/// [Set], and with [selectAllLabel] a parent checkbox over them that is
+/// mixed while only some are checked (Carbon's indeterminate checkbox), its
+/// options 24 in under it.
+///
+/// Each box is its own Tab stop and Space checks it; the arrows don't move
+/// between them. The legend names the group to a screen reader, the error
+/// (else the help) is its hint; in error the group is invalid and every box
+/// takes Carbon's `support-error` frame. A [CarbonCheckboxGroup] holds
+/// checkboxes you build yourself.
+///
+/// ```dart
+/// CarbonCheckboxOptions<String>(legendText: 'Alerts', options: const ['Mail', 'Text'], labelOf: (v) => v, value: alerts, onChanged: setAlerts)
+/// ```
+///
+/// {@category Forms}
+class CarbonCheckboxOptions<T> extends StatelessWidget {
+  /// A checkbox per one of [options].
+  const CarbonCheckboxOptions({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.isEnabled,
+    this.legendText,
+    this.helperText,
+    this.errorText,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// Each option's words, beside its box.
+  final String Function(T value) labelOf;
+
+  /// The checked options, the caller's; null: its own, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Called with the checked options after a press; null turns the group
+  /// off.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether one option can be changed; all can when null. One that can't
+  /// keeps its state, also under the parent's press.
+  final bool Function(T value)? isEnabled;
+
+  /// What the group is, over it (Carbon's `legendText`).
+  final String? legendText;
+
+  /// Help under it.
+  final String? helperText;
+
+  /// What is wrong, under it in `text-error`, in place of [helperText].
+  final String? errorText;
+
+  /// The words of a parent checkbox over the options that checks or clears
+  /// them all; null: none.
+  final String? selectAllLabel;
+
+  /// Down the page (the default) or along a row.
+  final Axis direction;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onChanged != null;
+    return _carbonFieldset(
+      context,
+      legendText: legendText,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      legendGap: 6,
+      child: RawCheckboxGroup<T>(
+        options: options,
+        value: value,
+        initialValue: initialValue,
+        onChanged: onChanged,
+        isEnabled: isEnabled,
+        builder: (context, group) {
+          final boxes = [
+            for (final item in group.items)
+              CarbonCheckbox(
+                key: ObjectKey(item.value),
+                value: item.checked,
+                onChanged: item.onChanged,
+                label: Text(labelOf(item.value)),
+              ),
+          ];
+          final list = direction == Axis.vertical
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: boxes,
+                )
+              : Wrap(
+                  spacing: CarbonSpacing.spacing05,
+                  runSpacing: 6,
+                  children: boxes,
+                );
+          final all = selectAllLabel;
+          if (all == null) return list;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              CarbonCheckbox(
+                value: group.allChecked,
+                tristate: true,
+                onChanged: group.onAllChanged,
+                label: Text(all),
+              ),
+              // Carbon's nested checkboxes: 24 in under their parent.
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: CarbonSpacing.spacing06,
+                ),
+                child: list,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(StringProperty('legendText', legendText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
@@ -557,7 +704,8 @@ class CarbonRadioGroup<T> extends StatelessWidget {
       onChanged: (choice) {
         if (choice != null) change?.call(choice);
       },
-      semanticLabel: semanticLabel ?? legendText,
+      // The legend names the group (its fieldset's node).
+      semanticLabel: legendText == null ? semanticLabel : null,
       // Carbon: 16 between radios in a row, 8 between rows in a column.
       child: direction == Axis.vertical
           ? Column(

@@ -16,6 +16,7 @@ import '../../parts/menu_wake.dart';
 import '../../parts/row_height.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
+import '../../parts/soft_routes.dart' show frostedForming;
 import '../../theme.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
@@ -424,9 +425,11 @@ class FrostedMenu<T> extends StatelessWidget {
       _openingKeys.contains,
     );
     final opener = keyed ? FocusManager.instance.primaryFocus : null;
+    final motion = FrostedMotion.of(context);
     final picked = navigator.push(
       _MenuRoute<T>(
-        duration: FrostedMotion.of(context).fast,
+        duration: motion.base,
+        reverseDuration: motion.fast,
         anchor: rect,
         wide: wide,
         start: fitAnchor,
@@ -772,7 +775,7 @@ class _MenuRow extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: math.max(
-                  FrostedChromeMetrics.menuItem,
+                  t.controlHeights.atDensity(t.density).medium,
                   FrostedBreakpoints.hitTargetOf(context),
                 ),
               ),
@@ -1064,6 +1067,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
 class _MenuRoute<T> extends PopupRoute<T> {
   _MenuRoute({
     required this.duration,
+    required this.reverseDuration,
     required this.anchor,
     required this.wide,
     required this.label,
@@ -1072,6 +1076,7 @@ class _MenuRoute<T> extends PopupRoute<T> {
   });
 
   final Duration duration;
+  final Duration reverseDuration;
   final Rect anchor;
   final bool wide;
   final bool start;
@@ -1091,18 +1096,25 @@ class _MenuRoute<T> extends PopupRoute<T> {
   Duration get transitionDuration => duration;
 
   @override
+  Duration get reverseTransitionDuration => reverseDuration;
+
+  @override
   Widget buildPage(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) => CustomSingleChildLayout(
     delegate: _Below(anchor, wide, Directionality.of(context), start: start),
-    // Glass is never faded from above (an Opacity over its blur reads an
-    // empty layer): the menu grows out of its anchor, frosted from its
-    // first frame.
+    // The menu grows out of its anchor as its frost forms (FrostedPresence:
+    // the blur, tint and words together, never an Opacity over the blur),
+    // and melts as it closes.
     child: AnimatedBuilder(
       animation: animation,
-      child: builder(context),
+      child: frostedForming(
+        animation,
+        curve: Curves.easeOutCubic,
+        builder(context),
+      ),
       builder: (context, child) => animation.value <= 0
           ? const SizedBox.shrink()
           : Transform.scale(

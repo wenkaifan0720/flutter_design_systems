@@ -1,3 +1,11 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "ClayAccordion",
+  "parameters": {
+    "children": "The sections, `ClayDisclosure`s each with a `value`, in reading order.",
+    "multiple": "Whether more than one section may stand open; false here.",
+    "initiallyExpanded": "The values of the sections open at first.",
+    "expanded": "The open sections' values, when the caller keeps them.",
+    "onExpansionChanged": "Called with the open sections' values after a press.",
+    "collapsible": "Whether the open section may be shut again."
+  }
 }

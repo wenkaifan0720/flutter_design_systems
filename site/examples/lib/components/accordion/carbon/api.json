@@ -1,3 +1,10 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CarbonAccordion",
+  "parameters": {
+    "children": "The sections, `CarbonDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.",
+    "multiple": "Whether several sections may be open at once; false opens one at a time.",
+    "initiallyExpanded": "The values of the sections open at first.",
+    "expanded": "The open sections' values, when the caller keeps them.",
+    "onExpansionChanged": "Called with the open sections' values after a press."
+  }
 }

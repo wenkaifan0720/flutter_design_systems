@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../chrome_metrics.dart';
 import '../../parts/act_row.dart';
@@ -20,17 +21,19 @@ import '../../theme.dart';
 import '../glass.dart';
 import '../pressable/pressable.dart';
 
-// The two faces a [FrostedButton] wears, one per constructor.
-enum _Face { ink, glass, danger }
+// The faces a [FrostedButton] wears, one per constructor.
+enum _Face { ink, glass, quiet, danger }
 
 /// How large a [FrostedButton] stands.
 enum FrostedButtonSize {
-  /// 44 tall and 20 in, its word 14 and its glyph 18: a page's or a
-  /// sheet's act.
+  /// The theme's medium control height (44 at the standard density,
+  /// [FrostedControlHeights]) and 20 in, its word 14 and its glyph 18: a
+  /// page's or a sheet's act.
   regular,
 
-  /// 32 tall and 14 in, its word 12 and its glyph 14: a button in a tile's head
-  /// or a line of words (See all, Edit).
+  /// The theme's small control height (32 at the standard density) and 14 in,
+  /// its word 12 and its glyph 14: a button in a tile's head or a line of
+  /// words (See all, Edit).
   small,
 }
 
@@ -43,9 +46,10 @@ const LinearGradient _shadedLight = LinearGradient(
 );
 
 /// A pill wearing a word: [child] in the label type, an optional [icon] 8
-/// before it, 44 tall and as wide as its word; with [expand] it takes all
-/// the width there is, 48 tall with its word 16 (a sheet's
-/// foot); a small one ([size]) is 32 tall. A null [onPressed] draws it at the
+/// before it, the theme's medium control height (44 at the standard
+/// density, [FrostedThemeData.controlHeights]) and as wide as its word; with
+/// [expand] it takes all the width there is, the large height (48) with its
+/// word 16 (a sheet's foot); a small one ([size]) takes the small height (32). A null [onPressed] draws it at the
 /// disabled share without its lift, and makes it inert.
 ///
 /// ```dart
@@ -58,6 +62,10 @@ const LinearGradient _shadedLight = LinearGradient(
 ///
 /// ```dart
 /// FrostedButton.glass(size: FrostedButtonSize.small, onPressed: seeAll, child: Text('See all'))
+/// ```
+///
+/// ```dart
+/// FrostedButton.quiet(onPressed: skip, child: Text('Skip for now'))
 /// ```
 ///
 /// ```dart
@@ -94,6 +102,24 @@ class FrostedButton extends StatelessWidget {
     this.autofocus = false,
     super.key,
   }) : _face = _Face.glass;
+
+  /// Creates the quietest act, Material's text button in glass: its word
+  /// alone on the page at rest, the glass act's pane forming under it as a
+  /// pointer rests on it, the keyboard holds it or a finger presses it, and
+  /// melting as they leave (Skip for now, Not now, Show all). Same height
+  /// and reach as the other acts, so it stands in a row of them.
+  const FrostedButton.quiet({
+    required this.child,
+    required this.onPressed,
+    this.icon,
+    this.expand = false,
+    this.semanticLabel,
+    this.size = FrostedButtonSize.regular,
+    this.style,
+    this.focusNode,
+    this.autofocus = false,
+    super.key,
+  }) : _face = _Face.quiet;
 
   /// Creates an act that destroys or cannot be undone (Delete, Remove):
   /// glass tinted with the theme's danger hue, its word and glyph in the
@@ -183,19 +209,19 @@ class FrostedButton extends StatelessWidget {
       const <WidgetState>{},
       t,
     );
+    final steps = t.controlHeights.atDensity(t.density);
     // Large text grows the pill by its words' extra line: at 200% the words
     // filled a 44 pill to its rim. A style's size sets the pill's height
     // (FrostedStyleLayers.heightOr).
     final height = frostedGrownHeight(
       context,
+      // The theme's scale at its density: small, medium or large.
       layers.heightOr(
-        t.density.height(
-          small
-              ? FrostedChromeMetrics.buttonSmallHeight
-              : wide
-              ? FrostedChromeMetrics.buttonWideHeight
-              : FrostedChromeMetrics.buttonHeight,
-        ),
+        small
+            ? steps.small
+            : wide
+            ? steps.large
+            : steps.medium,
       ),
       t.textTheme.labelLarge.at(
         small
@@ -241,7 +267,7 @@ class FrostedButton extends StatelessWidget {
               ? t.colorScheme.textSecondary
               : switch (_face) {
                   _Face.ink => t.colorScheme.onButton,
-                  _Face.glass => t.colorScheme.textPrimary,
+                  _Face.glass || _Face.quiet => t.colorScheme.textPrimary,
                   _Face.danger => dangerInk,
                 });
       final plain = small
@@ -318,6 +344,54 @@ class FrostedButton extends StatelessWidget {
       // vanished on a light sheet and left the face 2 smaller than the ink
       // beside it. The glass reaches the box's edge; its rim lies inside.
       final (edge, edges) = s.edgeOf(null, FrostedStrokes.regular);
+      // A lesser act is a capsule of glass; on another glass it is
+      // shaded a step. By day the light falls on it from above, brighter
+      // along its top under its sheen (a flat step of grey read duller
+      // than the glass it stands on). No light ring round it: on a white
+      // slab it would melt into the slab, and the pill would read a size
+      // smaller than the act beside it. By night dark glass over a dark page
+      // reads as the page: a light step (the ink's share) parts the capsule
+      // from it.
+      Widget pane({Widget? child}) => shaded
+          ? FrostedGlass(
+              material: FrostedMaterial.paint,
+              radius: radius,
+              shape: cut,
+              color:
+                  fill ??
+                  t.colorScheme.textPrimary.withValues(
+                    alpha: t.isDark
+                        ? FrostedChromeMetrics.glassStepNight
+                        : FrostedChromeMetrics.glassStepDay,
+                  ),
+              gradients: fill == null && !t.isDark
+                  ? const [_shadedLight]
+                  : const <Gradient>[],
+              overlayColor: s.overlay,
+              edge: edge,
+              edges: edges,
+              sheen: t.glass.rim,
+              shadows: s.lift(const <BoxShadow>[]),
+              child: child,
+            )
+          : FrostedGlass(
+              material: FrostedMaterial.pane,
+              radius: radius,
+              shape: cut,
+              color:
+                  fill ??
+                  (t.isDark
+                      ? t.colorScheme.textPrimary.withValues(
+                          alpha: FrostedChromeMetrics.glassStepNight,
+                        )
+                      : null),
+              overlayColor: s.overlay,
+              edge: edge,
+              edges: edges,
+              sheen: t.glass.rim,
+              shadows: s.lift(const <BoxShadow>[]),
+              child: child,
+            );
       Widget face = Container(
         constraints: BoxConstraints(
           minHeight: height,
@@ -379,51 +453,18 @@ class FrostedButton extends StatelessWidget {
             shadows: s.lift((enabled ? t.shadows.button : const <BoxShadow>[])),
             child: content,
           ),
-          // A lesser act is a capsule of glass; on another glass it is
-          // shaded a step. By day the light falls on it from above, brighter
-          // along its top under its sheen (a flat step of grey read duller
-          // than the glass it stands on). No light ring round it: on a white
-          // slab it would melt into the slab, and the pill would read a size
-          // smaller than the act beside it.
-          _Face.glass when shaded => FrostedGlass(
-            material: FrostedMaterial.paint,
-            radius: radius,
-            shape: cut,
-            color:
-                fill ??
-                t.colorScheme.textPrimary.withValues(
-                  alpha: t.isDark
-                      ? FrostedChromeMetrics.glassStepNight
-                      : FrostedChromeMetrics.glassStepDay,
-                ),
-            gradients: fill == null && !t.isDark
-                ? const [_shadedLight]
-                : const <Gradient>[],
-            overlayColor: s.overlay,
-            edge: edge,
-            edges: edges,
-            sheen: t.glass.rim,
-            shadows: s.lift(const <BoxShadow>[]),
-            child: content,
-          ),
-          // By night dark glass over a dark page reads as the page: a light
-          // step (the ink's share) parts the capsule from it.
-          _Face.glass => FrostedGlass(
-            material: FrostedMaterial.pane,
-            radius: radius,
-            shape: cut,
-            color:
-                fill ??
-                (t.isDark
-                    ? t.colorScheme.textPrimary.withValues(
-                        alpha: FrostedChromeMetrics.glassStepNight,
-                      )
-                    : null),
-            overlayColor: s.overlay,
-            edge: edge,
-            edges: edges,
-            sheen: t.glass.rim,
-            shadows: s.lift(const <BoxShadow>[]),
+          _Face.glass => pane(child: content),
+          // The quiet act: the glass act's pane forms under a pointer, the
+          // keyboard or a press (its frost, tint and rim together,
+          // FrostedPresence) and melts as they leave; at rest its word
+          // stands on the page alone.
+          _Face.quiet => _QuietPane(
+            formed:
+                enabled &&
+                (states.contains(WidgetState.hovered) ||
+                    states.contains(WidgetState.focused) ||
+                    states.contains(WidgetState.pressed)),
+            pane: pane(),
             child: content,
           ),
         },
@@ -487,7 +528,46 @@ class FrostedButton extends StatelessWidget {
       )
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(
+        FlagProperty('quiet', value: _face == _Face.quiet, ifTrue: 'quiet'),
       );
+  }
+}
+
+/// A quiet act's [pane] behind its [child], formed while [formed]: its
+/// frost grows in over the motion's fast step and melts back the same way
+/// (FrostedMotion.still: at once). At rest no pane is drawn at all.
+class _QuietPane extends StatelessWidget {
+  const _QuietPane({
+    required this.formed,
+    required this.pane,
+    required this.child,
+  });
+
+  final bool formed;
+  final Widget pane;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = FrostedMotion.of(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: formed ? 1 : 0),
+      duration: motion.fast,
+      curve: motion.curve,
+      child: pane,
+      builder: (context, v, pane) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          if (v > 0)
+            Positioned.fill(
+              child: FrostedPresence(value: v, child: pane!),
+            ),
+          child,
+        ],
+      ),
+    );
   }
 }
 
@@ -1083,6 +1163,9 @@ class FrostedLink extends StatelessWidget {
                   onPressed: onPressed,
                   semanticLabel: link,
                   role: FrostedPressRole.link,
+                  // The keyboard's plate round the words takes Frosted's
+                  // smallest corner (a square plate read as a selection).
+                  radius: t.corner(RawCorner.extraSmall, FrostedCorners.r6),
                   builder: (context, states, _) => FrostedDim(
                     off: onPressed == null,
                     child: TweenAnimationBuilder<double>(

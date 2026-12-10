@@ -4,7 +4,7 @@ An accordion stacks related disclosures under one set of headings, so readers ca
 
 ## Read delivery questions
 
-Delivery times starts open. Open Returns and Delivery times closes: this accordion keeps one answer open at a time. Open Payment, then open it again to close every section.
+Delivery times starts open. Open Returns: where the look keeps one answer open at a time, Delivery times closes. Open Payment, then press it again to close it.
 
 ## Shared behaviour
 

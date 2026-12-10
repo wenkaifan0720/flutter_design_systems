@@ -50,6 +50,7 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
         kitSpecimenCard(),
         kitSpecimenGrouped(),
         kitSpecimenDisclosure(),
+        kitSpecimenAccordion(),
         kitSpecimenTable(),
       ],
     ),
@@ -164,6 +165,29 @@ Widget kitSpecimenDisclosure() => Builder(
     title: Text(kitSay(context, 'About this edition')),
     initiallyExpanded: true,
     child: Text(kitSay(context, 'An offset reprint of the original issue.')),
+  ),
+);
+Widget kitSpecimenAccordion() => Builder(
+  builder: (context) => ComicAccordion<String>(
+    multiple: false,
+    initiallyExpanded: const {'cast'},
+    children: [
+      ComicDisclosure(
+        value: 'cast',
+        title: Text(kitSay(context, 'The cast')),
+        child: Text(kitSay(context, 'Six heroes and a cat.')),
+      ),
+      ComicDisclosure(
+        value: 'run',
+        title: Text(kitSay(context, 'The run')),
+        child: Text(kitSay(context, 'Twelve issues, monthly.')),
+      ),
+      ComicDisclosure(
+        value: 'print',
+        title: Text(kitSay(context, 'The printing')),
+        child: Text(kitSay(context, 'Offset, in two inks.')),
+      ),
+    ],
   ),
 );
 Widget kitSpecimenTable() => Builder(

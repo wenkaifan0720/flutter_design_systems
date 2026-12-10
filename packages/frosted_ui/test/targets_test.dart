@@ -46,7 +46,11 @@ void main() {
     );
     expect(t.takeException(), isNull);
     final target = Size.square(FrostedThemeData.defaultTapTargets.touch.height);
-    expect(t.getSize(find.byType(FrostedBell)), target);
+    // The bell stands at the medium control height (44), over the floor.
+    expect(
+      t.getSize(find.byType(FrostedBell)),
+      Size.square(FrostedControlHeights.look.medium),
+    );
     expect(t.getSize(find.byType(FrostedCheckbox)), target);
     // The track is wider than the floor: it keeps its 44.
     expect(t.getSize(find.byType(FrostedSwitch)), Size(44, target.height));

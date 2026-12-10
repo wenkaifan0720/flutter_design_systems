@@ -62,6 +62,7 @@ class _ChecksState extends State<_Checks> {
   bool _b = false;
   bool? _c;
   String _when = 'morning';
+  Set<String> _days = {'Mon', 'Wed'};
 
   @override
   Widget build(BuildContext context) => Column(
@@ -137,6 +138,24 @@ class _ChecksState extends State<_Checks> {
           ClayCheckMark(value: true, states: {}),
           ClayRadioMark(chosen: true, states: {}),
         ],
+      ),
+      const SizedBox(height: ClaySpacing.large),
+      // A checkbox group: one label, help and error for the set, the top
+      // box checks them all.
+      ClayCheckboxGroup<String>(
+        labelText: 'Walk on',
+        helperText: 'Any days you like.',
+        errorText: _days.isEmpty ? 'Pick at least one day.' : null,
+        inset: false,
+        options: const ['Mon', 'Wed', 'Fri'],
+        labelOf: (v) => switch (v) {
+          'Mon' => 'Monday',
+          'Wed' => 'Wednesday',
+          _ => 'Friday',
+        },
+        selectAllLabel: 'Every day',
+        value: _days,
+        onChanged: (next) => setState(() => _days = next),
       ),
     ],
   );

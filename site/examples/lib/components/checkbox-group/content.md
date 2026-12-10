@@ -8,6 +8,6 @@ Orders starts checked. Check All alerts to check every box, then clear it to cle
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each box is its own Tab stop, the select-all box first; Space checks or clears the focused box. Arrow keys do not move between boxes.
+- **Keyboard and focus.** Each box is its own Tab stop, the select-all box first; Space checks or clears the focused box.
 - **Screen readers.** The group reads its legend, then its help or error, and is marked invalid while the error shows. Each box reads its label and checked state; the select-all box reads mixed while only some boxes are checked.
 - **Direction and type.** Boxes sit at the start of their labels and move to the right in right-to-left text. At 200% text long labels wrap beside their box.

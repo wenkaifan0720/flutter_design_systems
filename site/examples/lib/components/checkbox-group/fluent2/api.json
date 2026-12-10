@@ -1,3 +1,13 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "Fluent2CheckboxGroup",
+  "parameters": {
+    "labelText": "The question, the field's label.",
+    "helperText": "Says how to answer, under the boxes.",
+    "errorText": "Says what to fix, Fluent's error validation message; the boxes take the error stroke.",
+    "options": "Orders, Messages and Offers, in reading order.",
+    "labelOf": "Each option's words.",
+    "value": "The checked options.",
+    "onChanged": "Called with the checked options after a press.",
+    "selectAllLabel": "Adds Fluent's parent checkbox over the options."
+  }
 }

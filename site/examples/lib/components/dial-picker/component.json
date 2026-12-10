@@ -1,0 +1,8 @@
+{
+  "order": 99,
+  "group": "Inputs",
+  "title": "Dial picker",
+  "examples": {
+    "set-temperature": "Set the thermostat"
+  }
+}

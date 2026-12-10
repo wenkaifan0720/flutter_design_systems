@@ -34,6 +34,34 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
       ],
     ),
     KitSection(
+      title: 'Accordion',
+      children: [
+        _Narrow(
+          GlossAccordion<String>(
+            multiple: false,
+            initiallyExpanded: {'prep'},
+            children: [
+              GlossDisclosure(
+                value: 'prep',
+                title: Text('Prep'),
+                child: Text('Dice the onion; warm the stock.'),
+              ),
+              GlossDisclosure(
+                value: 'cook',
+                title: Text('Cook'),
+                child: Text('Toast the rice, then a ladle at a time.'),
+              ),
+              GlossDisclosure(
+                value: 'finish',
+                title: Text('Finish'),
+                child: Text('Butter and parmesan off the heat.'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+    KitSection(
       title: 'Tables and lists of terms',
       children: [
         _Narrow(

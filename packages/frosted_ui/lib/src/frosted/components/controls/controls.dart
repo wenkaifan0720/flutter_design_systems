@@ -178,7 +178,7 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
     // line, so they never fill it to the rim.
     final height = frostedGrownHeight(
       context,
-      FrostedChromeMetrics.filterChip,
+      t.controlHeights.atDensity(t.density).small,
       t.textTheme.labelSmall,
     );
     Widget chip(FrostedFilterOption<T> item) {
@@ -400,8 +400,9 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
   /// What a screen reader calls the control (Range, When, Split).
   final String label;
 
-  /// Whether the pill is a form field: its segments 36 tall, and the pill
-  /// takes the field's width at every size, as a form's other fields do.
+  /// Whether the pill is a form field: the pill takes the field's width at
+  /// every size, as a form's other fields do (it stands as tall either way:
+  /// the theme's medium control height, [FrostedControlHeights]).
   /// The segments share it equally while each label fits its share, else
   /// each gets its label's width and an equal share of the rest; the
   /// choices stack when their labels need more space. Without it the pill
@@ -417,7 +418,8 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
   /// (selected for the chosen one), foreground, edge or side, overlay,
   /// shape (the strip takes it, the segments and the chosen plate running
   /// concentric inside), padding, size (fixedSize,
-  /// else minimumSize sets each segment's height, 28 by default, and least
+  /// else minimumSize sets each segment's height, by default the theme's
+  /// medium control height less the strip's inset, and least
   /// width; maximumSize caps the height) and text style, each per state.
   ///
   /// ```dart
@@ -461,12 +463,11 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
     );
     final height = frostedGrownHeight(
       context,
+      // The strip stands at the theme's medium height, filled or not; each
+      // segment inside it its inset less.
       layers.heightOr(
-        t.density.height(
-          fill
-              ? FrostedChromeMetrics.segmentFillHeight
-              : FrostedChromeMetrics.segmentHeight,
-        ),
+        t.controlHeights.atDensity(t.density).medium -
+            2 * FrostedChromeMetrics.segmentsInset,
       ),
       base,
     );
@@ -573,10 +574,14 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
     final pill = _Band(
       reach: reach,
       inset: inset,
+      // By day the strip is a step deeper (an empty opening's), so the
+      // chosen plate stands off it as the selected tab's pill stands off the
+      // page; by night the well's own dark glass reads.
       band: FrostedGlass(
         material: FrostedMaterial.well,
         radius: BorderRadius.circular(height / 2 + inset),
         shape: band,
+        color: frostedOpening(t, enabled: onChanged != null),
       ),
       child: FrostedSlidingPill(
         count: segments.length,
@@ -624,7 +629,13 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
         ),
       ),
     );
-    return labelled ? _Labelled(label, child: group) : group;
+    // Off, the label dims with the strip, once (FrostedDim).
+    return labelled
+        ? FrostedDim(
+            off: onChanged == null,
+            child: _Labelled(label, child: group),
+          )
+        : group;
   }
 
   @override
@@ -946,7 +957,11 @@ class FrostedSwitch extends StatelessWidget {
     // it, never filled); the knob is a disc of glass with the glass's own
     // light rim.
     final dark = t.brightness == Brightness.dark;
-    final onWash = t.colorScheme.accent.withValues(alpha: dark ? .2 : .32);
+    // By night on is the act's tint on the glass; by day the track holds it
+    // in ink (the main act's fill, without its lift), its check in the
+    // act's light word.
+    final onWash = t.colorScheme.accent.withValues(alpha: .2);
+    final inked = !dark;
     final slide = Padding(
       padding: inset,
       child: AnimatedAlign(
@@ -957,15 +972,22 @@ class FrostedSwitch extends StatelessWidget {
             : AlignmentDirectional.centerStart,
         child: SizedBox.square(
           dimension: knobSide,
-          child: FrostedGlass(
-            material: FrostedMaterial.pane,
-            radius: BorderRadius.circular(knobSide / 2),
-            shape: cut == null
-                ? null
-                : FrostedStyleLayers.around(cut, -inset.top),
-            color: knob.withValues(alpha: knob.a * .62),
-            ring: t.glass.rim,
-            shadows: s.lift(t.shadows.toggleKnob),
+          // The knob's glass clears with the track's under a pointer (the
+          // track's glass hands its surfaces none of its own clearing).
+          child: Builder(
+            builder: (context) => FrostedClearing(
+              level: _KnobClearing.of(context),
+              child: FrostedGlass(
+                material: FrostedMaterial.pane,
+                radius: BorderRadius.circular(knobSide / 2),
+                shape: cut == null
+                    ? null
+                    : FrostedStyleLayers.around(cut, -inset.top),
+                color: knob.withValues(alpha: knob.a * .62),
+                ring: t.glass.rim,
+                shadows: s.lift(t.shadows.toggleKnob),
+              ),
+            ),
           ),
         ),
       ),
@@ -985,7 +1007,8 @@ class FrostedSwitch extends StatelessWidget {
                 curve: motion.curve,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
-                    color: onWash,
+                    color: inked ? null : onWash,
+                    gradient: inked ? t.colorScheme.buttonFill : null,
                     shape:
                         FrostedStyleLayers.around(
                           cut,
@@ -1020,7 +1043,11 @@ class FrostedSwitch extends StatelessWidget {
               size:
                   s.iconSize ??
                   _toggleCheck * height / FrostedChromeMetrics.toggleHeight,
-              color: s.foreground ?? t.colorScheme.textPrimary,
+              color:
+                  s.foreground ??
+                  (inked && s.overlay == null
+                      ? t.colorScheme.onButton
+                      : t.colorScheme.textPrimary),
             ),
           ),
         ),
@@ -1096,7 +1123,19 @@ class FrostedSwitch extends StatelessWidget {
                       LogicalKeyboardKey.space: flip,
                     },
                   },
-                  child: FrostedPressedSurface(child: control),
+                  // The pointer's clearing, read round the track, reaches
+                  // the knob too; the keyboard's stays the track's own.
+                  child: FrostedPressedSurface(
+                    child: Builder(
+                      builder: (context) => _KnobClearing(
+                        level: switch (FrostedClearing.of(context)) {
+                          final level when level < 1 => level,
+                          _ => 0,
+                        },
+                        child: control,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1469,7 +1508,13 @@ class FrostedIconPicker extends StatelessWidget {
         ),
       ),
     );
-    return labelled ? _Labelled(label, child: group) : group;
+    // Off, the label dims with the wells, once (FrostedDim).
+    return labelled
+        ? FrostedDim(
+            off: onChanged == null,
+            child: _Labelled(label, child: group),
+          )
+        : group;
   }
 
   @override
@@ -1783,4 +1828,17 @@ class _RenderCells extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) =>
       defaultPaint(context, offset);
+}
+
+// How far a switch's knob clears: the pointer's clearing round its track.
+class _KnobClearing extends InheritedWidget {
+  const _KnobClearing({required this.level, required super.child});
+
+  final double level;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_KnobClearing>()?.level ?? 0;
+
+  @override
+  bool updateShouldNotify(_KnobClearing old) => old.level != level;
 }

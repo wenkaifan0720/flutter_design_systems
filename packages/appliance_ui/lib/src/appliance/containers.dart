@@ -1,4 +1,5 @@
-/// Appliance's containers: [ApplianceDisclosure] (a hinged lid over more),
+/// Appliance's containers: [ApplianceDisclosure] (a hinged lid over more)
+/// and [ApplianceAccordion] (lids on one plate),
 /// [ApplianceTable] and [ApplianceDataTable] (rows ruled on the panel, a
 /// data table's sorting keys and its highlighted rows), [ApplianceScrollArea] (a
 /// slot and its slider), [ApplianceSplitView] (two panes and the grip
@@ -19,6 +20,7 @@ import 'button.dart';
 import 'choices.dart';
 import 'feedback.dart';
 import 'finish.dart';
+import 'lists.dart';
 import 'localizations.dart';
 import 'material.dart';
 import 'shared/corners.dart';
@@ -65,7 +67,13 @@ class _Hinge extends StatelessWidget {
 /// lid opens and shuts on the lid's spring; the chevron turns with it.
 ///
 /// Give [open] and [onChanged] to hold it yourself; otherwise it holds its
-/// own, starting at [initiallyOpen].
+/// own, starting at [initiallyOpen]. In an [ApplianceAccordion] it is one of
+/// its sections, named by its [value]: the accordion holds which are open,
+/// and the arrows move between the rows.
+///
+/// A screen reader hears the row as a button that says whether it is
+/// expanded, a heading too in an accordion or at a [headingLevel]; the open
+/// lid is a region named by the row's words.
 ///
 /// ```dart
 /// ApplianceDisclosure(title: const Text('Care and cleaning'), child: const Text('Descale monthly.'))
@@ -80,8 +88,13 @@ class ApplianceDisclosure extends StatefulWidget {
     this.open,
     this.onChanged,
     this.initiallyOpen = false,
+    this.value,
+    this.headingLevel,
     this.style,
-  });
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// The row's words.
   final Widget title;
@@ -101,6 +114,14 @@ class ApplianceDisclosure extends StatefulWidget {
   /// Whether it starts open, when it holds its own.
   final bool initiallyOpen;
 
+  /// The section's name in an [ApplianceAccordion]'s open set; null alone.
+  final Object? value;
+
+  /// The row's level as a heading to a screen reader, 1 to 6, where the
+  /// page's outline places it. Null: a heading with no level in an
+  /// [ApplianceAccordion], none alone.
+  final int? headingLevel;
+
   /// The row's style, over [ApplianceThemeData.listTileStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -116,134 +137,246 @@ class ApplianceDisclosure extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Widget>('title', title))
-      ..add(DiagnosticsProperty<bool>('open', open, defaultValue: null));
+      ..add(DiagnosticsProperty<bool>('open', open, defaultValue: null))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _ApplianceDisclosureState extends State<ApplianceDisclosure> {
-  late bool _open = widget.initiallyOpen;
-
-  bool get _isOpen => widget.open ?? _open;
-
-  void _toggle() {
-    final next = !_isOpen;
-    if (widget.open == null) setState(() => _open = next);
-    widget.onChanged?.call(next);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final open = _isOpen;
-    return ApplianceSpringValue(
-      value: open ? 1 : 0,
-      spring: applianceSpringOf(ApplianceTheme.of(context).motion.lid),
-      builder: (context, v, _) => Column(
+    final inAccordion =
+        context.dependOnInheritedWidgetOfExactType<_InAccordion>() != null;
+    return RawDisclosure(
+      value: widget.value,
+      expanded: widget.open,
+      initiallyExpanded: widget.initiallyOpen,
+      onExpansionChanged: widget.onChanged,
+      heading: inAccordion || widget.headingLevel != null,
+      headingLevel: widget.headingLevel,
+      regionLabel: applianceTextOf(widget.title),
+      motion: theme.motion.lid,
+      layoutBuilder: (context, header, body) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          RawButton(
-            onPressed: _toggle,
-            expanded: open,
-            semanticLabel: applianceTextOf(widget.title),
-            excludeSemantics: applianceTextOf(widget.title) != null,
-            builder: (context, states, _) {
-              final layered = RawStyleOf([
-                widget.style,
-                theme.listTileStyle,
-              ], states);
-              final pressed = states.contains(WidgetState.pressed);
-              return ConstrainedBox(
-                constraints: layered.boxOf(
-                  BoxConstraints(minHeight: theme.controlHeight + 8),
+        children: [header, ?body],
+      ),
+      headerBuilder: (context, details) => RawButton(
+        onPressed: details.toggle,
+        semanticLabel: applianceTextOf(widget.title),
+        excludeSemantics: applianceTextOf(widget.title) != null,
+        builder: (context, states, _) {
+          final layered = RawStyleOf([
+            widget.style,
+            theme.listTileStyle,
+          ], states);
+          final pressed = states.contains(WidgetState.pressed);
+          return ConstrainedBox(
+            constraints: layered.boxOf(
+              BoxConstraints(minHeight: theme.controlHeight + 8),
+            ),
+            child: AnimatedApplianceSurface(
+              decoration: layered.on(
+                ApplianceSurfaceDecoration(
+                  top: pressed
+                      ? c.keyDownTop
+                      : c.keyDownTop.withValues(alpha: 0),
+                  bottom: pressed
+                      ? c.keyDownBottom
+                      : c.keyDownBottom.withValues(alpha: 0),
+                  lift: pressed ? -0.5 : 0,
+                  radius: BorderRadius.circular(theme.radiusSmallKey),
+                  foreground: c.text,
+                  focus: states.contains(WidgetState.focused)
+                      ? c.focus
+                      : c.focus.withValues(alpha: 0),
                 ),
-                child: AnimatedApplianceSurface(
-                  decoration: layered.on(
-                    ApplianceSurfaceDecoration(
-                      top: pressed
-                          ? c.keyDownTop
-                          : c.keyDownTop.withValues(alpha: 0),
-                      bottom: pressed
-                          ? c.keyDownBottom
-                          : c.keyDownBottom.withValues(alpha: 0),
-                      lift: pressed ? -0.5 : 0,
-                      radius: BorderRadius.circular(theme.radiusSmallKey),
-                      foreground: c.text,
-                      focus: states.contains(WidgetState.focused)
-                          ? c.focus
-                          : c.focus.withValues(alpha: 0),
+              ),
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      horizontal: ApplianceSpacing.regular,
+                      vertical: ApplianceSpacing.small,
                     ),
-                  ),
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(
-                          horizontal: ApplianceSpacing.regular,
-                          vertical: ApplianceSpacing.small,
-                        ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              applianceSlot(
-                                widget.title,
-                                layered.text(
-                                  t.body.copyWith(
-                                    color: c.text,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                (words, style) => Text(words, style: style),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          applianceSlot(
+                            widget.title,
+                            layered.text(
+                              t.body.copyWith(
+                                color: c.text,
+                                fontWeight: FontWeight.w600,
                               ),
-                              if (widget.subtitle case final subtitle?)
-                                applianceSlot(
-                                  subtitle,
-                                  t.secondary.copyWith(color: c.textMuted),
-                                  (words, style) => Text(words, style: style),
-                                ),
-                            ],
+                            ),
+                            (words, style) => Text(words, style: style),
                           ),
-                        ),
-                        const SizedBox(width: ApplianceSpacing.medium),
-                        _Hinge(turn: v, color: c.textMuted),
-                      ],
+                          if (widget.subtitle case final subtitle?)
+                            applianceSlot(
+                              subtitle,
+                              t.secondary.copyWith(color: c.textMuted),
+                              (words, style) => Text(words, style: style),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
-          ClipRect(
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              heightFactor: v.clamp(0.0, 1.0),
-              child: Visibility(
-                visible: v > 0.01,
-                maintainState: true,
-                child: Opacity(
-                  opacity: v.clamp(0.0, 1.0),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      ApplianceSpacing.regular,
-                      ApplianceSpacing.tight,
-                      ApplianceSpacing.regular,
-                      ApplianceSpacing.regular,
+                    const SizedBox(width: ApplianceSpacing.medium),
+                    AnimatedBuilder(
+                      animation: details.animation,
+                      builder: (context, _) => _Hinge(
+                        turn: details.animation.value,
+                        color: c.textMuted,
+                      ),
                     ),
-                    child: widget.child,
-                  ),
+                  ],
                 ),
               ),
             ),
+          );
+        },
+      ),
+      bodyBuilder: (context, details) => ClipRect(
+        child: AnimatedBuilder(
+          animation: details.animation,
+          builder: (context, lid) {
+            final v = details.animation.value.clamp(0.0, 1.0);
+            return Align(
+              alignment: AlignmentDirectional.topStart,
+              heightFactor: v,
+              child: Opacity(opacity: v, child: lid),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ApplianceSpacing.regular,
+              ApplianceSpacing.tight,
+              ApplianceSpacing.regular,
+              ApplianceSpacing.regular,
+            ),
+            child: widget.child,
           ),
-        ],
+        ),
       ),
     );
   }
+}
+
+/// An accordion: [children] ([ApplianceDisclosure]s, each with its own
+/// [ApplianceDisclosure.value]) as the rows of one faceplate split by
+/// hairline seams, as [ApplianceListGroup] sets rows. One or several lids
+/// open at once ([multiple]); the open one shuts again when [collapsible].
+/// Which are open is the caller's ([expanded], told through
+/// [onExpansionChanged]) or the accordion's own from [initiallyExpanded].
+///
+/// Each row is a Tab stop; while one has the focus, Down and Up move to the
+/// next and the previous row, round the ends, and Home and End to the first
+/// and the last. Each row is a heading to a screen reader.
+///
+/// ```dart
+/// ApplianceAccordion<String>(multiple: false, initiallyExpanded: const {'care'}, children: const [ApplianceDisclosure(value: 'care', title: Text('Care and cleaning'), child: Text('Descale monthly.')), ApplianceDisclosure(value: 'parts', title: Text('Spare parts'), child: Text('Order filters online.'))])
+/// ```
+class ApplianceAccordion<T> extends StatelessWidget {
+  /// An accordion of [children].
+  const ApplianceAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.style,
+  }) : assert(
+         collapsible || !multiple,
+         'every lid of a multiple accordion can shut',
+       );
+
+  /// The sections, [ApplianceDisclosure]s with values, in order.
+  final List<Widget> children;
+
+  /// The open sections' values, the caller's; null: its own, from
+  /// [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open at first, by value.
+  final Set<T> initiallyExpanded;
+
+  /// Called with the open sections' values after a press.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether more than one section may stand open.
+  final bool multiple;
+
+  /// Whether the open section may be shut again (with none open after).
+  final bool collapsible;
+
+  /// The plate's style, over [ApplianceThemeData.panelStyle], as
+  /// [ApplianceListGroup] reads it.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  final ApplianceStyle? style;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _InAccordion(
+      child: ApplianceListGroup(style: style, children: children),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('children', children.length))
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'collapsible: false',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ApplianceStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// Marks the disclosures of an ApplianceAccordion: each is a heading there.
+class _InAccordion extends InheritedWidget {
+  const _InAccordion({required super.child});
+
+  @override
+  bool updateShouldNotify(_InAccordion old) => false;
 }
 
 /// A column of an [ApplianceTable].

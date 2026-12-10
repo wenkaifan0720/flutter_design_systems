@@ -87,8 +87,15 @@ final _parts = <String, Widget>{
 
 const _field = FrostedWell(child: SizedBox(width: 200, height: 40));
 
-/// The openings that stand a step deeper by day.
-const _openings = {'round check', 'square check', 'radio', 'off switch'};
+/// The openings that stand a step deeper by day; a segmented strip stands
+/// the same step deeper, so its chosen plate stands off it.
+const _openings = {
+  'round check',
+  'square check',
+  'radio',
+  'off switch',
+  'segmented strip',
+};
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance();

@@ -1,5 +1,6 @@
-// The finger floor is ui_core's, 40 by 40 (WCAG 2.2's target size minimum), under a finger and a pointer alike;
-// Frosted's own 48 (a finger) and 44 (a pointer) are gone. Chips in a group stand their spacing apart face to face, their
+// The finger floor is ui_core's, 40 by 40 (WCAG 2.2's target size minimum), under a finger at every density and under a
+// pointer at the standard and comfortable ones; at the compact density (a desktop's by default) a pointer's target is
+// the face, never under 24. Frosted's own 48 (a finger) and 44 (a pointer) are gone. Chips in a group stand their spacing apart face to face, their
 // targets reaching into the room between (ui_core's RawChipGroup): in a Wrap each target's slack stood between the faces
 // too, so two runs of choices stood 8 and the slack apart and read as two groups.
 import 'package:flutter/foundation.dart';
@@ -51,22 +52,50 @@ const _rooms = [
 ];
 
 void main() {
-  for (final platform in [
-    TargetPlatform.android,
-    TargetPlatform.iOS,
-    TargetPlatform.macOS,
-    TargetPlatform.windows,
+  for (final (platform, floor) in [
+    (TargetPlatform.android, 40.0),
+    (TargetPlatform.iOS, 40.0),
+    // A desktop is compact by default: the face is a pointer's target.
+    (TargetPlatform.macOS, 24.0),
+    (TargetPlatform.windows, 24.0),
   ]) {
-    testWidgets('the floor is 40 on ${platform.name}', (t) async {
+    testWidgets('the floor is $floor on ${platform.name}', (t) async {
       debugDefaultTargetPlatformOverride = platform;
       try {
         final page = await _pump(t, const SizedBox());
-        expect(FrostedBreakpoints.hitTargetOf(page), 40);
+        expect(FrostedBreakpoints.hitTargetOf(page), floor);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
     });
   }
+
+  testWidgets('the floor is 40 under a pointer at the standard density', (
+    t,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    try {
+      t.view.physicalSize = const Size(390, 844);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      late BuildContext page;
+      await t.pumpWidget(
+        FrostedApp(
+          debugShowCheckedModeBanner: false,
+          theme: FrostedThemeData(density: FrostedDensity.standard),
+          home: Builder(
+            builder: (context) {
+              page = context;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(FrostedBreakpoints.hitTargetOf(page), 40);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 
   testWidgets('choices stand 8 apart face to face, along a run and run '
       'under run, each in a target of the floor', (t) async {
