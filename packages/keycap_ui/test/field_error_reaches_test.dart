@@ -9,6 +9,19 @@ import 'support/error_parts.dart';
 void main() {
   setUpAll(keycapLoadFonts);
   errorCases({
+    'drop zone in a field': (
+      make: (wrong) => KeycapField(
+        labelText: 'Receipt',
+        errorText: wrong ? 'Attach a receipt' : null,
+        mergeSemantics: false,
+        child: KeycapDropZone(
+          label: const Text('Drop a receipt'),
+          onPressed: () {},
+        ),
+      ),
+      control: find.byType(KeycapWell),
+      part: find.byType(KeycapDropZone),
+    ),
     'checkbox in a field': (
       make: (wrong) => KeycapField(
         labelText: 'Terms',
