@@ -1,0 +1,8 @@
+{
+  "order": 94,
+  "group": "Containers",
+  "title": "Chat bubble",
+  "examples": {
+    "read-conversation": "Read a conversation"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "widget": "CupertinoDatePicker",
+  "parameters": {
+    "mode": "CupertinoDatePickerMode.dateAndTime: the day and the time on one set of wheels.",
+    "initialDateTime": "The day and time shown when the wheels are first built.",
+    "onDateTimeChanged": "Called with the day and time as the wheels settle.",
+    "minimumDate": "The earliest day and time that can be chosen.",
+    "minuteInterval": "The step of the minutes wheel.",
+    "use24hFormat": "Whether the hours run to 23 rather than 12 with AM and PM."
+  }
+}
