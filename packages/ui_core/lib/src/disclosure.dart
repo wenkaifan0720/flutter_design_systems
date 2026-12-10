@@ -12,6 +12,8 @@ import 'package:flutter/widgets.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart' show RawButton;
+import 'roving_focus.dart' show RawRovingFocusGroup;
+import 'roving_focus_intent.dart';
 
 /// What a [RawDisclosure]'s builders paint from.
 ///
@@ -87,7 +89,8 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
 /// ## Keyboard
 ///
 /// The header is one tab stop: Enter and Space press it, as any
-/// `RawButton`. The region's controls follow it in the tab order while it
+/// `RawButton`. In a [RawAccordion] the arrows, Home and End move between
+/// the headers too. The region's controls follow it in the tab order while it
 /// is open, and leave it as it shuts. Shut while the focus is in the
 /// region (a pointer pressed the header, an accordion opened another), the
 /// focus goes to the header, not to the page.
@@ -96,7 +99,7 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
 ///
 /// The header is heard as a button, expanded or collapsed, its tap named
 /// Expand or Collapse ([RawWidgetsLocalizations.collapsedIconTapHint]); a
-/// heading too with [heading]. Open, it controls the region (its
+/// heading too with [heading], at [headingLevel] when one is given. Open, it controls the region (its
 /// `controlsNodes`), a region named [regionLabel] (`SemanticsRole.region`)
 /// when one is given. Shutting, the region is gone to a screen reader at
 /// once, while its picture still folds.
@@ -133,12 +136,17 @@ class RawDisclosure extends StatefulWidget {
     this.value,
     this.enabled = true,
     this.heading = false,
+    this.headingLevel,
     this.regionLabel,
     this.maintainState = false,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
   }) : assert(
          expanded == null || controller == null,
          'expanded or controller, not both',
+       ),
+       assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
        );
 
   /// Paints the header: one control that calls
@@ -180,9 +188,15 @@ class RawDisclosure extends StatefulWidget {
   final bool enabled;
 
   /// Whether a screen reader hears the header as a heading too, as an
-  /// accordion's sections are. Defaults to false. A heading's level is the
-  /// design system's: a `Semantics(headingLevel:)` in the header.
+  /// accordion's sections are. Defaults to false. Its level is
+  /// [headingLevel].
   final bool heading;
+
+  /// The header's level as a heading, 1 to 6, as the page's outline places
+  /// it (an accordion under a page's second-level heading: 3); on the web,
+  /// the `<h3>` WAI-ARIA's accordion puts round each header's button. Read
+  /// only with [heading]; null: a heading with no level.
+  final int? headingLevel;
 
   /// What a screen reader calls the region, usually the header's text;
   /// null: the region has no role of its own, and is read after the header.
@@ -247,6 +261,7 @@ class RawDisclosure extends StatefulWidget {
       ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('heading', value: heading, ifTrue: 'heading'))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null))
       ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
       ..add(
         FlagProperty(
@@ -306,7 +321,12 @@ class _RawDisclosureState extends State<RawDisclosure>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _group = context.dependOnInheritedWidgetOfExactType<_AccordionScope>();
+    final group = context.dependOnInheritedWidgetOfExactType<_AccordionScope>();
+    if (group?.headers != _group?.headers) {
+      _group?.headers.remove(this);
+      group?.headers.add(this);
+    }
+    _group = group;
     _sync();
   }
 
@@ -322,6 +342,7 @@ class _RawDisclosureState extends State<RawDisclosure>
 
   @override
   void dispose() {
+    _group?.headers.remove(this);
     widget.controller?.removeListener(_sync);
     _bodyArea.removeListener(_bodyFocusChanged);
     _presence.dispose();
@@ -361,16 +382,19 @@ class _RawDisclosureState extends State<RawDisclosure>
     if (widget.controller != null && mounted) setState(() {});
   }
 
+  // The header's control: the first node in it that Tab reaches.
+  FocusNode? get _control {
+    for (final node in _headerArea.descendants) {
+      if (node.canRequestFocus && !node.skipTraversal) return node;
+    }
+    return null;
+  }
+
   // Shutting with the focus inside: to the header's control, before the
   // region leaves the tab order.
   void _keepFocus() {
     if (!_bodyArea.hasFocus) return;
-    for (final node in _headerArea.descendants) {
-      if (node.canRequestFocus && !node.skipTraversal) {
-        node.requestFocus();
-        return;
-      }
-    }
+    _control?.requestFocus();
   }
 
   void _toggle() {
@@ -396,12 +420,16 @@ class _RawDisclosureState extends State<RawDisclosure>
     );
     final words = RawWidgetsLocalizations.of(context);
     final region = expanded || _presence.isAnimating || _presence.value > 0;
+    // Open in an accordion that keeps one open: a press leaves it so, and
+    // the header offers no Collapse.
+    final kept = _inGroup && expanded && !_group!.canShut(widget.value);
     final header = MergeSemantics(
       child: Semantics(
         expanded: expanded,
         header: widget.heading ? true : null,
+        headingLevel: widget.heading ? widget.headingLevel : null,
         controlsNodes: expanded ? {_regionId} : null,
-        onTapHint: widget.enabled
+        onTapHint: widget.enabled && !kept
             ? (expanded
                   ? words.expandedIconTapHint
                   : words.collapsedIconTapHint)
@@ -461,8 +489,19 @@ class _RawDisclosureState extends State<RawDisclosure>
 /// It paints nothing and lays out nothing: [child] holds the disclosures
 /// wherever the design system puts them (a column with rules between, a
 /// card, a "Show all" over them that sets [expanded]). Each disclosure keeps
-/// its own keyboard handling and its own semantics; Tab goes from one header
-/// to the next through any open region, as in Material.
+/// its own semantics.
+///
+/// ## Keyboard
+///
+/// Each header is a tab stop: Tab goes from one header to the next through
+/// any open region, as in Material and WAI-ARIA's accordion pattern. While a
+/// header has the focus, Down and Up move it to the next and the previous
+/// header (Right and Left along a horizontal [orientation], mirrored right to
+/// left), Home and End to the first and the last, round the ends when
+/// [loop]; a header that takes no focus (turned off) is passed over. Keys
+/// inside an open region are its controls' own. Each move is a
+/// [RawRovingFocusIntent], which an [Actions] round the accordion overrides;
+/// [shortcuts] changes the keys, `const {}` turns them off.
 ///
 /// ```dart
 /// RawAccordion<String>(
@@ -500,6 +539,10 @@ class RawAccordion<T> extends StatefulWidget {
     this.onExpansionChanged,
     this.multiple = true,
     this.collapsible = true,
+    this.orientation = Axis.vertical,
+    this.loop = true,
+    this.homeAndEnd = true,
+    this.shortcuts,
   }) : assert(
          multiple || (expanded?.length ?? initiallyExpanded.length) <= 1,
          'one open at most when not multiple',
@@ -526,6 +569,24 @@ class RawAccordion<T> extends StatefulWidget {
   /// may be open ([multiple] false). Defaults to true; false keeps one open
   /// once one is. With [multiple] any shuts.
   final bool collapsible;
+
+  /// Which way the headers stand, and so which arrows move between them:
+  /// Down and Up for [Axis.vertical] (the default), Right and Left for
+  /// [Axis.horizontal].
+  final Axis orientation;
+
+  /// Whether a move past the last header goes round to the first, and back.
+  /// Defaults to true.
+  final bool loop;
+
+  /// Whether Home and End go to the first and the last header. Defaults to
+  /// true.
+  final bool homeAndEnd;
+
+  /// Each key and what it does while a header has the focus; null:
+  /// [RawRovingFocusGroup.defaultShortcuts] for [orientation] and
+  /// [homeAndEnd]; `const {}`: no keys but Tab, Enter and Space.
+  final Map<ShortcutActivator, Intent>? shortcuts;
 
   @override
   State<RawAccordion<T>> createState() => _RawAccordionState<T>();
@@ -555,12 +616,38 @@ class RawAccordion<T> extends StatefulWidget {
           value: collapsible,
           ifFalse: 'not collapsible',
         ),
+      )
+      ..add(
+        EnumProperty<Axis>(
+          'orientation',
+          orientation,
+          defaultValue: Axis.vertical,
+        ),
+      )
+      ..add(FlagProperty('loop', value: loop, ifFalse: 'no loop'))
+      ..add(
+        FlagProperty('homeAndEnd', value: homeAndEnd, ifFalse: 'no Home and End'),
+      )
+      ..add(
+        DiagnosticsProperty<Map<ShortcutActivator, Intent>>(
+          'shortcuts',
+          shortcuts,
+          defaultValue: null,
+        ),
       );
   }
 }
 
 class _RawAccordionState<T> extends State<RawAccordion<T>> {
   late Set<T> _own = {...widget.initiallyExpanded};
+  // Its sections' disclosures, as they join.
+  final Set<_RawDisclosureState> _headers = {};
+  // The arrows' move, which an [Actions] round the accordion may override.
+  late final Action<RawRovingFocusIntent> _move =
+      Action<RawRovingFocusIntent>.overridable(
+        defaultAction: _HeaderMove(this),
+        context: context,
+      );
 
   Set<T> get _open => widget.expanded ?? _own;
 
@@ -581,12 +668,90 @@ class _RawAccordionState<T> extends State<RawAccordion<T>> {
     return true;
   }
 
+  // Whether [value]'s open section shuts on a press.
+  bool _canShut(Object? value) => widget.multiple || widget.collapsible;
+
+  // The section whose header has the focus.
+  _RawDisclosureState? _focused() {
+    for (final header in _headers) {
+      if (header.widget.value != null && header._headerArea.hasFocus) {
+        return header;
+      }
+    }
+    return null;
+  }
+
+  // Moves the focus from the focused header, [move]; the key is taken
+  // whether or not the focus could move.
+  bool _moveFocus(RawRovingFocusMove move) {
+    final from = _focused();
+    final at = from?._control;
+    if (at == null) return false;
+    final nodes = [
+      for (final header in _headers)
+        if (header.widget.value != null) ?header._control,
+    ];
+    final all = ReadingOrderTraversalPolicy.sort(nodes).toList();
+    final n = all.length;
+    final i = all.indexOf(at);
+    if (i < 0) return false;
+    int? to;
+    switch (move) {
+      case RawRovingFocusMove.first:
+        to = 0;
+      case RawRovingFocusMove.last:
+        to = n - 1;
+      case RawRovingFocusMove.next:
+        to = i + 1 < n ? i + 1 : (widget.loop ? 0 : null);
+      case RawRovingFocusMove.previous:
+        to = i > 0 ? i - 1 : (widget.loop ? n - 1 : null);
+    }
+    if (to != null && to != i) all[to].requestFocus();
+    return true;
+  }
+
   @override
-  Widget build(BuildContext context) => _AccordionScope(
-    open: Set.unmodifiable(_open),
-    toggle: _toggle,
-    child: widget.child,
-  );
+  Widget build(BuildContext context) {
+    final shortcuts =
+        widget.shortcuts ??
+        RawRovingFocusGroup.defaultShortcuts(
+          orientation: widget.orientation,
+          homeAndEnd: widget.homeAndEnd,
+          textDirection: Directionality.of(context),
+        );
+    return _AccordionScope(
+      open: Set.unmodifiable(_open),
+      toggle: _toggle,
+      canShut: _canShut,
+      kept: !widget.multiple && !widget.collapsible,
+      headers: _headers,
+      child: Shortcuts(
+        shortcuts: shortcuts,
+        // The keys alone: no node of its own round the sections.
+        includeSemantics: false,
+        child: Actions(
+          actions: {RawRovingFocusIntent: _move},
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+// The arrows' move between an accordion's headers: enabled while one has
+// the focus, so a key pressed elsewhere in it (in an open region) goes on.
+class _HeaderMove extends Action<RawRovingFocusIntent> {
+  _HeaderMove(this._accordion);
+
+  final _RawAccordionState<Object?> _accordion;
+
+  @override
+  bool isEnabled(RawRovingFocusIntent intent) =>
+      _accordion.mounted && _accordion._focused() != null;
+
+  @override
+  Object? invoke(RawRovingFocusIntent intent) =>
+      _accordion._moveFocus(intent.move);
 }
 
 // What an accordion's disclosures read of it.
@@ -594,15 +759,25 @@ class _AccordionScope extends InheritedWidget {
   const _AccordionScope({
     required this.open,
     required this.toggle,
+    required this.canShut,
+    required this.kept,
+    required this.headers,
     required super.child,
   });
 
   final Set<Object?> open;
   final bool Function(Object? value) toggle;
+  final bool Function(Object? value) canShut;
+  // Whether one stays open once one is (canShut's answer, for a rebuild).
+  final bool kept;
+  // The sections' disclosures, which join and leave it themselves.
+  final Set<_RawDisclosureState> headers;
 
   bool isExpanded(Object? value) => open.contains(value);
 
   @override
   bool updateShouldNotify(_AccordionScope oldWidget) =>
-      !setEquals(open, oldWidget.open);
+      !setEquals(open, oldWidget.open) ||
+      kept != oldWidget.kept ||
+      headers != oldWidget.headers;
 }
