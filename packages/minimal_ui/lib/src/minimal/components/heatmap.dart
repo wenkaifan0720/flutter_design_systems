@@ -59,7 +59,8 @@ class MinimalHeatmap extends StatelessWidget {
        onActiveCellChanged = null,
        onShowTable = null,
        focusNode = null,
-       autofocus = false;
+       autofocus = false,
+       interaction = RawChartInteraction.tapAndDrag;
 
   /// A general heatmap: [values] a list per row, each cell a square in four
   /// steps from the muted grey to the foreground (below zero on a scale
@@ -104,6 +105,7 @@ class MinimalHeatmap extends StatelessWidget {
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
+    this.interaction = RawChartInteraction.tapAndDrag,
     this.style,
   }) : levels = const [],
        weeks = null,
@@ -157,6 +159,12 @@ class MinimalHeatmap extends StatelessWidget {
 
   /// Whether the grid takes the focus when it first builds.
   final bool autofocus;
+
+  /// What a touch or a click on a general heatmap does: picks a cell (the
+  /// default), or goes on to a card holding the grid
+  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
+  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  final RawChartInteraction interaction;
 
   /// How many week columns to draw; null takes as many as [levels] fills.
   final int? weeks;
@@ -228,6 +236,7 @@ class MinimalHeatmap extends StatelessWidget {
         onShowTable: onShowTable,
         focusNode: focusNode,
         autofocus: autofocus,
+        interaction: interaction,
       );
     }
     assert(
@@ -443,6 +452,13 @@ class MinimalHeatmap extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
@@ -781,6 +797,7 @@ class _MinimalHeatGrid extends StatelessWidget {
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
+    this.interaction = RawChartInteraction.tapAndDrag,
   });
 
   /// The values, a list per row; null, a cell with no value (drawn empty).
@@ -834,6 +851,12 @@ class _MinimalHeatGrid extends StatelessWidget {
   /// Whether the grid takes the focus when it first builds.
   final bool autofocus;
 
+  /// What a touch or a click does: picks a cell (the default), or goes on to
+  /// a card holding the grid ([RawChartInteraction.dragOnly],
+  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
+  /// screen reader pick in every mode.
+  final RawChartInteraction interaction;
+
   @override
   Widget build(BuildContext context) {
     final ink = _MinimalDataInk.of(context);
@@ -873,6 +896,7 @@ class _MinimalHeatGrid extends StatelessWidget {
       onShowTable: onShowTable,
       focusNode: focusNode,
       autofocus: autofocus,
+      interaction: interaction,
       padding: EdgeInsetsDirectional.only(
         start: rowGutter,
         bottom: line + ink.gap,
@@ -1003,7 +1027,14 @@ class _MinimalHeatGrid extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      );
   }
 }
 
@@ -1166,6 +1197,7 @@ class MinimalScatterChart extends StatelessWidget {
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
+    this.interaction = RawChartInteraction.tapAndDrag,
   });
 
   /// The points, a series each.
@@ -1205,6 +1237,12 @@ class MinimalScatterChart extends StatelessWidget {
 
   /// Whether the chart takes the focus when it first builds.
   final bool autofocus;
+
+  /// What a touch or a click does: picks a point and a drag scrubs (the
+  /// default), or goes on to a card holding the chart
+  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
+  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  final RawChartInteraction interaction;
 
   @override
   Widget build(BuildContext context) {
@@ -1248,6 +1286,7 @@ class MinimalScatterChart extends StatelessWidget {
         onShowTable: onShowTable,
         focusNode: focusNode,
         autofocus: autofocus,
+        interaction: interaction,
         padding: EdgeInsetsDirectional.fromSTEB(
           0,
           line / 2 + ink.markRadius * 2,
@@ -1374,7 +1413,14 @@ class MinimalScatterChart extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      );
   }
 }
 

@@ -304,4 +304,59 @@ void main() {
       });
     }
   });
+
+  group('in a card that opens on a tap', () {
+    for (final (name, chart) in [
+      (
+        'heatmap',
+        (RawChartInteraction interaction) => LacquerHeatmap(
+          semanticLabel: 'Commits',
+          values: _values,
+          rowLabels: _days,
+          columnLabels: _hours,
+          interaction: interaction,
+        ),
+      ),
+      (
+        'scatter chart',
+        (RawChartInteraction interaction) => LacquerScatterChart(
+          semanticLabel: 'Height and weight',
+          series: _series,
+          interaction: interaction,
+        ),
+      ),
+    ]) {
+      testWidgets(
+        '$name: a tap picks, or with dragOnly and hoverOnly opens the card',
+        (tester) async {
+          var opened = 0;
+          Future<void> tapIn(RawChartInteraction interaction) async {
+            await tester.pumpWidget(
+              host(
+                GestureDetector(
+                  onTap: () => opened++,
+                  child: chart(interaction),
+                ),
+              ),
+            );
+            await tester.tapAt(
+              tester.getCenter(
+                find
+                    .byWidgetPredicate((w) => w is RawHeatmap || w is RawChart)
+                    .first,
+              ),
+            );
+            await tester.pumpAndSettle();
+          }
+
+          await tapIn(RawChartInteraction.tapAndDrag);
+          expect(opened, 0);
+          await tapIn(RawChartInteraction.dragOnly);
+          expect(opened, 1);
+          await tapIn(RawChartInteraction.hoverOnly);
+          expect(opened, 2);
+        },
+      );
+    }
+  });
 }

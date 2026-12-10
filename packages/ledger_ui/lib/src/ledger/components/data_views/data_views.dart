@@ -59,6 +59,7 @@ class LedgerHeatmap extends StatelessWidget {
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
+    this.interaction = RawChartInteraction.tapAndDrag,
   });
 
   /// The values, a list per row; null, a cell with no value (drawn empty).
@@ -112,6 +113,12 @@ class LedgerHeatmap extends StatelessWidget {
   /// Whether the grid takes the focus when it first builds.
   final bool autofocus;
 
+  /// What a touch or a click does: picks a cell (the default), or goes on to
+  /// a card holding the grid ([RawChartInteraction.dragOnly],
+  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
+  /// screen reader pick in every mode.
+  final RawChartInteraction interaction;
+
   @override
   Widget build(BuildContext context) {
     final ink = _LedgerDataInk.of(context);
@@ -151,6 +158,7 @@ class LedgerHeatmap extends StatelessWidget {
       onShowTable: onShowTable,
       focusNode: focusNode,
       autofocus: autofocus,
+      interaction: interaction,
       padding: EdgeInsetsDirectional.only(
         start: rowGutter,
         bottom: line + ink.gap,
@@ -281,7 +289,14 @@ class LedgerHeatmap extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      );
   }
 }
 
@@ -444,6 +459,7 @@ class LedgerScatterChart extends StatelessWidget {
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
+    this.interaction = RawChartInteraction.tapAndDrag,
   });
 
   /// The points, a series each.
@@ -483,6 +499,12 @@ class LedgerScatterChart extends StatelessWidget {
 
   /// Whether the chart takes the focus when it first builds.
   final bool autofocus;
+
+  /// What a touch or a click does: picks a point and a drag scrubs (the
+  /// default), or goes on to a card holding the chart
+  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
+  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  final RawChartInteraction interaction;
 
   @override
   Widget build(BuildContext context) {
@@ -526,6 +548,7 @@ class LedgerScatterChart extends StatelessWidget {
         onShowTable: onShowTable,
         focusNode: focusNode,
         autofocus: autofocus,
+        interaction: interaction,
         padding: EdgeInsetsDirectional.fromSTEB(
           0,
           line / 2 + ink.markRadius * 2,
@@ -652,7 +675,14 @@ class LedgerScatterChart extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      );
   }
 }
 
