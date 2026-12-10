@@ -5,10 +5,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
+import 'form.dart' show ExpressiveFormField;
 import '../parts/cap_label.dart';
 import '../parts/group_radio.dart';
 import '../parts/list_item_shapes.dart';
@@ -266,18 +268,20 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
 
   Widget _mark(BuildContext context, Set<WidgetState> interaction) {
     final t = context.expressiveTheme;
+    // Its own error, or the error of a field round it.
+    final wrong = widget.isError || RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       ...interaction,
       if (!_enabled) WidgetState.disabled,
       if (widget.value != false) WidgetState.selected,
-      if (widget.isError) WidgetState.error,
+      if (wrong) WidgetState.error,
     };
     final style = t.checkboxTheme.layeredUnder(widget.style);
     final c = context.expressiveTheme.colors;
     final state = widget.value;
     final enabled = _enabled;
     final on = state != false;
-    final error = widget.isError && enabled;
+    final error = wrong && enabled;
     final selectedDisabled = c
         .role(ExpressiveCheckboxTokens.selectedDisabledContainerColor)
         .withValues(
@@ -418,6 +422,9 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
       mixed: state == null ? true : null,
       enabled: enabled,
       label: widget.semanticLabel,
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: painted,
     );
     return painted;
@@ -573,6 +580,7 @@ class ExpressiveRadio extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.isError = false,
     super.key,
   }) : _isMark = false;
 
@@ -585,6 +593,7 @@ class ExpressiveRadio extends StatelessWidget {
     this.enabled = true,
     this.semanticLabel,
     this.style,
+    this.isError = false,
     super.key,
   }) : onPressed = null,
        focusNode = null,
@@ -621,16 +630,25 @@ class ExpressiveRadio extends StatelessWidget {
   /// Whether to take focus when first built.
   final bool autofocus;
 
+  /// Whether the choice is wrong: the ring and the dot in the error colour,
+  /// as a checkbox's `isError` draws its box, and a screen reader hears it
+  /// as invalid. A radio inside an [ExpressiveFormField] in error shows it
+  /// too.
+  final bool isError;
+
   /// Enabled: [enabled], and a handler unless a mark.
   bool get _enabled => enabled && (_isMark || onPressed != null);
 
   Widget _mark(BuildContext context, Set<WidgetState> interaction) {
     final t = context.expressiveTheme;
     final enabled = _enabled;
+    // Its own error, or the error of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       ...interaction,
       if (!enabled) WidgetState.disabled,
       if (selected) WidgetState.selected,
+      if (wrong) WidgetState.error,
     };
     final resolved = t.radioTheme.layeredUnder(style);
     // A style's corners over the ring's circle, as over a capsule.
@@ -663,7 +681,11 @@ class ExpressiveRadio extends StatelessWidget {
     final c = context.expressiveTheme.colors;
     // RadioButtonColors.radioColor(enabled, selected).
     Color color;
-    if (enabled) {
+    if (enabled && wrong) {
+      // In error the ring and the dot take the error role, as a checkbox's
+      // box does.
+      color = c.error;
+    } else if (enabled) {
       color = c.role(
         selected
             ? ExpressiveRadioButtonTokens.selectedIconColor
@@ -735,6 +757,9 @@ class ExpressiveRadio extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       enabled: enabled,
       label: semanticLabel,
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: painted,
     );
     return painted;
@@ -780,7 +805,8 @@ class ExpressiveRadio extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'));
   }
 }
 
@@ -907,8 +933,15 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
     this.semanticLabel,
     this.contentPadding,
     this.style,
+    this.errorText,
     super.key,
   });
+
+  /// What is wrong, under the choices in the error colour, as an
+  /// [ExpressiveFormField] writes it: every radio's ring takes the error
+  /// colour and each choice is heard as invalid. Inside an
+  /// [ExpressiveFormField], leave it null and give the field the error.
+  final String? errorText;
 
   /// Stateful visual overrides for this control or labelled row.
   ///
@@ -943,6 +976,19 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _group(context);
+    // The field writes the message and marks the radios inside it; each
+    // keeps its own node.
+    return ExpressiveFormField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      group: true,
+      child: Builder(builder: _group),
+    );
+  }
+
+  Widget _group(BuildContext context) {
     final onChanged = this.onChanged;
     return Semantics(
       container: true,
@@ -1026,7 +1072,8 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
       ..add(IterableProperty<ExpressiveRadioOption<T>>('options', options))
       ..add(DiagnosticsProperty<T?>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>?>.has('onChanged', onChanged))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 

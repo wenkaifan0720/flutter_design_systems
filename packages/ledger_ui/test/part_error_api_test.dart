@@ -53,10 +53,15 @@ void main() {
       part: find.byType(LedgerDateRangePicker),
     ),
     'file upload, errorText': (
-      make: (wrong) => LedgerFileUpload(
-        onPick: () {},
-        labelText: 'Receipt',
-        errorText: wrong ? 'Attach a receipt' : null,
+      // A drop area fills the box it is given: one an app would give it.
+      make: (wrong) => SizedBox(
+        width: 360,
+        height: 240,
+        child: LedgerFileUpload(
+          onPick: () {},
+          labelText: 'Receipt',
+          errorText: wrong ? 'Attach a receipt' : null,
+        ),
       ),
       control: find.byType(LedgerFileUpload),
       part: find.byType(LedgerFileUpload),

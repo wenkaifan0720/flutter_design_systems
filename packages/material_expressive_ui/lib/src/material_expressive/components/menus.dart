@@ -4047,7 +4047,7 @@ class _ExpressiveMultiSelectState<T extends Object>
     return RawInputGroup(
       focusNode: _node,
       enabled: enabled,
-      isError: widget.isError,
+      isError: widget.isError || RawInputDecorator.isErrorOf(context),
       // The frame's inset lies inside the tags' layout ([layoutBuilder]):
       // the suggestions open from the field's outline, its width.
       builder: (context, states, child) => ExpressiveFieldFrame(

@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
+import 'form.dart' show ExpressiveFormField;
 import '../parts/cap_label.dart';
 import '../parts/part_style.dart';
 import '../parts/corners.dart';
@@ -223,14 +224,16 @@ _Selectable _selectableOf({
 /// Compose's `DatePickerDefaults.colors()`, resolved.
 @immutable
 class _DateColors {
-  _DateColors.of(ExpressiveThemeData t)
+  // [error]: in a field in error, the headline (the chosen date) takes the
+  // error colour, as a text field's label does.
+  _DateColors.of(ExpressiveThemeData t, {bool error = false})
     : container = t.colors.role(ExpressiveDatePickerModalTokens.containerColor),
       title = t.colors.role(
         ExpressiveDatePickerModalTokens.headerSupportingTextColor,
       ),
-      headline = t.colors.role(
-        ExpressiveDatePickerModalTokens.headerHeadlineColor,
-      ),
+      headline = error
+          ? t.colors.error
+          : t.colors.role(ExpressiveDatePickerModalTokens.headerHeadlineColor),
       weekday = t.colors.role(
         ExpressiveDatePickerModalTokens.weekdaysLabelTextColor,
       ),
@@ -435,6 +438,7 @@ class ExpressiveDatePicker extends StatefulWidget {
     this.showModeToggle = true,
     this.currentDate,
     this.firstDayOfWeek,
+    this.errorText,
     super.key,
   });
 
@@ -498,12 +502,16 @@ class ExpressiveDatePicker extends StatefulWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
+  /// What is wrong, under the picker in the error colour, as an
+  /// [ExpressiveFormField] writes it, and said with the picker as its hint.
+  final String? errorText;
   @override
   State<ExpressiveDatePicker> createState() => _ExpressiveDatePickerState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<DateTime?>(
@@ -612,7 +620,23 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
   }
 
   @override
-  Widget build(BuildContext context) => ExpressiveTheme(
+  Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the message under the picker, said as its hint.
+    return ExpressiveFormField(
+      errorText: errorText,
+      enabled: widget.onChanged != null,
+      group: true,
+      // The picker's group is heard as invalid.
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
+  Widget _built(BuildContext context) => ExpressiveTheme(
     data: context.expressiveTheme.copyWith(
       datePickerTheme: context.expressiveTheme.datePickerTheme.layeredUnder(
         widget.style,
@@ -623,7 +647,10 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
 
   Widget _buildPicker(BuildContext context) {
     final t = context.expressiveTheme;
-    final colors = _DateColors.of(t);
+    final colors = _DateColors.of(
+      t,
+      error: RawInputDecorator.isErrorOf(context),
+    );
     final selectable = _selectableOf(
       firstYear: widget.firstYear,
       lastYear: widget.lastYear,
@@ -2299,6 +2326,7 @@ class ExpressiveDateRangePicker extends StatefulWidget {
     this.showModeToggle = true,
     this.currentDate,
     this.firstDayOfWeek,
+    this.errorText,
     super.key,
   });
 
@@ -2353,6 +2381,9 @@ class ExpressiveDateRangePicker extends StatefulWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
+  /// What is wrong, under the picker in the error colour, as an
+  /// [ExpressiveFormField] writes it, and said with the picker as its hint.
+  final String? errorText;
   @override
   State<ExpressiveDateRangePicker> createState() =>
       _ExpressiveDateRangePickerState();
@@ -2360,6 +2391,7 @@ class ExpressiveDateRangePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(DiagnosticsProperty<DateTime?>('start', start, defaultValue: null))
       ..add(DiagnosticsProperty<DateTime?>('end', end, defaultValue: null))
@@ -2450,7 +2482,23 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
   }
 
   @override
-  Widget build(BuildContext context) => ExpressiveTheme(
+  Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the message under the picker, said as its hint.
+    return ExpressiveFormField(
+      errorText: errorText,
+      enabled: widget.onChanged != null,
+      group: true,
+      // The picker's group is heard as invalid.
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
+  Widget _built(BuildContext context) => ExpressiveTheme(
     data: context.expressiveTheme.copyWith(
       datePickerTheme: context.expressiveTheme.datePickerTheme.layeredUnder(
         widget.style,
@@ -2461,7 +2509,10 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
 
   Widget _buildPicker(BuildContext context) {
     final t = context.expressiveTheme;
-    final colors = _DateColors.of(t);
+    final colors = _DateColors.of(
+      t,
+      error: RawInputDecorator.isErrorOf(context),
+    );
     final selectable = _selectableOf(
       firstYear: widget.firstYear,
       lastYear: widget.lastYear,
@@ -2756,6 +2807,7 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
     this.supportingText,
     this.format,
     this.kind = ExpressiveTextFieldKind.filled,
+    this.errorText,
     super.key,
   });
 
@@ -2806,6 +2858,9 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
   /// month's grid of 48dp days sets its size.
   final ExpressiveComponentThemeData? style;
 
+  /// What is wrong, under the field in the error colour: the field's
+  /// outline and label take the error colour, as a text field's.
+  final String? errorText;
   @override
   State<ExpressiveDockedDatePicker> createState() =>
       _ExpressiveDockedDatePickerState();
@@ -2813,6 +2868,7 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(DiagnosticsProperty<DateTime?>('value', value, defaultValue: null))
       ..add(
@@ -2958,6 +3014,7 @@ class _ExpressiveDockedDatePickerState
       labelText: widget.label ?? ExpressiveLocalizations.of(context).date,
       hintText: ExpressiveLocalizations.of(context).datePattern,
       helperText: widget.supportingText,
+      errorText: widget.errorText,
       readOnly: true,
       enabled: widget.onChanged != null,
       onTap: _show,
@@ -3315,68 +3372,77 @@ enum ExpressiveTimePickerLayout {
 /// Compose's `TimePickerColors`, resolved: `colors()` or `vibrantColors()`.
 @immutable
 class _TimeColors {
-  _TimeColors.of(ExpressiveThemeData t, {required this.vibrant})
-    : dial = vibrant
-          ? t.colors.surfaceContainerLowest
-          : t.colors.role(ExpressiveTimePickerTokens.clockDialColor),
-      dialSelectedContent = t.colors.role(
-        ExpressiveTimePickerTokens.clockDialSelectedLabelTextColor,
-      ),
-      dialContent = t.colors.role(
-        ExpressiveTimePickerTokens.clockDialUnselectedLabelTextColor,
-      ),
-      selector = t.colors.role(
-        ExpressiveTimePickerTokens.clockDialSelectorHandleContainerColor,
-      ),
-      periodSelectedContainer = t.colors.primaryContainer,
-      // Compose's colors(): the unselected period is transparent inside
-      // the 1dp outline; vibrantColors() fills it instead.
-      periodContainer = vibrant
-          ? t.colors.surfaceContainerLowest
-          : expressiveTransparent,
-      periodOutline = vibrant
-          ? null
-          : t.colors.role(
-              ExpressiveTimePickerTokens.periodSelectorOutlineColor,
-            ),
-      periodSelectedContent = t.colors.onPrimaryContainer,
-      periodContent = t.colors.role(
-        ExpressiveTimePickerTokens.periodSelectorUnselectedLabelTextColor,
-      ),
-      fieldSelectedContainer = vibrant
-          ? t.colors.surfaceContainerLowest
-          : t.colors.role(
-              ExpressiveTimePickerTokens.timeSelectorSelectedContainerColor,
-            ),
-      fieldContainer = vibrant
-          ? t.colors.surfaceContainerLowest
-          : t.colors.role(
-              ExpressiveTimePickerTokens.timeSelectorUnselectedContainerColor,
-            ),
-      fieldSelectedContent = vibrant
-          ? t.colors.primary
-          : t.colors.role(
-              ExpressiveTimePickerTokens.timeSelectorSelectedLabelTextColor,
-            ),
-      fieldContent = vibrant
-          ? t.colors.onSurface
-          : t.colors.role(
-              ExpressiveTimePickerTokens.timeSelectorUnselectedLabelTextColor,
-            ),
-      // `timeTextFieldColors`: `focusedBorderColor` and
-      // `unfocusedBorderColor` are both `Outline` (not the spec's
-      // `TimeFieldFocusOutlineColor`).
-      fieldBorder = t.colors.outline,
-      separator =
-          t.timePickerTheme.foregroundColor?.resolve({}) ??
-          t.colors.role(ExpressiveTimeInputTokens.timeFieldSeparatorColor),
-      error = t.colors.error,
-      errorContainer = t.colors.errorContainer,
-      onErrorContainer = t.colors.onErrorContainer,
-      supporting = t.colors.role(
-        ExpressiveTimeInputTokens.timeFieldSupportingTextColor,
-      ),
-      primary = t.colors.primary;
+  // [error]: in a field in error, the hour and the minute take the error
+  // colour and the time fields' outline too, as a text field's.
+  _TimeColors.of(
+    ExpressiveThemeData t, {
+    required this.vibrant,
+    bool error = false,
+  }) : dial = vibrant
+           ? t.colors.surfaceContainerLowest
+           : t.colors.role(ExpressiveTimePickerTokens.clockDialColor),
+       dialSelectedContent = t.colors.role(
+         ExpressiveTimePickerTokens.clockDialSelectedLabelTextColor,
+       ),
+       dialContent = t.colors.role(
+         ExpressiveTimePickerTokens.clockDialUnselectedLabelTextColor,
+       ),
+       selector = t.colors.role(
+         ExpressiveTimePickerTokens.clockDialSelectorHandleContainerColor,
+       ),
+       periodSelectedContainer = t.colors.primaryContainer,
+       // Compose's colors(): the unselected period is transparent inside
+       // the 1dp outline; vibrantColors() fills it instead.
+       periodContainer = vibrant
+           ? t.colors.surfaceContainerLowest
+           : expressiveTransparent,
+       periodOutline = vibrant
+           ? null
+           : t.colors.role(
+               ExpressiveTimePickerTokens.periodSelectorOutlineColor,
+             ),
+       periodSelectedContent = t.colors.onPrimaryContainer,
+       periodContent = t.colors.role(
+         ExpressiveTimePickerTokens.periodSelectorUnselectedLabelTextColor,
+       ),
+       fieldSelectedContainer = vibrant
+           ? t.colors.surfaceContainerLowest
+           : t.colors.role(
+               ExpressiveTimePickerTokens.timeSelectorSelectedContainerColor,
+             ),
+       fieldContainer = vibrant
+           ? t.colors.surfaceContainerLowest
+           : t.colors.role(
+               ExpressiveTimePickerTokens.timeSelectorUnselectedContainerColor,
+             ),
+       fieldSelectedContent = error
+           ? t.colors.error
+           : vibrant
+           ? t.colors.primary
+           : t.colors.role(
+               ExpressiveTimePickerTokens.timeSelectorSelectedLabelTextColor,
+             ),
+       fieldContent = error
+           ? t.colors.error
+           : vibrant
+           ? t.colors.onSurface
+           : t.colors.role(
+               ExpressiveTimePickerTokens.timeSelectorUnselectedLabelTextColor,
+             ),
+       // `timeTextFieldColors`: `focusedBorderColor` and
+       // `unfocusedBorderColor` are both `Outline` (not the spec's
+       // `TimeFieldFocusOutlineColor`).
+       fieldBorder = error ? t.colors.error : t.colors.outline,
+       separator =
+           t.timePickerTheme.foregroundColor?.resolve({}) ??
+           t.colors.role(ExpressiveTimeInputTokens.timeFieldSeparatorColor),
+       error = t.colors.error,
+       errorContainer = t.colors.errorContainer,
+       onErrorContainer = t.colors.onErrorContainer,
+       supporting = t.colors.role(
+         ExpressiveTimeInputTokens.timeFieldSupportingTextColor,
+       ),
+       primary = t.colors.primary;
 
   final bool vibrant;
   final Color dial;
@@ -3423,6 +3489,7 @@ class ExpressiveTimePicker extends StatelessWidget {
     this.layout,
     this.autoSwitchToMinute = true,
     this.style,
+    this.errorText,
     super.key,
   });
 
@@ -3449,14 +3516,35 @@ class ExpressiveTimePicker extends StatelessWidget {
   /// it off for screen-reader use).
   final bool autoSwitchToMinute;
 
+  /// What is wrong, under the picker in the error colour, as an
+  /// [ExpressiveFormField] writes it, and said with the picker as its hint.
+  final String? errorText;
   @override
-  Widget build(BuildContext context) => _TimePlate(
-    style: style,
-    child: Builder(builder: _buildPicker),
-  );
+  Widget build(BuildContext context) {
+    final plate = _TimePlate(
+      style: style,
+      child: Builder(builder: _buildPicker),
+    );
+    final errorText = this.errorText;
+    if (errorText == null) return plate;
+    // The field writes the message under the picker, said as its hint.
+    return ExpressiveFormField(
+      errorText: errorText,
+      group: true,
+      // The picker's group is heard as invalid.
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: plate,
+      ),
+    );
+  }
 
   Widget _buildPicker(BuildContext context) {
-    final colors = _TimeColors.of(context.expressiveTheme, vibrant: vibrant);
+    final colors = _TimeColors.of(
+      context.expressiveTheme,
+      vibrant: vibrant,
+      error: RawInputDecorator.isErrorOf(context),
+    );
     final type =
         layout ??
         (MediaQuery.orientationOf(context) == Orientation.landscape
@@ -3570,6 +3658,7 @@ class ExpressiveTimePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<ExpressiveComponentThemeData?>(
@@ -4663,7 +4752,11 @@ class ExpressiveTimeInput extends StatelessWidget {
   );
 
   Widget _buildPicker(BuildContext context) {
-    final colors = _TimeColors.of(context.expressiveTheme, vibrant: vibrant);
+    final colors = _TimeColors.of(
+      context.expressiveTheme,
+      vibrant: vibrant,
+      error: RawInputDecorator.isErrorOf(context),
+    );
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -6773,7 +6866,10 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
-    final colors = _DateColors.of(t);
+    final colors = _DateColors.of(
+      t,
+      error: RawInputDecorator.isErrorOf(context),
+    );
     final strings = ExpressiveLocalizations.of(context);
     final enabled = widget._range
         ? widget._onRange != null

@@ -153,6 +153,10 @@ void errorCases(Map<String, ErrorCase> cases) {
         final where = '${brightness.name}, ${direction.name}';
         testWidgets('$name ($where)', (tester) async {
           final semantics = tester.ensureSemantics();
+          // Room for a tall part (a calendar) and its message under it.
+          tester.view.physicalSize = const Size(2400, 4800);
+          tester.view.devicePixelRatio = 3;
+          addTearDown(tester.view.reset);
           await tester.pumpWidget(_host(c.make(false), brightness, direction));
           await _settle(tester);
           final rest = await _pixels(tester);

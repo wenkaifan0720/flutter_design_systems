@@ -130,7 +130,8 @@ class ExpressiveFileUpload extends StatelessWidget {
     final t = context.expressiveTheme;
     final colors = t.colors;
     final strings = ExpressiveLocalizations.of(context);
-    final error = errorText != null;
+    // Its own error, or the error of a field round it.
+    final error = errorText != null || RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (dragging) WidgetState.dragged,
       if (error) WidgetState.error,

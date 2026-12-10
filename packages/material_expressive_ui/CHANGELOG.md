@@ -1,5 +1,14 @@
 ## 5.1.0
 
+- A control inside an `ExpressiveFormField` in error shows it: a checkbox's box and a radio's ring take the error
+  colour, a text field, select, docked date picker, input group, multi-select, code input and file input draw their
+  own error, a number field's number and circles take the error colours, and a date or time picker's chosen date or
+  time does. Each is heard as invalid. Before, only the field's label and message showed the error.
+- Parts that take a value and had no error of their own now take one: `ExpressiveRadio.isError`, and `errorText`
+  on `ExpressiveRadioGroup`, `ExpressiveNumberField`, `ExpressiveDatePicker`, `ExpressiveDateRangePicker`,
+  `ExpressiveDockedDatePicker` and `ExpressiveTimePicker`. The message sits under the part as a form field writes
+  it, the part draws the error and a screen reader hears it as invalid, with the message as its hint.
+- An `ExpressiveCheckbox` with `isError` is heard as invalid; it was only drawn in the error colour.
 - An `ExpressiveTimePicker` with no `layout` of its own, in a landscape window, sets its dial beside the time fields
   only when the box it is given holds both; in a narrower box the dial stands under them, as in portrait. It was set
   beside them whatever the box and panned, so a narrow column cut the dial, and in a right-to-left app the cut hid the

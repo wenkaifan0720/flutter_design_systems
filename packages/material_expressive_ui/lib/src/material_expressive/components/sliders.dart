@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
+import 'form.dart' show ExpressiveFormField;
 import '../elevation.dart';
 import '../parts/focus_ring.dart';
 import '../parts/group_tap_target.dart';
@@ -2389,6 +2390,7 @@ class ExpressiveNumberField extends StatefulWidget {
     this.step = 1,
     this.labelText,
     this.format,
+    this.errorText,
     super.key,
   }) : assert(min <= max, 'min must not exceed max'),
        assert(step > 0, 'step must be positive');
@@ -2432,6 +2434,12 @@ class ExpressiveNumberField extends StatefulWidget {
   @override
   State<ExpressiveNumberField> createState() => _QuantityStepperState();
 
+  /// What is wrong, under the stepper in the error colour, as an
+  /// [ExpressiveFormField] writes it: the number takes the error colour and
+  /// is heard as invalid. Inside an [ExpressiveFormField], leave it null and
+  /// give the field the error.
+  final String? errorText;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -2451,7 +2459,8 @@ class ExpressiveNumberField extends StatefulWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(int value)?>.has('format', format),
-      );
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -2540,7 +2549,12 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
     final canStep =
         _enabled &&
         (direction < 0 ? widget.value > widget.min : widget.value < widget.max);
-    final container = canStep
+    // In error (its own, or a field's round it) the circles take the error
+    // container, as Material marks a part in error.
+    final wrong = RawInputDecorator.isErrorOf(context);
+    final container = canStep && wrong
+        ? t.colors.errorContainer
+        : canStep
         ? t.colors.role(ExpressiveFilledTonalIconButtonTokens.containerColor)
         : t.colors
               .role(
@@ -2550,7 +2564,9 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
                 alpha: ExpressiveFilledTonalIconButtonTokens
                     .disabledContainerOpacity,
               );
-    final content = canStep
+    final content = canStep && wrong
+        ? t.colors.onErrorContainer
+        : canStep
         ? t.colors.role(ExpressiveFilledTonalIconButtonTokens.color)
         : t.colors
               .role(ExpressiveFilledTonalIconButtonTokens.disabledColor)
@@ -2601,11 +2617,30 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    if (errorText == null) return _stepper(context);
+    // The field writes the message; the number inside it takes the error.
+    return ExpressiveFormField(
+      errorText: errorText,
+      enabled: _enabled,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Builder(builder: _stepper),
+      ),
+    );
+  }
+
+  Widget _stepper(BuildContext context) {
     final t = context.expressiveTheme;
     final text = widget.format?.call(widget.value) ?? '${widget.value}';
     final resolved = t.numberFieldTheme.layeredUnder(widget.style);
-    final states = expressiveComponentStates(enabled: _enabled);
-    final onSurface = t.colors.onSurface;
+    // Its own error, or the error of a field round it.
+    final wrong = RawInputDecorator.isErrorOf(context);
+    final states = {
+      ...expressiveComponentStates(enabled: _enabled),
+      if (wrong) WidgetState.error,
+    };
+    final onSurface = wrong && _enabled ? t.colors.error : t.colors.onSurface;
     // The value is set in the labels' type (a button's labelLarge): one
     // size on the line, so it shares their baseline and their middle.
     final valueStyle = t.type.labelLarge
@@ -2618,7 +2653,12 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
           fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
         )
         .merge(resolved.textStyle?.resolve(states))
-        .copyWith(color: resolved.foregroundColor?.resolve(states));
+        .copyWith(
+          // In error the number takes the error colour over the style's.
+          color: wrong && _enabled
+              ? t.colors.error
+              : resolved.foregroundColor?.resolve(states),
+        );
     final value = ExcludeSemantics(
       child: Padding(
         padding: t.density.padding(
@@ -2637,6 +2677,9 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
       container: true,
       label: _label(context),
       value: text,
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final decrease = _button(context, -1);
