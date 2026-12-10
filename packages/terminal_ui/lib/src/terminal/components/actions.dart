@@ -105,6 +105,93 @@ class TermButtonGroup extends StatelessWidget {
   }
 }
 
+/// The controls that act on one thing (an editor's formatting, a run's
+/// actions) on one line, a cell apart, as a program's toolbar prints them:
+/// `[B] [I] [U] [ clear ]`. Put [TermIconButton]s (in inverse video while
+/// `selected`), [TermButton]s and a [TermToggleGroup] in it.
+///
+/// The line is one tab stop: Tab lands on the control used last (the first
+/// at first), the next Tab leaves. Left and Right ([direction]'s arrows,
+/// mirrored right to left) move the cursor between the controls and wrap,
+/// Home and End go to the ends, turned-off controls are passed over and a
+/// text field keeps its own arrows. A screen reader hears a group named
+/// [semanticLabel] round the controls' own nodes. Built on ui_core's
+/// RawToolbar.
+///
+/// ```dart
+/// TermToolbar(semanticLabel: 'formatting', children: [TermIconButton(glyph: Text('B'), semanticLabel: 'bold', selected: bold, onPressed: toggleBold)])
+/// ```
+class TermToolbar extends StatelessWidget {
+  /// A toolbar of [children].
+  const TermToolbar({
+    super.key,
+    required this.children,
+    this.semanticLabel,
+    this.direction = Axis.horizontal,
+    this.overflowBuilder,
+  });
+
+  /// The controls, in order.
+  final List<Widget> children;
+
+  /// What a screen reader calls the toolbar ("formatting").
+  final String? semanticLabel;
+
+  /// Along the line (the default) or down.
+  final Axis direction;
+
+  /// Builds a "more" control for the controls that do not fit (a
+  /// [TermMenu] of them, say), given the indexes of the hidden
+  /// [children]; null: the line scrolls along instead.
+  final RawToolbarOverflowBuilder? overflowBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final grid = context.termGrid;
+    final overflow = overflowBuilder;
+    return RawToolbar(
+      orientation: direction,
+      semanticLabel: semanticLabel,
+      child: overflow == null
+          ? SingleChildScrollView(
+              scrollDirection: direction,
+              child: Flex(
+                direction: direction,
+                mainAxisSize: MainAxisSize.min,
+                spacing: grid.cellWidth,
+                children: children,
+              ),
+            )
+          : RawToolbarOverflow(
+              direction: direction,
+              spacing: grid.cellWidth,
+              overflowBuilder: overflow,
+              children: children,
+            ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        EnumProperty<Axis>(
+          'direction',
+          direction,
+          defaultValue: Axis.horizontal,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawToolbarOverflowBuilder>.has(
+          'overflowBuilder',
+          overflowBuilder,
+        ),
+      );
+  }
+}
+
 /// Toggles in one pair of brackets, `[ list │ tiles │ log ]`, each chosen
 /// one in inverse video: one choice ([multiSelectionEnabled] false, a
 /// segmented control) or each on its own (a toggle group).

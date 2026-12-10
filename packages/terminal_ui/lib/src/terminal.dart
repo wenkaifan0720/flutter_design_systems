@@ -23,6 +23,7 @@ export 'terminal/components/containers.dart' hide termRowShade;
 export 'terminal/components/dialog.dart';
 export 'terminal/components/editing.dart';
 export 'terminal/components/feedback.dart';
+export 'terminal/components/fieldset.dart';
 export 'terminal/components/host.dart';
 export 'terminal/components/inputs.dart';
 export 'terminal/components/key_hint.dart' hide termKeyLabel, termKeysShown;
