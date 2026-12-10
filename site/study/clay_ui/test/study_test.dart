@@ -540,7 +540,7 @@ void main() {
             )
             .last
             .decoration
-            .color!;
+            .color;
         final well = tester.element(slot).clayTheme.colors.well;
         expect(
           RawPalette.contrastRatio(monday, well),
