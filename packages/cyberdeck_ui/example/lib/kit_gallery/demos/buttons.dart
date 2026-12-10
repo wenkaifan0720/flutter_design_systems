@@ -105,5 +105,48 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    const KitSection(
+      title: 'Toolbar',
+      note:
+          'One Tab stop; the arrows move along it. A toggle stays inverted '
+          'while on.',
+      children: [_Toolbar()],
+    ),
   ],
 );
+
+class _Toolbar extends StatefulWidget {
+  const _Toolbar();
+
+  @override
+  State<_Toolbar> createState() => _ToolbarState();
+}
+
+class _ToolbarState extends State<_Toolbar> {
+  final on = <String>{'Bold'};
+
+  @override
+  Widget build(BuildContext context) => CyberdeckButtonGroup(
+    semanticLabel: 'Text formatting',
+    framed: true,
+    children: [
+      for (final (name, glyph) in const [
+        ('Bold', LucideIcons.bold),
+        ('Italic', LucideIcons.italic),
+        ('Underline', LucideIcons.underline),
+      ])
+        CyberdeckIconButton(
+          icon: Icon(glyph),
+          semanticLabel: name,
+          isSelected: on.contains(name),
+          onPressed: () => setState(
+            () => on.contains(name) ? on.remove(name) : on.add(name),
+          ),
+        ),
+      CyberdeckButton.text(
+        onPressed: () => setState(on.clear),
+        child: const Text('Clear formatting'),
+      ),
+    ],
+  );
+}
