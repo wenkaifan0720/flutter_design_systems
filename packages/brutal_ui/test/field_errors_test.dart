@@ -279,6 +279,16 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets("${part.name} keeps the keyboard's focus as its field's "
+        'error comes', (tester) async {
+      await _show(tester, _field(part.build()));
+      await tab(tester);
+      final focused = FocusManager.instance.primaryFocus;
+      expect(focused, isNotNull);
+      await _show(tester, _field(part.build(), error: 'Required'));
+      expect(FocusManager.instance.primaryFocus, same(focused));
+    });
+
     for (final brightness in [Brightness.light, Brightness.dark]) {
       testWidgets('${part.name} in error shows the focus of Tab as it does '
           'out of error (${brightness.name})', (tester) async {

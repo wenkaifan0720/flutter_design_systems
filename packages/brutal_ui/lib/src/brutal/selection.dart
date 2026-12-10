@@ -1022,7 +1022,7 @@ class BrutalFileDrop extends StatelessWidget {
             ),
           ),
         // Its sizes hold the drop box; its error stands under it.
-        BrutalFieldFrame(
+        brutalErrorField(
           errorText: errorText,
           enabled: onChoose != null,
           child: rest.constrain(Builder(builder: box)),

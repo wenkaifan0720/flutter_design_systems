@@ -1572,8 +1572,9 @@ class BrutalTimePicker extends StatelessWidget {
   final BrutalStyle? style;
 
   @override
-  Widget build(BuildContext context) => brutalOwnSizeField(
+  Widget build(BuildContext context) => brutalErrorField(
     errorText: errorText,
+    ownSize: true,
     enabled: onChanged != null,
     child: Builder(builder: _picker),
   );

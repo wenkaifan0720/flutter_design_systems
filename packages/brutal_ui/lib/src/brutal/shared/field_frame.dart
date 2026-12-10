@@ -134,21 +134,43 @@ class BrutalFieldFrame extends StatelessWidget {
   }
 }
 
-/// [child], a control of its own size (a stepper, a time picker), with
-/// [errorText] under it as a text field has it: the field round it is as
-/// wide as the control or its message, so it stands in a row too. No error,
-/// [child] as it is.
-Widget brutalOwnSizeField({
+/// [child] with [errorText] under it as a text field has it, through
+/// ui_core's [RawInputDecorator] (so the control says it is invalid and the
+/// error is announced): for a part that shows its own error without a label
+/// of the frame's. The same widgets stand with an error and without, so a
+/// control keeps its focus as its error comes and goes.
+///
+/// [ownSize]: a control of its own size (a stepper, a time picker), the
+/// field as wide as it or its message, so it stands in a row too; else the
+/// control takes the field's width.
+Widget brutalErrorField({
   required Widget child,
   required String? errorText,
   bool enabled = true,
-}) => errorText == null
-    ? child
-    : IntrinsicWidth(
-        child: BrutalFieldFrame(
-          errorText: errorText,
-          enabled: enabled,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          child: child,
-        ),
+  bool ownSize = false,
+}) {
+  final field = RawInputDecorator(
+    errorText: errorText == null || errorText.isEmpty ? null : errorText,
+    isError: errorText != null,
+    enabled: enabled,
+    builder: (context, parts) {
+      final message = BrutalFieldMessage(errorText: errorText);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: ownSize
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.stretch,
+        children: [
+          parts.control,
+          if (parts.errorText != null &&
+              !MediaQuery.supportsAnnounceOf(context))
+            message
+          else
+            ExcludeSemantics(child: message),
+        ],
       );
+    },
+    child: child,
+  );
+  return ownSize ? IntrinsicWidth(child: field) : field;
+}

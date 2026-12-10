@@ -4,6 +4,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brutal_ui/brutal_parts.dart';
 
@@ -129,4 +130,44 @@ void main() {
     );
     expect(find.text('Required'), findsOneWidget);
   });
+  for (final (name, build) in <(String, Widget Function(String?))>[
+    (
+      'number field',
+      (e) => BrutalStepper(
+        semanticLabel: 'Copies',
+        value: 2,
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'time picker',
+      (e) => BrutalTimePicker(
+        semanticLabel: 'Reminder',
+        value: const BrutalTime(hour: 9, minute: 30),
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'file upload',
+      (e) => BrutalFileDrop(
+        labelText: 'Attachment',
+        onChoose: () {},
+        errorText: e,
+      ),
+    ),
+  ]) {
+    testWidgets("a $name keeps the keyboard's focus as its error comes", (
+      tester,
+    ) async {
+      await _show(tester, build(null));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final focused = FocusManager.instance.primaryFocus;
+      expect(focused, isNotNull);
+      await _show(tester, build('Required'));
+      expect(FocusManager.instance.primaryFocus, same(focused));
+    });
+  }
 }

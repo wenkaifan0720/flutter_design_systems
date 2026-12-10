@@ -1295,8 +1295,9 @@ class BrutalStepper extends StatelessWidget {
   // platform's fonts change (a face or a script's fallback arriving on
   // the web), so its widths follow the words drawn.
   @override
-  Widget build(BuildContext context) => brutalOwnSizeField(
+  Widget build(BuildContext context) => brutalErrorField(
     errorText: errorText,
+    ownSize: true,
     enabled: onChanged != null,
     child: ListenableBuilder(
       listenable: PaintingBinding.instance.systemFonts,
