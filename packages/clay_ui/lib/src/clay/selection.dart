@@ -19,6 +19,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'entry.dart' show ClayFormField;
 import 'shared/error_rims.dart';
+import 'shared/message_under.dart';
 import 'shared/own_size_field.dart';
 
 /// The ball a slider rolls: 28 across, in a slot a finger's height.
@@ -902,11 +903,10 @@ class ClayFileDrop extends StatelessWidget {
               ),
             ),
           ),
-        // The tray, its error under it.
-        clayOwnSizeField(
-          errorText: errorText,
-          enabled: enabled,
-          child: Builder(
+        // The tray, its error under it. The button says the error, so the
+        // words in the tray are read as they are without one.
+        MessageUnder(
+          control: Builder(
             builder: (context) => layered.constrain(
               ClaySurface(
                 decoration: clayErrorRims(
@@ -921,7 +921,8 @@ class ClayFileDrop extends StatelessWidget {
                     RawCorner.large,
                   ),
                   c,
-                  error: RawInputDecorator.isErrorOf(context),
+                  error:
+                      errorText != null || RawInputDecorator.isErrorOf(context),
                   focused: false,
                 ),
                 child: Padding(
@@ -948,12 +949,16 @@ class ClayFileDrop extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: ClaySpacing.regular),
-                      ClayButton(
-                        onPressed: onChoose,
-                        icon: clayGlyph(context, ClayGlyph.attach),
-                        child: Text(
-                          chooseLabel ??
-                              ClayLocalizations.of(context).chooseFilesLabel,
+                      clayButtonWords(
+                        errorText: errorText,
+                        enabled: enabled,
+                        child: ClayButton(
+                          onPressed: onChoose,
+                          icon: clayGlyph(context, ClayGlyph.attach),
+                          child: Text(
+                            chooseLabel ??
+                                ClayLocalizations.of(context).chooseFilesLabel,
+                          ),
                         ),
                       ),
                     ],
@@ -962,6 +967,13 @@ class ClayFileDrop extends StatelessWidget {
               ),
             ),
           ),
+          message: switch (errorText) {
+            final error? => clayErrorLine(
+              context,
+              clayErrorWords(context, error),
+            ),
+            null => null,
+          },
         ),
         for (final file in files)
           Padding(

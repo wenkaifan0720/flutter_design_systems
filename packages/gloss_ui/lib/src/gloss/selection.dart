@@ -9,7 +9,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -17,7 +16,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'feedback.dart';
 import 'lists.dart';
-import 'parts/field_frame.dart';
 import 'parts/glaze_state.dart';
 import 'surface.dart';
 import 'text_field.dart';
@@ -683,14 +681,25 @@ class GlossFileDrop extends StatelessWidget {
     _buildPart,
   );
 
-  Widget _buildPart(BuildContext context) => GlossFieldFrame(
-    errorText: errorText,
-    enabled: onChoose != null,
-    child: Builder(
-      builder: (context) =>
-          _drop(context, wrong: RawInputDecorator.isErrorOf(context)),
-    ),
-  );
+  // The well, its error under it, as a field's. The button says the error,
+  // so the label and the words in the well are read as they are without one.
+  Widget _buildPart(BuildContext context) {
+    final message = GlossFieldMessage(errorText: errorText);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _drop(
+          context,
+          wrong: errorText != null || RawInputDecorator.isErrorOf(context),
+        ),
+        if (errorText != null && !MediaQuery.supportsAnnounceOf(context))
+          message
+        else
+          ExcludeSemantics(child: message),
+      ],
+    );
+  }
 
   Widget _drop(BuildContext context, {required bool wrong}) {
     final theme = GlossTheme.of(context);
@@ -733,17 +742,17 @@ class GlossFileDrop extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: GlossSpacing.regular),
-                // The button the keyboard reaches says the files are wrong.
-                MergeSemantics(
-                  child: Semantics(
-                    validationResult: wrong
-                        ? SemanticsValidationResult.invalid
-                        : SemanticsValidationResult.none,
-                    child: GlossButton(
-                      onPressed: onChoose,
-                      icon: const GlossRoleIcon(LucideIcons.paperclip),
-                      child: Text(chooseLabel ?? 'Choose files'),
-                    ),
+                // The button the keyboard reaches says the error, and that
+                // the files are wrong; the well draws it.
+                RawInputDecorator(
+                  errorText: errorText,
+                  isError: errorText != null,
+                  enabled: enabled,
+                  builder: (context, parts) => parts.control,
+                  child: GlossButton(
+                    onPressed: onChoose,
+                    icon: const GlossRoleIcon(LucideIcons.paperclip),
+                    child: Text(chooseLabel ?? 'Choose files'),
                   ),
                 ),
               ],

@@ -20,6 +20,7 @@ import 'error_field.dart';
 import 'error_cap.dart';
 import 'field_text.dart';
 import 'label.dart';
+import 'message_under.dart';
 import 'text_field.dart';
 import 'text_selection.dart';
 import 'theme.dart';
@@ -1966,12 +1967,13 @@ class CyberdeckFileUpload extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    return cyberdeckErrorField(
-      errorText: errorText,
-      enabled: onPick != null,
-      child: Builder(
+    // The zone, its error under it. The button says the error, so the
+    // zone's title and words are read as they are without one.
+    return MessageUnder(
+      control: Builder(
         builder: (context) {
-          final wrong = RawInputDecorator.isErrorOf(context);
+          final wrong =
+              errorText != null || RawInputDecorator.isErrorOf(context);
           return cyberdeckSized(
             layered,
             DecoratedBox(
@@ -2024,11 +2026,17 @@ class CyberdeckFileUpload extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: CyberdeckSpacing.regular),
-                      CyberdeckValueError(
-                        error: wrong,
-                        child: CyberdeckButton(
-                          onPressed: onPick,
-                          child: buttonLabel,
+                      RawInputDecorator(
+                        errorText: errorText,
+                        isError: errorText != null,
+                        enabled: onPick != null,
+                        builder: (context, parts) => parts.control,
+                        child: CyberdeckValueError(
+                          error: wrong,
+                          child: CyberdeckButton(
+                            onPressed: onPick,
+                            child: buttonLabel,
+                          ),
                         ),
                       ),
                       if (files.isNotEmpty) ...[
@@ -2055,6 +2063,11 @@ class CyberdeckFileUpload extends StatelessWidget {
           );
         },
       ),
+      message: errorText == null
+          ? null
+          : ExcludeSemantics(
+              child: CyberdeckFieldMessage(errorText: errorText),
+            ),
     );
   }
 }

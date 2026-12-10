@@ -22,6 +22,7 @@ import 'shared/corners.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
 import 'shared/slot.dart';
+import 'text_field.dart' show ApplianceFieldMessage;
 import 'theme.dart';
 
 // The ui_core types this part's API takes, through the look's barrel.
@@ -1142,16 +1143,50 @@ class ApplianceDropZone extends StatelessWidget {
   final ApplianceStyle? style;
 
   @override
-  Widget build(BuildContext context) => applianceFieldFrame(
-    errorText: errorText,
-    enabled: onPressed != null,
-    stretch: false,
-    control: Builder(builder: _zone),
-  );
+  Widget build(BuildContext context) {
+    final error = errorText;
+    // The zone, its error under it, as a field's: as wide as the zone, or
+    // its message. The key says the error, so the zone's words are read as
+    // they are without one.
+    return IntrinsicWidth(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _zone(context),
+          ApplianceFieldMessage(
+            RawInputDecoratorDetails(
+              control: const SizedBox.shrink(),
+              labelText: null,
+              helperText: null,
+              errorText: error,
+              label: null,
+              helper: null,
+              // Out of the tree where the platform takes announcements (the
+              // key announces it), else a live region, as a field's line.
+              error: error == null
+                  ? null
+                  : MediaQuery.supportsAnnounceOf(context)
+                  ? ExcludeSemantics(child: Text(error))
+                  : Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Text(error),
+                    ),
+              required: false,
+              enabled: onPressed != null,
+              focused: false,
+              isError: error != null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _zone(BuildContext context) {
     // Its own error, or that of a field round it.
-    final wrong = RawInputDecorator.isErrorOf(context);
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final look = RawStyleOf(
       [style, ApplianceTheme.of(context).panelStyle],
       {if (onPressed == null) WidgetState.disabled},
@@ -1229,53 +1264,66 @@ class ApplianceDropZone extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: ApplianceSpacing.regular),
-              RawButton(
-                onPressed: onPressed,
-                isError: wrong,
-                semanticLabel:
-                    buttonLabel ??
-                    ApplianceLocalizations.of(context).chooseFileLabel,
-                excludeSemantics: true,
-                builder: (context, states, _) {
-                  final pressed = states.contains(WidgetState.pressed);
-                  final key = ApplianceSurfaceDecoration.key(
-                    c,
-                    radius: theme.radiusKey,
-                  ).copyWith(lift: pressed ? -0.7 : 1, travel: pressed ? 1 : 0);
-                  final face = (enabled ? key : key.asDisabled(c)).copyWith(
-                    foreground: enabled ? c.text : c.textDisabled,
-                    focus: states.contains(WidgetState.focused)
-                        ? c.focus
-                        : c.focus.withValues(alpha: 0),
-                  );
-                  return applianceTapTarget(
-                    context,
-                    look,
-                    child: SizedBox(
-                      height: theme.controlHeight,
-                      child: AnimatedApplianceSurface(
-                        decoration: face,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: ApplianceSpacing.large,
-                          ),
-                          child: Center(
-                            widthFactor: 1,
-                            child: RawCapCenter(
-                              capHeightFactor: theme.capHeightFactor,
-                              child: Text(
-                                buttonLabel ??
-                                    ApplianceLocalizations.of(context)
-                                        .chooseFileLabel,
-                                style: t.label.copyWith(color: face.foreground),
+              // The key says the zone's error, and that it is wrong.
+              RawInputDecorator(
+                errorText: errorText,
+                isError: errorText != null,
+                enabled: enabled,
+                builder: (context, parts) => parts.control,
+                child: RawButton(
+                  onPressed: onPressed,
+                  isError: wrong,
+                  semanticLabel:
+                      buttonLabel ??
+                      ApplianceLocalizations.of(context).chooseFileLabel,
+                  excludeSemantics: true,
+                  builder: (context, states, _) {
+                    final pressed = states.contains(WidgetState.pressed);
+                    final key =
+                        ApplianceSurfaceDecoration.key(
+                          c,
+                          radius: theme.radiusKey,
+                        ).copyWith(
+                          lift: pressed ? -0.7 : 1,
+                          travel: pressed ? 1 : 0,
+                        );
+                    final face = (enabled ? key : key.asDisabled(c)).copyWith(
+                      foreground: enabled ? c.text : c.textDisabled,
+                      focus: states.contains(WidgetState.focused)
+                          ? c.focus
+                          : c.focus.withValues(alpha: 0),
+                    );
+                    return applianceTapTarget(
+                      context,
+                      look,
+                      child: SizedBox(
+                        height: theme.controlHeight,
+                        child: AnimatedApplianceSurface(
+                          decoration: face,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: ApplianceSpacing.large,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              child: RawCapCenter(
+                                capHeightFactor: theme.capHeightFactor,
+                                child: Text(
+                                  buttonLabel ??
+                                      ApplianceLocalizations.of(context)
+                                          .chooseFileLabel,
+                                  style: t.label.copyWith(
+                                    color: face.foreground,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ],
           ),
