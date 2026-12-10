@@ -1,10 +1,20 @@
 // Neumorphism 5.1.0: every part that takes a value can show an error of its
 // own (decision 2 of the round-2 state audit).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:neumorphism_ui/neumorphism_parts.dart' show NeumorphicErrorLine;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'support.dart';
 import 'support/error_parts.dart';
+
+// A field or a picker is a well: this look draws no failure on it. Its error is
+// the line under it, the error mark leading the words, and that line is where
+// the error must show (measured over the whole part, a tall calendar would
+// dilute it).
+Finder _line(Type part) => find.descendant(
+  of: find.byType(part),
+  matching: find.byType(NeumorphicErrorLine),
+);
 
 void main() {
   setUpAll(loadNeumorphicFonts);
@@ -39,7 +49,7 @@ void main() {
         labelText: 'Guests',
         errorText: wrong ? 'Four at most' : null,
       ),
-      control: find.byType(NeumorphicNumberField),
+      control: _line(NeumorphicNumberField),
       part: find.byType(NeumorphicNumberField),
     ),
     'select field, errorText': (
@@ -48,7 +58,7 @@ void main() {
         onPressed: () {},
         errorText: wrong ? 'Choose a size' : null,
       ),
-      control: find.byType(NeumorphicSelectField),
+      control: _line(NeumorphicSelectField),
       part: find.byType(NeumorphicSelectField),
     ),
     'date picker, errorText': (
@@ -58,7 +68,7 @@ void main() {
         onChanged: (_) {},
         errorText: wrong ? 'Too early' : null,
       ),
-      control: find.byType(NeumorphicDatePicker),
+      control: _line(NeumorphicDatePicker),
       part: find.byType(NeumorphicDatePicker),
     ),
     'date range picker, errorText': (
@@ -68,7 +78,7 @@ void main() {
         onChanged: (_) {},
         errorText: wrong ? 'Pick at least two nights' : null,
       ),
-      control: find.byType(NeumorphicDateRangePicker),
+      control: _line(NeumorphicDateRangePicker),
       part: find.byType(NeumorphicDateRangePicker),
     ),
     'time picker, errorText': (
@@ -77,7 +87,7 @@ void main() {
         onChanged: (_) {},
         errorText: wrong ? 'Pick a time between 9:00 and 17:00' : null,
       ),
-      control: find.byType(NeumorphicTimePicker),
+      control: _line(NeumorphicTimePicker),
       part: find.byType(NeumorphicTimePicker),
     ),
     'file upload, errorText': (
@@ -89,7 +99,7 @@ void main() {
           errorText: wrong ? 'Attach a receipt' : null,
         ),
       ),
-      control: find.byType(NeumorphicFileUpload),
+      control: _line(NeumorphicFileUpload),
       part: find.byType(NeumorphicFileUpload),
     ),
   });

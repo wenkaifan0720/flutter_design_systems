@@ -138,8 +138,9 @@ List<Color> _danger(BuildContext context) => [
 ];
 
 /// A case: [make] builds the part, in error or not; [control] finds where
-/// its error is drawn (the control, not the message under it); [part] what
-/// Tab must reach.
+/// its error is drawn: the control when the error changes it (a checkbox's
+/// rim), else the line this look writes under the part (a field or a picker
+/// is a well, and no failure is drawn on a well); [part] what Tab must reach.
 typedef ErrorCase = ({
   Widget Function(bool wrong) make,
   Finder control,
@@ -175,7 +176,7 @@ void errorCases(Map<String, ErrorCase> cases) {
           expect(
             _shows(rest, await _pixels(tester), box),
             isTrue,
-            reason: 'the error drawn on the control',
+            reason: 'the error drawn where the part shows it',
           );
           expect(
             _invalid(tester),
