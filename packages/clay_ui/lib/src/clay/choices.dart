@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart' show ClayPressDepth;
+import 'entry.dart' show ClayFormField;
 import 'fonts.dart';
 import 'shared/menu.dart';
 import 'shared/radio.dart';
@@ -121,6 +122,247 @@ class ClayCheckbox extends StatelessWidget {
       )
       ..add(FlagProperty('tristate', value: tristate, ifTrue: 'tristate'))
       ..add(FlagProperty('isError', value: isError, ifTrue: 'error'));
+  }
+}
+
+/// Checkboxes for one question, under one label: a [ClayFormField]'s
+/// [labelText] over a box per one of [options], each beside its words with
+/// the whole row one target, and the help or the error under them. The
+/// set's value is one [Set]. [selectAllLabel] adds a box over the options,
+/// mixed (a dash) while only some are checked, the options set in under it.
+/// [direction] [Axis.horizontal] lays them along a row, wrapping.
+///
+/// Each box is its own Tab stop and Space checks it. The label names the
+/// group to a screen reader and the error (else the help) is its hint; in
+/// error each box takes the danger rim and says it is invalid. A null
+/// [onChanged] disables them.
+///
+/// Reads [style] as [ClayCheckbox] does, over [ClayThemeData.checkboxStyle].
+///
+/// ```dart
+/// ClayCheckboxGroup<String>(labelText: 'Remind me', options: const ['Morning', 'Evening'], labelOf: (v) => v, value: when, onChanged: (next) => setState(() => when = next))
+/// ```
+class ClayCheckboxGroup<T> extends StatelessWidget {
+  /// A checkbox per one of [options], under one label.
+  const ClayCheckboxGroup({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.isEnabled,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.isRequired = false,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+    this.inset = true,
+    this.style,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// Each option's words, beside its box, which a screen reader says too.
+  final String Function(T value) labelOf;
+
+  /// The checked options, the caller's; null: its own, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Called with the checked options after a press; null disables the
+  /// group.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether one option can be changed; all can when null. One that can't
+  /// keeps its state, also under the select-all box's press.
+  final bool Function(T value)? isEnabled;
+
+  /// The question the boxes answer, over them.
+  final String? labelText;
+
+  /// Help under the boxes.
+  final String? helperText;
+
+  /// What is wrong, under the boxes in the danger colour; null while the
+  /// answer is fine.
+  final String? errorText;
+
+  /// Whether it must be answered: the label says so.
+  final bool isRequired;
+
+  /// The words of a box over the options that checks or clears them all;
+  /// null: none.
+  final String? selectAllLabel;
+
+  /// Down the page (the default) or along a row.
+  final Axis direction;
+
+  /// Whether its label, help and error start where a text field's words do,
+  /// as [ClayFormField.inset] says.
+  final bool inset;
+
+  /// The boxes' style, over [ClayThemeData.checkboxStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`
+  /// and `shadows`.
+  final ClayStyle? style;
+
+  @override
+  Widget build(BuildContext context) => ClayFormField(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    isRequired: isRequired,
+    enabled: onChanged != null,
+    inset: inset,
+    child: RawCheckboxGroup<T>(
+      options: options,
+      value: value,
+      initialValue: initialValue,
+      onChanged: onChanged,
+      isEnabled: isEnabled,
+      builder: (context, group) {
+        final rows = [
+          for (final item in group.items)
+            _CheckRow(
+              key: ObjectKey(item.value),
+              label: labelOf(item.value),
+              value: item.checked,
+              onChanged: item.onChanged,
+              style: style,
+            ),
+        ];
+        final list = direction == Axis.vertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: rows,
+              )
+            : Wrap(spacing: ClaySpacing.large, children: rows);
+        final all = selectAllLabel;
+        if (all == null) return list;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _CheckRow(
+              label: all,
+              value: group.allChecked,
+              onChanged: group.onAllChanged,
+              style: style,
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: ClaySpacing.large,
+              ),
+              child: list,
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(
+        ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
+      )
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(T value)?>.has('isEnabled', isEnabled),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('isRequired', value: isRequired, ifTrue: 'required'))
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(FlagProperty('inset', value: inset, ifFalse: 'at the edge'))
+      ..add(DiagnosticsProperty<ClayStyle>('style', style, defaultValue: null));
+  }
+}
+
+// One row of a ClayCheckboxGroup: the box beside its words, the whole row
+// one checkbox that takes the tap, the focus and Space.
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.style,
+  });
+
+  final String label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final ClayStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final wrong = RawInputDecorator.isErrorOf(context);
+    final change = onChanged;
+    return RawButton(
+      // Mixed goes to checked.
+      onPressed: change == null ? null : () => change(value != true),
+      isError: wrong,
+      role: RawButtonRole.checkbox,
+      checked: value ?? false,
+      mixed: value == null,
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) => ConstrainedBox(
+        constraints: BoxConstraints(minHeight: theme.controlHeight),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClayCheckMark(
+              value: value,
+              states: states,
+              isError: wrong,
+              style: RawStyleOf([style, theme.checkboxStyle], states),
+            ),
+            const SizedBox(width: ClaySpacing.medium),
+            Flexible(
+              child: Text(
+                label,
+                style: theme.textTheme.body.copyWith(
+                  color: states.contains(WidgetState.disabled)
+                      ? c.textDisabled
+                      : c.text,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

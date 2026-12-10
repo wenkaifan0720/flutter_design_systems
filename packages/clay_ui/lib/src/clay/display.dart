@@ -1,4 +1,4 @@
-/// Clay's display parts: disclosures, a plain table, a description list, a
+/// Clay's display parts: disclosures and the accordion, a plain table, a description list, a
 /// timeline, avatars, a count badge, tags, media, skeletons, a meter, a
 /// banner and the state views (empty, error, loading, done).
 library;
@@ -24,7 +24,13 @@ import 'shared/mound.dart';
 
 /// A section that opens and closes: its title and a chevron on a row that
 /// dents under a press; what it holds slides open under it on a spring.
-/// Alone it is a clay card; in a [ClayDisclosureGroup] the group is.
+/// Alone it is a clay card; in a [ClayDisclosureGroup] or a [ClayAccordion]
+/// the group is, and there the arrows move between the rows. In a
+/// [ClayAccordion] its [value] names it in the accordion's open set.
+///
+/// A screen reader hears the row as a button that says whether it is
+/// expanded, a heading too in a group or at a [headingLevel]; what it holds,
+/// open, is a region named by its title.
 ///
 /// ```dart
 /// ClayDisclosure(title: const Text('Why it matters'), child: const Text('A glass before coffee.'))
@@ -39,8 +45,13 @@ class ClayDisclosure extends StatefulWidget {
     this.expanded,
     this.initiallyExpanded = false,
     this.onExpansionChanged,
+    this.value,
+    this.headingLevel,
     this.style,
-  });
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// Its title.
   final Widget title;
@@ -60,6 +71,14 @@ class ClayDisclosure extends StatefulWidget {
   /// It opened (true) or closed.
   final ValueChanged<bool>? onExpansionChanged;
 
+  /// Its name in a [ClayAccordion]'s open set; null keeps its own state.
+  final Object? value;
+
+  /// The row's level as a heading to a screen reader, 1 to 6, where the
+  /// page's outline places it. Null: a heading with no level in a group,
+  /// none alone.
+  final int? headingLevel;
+
   /// This disclosure's own style, over [ClayThemeData.disclosureStyle]:
   /// `fill` the card.
   ///
@@ -76,177 +95,181 @@ class ClayDisclosure extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Widget>('title', title))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'));
+      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _ClayDisclosureState extends State<ClayDisclosure> {
-  late bool _open = widget.expanded ?? widget.initiallyExpanded;
-
-  bool get _expanded => widget.expanded ?? _open;
-
-  void _toggle() {
-    final next = !_expanded;
-    if (widget.expanded == null) setState(() => _open = next);
-    widget.onExpansionChanged?.call(next);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final group = _InGroup.of(context);
     final grouped = group?.slab;
-    final layered = RawStyleOf(
+    // Its style in a state: open counts as selected.
+    RawStyleOf styleOf({required bool open}) => RawStyleOf(
       [widget.style, theme.disclosureStyle],
-      {if (_expanded) WidgetState.selected},
+      {if (open) WidgetState.selected},
     );
-    final open = _expanded;
     // The slab: the group's, or its own.
-    final slab =
-        grouped ??
-        clayStyledDecoration(
-          ClaySurfaceDecoration.raised(
-            c,
-            color: layered.backgroundColor,
-            radius: clayCornerRadius(theme, layered, RawCorner.large),
-          ),
-          theme,
-          layered,
-          RawCorner.large,
-        );
+    ClaySurfaceDecoration slabOf({required bool open}) {
+      if (grouped != null) return grouped;
+      final layered = styleOf(open: open);
+      return clayStyledDecoration(
+        ClaySurfaceDecoration.raised(
+          c,
+          color: layered.backgroundColor,
+          radius: clayCornerRadius(theme, layered, RawCorner.large),
+        ),
+        theme,
+        layered,
+        RawCorner.large,
+      );
+    }
+
     const inset = EdgeInsets.all(ClaySpacing.tight);
-    final body = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        RawButton(
-          onPressed: _toggle,
-          expanded: open,
-          semanticLabel: clayTextOf(widget.title),
-          semanticHint: clayTextOf(widget.subtitle),
-          builder: (context, states, _) {
-            // Under a style's outline the header's well keeps to the slab's
-            // corners less its inset (family rule 8); else Clay's own.
-            final well = (group?.outlined ?? clayOutlines(layered))
-                ? clayNestedIn(ClaySurfaceDecoration.well(c), slab, inset)
-                : ClaySurfaceDecoration.well(
+    final spring = theme.motion.panelSpring;
+    final body = RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      heading: group != null || widget.headingLevel != null,
+      headingLevel: widget.headingLevel,
+      regionLabel: clayTextOf(widget.title),
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
+      layoutBuilder: (context, header, body) {
+        final column = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [header, ?body],
+        );
+        if (grouped != null) return column;
+        return ClaySurface(
+          decoration: slabOf(open: body != null),
+          child: column,
+        );
+      },
+      headerBuilder: (context, details) => RawButton(
+        onPressed: details.toggle,
+        semanticLabel: clayTextOf(widget.title),
+        semanticHint: clayTextOf(widget.subtitle),
+        builder: (context, states, _) {
+          final layered = styleOf(open: details.isExpanded);
+          final slab = slabOf(open: details.isExpanded);
+          // Under a style's outline the header's well keeps to the slab's
+          // corners less its inset (family rule 8); else Clay's own.
+          final well = (group?.outlined ?? clayOutlines(layered))
+              ? clayNestedIn(ClaySurfaceDecoration.well(c), slab, inset)
+              : ClaySurfaceDecoration.well(
+                  c,
+                  radius: theme.shapeScheme.corners.medium,
+                );
+          return Padding(
+            padding: inset,
+            child: AnimatedClaySurface(
+              decoration:
+                  clayMound(
                     c,
-                    radius: theme.shapeScheme.corners.medium,
-                  );
-            return Padding(
-              padding: inset,
-              child: AnimatedClaySurface(
-                decoration:
-                    clayMound(
-                      c,
-                      states,
-                      radius: well.radius,
-                      shape: well.shape,
-                    ).copyWith(
-                      focus: states.contains(WidgetState.focused) ? 1 : 0,
-                      focusColor: c.focus,
-                    ),
-                child: ConstrainedBox(
-                  constraints: layered.boxOf(
-                    BoxConstraints(minHeight: theme.rowHeight - 8),
+                    states,
+                    radius: well.radius,
+                    shape: well.shape,
+                  ).copyWith(
+                    focus: states.contains(WidgetState.focused) ? 1 : 0,
+                    focusColor: c.focus,
                   ),
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsetsDirectional.only(
-                          start: ClaySpacing.medium,
-                          end: ClaySpacing.medium,
-                          top: ClaySpacing.small,
-                          bottom: ClaySpacing.small,
-                        ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+              child: ConstrainedBox(
+                constraints: layered.boxOf(
+                  BoxConstraints(minHeight: theme.rowHeight - 8),
+                ),
+                child: Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsetsDirectional.only(
+                        start: ClaySpacing.medium,
+                        end: ClaySpacing.medium,
+                        top: ClaySpacing.small,
+                        bottom: ClaySpacing.small,
+                      ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            claySlot(
+                              widget.title,
+                              theme.textTheme.label
+                                  .copyWith(
+                                    color: layered.foregroundColor ?? c.text,
+                                  )
+                                  .merge(layered.textStyle),
+                              (w, s) => Text(w, style: s),
+                            ),
+                            if (widget.subtitle != null)
                               claySlot(
-                                widget.title,
-                                theme.textTheme.label
-                                    .copyWith(
-                                      color: layered.foregroundColor ?? c.text,
-                                    )
-                                    .merge(layered.textStyle),
+                                widget.subtitle!,
+                                theme.textTheme.secondary,
                                 (w, s) => Text(w, style: s),
                               ),
-                              if (widget.subtitle != null)
-                                claySlot(
-                                  widget.subtitle!,
-                                  theme.textTheme.secondary,
-                                  (w, s) => Text(w, style: s),
-                                ),
-                            ],
-                          ),
+                          ],
                         ),
-                        const SizedBox(width: ClaySpacing.small),
-                        ClaySpring(
-                          target: open ? 1 : 0,
-                          builder: (context, t) => SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CustomPaint(
-                              painter: ClayChevronPainter(
-                                c.textSecondary,
-                                t.clamp(0.0, 1.0),
-                              ),
+                      ),
+                      const SizedBox(width: ClaySpacing.small),
+                      ClaySpring(
+                        target: details.isExpanded ? 1 : 0,
+                        builder: (context, t) => SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CustomPaint(
+                            painter: ClayChevronPainter(
+                              c.textSecondary,
+                              t.clamp(0.0, 1.0),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-        ClaySpring(
-          target: open ? 1 : 0,
-          damping: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-          stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
-          builder: (context, t) {
-            final shown = t.clamp(0.0, 1.0);
-            if (!open && shown < 0.002) return const SizedBox.shrink();
-            return ExcludeFocus(
-              excluding: !open,
-              child: ExcludeSemantics(
-                excluding: !open,
-                child: ClipRect(
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    heightFactor: shown,
-                    child: Opacity(
-                      opacity: shown,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          ClaySpacing.regular,
-                          ClaySpacing.tight,
-                          ClaySpacing.regular,
-                          ClaySpacing.regular,
-                        ),
-                        child: DefaultTextStyle.merge(
-                          style: theme.textTheme.body.copyWith(color: c.text),
-                          child: widget.child,
-                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
-            );
-          },
+            ),
+          );
+        },
+      ),
+      bodyBuilder: (context, details) => AnimatedBuilder(
+        animation: details.animation,
+        builder: (context, held) {
+          final shown = details.animation.value.clamp(0.0, 1.0);
+          return ClipRect(
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              heightFactor: shown,
+              child: Opacity(opacity: shown, child: held),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            ClaySpacing.regular,
+            ClaySpacing.tight,
+            ClaySpacing.regular,
+            ClaySpacing.regular,
+          ),
+          child: DefaultTextStyle.merge(
+            style: theme.textTheme.body.copyWith(color: c.text),
+            child: widget.child,
+          ),
         ),
-      ],
+      ),
     );
-    if (grouped != null) return body;
-    return ClaySurface(decoration: slab, child: body);
+    return body;
   }
 }
 
@@ -272,6 +295,12 @@ class _InGroup extends InheritedWidget {
 
 /// Disclosures on one clay card, a groove between each.
 ///
+/// Each keeps its own state. Each row is a Tab stop; while one has the
+/// focus, Down and Up move to the next and the previous row, round the
+/// ends, and Home and End to the first and the last. Each is a heading to a
+/// screen reader. For one open at a time, or open state held by value, use a
+/// [ClayAccordion].
+///
 /// ```dart
 /// ClayDisclosureGroup(children: [ClayDisclosure(title: const Text('Reminders'), child: const Text('Each habit sets its own.'))])
 /// ```
@@ -287,6 +316,116 @@ class ClayDisclosureGroup extends StatelessWidget {
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
   /// `shadows`.
+  final ClayStyle? style;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<Object?>(
+    child: _DisclosureCard(style: style, children: children),
+  );
+}
+
+/// An accordion: [children] ([ClayDisclosure]s, each with its own
+/// [ClayDisclosure.value]) on one clay card, a groove between each, as a
+/// [ClayDisclosureGroup] sets them. One or several open at once
+/// ([multiple]); the open one shuts again when [collapsible]. Which are open
+/// is the caller's ([expanded], told through [onExpansionChanged]) or the
+/// accordion's own from [initiallyExpanded].
+///
+/// Each row is a Tab stop; while one has the focus, Down and Up move to the
+/// next and the previous row, round the ends, and Home and End to the first
+/// and the last. Each is a heading to a screen reader.
+///
+/// ```dart
+/// ClayAccordion<String>(multiple: false, initiallyExpanded: const {'water'}, children: const [ClayDisclosure(value: 'water', title: Text('Water'), child: Text('A glass before coffee.')), ClayDisclosure(value: 'walk', title: Text('Walk'), child: Text('Ten minutes after lunch.'))])
+/// ```
+class ClayAccordion<T> extends StatelessWidget {
+  /// An accordion of [children].
+  const ClayAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.style,
+  }) : assert(
+         collapsible || !multiple,
+         'every section of a multiple accordion can shut',
+       );
+
+  /// The disclosures, each with a value.
+  final List<Widget> children;
+
+  /// The open disclosures' values, the caller's; null: its own, from
+  /// [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The disclosures open at first, by value.
+  final Set<T> initiallyExpanded;
+
+  /// Called with the open disclosures' values after a press.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether more than one may stand open.
+  final bool multiple;
+
+  /// Whether the open one may be shut again (with none open after).
+  final bool collapsible;
+
+  /// Its own style, over [ClayThemeData.disclosureStyle]: `fill` the card.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
+  /// `shadows`.
+  final ClayStyle? style;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _DisclosureCard(style: style, children: children),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('children', children.length))
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'collapsible: false',
+        ),
+      )
+      ..add(DiagnosticsProperty<ClayStyle>('style', style, defaultValue: null));
+  }
+}
+
+// Disclosures on one clay card, a groove between each: a group's and an
+// accordion's.
+class _DisclosureCard extends StatelessWidget {
+  const _DisclosureCard({required this.children, required this.style});
+
+  final List<Widget> children;
   final ClayStyle? style;
 
   @override
