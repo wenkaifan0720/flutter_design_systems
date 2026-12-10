@@ -446,6 +446,21 @@ abstract class MinimalLocalizations {
   String countOf(int value, int total, {String? noun}) =>
       '$value of $total${noun == null ? '' : ' $noun'}';
 
+  /// A contribution grid's week, said with a picked day ([MinimalHeatmap]):
+  /// `Week 3`, counted from the oldest.
+  String heatmapWeek(int week) => 'Week $week';
+
+  /// A contribution grid's length, said after its record: `4 weeks`.
+  String heatmapWeeks(int weeks) => weeks == 1 ? '1 week' : '$weeks weeks';
+
+  /// A contribution grid's day level, said with a picked day
+  /// ([MinimalHeatmap]): 0 `Not kept`, 1 `Partly kept`, 2 `Kept`.
+  String heatmapLevel(int level) => switch (level) {
+    <= 0 => 'Not kept',
+    1 => 'Partly kept',
+    _ => 'Kept',
+  };
+
   /// What a screen reader hears for a record of days: "71 of 81 days
   /// kept", "1 of 1 day kept". Both counts come as numbers, so a
   /// translation says the days in its own plural forms.
