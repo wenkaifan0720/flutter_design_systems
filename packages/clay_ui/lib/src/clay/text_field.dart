@@ -422,7 +422,10 @@ class _ClayTextFieldState extends State<ClayTextField> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final focused = _focus.hasFocus;
-    final errorText = (widget.errorText != null || widget.error != null);
+    final errorText =
+        (widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context));
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,

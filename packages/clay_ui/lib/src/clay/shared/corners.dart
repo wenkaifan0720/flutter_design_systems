@@ -210,7 +210,12 @@ ClaySurfaceDecoration clayStyledDecoration(
     radius: radius,
     shape: shape,
     side: side,
-    focusColor: signal != null && layered.states.contains(WidgetState.error)
+    // An app's error side stands for the error's band; focused, the band
+    // is the focus's and stays.
+    focusColor:
+        signal != null &&
+            layered.states.contains(WidgetState.error) &&
+            !layered.states.contains(WidgetState.focused)
         ? const Color(0x00000000)
         : null,
     shadows: shadows,

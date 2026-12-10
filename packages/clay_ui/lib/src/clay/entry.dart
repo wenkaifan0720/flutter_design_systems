@@ -22,6 +22,7 @@ import 'shared/words_fit.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'shared/own_size_field.dart';
 import 'shared/slot.dart';
 
 String _words(Object option) => option.toString();
@@ -271,6 +272,8 @@ class _ClaySearchFieldState extends State<ClaySearchField>
         final states = {
           if (!widget.enabled) WidgetState.disabled,
           if (focused) WidgetState.focused,
+          // In a field in error.
+          if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
         };
         final layered = RawStyleOf([
           widget.style,
@@ -431,7 +434,9 @@ class _ClayPasswordFieldState extends State<ClayPasswordField>
             final states = {
               if (!widget.enabled) WidgetState.disabled,
               if (focused) WidgetState.focused,
-              if ((widget.errorText != null || widget.error != null))
+              if (widget.errorText != null ||
+                  widget.error != null ||
+                  RawInputDecorator.isErrorOf(context))
                 WidgetState.error,
             };
             final layered = RawStyleOf([
@@ -679,7 +684,10 @@ class _ClayInputGroupState extends State<ClayInputGroup>
       field: RawInputGroup(
         focusNode: focusNode,
         enabled: widget.enabled,
-        isError: (widget.errorText != null || widget.error != null),
+        isError:
+            (widget.errorText != null ||
+            widget.error != null ||
+            RawInputDecorator.isErrorOf(context)),
         builder: (context, states, child) {
           final layered = RawStyleOf([
             widget.style,
@@ -975,6 +983,7 @@ class ClayNumberField extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
+    this.errorText,
     this.style,
   });
 
@@ -1011,6 +1020,12 @@ class ClayNumberField extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// What is wrong, under it, as a text field shows it: its well takes the
+  /// danger rim and it says it is invalid. Empty, the rim alone (the words
+  /// stand elsewhere). A [ClayFormField] round it does the same with its own
+  /// error.
+  final String? errorText;
+
   /// This field's own style, over [ClayThemeData.numberFieldStyle]: `fill`
   /// the well, `foreground` the keys' glyphs.
   ///
@@ -1020,7 +1035,13 @@ class ClayNumberField extends StatelessWidget {
   final ClayStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => clayOwnSizeField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    child: Builder(builder: _field),
+  );
+
+  Widget _field(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
@@ -1381,7 +1402,10 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
             final states = {
               if (!enabled) WidgetState.disabled,
               if (focused) WidgetState.focused,
-              if ((errorText != null || error != null)) WidgetState.error,
+              if (errorText != null ||
+                  error != null ||
+                  RawInputDecorator.isErrorOf(context))
+                WidgetState.error,
             };
             final layered = RawStyleOf([style, theme.comboboxStyle], states);
             return ClayEntryWell(
@@ -1652,7 +1676,10 @@ class ClayTagInput<T extends Object> extends StatelessWidget {
       errorBuilder: _failed,
       layoutBuilder: (context, tags, field) => _TagWell(
         enabled: enabled,
-        error: (errorText != null || error != null),
+        error:
+            (errorText != null ||
+            error != null ||
+            RawInputDecorator.isErrorOf(context)),
         style: style,
         tags: tags,
         field: field,

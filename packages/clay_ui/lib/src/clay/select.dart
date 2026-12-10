@@ -135,7 +135,10 @@ class ClaySelect<T> extends StatelessWidget {
           [style, theme.selectStyle],
           {
             ...states,
-            if ((errorText != null || error != null)) WidgetState.error,
+            if (errorText != null ||
+                error != null ||
+                RawInputDecorator.isErrorOf(context))
+              WidgetState.error,
           },
         );
         final radius = clayCornerRadius(theme, layered, RawCorner.medium);
@@ -149,7 +152,10 @@ class ClaySelect<T> extends StatelessWidget {
             lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
           ),
           c,
-          error: errorText != null || error != null,
+          error:
+              errorText != null ||
+              error != null ||
+              RawInputDecorator.isErrorOf(context),
           focused: states.contains(WidgetState.focused),
         );
         face = clayStyledDecoration(face, theme, layered, RawCorner.medium);
