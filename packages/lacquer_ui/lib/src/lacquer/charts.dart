@@ -65,6 +65,15 @@ String _xWords(
     case RawChartXAxis.time:
       return l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()));
     case RawChartXAxis.linear:
+      // Category names on a numbered axis: a name at each whole x.
+      // Category names on a numbered axis: a name at each whole x, nothing
+      // between.
+      final i = x.round();
+      if (categories != null) {
+        return (x - i).abs() < 1e-6 && i >= 0 && i < categories.length
+            ? categories[i]
+            : '';
+      }
       return l.formatDecimal(x);
   }
 }
@@ -108,6 +117,28 @@ abstract class _AxesPainter extends CustomPainter {
   final TextDirection direction;
   final double stroke;
 
+  double get base {
+    final d = details;
+    return d.y.map(d.y.min <= 0 && d.y.max >= 0 ? 0 : d.y.min);
+  }
+
+  /// The base: a gilt double rule, the deco frame's, drawn over the marks'
+  /// feet so they stand on it.
+  void paintBase(Canvas canvas) {
+    final plot = details.plotArea;
+    final gilt = Paint()
+      ..color = colors.metal
+      ..strokeWidth = stroke;
+    final y = base;
+    canvas
+      ..drawLine(Offset(plot.left, y), Offset(plot.right, y), gilt)
+      ..drawLine(
+        Offset(plot.left, y + 2 + stroke),
+        Offset(plot.right, y + 2 + stroke),
+        gilt,
+      );
+  }
+
   void paintAxes(Canvas canvas) {
     final d = details;
     final plot = d.plotArea;
@@ -131,21 +162,22 @@ abstract class _AxesPainter extends CustomPainter {
         alignY: 0.5,
       );
     }
-    final base = d.y.map(d.y.min <= 0 && d.y.max >= 0 ? 0 : d.y.min);
-    canvas.drawLine(
-      Offset(plot.left, base),
-      Offset(plot.right, base),
-      Paint()
-        ..color = colors.metal
-        ..strokeWidth = stroke,
-    );
     // The x labels at a regular step from the first: every one, or every
     // second, third..., the least step at which none touches the next.
     final ticks = d.xTicks;
+    final picked = d.active == null
+        ? null
+        : d.x.map(d.series[d.active!.series].points[d.active!.index].x);
     final painters = [
       for (final t in ticks)
         TextPainter(
-          text: TextSpan(text: t.label, style: labelStyle),
+          text: TextSpan(
+            text: t.label,
+            // The picked point's label in the text's own ink.
+            style: picked != null && (t.position - picked).abs() < 0.5
+                ? labelStyle.copyWith(color: colors.text)
+                : labelStyle,
+          ),
           textDirection: direction,
           maxLines: 1,
         )..layout(),
@@ -169,7 +201,7 @@ abstract class _AxesPainter extends CustomPainter {
       final painter = painters[i];
       final left = ticks[i].position - painter.width / 2;
       if (left >= 0 && left + painter.width <= d.size.width) {
-        painter.paint(canvas, Offset(left, plot.bottom + 8));
+        painter.paint(canvas, Offset(left, plot.bottom + 8 + stroke));
       }
     }
     for (final p in painters) {
@@ -207,7 +239,11 @@ class _LinePainter extends _AxesPainter {
     paintAxes(canvas);
     final d = details;
     final plot = d.plotArea;
-    final base = d.y.map(d.y.min <= 0 && d.y.max >= 0 ? 0 : d.y.min);
+    final base = this.base;
+    // A lozenge at each point when the points stand apart enough to show
+    // them.
+    final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
+    final dotted = n > 1 && plot.width / (n - 1) >= 18;
     for (final (i, s) in d.series.indexed) {
       final color = palette[i % palette.length];
       // Each run of points between gaps.
@@ -229,21 +265,8 @@ class _LinePainter extends _AxesPainter {
             ..lineTo(run.last.dx, base)
             ..lineTo(run.first.dx, base)
             ..close();
-          canvas.drawPath(
-            wash,
-            Paint()
-              ..shader =
-                  LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      color.withValues(alpha: 0.32),
-                      color.withValues(alpha: 0.02),
-                    ],
-                  ).createShader(
-                    Rect.fromLTRB(plot.left, plot.top, plot.right, base),
-                  ),
-          );
+          // A flat wash of the tone, as a lacquer is laid: no gradient.
+          canvas.drawPath(wash, Paint()..color = color.withValues(alpha: 0.18));
         }
         canvas.drawPath(
           path,
@@ -254,14 +277,22 @@ class _LinePainter extends _AxesPainter {
             ..strokeCap = StrokeCap.round
             ..color = color,
         );
-        if (run.length == 1) {
-          canvas.drawPath(
-            lacquerLozengePath(run.first, const Size.square(7)),
-            Paint()..color = color,
-          );
+        if (run.length == 1 || dotted) {
+          for (final o in run) {
+            canvas
+              ..drawPath(
+                lacquerLozengePath(o, const Size.square(9)),
+                Paint()..color = colors.background,
+              )
+              ..drawPath(
+                lacquerLozengePath(o, const Size.square(7)),
+                Paint()..color = colors.metal,
+              );
+          }
         }
       }
     }
+    paintBase(canvas);
     final a = d.active;
     if (a != null) {
       final x = d.x.map(d.series[a.series].points[a.index].x);
@@ -350,37 +381,55 @@ class _BarPainter extends _AxesPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final d = details;
-    final band = d.x as RawBandScale;
-    final plot = d.plotArea;
     final a = d.active;
-    if (a != null) {
-      final x = band.map(a.index.toDouble());
-      canvas.drawRect(
-        Rect.fromLTRB(
-          x - band.step.abs() / 2 + 2,
-          plot.top,
-          x + band.step.abs() / 2 - 2,
-          plot.bottom,
-        ),
-        Paint()..color = colors.text.withValues(alpha: 0.06),
-      );
-    }
     paintAxes(canvas);
+    final gilt = Paint()..color = colors.metal;
     for (final bar in _bars(d, direction)) {
-      if (bar.rect.height < 0.5) continue;
-      final color = palette[bar.series % palette.length];
+      final r = bar.rect;
       final picked = a?.index == bar.index;
-      canvas
-        ..drawRect(
-          bar.rect,
+      if (r.height < 0.5) {
+        // Nothing to stand: a gilt stub on the base.
+        canvas.drawRect(Rect.fromLTWH(r.left, base - 2, r.width, 2), gilt);
+        continue;
+      }
+      final color = palette[bar.series % palette.length];
+      // A block of lacquer, square cut, with a gilt hairline inlaid just
+      // inside its edge where it stands tall and wide enough to hold one.
+      canvas.drawRect(r, Paint()..color = color);
+      final inlay = Rect.fromLTRB(
+        r.left + 3,
+        r.top + 5,
+        r.right - 3,
+        r.bottom - 1,
+      );
+      if (inlay.width >= 6 && inlay.height >= 8) {
+        // Gilt where it shows on the tone; on a tone as light as the gilt
+        // (brass at night), a channel of the ground instead.
+        final lum = color.computeLuminance();
+        final gold = colors.metal.computeLuminance();
+        final shows =
+            (math.max(lum, gold) + 0.05) / (math.min(lum, gold) + 0.05) >= 1.6;
+        canvas.drawRect(
+          inlay,
           Paint()
-            ..color = picked ? Color.lerp(color, colors.text, 0.12)! : color,
-        )
-        ..drawRect(
-          Rect.fromLTWH(bar.rect.left, bar.rect.top, bar.rect.width, 2),
-          Paint()..color = colors.metal,
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke
+            ..color = shows
+                ? colors.metal.withValues(alpha: 0.8)
+                : colors.background.withValues(alpha: 0.45),
         );
+      }
+      // Its gilt cap; the picked one stepped, a narrower rule over it.
+      canvas.drawRect(Rect.fromLTWH(r.left, r.top, r.width, 2), gilt);
+      if (picked) {
+        final step = math.min(r.width / 4, 6.0);
+        canvas.drawRect(
+          Rect.fromLTRB(r.left + step, r.top - 4, r.right - step, r.top - 2),
+          gilt,
+        );
+      }
     }
+    paintBase(canvas);
   }
 
   @override
@@ -634,7 +683,11 @@ class _Cartesian extends StatelessWidget {
         semanticSummary: semanticSummary,
         xAxis: xAxis,
         categories: categories,
-        formatX: formatX,
+        formatX:
+            formatX ??
+            (xAxis == RawChartXAxis.linear && categories != null
+                ? (x) => _xWords(l, xAxis, x, categories, null)
+                : null),
         formatY: formatY,
         yIncludesZero: yIncludesZero,
         onActivePointChanged: onActivePointChanged,
@@ -1203,24 +1256,32 @@ class _PiePainter extends CustomPainter {
       path.close();
       canvas
         ..drawPath(path, Paint()..color = palette[i % palette.length])
-        // The ground parts each slice from the next.
+        // Each share parted from the next by a gilt hairline inlaid in a
+        // fine channel of the ground.
         ..drawPath(
           path,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
+            ..strokeWidth = 3
             ..color = ground,
+        )
+        ..drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke
+            ..color = metal,
         );
     }
-    // A brass hairline round the hole.
+    // A gilt ring round the medallion at the centre.
     if (d.holeRadius > 0) {
       canvas.drawCircle(
         d.centre,
-        d.holeRadius - 3,
+        d.holeRadius - 4,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = stroke
-          ..color = metal.withValues(alpha: 0.6),
+          ..color = metal,
       );
     }
   }
