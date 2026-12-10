@@ -1,3 +1,17 @@
+## 3.4.0-dev.5
+
+A fifth pre-release of 3.4.0: a field inside a field says the outer field's words once. Nothing breaks.
+
+### Fixed
+
+- A `RawInputDecorator` inside another with nothing of its own to say (no label, error or help, not required), as a
+  design system's own field round its number field under a form field, adds no node to the semantics tree and lets
+  the outer field's words through. Since 3.4.0-dev.1 such a field kept a number field from reading the form field's
+  error ("Copies, 2, invalid" with no "Wrong") and added an empty node round its control.
+- An unlabelled field with an error or help of its own inside another hands a number field or a tag input's entry
+  the outer field's name, then its own hint and the outer one. A field inside another whose words such a control
+  carries adds no empty node.
+
 ## 3.4.0-dev.4
 
 A fourth pre-release of 3.4.0. Nothing breaks.

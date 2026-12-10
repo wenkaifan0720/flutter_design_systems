@@ -1,7 +1,9 @@
-// Checks site/examples/web/page_focus.js: a preview takes no focus while the page around it has it.
+// Checks site/examples/web/page_focus.js: a preview gives the page back a focus it took unasked.
 //
-// Flutter focuses the first control of an accessibility tree it builds, as a screen reader moves into a new page; in
-// a frame that took the focus from the page's own controls (the Screen reader mode button, Stint's overlay toggles).
+// A preview asks for the focus as it starts, and Flutter focuses the first control of an accessibility tree it builds,
+// as a screen reader moves into a new page; in a frame that took the focus from the page's own controls (the Screen
+// reader mode button, Stint's overlay toggles). Flutter must still hear the focus come and go, so the script lets the
+// focus land and hands it back at once, rather than refusing it.
 //
 //   node site/tool/page_focus_test.mjs
 import assert from 'node:assert/strict';
@@ -10,59 +12,74 @@ import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../examples/web/page_focus.js', import.meta.url), 'utf8');
 
-// A frame's window, with the page's focus on the frame when [framed] says so; [top] runs it as the page itself.
-function frame({framed = false, top = false, crossOrigin = false, hasFocus = false} = {}) {
-  const focused = [];
+// A frame in a page whose focus is on [onPage] ('frame', 'button' or 'body'); [top] runs it as the page itself.
+function frame({onPage = 'button', top = false, crossOrigin = false} = {}) {
+  const log = [];
+  const listeners = {};
   class HTMLElement {
     focus(options) {
-      focused.push({element: this, options});
+      log.push(['focus', this.name ?? 'control', options]);
     }
   }
-  const frameElement = {};
-  const parentDocument = {activeElement: framed ? frameElement : {}};
-  const window = {frameElement};
+  const frameElement = {name: 'frame'};
+  const body = {name: 'body'};
+  const button = {name: 'button', focus: () => log.push(['page', 'button'])};
+  const page = {body, activeElement: {frame: frameElement, button, body}[onPage]};
+  page.activeElement.blur = () => log.push(['page blur']);
+  const window = {
+    frameElement,
+    addEventListener: (type, listener) => (listeners[type] ??= []).push(listener),
+  };
   window.parent = top
     ? window
     : crossOrigin
       ? {get document() { throw new Error('cross-origin'); }}
-      : {document: parentDocument};
-  const document = {hasFocus: () => hasFocus};
-  vm.runInNewContext(source, {window, document, HTMLElement});
-  return {element: new HTMLElement(), focused, parentDocument, frameElement};
+      : {document: page, focus: () => log.push(['page window'])};
+  vm.runInNewContext(source, {window, HTMLElement});
+  const fire = (type, isTrusted = true) => (listeners[type] ?? []).forEach(l => l({isTrusted}));
+  return {control: new HTMLElement(), log, fire};
 }
 
 const checks = {
-  'no focus taken while the page has it': () => {
-    const {element, focused} = frame();
-    element.focus({preventScroll: true});
-    assert.equal(focused.length, 0);
+  'a focus taken while the page has it goes back to the page at once': () => {
+    const {control, log} = frame();
+    control.focus({preventScroll: true});
+    assert.deepEqual(log, [['focus', 'control', {preventScroll: true}], ['page', 'button']]);
   },
-  'focus moves inside once a Tab or a click gave the frame the focus': () => {
-    const {element, focused} = frame({framed: true});
-    element.focus({preventScroll: true});
-    assert.deepEqual(focused, [{element, options: {preventScroll: true}}]);
+  'with nothing focused on the page, the page window takes it back': () => {
+    const {control, log} = frame({onPage: 'body'});
+    control.focus();
+    assert.deepEqual(log.map(e => e[0]), ['focus', 'page window', 'page blur']);
   },
-  'follows the page as its focus comes and goes': () => {
-    const {element, focused, parentDocument, frameElement} = frame();
-    element.focus();
-    parentDocument.activeElement = frameElement;
-    element.focus();
-    parentDocument.activeElement = {};
-    element.focus();
-    assert.equal(focused.length, 1);
+  'the focus moves inside once a Tab gave the frame the focus': () => {
+    const {control, log} = frame({onPage: 'frame'});
+    control.focus();
+    assert.deepEqual(log.map(e => e[0]), ['focus']);
+  },
+  'a press or a key in the frame lets it keep the focus, until the focus leaves': () => {
+    const {control, log, fire} = frame();
+    fire('pointerdown');
+    control.focus();
+    assert.deepEqual(log.map(e => e[0]), ['focus']);
+    fire('blur');
+    control.focus();
+    assert.deepEqual(log.map(e => e[0]), ['focus', 'focus', 'page']);
+  },
+  'an event a script made is not a press': () => {
+    const {control, log, fire} = frame();
+    fire('keydown', false);
+    control.focus();
+    assert.deepEqual(log.map(e => e[0]), ['focus', 'page']);
   },
   'the app on its own page focuses as it always does': () => {
-    const {element, focused} = frame({top: true});
-    element.focus();
-    assert.equal(focused.length, 1);
+    const {control, log} = frame({top: true});
+    control.focus();
+    assert.deepEqual(log.map(e => e[0]), ['focus']);
   },
-  'a frame of another origin asks its own document': () => {
-    const away = frame({crossOrigin: true});
-    away.element.focus();
-    assert.equal(away.focused.length, 0);
-    const here = frame({crossOrigin: true, hasFocus: true});
-    here.element.focus();
-    assert.equal(here.focused.length, 1);
+  'a frame of another origin focuses as it always does': () => {
+    const {control, log} = frame({crossOrigin: true});
+    control.focus();
+    assert.deepEqual(log.map(e => e[0]), ['focus']);
   },
 };
 
