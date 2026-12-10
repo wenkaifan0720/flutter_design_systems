@@ -180,11 +180,17 @@ class _CarbonDisclosureState extends State<CarbonDisclosure> {
                 layered,
                 states,
                 CarbonBackground(
+                  // Held, `layer-active`: a finger draws no hover, and
+                  // Carbon's list rows take it pressed.
                   color:
                       layered.overlayColor?.resolve(states) ??
-                      (off || !states.contains(WidgetState.hovered)
+                      (off
                           ? null
-                          : c.layerHoverAt(level + 1)),
+                          : states.contains(WidgetState.pressed)
+                          ? c.layerActiveAt(level + 1)
+                          : states.contains(WidgetState.hovered)
+                          ? c.layerHoverAt(level + 1)
+                          : null),
                   child: CarbonFocusBorder(
                     shown: states.contains(WidgetState.focused),
                     child: ConstrainedBox(
@@ -1115,10 +1121,14 @@ class CarbonSplitView extends StatelessWidget {
         dividerThickness: 1,
         hitExtent: 16,
         dividerBuilder: (context, states, axis) {
+          final focused = states.contains(WidgetState.focused);
           final lit =
+              focused ||
               states.contains(WidgetState.hovered) ||
-              states.contains(WidgetState.dragged) ||
-              states.contains(WidgetState.focused);
+              states.contains(WidgetState.dragged);
+          // The keys' focus in the theme's `focus` (white at night), as
+          // every focus outline; a pointer's in `interactive`.
+          final ink = focused ? c.focus : c.interactive;
           final across = axis == Axis.horizontal;
           final layered = RawStyleOf(layers, states);
           final side = layered.side;
@@ -1129,9 +1139,8 @@ class CarbonSplitView extends StatelessWidget {
                   ? const Color(0x00000000)
                   : side?.color ??
                         layered.sideColor ??
-                        (lit ? c.interactive : c.borderSubtle01),
-              grip:
-                  layered.iconColor ?? (lit ? c.interactive : c.borderStrong01),
+                        (lit ? ink : c.borderSubtle01),
+              grip: layered.iconColor ?? (lit ? ink : c.borderStrong01),
               vertical: across,
               lit: lit,
               width: side?.width,
@@ -1301,9 +1310,10 @@ class CarbonCarousel extends StatelessWidget {
                   final ink = carbonStyledDecoration(
                     theme,
                     layered,
+                    // Focused, Carbon's focus outline: 2 px of `focus`.
                     CarbonDecoration(
-                      edge: controls.focused ? c.interactive : c.borderStrong01,
-                      stroke: theme.stroke,
+                      edge: controls.focused ? c.focus : c.borderStrong01,
+                      stroke: controls.focused ? 2 : theme.stroke,
                     ),
                     corners: const RawCorners.all(RawCorner.none),
                     size: const Size(320, 180),

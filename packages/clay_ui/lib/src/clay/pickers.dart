@@ -24,6 +24,8 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/mound.dart';
+import 'shared/error_rims.dart';
+import 'shared/own_size_field.dart';
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -812,7 +814,10 @@ class ClayDatePicker extends StatelessWidget {
           hint: hintText,
           icon: RawGlyph.calendar,
           enabled: enabled,
-          error: (errorText != null || error != null),
+          error:
+              (errorText != null ||
+              error != null ||
+              RawInputDecorator.isErrorOf(context)),
           // The field names it by its label; with none, its hint names it.
           semanticLabel: labelText == null ? hintText : null,
           styles: [style, theme.datePickerStyle],
@@ -961,7 +966,10 @@ class ClayDateRangePicker extends StatelessWidget {
           hint: hintText,
           icon: ClayGlyph.dateRange,
           enabled: enabled,
-          error: (errorText != null || error != null),
+          error:
+              (errorText != null ||
+              error != null ||
+              RawInputDecorator.isErrorOf(context)),
           // The field names it by its label; with none, its hint names it.
           semanticLabel: labelText == null ? hintText : null,
           styles: [style, theme.dateRangePickerStyle],
@@ -1276,6 +1284,7 @@ class ClayTimePicker extends StatelessWidget {
     required this.onChanged,
     this.minuteInterval = 5,
     this.semanticLabel,
+    this.errorText,
     this.style,
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
@@ -1291,6 +1300,11 @@ class ClayTimePicker extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// What is wrong, under it, as a text field shows it: the pill takes the
+  /// danger rim. Empty, the rim alone (the words stand elsewhere). A
+  /// [ClayFormField] round it does the same with its own error.
+  final String? errorText;
+
   /// This picker's own style, over [ClayThemeData.timePickerStyle]: `fill`
   /// the pill the time stands on, `foreground` its figures.
   ///
@@ -1300,20 +1314,31 @@ class ClayTimePicker extends StatelessWidget {
   final ClayStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => clayOwnSizeField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    child: Builder(builder: _picker),
+  );
+
+  Widget _picker(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
+    final wrong = RawInputDecorator.isErrorOf(context);
     final layered = RawStyleOf(
       [style, theme.timePickerStyle],
-      {if (onChanged == null) WidgetState.disabled},
+      {
+        if (onChanged == null) WidgetState.disabled,
+        if (wrong) WidgetState.error,
+      },
     );
     final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
     final minutes = [for (var m = 0; m < 60; m += minuteInterval) m];
     final minuteAt = math.max(0, minutes.indexWhere((m) => m >= value.minute));
-    final pill = _styledPill(
-      theme,
-      layered,
-      _pill(c, const {}, layered.backgroundColor),
+    final pill = clayErrorRims(
+      _styledPill(theme, layered, _pill(c, const {}, layered.backgroundColor)),
+      c,
+      error: wrong,
+      focused: false,
     );
     // The colon is read with the time: secondary words on the risen pill.
     final colon = Text(
@@ -1552,7 +1577,10 @@ class ClayTimeField extends StatelessWidget {
             [style, theme.timeFieldStyle],
             {
               ...states,
-              if (errorText != null || error != null) WidgetState.error,
+              if (errorText != null ||
+                  error != null ||
+                  RawInputDecorator.isErrorOf(context))
+                WidgetState.error,
             },
           );
           return ConstrainedBox(
@@ -1564,7 +1592,10 @@ class ClayTimeField extends StatelessWidget {
                   theme,
                   {
                     ...states,
-                    if ((errorText != null || error != null)) WidgetState.error,
+                    if (errorText != null ||
+                        error != null ||
+                        RawInputDecorator.isErrorOf(context))
+                      WidgetState.error,
                   },
                   fill: layered.backgroundColor,
                   edge: layered.sideColor,

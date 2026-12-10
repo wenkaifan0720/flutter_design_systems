@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../parts/error_field.dart';
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
 import '../../localizations.dart';
@@ -205,12 +206,16 @@ class FrostedWheelPicker<T> extends StatelessWidget {
 
 /// The band the chosen row of a wheel stands on.
 class _WheelBand extends StatelessWidget {
-  const _WheelBand({required this.t, this.style});
+  const _WheelBand({required this.t, this.style, this.error = false});
 
   final FrostedThemeData t;
 
   /// The time picker's own style, over its theme's.
   final FrostedStyle? style;
+
+  /// Whether the time is wrong: the band takes the danger's tint, as a
+  /// wrong field's glass does.
+  final bool error;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
@@ -246,6 +251,7 @@ class _WheelBand extends StatelessWidget {
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
+            overlayColor: error ? t.colorScheme.overTint : null,
             shadows: s.lift(const <BoxShadow>[]),
           );
         },
@@ -386,6 +392,7 @@ class FrostedTimePicker extends StatelessWidget {
     this.onChanged,
     this.minuteInterval = 1,
     this.style,
+    this.errorText,
     super.key,
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
@@ -398,6 +405,11 @@ class FrostedTimePicker extends StatelessWidget {
   /// The step between the minutes shown.
   final int minuteInterval;
 
+  /// What is wrong with the time chosen, said and drawn under it in the over text
+  /// colour; null when nothing is. A FrostedFormField round it in error
+  /// marks it as well.
+  final String? errorText;
+
   /// This picker's own style, over `FrostedThemeData.components.timePicker`: the band the chosen row stands in: its fill, edge or side and shape, each per state.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -406,7 +418,13 @@ class FrostedTimePicker extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => frostedErrorField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    builder: (context, _) => _picker(context),
+  );
+
+  Widget _picker(BuildContext context) {
     final t = context.frostedTheme;
     final s = FrostedStyleLayers(
       style,
@@ -596,7 +614,11 @@ class FrostedTimePicker extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          _WheelBand(t: t, style: style),
+          _WheelBand(
+            t: t,
+            style: style,
+            error: RawInputDecorator.isErrorOf(context),
+          ),
           wheels,
         ],
       ),
@@ -607,6 +629,7 @@ class FrostedTimePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
@@ -699,6 +722,7 @@ class FrostedDatePicker extends StatefulWidget {
     this.currentDate,
     this.onDisplayedMonthChanged,
     this.style,
+    this.errorText,
     super.key,
   });
 
@@ -721,6 +745,11 @@ class FrostedDatePicker extends StatefulWidget {
   /// to another (`CalendarDatePicker.onDisplayedMonthChanged`'s role).
   final ValueChanged<DateTime>? onDisplayedMonthChanged;
 
+  /// What is wrong with the date chosen, said and drawn under it in the over text
+  /// colour; null when nothing is. A FrostedFormField round it in error
+  /// marks it as well.
+  final String? errorText;
+
   /// This picker's own style, over `FrostedThemeData.components.datePicker`: the day cells' fill (selected for the chosen day), words, edge (today's ring) or side, overlay and shape, each per state, a day's size (38 across by default), its shadows and the month arrows' glyph size. `padding` doesn't apply: a day's figure stands centred on its bead.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
@@ -734,6 +763,7 @@ class FrostedDatePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
@@ -833,7 +863,14 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => frostedErrorField(
+    errorText: widget.errorText,
+    enabled: widget.onChanged != null,
+    builder: (context, wrong) =>
+        frostedTintBehind(context, shown: wrong, child: _daysOf(context)),
+  );
+
+  Widget _daysOf(BuildContext context) {
     // The month stands straight on the page: its words take the page's ink
     // (FrostedPageForeground); the chosen day's word is the button's own.
     final t = FrostedTheme.pageOf(context);

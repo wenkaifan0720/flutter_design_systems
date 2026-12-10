@@ -11,6 +11,7 @@ import '../parts/css_shadow.dart';
 import '../parts/dim.dart';
 import '../parts/face.dart';
 import '../parts/key_focus.dart';
+import '../parts/press_face.dart';
 import '../parts/sliding_pill.dart';
 import '../parts/styled.dart';
 import '../theme.dart';
@@ -449,25 +450,32 @@ class _Tab extends StatelessWidget {
         // somewhere.
         child: MouseRegion(
           cursor: tap != null ? SystemMouseCursors.click : MouseCursor.defer,
-          child: GestureDetector(
-            key: item.key,
-            behavior: HitTestBehavior.opaque,
-            onTap: tap,
-            child: FrostedEase<(Color, TextStyle)>(
-              value: (
-                ink,
-                (selected
-                        ? t.textTheme.tab.semibold.c(ink)
-                        : t.textTheme.tab.c(ink))
-                    .merge(textStyle),
-              ),
-              lerp: FrostedEase.colorAndTextStyle,
-              builder: (context, shown) => _tabFace(
-                context,
-                t,
-                FrostedMotion.of(context),
-                shown.$1,
-                shown.$2,
+          // Held, the item fades as a pressable's surface does under a
+          // finger.
+          child: FrostedPressArea(
+            enabled: tap != null,
+            child: GestureDetector(
+              key: item.key,
+              behavior: HitTestBehavior.opaque,
+              onTap: tap,
+              child: FrostedPressedSurface(
+                child: FrostedEase<(Color, TextStyle)>(
+                  value: (
+                    ink,
+                    (selected
+                            ? t.textTheme.tab.semibold.c(ink)
+                            : t.textTheme.tab.c(ink))
+                        .merge(textStyle),
+                  ),
+                  lerp: FrostedEase.colorAndTextStyle,
+                  builder: (context, shown) => _tabFace(
+                    context,
+                    t,
+                    FrostedMotion.of(context),
+                    shown.$1,
+                    shown.$2,
+                  ),
+                ),
               ),
             ),
           ),

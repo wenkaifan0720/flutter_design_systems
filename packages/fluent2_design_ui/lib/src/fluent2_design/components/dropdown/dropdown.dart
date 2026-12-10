@@ -427,6 +427,9 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
             hint: Fluent2Localizations.of(context).opensList,
             expanded: open,
             focusNode: _focus,
+            isError:
+                widget.invalid ||
+                (Fluent2FieldScope.maybeOf(context)?.invalid ?? false),
             builder: (context, focused, pressed) => Fluent2FieldFrame(
               appearance: widget.appearance,
               style: widget.style,
@@ -790,6 +793,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
                   label: widget.semanticLabel ?? scope?.label,
                   expanded: field.isOpen,
                   child: Fluent2FieldEditor(
+                    isError: widget.invalid || (scope?.invalid ?? false),
                     autofocus: widget.autofocus,
                     controller: field.controller,
                     focusNode: field.focusNode,

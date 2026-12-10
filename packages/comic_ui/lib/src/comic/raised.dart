@@ -3107,6 +3107,7 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
     this.labelText,
     this.hintText,
     this.helperText,
+    this.errorText,
     this.initialValue,
     this.maxOptions = 6,
     this.isOptionEnabled,
@@ -3147,6 +3148,11 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
   /// A line under it.
   final String? helperText;
 
+  /// What is wrong, under the field, as a text field shows it: its field takes the danger
+  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
+  /// the same with its own error.
+  final String? errorText;
+
   /// Its starting text; the text of one of [options] start it on that option, taken.
   final String? initialValue;
 
@@ -3173,6 +3179,7 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(IterableProperty<T>('options', options))
       ..add(
@@ -3282,6 +3289,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
           labelText: widget.labelText,
           hintText: widget.hintText,
           helperText: widget.helperText,
+          errorText: widget.errorText,
           // It ends in the select's chevron, pointing up while the list shows: the field opens a list as a select
           // does.
           trailing: ComicGlyph(

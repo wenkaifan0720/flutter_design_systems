@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -19,6 +20,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/corners.dart';
+import 'shared/error_rims.dart';
 import 'shared/mound.dart';
 
 /// A Clay checkbox: a small square well pressed into the background; checked, it
@@ -81,6 +83,8 @@ class ClayCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     final theme = ClayTheme.of(context);
     return RawButton(
       onPressed: onChanged == null ? null : _next,
@@ -89,7 +93,7 @@ class ClayCheckbox extends StatelessWidget {
       role: RawButtonRole.checkbox,
       checked: value ?? false,
       mixed: value == null,
-      isError: isError,
+      isError: wrong,
       semanticLabel: semanticLabel,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.checkboxStyle], states);
@@ -99,7 +103,7 @@ class ClayCheckbox extends StatelessWidget {
           child: ClayCheckMark(
             value: value,
             states: states,
-            isError: isError,
+            isError: wrong,
             style: layered,
           ),
         );
@@ -172,12 +176,15 @@ class ClayCheckMark extends StatelessWidget {
             color: disabled ? c.trackOff : c.track,
             radius: radius,
           );
-    face = face.copyWith(
-      press: states.contains(WidgetState.pressed) ? 1 : 0,
-      lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-      focus: states.contains(WidgetState.focused) || isError ? 1 : 0,
-      focusColor: isError ? c.danger : null,
-      shadeOpacity: !on && disabled ? face.shadeOpacity * 0.4 : null,
+    face = clayErrorRims(
+      face.copyWith(
+        press: states.contains(WidgetState.pressed) ? 1 : 0,
+        lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
+        shadeOpacity: !on && disabled ? face.shadeOpacity * 0.4 : null,
+      ),
+      c,
+      error: isError,
+      focused: states.contains(WidgetState.focused),
     );
     face = clayStyledDecoration(
       face,
@@ -241,6 +248,13 @@ class _Cup extends StatelessWidget {
     required this.child,
   });
 
+  // In error with the keys on it, the mark's edge holds the danger colour
+  // and its rim is too thin for the focus ring inside it: the cup takes the
+  // focus ring instead, just inside the danger one.
+  bool get _ringed =>
+      states.contains(WidgetState.error) &&
+      states.contains(WidgetState.focused);
+
   final double show;
 
   // The control's states.
@@ -272,7 +286,7 @@ class _Cup extends StatelessWidget {
                     : ClaySurfaceDecoration.well(c),
                 outer,
                 inset,
-              ),
+              ).copyWith(focus: _ringed ? 1 : 0, focusColor: c.focus),
             ),
           ),
         ),
@@ -394,6 +408,8 @@ class _ClayRadioState<T> extends State<ClayRadio<T>> {
     final group = RadioGroup.maybeOf<T>(context);
     final enabled =
         widget.enabled ?? (group != null || widget.onChanged != null);
+    // A radio of a set in a field in error.
+    final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
       child: RawRadio<T>(
         value: widget.value,
@@ -407,6 +423,9 @@ class _ClayRadioState<T> extends State<ClayRadio<T>> {
         // only where its face is hit.
         builder: (context, radio) => Semantics(
           label: widget.semanticLabel,
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           child: ExcludeSemantics(
             child: Listener(
               behavior: HitTestBehavior.opaque,
@@ -421,6 +440,7 @@ class _ClayRadioState<T> extends State<ClayRadio<T>> {
                   states: {
                     ...radio.states,
                     if (radio.downPosition != null) WidgetState.pressed,
+                    if (wrong) WidgetState.error,
                   },
                   style: widget.style,
                 ),
@@ -488,25 +508,27 @@ class ClayRadioMark extends StatelessWidget {
     final disabled = states.contains(WidgetState.disabled);
     final fill = layered.backgroundColor ?? c.accent;
     final pad = layered.padding(Directionality.of(context));
-    final well =
-        clayStyledDecoration(
-          ClaySurfaceDecoration.well(
-            c,
-            color: chosen
-                ? null
-                : disabled
-                ? c.trackOff
-                : c.track,
-            radius: side / 2,
-          ),
-          theme,
-          layered,
-          RawCorner.full,
-          own: side / 2,
-        ).copyWith(
-          focus: states.contains(WidgetState.focused) ? 1 : 0,
-          shadeOpacity: disabled ? 0.1 : null,
-        );
+    final well = clayStyledDecoration(
+      ClaySurfaceDecoration.well(
+        c,
+        color: chosen
+            ? null
+            : disabled
+            ? c.trackOff
+            : c.track,
+        radius: side / 2,
+      ),
+      theme,
+      layered,
+      RawCorner.full,
+      own: side / 2,
+    );
+    final rimmed = clayErrorRims(
+      well.copyWith(shadeOpacity: disabled ? 0.1 : null),
+      c,
+      error: states.contains(WidgetState.error),
+      focused: states.contains(WidgetState.focused),
+    );
     // The ball fills the well but for its padding, when the style gives one.
     final most = pad == null
         ? side * 0.58
@@ -514,7 +536,7 @@ class ClayRadioMark extends StatelessWidget {
     return SizedBox.square(
       dimension: side,
       child: AnimatedClaySurface(
-        decoration: well,
+        decoration: rimmed,
         child: ClaySpring(
           target: chosen ? 1 : 0,
           damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,

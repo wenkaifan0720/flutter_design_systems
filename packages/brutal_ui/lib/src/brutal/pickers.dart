@@ -926,6 +926,11 @@ class BrutalDatePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
     final layers = [style, BrutalTheme.of(context).calendarStyle];
@@ -956,7 +961,7 @@ class BrutalDatePicker extends StatelessWidget {
           hint: hintText ?? words.datePickerHelpText,
           icon: RawGlyph.calendar,
           enabled: enabled,
-          error: errorText != null || error != null,
+          error: wrong,
         ),
         overlayBuilder: (context, info) => _panel(
           context,
@@ -1102,6 +1107,11 @@ class BrutalDateRangePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
     final two = MediaQuery.sizeOf(context).width >= 600;
@@ -1133,7 +1143,7 @@ class BrutalDateRangePicker extends StatelessWidget {
           hint: hintText ?? words.datePickerHelpText,
           icon: BrutalGlyph.dateRange,
           enabled: enabled,
-          error: errorText != null || error != null,
+          error: wrong,
         ),
         overlayBuilder: (context, info) => _panel(
           context,
@@ -1532,6 +1542,7 @@ class BrutalTimePicker extends StatelessWidget {
     required this.onChanged,
     this.minuteInterval = 5,
     this.semanticLabel,
+    this.errorText,
     this.style,
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
@@ -1547,6 +1558,11 @@ class BrutalTimePicker extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// What is wrong, under it, as a text field shows it: its rule goes red.
+  /// Empty, the rule alone goes red (the words stand elsewhere). A
+  /// [BrutalFormField] round it does the same with its own error.
+  final String? errorText;
+
   /// Its style, over [BrutalThemeData.wheelPickerStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -1556,15 +1572,30 @@ class BrutalTimePicker extends StatelessWidget {
   final BrutalStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => brutalErrorField(
+    errorText: errorText,
+    ownSize: true,
+    enabled: onChanged != null,
+    child: Builder(builder: _picker),
+  );
+
+  Widget _picker(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
+    final wrong = RawInputDecorator.isErrorOf(context);
     final layers = [style, theme.wheelPickerStyle];
     final box = RawStyleOf(layers, {
       if (onChanged == null) WidgetState.disabled,
+      if (wrong) WidgetState.error,
     });
-    final rule = box.ruleColor(c) ?? (enabled ? theme.ruleColor : c.disabled);
+    final rule =
+        box.ruleColor(c) ??
+        (!enabled
+            ? c.disabled
+            : wrong
+            ? c.danger
+            : theme.ruleColor);
     // The wheels' figures in the app's digits on the locale's 24-hour clock
     // (formatHour: "09", Arabic's "٠٩", Persian's "۹"), and their spoken
     // names in the reader's language.
@@ -1644,6 +1675,7 @@ class BrutalTimePicker extends StatelessWidget {
       )
       ..add(IntProperty('minuteInterval', minuteInterval))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
       );

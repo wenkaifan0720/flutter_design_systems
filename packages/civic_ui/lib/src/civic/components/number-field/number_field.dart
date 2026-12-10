@@ -128,7 +128,7 @@ class CivicNumberField extends StatelessWidget {
           inputFormatters: field.inputFormatters,
           onEditingComplete: field.onEditingComplete,
           widthInCharacters: widthInCharacters,
-          isError: errorText != null,
+          isError: errorText != null || RawInputDecorator.isErrorOf(context),
           enabled: enabled,
           style: style,
         ),

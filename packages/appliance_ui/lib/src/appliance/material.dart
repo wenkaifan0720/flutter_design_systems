@@ -693,7 +693,8 @@ void paintApplianceSurface(
         ..color = rim,
     );
   }
-  if (decoration.edge.a > 0 && decoration.edgeWidth > 0) {
+  final edged = decoration.edge.a > 0 && decoration.edgeWidth > 0;
+  if (edged) {
     canvas.drawRRect(
       r.deflate(decoration.edgeWidth / 2),
       Paint()
@@ -703,7 +704,9 @@ void paintApplianceSurface(
     );
   }
 
-  // The fitted bezel catches one warm line of light along its inside edge.
+  // The fitted bezel catches one warm line of light along its inside edge;
+  // round an edge (an error's, high contrast's) it lies just outside it, so
+  // both still show.
   if (decoration.focus.a > 0) {
     final light = applianceFocusLight(
       decoration.focus,
@@ -714,6 +717,8 @@ void paintApplianceSurface(
     final w = moulding.focusWidth;
     final plate = decoration.focusReach > 0
         ? r.inflate(decoration.focusReach)
+        : edged
+        ? r.inflate(moulding.focusWidth)
         : r;
     canvas.drawRRect(
       plate.deflate(w / 2),
@@ -850,14 +855,9 @@ void _paintShapedFace(
         ..restore();
     }
   }
-  if (decoration.edge.a > 0 && decoration.edgeWidth > 0) {
-    // Inside the outline, as a rounded face's edge is.
-    canvas
-      ..save()
-      ..clipPath(outline)
-      ..drawPath(outline, stroke(decoration.edge, decoration.edgeWidth * 2))
-      ..restore();
-  }
+  final edged = decoration.edge.a > 0 && decoration.edgeWidth > 0;
+  // The focus light inside an edge, so both still show: the band under the
+  // edge's, which the edge then covers.
   if (decoration.focus.a > 0) {
     final light = applianceFocusLight(
       decoration.focus,
@@ -865,10 +865,19 @@ void _paintShapedFace(
       bottom: decoration.bottom,
       color: decoration.foreground,
     );
+    final band = moulding.focusWidth + (edged ? decoration.edgeWidth : 0);
     canvas
       ..save()
       ..clipPath(outline)
-      ..drawPath(outline, stroke(light, moulding.focusWidth * 2))
+      ..drawPath(outline, stroke(light, band * 2))
+      ..restore();
+  }
+  if (edged) {
+    // Inside the outline, as a rounded face's edge is.
+    canvas
+      ..save()
+      ..clipPath(outline)
+      ..drawPath(outline, stroke(decoration.edge, decoration.edgeWidth * 2))
       ..restore();
   }
 }

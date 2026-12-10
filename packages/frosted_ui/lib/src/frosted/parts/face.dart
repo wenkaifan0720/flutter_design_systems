@@ -579,6 +579,23 @@ class _RenderRise extends RenderBox {
   }
 }
 
+// Whether a face of paint stands light: its colour, else its first
+// gradient's colours on average, mostly opaque and bright.
+bool _isLightPaint(Color? color, List<Gradient> gradients) {
+  final colors = color != null
+      ? [color]
+      : gradients.isEmpty
+      ? const <Color>[]
+      : gradients.first.colors;
+  if (colors.isEmpty) return false;
+  var alpha = 0.0, luminance = 0.0;
+  for (final c in colors) {
+    alpha += c.a;
+    luminance += c.withValues(alpha: 1).computeLuminance();
+  }
+  return alpha / colors.length >= .5 && luminance / colors.length > .5;
+}
+
 /// Whether [rim] is a part's dark boundary (a dark line, mostly opaque, as
 /// an empty check's ring is): white light over it would take the outline
 /// away, so a highlighted part keeps it and catches the light just inside it.
@@ -1065,6 +1082,13 @@ class FrostedGlass extends StatelessWidget {
         }
       } else {
         ringLit = light;
+        // By night a solid face of light paint (a main act turned white)
+        // takes the light into itself: the light stays on its rim and a line
+        // of the page's dark comes in just inside it, the day's light ring
+        // in a dark face with its colours swapped.
+        if (t.isDark && recipe == null && _isLightPaint(color, gradients)) {
+          glint = t.colorScheme.background.withValues(alpha: lit);
+        }
       }
     }
     final motion = FrostedMotion.of(context);

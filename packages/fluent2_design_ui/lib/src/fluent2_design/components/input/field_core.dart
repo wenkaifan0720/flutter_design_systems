@@ -289,6 +289,7 @@ class Fluent2FieldEditor extends StatelessWidget {
     this.inputFormatters,
     this.minLines,
     this.maxLines = 1,
+    this.isError = false,
     super.key,
   }) : assert(
          onSubmitted == null || onEditingComplete == null,
@@ -373,6 +374,10 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// One line by default; null grows with the text.
   final int? maxLines;
 
+  /// Whether the field's value is wrong: the editor's node says it is invalid.
+  /// A `Fluent2FormField` whose validation is an error does the same.
+  final bool isError;
+
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
@@ -384,6 +389,7 @@ class Fluent2FieldEditor extends StatelessWidget {
         focusNode: focusNode,
         groupId: groupId ?? EditableText,
         enabled: enabled,
+        isError: isError,
         // Fluent's not-allowed sign over an input out of use.
         mouseCursor: enabled ? null : SystemMouseCursors.forbidden,
         readOnly: readOnly,
@@ -485,6 +491,7 @@ class Fluent2FieldEditor extends StatelessWidget {
         DiagnosticsProperty<TextEditingController>('controller', controller),
       )
       ..add(DiagnosticsProperty<FocusNode>('focusNode', focusNode))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'))
       ..add(DiagnosticsProperty<TextStyle>('style', style))
       ..add(DiagnosticsProperty<bool>('enabled', enabled))
       ..add(StringProperty('hint', hint, defaultValue: null))
@@ -1196,6 +1203,7 @@ class Fluent2FieldButton extends StatefulWidget {
     this.expanded,
     this.focusNode,
     this.autofocus = false,
+    this.isError = false,
     super.key,
   });
 
@@ -1226,6 +1234,9 @@ class Fluent2FieldButton extends StatefulWidget {
   /// Whether it takes focus when it first builds.
   final bool autofocus;
 
+  /// Whether the value it holds is wrong: the button says it is invalid.
+  final bool isError;
+
   @override
   State<Fluent2FieldButton> createState() => _Fluent2FieldButtonState();
 
@@ -1245,7 +1256,8 @@ class Fluent2FieldButton extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'));
   }
 }
 
@@ -1295,6 +1307,7 @@ class _Fluent2FieldButtonState extends State<Fluent2FieldButton> {
         semanticValue: widget.value,
         semanticHint: widget.hint,
         expanded: widget.expanded,
+        isError: widget.isError,
         excludeSemantics: true,
         enableFeedback: false,
         builder: (context, states, _) =>

@@ -145,7 +145,10 @@ class GlossSelect<T> extends StatelessWidget {
           [style, theme.selectStyle],
           {
             ...states,
-            if (error != null || errorText != null) WidgetState.error,
+            if (error != null ||
+                errorText != null ||
+                RawInputDecorator.isErrorOf(context))
+              WidgetState.error,
           },
         );
         final pressed = states.contains(WidgetState.pressed);
@@ -173,14 +176,22 @@ class GlossSelect<T> extends StatelessWidget {
         // text field's does: that one mark, no reflection along its floor
         // as well.
         final keyed = states.contains(WidgetState.focused);
-        final lit = keyed && error == null && errorText == null;
+        final wrong =
+            error != null ||
+            errorText != null ||
+            RawInputDecorator.isErrorOf(context);
+        final lit = keyed && !wrong;
         well = well.copyWith(
           lift: enabled ? -1 : -0.45,
-          edge: error != null || errorText != null
+          edge: wrong
               ? c.danger
               : layered.sideColor ?? (keyed ? c.focus : null),
           glow: lit ? glossFocusGlow(c) : null,
-          focus: lit
+          // Wrong and focused, the red light inside, as a wrong field's
+          // well takes it.
+          focus: keyed && wrong
+              ? c.danger
+              : lit
               ? c.focus.withValues(alpha: 0)
               : glossGlazeOf(c, {...states, if (open) WidgetState.focused}),
           travel: states.contains(WidgetState.pressed) ? 1 : 0,

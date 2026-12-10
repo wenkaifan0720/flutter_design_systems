@@ -1,3 +1,15 @@
+## 5.1.0
+
+- New `invalid` on `Fluent2Checkbox`, `Fluent2RadioGroup` and `Fluent2DateRangePicker`, as the other parts have: the
+  box's and each radio's stroke turn the invalid input's red, and a red stroke rounds the range picker's months. A
+  `Fluent2FormField` whose validation is an error does the same to them, to the search box and to the file upload.
+- The node the keyboard reaches says it is invalid: the editor of a text field, text area, search box, input group,
+  combobox, multi-select and spin button, the button of a select, date picker and time picker, the checkbox and each
+  radio. `Fluent2FieldEditor` and `Fluent2FieldButton` take `isError` for this.
+- Right to left, the pager's and a submenu row's chevrons point the right way; they pointed inward.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.1
 
 - A subtle part shows the pointer on the page. A table's row and heading, a page's number, a list's row, a tree's

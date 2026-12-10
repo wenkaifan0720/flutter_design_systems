@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../surface.dart';
@@ -35,9 +37,14 @@ ClaySurfaceDecoration clayMound(
           : Color.lerp(ground, c.shadeOf(ground), 0.12),
       radius: radius,
     );
+    // By night its lip catches four times the light: the well is as dark
+    // as clay gets, so its shade has nothing darker to reach for.
     return well.copyWith(
       shape: shape,
       shadeOpacity: well.shadeOpacity * 1.3,
+      lightOpacity: night
+          ? math.min(1, well.lightOpacity * 4)
+          : well.lightOpacity,
       side: edge,
     );
   }

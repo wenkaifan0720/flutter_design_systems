@@ -569,9 +569,9 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
               radius: theme.radiusWell,
             ).copyWith(
               lift: widget.enabled ? -1 : -0.5,
-              edge: error ? c.danger : null,
+              edge: states.contains(WidgetState.error) ? c.danger : null,
               focus: states.contains(WidgetState.focused)
-                  ? (error ? c.danger : c.focus)
+                  ? c.focus
                   : c.focus.withValues(alpha: 0),
             ),
             colors: c,
@@ -779,7 +779,7 @@ class ApplianceOtpField extends StatelessWidget {
               foreground: slot.enabled ? c.onDisplay : c.textDisabled,
               edge: slot.isError ? c.danger : null,
               focus: slot.focused && slot.active
-                  ? (slot.isError ? c.danger : c.focus)
+                  ? c.focus
                   : c.focus.withValues(alpha: 0),
             ),
           ),

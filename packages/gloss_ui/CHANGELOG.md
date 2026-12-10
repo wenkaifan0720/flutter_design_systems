@@ -1,3 +1,17 @@
+## 5.1.0
+
+- New `errorText` on `GlossStepper`, `GlossRadioGroup`, `GlossTimePicker` and `GlossFileDrop`, drawn as a wrong
+  field is: the message under the part in the danger colour, and a ruby rim on the stepper's window, the time's well,
+  each radio's socket and the drop's well.
+- A `GlossFormField` in error marks every field inside it the same way: text fields, select, combobox, one-time code,
+  search, checkbox, date pickers and the four above.
+- The node the keyboard reaches says it is invalid: each radio of a wrong group, the stepper's count, the drop's Choose
+  button and the time's drums. A wrong select that holds focus takes the red light inside, as a wrong text field does.
+- A field keeps the keyboard's focus as its error comes.
+- By night a pressed row lights instead of darkening, so the press shows on the dark glass. By day nothing changes.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.1
 
 - A pointer and the keyboard light a part's glaze from inside, from its foot, as a focused field and a focused row

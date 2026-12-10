@@ -388,7 +388,10 @@ class _CivicTextFieldState extends State<CivicTextField> {
       [widget.style, t.textFieldStyle],
       {
         if (!widget.enabled) WidgetState.disabled,
-        if (widget.errorText != null || widget.error != null || widget.isError)
+        if (widget.errorText != null ||
+            widget.error != null ||
+            widget.isError ||
+            RawInputDecorator.isErrorOf(context))
           WidgetState.error,
       },
     );
@@ -438,7 +441,10 @@ class _CivicTextFieldState extends State<CivicTextField> {
     final text = context.civicText;
     final enabled = widget.enabled;
     final hasError =
-        widget.errorText != null || widget.error != null || widget.isError;
+        widget.errorText != null ||
+        widget.error != null ||
+        widget.isError ||
+        RawInputDecorator.isErrorOf(context);
     final said = civicFieldText(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -531,7 +537,12 @@ class _CivicTextFieldState extends State<CivicTextField> {
             oneLine,
             height: height,
             ew: ew,
-            edgeColor: civicFieldEdgeColorOf(t, so),
+            // In error the rule between a prefix or suffix and the words is
+            // the input's own edge, red as the rest of it (a GOV.UK prefix
+            // has no inner border of its own).
+            edgeColor: hasError && enabled
+                ? stateSide?.color ?? edge
+                : civicFieldEdgeColorOf(t, so),
             boxWidth: width == null
                 ? null
                 : CivicTextField.widthFor(
@@ -576,7 +587,10 @@ class _CivicTextFieldState extends State<CivicTextField> {
       [widget.style, t.textFieldStyle],
       {
         if (!widget.enabled) WidgetState.disabled,
-        if (widget.errorText != null || widget.error != null || widget.isError)
+        if (widget.errorText != null ||
+            widget.error != null ||
+            widget.isError ||
+            RawInputDecorator.isErrorOf(context))
           WidgetState.error,
       },
     );
@@ -626,6 +640,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
             widget.helperText != null ||
             widget.helper != null ||
             widget.errorText != null ||
+            RawInputDecorator.isErrorOf(context) ||
             widget.error != null
         ? entry
         : Semantics(hint: hint, child: entry);

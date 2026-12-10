@@ -1,7 +1,8 @@
 /// Input controls built from Comic's captions, fields and pressable panels.
 library;
 
-import 'package:flutter/semantics.dart' show SemanticsRole;
+import 'package:flutter/semantics.dart'
+    show SemanticsRole, SemanticsValidationResult;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:ui_core/ui_core.dart';
@@ -20,6 +21,8 @@ import 'localizations.dart';
 import 'press.dart';
 import 'raised.dart';
 import 'theme.dart';
+import 'parts/field_error.dart';
+import 'parts/value_error.dart';
 import 'parts/cap_label.dart';
 import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
@@ -449,13 +452,6 @@ class ComicSelect<T> extends StatelessWidget {
         ? hintText ?? ComicLocalizations.of(context).choose
         : matches.first.label;
     final t = ComicTheme.of(context);
-    final invalid = comicStyleOf(
-      [style, t.components.textFieldStyle],
-      const {WidgetState.error},
-    );
-    final styledError =
-        errorText != null &&
-        (invalid.side != null || invalid.sideColor != null);
     // The field takes its column's width, as a text field does; its list matches the field.
     return comicDropdownWidth(
       context,
@@ -477,8 +473,9 @@ class ComicSelect<T> extends StatelessWidget {
             ],
             onSelected: onChanged,
             // The field draws the label and speaks it as its name.
+            // In error, the field's rim in the danger tone, as a text field's.
             builder: (context, open) => comicFieldTrouble(
-              error: styledError || comicFieldInError(context),
+              error: errorText != null || comicFieldInError(context),
               child: ComicSelectField(
                 focusNode: focusNode,
                 autofocus: autofocus,
@@ -493,7 +490,13 @@ class ComicSelect<T> extends StatelessWidget {
             const SizedBox(height: ComicSpace.close),
             Semantics(
               liveRegion: errorText != null,
-              child: Text(errorText ?? helperText!, style: t.type.small),
+              child: Text(
+                errorText ?? helperText!,
+                // The error in the danger tone, as a text field prints it.
+                style: errorText == null
+                    ? t.type.small
+                    : t.type.small.copyWith(color: t.colors.tones.danger),
+              ),
             ),
           ],
         ],
@@ -735,6 +738,7 @@ class ComicRadioGroup<T> extends StatefulWidget {
     required this.options,
     this.groupValue,
     this.onChanged,
+    this.errorText,
   });
 
   /// The group's name.
@@ -748,6 +752,11 @@ class ComicRadioGroup<T> extends StatefulWidget {
 
   /// Receives a choice; absent means disabled.
   final ValueChanged<T>? onChanged;
+
+  /// What is wrong, under the options, as a text field shows it: its options takes the danger
+  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
+  /// the same with its own error.
+  final String? errorText;
 
   /// {@macro comic.style}
   ///
@@ -763,6 +772,7 @@ class ComicRadioGroup<T> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(StringProperty('labelText', labelText))
       ..add(IterableProperty<ComicRadio<T>>('options', options))
@@ -848,43 +858,49 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
       widget.style,
       t.components.radioStyle,
     ], const {}).overlayColor;
-    // Its size slots size each ring, not the group.
-    return RadioGroup<T>(
-      groupValue: widget.groupValue,
-      // RadioGroup takes no null: a group that takes no choice gives a no-op and turns each option off.
-      onChanged: _choose,
-      child: RawRadioGroupTraversal<T>(
-        child: Semantics(
-          label: widget.labelText,
-          // Under the group, where each option finds it.
-          child: Builder(
-            builder: (context) {
-              final registry = RadioGroup.maybeOf<T>(context);
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ExcludeSemantics(
-                    child: Text(widget.labelText, style: t.type.title),
-                  ),
-                  for (final o in widget.options)
-                    // The row's side room stands outward, its wash and its pop on the column's edge.
-                    ComicOutward(
-                      key: ObjectKey(o.value),
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: ComicSpace.tight,
-                      ),
-                      child: _option(
-                        t,
-                        registry,
-                        o,
-                        takes && o.enabled,
-                        overlay,
-                      ),
+    // Its size slots size each ring, not the group. Its error under it, each
+    // option keeping its own node.
+    return comicErrorField(
+      errorText: widget.errorText,
+      enabled: widget.onChanged != null,
+      mergeSemantics: false,
+      child: RadioGroup<T>(
+        groupValue: widget.groupValue,
+        // RadioGroup takes no null: a group that takes no choice gives a no-op and turns each option off.
+        onChanged: _choose,
+        child: RawRadioGroupTraversal<T>(
+          child: Semantics(
+            label: widget.labelText,
+            // Under the group, where each option finds it.
+            child: Builder(
+              builder: (context) {
+                final registry = RadioGroup.maybeOf<T>(context);
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ExcludeSemantics(
+                      child: Text(widget.labelText, style: t.type.title),
                     ),
-                ],
-              );
-            },
+                    for (final o in widget.options)
+                      // The row's side room stands outward, its wash and its pop on the column's edge.
+                      ComicOutward(
+                        key: ObjectKey(o.value),
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: ComicSpace.tight,
+                        ),
+                        child: _option(
+                          t,
+                          registry,
+                          o,
+                          takes && o.enabled,
+                          overlay,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -908,6 +924,10 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
       enabled: enabled,
       builder: (context, radio) => Semantics(
         label: o.label,
+        // An option of a group in error says it is invalid.
+        validationResult: comicFieldInError(context)
+            ? SemanticsValidationResult.invalid
+            : SemanticsValidationResult.none,
         child: ExcludeSemantics(
           child: MouseRegion(
             onEnter: (_) => _hover(o.value, true),
@@ -926,6 +946,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                       if (s != WidgetState.focused || _focus.value) s,
                     if (_over == o.value && enabled) WidgetState.hovered,
                     if (radio.downPosition != null) WidgetState.pressed,
+                    if (comicFieldInError(context)) WidgetState.error,
                   },
                   holds: enabled,
                   live: enabled,
@@ -957,7 +978,9 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                               final rim = comicBorderSide(
                                 t,
                                 look,
-                                t.colors.nightLine,
+                                comicFieldInError(context)
+                                    ? t.colors.tones.danger
+                                    : t.colors.nightLine,
                               );
                               final outline =
                                   shape ?? const RoundedRectangleBorder();
@@ -1552,9 +1575,13 @@ class _ComicFileDropState extends State<ComicFileUpload> {
                 ),
               ],
               const SizedBox(height: ComicSpace.near),
-              ComicButton(
-                onPressed: widget.onChoose,
-                child: Text(words.chooseFiles),
+              // The key that holds the upload's value says it is invalid in error.
+              ComicValueError(
+                error: wrong,
+                child: ComicButton(
+                  onPressed: widget.onChoose,
+                  child: Text(words.chooseFiles),
+                ),
               ),
             ],
           ),

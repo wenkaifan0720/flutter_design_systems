@@ -17,6 +17,10 @@ import 'shared/corners.dart';
 import 'localizations.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'entry.dart' show ClayFormField;
+import 'shared/error_rims.dart';
+import 'shared/message_under.dart';
+import 'shared/own_size_field.dart';
 
 /// The ball a slider rolls: 28 across, in a slot a finger's height.
 const double _ball = 28;
@@ -836,6 +840,7 @@ class ClayFileDrop extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.chooseLabel,
+    this.errorText,
     this.style,
   });
 
@@ -853,6 +858,12 @@ class ClayFileDrop extends StatelessWidget {
 
   /// What the tray says: what it takes.
   final String? hintText;
+
+  /// What is wrong, under the tray, as a text field shows it: the tray
+  /// takes the danger rim and its key says it is invalid. Empty, the rim
+  /// alone (the words stand elsewhere). A [ClayFormField] round it does the
+  /// same with its own error.
+  final String? errorText;
 
   /// The key's words.
   ///
@@ -892,52 +903,77 @@ class ClayFileDrop extends StatelessWidget {
               ),
             ),
           ),
-        layered.constrain(
-          ClaySurface(
-            decoration: clayStyledDecoration(
-              ClaySurfaceDecoration.well(
-                c,
-                color: layered.backgroundColor,
-                radius: clayCornerRadius(theme, layered, RawCorner.large),
-              ),
-              theme,
-              layered,
-              RawCorner.large,
-            ),
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.all(ClaySpacing.large),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  clayGlyph(
-                    context,
-                    RawGlyph.upload,
-                    size: layered.iconSize ?? 28,
-                    color: enabled ? c.textSecondary : c.textDisabled,
-                  ),
-                  if (hintText != null) ...[
-                    const SizedBox(height: ClaySpacing.small),
-                    Text(
-                      hintText!,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.secondary.merge(layered.textStyle),
+        // The tray, its error under it. The button says the error, so the
+        // words in the tray are read as they are without one.
+        MessageUnder(
+          control: Builder(
+            builder: (context) => layered.constrain(
+              ClaySurface(
+                decoration: clayErrorRims(
+                  clayStyledDecoration(
+                    ClaySurfaceDecoration.well(
+                      c,
+                      color: layered.backgroundColor,
+                      radius: clayCornerRadius(theme, layered, RawCorner.large),
                     ),
-                  ],
-                  const SizedBox(height: ClaySpacing.regular),
-                  ClayButton(
-                    onPressed: onChoose,
-                    icon: clayGlyph(context, ClayGlyph.attach),
-                    child: Text(
-                      chooseLabel ??
-                          ClayLocalizations.of(context).chooseFilesLabel,
-                    ),
+                    theme,
+                    layered,
+                    RawCorner.large,
                   ),
-                ],
+                  c,
+                  error:
+                      errorText != null || RawInputDecorator.isErrorOf(context),
+                  focused: false,
+                ),
+                child: Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(ClaySpacing.large),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      clayGlyph(
+                        context,
+                        RawGlyph.upload,
+                        size: layered.iconSize ?? 28,
+                        color: enabled ? c.textSecondary : c.textDisabled,
+                      ),
+                      if (hintText != null) ...[
+                        const SizedBox(height: ClaySpacing.small),
+                        Text(
+                          hintText!,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.secondary.merge(
+                            layered.textStyle,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: ClaySpacing.regular),
+                      clayButtonWords(
+                        errorText: errorText,
+                        enabled: enabled,
+                        child: ClayButton(
+                          onPressed: onChoose,
+                          icon: clayGlyph(context, ClayGlyph.attach),
+                          child: Text(
+                            chooseLabel ??
+                                ClayLocalizations.of(context).chooseFilesLabel,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
+          message: switch (errorText) {
+            final error? => clayErrorLine(
+              context,
+              clayErrorWords(context, error),
+            ),
+            null => null,
+          },
         ),
         for (final file in files)
           Padding(

@@ -202,7 +202,10 @@ class _CivicColorPickerState extends State<CivicColorPicker> {
     final t = context.civicTheme;
     final so = RawStyleOf(
       [widget.style, t.colorPickerStyle],
-      {if (widget.errorText != null) WidgetState.error},
+      {
+        if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
+          WidgetState.error,
+      },
     );
     // The area's and the tracks' edge: an app's side, else the ink's.
     final frame =

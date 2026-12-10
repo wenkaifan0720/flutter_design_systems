@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -116,6 +117,8 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      // A form field round the group puts the group on the error rule.
+      isError: RawInputDecorator.isErrorOf(context),
       enabled: onChanged != null,
       builder: (context, parts) => CivicFieldFrame(
         parts: parts,
@@ -132,7 +135,9 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
         onChanged: onChanged ?? _none,
         child: RawRadioGroupTraversal<T>(
           child: _CivicRadioGroupEnabled(
-            error: widget.errorText != null,
+            error:
+                widget.errorText != null ||
+                RawInputDecorator.isErrorOf(context),
             enabled: onChanged != null,
             // In an app the answers stand on a card, each a row; on the site
             // they stand on the page, a divider where the page put one.
@@ -274,6 +279,9 @@ class _CivicRadioState<T> extends State<CivicRadio<T>> {
         builder: (context, radio) => Semantics(
           label: label,
           hint: helper,
+          validationResult: _CivicRadioGroupEnabled.hasError(context)
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           child: ExcludeSemantics(
             // All of it takes a press, its gaps too, as RawRadio's
             // detector finds only what the face paints.

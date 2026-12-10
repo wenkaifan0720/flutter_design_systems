@@ -1,3 +1,17 @@
+## 5.1.0
+
+- Every part that takes input shows a field's error: a part in a `CarbonField` in error draws Carbon's invalid state
+  (the support-error outline and warning icon, a radio's ring, the checkbox's frame, the file box's dashed rule), as
+  with its own `errorText`. The radio group's radios, the time field and the file box say they are invalid.
+- A part that is off drops its error, as Carbon does. The number field, combobox and tag input carry the WarningFilled
+  mark, and a radio group in error turns its circles red with the mark before its message.
+- Held under a finger, page keys and the disclosure header take Carbon's active layer, a tag's delete key its wash, and
+  the select and date fields Carbon's 2 px focus outline. They drew nothing while held.
+- The carousel frame and the split view's handle draw focus in the theme's focus token, 2 px (white at night).
+- A radio group keeps the keyboard's focus as its error comes.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.1
 
 - A combo box's and a multiselect's field take `field-hover` under a pointer, as a dropdown's and a text field's did.

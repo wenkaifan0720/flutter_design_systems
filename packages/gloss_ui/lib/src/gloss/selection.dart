@@ -641,6 +641,7 @@ class GlossFileDrop extends StatelessWidget {
   const GlossFileDrop({
     this.style,
     super.key,
+    this.errorText,
     required this.onChoose,
     this.files = const [],
     this.onRemove,
@@ -668,6 +669,11 @@ class GlossFileDrop extends StatelessWidget {
   /// null is "Choose files".
   final String? chooseLabel;
 
+  /// What is wrong with the files, said and drawn under it in the danger
+  /// colour, its well rimmed in ruby as a wrong field's is; null when
+  /// nothing is. A GlossFormField round it in error marks it as well.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) => glossPartBody(
     context,
@@ -675,7 +681,27 @@ class GlossFileDrop extends StatelessWidget {
     _buildPart,
   );
 
+  // The well, its error under it, as a field's. The button says the error,
+  // so the label and the words in the well are read as they are without one.
   Widget _buildPart(BuildContext context) {
+    final message = GlossFieldMessage(errorText: errorText);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _drop(
+          context,
+          wrong: errorText != null || RawInputDecorator.isErrorOf(context),
+        ),
+        if (errorText != null && !MediaQuery.supportsAnnounceOf(context))
+          message
+        else
+          ExcludeSemantics(child: message),
+      ],
+    );
+  }
+
+  Widget _drop(BuildContext context, {required bool wrong}) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -686,10 +712,11 @@ class GlossFileDrop extends StatelessWidget {
       children: [
         if (labelText != null) GlossFieldLabel(labelText!, enabled: enabled),
         GlossSurface(
+          // Wrong, the well is rimmed in ruby, as a wrong field's is.
           decoration: GlossSurfaceDecoration.well(
             c,
             radius: glossCorner(theme, RawCorner.medium),
-          ),
+          ).copyWith(edge: wrong ? c.danger : null),
           child: Padding(
             padding: const EdgeInsets.all(GlossSpacing.large),
             child: Column(
@@ -715,10 +742,18 @@ class GlossFileDrop extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: GlossSpacing.regular),
-                GlossButton(
-                  onPressed: onChoose,
-                  icon: const GlossRoleIcon(LucideIcons.paperclip),
-                  child: Text(chooseLabel ?? 'Choose files'),
+                // The button the keyboard reaches says the error, and that
+                // the files are wrong; the well draws it.
+                RawInputDecorator(
+                  errorText: errorText,
+                  isError: errorText != null,
+                  enabled: enabled,
+                  builder: (context, parts) => parts.control,
+                  child: GlossButton(
+                    onPressed: onChoose,
+                    icon: const GlossRoleIcon(LucideIcons.paperclip),
+                    child: Text(chooseLabel ?? 'Choose files'),
+                  ),
                 ),
               ],
             ),
@@ -797,6 +832,7 @@ class GlossFileDrop extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties.add(IntProperty('files', files.length));
   }
 }

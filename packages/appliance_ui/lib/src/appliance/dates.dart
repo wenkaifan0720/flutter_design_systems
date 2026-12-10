@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -599,6 +600,8 @@ class _PickerKeyState extends State<_PickerKey> {
         onPressed: onPressed,
         focusNode: widget.focusNode,
         expanded: expanded,
+        // In error, the key says it is invalid.
+        isError: error,
         // The field names the key; the label names the plate it opens.
         semanticValue: semanticValue,
         excludeSemantics: true,
@@ -621,7 +624,7 @@ class _PickerKeyState extends State<_PickerKey> {
               foreground: enabled ? c.text : c.textDisabled,
               edge: error ? c.danger : null,
               focus: states.contains(WidgetState.focused) && !open
-                  ? (error ? c.danger : c.focus)
+                  ? c.focus
                   : c.focus.withValues(alpha: 0),
             ),
             colors: c,
@@ -922,7 +925,10 @@ class ApplianceDatePicker extends StatelessWidget {
             : _dateLabel(words, chosen),
         empty: chosen == null,
         enabled: enabled,
-        error: (errorText != null || error != null),
+        error:
+            errorText != null ||
+            error != null ||
+            RawInputDecorator.isErrorOf(context),
         semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
         semanticValue: chosen == null ? null : words.formatFullDate(chosen),
         style: style,
@@ -1078,7 +1084,10 @@ class ApplianceDateRangePicker extends StatelessWidget {
             : rangeText(range),
         empty: range == null,
         enabled: enabled,
-        error: (errorText != null || error != null),
+        error:
+            errorText != null ||
+            error != null ||
+            RawInputDecorator.isErrorOf(context),
         semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
         semanticValue: range == null
             ? null
@@ -1130,6 +1139,7 @@ class _TimeDigits extends StatelessWidget {
     required this.semanticLabel,
     required this.onChanged,
     required this.fill,
+    this.invalid = false,
   });
 
   final int value;
@@ -1141,6 +1151,9 @@ class _TimeDigits extends StatelessWidget {
 
   // The window's glass, which a focused figure's cell is backlit on.
   final Color fill;
+
+  // Whether the picker is in error: the figure says it is invalid.
+  final bool invalid;
 
   int _wrap(int v) {
     final n = max + 1;
@@ -1219,19 +1232,29 @@ class _TimeDigits extends StatelessWidget {
                   return KeyEventResult.ignored;
                 },
           // A focused figure's cell is backlit, as a key's rim is.
-          builder: (context, states) => SizedBox.fromSize(
-            size: cell,
-            child: AnimatedApplianceSurface(
-              decoration: ApplianceSurfaceDecoration(
-                top: fill,
-                bottom: fill,
-                radius: BorderRadius.circular(ApplianceSpacing.tight),
-                focus: states.contains(WidgetState.focused)
-                    ? c.focus
-                    : c.focus.withValues(alpha: 0),
-              ),
-              child: Center(
-                child: Text(shown, maxLines: 1, softWrap: false, style: figure),
+          builder: (context, states) => Semantics(
+            validationResult: invalid
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
+            child: SizedBox.fromSize(
+              size: cell,
+              child: AnimatedApplianceSurface(
+                decoration: ApplianceSurfaceDecoration(
+                  top: fill,
+                  bottom: fill,
+                  radius: BorderRadius.circular(ApplianceSpacing.tight),
+                  focus: states.contains(WidgetState.focused)
+                      ? c.focus
+                      : c.focus.withValues(alpha: 0),
+                ),
+                child: Center(
+                  child: Text(
+                    shown,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: figure,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1263,6 +1286,7 @@ class ApplianceTimePicker extends StatelessWidget {
     this.twentyFourHour,
     this.semanticLabel,
     this.style,
+    this.errorText,
   }) : assert(minuteStep > 0 && minuteStep <= 30);
 
   /// The time shown.
@@ -1292,12 +1316,22 @@ class ApplianceTimePicker extends StatelessWidget {
   /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
+  /// What is wrong with the time, under the picker beside a red lamp, as a
+  /// text field shows it; the window's rim turns the danger red and each
+  /// figure says it is invalid. Null, the picker is not in error.
+  final String? errorText;
+
   // The figures grow with the text up to 2x, as Material's time picker's
   // do, their cells with them, so they show whole and the keys stay clear.
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 2,
-    child: Builder(builder: _picker),
+  Widget build(BuildContext context) => applianceFieldFrame(
+    errorText: errorText,
+    enabled: onChanged != null,
+    stretch: false,
+    control: MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 2,
+      child: Builder(builder: _picker),
+    ),
   );
 
   Widget _picker(BuildContext context) {
@@ -1308,6 +1342,8 @@ class ApplianceTimePicker extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
+    // Its own error, or that of a field round it.
+    final wrong = RawInputDecorator.isErrorOf(context);
     final hour12 = value.hour % 12 == 0 ? 12 : value.hour % 12;
     final pm = value.hour >= 12;
     // Each figure named in the reader's words ("Hour", "Minute") and set in
@@ -1331,7 +1367,7 @@ class ApplianceTimePicker extends StatelessWidget {
               c,
               fill: look.backgroundColor ?? c.display,
               radius: theme.radiusWell,
-            ),
+            ).copyWith(edge: wrong ? c.danger : null),
             colors: c,
           ),
         ),
@@ -1356,6 +1392,7 @@ class ApplianceTimePicker extends StatelessWidget {
                       : words.formatDecimal(hour12),
                   semanticLabel: words.timePickerHourLabel,
                   fill: look.backgroundColor ?? c.display,
+                  invalid: wrong,
                   onChanged: change == null
                       ? null
                       : (h) => change(value.replacing(hour: h)),
@@ -1375,6 +1412,7 @@ class ApplianceTimePicker extends StatelessWidget {
                   shown: two(value.minute),
                   semanticLabel: words.timePickerMinuteLabel,
                   fill: look.backgroundColor ?? c.display,
+                  invalid: wrong,
                   onChanged: change == null
                       ? null
                       : (m) => change(value.replacing(minute: m)),

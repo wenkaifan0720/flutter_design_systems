@@ -38,6 +38,7 @@ class _Editor extends StatelessWidget {
     this.inputFormatters,
     this.autofocus = false,
     this.appearance = Fluent2InputAppearance.outline,
+    this.invalid = false,
   });
 
   final TextEditingController controller;
@@ -57,6 +58,7 @@ class _Editor extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final bool autofocus;
   final Fluent2InputAppearance appearance;
+  final bool invalid;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +89,7 @@ class _Editor extends StatelessWidget {
         hint: placeholder,
         hintWidget: placeholderWidget,
         hintStyle: style.c(hint),
+        isError: invalid,
       ),
     );
   }
@@ -364,16 +367,17 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
     ];
     final validationMessage = scope == null ? widget.validationMessage : null;
     final validation = scope == null ? widget.validation : null;
+    final wrong =
+        widget.invalid ||
+        validationMessage != null ||
+        validation != null ||
+        (scope?.invalid ?? false);
     final input = Fluent2FieldFrame(
       appearance: widget.appearance,
       style: widget.style,
       focused: fieldFocus.hasFocus,
       enabled: enabled,
-      invalid:
-          widget.invalid ||
-          validationMessage != null ||
-          validation != null ||
-          (scope?.invalid ?? false),
+      invalid: wrong,
       textNode: true,
       minHeight: m.height,
       // The room at a side with no slot stands in the frame's padding, as a
@@ -396,6 +400,7 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
               ),
               child: _Editor(
                 appearance: widget.appearance,
+                invalid: wrong,
                 controller: fieldController,
                 focusNode: fieldFocus,
                 style: Fluent2FieldMetrics.typeOf(
@@ -610,6 +615,7 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
         padding: EdgeInsets.fromLTRB(h, v, h, v + t.strokes.thick),
         child: _Editor(
           appearance: widget.appearance,
+          invalid: widget.invalid || (scope?.invalid ?? false),
           controller: fieldController,
           focusNode: fieldFocus,
           autofocus: widget.autofocus,
@@ -809,6 +815,8 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
       style: widget.style,
       focused: fieldFocus.hasFocus,
       enabled: enabled,
+      // In a field in error its stroke turns red, as a text field's does.
+      invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
       textNode: true,
       minHeight: m.height,
       padding: EdgeInsets.symmetric(horizontal: side),
@@ -822,6 +830,7 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
                 end: filled ? 0 : side,
               ),
               child: _Editor(
+                invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
                 appearance: widget.appearance,
                 controller: fieldController,
                 focusNode: fieldFocus,

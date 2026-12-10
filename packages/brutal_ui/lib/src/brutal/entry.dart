@@ -808,18 +808,21 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
 
   @override
   Widget build(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layers = [widget.style, theme.textFieldStyle];
     final rest = RawStyleOf(layers, {
       if (!widget.enabled) WidgetState.disabled,
-      if (widget.errorText != null) WidgetState.error,
+      if (wrong) WidgetState.error,
     });
     final rule =
         rest.ruleColor(c) ??
         (!widget.enabled
             ? c.disabled
-            : widget.errorText != null
+            : wrong
             ? c.danger
             : c.foreground);
     Widget split() => SizedBox(
@@ -839,7 +842,7 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
       child: RawInputGroup(
         focusNode: _focus,
         enabled: widget.enabled,
-        isError: widget.errorText != null,
+        isError: wrong,
         // Its sizes hold the box.
         builder: (context, states, child) => rest.constrain(
           BrutalRuledSurface(
@@ -851,7 +854,7 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
                 border: rule,
                 foreground: c.foreground,
                 focus: states.contains(WidgetState.focused)
-                    ? (widget.errorText != null
+                    ? (wrong
                           ? c.danger
                           : theme.focusColorOn(
                               RawStyleOf(layers, states).backgroundColor ??
@@ -1136,13 +1139,16 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
 
   @override
   Widget build(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf(
       [widget.style, theme.textFieldStyle],
       {
         if (!widget.enabled) WidgetState.disabled,
-        if (widget.errorText != null) WidgetState.error,
+        if (wrong) WidgetState.error,
         if (_focus.hasFocus) WidgetState.focused,
       },
     );
@@ -1150,7 +1156,7 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
         layered.ruleColor(c) ??
         (!widget.enabled
             ? c.disabled
-            : widget.errorText != null
+            : wrong
             ? c.danger
             : c.foreground);
     // Its sizes hold its height; its width follows its slots.
@@ -1164,7 +1170,7 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
       focusNode: _focus,
       autofocus: widget.autofocus,
       enabled: widget.enabled,
-      isError: widget.errorText != null,
+      isError: wrong,
       obscureText: widget.obscureText,
       semanticLabel: decorate == null ? widget.labelText : null,
       textInputAction: widget.textInputAction,
@@ -1183,7 +1189,7 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
             border: rule,
             foreground: c.foreground,
             focus: _focus.hasFocus
-                ? (widget.errorText != null
+                ? (wrong
                       ? c.danger
                       : theme.focusColorOn(
                           layered.backgroundColor ?? c.surface,
@@ -1854,19 +1860,22 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
 
   @override
   Widget build(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layers = [widget.style, theme.textFieldStyle];
     final layered = RawStyleOf(layers, {
       if (!widget.enabled) WidgetState.disabled,
-      if (widget.errorText != null) WidgetState.error,
+      if (wrong) WidgetState.error,
       if (_focus.hasFocus) WidgetState.focused,
     });
     final rule =
         layered.ruleColor(c) ??
         (!widget.enabled
             ? c.disabled
-            : widget.errorText != null
+            : wrong
             ? c.danger
             : c.foreground);
     return BrutalFieldFrame(
@@ -1914,7 +1923,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
                     border: rule,
                     foreground: c.foreground,
                     focus: _focus.hasFocus
-                        ? (widget.errorText != null
+                        ? (wrong
                               ? c.danger
                               : theme.focusColorOn(
                                   layered.backgroundColor ?? c.surface,
@@ -2111,7 +2120,35 @@ class _Tag extends StatelessWidget {
               onPressed: enabled ? onDeleted : null,
               semanticLabel:
                   '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} $label',
-              builder: (context, states, _) => const SizedBox.expand(),
+              // Held, the cross's cell turns over (ink for paper), as every
+              // Brutal press: drawn here, over the cell, so a finger sees it.
+              builder: (context, states, _) =>
+                  enabled && states.contains(WidgetState.pressed)
+                  ? Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        top: over + theme.borderWidth,
+                        bottom: over + theme.borderWidth,
+                        end: theme.borderWidth,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: SizedBox.square(
+                          dimension: _face,
+                          child: ColoredBox(
+                            color: focused ? c.paper : c.foreground,
+                            child: Center(
+                              child: brutalGlyph(
+                                context,
+                                RawGlyph.close,
+                                size: 16,
+                                color: focused ? c.foreground : c.paper,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.expand(),
             ),
           ),
         ],

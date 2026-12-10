@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import 'cut.dart';
 import 'label.dart';
 import 'theme.dart';
+import 'value_error.dart';
 
 enum _Kind { outlined, primary, text }
 
@@ -206,6 +207,8 @@ class CyberdeckButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
+      // The value button of a part in error (a file upload's) says so.
+      isError: CyberdeckValueError.of(context),
       statesController: statesController,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, _themed(theme)], states);

@@ -1,0 +1,158 @@
+// Round 2 of the state audit: a finger held on a tab or a destination
+// fades it as Frosted's pressables fade, and the keyboard's focus on a solid
+// act still reads by night, where the act turns white.
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:frosted_ui/frosted_parts.dart';
+
+import 'state_paint.dart';
+
+Future<void> _show(
+  WidgetTester tester,
+  Widget child, {
+  required Brightness brightness,
+  TextDirection direction = TextDirection.ltr,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(500, 300);
+  addTearDown(tester.view.reset);
+  FocusManager.instance.highlightStrategy =
+      FocusHighlightStrategy.alwaysTraditional;
+  addTearDown(
+    () => FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.automatic,
+  );
+  await tester.pumpWidget(
+    stage(
+      FrostedApp(
+        brightness: brightness,
+        builder: (context, page) =>
+            Directionality(textDirection: direction, child: page!),
+        home: Center(child: child),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// What [part] draws while a finger is held on [at], against its rest.
+Future<PaintChange> _held(WidgetTester tester, Finder part, Finder at) async {
+  final rest = await paintOf(tester, part);
+  final finger = await tester.startGesture(
+    tester.getCenter(at),
+    kind: PointerDeviceKind.touch,
+  );
+  await tester.pump();
+  // Past the wait a press keeps in a scroll view, then the fade itself.
+  await tester.pump(const Duration(milliseconds: 200));
+  await tester.pump(const Duration(milliseconds: 200));
+  final held = await paintOf(tester, part);
+  await finger.up();
+  await tester.pumpAndSettle();
+  return held.since(rest);
+}
+
+double _luminance(int r, int g, int b) {
+  double channel(int v) {
+    final s = v / 255;
+    return s <= 0.03928
+        ? s / 12.92
+        : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+/// How many pixels of [state] stand at 3:1 or more against [rest] there.
+int _standOut(StatePaint state, StatePaint rest) {
+  var n = 0;
+  for (var i = 0; i < state.rgba.length; i += 4) {
+    final a = _luminance(state.rgba[i], state.rgba[i + 1], state.rgba[i + 2]);
+    final b = _luminance(rest.rgba[i], rest.rgba[i + 1], rest.rgba[i + 2]);
+    if ((math.max(a, b) + .05) / (math.min(a, b) + .05) >= 3) n++;
+  }
+  return n;
+}
+
+/// The pixels of the main act's focus that stand out against its rest.
+Future<int> _focusStandsOut(WidgetTester tester, Brightness brightness) async {
+  await _show(
+    tester,
+    FrostedButton(onPressed: () {}, child: const Text('Move money')),
+    brightness: brightness,
+  );
+  final part = find.byType(FrostedButton);
+  final rest = await paintOf(tester, part);
+  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  await tester.pumpAndSettle();
+  final focused = await paintOf(tester, part);
+  await tester.pumpWidget(const SizedBox());
+  return _standOut(focused, rest);
+}
+
+void main() {
+  for (final brightness in [Brightness.light, Brightness.dark]) {
+    final by = brightness.name;
+    for (final direction in TextDirection.values) {
+      final way = direction.name;
+      testWidgets('a finger held on a tab fades it ($by, $way)', (
+        tester,
+      ) async {
+        await _show(
+          tester,
+          FrostedTabBar(
+            tabs: const [Text('One'), Text('Two'), Text('Three')],
+            onChanged: (_) {},
+          ),
+          brightness: brightness,
+          direction: direction,
+        );
+        final change = await _held(
+          tester,
+          find.byType(FrostedTabBar),
+          find.text('Two'),
+        );
+        expect(change.drawn, isTrue, reason: '$change');
+      });
+
+      testWidgets('a finger held on a destination fades it ($by, $way)', (
+        tester,
+      ) async {
+        await _show(
+          tester,
+          SizedBox(
+            width: 400,
+            child: FrostedNavigationBar(
+              items: const [
+                FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+                FrostedNavItem(Icon(FrostedGlyphs.search), Text('Search')),
+                FrostedNavItem(Icon(FrostedGlyphs.settings), Text('Settings')),
+              ],
+              onDestinationSelected: (_) {},
+            ),
+          ),
+          brightness: brightness,
+          direction: direction,
+        );
+        final change = await _held(
+          tester,
+          find.byType(FrostedNavigationBar),
+          find.text('Search'),
+        );
+        expect(change.drawn, isTrue, reason: '$change');
+      });
+    }
+  }
+
+  testWidgets("by night the main act's focus stands out as by day", (
+    tester,
+  ) async {
+    final day = await _focusStandsOut(tester, Brightness.light);
+    final night = await _focusStandsOut(tester, Brightness.dark);
+    expect(day, greaterThan(200));
+    expect(night, greaterThanOrEqualTo(0.75 * day), reason: 'day $day');
+  });
+}

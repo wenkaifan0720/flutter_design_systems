@@ -113,7 +113,7 @@ class CivicListOption extends StatelessWidget {
     return CustomPaint(
       painter: CivicSurfacePainter(
         fill: touched
-            ? Color.lerp(t.surface, t.rule, pressed ? 0.8 : 0.5)!
+            ? Color.lerp(t.surface, civicRowWash(t), pressed ? 0.8 : 0.5)!
             : t.background,
         edgeColor: t.onFocus,
         edgeHeight: 0,

@@ -21,6 +21,7 @@ import 'parts/reach.dart';
 import 'layout.dart';
 import 'press.dart';
 import 'theme.dart';
+import 'parts/field_error.dart';
 import 'localizations.dart';
 import 'editing.dart';
 import 'tell.dart';
@@ -1211,6 +1212,8 @@ class ComicTextField extends StatelessWidget {
     return RawTextFormField(
       controller: controller,
       enabled: enabled,
+      // In error the textbox itself says it is invalid.
+      isError: wrong,
       focusNode: effectiveFocus,
       autofocus: autofocus,
       textInputAction: textInputAction,
@@ -1377,10 +1380,12 @@ class ComicTextField extends StatelessWidget {
           ),
         );
         // The frame is the box a screen reader outlines (the label and the line under it are read with it, not outlined).
+        // In error the textbox says it is invalid (isError above), and so does the form field's node round it, which
+        // would otherwise say it is valid.
         final framed = Semantics(
-          validationResult: errorText == null
-              ? SemanticsValidationResult.none
-              : SemanticsValidationResult.invalid,
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           child: ComicScreened(on: !enabled, child: frame),
         );
         // A tap or a long press anywhere on the field reaches it, as on Flutter's text field's decoration: in the frame
@@ -3079,6 +3084,7 @@ class ComicNumberField extends StatelessWidget {
     this.style,
     required this.value,
     this.onChanged,
+    this.errorText,
     this.min,
     this.max,
     this.step = 1,
@@ -3094,6 +3100,11 @@ class ComicNumberField extends StatelessWidget {
 
   /// Receives the count a step less or more; null disables both steps.
   final ValueChanged<int>? onChanged;
+
+  /// What is wrong, under the stepper, as a text field shows it: its stepper takes the danger
+  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
+  /// the same with its own error.
+  final String? errorText;
 
   /// The least the count may be; a step below it is disabled. Null leaves that end open.
   final int? min;
@@ -3137,7 +3148,14 @@ class ComicNumberField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => comicErrorField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    ownSize: true,
+    child: Builder(builder: _stepper),
+  );
+
+  Widget _stepper(BuildContext context) {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final layers = [style, t.components.stepperStyle];
@@ -3146,7 +3164,11 @@ class ComicNumberField extends StatelessWidget {
     });
     // One trough at a field's height: less and more are square cells at its ends, the count between them. A press
     // marks a cell in the trough's outline moved in by the rim and 2 px, so the marks are concentric with it.
-    final rim = comicBorderSide(t, look, c.nightLine);
+    final rim = comicBorderSide(
+      t,
+      look,
+      comicFieldInError(context) ? c.tones.danger : c.nightLine,
+    );
     final outer = comicPartShape(t, look, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
@@ -3264,6 +3286,7 @@ class ComicNumberField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(IntProperty('value', value))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))

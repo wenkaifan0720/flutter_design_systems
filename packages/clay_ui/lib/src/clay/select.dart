@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/corners.dart';
+import 'shared/error_rims.dart';
 import 'shared/entry_parts.dart' show ClayFieldDecorator;
 import 'shared/menu.dart';
 import 'surface.dart';
@@ -134,7 +135,10 @@ class ClaySelect<T> extends StatelessWidget {
           [style, theme.selectStyle],
           {
             ...states,
-            if ((errorText != null || error != null)) WidgetState.error,
+            if (errorText != null ||
+                error != null ||
+                RawInputDecorator.isErrorOf(context))
+              WidgetState.error,
           },
         );
         final radius = clayCornerRadius(theme, layered, RawCorner.medium);
@@ -142,15 +146,17 @@ class ClaySelect<T> extends StatelessWidget {
         var face = enabled
             ? ClaySurfaceDecoration.raised(c, color: fill, radius: radius)
             : ClaySurfaceDecoration.flat(c, color: fill, radius: radius);
-        face = face.copyWith(
-          press: states.contains(WidgetState.pressed) || open ? 1 : 0,
-          lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-          focus:
-              states.contains(WidgetState.focused) ||
-                  (errorText != null || error != null)
-              ? 1
-              : 0,
-          focusColor: (errorText != null || error != null) ? c.danger : null,
+        face = clayErrorRims(
+          face.copyWith(
+            press: states.contains(WidgetState.pressed) || open ? 1 : 0,
+            lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
+          ),
+          c,
+          error:
+              errorText != null ||
+              error != null ||
+              RawInputDecorator.isErrorOf(context),
+          focused: states.contains(WidgetState.focused),
         );
         face = clayStyledDecoration(face, theme, layered, RawCorner.medium);
         final ink = !enabled

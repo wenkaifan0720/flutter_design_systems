@@ -2205,7 +2205,9 @@ Widget comicFieldTrouble({required bool error, required Widget child}) =>
 
 /// Whether an enclosing form field is showing an error.
 bool comicFieldInError(BuildContext context) =>
-    context.dependOnInheritedWidgetOfExactType<_FieldTrouble>()?.error ?? false;
+    (context.dependOnInheritedWidgetOfExactType<_FieldTrouble>()?.error ??
+        false) ||
+    RawInputDecorator.isErrorOf(context);
 
 class _FieldTrouble extends InheritedWidget {
   const _FieldTrouble({required this.error, required super.child});

@@ -67,19 +67,8 @@ class GlossFieldFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (label == null &&
-        helper == null &&
-        error == null &&
-        labelText == null &&
-        helperText == null &&
-        errorText == null) {
-      // Laid out as a framed one is: as tall as the control.
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [child],
-      );
-    }
+    // One tree with words or without: an error that comes or goes keeps the
+    // control's element, and the focus in it.
     return RawInputDecorator(
       labelText: label != null ? glossLabelText(label) : labelText,
       helperText: helper != null ? glossLabelText(helper) : helperText,

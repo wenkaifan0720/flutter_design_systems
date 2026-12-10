@@ -15,8 +15,12 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cut.dart';
+import 'value_error.dart';
+import 'error_field.dart';
+import 'error_cap.dart';
 import 'field_text.dart';
 import 'label.dart';
+import 'message_under.dart';
 import 'text_field.dart';
 import 'text_selection.dart';
 import 'theme.dart';
@@ -374,7 +378,10 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final isError = widget.errorText != null || widget.error != null;
+    final isError =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final entry = RawStyleOf([
       widget.style,
       theme.inputGroupStyle,
@@ -410,7 +417,9 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
             theme.stroke * (focused || isError ? 1.5 : 1);
         return CyberdeckPips(
           shown: focused,
-          color: isError ? c.danger : c.focus,
+          // The keys' pips keep the focus colour in error, so focus reads
+          // against the danger rim.
+          color: c.focus,
           border: border,
           spec: CyberdeckPipSpec.cut(defaultCut),
           child: CyberdeckSurface(
@@ -431,57 +440,65 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
               context,
               cyberdeckShaped(layered) ? border : null,
               rim,
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (widget.prefix != null)
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: c.surface,
-                          border: BorderDirectional(
-                            end: BorderSide(color: c.rule),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: CyberdeckSpacing.medium,
-                          ),
-                          child: Center(
-                            child: DefaultTextStyle(
-                              style: theme.textTheme.mono.copyWith(
-                                color: c.textMuted,
+              Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  if (isError) cyberdeckErrorCap(context, border),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (widget.prefix != null)
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: c.surface,
+                              border: BorderDirectional(
+                                end: BorderSide(color: c.rule),
                               ),
-                              child: widget.prefix!,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: CyberdeckSpacing.medium,
+                              ),
+                              child: Center(
+                                child: DefaultTextStyle(
+                                  style: theme.textTheme.mono.copyWith(
+                                    color: c.textMuted,
+                                  ),
+                                  child: widget.prefix!,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    Expanded(child: child),
-                    if (widget.suffix != null)
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: c.surface,
-                          border: BorderDirectional(
-                            start: BorderSide(color: c.rule),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: CyberdeckSpacing.medium,
-                          ),
-                          child: Center(
-                            child: DefaultTextStyle(
-                              style: theme.textTheme.mono.copyWith(
-                                color: c.textMuted,
+                        Expanded(child: child),
+                        if (widget.suffix != null)
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: c.surface,
+                              border: BorderDirectional(
+                                start: BorderSide(color: c.rule),
                               ),
-                              child: widget.suffix!,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: CyberdeckSpacing.medium,
+                              ),
+                              child: Center(
+                                child: DefaultTextStyle(
+                                  style: theme.textTheme.mono.copyWith(
+                                    color: c.textMuted,
+                                  ),
+                                  child: widget.suffix!,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                  ],
-                ),
+                        if (isError)
+                          const SizedBox(width: cyberdeckErrorCapWidth),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -501,6 +518,8 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
               child: RawTextField(
                 controller: _controller,
                 focusNode: _focus,
+                // The textbox itself says it is invalid.
+                isError: isError,
                 enabled: widget.enabled,
                 onChanged: widget.onChanged,
                 style: cyberdeckFieldBaseStyle(theme).merge(
@@ -660,7 +679,7 @@ class CyberdeckOtpField extends StatelessWidget {
               : c.edge;
           return CyberdeckPips(
             shown: slot.active && slot.focused,
-            color: slot.isError ? c.danger : c.focus,
+            color: c.focus,
             border: border,
             spec: CyberdeckPipSpec.cut(defaultCut),
             child: CyberdeckSurface(
@@ -730,6 +749,7 @@ class CyberdeckNumberField extends StatelessWidget {
     this.labelText,
     this.label,
     this.semanticLabel,
+    this.errorText,
     this.style,
   });
 
@@ -759,6 +779,10 @@ class CyberdeckNumberField extends StatelessWidget {
 
   /// Screen-reader label.
   final String? semanticLabel;
+
+  /// What is wrong, under the field; it draws the field in error and says
+  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  final String? errorText;
 
   /// Overrides, over [CyberdeckThemeData.numberFieldStyle] and
   /// [CyberdeckThemeData.textFieldStyle]: the entry's `fill`, `edge` or
@@ -875,6 +899,8 @@ class CyberdeckNumberField extends StatelessWidget {
       fieldBuilder: (context, details) {
         final focused = details.states.contains(WidgetState.focused);
         final off = details.states.contains(WidgetState.disabled);
+        // Its own error or a field's round it, as the text field reads it.
+        final wrong = RawInputDecorator.isErrorOf(context);
         final own = RawStyleOf([
           style,
           theme.numberFieldStyle,
@@ -898,46 +924,63 @@ class CyberdeckNumberField extends StatelessWidget {
               own,
               off
                   ? c.rule
+                  : wrong
+                  ? c.danger
                   : focused
                   ? c.line
                   : c.edge,
+              errorColor: c.danger,
             ),
-            width: own.side?.width ?? theme.stroke * (focused ? 1.5 : 1),
+            width:
+                own.side?.width ?? theme.stroke * (focused || wrong ? 1.5 : 1),
             foreground: off ? c.textFaint : own.foregroundColor ?? c.text,
             border: border,
             builder: (context, fg) => RawTextEntryBox(
               minHeight: theme.controlHeight,
-              child: Padding(
-                padding:
-                    own.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(
-                      horizontal: CyberdeckSpacing.small,
-                    ),
-                child: RawTextField(
-                  controller: details.controller,
-                  focusNode: details.focusNode,
-                  enabled: !off,
-                  keyboardType: details.keyboardType,
-                  inputFormatters: details.inputFormatters,
-                  onEditingComplete: details.onEditingComplete,
-                  textAlign: TextAlign.center,
-                  style: cyberdeckFieldBaseStyle(theme).merge(
-                    cyberdeckTextOf(
-                      theme.textTheme.mono.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w700,
+              child: Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  if (wrong) cyberdeckErrorCap(context, border),
+                  Padding(
+                    padding:
+                        (own.padding(Directionality.of(context)) ??
+                                const EdgeInsets.symmetric(
+                                  horizontal: CyberdeckSpacing.small,
+                                ))
+                            .add(
+                              EdgeInsetsDirectional.only(
+                                end: wrong ? cyberdeckErrorCapWidth : 0,
+                              ),
+                            ),
+                    child: RawTextField(
+                      controller: details.controller,
+                      focusNode: details.focusNode,
+                      enabled: !off,
+                      keyboardType: details.keyboardType,
+                      inputFormatters: details.inputFormatters,
+                      onEditingComplete: details.onEditingComplete,
+                      textAlign: TextAlign.center,
+                      style: cyberdeckFieldBaseStyle(theme).merge(
+                        cyberdeckTextOf(
+                          theme.textTheme.mono.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          own.textStyle,
+                        ),
                       ),
-                      own.textStyle,
+                      selectionColor: c.line.withValues(alpha: 0.32),
+                      keyboardAppearance: c.brightness,
+                      contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
+                      selectionControls:
+                          CyberdeckTextSelectionControls.forPlatform(
+                            defaultTargetPlatform,
+                          ),
+                      magnifierConfiguration:
+                          CyberdeckTextMagnifier.configuration,
                     ),
                   ),
-                  selectionColor: c.line.withValues(alpha: 0.32),
-                  keyboardAppearance: c.brightness,
-                  contextMenuBuilder: CyberdeckTextSelectionMenu.editable,
-                  selectionControls: CyberdeckTextSelectionControls.forPlatform(
-                    defaultTargetPlatform,
-                  ),
-                  magnifierConfiguration: CyberdeckTextMagnifier.configuration,
-                ),
+                ],
               ),
             ),
           ),
@@ -945,17 +988,28 @@ class CyberdeckNumberField extends StatelessWidget {
       },
     );
     final shown = label ?? (labelText == null ? null : Text(labelText!));
-    if (shown == null) return field;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // The field says the label; the drawn one is silent.
-        ExcludeSemantics(
-          child: CyberdeckFieldLabel(shown, enabled: onChanged != null),
-        ),
-        field,
-      ],
+    return cyberdeckErrorField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      child: shown == null
+          ? field
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The field says the label; the drawn one is silent.
+                ExcludeSemantics(
+                  child: CyberdeckFieldLabel(
+                    shown,
+                    enabled: onChanged != null,
+                    isError:
+                        errorText != null ||
+                        RawInputDecorator.isErrorOf(context),
+                  ),
+                ),
+                field,
+              ],
+            ),
     );
   }
 }
@@ -1071,7 +1125,10 @@ class CyberdeckSelect<T> extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final enabled = onChanged != null;
-    final isError = errorText != null || error != null;
+    final isError =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     final chosen = items.where((i) => i.value == value).firstOrNull;
     final hintWords = hintText ?? cyberdeckSemanticLabelOf(hint);
     final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
@@ -1090,6 +1147,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
         semanticValue: chosen?.effectiveSemanticLabel ?? hintWords,
         // The field's words are its value: heard once, from the value.
         excludeSemantics: true,
+        isError: isError,
         builder: (context, states, _) {
           final focused = states.contains(WidgetState.focused);
           final layered = RawStyleOf(
@@ -1113,7 +1171,8 @@ class CyberdeckSelect<T> extends StatelessWidget {
           return RawTapTargetPadding(
             child: CyberdeckPips(
               shown: focused,
-              color: isError ? c.danger : c.focus,
+              // The pips keep the focus colour in error (see the input group).
+              color: c.focus,
               border: border,
               spec: CyberdeckPipSpec.cut(defaultCut),
               child: CyberdeckSurface(
@@ -1141,46 +1200,54 @@ class CyberdeckSelect<T> extends StatelessWidget {
                   RawControlBox(
                     minHeight:
                         layered.minimumSize?.height ?? theme.controlHeight,
-                    child: Padding(
-                      padding:
-                          layered.padding(dir) ??
-                          const EdgeInsets.symmetric(
-                            horizontal: CyberdeckSpacing.medium,
-                          ),
-                      child: Row(
-                        children: [
-                          if (chosen?.leading case final lead?) ...[
-                            IconTheme.merge(
-                              data: IconThemeData(
+                    child: Stack(
+                      fit: StackFit.passthrough,
+                      children: [
+                        if (isError) cyberdeckErrorCap(context, border),
+                        Padding(
+                          padding:
+                              layered.padding(dir) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: CyberdeckSpacing.medium,
+                              ),
+                          child: Row(
+                            children: [
+                              if (chosen?.leading case final lead?) ...[
+                                IconTheme.merge(
+                                  data: IconThemeData(
+                                    size: layered.iconSize ?? 16,
+                                    color: layered.iconColor ?? fg,
+                                  ),
+                                  child: lead,
+                                ),
+                                const SizedBox(width: CyberdeckSpacing.small),
+                              ],
+                              Expanded(
+                                child: cyberdeckText(
+                                  context,
+                                  chosen?.label ?? shownHint ?? const Text(''),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: cyberdeckTextOf(
+                                    theme.textTheme.body.copyWith(color: fg),
+                                    layered.textStyle,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: CyberdeckSpacing.small),
+                              cyberdeckGlyph(
+                                context,
+                                anchor.isOpen
+                                    ? RawGlyph.collapse
+                                    : RawGlyph.dropdown,
                                 size: layered.iconSize ?? 16,
-                                color: layered.iconColor ?? fg,
+                                color: enabled ? c.textMuted : c.textFaint,
                               ),
-                              child: lead,
-                            ),
-                            const SizedBox(width: CyberdeckSpacing.small),
-                          ],
-                          Expanded(
-                            child: cyberdeckText(
-                              context,
-                              chosen?.label ?? shownHint ?? const Text(''),
-                              overflow: TextOverflow.ellipsis,
-                              style: cyberdeckTextOf(
-                                theme.textTheme.body.copyWith(color: fg),
-                                layered.textStyle,
-                              ),
-                            ),
+                              if (isError)
+                                const SizedBox(width: cyberdeckErrorCapWidth),
+                            ],
                           ),
-                          const SizedBox(width: CyberdeckSpacing.small),
-                          cyberdeckGlyph(
-                            context,
-                            anchor.isOpen
-                                ? RawGlyph.collapse
-                                : RawGlyph.dropdown,
-                            size: layered.iconSize ?? 16,
-                            color: enabled ? c.textMuted : c.textFaint,
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -1411,6 +1478,7 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
     this.displayStringForOption = RawAutocomplete.defaultStringForOption,
     this.labelText,
     this.hintText,
+    this.errorText,
     this.label,
     this.hint,
     this.itemBuilder,
@@ -1438,6 +1506,10 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
   /// Null: the reader's word for it ([RawWidgetsLocalizations.searchFieldLabel]),
   /// in any of ui_core's languages; a string is shown as given.
   final String? hintText;
+
+  /// What is wrong, under the field; it draws the field in error and says
+  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  final String? errorText;
 
   /// The label above the field, any widget, in place of [labelText].
   final Widget? label;
@@ -1491,6 +1563,7 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
         label: label,
         hintText: hintWords,
         hint: hint,
+        errorText: errorText,
         style: style,
         trailing: cyberdeckGlyph(
           context,
@@ -1627,6 +1700,7 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
     this.onCreate,
     this.labelText,
     this.hintText,
+    this.errorText,
     this.label,
     this.hint,
     this.itemBuilder,
@@ -1654,6 +1728,10 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
 
   /// The field's placeholder; null for none.
   final String? hintText;
+
+  /// What is wrong, under the field; it draws the field in error and says
+  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  final String? errorText;
 
   /// The label above the field, any widget, in place of [labelText].
   final Widget? label;
@@ -1788,6 +1866,7 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
         focusNode: field.focusNode,
         hintText: hintText,
         hint: hint,
+        errorText: errorText,
         style: style,
         onSubmitted: (_) => field.submit(),
       ),
@@ -1810,7 +1889,13 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [CyberdeckFieldLabel(shown), input],
+      children: [
+        CyberdeckFieldLabel(
+          shown,
+          isError: errorText != null || RawInputDecorator.isErrorOf(context),
+        ),
+        input,
+      ],
     );
   }
 }
@@ -1828,6 +1913,7 @@ class CyberdeckFileUpload extends StatelessWidget {
     required this.title,
     required this.buttonLabel,
     this.subtitle,
+    this.errorText,
     this.files = const [],
     this.onPick,
     this.style,
@@ -1839,6 +1925,11 @@ class CyberdeckFileUpload extends StatelessWidget {
 
   /// A line under [title]: the formats or the size it takes. Null for none.
   final Widget? subtitle;
+
+  /// What is wrong, under the drop zone; it draws the zone in error and its
+  /// choose button says it is invalid. A [CyberdeckFormField] in error round
+  /// it does the same.
+  final String? errorText;
 
   /// The button's words (`Text('Choose file')`): the app's own, as a
   /// button's child is.
@@ -1876,74 +1967,107 @@ class CyberdeckFileUpload extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    return cyberdeckSized(
-      layered,
-      DecoratedBox(
-        decoration: ShapeDecoration(
-          color: layered.backgroundColor ?? c.surface,
-          shape: border,
-        ),
-        child: CustomPaint(
-          foregroundPainter: _UploadDashPainter(
-            border: border,
-            color: cyberdeckStateEdge(layered, c.edge),
-            strokeWidth: layered.side?.width ?? theme.stroke * 1.5,
-            direction: dir,
-          ),
-          child: Padding(
-            padding:
-                layered.padding(dir) ??
-                const EdgeInsets.all(CyberdeckSpacing.large),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                cyberdeckGlyph(
-                  context,
-                  RawGlyph.upload,
-                  size: layered.iconSize ?? 24,
-                  color: cyberdeckRailColor(c),
-                ),
-                const SizedBox(height: CyberdeckSpacing.small),
-                cyberdeckText(
-                  context,
-                  title,
-                  caps: true,
-                  inherit: false,
-                  style: cyberdeckTextOf(
-                    cyberdeckLabelStyle(context, theme.textTheme.label),
-                    layered.textStyle,
+    // The zone, its error under it. The button says the error, so the
+    // zone's title and words are read as they are without one.
+    return MessageUnder(
+      control: Builder(
+        builder: (context) {
+          final wrong =
+              errorText != null || RawInputDecorator.isErrorOf(context);
+          return cyberdeckSized(
+            layered,
+            DecoratedBox(
+              decoration: ShapeDecoration(
+                color: layered.backgroundColor ?? c.surface,
+                shape: border,
+              ),
+              child: CustomPaint(
+                foregroundPainter: _UploadDashPainter(
+                  border: border,
+                  color: cyberdeckStateEdge(
+                    layered,
+                    wrong ? c.danger : c.edge,
+                    errorColor: c.danger,
                   ),
+                  strokeWidth: layered.side?.width ?? theme.stroke * 1.5,
+                  direction: dir,
                 ),
-                if (subtitle case final detail?) ...[
-                  const SizedBox(height: CyberdeckSpacing.tight),
-                  cyberdeckText(
-                    context,
-                    detail,
-                    style: theme.textTheme.secondary,
-                  ),
-                ],
-                const SizedBox(height: CyberdeckSpacing.regular),
-                CyberdeckButton(onPressed: onPick, child: buttonLabel),
-                if (files.isNotEmpty) ...[
-                  const SizedBox(height: CyberdeckSpacing.medium),
-                  for (final f in files)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: CyberdeckSpacing.tight,
-                      ),
-                      child: cyberdeckText(
+                child: Padding(
+                  padding:
+                      layered.padding(dir) ??
+                      const EdgeInsets.all(CyberdeckSpacing.large),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      cyberdeckGlyph(
                         context,
-                        f,
-                        style: theme.textTheme.mono.copyWith(color: c.lineText),
+                        RawGlyph.upload,
+                        size: layered.iconSize ?? 24,
+                        color: cyberdeckRailColor(c),
                       ),
-                    ),
-                ],
-              ],
+                      const SizedBox(height: CyberdeckSpacing.small),
+                      cyberdeckText(
+                        context,
+                        title,
+                        caps: true,
+                        inherit: false,
+                        style: cyberdeckTextOf(
+                          cyberdeckLabelStyle(context, theme.textTheme.label),
+                          layered.textStyle,
+                        ),
+                      ),
+                      if (subtitle case final detail?) ...[
+                        const SizedBox(height: CyberdeckSpacing.tight),
+                        cyberdeckText(
+                          context,
+                          detail,
+                          style: theme.textTheme.secondary,
+                        ),
+                      ],
+                      const SizedBox(height: CyberdeckSpacing.regular),
+                      RawInputDecorator(
+                        errorText: errorText,
+                        isError: errorText != null,
+                        enabled: onPick != null,
+                        builder: (context, parts) => parts.control,
+                        child: CyberdeckValueError(
+                          error: wrong,
+                          child: CyberdeckButton(
+                            onPressed: onPick,
+                            child: buttonLabel,
+                          ),
+                        ),
+                      ),
+                      if (files.isNotEmpty) ...[
+                        const SizedBox(height: CyberdeckSpacing.medium),
+                        for (final f in files)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: CyberdeckSpacing.tight,
+                            ),
+                            child: cyberdeckText(
+                              context,
+                              f,
+                              style: theme.textTheme.mono.copyWith(
+                                color: c.lineText,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
+      message: errorText == null
+          ? null
+          : ExcludeSemantics(
+              child: CyberdeckFieldMessage(errorText: errorText),
+            ),
     );
   }
 }

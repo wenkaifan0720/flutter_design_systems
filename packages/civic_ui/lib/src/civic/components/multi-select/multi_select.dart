@@ -152,7 +152,7 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
           controller: field.controller,
           focusNode: field.focusNode,
           hintText: hintText,
-          isError: errorText != null,
+          isError: errorText != null || RawInputDecorator.isErrorOf(context),
           enabled: enabled,
           textInputAction: TextInputAction.done,
           onEditingComplete: field.submit,

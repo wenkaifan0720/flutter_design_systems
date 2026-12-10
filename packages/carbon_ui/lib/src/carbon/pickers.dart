@@ -594,7 +594,10 @@ class CarbonDatePicker extends StatelessWidget {
             spoken: value == null ? null : words.formatFullDate(value!),
             hint: hintText,
             hintWidget: hint,
-            isError: errorText != null || error != null,
+            isError:
+                errorText != null ||
+                error != null ||
+                RawInputDecorator.isErrorOf(context),
             open: anchor.isOpen,
             // The field's own label names it; the hint only when it has none.
             semanticLabel: labelText == null && label == null
@@ -771,7 +774,10 @@ class CarbonDateRangePicker extends StatelessWidget {
                       '${words.formatFullDate(span.end)}',
             hint: hintText,
             hintWidget: hint,
-            isError: errorText != null || error != null,
+            isError:
+                errorText != null ||
+                error != null ||
+                RawInputDecorator.isErrorOf(context),
             open: anchor.isOpen,
             // The field's own label names it; the hint only when it has none.
             semanticLabel: labelText == null && label == null
@@ -894,7 +900,10 @@ class CarbonTimeField extends StatelessWidget {
     final enabled = onChanged != null;
     final layers = [style, theme.timeFieldStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
-    final wrong = errorText != null || error != null;
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     final figures = theme.textTheme.bodyCompact01.tabular.merge(rest.textStyle);
     return CarbonField(
       labelText: labelText,

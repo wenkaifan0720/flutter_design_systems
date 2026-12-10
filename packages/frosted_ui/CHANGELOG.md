@@ -1,3 +1,17 @@
+## 5.1.0
+
+- New `errorText` on `FrostedNumberField`, `FrostedTimePicker`, `FrostedDatePicker` and `FrostedDateRangePicker`,
+  drawn as a wrong field is: the message under the part in the over ink, and the danger's tint on its glass (the
+  number's well, the time's band, behind the month of days).
+- A `FrostedFormField` in error marks every part inside it: those four, the search field, the checkbox, the radio group
+  and the file upload too.
+- The node the keyboard reaches says it is invalid: each radio of a wrong group (its chosen dot printed in the over
+  ink), the upload's Choose button, the number's well and the time's wheels.
+- A tab or a navigation-bar destination held by a finger fades, as Frosted's pressables do; it drew nothing until lift.
+- By night the focus on a solid act shows: the light stays on its rim with a line of the page's dark just inside.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.1
 
 - Every part answers a pointer. Under one, a part's frost clears a little, as before, and now its rim catches half the

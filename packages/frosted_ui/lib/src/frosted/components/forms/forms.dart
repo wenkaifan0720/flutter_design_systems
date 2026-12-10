@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/error_field.dart';
 import '../../chrome_metrics.dart';
 import '../../editing.dart';
 import '../../glyphs.dart';
@@ -355,7 +356,8 @@ class _FrostedTextFieldState extends State<FrostedTextField>
     final style = layers
         .at({
           if (fieldFocus.hasFocus) WidgetState.focused,
-          if (fw.hasError) WidgetState.error,
+          if (fw.hasError || RawInputDecorator.isErrorOf(context))
+            WidgetState.error,
           if (!widget.enabled) WidgetState.disabled,
         })
         .resolveTextStyle(t.textTheme.bodyLarge.line(19.2));
@@ -427,7 +429,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
             child: FrostedWell(
               layers: layers,
               focused: fieldFocus.hasFocus,
-              error: fw.hasError,
+              error: fw.hasError || RawInputDecorator.isErrorOf(context),
               enabled: widget.enabled,
               padding: EdgeInsets.symmetric(
                 horizontal: FrostedChromeMetrics.fieldInset,
@@ -502,7 +504,8 @@ class _FrostedTextFieldState extends State<FrostedTextField>
                     // message under it says what is wrong.
                     else
                       _ErrorMarkSlot(
-                        shown: fw.hasError,
+                        shown:
+                            fw.hasError || RawInputDecorator.isErrorOf(context),
                         gap: FrostedSpacing.s8,
                         mark: _errorMark(t),
                       ),
@@ -1073,6 +1076,8 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
             : FrostedChromeMetrics.amountWell,
       ),
       child: FrostedWell(
+        // A form field round it in error.
+        error: RawInputDecorator.isErrorOf(context),
         layers: layers,
         radius: small
             ? t.corner(
@@ -1316,6 +1321,7 @@ class _SearchPill extends StatelessWidget {
     required this.child,
     this.clearing = false,
     this.focused = false,
+    this.error = false,
     this.style,
   });
 
@@ -1331,6 +1337,10 @@ class _SearchPill extends StatelessWidget {
   /// Whether the field holds focus: the edge takes the accent, as a
   /// well's does.
   final bool focused;
+
+  /// Whether a form field round it is in error: the glass takes the
+  /// danger's tint, as a wrong well's does.
+  final bool error;
   final Widget child;
 
   @override
@@ -1348,6 +1358,7 @@ class _SearchPill extends StatelessWidget {
     // alignment.
     final s = FrostedStyleLayers(style, const FrostedStyle(), {
       if (focused) WidgetState.focused,
+      if (error) WidgetState.error,
     }, t);
     final room = s.constraintsOr(FrostedChromeMetrics.search);
     final height = math.max(
@@ -1381,6 +1392,7 @@ class _SearchPill extends StatelessWidget {
             // night glass's rim; holding focus the glass lights up as every
             // part's does (FrostedFocusRing, round the pill below). Never a dark
             // line.
+            overlayColor: s.overlay ?? (error ? t.colorScheme.overTint : null),
             sheen: t.isDark ? t.glass.rim : null,
             ring: s.side != null
                 ? null
@@ -1609,6 +1621,8 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
       typed: typed,
       clearing: typed,
       focused: fieldFocus.hasFocus,
+      // A form field round it in error.
+      error: RawInputDecorator.isErrorOf(context),
       // As tall as the pill, so the line's room reaches its top and bottom.
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -1981,6 +1995,7 @@ class FrostedNumberField extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.errorText,
     super.key,
   }) : assert(
          labelText != null || label != null,
@@ -2007,6 +2022,11 @@ class FrostedNumberField extends StatelessWidget {
 
   /// {@macro frosted.autofocus}
   final bool autofocus;
+
+  /// What is wrong with the number, said and drawn under it in the over text
+  /// colour; null when nothing is. A FrostedFormField round it in error
+  /// marks it as well.
+  final String? errorText;
 
   /// What the rounds and the well are named by (the budget).
   final String? labelText;
@@ -2047,7 +2067,13 @@ class FrostedNumberField extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => frostedErrorField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    builder: (context, _) => _stepper(context),
+  );
+
+  Widget _stepper(BuildContext context) {
     final t = context.frostedTheme;
     final live = onChanged != null;
     final words = unit?.call(value);
@@ -2158,6 +2184,7 @@ class FrostedNumberField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
@@ -2598,7 +2625,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
             constraints: layers.constraintsOr(FrostedChromeMetrics.field),
             child: FrostedWell(
               layers: layers,
-              error: fw.hasError,
+              error: fw.hasError || RawInputDecorator.isErrorOf(context),
               enabled: change != null,
               padding: const EdgeInsets.symmetric(
                 horizontal: FrostedChromeMetrics.fieldInset,
@@ -2811,7 +2838,7 @@ class FrostedDateField extends StatelessWidget {
         constraints: layers.constraintsOr(FrostedChromeMetrics.field),
         child: FrostedWell(
           layers: layers,
-          error: fw.hasError,
+          error: fw.hasError || RawInputDecorator.isErrorOf(context),
           enabled: change != null,
           padding: const EdgeInsets.symmetric(
             horizontal: FrostedChromeMetrics.fieldInset,
@@ -2854,7 +2881,7 @@ class FrostedDateField extends StatelessWidget {
               // Wrong, the mark takes the calendar's place, crossing to it.
               AnimatedSwitcher(
                 duration: FrostedMotion.of(context).fast,
-                child: fw.hasError
+                child: fw.hasError || RawInputDecorator.isErrorOf(context)
                     ? KeyedSubtree(
                         key: const ValueKey<bool>(true),
                         child: _errorMark(t),

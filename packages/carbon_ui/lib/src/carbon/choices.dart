@@ -13,6 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'icons.dart';
 import 'parts/choice_faces.dart';
 import 'parts/group_radio.dart';
 import 'parts/hand_clip.dart';
@@ -126,6 +127,8 @@ class CarbonCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
@@ -144,7 +147,7 @@ class CarbonCheckbox extends StatelessWidget {
       focusNode: focusNode,
       checked: value ?? false,
       mixed: value == null,
-      isError: isError,
+      isError: wrong,
       semanticLabel: semanticLabel,
       builder: (context, states, _) {
         final given = {...states, if (value != false) WidgetState.selected};
@@ -165,7 +168,7 @@ class CarbonCheckbox extends StatelessWidget {
                 ? null
                 : off
                 ? c.iconDisabled
-                : isError
+                : wrong
                 ? c.supportError
                 : c.iconPrimary,
             overlayColor: layered.overlayColor?.resolve(given),
@@ -277,15 +280,15 @@ Widget _carbonFieldset(
   required double legendGap,
   required Widget child,
 }) {
-  if (legendText == null && helperText == null && errorText == null) {
-    return child;
-  }
+  // The same widgets stand with words and without, so a radio keeps its
+  // focus as an error comes and goes.
+  final bare = legendText == null && helperText == null && errorText == null;
   final theme = CarbonTheme.of(context);
   final c = theme.colors;
   final small = theme.textTheme.helperText01;
   return Semantics(
-    container: true,
-    explicitChildNodes: true,
+    container: !bare,
+    explicitChildNodes: !bare,
     label: legendText,
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -303,11 +306,29 @@ Widget _carbonFieldset(
           SizedBox(height: legendGap),
         ],
         child,
-        if (errorText != null) ...[
+        // Off, the group shows no error, its help instead (Carbon's).
+        if (errorText != null && enabled) ...[
           const SizedBox(height: 6),
           Semantics(
             liveRegion: true,
-            child: Text(errorText, style: small.copyWith(color: c.textError)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Carbon's `__invalid-icon`: WarningFilled before the words.
+                CarbonIcon(
+                  CarbonIcons.warningFilled,
+                  size: 16,
+                  color: c.supportError,
+                ),
+                const SizedBox(width: CarbonSpacing.spacing03),
+                Flexible(
+                  child: Text(
+                    errorText,
+                    style: small.copyWith(color: c.textError),
+                  ),
+                ),
+              ],
+            ),
           ),
         ] else if (helperText != null) ...[
           const SizedBox(height: 6),
@@ -474,14 +495,21 @@ class CarbonRadioGroup<T> extends StatelessWidget {
     final c = theme.colors;
     final change = onChanged;
     final layers = [style, theme.radioStyle];
+    // In error, every circle takes `support-error` (Carbon's
+    // `.cds--radio-button-group--invalid`); off, none does.
+    final wrong =
+        (errorText != null || RawInputDecorator.isErrorOf(context)) &&
+        change != null;
     final rows = [
       for (final option in options)
         CarbonGroupRadio<T>(
           key: ObjectKey(option),
+          isError: wrong,
           value: option,
           enabled: change != null && (isEnabled?.call(option) ?? true),
           label: labelOf(option),
-          builder: (context, states) {
+          builder: (context, given) {
+            final states = {...given, if (wrong) WidgetState.error};
             final off = states.contains(WidgetState.disabled);
             final secondary = secondaryOf?.call(option);
             final layered = RawStyleOf(layers, states);

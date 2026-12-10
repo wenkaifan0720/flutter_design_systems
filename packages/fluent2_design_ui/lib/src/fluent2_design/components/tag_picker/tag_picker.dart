@@ -279,6 +279,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
         label: name,
         expanded: field.isOpen,
         child: Fluent2FieldEditor(
+          isError: widget.invalid || (scope?.invalid ?? false),
           autofocus: widget.autofocus,
           controller: field.controller,
           focusNode: field.focusNode,

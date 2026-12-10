@@ -188,7 +188,8 @@ class _CivicRatingState extends State<CivicRating> {
           item: item,
           styles: [widget.style, t.ratingStyle],
           live: live || widget.readOnly,
-          error: widget.errorText != null,
+          error:
+              widget.errorText != null || RawInputDecorator.isErrorOf(context),
           focused: shown && live && item.index == at,
         ),
       ),

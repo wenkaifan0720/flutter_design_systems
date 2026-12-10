@@ -11,6 +11,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+
+import 'parts/value_error.dart';
+
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/geometry.dart';
@@ -451,7 +454,7 @@ class ComicPressable extends StatelessWidget {
     final holds = onPressed != null || onLongPress != null;
     final live = holds && !busy;
     final tap = onPressed;
-    final press = RawButton(
+    return RawButton(
       onPressed: live && tap != null
           ? () {
               HapticFeedback.selectionClick();
@@ -461,7 +464,9 @@ class ComicPressable extends StatelessWidget {
       onLongPress: live ? onLongPress : null,
       enabled: holds,
       selected: selected ?? checked ?? toggled ?? false,
-      isError: error,
+      // Says it is invalid itself, in the same widgets in error and out of
+      // it, so the part keeps its focus as an error comes and goes.
+      isError: error || ComicValueError.of(context),
       statesController: statesController,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -507,14 +512,6 @@ class ComicPressable extends StatelessWidget {
         child: child,
       ),
     );
-    return error
-        ? MergeSemantics(
-            child: Semantics(
-              validationResult: SemanticsValidationResult.invalid,
-              child: press,
-            ),
-          )
-        : press;
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/error_field.dart';
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
 import '../../parts/dim.dart';
@@ -181,6 +182,7 @@ class FrostedDateRangePicker extends StatefulWidget {
     this.currentDate,
     this.months = 2,
     this.style,
+    this.errorText,
     super.key,
   });
 
@@ -203,6 +205,11 @@ class FrostedDateRangePicker extends StatefulWidget {
   /// How many months stand side by side (one on a narrow page).
   final int months;
 
+  /// What is wrong with the dates chosen, said and drawn under it in the over text
+  /// colour; null when nothing is. A FrostedFormField round it in error
+  /// marks it as well.
+  final String? errorText;
+
   /// This part's style, over the theme's `components.calendar`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
   ///
@@ -217,6 +224,7 @@ class FrostedDateRangePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties.add(
       DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
@@ -281,7 +289,14 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
     child: _buildPart(context),
   );
 
-  Widget _buildPart(BuildContext context) => LayoutBuilder(
+  Widget _buildPart(BuildContext context) => frostedErrorField(
+    errorText: widget.errorText,
+    enabled: widget.onChanged != null,
+    builder: (context, wrong) =>
+        frostedTintBehind(context, shown: wrong, child: _months(context)),
+  );
+
+  Widget _months(BuildContext context) => LayoutBuilder(
     builder: (context, box) => _FrostedMonths(
       controller: _controller,
       months: box.maxWidth < 560 ? 1 : widget.months,

@@ -136,6 +136,9 @@ class CivicFieldset extends StatelessWidget {
       labelText: said.label,
       helperText: said.helper,
       errorText: said.error,
+      // The fields inside say for themselves which of them is wrong (a date
+      // input names its wrong boxes): the fieldset's error stops at it.
+      errorMarksInside: false,
       builder: (context, parts) => CivicFieldFrame(
         parts: civicFieldSlots(
           context,

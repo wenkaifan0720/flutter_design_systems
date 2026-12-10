@@ -92,9 +92,11 @@ class CarbonField extends StatelessWidget {
   final bool? mergeSemantics;
 
   // What is wrong in words: [errorText], else [error]'s ('' when it says
-  // none).
-  String? get _wrong =>
-      errorText ?? (error == null ? null : carbonTextOf(error) ?? '');
+  // none). None while it is off: Carbon drops the invalid state from a
+  // control that is off (`useNormalizedInputProps`), its help showing.
+  String? get _wrong => !enabled
+      ? null
+      : errorText ?? (error == null ? null : carbonTextOf(error) ?? '');
 
   @override
   Widget build(BuildContext context) => RawInputDecorator(
@@ -113,7 +115,7 @@ class CarbonField extends StatelessWidget {
       final small = theme.textTheme.helperText01.copyWith(
         color: parts.enabled ? c.textHelper : c.textDisabled,
       );
-      final shownError = error ?? parts.error;
+      final shownError = enabled ? error ?? parts.error : null;
       final shownHelper = helper ?? parts.helper;
       final labelStyle = theme.textTheme.label01.copyWith(
         color: parts.enabled ? c.textSecondary : c.textDisabled,
@@ -442,7 +444,12 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
   ) {
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final wrong = errorText != null || widget.error != null;
+    // Off, it shows no error (Carbon's).
+    final wrong =
+        widget.enabled &&
+        (errorText != null ||
+            widget.error != null ||
+            RawInputDecorator.isErrorOf(context));
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (_focus.hasFocus) WidgetState.focused,

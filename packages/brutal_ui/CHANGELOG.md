@@ -1,3 +1,14 @@
+## 5.1.0
+
+- Every part that takes input shows an error: a part in a `BrutalFormField` in error draws its rule red as a text
+  field does (text, password, search and group fields, the code field, select, combobox, tag input, date and range
+  pickers, stepper, time picker, checkbox, each radio and the file box), and its control says it is invalid. New, all
+  optional: `errorText` on `BrutalStepper`, `BrutalTimePicker` and `BrutalFileDrop`, shown under the part.
+- A part keeps the keyboard's focus as its error comes.
+- A finger held on a tag's cross turns its cell over, as every Brutal press does; it drew nothing while held.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.1
 
 - Every part answers a resting mouse pointer. A part on a hard shadow (a button, a framed icon button, a slider's

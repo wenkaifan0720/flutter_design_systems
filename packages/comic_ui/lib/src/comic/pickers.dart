@@ -27,6 +27,7 @@ import 'knobs.dart' show ComicSpace;
 import 'parts/style_guard.dart';
 import 'parts/corners.dart';
 import 'parts/glyph.dart';
+import 'parts/field_error.dart';
 
 DateTime _day(DateTime day) => DateTime(day.year, day.month, day.day);
 
@@ -43,6 +44,7 @@ class ComicDatePicker extends StatefulWidget {
     this.style,
     this.value,
     this.onChanged,
+    this.errorText,
     this.firstDate,
     this.lastDate,
     this.currentDate,
@@ -65,6 +67,11 @@ class ComicDatePicker extends StatefulWidget {
 
   /// Selects a date; absent disables selection.
   final ValueChanged<DateTime>? onChanged;
+
+  /// What is wrong, under the month, as a text field shows it: its month takes the danger
+  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
+  /// the same with its own error.
+  final String? errorText;
 
   /// Earliest allowed date, inclusive.
   final DateTime? firstDate;
@@ -112,6 +119,7 @@ class ComicDatePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
       ..add(
@@ -263,7 +271,15 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => comicErrorField(
+    errorText: widget.errorText,
+    enabled: widget.onChanged != null,
+    ownSize: true,
+    mergeSemantics: false,
+    child: Builder(builder: _picker),
+  );
+
+  Widget _picker(BuildContext context) {
     assert(
       widget.firstDate == null ||
           widget.lastDate == null ||
@@ -288,11 +304,21 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           DateTime(widget.lastDate!.year, widget.lastDate!.month),
         );
     // The month's rules, laid once where two days meet (see [_DayRules]).
+    final wrong = comicFieldInError(context);
     final rest = comicStyleOf(
       [widget.style, t.components.datePickerStyle],
-      {if (widget.onChanged == null) WidgetState.disabled},
+      {
+        if (widget.onChanged == null) WidgetState.disabled,
+        if (wrong) WidgetState.error,
+      },
     );
-    final rule = comicBorderSide(t, rest, t.colors.divider, 1);
+    // In error the month's rules take the danger tone, as a field's rim does.
+    final rule = comicBorderSide(
+      t,
+      rest,
+      wrong ? t.colors.tones.danger : t.colors.divider,
+      1,
+    );
     Widget cell(int day) {
       final date = DateTime(_month.year, _month.month, day),
           selected = widget.value != null && date == _day(widget.value!);
@@ -685,6 +711,7 @@ class ComicTimePicker extends StatelessWidget {
     this.style,
     this.value,
     this.onChanged,
+    this.errorText,
     this.minuteStep = 1,
     this.use24hFormat,
     this.hourLabel,
@@ -697,6 +724,11 @@ class ComicTimePicker extends StatelessWidget {
 
   /// Reports a new time.
   final ValueChanged<ComicTime>? onChanged;
+
+  /// What is wrong, under the wheels, as a text field shows it: its wheels takes the danger
+  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
+  /// the same with its own error.
+  final String? errorText;
 
   /// Minute increments; must divide 60.
   final int minuteStep;
@@ -722,7 +754,14 @@ class ComicTimePicker extends StatelessWidget {
   final ComicStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => comicErrorField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    ownSize: true,
+    child: Builder(builder: _picker),
+  );
+
+  Widget _picker(BuildContext context) {
     // The hour, minute and half of the day in the app's language: ui_core's words.
     final shared = RawWidgetsLocalizations.of(context),
         time = value ?? const ComicTime(0, 0),
@@ -867,6 +906,7 @@ class ComicTimePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(DiagnosticsProperty<ComicTime>('value', value, defaultValue: null))
       ..add(

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/corners.dart';
+import 'shared/error_rims.dart';
 import 'shared/pointed_well.dart';
 import 'shared/entry_parts.dart' show ClayFieldDecorator;
 import 'surface.dart';
@@ -421,7 +422,10 @@ class _ClayTextFieldState extends State<ClayTextField> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final focused = _focus.hasFocus;
-    final errorText = (widget.errorText != null || widget.error != null);
+    final errorText =
+        (widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context));
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
@@ -439,11 +443,15 @@ class _ClayTextFieldState extends State<ClayTextField> {
       color: layered.backgroundColor,
       radius: radius,
     );
-    face = face.copyWith(
+    face = clayErrorRims(
       // Off, the well fills nearly level with the ground.
-      shadeOpacity: widget.enabled ? null : face.shadeOpacity * 0.4,
-      focusColor: errorText ? c.danger : (layered.sideColor ?? c.focus),
-      focus: focused || errorText ? 1 : 0,
+      face.copyWith(
+        shadeOpacity: widget.enabled ? null : face.shadeOpacity * 0.4,
+      ),
+      c,
+      error: errorText,
+      focused: focused,
+      focusColor: layered.sideColor ?? c.focus,
     );
     face = clayStyledDecoration(face, theme, layered, RawCorner.medium);
     // The field's box: the control height, or the style's sizes.

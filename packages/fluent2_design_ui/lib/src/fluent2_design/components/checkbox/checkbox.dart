@@ -68,6 +68,7 @@ Size _boxOf(Fluent2StyleOf? look, double own) => look == null
 class _Indicator extends StatelessWidget {
   const _Indicator({
     required this.value,
+    this.invalid = false,
     required this.press,
     required this.shape,
     required this.size,
@@ -75,12 +76,21 @@ class _Indicator extends StatelessWidget {
   });
 
   final bool? value;
+
+  /// Whether the box's stroke takes the invalid red.
+  final bool invalid;
   final Fluent2Press press;
   final Fluent2CheckboxShape shape;
   final Fluent2CheckboxSize size;
 
   /// The style and checkbox theme in the box's states.
   final Fluent2StyleOf? look;
+
+  // An invalid box's stroke is the invalid input's red while it can be used.
+  Color _edge(Fluent2ThemeData t, Color stroke) =>
+      invalid && press != Fluent2Press.disabled
+      ? t.sharedColors.paletteRedBorder2
+      : stroke;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +138,7 @@ class _Indicator extends StatelessWidget {
       );
       ink = c.transparentBackground;
     }
-    return fluent2EasedColors([fill, stroke, ink], (context, inks) {
+    return fluent2EasedColors([fill, _edge(t, stroke), ink], (context, inks) {
       final [fill, stroke, ink] = inks;
       final circular = shape == Fluent2CheckboxShape.circular;
       final styled = look?.outline(
@@ -229,7 +239,7 @@ class _Indicator extends StatelessWidget {
           : w.controlStrongStrokeColorDisabled;
       ink = w.subtleFillColorTransparent;
     }
-    return fluent2EasedColors([fill, stroke, ink], (context, inks) {
+    return fluent2EasedColors([fill, _edge(t, stroke), ink], (context, inks) {
       final [fill, stroke, ink] = inks;
       final circular = shape == Fluent2CheckboxShape.circular;
       final styled = look?.outline(
@@ -309,6 +319,7 @@ class Fluent2Checkbox extends StatelessWidget {
     this.shape = Fluent2CheckboxShape.square,
     this.size = Fluent2CheckboxSize.medium,
     this.labelPosition = Fluent2LabelPosition.after,
+    this.invalid = false,
     this.style,
     this.focusNode,
     this.autofocus = false,
@@ -347,6 +358,11 @@ class Fluent2Checkbox extends StatelessWidget {
   /// (Fluent's checkbox has no other; above and below are refused).
   final Fluent2LabelPosition labelPosition;
 
+  /// Whether its value is wrong: the box's stroke turns red (`paletteRedBorder2`), as an
+  /// invalid input's does, and it says it is
+  /// invalid. A `Fluent2FormField` whose validation is an error does the same.
+  final bool invalid;
+
   /// This box's own look, slot by slot, over the checkbox theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -370,6 +386,7 @@ class Fluent2Checkbox extends StatelessWidget {
     final large = size == Fluent2CheckboxSize.large;
     final words = label;
     final before = labelPosition == Fluent2LabelPosition.before;
+    final wrong = invalid || RawInputDecorator.isErrorOf(context);
     // The press's node stands at the control's root, its one node.
     return MergeSemantics(
       child: RawTapTargetPadding(
@@ -388,6 +405,7 @@ class Fluent2Checkbox extends StatelessWidget {
           semanticLabel: semanticLabel ?? fluent2PlainText(words),
           checked: value ?? false,
           mixed: value == null,
+          isError: wrong,
           builder: (context, states) {
             final press = states.press;
             // On Windows the words are the first ink in every state
@@ -416,6 +434,7 @@ class Fluent2Checkbox extends StatelessWidget {
                     EdgeInsets.all(t.spacing.s),
                 child: _Indicator(
                   value: value,
+                  invalid: wrong,
                   press: press,
                   shape: shape,
                   size: size,
@@ -499,6 +518,7 @@ class Fluent2Checkbox extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
