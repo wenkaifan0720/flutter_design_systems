@@ -19,6 +19,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'entry.dart' show ClayFormField;
 import 'shared/error_rims.dart';
+import 'shared/own_size_field.dart';
 
 /// The ball a slider rolls: 28 across, in a slot a finger's height.
 const double _ball = 28;
@@ -902,7 +903,7 @@ class ClayFileDrop extends StatelessWidget {
             ),
           ),
         // The tray, its error under it.
-        ClayFormField(
+        clayOwnSizeField(
           errorText: errorText,
           enabled: enabled,
           child: Builder(

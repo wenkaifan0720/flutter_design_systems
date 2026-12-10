@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../chrome_metrics.dart';
 import '../theme.dart';
+import 'message_under.dart';
 import 'well.dart';
 
 /// A part with no well of its own (a month of days, a time's wheels, a
@@ -17,7 +19,19 @@ Widget frostedErrorField({
   isError: errorText != null,
   enabled: enabled,
   mergeSemantics: false,
-  builder: frostedFieldColumn,
+  // The part keeps the size and place it has alone; the message eases in
+  // under it, as under a field.
+  builder: (context, parts) => MessageUnder(
+    control: parts.control,
+    message: FrostedHintSlot(
+      gap: FrostedChromeMetrics.fieldLabelGap,
+      eased: true,
+      child: switch (parts.error) {
+        final error? => FrostedErrorText(child: error),
+        null => null,
+      },
+    ),
+  ),
   child: Builder(
     builder: (context) =>
         builder(context, RawInputDecorator.isErrorOf(context)),

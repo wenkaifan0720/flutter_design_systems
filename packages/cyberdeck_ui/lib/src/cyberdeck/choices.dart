@@ -778,9 +778,6 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
       errorText: errorText,
       enabled: change != null,
       mergeSemantics: false,
-      crossAxisAlignment: direction == Axis.vertical
-          ? CrossAxisAlignment.stretch
-          : CrossAxisAlignment.start,
       child: group,
     );
   }

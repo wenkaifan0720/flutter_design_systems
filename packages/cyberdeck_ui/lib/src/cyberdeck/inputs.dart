@@ -1969,7 +1969,6 @@ class CyberdeckFileUpload extends StatelessWidget {
     return cyberdeckErrorField(
       errorText: errorText,
       enabled: onPick != null,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       child: Builder(
         builder: (context) {
           final wrong = RawInputDecorator.isErrorOf(context);
