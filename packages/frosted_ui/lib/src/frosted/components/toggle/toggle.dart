@@ -90,7 +90,8 @@ class FrostedToggleGroup<T> extends StatelessWidget {
     // Large text grows the plates by its extra line (200% cut the words).
     final height = frostedGrownHeight(
       context,
-      t.density.height(FrostedChromeMetrics.segmentHeight),
+      t.controlHeights.atDensity(t.density).medium -
+          2 * FrostedChromeMetrics.segmentsInset,
       t.textTheme.labelSmall,
     );
     const inset = FrostedChromeMetrics.segmentsInset;
@@ -459,7 +460,7 @@ class FrostedSplitButton extends StatelessWidget {
     final t = context.frostedTheme;
     final height = frostedGrownHeight(
       context,
-      t.density.height(FrostedChromeMetrics.buttonHeight),
+      t.controlHeights.atDensity(t.density).medium,
       t.textTheme.labelLarge,
     );
     final radius = Radius.circular(height / 2);

@@ -772,7 +772,7 @@ class _MenuRow extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: math.max(
-                  FrostedChromeMetrics.menuItem,
+                  t.controlHeights.atDensity(t.density).medium,
                   FrostedBreakpoints.hitTargetOf(context),
                 ),
               ),

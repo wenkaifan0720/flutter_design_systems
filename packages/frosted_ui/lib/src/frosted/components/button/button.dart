@@ -183,19 +183,19 @@ class FrostedButton extends StatelessWidget {
       const <WidgetState>{},
       t,
     );
+    final steps = t.controlHeights.atDensity(t.density);
     // Large text grows the pill by its words' extra line: at 200% the words
     // filled a 44 pill to its rim. A style's size sets the pill's height
     // (FrostedStyleLayers.heightOr).
     final height = frostedGrownHeight(
       context,
+      // The theme's scale at its density: small, medium or large.
       layers.heightOr(
-        t.density.height(
-          small
-              ? FrostedChromeMetrics.buttonSmallHeight
-              : wide
-              ? FrostedChromeMetrics.buttonWideHeight
-              : FrostedChromeMetrics.buttonHeight,
-        ),
+        small
+            ? steps.small
+            : wide
+            ? steps.large
+            : steps.medium,
       ),
       t.textTheme.labelLarge.at(
         small

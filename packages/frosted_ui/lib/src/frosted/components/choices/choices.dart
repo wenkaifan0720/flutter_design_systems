@@ -588,7 +588,7 @@ class FrostedChip extends StatelessWidget {
     // 200% the words would fill a 32 pill to its rim.
     final h = frostedGrownHeight(
       context,
-      layers.heightOr(t.density.height(FrostedChromeMetrics.filterChip)),
+      layers.heightOr(t.controlHeights.atDensity(t.density).small),
       t.textTheme.labelSmall,
     );
     Widget draw(Set<WidgetState> states) {

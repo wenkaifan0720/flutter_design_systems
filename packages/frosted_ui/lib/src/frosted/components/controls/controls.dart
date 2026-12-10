@@ -178,7 +178,7 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
     // line, so they never fill it to the rim.
     final height = frostedGrownHeight(
       context,
-      FrostedChromeMetrics.filterChip,
+      t.controlHeights.atDensity(t.density).small,
       t.textTheme.labelSmall,
     );
     Widget chip(FrostedFilterOption<T> item) {
@@ -400,8 +400,9 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
   /// What a screen reader calls the control (Range, When, Split).
   final String label;
 
-  /// Whether the pill is a form field: its segments 36 tall, and the pill
-  /// takes the field's width at every size, as a form's other fields do.
+  /// Whether the pill is a form field: the pill takes the field's width at
+  /// every size, as a form's other fields do (it stands as tall either way:
+  /// the theme's medium control height, [FrostedControlHeights]).
   /// The segments share it equally while each label fits its share, else
   /// each gets its label's width and an equal share of the rest; the
   /// choices stack when their labels need more space. Without it the pill
@@ -417,7 +418,8 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
   /// (selected for the chosen one), foreground, edge or side, overlay,
   /// shape (the strip takes it, the segments and the chosen plate running
   /// concentric inside), padding, size (fixedSize,
-  /// else minimumSize sets each segment's height, 28 by default, and least
+  /// else minimumSize sets each segment's height, by default the theme's
+  /// medium control height less the strip's inset, and least
   /// width; maximumSize caps the height) and text style, each per state.
   ///
   /// ```dart
@@ -461,12 +463,11 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
     );
     final height = frostedGrownHeight(
       context,
+      // The strip stands at the theme's medium height, filled or not; each
+      // segment inside it its inset less.
       layers.heightOr(
-        t.density.height(
-          fill
-              ? FrostedChromeMetrics.segmentFillHeight
-              : FrostedChromeMetrics.segmentHeight,
-        ),
+        t.controlHeights.atDensity(t.density).medium -
+            2 * FrostedChromeMetrics.segmentsInset,
       ),
       base,
     );

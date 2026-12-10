@@ -87,7 +87,7 @@ class FrostedButtonGroup extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
-    const h = FrostedChromeMetrics.buttonHeight;
+    final h = t.controlHeights.atDensity(t.density).medium;
     // An app's outline for the group: a chosen item's plate runs concentric
     // inside it, the group's side less (it pushes the items in); nothing
     // given, the look's pill.
@@ -115,7 +115,7 @@ class FrostedButtonGroup extends StatelessWidget {
       final ink = t.colorScheme.textPrimary;
       Widget face = Container(
         height: h,
-        constraints: const BoxConstraints(minWidth: h),
+        constraints: BoxConstraints(minWidth: h),
         padding: EdgeInsets.symmetric(
           horizontal: item.showLabel ? FrostedSpacing.s14 : FrostedSpacing.s10,
         ),

@@ -669,8 +669,8 @@ class _FrostedMultiSelectState<T extends Object>
             FrostedBreakpoints.hitTargetOf(context) - tag,
           );
           return ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: FrostedChromeMetrics.field,
+            constraints: BoxConstraints(
+              minHeight: t.controlHeights.atDensity(t.density).medium,
             ),
             child: FrostedWell(
               focused: _focus.hasFocus,

@@ -5,6 +5,8 @@
 
 import 'package:flutter/widgets.dart' show Color, EdgeInsets, Size;
 
+import 'knobs.dart' show FrostedControlHeights;
+
 /// The bars, bands and parts of Frosted's chrome, in points.
 abstract final class FrostedChromeMetrics {
   /// The highlighted hairline round a pane of light glass: white at 85%.
@@ -81,7 +83,8 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the desktop crumb and the title under it.
   static const double crumbTitleGap = 6;
 
-  /// A round button across.
+  /// The composer's round buttons across. An icon button stands at a step
+  /// of the theme's [FrostedControlHeights] instead ([FrostedIconButtonSize]).
   static const double roundButton = 40;
 
   /// A small round button across.
@@ -312,7 +315,9 @@ abstract final class FrostedChromeMetrics {
 
   // --- buttons ------------------------------------------------------------------
 
-  /// A button's height.
+  /// A button's height at standard density: the medium control height
+  /// ([FrostedControlHeights.medium]), which a button reads at the theme's
+  /// density.
   static const double buttonHeight = 44;
 
   /// A button's space at its sides.
@@ -324,7 +329,8 @@ abstract final class FrostedChromeMetrics {
   /// A button's glyph.
   static const double buttonGlyph = 18;
 
-  /// A small button's height.
+  /// A small button's height at standard density: the small control height
+  /// ([FrostedControlHeights.small]).
   static const double buttonSmallHeight = 32;
 
   /// A small button's space at its sides.
@@ -339,7 +345,8 @@ abstract final class FrostedChromeMetrics {
   /// A small button's word.
   static const double buttonSmallFontSize = 12;
 
-  /// A wide button's height, across its line.
+  /// A wide button's height, across its line, at standard density: the
+  /// large control height ([FrostedControlHeights.large]).
   static const double buttonWideHeight = 48;
 
   /// A wide button's word.
@@ -554,7 +561,8 @@ abstract final class FrostedChromeMetrics {
   /// The space under a menu's head.
   static const double menuHeadBottom = 6;
 
-  /// A menu item's height.
+  /// A menu row's least height; the row stands at the theme's medium control
+  /// height ([FrostedControlHeights.medium]) where that is taller.
   static const double menuItem = 40;
 
   /// A menu item's space at its sides.
@@ -707,7 +715,14 @@ abstract final class FrostedChromeMetrics {
   /// The gap between the segmented control's segments.
   static const double segmentsGap = 2;
 
-  /// A segment's height.
+  /// A segment's height before 5.2.0. A segmented control now stands at the
+  /// theme's medium control height ([FrostedControlHeights]), each segment
+  /// its strip's inset less.
+  @Deprecated(
+    'A segmented control stands at FrostedThemeData.controlHeights.medium, '
+    'each segment segmentsInset less on either side. '
+    'This feature was deprecated after frosted_ui 5.1.0.',
+  )
   static const double segmentHeight = 28;
 
   /// A segment's least width.
@@ -716,7 +731,14 @@ abstract final class FrostedChromeMetrics {
   /// A segment's space at its sides.
   static const double segmentInset = 10;
 
-  /// A segment's height where the control fills a field's line, its word 14.
+  /// A segment's height where the control filled a field's line, before
+  /// 5.2.0. A filled control now stands as tall as any other, at the theme's
+  /// medium control height ([FrostedControlHeights]).
+  @Deprecated(
+    'A filled segmented control stands at FrostedThemeData.controlHeights.medium, '
+    'each segment segmentsInset less on either side. '
+    'This feature was deprecated after frosted_ui 5.1.0.',
+  )
   static const double segmentFillHeight = 38;
 
   /// A swatch across.
@@ -1763,7 +1785,9 @@ abstract final class FrostedChromeMetrics {
 
   // --- controls ----------------------------------------------------------------------
 
-  /// The search field's height.
+  /// The search field's height at standard density: the medium control
+  /// height ([FrostedControlHeights.medium]), which the field reads at the
+  /// theme's density.
   static const double search = 44;
 
   /// The search field's space at its sides.
@@ -1784,7 +1808,9 @@ abstract final class FrostedChromeMetrics {
   /// How far the search field's clear is pulled into its end.
   static const double searchClearPull = 6;
 
-  /// A filter chip's height.
+  /// A filter chip's height at standard density: the small control height
+  /// ([FrostedControlHeights.small]), which the chip reads at the theme's
+  /// density.
   static const double filterChip = 32;
 
   /// A filter chip's space at its sides.
@@ -1824,8 +1850,10 @@ abstract final class FrostedChromeMetrics {
   /// The gap between a field's label and its well.
   static const double fieldLabelGap = 8;
 
-  /// A field's well's height.
-  static const double field = 48;
+  /// A field's well's height at standard density: the medium control height
+  /// ([FrostedControlHeights.medium]), which every field reads at the
+  /// theme's density. 48 before 5.2.0.
+  static const double field = 44;
 
   /// A field's well's space at its sides.
   static const double fieldInset = 14;

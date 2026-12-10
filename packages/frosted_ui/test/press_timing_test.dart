@@ -3,7 +3,6 @@
 // and rises back over FrostedMotion.base (200 ms). FrostedMotion.still cuts
 // both. The check and the switch, which fade under a finger, land and ease
 // the same way.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';

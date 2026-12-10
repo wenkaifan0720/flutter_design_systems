@@ -3,7 +3,6 @@
 // words and its control together, nothing in it dimmed twice and none of its
 // words at full ink. Live, all of it stands at full strength.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';

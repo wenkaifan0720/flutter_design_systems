@@ -369,7 +369,9 @@ class _FrostedTextFieldState extends State<FrostedTextField>
     final line =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.2);
-    final room = layers.constraintsOr(FrostedChromeMetrics.field);
+    final room = layers.constraintsOr(
+      t.controlHeights.atDensity(t.density).medium,
+    );
     final over = multi
         ? ((room.minHeight - line) / 2).clamp(0.0, double.infinity)
         : 0.0;
@@ -1360,7 +1362,7 @@ class _SearchPill extends StatelessWidget {
       if (focused) WidgetState.focused,
       if (error) WidgetState.error,
     }, t);
-    final room = s.constraintsOr(FrostedChromeMetrics.search);
+    final room = s.constraintsOr(t.controlHeights.atDensity(t.density).medium);
     final height = math.max(
       room.minHeight,
       FrostedBreakpoints.touchTargetOf(context),
@@ -2629,7 +2631,9 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
           value: frostedPlainText(chosen?.label),
           radius: t.corner(RawCorner.medium, FrostedCorners.r12),
           child: ConstrainedBox(
-            constraints: layers.constraintsOr(FrostedChromeMetrics.field),
+            constraints: layers.constraintsOr(
+              t.controlHeights.atDensity(t.density).medium,
+            ),
             child: FrostedWell(
               layers: layers,
               error: fw.hasError || RawInputDecorator.isErrorOf(context),
@@ -2842,7 +2846,9 @@ class FrostedDateField extends StatelessWidget {
       value: day == null ? null : words.shortDate(day),
       radius: t.corner(RawCorner.medium, FrostedCorners.r12),
       child: ConstrainedBox(
-        constraints: layers.constraintsOr(FrostedChromeMetrics.field),
+        constraints: layers.constraintsOr(
+          t.controlHeights.atDensity(t.density).medium,
+        ),
         child: FrostedWell(
           layers: layers,
           error: fw.hasError || RawInputDecorator.isErrorOf(context),

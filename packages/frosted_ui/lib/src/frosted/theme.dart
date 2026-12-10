@@ -1826,6 +1826,7 @@ class FrostedThemeData with Diagnosticable {
     this.thickness = FrostedGlassThickness.regular,
     this.grain = FrostedGrain.none,
     this.rim = FrostedRim.look,
+    this.controlHeights = FrostedControlHeights.look,
   });
 
   /// A theme from every value by name, as the presets and the token rules set
@@ -2743,6 +2744,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedGlassThickness? thickness,
     FrostedGrain? grain,
     FrostedRim? rim,
+    FrostedControlHeights? controlHeights,
   }) => _preset('opal', brightness).copyWith(
     id: id,
     colorScheme: colorScheme,
@@ -2771,6 +2773,7 @@ class FrostedThemeData with Diagnosticable {
     thickness: thickness,
     grain: grain,
     rim: rim,
+    controlHeights: controlHeights,
   );
 
   /// Opal, the default: the look as it was drawn, a pale canvas under
@@ -3381,6 +3384,12 @@ class FrostedThemeData with Diagnosticable {
   // The knobs: each the look's own unless the app sets it, as Material's
   // ThemeData carries its shape, density and component themes.
 
+  /// The heights the controls stand at, one scale for all of them
+  /// ([FrostedControlHeights]: 32, 44 and 48 at standard density); [density]
+  /// moves every step together. Read a control's height through
+  /// `controlHeights.atDensity(density)`.
+  final FrostedControlHeights controlHeights;
+
   /// How compact the controls stand; the touch target never shrinks. Unset,
   /// it follows the platform ([FrostedDensity.adaptivePlatformDensity]:
   /// compact on macOS, Windows and Linux, standard on touch).
@@ -3818,6 +3827,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedGlassThickness? thickness,
     FrostedGrain? grain,
     FrostedRim? rim,
+    FrostedControlHeights? controlHeights,
   }) {
     final (fromText, fromDisplay) = (this.typeface, this.displayTypeface);
     final (toText, toDisplay) = (
@@ -3872,6 +3882,7 @@ class FrostedThemeData with Diagnosticable {
       thickness: thickness ?? this.thickness,
       grain: grain ?? this.grain,
       rim: rim ?? this.rim,
+      controlHeights: controlHeights ?? this.controlHeights,
     );
   }
 
@@ -3933,6 +3944,11 @@ class FrostedThemeData with Diagnosticable {
       thickness: t < .5 ? a.thickness : b.thickness,
       grain: FrostedGrain.lerp(a.grain, b.grain, t),
       rim: FrostedRim.lerp(a.rim, b.rim, t),
+      controlHeights: FrostedControlHeights.lerp(
+        a.controlHeights,
+        b.controlHeights,
+        t,
+      ),
     );
   }
 
@@ -3965,6 +3981,7 @@ class FrostedThemeData with Diagnosticable {
     thickness,
     grain,
     rim,
+    controlHeights,
   ];
 
   @override
@@ -4034,6 +4051,13 @@ class FrostedThemeData with Diagnosticable {
       ..add(EnumProperty<FrostedGlassThickness>('thickness', thickness))
       ..add(DiagnosticsProperty<FrostedGrain>('grain', grain))
       ..add(DiagnosticsProperty<FrostedRim>('rim', rim))
+      ..add(
+        DiagnosticsProperty<FrostedControlHeights>(
+          'controlHeights',
+          controlHeights,
+          defaultValue: FrostedControlHeights.look,
+        ),
+      )
       ..add(
         DiagnosticsProperty<FrostedComponentThemes>('components', components),
       )

@@ -332,15 +332,10 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
         : t.textTheme.labelLarge;
     // Grown with large text as a button is (else at 200% Delete stands
     // shorter than Keep beside it).
-    final height = frostedGrownHeight(
-      context,
-      t.density.height(
-        wide
-            ? FrostedChromeMetrics.buttonWideHeight
-            : FrostedChromeMetrics.buttonHeight,
-      ),
-      style,
-    );
+    final height = frostedGrownHeight(context, switch (t.controlHeights
+        .atDensity(t.density)) {
+      final steps => wide ? steps.large : steps.medium,
+    }, style);
     final face = SizedBox(
       height: height,
       width: expand ? double.infinity : null,

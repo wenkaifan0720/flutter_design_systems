@@ -476,8 +476,10 @@ class FrostedCommand extends StatelessWidget {
       // At least the field's height, growing with larger text; the line
       // stands on its centre by the row's alignment.
       fieldBuilder: (context, field) => ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: FrostedChromeMetrics.field,
+        constraints: BoxConstraints(
+          minHeight: context.frostedTheme.controlHeights
+              .atDensity(context.frostedTheme.density)
+              .medium,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
