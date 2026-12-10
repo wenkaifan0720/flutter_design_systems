@@ -49,6 +49,14 @@ a.skip:focus { top: 8px; }
 .mark i:nth-child(3) { top: 2px; background: #dce7cc; }
 .mast-divider { height: 22px; border-left: 1px solid var(--line); }
 .repo-link { color: var(--muted); font-size: 13px; margin-left: auto; }
+/* Screen reader mode: every preview builds its accessibility tree up front (navigation.js). Last in the header, so
+   on a phone it wraps to a row of its own, in the order Tab reaches it. */
+.reader-mode {
+  min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px;
+  font-size: 13px; color: var(--muted); white-space: nowrap;
+}
+.reader-mode:hover { color: var(--ink); border-color: #c4c8ba; }
+.reader-mode[aria-pressed=true] { background: var(--tint); border-color: #b5c6aa; color: #2c482e; font-weight: 600; }
 .repo-link:hover, .api:hover, .open-preview:hover { text-decoration: underline; }
 .browse { display: none; }
 .layout { display: grid; grid-template-columns: clamp(210px, 18vw, 278px) minmax(0,1fr); min-height: calc(100vh - 68px); max-width: 1800px; margin: 0 auto; }
@@ -135,10 +143,11 @@ dd code { overflow-wrap: anywhere; }
 .behaviour li { margin-block: 9px; }
 .behaviour a { font-size: 13px; }
 @media(max-width: 760px) {
-  .mast { min-height: 57px; padding-inline: 16px; gap: 12px; }
+  .mast { min-height: 57px; padding-inline: 16px; gap: 12px; flex-wrap: wrap; row-gap: 0; }
   .mast-divider { display: none; }
   .brand { font-size: 14px; gap: 6px; white-space: nowrap; }
   .repo-link { font-size: 12px; white-space: nowrap; }
+  .reader-mode { font-size: 12px; padding: 4px 8px; margin: 0 0 10px auto; }
   .browse { display: inline-block; border: 1px solid var(--line); }
   .layout { display: block; }
   #sidebar { display: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 18px; }

@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart' show RawTapTargets;
 import 'package:web/web.dart' as web;
 
 import 'generated/studies.dart' as studies;
+import 'modal_focus.dart';
 
 void runStudy(String look) {
   setUrlStrategy(null);
@@ -20,6 +21,7 @@ void runStudy(String look) {
   // Stint's fields open the design system's own menu on a right click or a
   // long press, as the app would, instead of the browser's.
   if (kIsWeb) BrowserContextMenu.disableContextMenu().ignore();
+  answerModalFocus();
   final launch = StintLaunch.fromUri(Uri.base);
   final fragment = Uri.tryParse(Uri.base.fragment);
   final host = _Host({
@@ -141,7 +143,23 @@ class _Study extends StatefulWidget {
 }
 
 class _StudyState extends State<_Study> {
-  final _semantics = SemanticsBinding.instance.ensureSemantics();
+  /// Held while the page asks for semantics (?a11y=1, the site's Screen
+  /// reader mode) or an overlay reads the tree (tap targets, screen reader).
+  /// Otherwise the app runs as a Flutter web app does until a screen reader
+  /// turns semantics on.
+  SemanticsHandle? _semantics;
+
+  void _holdSemantics() {
+    final host = widget.host;
+    if (widget.launch.semantics || host.targets || host.reader) {
+      _semantics ??= SemanticsBinding.instance.ensureSemantics();
+    } else if (_semantics case final handle?) {
+      _semantics = null;
+      // Once the overlay that read the tree has gone.
+      WidgetsBinding.instance.addPostFrameCallback((_) => handle.dispose());
+    }
+  }
+
   late final _settings = StintSettings(widget.launch);
   late Future<Widget?> _app = _open();
   late final JSFunction _listener = _receive.toJS;
@@ -176,6 +194,8 @@ class _StudyState extends State<_Study> {
     web.window.addEventListener('message', _listener);
     _settings.addListener(_post);
     widget.host.addListener(_post);
+    widget.host.addListener(_holdSemantics);
+    _holdSemantics();
     PaintingBinding.instance.systemFonts.addListener(_fontsArrived);
   }
 
@@ -220,9 +240,10 @@ class _StudyState extends State<_Study> {
     web.window.removeEventListener('message', _listener);
     _settings.removeListener(_post);
     widget.host.removeListener(_post);
+    widget.host.removeListener(_holdSemantics);
     PaintingBinding.instance.systemFonts.removeListener(_fontsArrived);
     _settle?.cancel();
-    _semantics.dispose();
+    _semantics?.dispose();
     super.dispose();
   }
 

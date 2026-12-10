@@ -11,6 +11,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
+import 'modal_focus.dart';
 import 'preview_look.dart';
 
 class _MissingCoverBundle extends CachingAssetBundle {
@@ -38,6 +39,7 @@ void runPreview(Map<String, Future<PreviewLook> Function()> lookLoaders) {
   // A right click or a long press in a text field opens the design system's
   // own menu, as it does in an app, instead of the browser's.
   if (kIsWeb) BrowserContextMenu.disableContextMenu().ignore();
+  answerModalFocus();
   runApp(Preview(lookLoaders: lookLoaders));
 }
 
@@ -51,7 +53,12 @@ class Preview extends StatefulWidget {
 }
 
 class _PreviewState extends State<Preview> {
-  final _semantics = SemanticsBinding.instance.ensureSemantics();
+  // Semantics is off, as in any Flutter web app until a screen reader asks
+  // for it with Flutter's own "Enable accessibility" button. The site's Screen
+  // reader mode asks for it up front: ?a11y=1 in the preview's address.
+  final SemanticsHandle? _semantics = Uri.base.queryParameters['a11y'] == '1'
+      ? SemanticsBinding.instance.ensureSemantics()
+      : null;
   final _libraries = <String, Future<PreviewLook>>{};
   late final StreamSubscription<web.Event> _locationChanges;
   Uri _route = Uri();
@@ -99,7 +106,7 @@ class _PreviewState extends State<Preview> {
   @override
   void dispose() {
     _locationChanges.cancel();
-    _semantics.dispose();
+    _semantics?.dispose();
     super.dispose();
   }
 
