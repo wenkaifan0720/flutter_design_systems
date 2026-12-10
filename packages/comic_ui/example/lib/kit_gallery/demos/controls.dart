@@ -33,6 +33,7 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
         kitSpecimenSegmented(),
         kitSpecimenTextArea(),
         kitSpecimenCheckRow(),
+        kitSpecimenCheckboxGroup(),
       ],
     ),
     kitSection('A tile of your own', children: [kitPressTile()]),
@@ -299,6 +300,20 @@ Widget kitSpecimenCheckRow() => kitState(
   true,
   (context, value, change) => ComicCheckRow(
     label: Text(kitSay(context, 'Keep a copy')),
+    value: value,
+    onChanged: change,
+  ),
+);
+
+Widget kitSpecimenCheckboxGroup() => kitState<Set<String>>(
+  const {'Monthly'},
+  (context, value, change) => ComicCheckboxGroup<String>(
+    label: Text(kitSay(context, 'Pull list')),
+    helperText: kitSay(context, 'What we keep back for you.'),
+    errorText: value.isEmpty ? kitSay(context, 'Pick at least one.') : null,
+    options: const ['Monthly', 'Annuals', 'Specials'],
+    labelOf: (v) => kitSay(context, v),
+    selectAllLabel: kitSay(context, 'Everything'),
     value: value,
     onChanged: change,
   ),

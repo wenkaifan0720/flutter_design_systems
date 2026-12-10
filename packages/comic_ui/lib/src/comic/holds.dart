@@ -1,7 +1,8 @@
 /// Containers and disclosure in the vocabulary of drawn panels and ruled rows.
 library;
 
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart'
+    show RawAccordion, RawCorner, RawDisclosure, RawMotion;
 import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
@@ -162,7 +163,14 @@ class ComicListSection extends StatelessWidget {
 /// How far a group's rows stand inside its border, as an open menu's rows do.
 const double _rowGap = 4;
 
-/// A section that opens in place. Use [expanded] for external control.
+/// A section that opens in place, between rules. Use [expanded] for
+/// external control.
+///
+/// In a [ComicAccordion] its [value] names it in the accordion's open set,
+/// and there the arrows move between the titles. A screen reader hears the
+/// title as a button that says whether it is expanded, a heading too in an
+/// accordion or at a [headingLevel]; what it holds, open, is a region named
+/// by its title.
 ///
 /// ```dart
 /// ComicDisclosure(title: Text('More about this issue'), child: Text('The full story'))
@@ -179,7 +187,12 @@ class ComicDisclosure extends StatefulWidget {
     this.onExpansionChanged,
     this.focusNode,
     this.autofocus = false,
-  });
+    this.value,
+    this.headingLevel,
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// This disclosure's style, over [ComicComponentThemes.disclosureStyle]: padding (the head), foreground and textStyle (the title).
   ///
@@ -209,6 +222,14 @@ class ComicDisclosure extends StatefulWidget {
 
   /// {@macro comic.autofocus}
   final bool autofocus;
+
+  /// Its name in a [ComicAccordion]'s open set; null keeps its own state.
+  final Object? value;
+
+  /// The title's level as a heading to a screen reader, 1 to 6, where the
+  /// page's outline places it. Null: a heading with no level in an
+  /// accordion, none alone.
+  final int? headingLevel;
 
   @override
   State<ComicDisclosure> createState() => _ComicDisclosureState();
@@ -248,13 +269,13 @@ class ComicDisclosure extends StatefulWidget {
           ifTrue: 'autofocus',
           defaultValue: false,
         ),
-      );
+      )
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _ComicDisclosureState extends State<ComicDisclosure> {
-  late bool _expanded = widget.initiallyExpanded;
-  bool get _open => widget.expanded ?? _expanded;
   @override
   Widget build(BuildContext context) {
     final duration = ComicMotion.of(context).state;
@@ -263,60 +284,174 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
       widget.style,
       t.components.disclosureStyle,
     ], const {});
-    final content = _open
-        ? Padding(
-            padding: const EdgeInsets.only(bottom: ComicSpace.near),
-            child: widget.child,
-          )
-        : const SizedBox.shrink();
     return comicSized(
       look,
       ComicRuled(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ComicPressable(
-              look: look,
-              focusNode: widget.focusNode,
-              autofocus: widget.autofocus,
-              semanticLabel: comicTextOf(widget.title),
-              expanded: _open,
-              onPressed: () {
-                final next = !_open;
-                if (widget.expanded == null) setState(() => _expanded = next);
-                widget.onExpansionChanged?.call(next);
-              },
-              child: Padding(
-                padding:
-                    look.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(vertical: ComicSpace.near),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: comicText(
-                        widget.title,
-                        comicTextStyle(t.type.title, look),
-                      ),
+        child: RawDisclosure(
+          value: widget.value,
+          expanded: widget.expanded,
+          initiallyExpanded: widget.initiallyExpanded,
+          onExpansionChanged: widget.onExpansionChanged,
+          heading: _InAccordion.of(context) || widget.headingLevel != null,
+          headingLevel: widget.headingLevel,
+          regionLabel: comicTextOf(widget.title),
+          // The page's state change: the body grows open over it, none
+          // under reduced motion.
+          motion: duration == Duration.zero
+              ? RawMotion.none
+              : RawMotion.timed(duration: duration),
+          layoutBuilder: (context, header, body) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [header, ?body],
+          ),
+          headerBuilder: (context, details) => ComicPressable(
+            look: look,
+            focusNode: widget.focusNode,
+            autofocus: widget.autofocus,
+            semanticLabel: comicTextOf(widget.title),
+            onPressed: details.toggle,
+            child: Padding(
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(vertical: ComicSpace.near),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: comicText(
+                      widget.title,
+                      comicTextStyle(t.type.title, look),
                     ),
-                    const SizedBox(width: ComicSpace.close),
-                    ComicGlyph(_open ? RawGlyph.collapse : RawGlyph.expand),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: ComicSpace.close),
+                  ComicGlyph(
+                    details.isExpanded ? RawGlyph.collapse : RawGlyph.expand,
+                  ),
+                ],
               ),
             ),
-            if (duration == Duration.zero)
-              content
-            else
-              AnimatedSize(
-                duration: duration,
+          ),
+          bodyBuilder: (context, details) => AnimatedBuilder(
+            animation: details.animation,
+            builder: (context, held) => ClipRect(
+              child: Align(
                 alignment: AlignmentDirectional.topStart,
-                child: content,
+                heightFactor: details.animation.value.clamp(0.0, 1.0),
+                child: held,
               ),
-          ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: ComicSpace.near),
+              child: widget.child,
+            ),
+          ),
         ),
       ),
     );
+  }
+}
+
+// Marks the disclosures of a ComicAccordion: their titles are headings.
+class _InAccordion extends InheritedWidget {
+  const _InAccordion({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InAccordion>() != null;
+
+  @override
+  bool updateShouldNotify(_InAccordion old) => false;
+}
+
+/// An accordion: [children] ([ComicDisclosure]s, each with its own
+/// [ComicDisclosure.value]) stacked between their rules. One or several open
+/// at once ([multiple]); the open one shuts again when [collapsible]. Which
+/// are open is the caller's ([expanded], told through [onExpansionChanged])
+/// or the accordion's own from [initiallyExpanded].
+///
+/// Each title is a Tab stop; while one has the focus, Down and Up move to
+/// the next and the previous title, round the ends, and Home and End to the
+/// first and the last. Each is a heading to a screen reader.
+///
+/// ```dart
+/// ComicAccordion<String>(multiple: false, initiallyExpanded: const {'cast'}, children: const [ComicDisclosure(value: 'cast', title: Text('The cast'), child: Text('Six heroes and a cat.')), ComicDisclosure(value: 'run', title: Text('The run'), child: Text('Twelve issues, monthly.'))])
+/// ```
+class ComicAccordion<T> extends StatelessWidget {
+  /// An accordion of [children].
+  const ComicAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+  }) : assert(
+         collapsible || !multiple,
+         'every section of a multiple accordion can shut',
+       );
+
+  /// The disclosures, each with a value.
+  final List<Widget> children;
+
+  /// The open disclosures' values, the caller's; null: its own, from
+  /// [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The disclosures open at first, by value.
+  final Set<T> initiallyExpanded;
+
+  /// Called with the open disclosures' values after a press.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether more than one may stand open.
+  final bool multiple;
+
+  /// Whether the open one may be shut again (with none open after).
+  final bool collapsible;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _InAccordion(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('children', children.length))
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'collapsible: false',
+        ),
+      );
   }
 }
 

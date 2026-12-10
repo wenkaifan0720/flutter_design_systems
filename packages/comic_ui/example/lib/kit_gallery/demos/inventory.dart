@@ -6,6 +6,7 @@ import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
 import 'package:comic_ui/comic_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
@@ -17,6 +18,7 @@ Widget kitInventoryDemo(Brightness brightness) => kitScreen(
       'Actions',
       children: [
         kitSpecimenButtonGroup(),
+        kitSpecimenToolbar(),
         kitSpecimenToggleGroup(),
         kitSpecimenSplitButton(),
         kitSpecimenKbd(),
@@ -108,6 +110,33 @@ Widget kitSpecimenButtonGroup() => Builder(
       ComicButtonGroupItem(kitSay(context, 'Copy'), onPressed: () {}),
       ComicButtonGroupItem(kitSay(context, 'Paste'), onPressed: () {}),
       ComicButtonGroupItem(kitSay(context, 'Clear'), onPressed: () {}),
+    ],
+  ),
+);
+
+Widget kitSpecimenToolbar() => kitState<Set<String>>(
+  const {'Bold'},
+  (context, on, change) => ComicButtonGroup(
+    semanticLabel: kitSay(context, 'Text formatting'),
+    items: [
+      for (final (name, glyph) in const [
+        ('Bold', LucideIcons.bold),
+        ('Italic', LucideIcons.italic),
+        ('Underline', LucideIcons.underline),
+      ])
+        ComicButtonGroupItem(
+          kitSay(context, name),
+          icon: Icon(glyph),
+          iconOnly: true,
+          selected: on.contains(name),
+          onPressed: () => change(
+            on.contains(name) ? ({...on}..remove(name)) : {...on, name},
+          ),
+        ),
+      ComicButtonGroupItem(
+        kitSay(context, 'Clear'),
+        onPressed: () => change(const {}),
+      ),
     ],
   ),
 );
