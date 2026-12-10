@@ -4,6 +4,7 @@ library;
 export 'keycap/actions.dart';
 export 'keycap/charts.dart';
 export 'keycap/stat_message.dart';
+export 'keycap/data_views.dart';
 export 'keycap/app.dart';
 export 'keycap/button.dart';
 export 'keycap/cap.dart'
