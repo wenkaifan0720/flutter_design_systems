@@ -475,7 +475,7 @@ class FrostedCommand extends StatelessWidget {
       semanticLabel: label ?? words.searchCommands,
       // At least the field's height, growing with larger text; the line
       // stands on its centre by the row's alignment.
-      fieldBuilder: (context, field) => frostedFieldSlop(
+      fieldBuilder: (context, field) => frostedFieldFloor(
         context,
         ConstrainedBox(
           constraints: BoxConstraints(

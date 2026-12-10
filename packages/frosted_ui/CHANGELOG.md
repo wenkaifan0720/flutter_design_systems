@@ -7,8 +7,9 @@
   buttons, the text, password, search and number fields, the select, the date and time fields, the combobox and the
   segmented strip take the medium step; a small button, a small icon button and a chip the small one; a wide button and
   a large icon button the large one. A menu's or a select list's row takes the medium step, never under the 40 touch
-  floor. A field now stands 44 tall at the standard density (it was 48 at every density); a compact field keeps its 40
-  touch band round it. `FrostedChromeMetrics.segmentHeight` and `segmentFillHeight` are deprecated: the strip follows
+  floor. A field now stands 44 tall at the standard density (it was 48 at every density). A text field never stands
+  under the tap target (40 by default), so at the compact density its well stays 40 where a button's face draws 36 in
+  its 40 target. `FrostedChromeMetrics.segmentHeight` and `segmentFillHeight` are deprecated: the strip follows
   the scale.
 - A menu, a select's list, a dialog, a sheet and a popover form their frost as they open and melt it as they close: the
   blur, the tint and the words grow together from none, never an Opacity over the blur, and the grow stays. Under

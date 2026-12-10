@@ -475,7 +475,7 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
         isError: fw.hasError,
         // At least the field's height, growing with larger text; the
         // add-ons stand as tall as the well, the line on its centre.
-        builder: (context, states, child) => frostedFieldSlop(
+        builder: (context, states, child) => frostedFieldFloor(
           context,
           ConstrainedBox(
             constraints: BoxConstraints(

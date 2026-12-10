@@ -426,7 +426,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
           enabled: widget.enabled,
           focusNode: fieldFocus,
           builder: fw.builder(frostedFieldColumn),
-          child: frostedFieldSlop(
+          child: frostedFieldFloor(
             context,
             ConstrainedBox(
               constraints: room,

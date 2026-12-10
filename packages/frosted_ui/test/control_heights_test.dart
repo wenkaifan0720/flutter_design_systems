@@ -4,6 +4,7 @@
 // (filled or not) and a menu's row stand at the medium step, a small button,
 // a small icon button and a chip at the small one, a wide button at the
 // large one. A row never stands under the touch target (40).
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/parts/face.dart';
@@ -199,36 +200,56 @@ Map<String, double> _ladder(
 };
 
 void main() {
-  final cases = <String, (FrostedThemeData, Map<String, double>)>{
-    'standard': (
-      FrostedThemeData(density: FrostedDensity.standard),
-      _ladder(32, 44, 48),
-    ),
-    'comfortable': (
-      FrostedThemeData(density: FrostedDensity.comfortable),
-      _ladder(28, 40, 44),
-    ),
-    'compact (a desktop)': (
-      FrostedThemeData(density: FrostedDensity.compact),
-      _ladder(24, 36, 40),
-    ),
-    "an app's own scale": (
-      FrostedThemeData(
-        density: FrostedDensity.standard,
-        controlHeights: const FrostedControlHeights(
-          small: 28,
-          medium: 40,
-          large: 52,
+  final cases =
+      <String, (FrostedThemeData, Map<String, double>, TargetPlatform?)>{
+        'standard': (
+          FrostedThemeData(density: FrostedDensity.standard),
+          _ladder(32, 44, 48),
+          null,
         ),
-      ),
-      _ladder(28, 40, 52),
-    ),
-  };
-  for (final MapEntry(key: name, value: (theme, want)) in cases.entries) {
+        'comfortable': (
+          FrostedThemeData(density: FrostedDensity.comfortable),
+          _ladder(28, 40, 44),
+          null,
+        ),
+        // A text field's well never stands under the tap target (Frosted's:
+        // 40 for a finger and a pointer): a band round it would merge the
+        // controls it holds into its node. The pressable parts keep their
+        // faces and stand in a 40 target.
+        'compact (a desktop)': (
+          FrostedThemeData(density: FrostedDensity.compact),
+          {..._ladder(24, 36, 40), 'text field': 40},
+          TargetPlatform.macOS,
+        ),
+        'compact (a phone)': (
+          FrostedThemeData(density: FrostedDensity.compact),
+          {..._ladder(24, 36, 40), 'text field': 40},
+          TargetPlatform.android,
+        ),
+        "an app's own scale": (
+          FrostedThemeData(
+            density: FrostedDensity.standard,
+            controlHeights: const FrostedControlHeights(
+              small: 28,
+              medium: 40,
+              large: 52,
+            ),
+          ),
+          _ladder(28, 40, 52),
+          null,
+        ),
+      };
+  for (final MapEntry(key: name, value: (theme, want, platform))
+      in cases.entries) {
     testWidgets('every control stands on the scale at $name', (t) async {
-      final got = await _heights(t, theme);
-      for (final MapEntry(:key, :value) in want.entries) {
-        expect(got[key], closeTo(value, .5), reason: '$key at $name');
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        final got = await _heights(t, theme);
+        for (final MapEntry(:key, :value) in want.entries) {
+          expect(got[key], closeTo(value, .5), reason: '$key at $name');
+        }
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
       }
     });
   }
