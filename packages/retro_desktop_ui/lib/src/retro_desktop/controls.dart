@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+
+import 'fields_more.dart' show RetroDesktopFormField;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
@@ -701,6 +704,8 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     final error = errorText ?? retroDesktopPlainText(widget.error);
     final errorWords = retroDesktopTextOr(widget.error, errorText);
     final failing = errorWords != null;
+    // Its own error, or the error of a field round it: the box reads as wrong either way.
+    final wrong = failing || RawInputDecorator.isErrorOf(context);
     final initial = widget.initialValue;
     final hint = widget.hintText;
     final onSubmitted = widget.onSubmitted;
@@ -733,7 +738,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
       if (!enabled) WidgetState.disabled,
       if (focusNode.hasFocus) WidgetState.focused,
       if (_hovered) WidgetState.hovered,
-      if (failing) WidgetState.error,
+      if (wrong) WidgetState.error,
     };
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([widget.style, t.textFieldTheme], get, states);
@@ -936,7 +941,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
             corners: slot((s) => s.corners),
             textDirection: Directionality.of(context),
           ),
-          on: failing,
+          on: wrong,
           child: face,
         );
         return Column(
@@ -1203,7 +1208,7 @@ class RetroDesktopCheckbox extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         checked: value ?? false,
         mixed: value == null,
-        isError: isError,
+        isError: isError || RawInputDecorator.isErrorOf(context),
         focusNode: focusNode,
         autofocus: autofocus,
         label: semanticLabel,
@@ -1309,7 +1314,8 @@ class RetroDesktopCheckRow extends StatelessWidget {
       label: retroDesktopPlainText(label),
       checked: value,
       button: false,
-      isError: isError || errorText != null,
+      isError:
+          isError || errorText != null || RawInputDecorator.isErrorOf(context),
       hint: errorText ?? subtitle,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -2562,9 +2568,15 @@ class RetroDesktopNumberField extends StatefulWidget {
     this.helperText,
     this.helper,
     this.style,
+    this.errorText,
   }) : assert(min <= max),
        assert(value >= min && value <= max),
        assert(step > 0);
+
+  /// What is wrong, said under the stepper as a field says it, the warning sign leading the words; the stepper's box
+  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
+  /// [RetroDesktopFormField], leave it null and give the field the error.
+  final String? errorText;
 
   /// {@macro retro_desktop.style}
   ///
@@ -2608,6 +2620,7 @@ class RetroDesktopNumberField extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<RetroDesktopStyle>(
@@ -2649,6 +2662,22 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the failure under the part, the warning sign leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return RetroDesktopFormField(
+      errorText: errorText,
+      enabled: widget.onChanged != null,
+      mergeSemantics: false,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
+  Widget _built(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final w = widget;
     final digits = RawWidgetsLocalizations.of(context);
@@ -2753,72 +2782,79 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
       input: input,
       enabled: enabled,
       style: style,
-      box: (editable) => retroDesktopJoinedRing(
-        shape: t.shapes.small,
-        focused: input.states.contains(WidgetState.focused),
-        // Inside the box's outline and bevel, which it shares with the keys.
-        outlineWidth: retroDesktopEdgeWidth(t),
-        // Disabled, the value and its box dim with the buttons.
-        child: AnimatedOpacity(
-          duration: RetroDesktopMotion.of(context).state,
-          curve: RetroDesktopMotion.of(context).stateCurve,
-          opacity: enabled ? 1 : .5,
-          child: retroDesktopSurface(
-            states: {if (!enabled) WidgetState.disabled},
-            component: t.stepperTheme.over(
-              RetroDesktopStyle(
-                backgroundColor: WidgetStatePropertyAll(c.paper),
-                minimumSize: WidgetStatePropertyAll(
-                  retroDesktopStyleBox(
-                    [w.style, t.stepperTheme],
-                    {if (!enabled) WidgetState.disabled},
-                    Size(0, faceHeight),
+      // While the value is wrong (its own error, or a field's round it) the box takes the heavier edge, as a text field's
+      // does.
+      box: (editable) => retroDesktopErrorEdge(
+        t,
+        t.shapes.small,
+        on: input.states.contains(WidgetState.error),
+        child: retroDesktopJoinedRing(
+          shape: t.shapes.small,
+          focused: input.states.contains(WidgetState.focused),
+          // Inside the box's outline and bevel, which it shares with the keys.
+          outlineWidth: retroDesktopEdgeWidth(t),
+          // Disabled, the value and its box dim with the buttons.
+          child: AnimatedOpacity(
+            duration: RetroDesktopMotion.of(context).state,
+            curve: RetroDesktopMotion.of(context).stateCurve,
+            opacity: enabled ? 1 : .5,
+            child: retroDesktopSurface(
+              states: {if (!enabled) WidgetState.disabled},
+              component: t.stepperTheme.over(
+                RetroDesktopStyle(
+                  backgroundColor: WidgetStatePropertyAll(c.paper),
+                  minimumSize: WidgetStatePropertyAll(
+                    retroDesktopStyleBox(
+                      [w.style, t.stepperTheme],
+                      {if (!enabled) WidgetState.disabled},
+                      Size(0, faceHeight),
+                    ),
                   ),
                 ),
               ),
-            ),
-            style: w.style,
-            sunken: true,
-            padding: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: RetroDesktopSpacing.s8,
-              ),
-              // A one-digit value still gets a box about as wide as the buttons beside it, its figures on its middle;
-              // the box as wide as they need, not the row's room.
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 24),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: RetroDesktopSpacing.s6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // The longest value the range allows, in its widest figures, whatever the face's digits.
-                          for (final end in {w.min, w.max})
-                            for (final figure in ['0', '8'])
-                              Visibility.maintain(
-                                visible: false,
-                                child: ExcludeSemantics(
-                                  child: Text(
-                                    digits
-                                        .formatDecimal(end.toDouble())
-                                        .replaceAll(RegExp('[0-9]'), figure),
-                                    style: t.textTheme.small,
+              style: w.style,
+              sunken: true,
+              padding: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: RetroDesktopSpacing.s8,
+                ),
+                // A one-digit value still gets a box about as wide as the buttons beside it, its figures on its middle;
+                // the box as wide as they need, not the row's room.
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 24),
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: RetroDesktopSpacing.s6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // The longest value the range allows, in its widest figures, whatever the face's digits.
+                            for (final end in {w.min, w.max})
+                              for (final figure in ['0', '8'])
+                                Visibility.maintain(
+                                  visible: false,
+                                  child: ExcludeSemantics(
+                                    child: Text(
+                                      digits
+                                          .formatDecimal(end.toDouble())
+                                          .replaceAll(RegExp('[0-9]'), figure),
+                                      style: t.textTheme.small,
+                                    ),
                                   ),
                                 ),
-                              ),
-                          Positioned.fill(child: editable),
-                        ],
-                      ),
-                      if (w.unit.isNotEmpty)
-                        Text(w.unit, style: t.textTheme.note),
-                    ],
+                            Positioned.fill(child: editable),
+                          ],
+                        ),
+                        if (w.unit.isNotEmpty)
+                          Text(w.unit, style: t.textTheme.note),
+                      ],
+                    ),
                   ),
                 ),
               ),

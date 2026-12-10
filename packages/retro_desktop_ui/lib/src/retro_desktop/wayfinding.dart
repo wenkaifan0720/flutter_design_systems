@@ -5,6 +5,10 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
+
+import 'fields_more.dart' show RetroDesktopFormField;
+
 import 'package:ui_core/ui_core.dart';
 
 import 'acts.dart';
@@ -759,7 +763,13 @@ class RetroDesktopFileUpload extends StatelessWidget {
     this.files = const [],
     this.onRemove,
     this.style,
+    this.errorText,
   });
+
+  /// What is wrong, said under the drop area as a field says it, the warning sign leading the words; the drop area's box
+  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
+  /// [RetroDesktopFormField], leave it null and give the field the error.
+  final String? errorText;
 
   /// What the files are for; also the well's accessible name.
   final String semanticLabel;
@@ -790,6 +800,31 @@ class RetroDesktopFileUpload extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _edged(context);
+    // The field writes the failure under the part, the warning sign leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return RetroDesktopFormField(
+      errorText: errorText,
+      enabled: onChoose != null,
+      mergeSemantics: false,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _edged),
+      ),
+    );
+  }
+
+  // The part's box takes the heavier edge while it is wrong (its own error, or a field's round it), as a field's box
+  // does.
+  Widget _edged(BuildContext context) => retroDesktopErrorEdge(
+    RetroDesktopTheme.of(context),
+    RetroDesktopTheme.of(context).shapes.small,
+    on: RawInputDecorator.isErrorOf(context),
+    child: _built(context),
+  );
+
+  Widget _built(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final words = RetroDesktopLocalizations.of(context);
@@ -893,6 +928,7 @@ class RetroDesktopFileUpload extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(StringProperty('hint', hint, defaultValue: null))

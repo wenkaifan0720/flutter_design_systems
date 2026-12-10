@@ -1,5 +1,14 @@
 ## 5.1.0
 
+- A control inside a `RetroDesktopFormField` in error shows it: a text field's, date field's, select's, code
+  input's, input group's or combobox's box takes the heavier edge, a checkbox the default button's ring, a radio
+  group's radios their error. Each is heard as invalid. Before, only the field's note showed the error.
+- A `RetroDesktopSelect` in error takes the heavier edge round its box, as a text field does. Only the note under it
+  showed the error.
+- Parts that take a value and had no error of their own now take `errorText`: `RetroDesktopNumberField`,
+  `RetroDesktopDatePicker`, `RetroDesktopDateRangePicker`, `RetroDesktopTimePicker` and `RetroDesktopFileUpload`.
+  The note with the warning sign stands under the part, its box takes the heavier edge, and a screen reader hears it
+  as invalid, with the words as its hint.
 - By night a list row darkens while it is held, as by day. Before, the held row took the window's own grey and nothing
   changed.
 - By night a split view's bar shows its sides and its grip in the control line's grey, 3:1 from the window. They were

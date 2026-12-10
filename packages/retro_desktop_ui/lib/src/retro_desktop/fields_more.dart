@@ -656,7 +656,7 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
         return RawInputGroup(
           focusNode: _focus,
           enabled: widget.enabled,
-          isError: errorWords != null,
+          isError: errorWords != null || RawInputDecorator.isErrorOf(context),
           builder: (context, states, child) => RetroDesktopHighlight(
             shape: t.shapes.small,
             focused: states.contains(WidgetState.focused),
@@ -954,7 +954,10 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
       semanticLabel: labelText ?? retroDesktopPlainText(label),
       fieldBuilder: (context, f) => _ListField(
         focusNode: f.focusNode,
-        error: errorText != null || error != null,
+        error:
+            errorText != null ||
+            error != null ||
+            RawInputDecorator.isErrorOf(context),
         enabled: enabled,
         child: retroDesktopBareEditor(
           context,
