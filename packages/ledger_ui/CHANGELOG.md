@@ -10,6 +10,9 @@
 - `LedgerDatePicker`, `LedgerDateRangePicker` and `LedgerFileUpload` take `errorText`, written under them. A date
   picker's pills, or its calendar's closing rule, turn to the danger red; the range picker's months close on the danger
   rule; the file slip's dashes turn to the danger red. Each is heard as invalid.
+- A `LedgerStepper` at its default figure size shows its `errorText`: the error under the sum in the danger ink, its
+  rings in the danger red, heard as invalid with the error as its hint. Before, only a field-size stepper drew it, and
+  a figure in a `LedgerField` in error showed nothing.
 - `ledgerTotalRule` takes a `color`.
 
 ## 5.0.1

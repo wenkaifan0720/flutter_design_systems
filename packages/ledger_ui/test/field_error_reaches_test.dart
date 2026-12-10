@@ -9,6 +9,19 @@ import 'support/error_parts.dart';
 void main() {
   setUpAll(ledgerLoadFonts);
   errorCases({
+    'figure stepper in a field': (
+      make: (wrong) => LedgerField(
+        labelText: 'Budget',
+        errorText: wrong ? 'Over the month' : null,
+        child: LedgerStepper(
+          value: 250,
+          labelText: 'Monthly budget',
+          onChanged: (_) {},
+        ),
+      ),
+      control: find.byType(LedgerStepper),
+      part: find.byType(LedgerStepper),
+    ),
     'checkbox in a field': (
       make: (wrong) => LedgerField(
         labelText: 'Terms',

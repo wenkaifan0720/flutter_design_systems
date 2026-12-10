@@ -1748,9 +1748,10 @@ class LedgerStepper extends StatelessWidget {
   /// A field's help under its rule.
   final String? helperText;
 
-  /// What is wrong with a field's number, under its rule in the danger
-  /// red; null while it is fine (a typed number outside [min] and [max]
-  /// says so itself).
+  /// What is wrong with the number: a field's under its rule in the danger
+  /// red (a typed number outside [min] and [max] says so itself); a figure's
+  /// under the sum, its rings in the danger red. Null while it is fine. Either
+  /// is heard as invalid, the error as its hint.
   final String? errorText;
 
   /// Whether a figure's lower and raise rings stand at its ends.
@@ -1791,9 +1792,15 @@ class LedgerStepper extends StatelessWidget {
       return _StepperField(stepper: this);
     }
     final t = context.ledgerTheme;
+    // Its own error, or the error of a field round it.
+    final errorText = this.errorText;
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     final so = LedgerStyleOf(
       [style, t.components.stepper],
-      {if (onChanged == null) WidgetState.disabled},
+      {
+        if (onChanged == null) WidgetState.disabled,
+        if (wrong) WidgetState.error,
+      },
     );
     final wide = LedgerLayout.isWide(context);
     // The plain number unless the caller formats it: money is opt-in.
@@ -1835,15 +1842,17 @@ class LedgerStepper extends StatelessWidget {
     Widget ring(RawGlyph role, IconData icon, String name, VoidCallback? tap) {
       final own = LedgerStyleOf(
         [style, t.components.stepper],
-        {if (tap == null) WidgetState.disabled},
+        {if (tap == null) WidgetState.disabled, if (wrong) WidgetState.error},
       );
       final box = own.sized(BoxConstraints.tight(const Size.square(_ring)));
+      // In error the rings take the danger red, as a date's pills do.
+      final line = wrong ? t.danger : t.textPrimary;
       final face = own.dress(
         LedgerSurfaceStyle(
-          foregroundColor: own.foregroundColor ?? t.textPrimary,
+          foregroundColor: own.foregroundColor ?? line,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: own.sideColor ?? t.textPrimary),
+            border: Border.all(color: own.sideColor ?? line),
           ),
         ),
       );
@@ -1867,58 +1876,84 @@ class LedgerStepper extends StatelessWidget {
       );
     }
 
+    // The error under the sum in the danger ink, as a field writes it; the
+    // figure's node says it as its hint.
+    Widget withError(Widget figure) => errorText == null
+        ? figure
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: centred
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: [
+              figure,
+              ExcludeSemantics(
+                child: Text(
+                  errorText,
+                  textAlign: centred ? TextAlign.center : TextAlign.start,
+                  style: t.bodySmall.sized(12).line(16).colored(t.over),
+                ),
+              ),
+            ],
+          );
     return Semantics(
       container: true,
       label: labelText,
       value: words,
+      hint: errorText,
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       increasedValue: canRaise ? display(value + step) : null,
       decreasedValue: canLower ? display(value - step) : null,
       onIncrease: canRaise ? () => onChanged!(value + step) : null,
       onDecrease: canLower ? () => onChanged!(value - step) : null,
-      child: showRings
-          ? Padding(
-              padding:
-                  so.padding(Directionality.of(context)) ??
-                  const EdgeInsets.only(
-                    top: LedgerSpacing.s6,
-                    bottom: LedgerSpacing.s10,
+      child: withError(
+        showRings
+            ? Padding(
+                padding:
+                    so.padding(Directionality.of(context)) ??
+                    const EdgeInsets.only(
+                      top: LedgerSpacing.s6,
+                      bottom: LedgerSpacing.s10,
+                    ),
+                // From 600 at its measure, at the start of its slot: its
+                // rings round the sum, not at the ends of a wide column.
+                child: LedgerLayout.atMeasure(
+                  context,
+                  Row(
+                    spacing: LedgerSpacing.s16,
+                    children: [
+                      ring(
+                        RawGlyph.remove,
+                        LucideIcons.minus,
+                        lowerLabel ??
+                            LedgerLocalizations.of(context).lower(labelText),
+                        canLower ? () => onChanged!(value - step) : null,
+                      ),
+                      Expanded(child: sum),
+                      ring(
+                        RawGlyph.add,
+                        LucideIcons.plus,
+                        raiseLabel ??
+                            LedgerLocalizations.of(context).raise(labelText),
+                        canRaise ? () => onChanged!(value + step) : null,
+                      ),
+                    ],
                   ),
-              // From 600 at its measure, at the start of its slot: its
-              // rings round the sum, not at the ends of a wide column.
-              child: LedgerLayout.atMeasure(
-                context,
-                Row(
-                  spacing: LedgerSpacing.s16,
-                  children: [
-                    ring(
-                      RawGlyph.remove,
-                      LucideIcons.minus,
-                      lowerLabel ??
-                          LedgerLocalizations.of(context).lower(labelText),
-                      canLower ? () => onChanged!(value - step) : null,
-                    ),
-                    Expanded(child: sum),
-                    ring(
-                      RawGlyph.add,
-                      LucideIcons.plus,
-                      raiseLabel ??
-                          LedgerLocalizations.of(context).raise(labelText),
-                      canRaise ? () => onChanged!(value + step) : null,
-                    ),
-                  ],
                 ),
+              )
+            // `.add-amount`: 4 above, 8 under.
+            : Padding(
+                padding:
+                    so.padding(Directionality.of(context)) ??
+                    const EdgeInsets.only(
+                      top: LedgerSpacing.s4,
+                      bottom: LedgerSpacing.s8,
+                    ),
+                child: sum,
               ),
-            )
-          // `.add-amount`: 4 above, 8 under.
-          : Padding(
-              padding:
-                  so.padding(Directionality.of(context)) ??
-                  const EdgeInsets.only(
-                    top: LedgerSpacing.s4,
-                    bottom: LedgerSpacing.s8,
-                  ),
-              child: sum,
-            ),
+      ),
     );
   }
 
