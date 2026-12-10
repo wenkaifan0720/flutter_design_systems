@@ -17,6 +17,7 @@ import 'rows.dart';
 import 'tell.dart';
 import 'styled.dart';
 import 'theme.dart';
+import 'helpers/chart_relief.dart';
 import 'helpers/geometry.dart' show neumorphicRoundStep;
 import 'helpers/moulded.dart';
 
@@ -294,6 +295,8 @@ class NeumorphicChart extends StatelessWidget {
             barRadius,
             chart.active?.index,
             rtl: rtl,
+            flat: NeumorphicFlatScope.of(context),
+            relief: NeumorphicFlatScope.reliefOf(context),
           ),
         ),
       ),
@@ -379,7 +382,8 @@ class NeumorphicChart extends StatelessWidget {
                             i,
                             t.colors,
                             bar: kind == NeumorphicChartKind.bar,
-                            radius: barRadius,
+                            // The bars' pill, in little.
+                            radius: 6,
                           ),
                         ),
                       ),
@@ -706,6 +710,8 @@ class _ChartPainter extends CustomPainter {
     this.barRadius,
     this.selected, {
     this.rtl = false,
+    this.flat = false,
+    this.relief = 1,
   }) : series = [
          for (final s in series)
            NeumorphicChartSeries(s.label, List.unmodifiable(s.values)),
@@ -720,6 +726,10 @@ class _ChartPainter extends CustomPainter {
 
   /// Whether the samples run right to left, the first at the right.
   final bool rtl;
+
+  /// Whether the marks lie flat (no light, no shadow), and how much relief they keep.
+  final bool flat;
+  final double relief;
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
@@ -762,7 +772,9 @@ class _ChartPainter extends CustomPainter {
       final at = y(low + i * step);
       canvas.drawLine(Offset(area.left, at), Offset(area.right, at), guide);
     }
-    if (selected != null && selected! < count) {
+    if (kind != NeumorphicChartKind.bar &&
+        selected != null &&
+        selected! < count) {
       final x = _plotX(area, selected!, count, kind);
       canvas.drawLine(
         Offset(x, area.top),
@@ -810,55 +822,92 @@ class _ChartPainter extends CustomPainter {
         close();
       }
     }
+    // Each value pressed into the well as a groove the plot's height, the value raised out of it as a pill in the
+    // series' ink; the picked one stands higher, a step further from the ground. A zero is the groove alone; a gap
+    // (no value) has none.
+    if (kind == NeumorphicChartKind.bar) {
+      final group = area.width / math.max(count, 1);
+      final n = math.max(series.length, 1);
+      final width = math.min(24.0, group * .62 / n);
+      final pad = math.min(4.0, group * .06);
+      for (final (index, s) in series.indexed) {
+        final ink = _seriesInk(colors, index);
+        for (final (i, value) in s.values.indexed) {
+          if (value == null || !value.isFinite) continue;
+          final centre =
+              _plotX(area, i, count, kind) +
+              (index - (n - 1) / 2) * (width + 2 * pad + 2);
+          final groove = RRect.fromRectAndRadius(
+            Rect.fromLTRB(
+              centre - width / 2 - pad,
+              area.top - pad,
+              centre + width / 2 + pad,
+              area.bottom + pad,
+            ),
+            Radius.circular(width / 2 + pad),
+          );
+          neumorphicChartGroove(
+            canvas,
+            Path()..addRRect(groove),
+            colors,
+            flat: flat,
+            relief: relief,
+          );
+          final top = math.min(y(0), y(value)),
+              bottom = math.max(y(0), y(value));
+          if (bottom - top < .5) continue;
+          final pill = RRect.fromRectAndRadius(
+            Rect.fromLTRB(centre - width / 2, top, centre + width / 2, bottom),
+            Radius.circular(width / 2),
+          );
+          final picked = i == selected;
+          neumorphicChartRaised(
+            canvas,
+            Path()..addRRect(pill),
+            picked ? _pickedInk(colors, ink) : ink,
+            colors,
+            lifted: picked,
+            flat: flat,
+            relief: relief,
+          );
+        }
+      }
+      canvas.restore();
+      return;
+    }
     for (final (index, s) in series.indexed) {
       final ink = _seriesInk(colors, index);
       final paint = Paint()
         ..color = ink
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round;
-      Offset? previous, last;
+      Offset? previous;
+      final points = <(Offset, bool)>[];
       for (final (i, value) in s.values.indexed) {
         if (value == null || !value.isFinite) {
           previous = null;
           continue;
         }
-        if (kind == NeumorphicChartKind.bar) {
-          final group = area.width / math.max(count, 1);
-          final width = group * .75 / math.max(series.length, 1);
-          final left = area.left + i * group + group * .125 + index * width;
-          // A zero stands as a 2 px stub on the baseline, so it reads as a value, not as a gap in the data.
-          var top = math.min(y(0), y(value)), bottom = math.max(y(0), y(value));
-          if (bottom - top < 2) {
-            if (value < 0) {
-              bottom = top + 2;
-            } else {
-              top = bottom - 2;
-            }
-          }
-          final rect = Rect.fromLTRB(
-            left + 1,
-            top,
-            left + math.max(1, width - 1),
-            bottom,
-          );
-          // Bars follow the corner family: square in the square family, a 2 px round otherwise.
-          final bar = RRect.fromRectAndRadius(rect, Radius.circular(barRadius));
-          // Flat, in the series' ink; the picked one a step further from the ground.
-          canvas.drawRRect(
-            bar,
-            i == selected ? (Paint()..color = _pickedInk(colors, ink)) : paint,
-          );
-        } else {
-          final point = Offset(_plotX(area, i, count, kind), y(value));
-          if (previous != null) {
-            _seriesLine(canvas, previous, point, index, paint);
-          }
-          canvas.drawCircle(point, i == selected ? 4.5 : 2.5, paint);
-          previous = point;
-          last = point;
+        final point = Offset(_plotX(area, i, count, kind), y(value));
+        if (previous != null) {
+          _seriesLine(canvas, previous, point, index, paint);
         }
+        points.add((point, i == selected));
+        previous = point;
       }
-      if (last != null) canvas.drawCircle(last, 4, Paint()..color = ink);
+      // The points raised out of the well as knobs in the ink, over the line; the picked one stands higher.
+      for (final (point, picked) in points) {
+        neumorphicChartRaised(
+          canvas,
+          Path()
+            ..addOval(Rect.fromCircle(center: point, radius: picked ? 5 : 3.5)),
+          ink,
+          colors,
+          lifted: picked,
+          flat: flat,
+          relief: relief,
+        );
+      }
     }
     canvas.restore();
   }
@@ -874,7 +923,9 @@ class _ChartPainter extends CustomPainter {
       colors != old.colors ||
       barRadius != old.barRadius ||
       selected != old.selected ||
-      rtl != old.rtl;
+      rtl != old.rtl ||
+      flat != old.flat ||
+      relief != old.relief;
 }
 
 Rect _plotArea(Size size) => (Offset.zero & size).deflate(4);
@@ -1154,7 +1205,15 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
             },
             round: true,
             child: CustomPaint(
-              painter: _DonutPainter(widget.slices, sum, selected, t.colors),
+              painter: _DonutPainter(
+                widget.slices,
+                sum,
+                selected,
+                t.colors,
+                rtl: Directionality.of(context) == TextDirection.rtl,
+                flat: NeumorphicFlatScope.of(context),
+                relief: NeumorphicFlatScope.reliefOf(context),
+              ),
               child: Center(
                 child: Padding(
                   padding: EdgeInsets.all(widget.size * .2),
@@ -1293,27 +1352,32 @@ void _paintSlice(
   double sweep,
   double width,
   int index,
-  NeumorphicColors colors,
-) {
+  NeumorphicColors colors, {
+  bool lifted = false,
+  bool flat = false,
+  bool rtl = false,
+  double relief = 1,
+}) {
   final ink = _seriesInk(colors, index);
-  if (index < 3) {
-    canvas.drawArc(
-      oval,
-      start,
-      sweep,
-      false,
-      Paint()
-        ..color = ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
-    );
-    return;
-  }
   final outer = oval.inflate(width / 2), inner = oval.deflate(width / 2);
   final band = Path()
     ..arcTo(outer, start, sweep, true)
     ..arcTo(inner, start + sweep, -sweep, false)
     ..close();
+  if (index < 3) {
+    // Raised out of the ring's groove in the ink.
+    neumorphicChartRaised(
+      canvas,
+      band,
+      ink,
+      colors,
+      lifted: lifted,
+      flat: flat,
+      rtl: rtl,
+      relief: relief,
+    );
+    return;
+  }
   canvas.drawPath(
     band,
     Paint()
@@ -1328,12 +1392,22 @@ class _DonutPainter extends CustomPainter {
     List<NeumorphicPieSlice> slices,
     this.sum,
     this.selected,
-    this.colors,
-  ) : slices = List.unmodifiable(slices);
+    this.colors, {
+    this.rtl = false,
+    this.flat = false,
+    this.relief = 1,
+  }) : slices = List.unmodifiable(slices);
   final List<NeumorphicPieSlice> slices;
   final double sum;
   final int? selected;
   final NeumorphicColors colors;
+
+  /// Whether the light comes from the top right, as the page reads.
+  final bool rtl;
+
+  /// Whether the ring lies flat (no light, no shadow), and how much relief it keeps.
+  final bool flat;
+  final double relief;
   @override
   void paint(Canvas canvas, Size size) {
     final width = size.shortestSide * .15;
@@ -1341,14 +1415,17 @@ class _DonutPainter extends CustomPainter {
       center: size.center(Offset.zero),
       radius: (size.shortestSide - width) / 2 - 4,
     );
-    // The ring's groove, where no slice reaches.
-    canvas.drawCircle(
-      oval.center,
-      oval.width / 2,
-      Paint()
-        ..color = colors.quiet.withValues(alpha: .35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
+    // The ring pressed into the face as a groove; the slices stand raised in it.
+    neumorphicChartGroove(
+      canvas,
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(oval.inflate(width / 2 + 3))
+        ..addOval(oval.deflate(width / 2 + 3)),
+      colors,
+      flat: flat,
+      rtl: rtl,
+      relief: relief,
     );
     final gap = slices.where((s) => s.value > 0).length > 1
         ? 3 / (oval.width / 2)
@@ -1365,6 +1442,10 @@ class _DonutPainter extends CustomPainter {
           i == selected ? width + 6 : width,
           i,
           colors,
+          lifted: i == selected,
+          flat: flat,
+          rtl: rtl,
+          relief: relief,
         );
       }
       start += sweep;
@@ -1376,7 +1457,10 @@ class _DonutPainter extends CustomPainter {
       !listEquals(slices, old.slices) ||
       sum != old.sum ||
       selected != old.selected ||
-      colors != old.colors;
+      colors != old.colors ||
+      rtl != old.rtl ||
+      flat != old.flat ||
+      relief != old.relief;
 }
 
 class _SliceKeyPainter extends CustomPainter {
@@ -1544,7 +1628,15 @@ class _SparkPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );
-    canvas.drawCircle(at(points.length - 1), 3, Paint()..color = ink);
+    // Where it stands now: a knob raised in the ink.
+    neumorphicChartRaised(
+      canvas,
+      Path()
+        ..addOval(Rect.fromCircle(center: at(points.length - 1), radius: 3.5)),
+      ink,
+      colors,
+      rtl: rtl,
+    );
   }
 
   @override

@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../frames.dart';
+import '../helpers/chart_relief.dart';
 import '../helpers/geometry.dart';
 import '../heads.dart';
 import '../helpers/part_layout.dart';
@@ -621,6 +622,27 @@ class _ColumnPainter extends CustomPainter {
       const base = _columnBase;
       final unit = 280 / values.length;
       final w = math.min(12.0, unit * .6);
+      // Each column pressed into the well as a groove the plot's height; its value raised out of it in the ink, the
+      // one that's now in the pigment, standing higher. A zero is the groove alone.
+      final pad = math.min(3.0, unit * .1);
+      for (var i = 0; i < values.length; i++) {
+        final x = i * unit + (unit - w) / 2;
+        final r = round ? w / 2 + pad : 0.0;
+        neumorphicChartGroove(
+          canvas,
+          Path()..addRRect(
+            RRect.fromLTRBR(
+              x - pad,
+              _columnTop - pad,
+              x + w + pad,
+              base + pad,
+              Radius.circular(r),
+            ),
+          ),
+          c,
+          flat: flat,
+        );
+      }
       for (var i = 0; i < values.length; i++) {
         final x = i * unit + (unit - w) / 2;
         final h = values[i] * k;
@@ -644,14 +666,17 @@ class _ColumnPainter extends CustomPainter {
           );
         }
         if (h > 0) {
-          // In the bars' one ink, as the two-way bars and the share bars are: printed on the wall like every mark
-          // of the look, never a lit, shaded tube.
+          // In the bars' one flat ink, never a lit, shaded tube: only its edges catch the light and cast a shadow.
           final r = Rect.fromLTWH(x, base - h, w, h);
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(r, Radius.circular(round ? w / 2 : 0)),
-            Paint()
-              ..isAntiAlias = true
-              ..color = i == now ? c.pigment : _barInk(c),
+          neumorphicChartRaised(
+            canvas,
+            Path()..addRRect(
+              RRect.fromRectAndRadius(r, Radius.circular(round ? w / 2 : 0)),
+            ),
+            i == now ? c.pigment : _barInk(c),
+            c,
+            lifted: i == now,
+            flat: flat,
           );
         }
       }
