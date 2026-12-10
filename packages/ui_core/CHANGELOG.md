@@ -8,7 +8,8 @@
   screen's margin, aligned from the reading start. `step` and `onStepChanged` drive it; `RawTourDetails` gives the
   card "Step 2 of 5", `next` (finishes on the last step), `back`, `skip`, the target's rect and the side used. The
   target is scrolled into view and followed through scrolls and resizes; steps glide, at once under Reduce Motion.
-  Focus moves into the card and stays there, Escape skips, focus returns where it was; each step is announced and
+  Focus moves into the card (its first control, or one marked `autofocus`; the control that moved the tour on keeps
+  it) and stays there, Escape skips, focus returns where it was; each step is announced and
   the screen behind is hidden from a screen reader. The barrier holds pointers unless the step's target is
   `targetInteractive`.
 

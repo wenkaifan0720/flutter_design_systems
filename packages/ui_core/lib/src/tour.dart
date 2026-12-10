@@ -2,6 +2,7 @@
 /// a card beside it, step by step.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -154,7 +155,8 @@ typedef RawTourBarrierBuilder = Widget Function(
 ///
 /// ## Keyboard and screen reader
 ///
-/// Focus moves into the card as the tour starts (its first control), Tab
+/// Focus moves into the card as the tour starts (its first control, or the
+/// one marked `autofocus`, such as Next), Tab
 /// stays inside it, Escape skips, and focus returns where it was when the
 /// tour ends. Each step is announced ("Find a file, Step 2 of 5"); the card
 /// is a route named by its step, and the screen behind it is hidden from the
@@ -301,8 +303,21 @@ class _RawTourState extends State<RawTour> {
     setState(() {});
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _step != step) return;
-      final first = ReadingOrderTraversalPolicy().findFirstFocus(_scope);
-      (first ?? _scope).requestFocus();
+      // Into the card: a control that asked for autofocus keeps it (its
+      // request lands just after this frame, so this waits for it), as does
+      // the control that moved the tour on; else the card's first control.
+      scheduleMicrotask(() {
+        if (!mounted || _step != step) return;
+        final primary = FocusManager.instance.primaryFocus;
+        final inside =
+            primary != null &&
+            primary != _scope &&
+            primary.ancestors.contains(_scope);
+        if (!inside) {
+          final first = ReadingOrderTraversalPolicy().findFirstFocus(_scope);
+          (first ?? _scope).requestFocus();
+        }
+      });
       final l = RawWidgetsLocalizations.of(context);
       final label = l.tourStepLabel(step + 1, widget.steps.length);
       rawAnnounce(

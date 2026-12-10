@@ -19,12 +19,14 @@ class _Host extends StatefulWidget {
     this.steps,
     this.saveAtBottom = false,
     this.scrolling = false,
+    this.skipFirst = false,
   });
 
   final List<String>? log;
   final List<RawTourStep>? steps;
   final bool saveAtBottom;
   final bool scrolling;
+  final bool skipFirst;
 
   @override
   State<_Host> createState() => _HostState();
@@ -41,14 +43,20 @@ class _HostState extends State<_Host> {
     super.dispose();
   }
 
-  Widget _button(String label, VoidCallback? onPressed, {Key? key}) =>
-      RawButton(
-        key: key,
-        onPressed: onPressed,
-        semanticLabel: label,
-        builder: (context, states, child) =>
-            SizedBox(width: 100, height: 40, child: Center(child: Text(label))),
-      );
+  Widget _button(
+    String label,
+    VoidCallback? onPressed, {
+    Key? key,
+    bool autofocus = false,
+  }) => RawButton(
+    // Keyed, so focus stays on Next as Back appears before it.
+    key: key ?? ValueKey(label),
+    autofocus: autofocus,
+    onPressed: onPressed,
+    semanticLabel: label,
+    builder: (context, states, child) =>
+        SizedBox(width: 100, height: 40, child: Center(child: Text(label))),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -103,15 +111,20 @@ class _HostState extends State<_Host> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (widget.skipFirst) _button('Skip', tour.skip),
               Text(tour.stepLabel),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (tour.back != null) _button('Back', tour.back),
-                  _button(tour.isLast ? 'Done' : 'Next', tour.next),
+                  _button(
+                    tour.isLast ? 'Done' : 'Next',
+                    tour.next,
+                    autofocus: widget.skipFirst,
+                  ),
                 ],
               ),
-              _button('Skip', tour.skip),
+              if (!widget.skipFirst) _button('Skip', tour.skip),
             ],
           ),
         );
@@ -196,6 +209,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(log.sublist(log.length - 2), ['skip', 'step null']);
     expect(_host(tester).start.hasFocus, isTrue);
+  });
+
+  testWidgets('a control marked autofocus takes the first focus; the one '
+      'that moved the tour on keeps it', (tester) async {
+    await tester.pumpWidget(harness(const _Host(skipFirst: true)));
+    await _startAt(tester, 0);
+    expect(_focusedLabel(), 'Next');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+    expect(_focusedLabel(), 'Next');
   });
 
   testWidgets('Tab stays inside the card', (tester) async {
