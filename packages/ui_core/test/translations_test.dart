@@ -149,6 +149,18 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'chartExtremesLabel': (l) => l.chartExtremesLabel('2', '8'),
   'chartPointLabel': (l) => l.chartPointLabel('3', 'Milk', '4'),
   'chartShowTableLabel': (l) => l.chartShowTableLabel,
+  'chatMessageSendingLabel': (l) => l.chatMessageSendingLabel,
+  'chatMessageSentLabel': (l) => l.chatMessageSentLabel,
+  'chatMessageDeliveredLabel': (l) => l.chatMessageDeliveredLabel,
+  'chatMessageReadLabel': (l) => l.chatMessageReadLabel,
+  'chatMessageFailedLabel': (l) => l.chatMessageFailedLabel,
+  'chatMessageFromYouLabel': (l) => l.chatMessageFromYouLabel,
+  'statIncreaseLabel': (l) => l.statIncreaseLabel('12%'),
+  'statDecreaseLabel': (l) => l.statDecreaseLabel('12%'),
+  'statNoChangeLabel': (l) => l.statNoChangeLabel,
+  'tourStepLabel': (l) => l.tourStepLabel(2, 5),
+  'tourNextButtonLabel': (l) => l.tourNextButtonLabel,
+  'tourSkipButtonLabel': (l) => l.tourSkipButtonLabel,
   'listSeparator': (l) => l.listSeparator,
 };
 
@@ -194,6 +206,8 @@ const _filled = {
   'x': '3',
   'series': 'Milk',
   'y': '4',
+  'change': '12%',
+  'step': 2,
 };
 final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
     {
