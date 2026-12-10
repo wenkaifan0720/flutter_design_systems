@@ -1,5 +1,6 @@
 // What a list row stands on, for its held fill by night. Not exported: the
 // sunken box sets it, a row reads it.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// The colour the rows under it stand on: a sunken box's paper, where a list
@@ -21,4 +22,10 @@ class RetroDesktopRowGround extends InheritedWidget {
 
   @override
   bool updateShouldNotify(RetroDesktopRowGround old) => old.color != color;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(ColorProperty('color', color));
+  }
 }
