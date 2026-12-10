@@ -10,6 +10,8 @@ import 'icons.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
+
 /// One message of a conversation pencilled on the page: another's in a box on
 /// the raised paper, yours in the accent's pencil with its wash. At most four
 /// fifths of the thread's width; the time and status under the run.

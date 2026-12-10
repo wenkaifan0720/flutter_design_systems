@@ -179,6 +179,8 @@ final shapeSpecimens = <String, Widget Function()>{
   'kitSpecimenTaskRow': kitSpecimenTaskRow,
   'kitSpecimenFacts': kitSpecimenFacts,
   'kitSpecimenStats': kitSpecimenStats,
+  'kitSpecimenStatTile': kitSpecimenStatTile,
+  'kitSpecimenMessages': kitSpecimenMessages,
   'kitSpecimenReadings': kitSpecimenReadings,
   'kitSpecimenMeasures': kitSpecimenMeasures,
   'kitSpecimenAccordion': kitSpecimenAccordion,

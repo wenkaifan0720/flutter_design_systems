@@ -14,6 +14,9 @@ import 'charts.dart';
 import 'lists.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show RawChatRunPosition, RawChatStatus, RawStatValuePart;
+
 /// A dashboard figure printed in a page well: the label in the legend's
 /// tracked capitals, the figure in the display size with tabular figures, the
 /// change and what it is measured against, an optional sparkline and a

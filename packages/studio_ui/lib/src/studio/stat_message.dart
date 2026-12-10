@@ -15,6 +15,9 @@ import 'panel.dart';
 import 'surface.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show RawChatRunPosition, RawChatStatus, RawStatValuePart;
+
 /// A dashboard figure on a panel of the chassis: its name as an engraved
 /// legend, the figure glowing in a readout window set into the metal, the
 /// change after its mark and what it is measured against, an optional

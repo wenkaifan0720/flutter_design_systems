@@ -18,6 +18,7 @@ import 'demos/overlays.dart';
 import 'demos/pickers.dart'
     show kitPickerToday, kitSpecimenCalendar, kitSpecimenDateRangePicker;
 import 'demos/records.dart';
+import 'demos/rows.dart' show kitSpecimenMessages, kitSpecimenStatTile;
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../demo_art.dart';
@@ -1453,6 +1454,8 @@ class _LiveExampleState extends State<LiveExample> {
       ),
     ]),
     _part('Accordion', [kitSpecimenAccordion()]),
+    _part('Dashboard figure', [kitSpecimenStatTile()]),
+    _part('Messages', [kitSpecimenMessages()]),
     _part('Table', [
       NeumorphicTable(
         columns: const [

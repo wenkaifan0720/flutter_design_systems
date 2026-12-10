@@ -13,6 +13,9 @@ import 'charts.dart';
 import 'lists.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show RawChatRunPosition, RawChatStatus, RawStatValuePart;
+
 /// A dashboard figure on a lacquer card in its brass frame: the label, the
 /// figure in the display size with tabular figures, the change and what it
 /// is measured against, an optional sparkline and a footnote.

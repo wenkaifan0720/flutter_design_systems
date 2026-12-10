@@ -8,11 +8,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'helpers/part_layout.dart';
+
 import 'chart.dart';
 import 'controls.dart';
 import 'frames.dart';
 import 'helpers/icon_slot.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart'
+    show RawChatRunPosition, RawChatStatus, RawStatValuePart;
 
 /// A dashboard figure pressed into the wall as a well: the label, the figure
 /// in the light prominent weight with tabular figures, the change and what it
@@ -238,9 +243,12 @@ class _TrendMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.textScalerOf(context).scale(8);
-    return CustomPaint(
-      size: Size(size, size),
-      painter: _TrendPainter(up: up, color: color),
+    return neumorphicOwnSize(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _TrendPainter(up: up, color: color),
+      ),
     );
   }
 }

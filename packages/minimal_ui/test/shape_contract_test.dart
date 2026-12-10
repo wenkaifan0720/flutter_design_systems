@@ -328,6 +328,10 @@ final Map<String, _Framed> _framed = {
     () => const MinimalStat(label: 'Revenue', value: r'$4.2k'),
     _medium,
   ),
+  'MinimalMessageBubble': _f(
+    () => const MinimalMessageBubble(text: 'On my way'),
+    _medium,
+  ),
   'MinimalStatRow': _f(
     () => const MinimalStatRow.joined(
       children: [

@@ -13,6 +13,9 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../pie/pie.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show RawChatRunPosition, RawChatStatus, RawStatValuePart;
+
 /// A dashboard figure set as one of the ledger's facts: its name in the
 /// caps rubric, the figure in the engraved serif, the change after its arrow
 /// in the green or the vermilion, what it is measured against, an optional

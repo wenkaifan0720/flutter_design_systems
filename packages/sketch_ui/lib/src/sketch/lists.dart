@@ -17,6 +17,8 @@ import 'effects.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart' show RawStatTrend;
+
 /// A section's head: its name in the hand, underlined once in pencil, with
 /// an optional [trailing] key at its end. A screen reader hears a heading.
 ///

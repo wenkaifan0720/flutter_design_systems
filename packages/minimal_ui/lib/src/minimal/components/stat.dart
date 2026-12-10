@@ -18,6 +18,8 @@ import 'charts.dart';
 import 'pressable.dart';
 import 'tag.dart';
 
+export 'package:ui_core/ui_core.dart' show RawStatValuePart;
+
 /// A dashboard figure: the uppercase label, the value in mono with tabular
 /// figures, an optional delta and a line of detail, and an optional
 /// sparkline.

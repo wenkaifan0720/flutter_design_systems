@@ -10,6 +10,8 @@ import '../shapes.dart';
 import '../theme.dart';
 import 'button.dart';
 
+export 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
+
 /// One message of a conversation: yours at the end on the primary fill,
 /// another's at the start on the muted fill, at most four fifths of the
 /// thread's width.

@@ -13,6 +13,9 @@ import 'button.dart';
 import 'charts.dart';
 import 'pane.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show RawChatRunPosition, RawChatStatus, RawStatValuePart;
+
 /// A dashboard figure in a box-drawn pane: its name cut into the pane's top
 /// line, the figure on a double-size line as a VT100 draws one, the change
 /// after its arrow in the success or the danger colour and what it is
