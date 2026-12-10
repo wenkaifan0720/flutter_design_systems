@@ -1,5 +1,18 @@
 ## 5.2.0
 
+- New `FrostedAccordion<T>`: disclosures on the glass they stand on, a hairline between each two, one or several open
+  (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
+  (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;
+  each is a heading to a screen reader.
+- New `FrostedCheckboxGroup<T>`: a check per option under one label, each row one target, its help or error under
+  them; `selectAllLabel` adds a check over the options, mixed while only some are checked. In error each check prints
+  its mark in the over ink and says it is invalid.
+- New `value` and `headingLevel` on `FrostedDisclosure`; an open disclosure is a region named by its title.
+- `FrostedButtonGroup` is a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to
+  the ends. Acts too wide for their row (long words, large text) scroll along the capsule instead of spilling out of
+  it.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
 - New `FrostedButton.quiet`, Material's text button in glass: its word alone on the page at rest, the glass act's pane
   forming under a pointer, the keyboard or a press and melting as they leave. It stands as tall as the other acts.
 - One height scale for the controls: new `FrostedControlHeights` (small 32, medium 44, large 48) on

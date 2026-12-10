@@ -1,3 +1,17 @@
+## 5.2.0
+
+- `CarbonAccordion` takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple` and `collapsible`: a
+  `CarbonDisclosure` given a `value` is one of its sections. Down and Up move between the headings, round the ends,
+  Home and End to the first and the last. A disclosure without a value keeps its own state, as before.
+- New `value` and `headingLevel` on `CarbonDisclosure`.
+- New `CarbonCheckboxOptions<T>`: a box per option under one legend, with Carbon's indeterminate parent box over them
+  (`selectAllLabel`), the options 24 in under it. `CarbonCheckboxGroup` still holds boxes you build; its legend names
+  the group, its error is the hint, and in error the group and its boxes are invalid.
+- New `CarbonToolbar`: controls side by side on `layer-01` with no gaps (or down a column), one Tab stop, the arrows
+  moving within (mirrored right to left), Home and End to the ends.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+
 ## 5.1.0
 
 - Every part that takes input shows a field's error: a part in a `CarbonField` in error draws Carbon's invalid state

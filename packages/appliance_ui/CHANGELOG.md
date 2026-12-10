@@ -1,3 +1,20 @@
+## 5.2.0
+
+- New `ApplianceAccordion<T>`: disclosures as the rows of one faceplate split by hairline seams, one or several open
+  (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
+  (`initiallyExpanded`). Down and Up move between the rows, round the ends, Home and End to the first and the last;
+  each row is a heading to a screen reader.
+- New `ApplianceCheckboxGroup<T>`: a check per option under one label, each row a latching key beside its words, the
+  help or the error beside the fault lamp. `selectAllLabel` adds a key over the options, a dash while only some are
+  down. In error each key's rim turns the danger red and says it is invalid.
+- New `value` and `headingLevel` on `ApplianceDisclosure`: its name in an accordion's open set, and its heading level
+  to a screen reader. The lid still opens on the lid spring.
+- `ApplianceToolbar` is one Tab stop: Tab enters on the control last used, the arrows move within (mirrored right to
+  left), Home and End go to the ends. A screen reader hears a toolbar. A full row still runs on to a second row in its
+  strip.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+
 ## 5.1.0
 
 - Every part that takes input shows an error: a part in a field in error draws the red rim its text field takes

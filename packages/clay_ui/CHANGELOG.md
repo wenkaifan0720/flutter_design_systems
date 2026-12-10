@@ -1,3 +1,18 @@
+## 5.2.0
+
+- New `ClayAccordion<T>`: disclosures in one clay card, one or several open (`multiple`, `collapsible`), held by the
+  caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the headings,
+  round the ends, Home and End to the first and the last; each is a heading to a screen reader.
+- New `ClayCheckboxGroup<T>`: a clay check per option under one label, its help or error under them; `selectAllLabel`
+  adds a check over the options, mixed while only some are checked. In error each check says it is invalid.
+- New `value` and `headingLevel` on `ClayDisclosure`; `ClayDisclosureGroup` keeps its look on the shared accordion
+  behaviour, its headers now headings.
+- New `selected` on `ClayButtonGroupItem` (a latched key stays pressed into the slab) and `semanticLabel` on
+  `ClayButtonGroup`, now a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to
+  the ends.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+
 ## 5.1.0
 
 - Every part that takes input shows an error: a part inside a `ClayFormField` in error draws the danger rim and says it

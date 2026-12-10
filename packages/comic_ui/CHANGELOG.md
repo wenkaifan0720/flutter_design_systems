@@ -1,3 +1,17 @@
+## 5.2.0
+
+- New `ComicAccordion<T>`: disclosures in one ruled panel, one or several open (`multiple`, `collapsible`), held by
+  the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
+  headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
+- New `ComicCheckboxGroup<T>`: a box per option under one label, its help or error under them; `selectAllLabel` adds a
+  box over the options, mixed while only some are checked. In error each box says it is invalid; the group says the
+  error in its hint, as Comic's other field groups do.
+- New `value` and `headingLevel` on `ComicDisclosure`.
+- New `selected` on `ComicButtonGroupItem`: a latched act takes the toggle group's chosen fill. `ComicButtonGroup` is
+  a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+
 ## 5.1.0
 
 - The select in error takes the danger rim and prints its message in the danger tone, as every other Comic field does.

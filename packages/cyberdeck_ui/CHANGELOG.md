@@ -1,3 +1,18 @@
+## 5.2.0
+
+- New `CyberdeckAccordion<T>`: disclosures in one cut panel with 1 px rules between, one or several open (`multiple`,
+  `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up
+  move between the headings, round the ends, Home and End to the first and the last; each is a heading to a screen
+  reader.
+- New `CyberdeckCheckboxGroup<T>`: a box per option under one label, its help or error under them; `selectAllLabel`
+  adds a box over the options, mixed while only some are checked. In error each box says it is invalid.
+- New `expanded`, `onExpansionChanged`, `value` and `headingLevel` on `CyberdeckDisclosure`. A screen reader now hears
+  its header as expanded or collapsed (it said selected).
+- New `semanticLabel` on `CyberdeckButtonGroup`, now a toolbar: one Tab stop, the arrows move within (mirrored right
+  to left), Home and End go to the ends.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+
 ## 5.1.0
 
 - The select, the date and date-range pickers, the input group, the number field and the time picker close their well

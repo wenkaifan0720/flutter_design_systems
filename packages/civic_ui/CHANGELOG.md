@@ -1,3 +1,15 @@
+## 5.2.0
+
+- `CivicAccordion`'s sections move between their headings with Down and Up, round the ends, and Home and End; Show all
+  sections stays apart. New `headingLevel`.
+- New `CivicCheckboxGroup<T>`: GOV.UK checkboxes in a `CivicFieldset`, the legend over them and the error on the group
+  with its red bar, as GOV.UK keeps it; `selectAllLabel` adds a box over the options that shows the bar while only some
+  are ticked.
+- New `CivicToolbar`: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends, a
+  long row wraps. Each control keeps Civic's yellow focus.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+
 ## 5.1.0
 
 - Every part that takes input shows an error: in a field an app builds on ui_core's `RawInputDecorator`, a part in
