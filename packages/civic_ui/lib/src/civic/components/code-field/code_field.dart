@@ -134,7 +134,8 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final text = context.civicText;
-    final hasError = widget.errorText != null;
+    final hasError =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     final field = MouseRegion(
       cursor: widget.enabled ? SystemMouseCursors.text : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),

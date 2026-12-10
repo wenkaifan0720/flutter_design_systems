@@ -232,7 +232,8 @@ class _CivicSliderState extends State<CivicSlider> {
     final live = widget.onChanged != null;
     final value = widget.value.clamp(widget.min, widget.max).toDouble();
     final f = (value - widget.min) / (widget.max - widget.min);
-    final hasError = widget.errorText != null;
+    final hasError =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     // An app's thumb as given: the strip grows to hold a taller one, the
     // track keeps step with it.
     final own = RawStyleOf([widget.style, t.sliderStyle], const {});
@@ -510,7 +511,7 @@ class CivicRangeSlider extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final live = onChanged != null;
     String say(double v) => valueLabel?.call(v) ?? _figure(context, v);
-    final hasError = errorText != null;
+    final hasError = errorText != null || RawInputDecorator.isErrorOf(context);
     final own = RawStyleOf([style, t.sliderStyle], const {});
     final trackSide = civicSignalSide(
       t,

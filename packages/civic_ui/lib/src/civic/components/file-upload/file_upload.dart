@@ -112,7 +112,11 @@ class CivicFileUpload extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final text = context.civicText;
-    final wrong = errorText != null || error != null || isError;
+    final wrong =
+        errorText != null ||
+        error != null ||
+        isError ||
+        RawInputDecorator.isErrorOf(context);
     final so = RawStyleOf(
       [style, t.fileUploadStyle],
       {

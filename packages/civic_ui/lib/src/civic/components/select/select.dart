@@ -210,7 +210,10 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
       helper: widget.helper,
       error: widget.error,
     );
-    final wrong = widget.errorText != null || widget.error != null;
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     final hint =
         widget.hint ??
         switch (widget.hintText) {

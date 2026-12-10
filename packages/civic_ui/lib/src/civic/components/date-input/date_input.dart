@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 
 import '../../theme.dart';
 import '../fieldset/fieldset.dart';
@@ -138,8 +139,12 @@ class CivicDateInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Where no box is named, an error marks all three.
-    final marked = errorText == null && error == null
+    // Where no box is named, an error marks all three; a field's round it
+    // marks all three too.
+    final marked =
+        errorText == null &&
+            error == null &&
+            !RawInputDecorator.isErrorOf(context)
         ? const <CivicDatePart>{}
         : errorParts.isEmpty
         ? CivicDatePart.values.toSet()

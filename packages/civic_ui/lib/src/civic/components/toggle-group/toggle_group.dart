@@ -213,7 +213,8 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
         [style, t.toggleStyle],
         {
           if (change == null) WidgetState.disabled,
-          if (errorText != null) WidgetState.error,
+          if (errorText != null || RawInputDecorator.isErrorOf(context))
+            WidgetState.error,
         },
       );
       final band = civicShape(t, so, RawCorner.small);
@@ -232,7 +233,11 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
       final segment = byValue[value];
       final icon = segment?.icon;
       final face = CivicChoiceSurface(
-        states: {...states, if (errorText != null) WidgetState.error},
+        states: {
+          ...states,
+          if (errorText != null || RawInputDecorator.isErrorOf(context))
+            WidgetState.error,
+        },
         styles: [style, t.toggleStyle],
         corner: joined ? null : RawCorner.small,
         nested: joined,

@@ -139,10 +139,16 @@ class CivicErrorRule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
+    // A field inside a group in error stands on that group's rule: one rule
+    // down the edge, as a form group in error has.
+    final ruled =
+        show &&
+        !(context.dependOnInheritedWidgetOfExactType<_OnErrorRule>()?.on ??
+            false);
     return CivicSpringValue(
-      value: show ? 1 : 0,
+      value: ruled ? 1 : 0,
       role: CivicMotionRole.state,
-      child: child,
+      child: _OnErrorRule(on: show, child: child),
       builder: (context, v, child) {
         final rule = t.noticeRule * v.clamp(0, 1);
         final gap = CivicSpacing.s16 * v.clamp(0, 1);
@@ -160,6 +166,16 @@ class CivicErrorRule extends StatelessWidget {
       },
     );
   }
+}
+
+/// Whether a [CivicErrorRule] above shows its rule.
+class _OnErrorRule extends InheritedWidget {
+  const _OnErrorRule({required this.on, required super.child});
+
+  final bool on;
+
+  @override
+  bool updateShouldNotify(_OnErrorRule old) => old.on != on;
 }
 
 /// Paints the inset rule down the start edge.

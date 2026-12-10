@@ -107,7 +107,7 @@ class CivicWheelPicker extends StatelessWidget {
     final extent = scale
         .scale((text.body.fontSize ?? 19) * 1.45 + CivicSpacing.s16)
         .clamp(CivicMetrics.controlHeight, 120.0);
-    final hasError = errorText != null;
+    final hasError = errorText != null || RawInputDecorator.isErrorOf(context);
     final rest = RawStyleOf([style, t.wheelPickerStyle], const {});
     // Each column as wide as its longest row in bold: a wheel's list has no
     // width of its own to give.

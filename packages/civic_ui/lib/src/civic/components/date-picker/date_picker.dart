@@ -205,7 +205,8 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final change = widget.onChanged;
-    final hasError = widget.errorText != null;
+    final hasError =
+        widget.errorText != null || RawInputDecorator.isErrorOf(context);
     final field = RawDateField(
       value: widget.value,
       onChanged: change,
@@ -226,7 +227,8 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
     final framed =
         widget.labelText != null ||
         widget.helperText != null ||
-        widget.errorText != null;
+        widget.errorText != null ||
+        RawInputDecorator.isErrorOf(context);
     return _CalendarButton(
       label:
           widget.chooseLabel ??
@@ -541,7 +543,8 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
           states,
           segments,
           styles: [widget.style, t.textFieldStyle],
-          isError: widget.errorText != null,
+          isError:
+              widget.errorText != null || RawInputDecorator.isErrorOf(context),
         ),
       ),
     );
@@ -988,7 +991,7 @@ class CivicTimeInput extends StatelessWidget {
           states,
           segments,
           styles: [style, t.textFieldStyle],
-          isError: errorText != null,
+          isError: errorText != null || RawInputDecorator.isErrorOf(context),
         ),
       ),
     );
