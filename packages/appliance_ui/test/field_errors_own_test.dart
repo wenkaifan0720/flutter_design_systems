@@ -4,6 +4,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_parts.dart';
 
@@ -104,6 +105,57 @@ void main() {
       expect(find.text('Required'), findsOneWidget);
       expect(_anyInvalid(tester), isTrue);
       semantics.dispose();
+    });
+  }
+
+  for (final (name, build) in <(String, Widget Function(String?))>[
+    (
+      'number field',
+      (e) => ApplianceStepper(
+        semanticLabel: 'Copies',
+        value: 2,
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'time picker',
+      (e) => ApplianceTimePicker(
+        semanticLabel: 'Reminder',
+        value: const RawTimeOfDay(hour: 9, minute: 30),
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'radio group',
+      (e) => ApplianceRadioGroup<String>(
+        options: const ['Pickup', 'Courier'],
+        value: 'Pickup',
+        labelOf: (s) => s,
+        onChanged: (_) {},
+        errorText: e,
+      ),
+    ),
+    (
+      'file upload',
+      (e) => ApplianceDropZone(
+        label: const Text('Attachment'),
+        onPressed: () {},
+        errorText: e,
+      ),
+    ),
+  ]) {
+    testWidgets("a $name keeps the keyboard's focus as its error comes", (
+      tester,
+    ) async {
+      await _show(tester, build(null));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final focused = FocusManager.instance.primaryFocus;
+      expect(focused, isNotNull);
+      await _show(tester, build('Required'));
+      expect(FocusManager.instance.primaryFocus, same(focused));
     });
   }
 }
