@@ -129,7 +129,8 @@ Widget carbonFieldFocus(
   final c = CarbonTheme.of(context).colors;
   final enabled = !states.contains(WidgetState.disabled);
   final focused = enabled && states.contains(WidgetState.focused);
-  final wrong = enabled && states.contains(WidgetState.error);  return CarbonFocusBorder(
+  final wrong = enabled && states.contains(WidgetState.error);
+  return CarbonFocusBorder(
     shown: focused || wrong,
     color: focused ? c.focus : c.supportError,
     child: child,
@@ -268,7 +269,11 @@ class CarbonPickerBox extends StatelessWidget {
       builder: (context, states, _) {
         final enabled = !states.contains(WidgetState.disabled);
         final focused = states.contains(WidgetState.focused);
-        final held = enabled && states.contains(WidgetState.pressed);        // Off, it shows no error (Carbon's).
+        final held =
+            enabled &&
+            states.contains(
+              WidgetState.pressed,
+            ); // Off, it shows no error (Carbon's).
         final wrong = isError && enabled;
         final layered = RawStyleOf(styles, {
           ...states,

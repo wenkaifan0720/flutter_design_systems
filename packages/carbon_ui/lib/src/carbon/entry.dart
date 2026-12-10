@@ -422,7 +422,10 @@ class _CarbonInputGroupState extends State<CarbonInputGroup> {
     final c = theme.colors;
     // Off, it shows no error (Carbon's).
     final wrong =
-        widget.enabled && (widget.errorText != null || widget.error != null);
+        widget.enabled &&
+        (widget.errorText != null ||
+            widget.error != null ||
+            RawInputDecorator.isErrorOf(context));
     final layers = [widget.style, theme.inputGroupStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
     final style = theme.textTheme.body01
@@ -652,7 +655,11 @@ class CarbonOtpField extends StatelessWidget {
       onChanged: onChanged,
       onCompleted: onCompleted,
       // Off, it shows no error (Carbon's).
-      isError: enabled && (errorText != null || error != null),
+      isError:
+          enabled &&
+          (errorText != null ||
+              error != null ||
+              RawInputDecorator.isErrorOf(context)),
       obscureText: obscureText,
       enabled: enabled,
       autofocus: autofocus,
@@ -827,7 +834,10 @@ class _CarbonNumberFieldState extends State<CarbonNumberField> {
     final enabled = widget.onChanged != null;
     // Off, it shows no error (Carbon's).
     final wrong =
-        enabled && (widget.errorText != null || widget.error != null);
+        enabled &&
+        (widget.errorText != null ||
+            widget.error != null ||
+            RawInputDecorator.isErrorOf(context));
     final layers = [widget.style, theme.numberFieldStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
     final key = carbonIndicatorSize(
@@ -1115,7 +1125,10 @@ class CarbonSelect<T> extends StatelessWidget {
               hint: hintText,
               hintWidget: hint,
               hintIsLabel: true,
-              isError: errorText != null || error != null,
+              isError:
+                  errorText != null ||
+                  error != null ||
+                  RawInputDecorator.isErrorOf(context),
               open: anchor.isOpen,
               // The field's own label names it; this only when it has none.
               semanticLabel: labelText == null ? semanticLabel : null,
@@ -1312,7 +1325,10 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
     final panel = RawStyleOf(menu, const {});
     // Off, it shows no error (Carbon's).
     final wrong =
-        widget.enabled && (widget.errorText != null || widget.error != null);
+        widget.enabled &&
+        (widget.errorText != null ||
+            widget.error != null ||
+            RawInputDecorator.isErrorOf(context));
     return CarbonField(
       labelText: widget.labelText,
       label: widget.label,
@@ -1543,7 +1559,10 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
     final rest = RawStyleOf(layers, const {});
     final menu = [widget.menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
-    final wrong = widget.errorText != null || widget.error != null;
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
     return CarbonField(
       labelText: widget.labelText,
       label: widget.label,
@@ -1798,7 +1817,10 @@ class CarbonFileUpload extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onPressed != null;
-    final wrong = errorText != null || error != null;
+    final wrong =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
     final title = label ?? (labelText == null ? null : Text(labelText!));
     return CarbonField(
       // Carbon's file uploader titles it in heading-compact-01.
@@ -1835,6 +1857,7 @@ class CarbonFileUpload extends StatelessWidget {
               onPressed: onPressed,
               semanticLabel: carbonTextOf(buttonLabel),
               excludeSemantics: true,
+              isError: wrong && enabled,
               mouseCursor: carbonCursor([style, theme.fileUploadStyle]),
               builder: (context, states, _) {
                 final layered = RawStyleOf(

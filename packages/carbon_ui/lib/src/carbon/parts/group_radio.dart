@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -76,6 +77,7 @@ class CarbonGroupRadio<T> extends StatefulWidget {
     required this.label,
     required this.builder,
     this.toggleable = false,
+    this.isError = false,
     super.key,
   });
 
@@ -93,6 +95,10 @@ class CarbonGroupRadio<T> extends StatefulWidget {
 
   /// Whether a press on it, chosen, lets it up.
   final bool toggleable;
+
+  /// Whether its set is in error: it says it is invalid, and its builder
+  /// gets [WidgetState.error].
+  final bool isError;
 
   @override
   State<CarbonGroupRadio<T>> createState() => _CarbonGroupRadioState<T>();
@@ -129,12 +135,16 @@ class _CarbonGroupRadioState<T> extends State<CarbonGroupRadio<T>> {
         enabled: widget.enabled && registry != null,
         builder: (context, radio) => Semantics(
           label: widget.label,
+          validationResult: widget.isError
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           child: ExcludeSemantics(
             child: MetaData(
               behavior: HitTestBehavior.opaque,
               child: widget.builder(context, {
                 ...radio.states,
                 if (radio.downPosition != null) WidgetState.pressed,
+                if (widget.isError) WidgetState.error,
               }),
             ),
           ),

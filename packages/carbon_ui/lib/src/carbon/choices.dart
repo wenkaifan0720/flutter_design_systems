@@ -127,6 +127,8 @@ class CarbonCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Its own error, or that of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
@@ -145,7 +147,7 @@ class CarbonCheckbox extends StatelessWidget {
       focusNode: focusNode,
       checked: value ?? false,
       mixed: value == null,
-      isError: isError,
+      isError: wrong,
       semanticLabel: semanticLabel,
       builder: (context, states, _) {
         final given = {...states, if (value != false) WidgetState.selected};
@@ -166,7 +168,7 @@ class CarbonCheckbox extends StatelessWidget {
                 ? null
                 : off
                 ? c.iconDisabled
-                : isError
+                : wrong
                 ? c.supportError
                 : c.iconPrimary,
             overlayColor: layered.overlayColor?.resolve(given),
@@ -495,11 +497,14 @@ class CarbonRadioGroup<T> extends StatelessWidget {
     final layers = [style, theme.radioStyle];
     // In error, every circle takes `support-error` (Carbon's
     // `.cds--radio-button-group--invalid`); off, none does.
-    final wrong = errorText != null && change != null;
+    final wrong =
+        (errorText != null || RawInputDecorator.isErrorOf(context)) &&
+        change != null;
     final rows = [
       for (final option in options)
         CarbonGroupRadio<T>(
           key: ObjectKey(option),
+          isError: wrong,
           value: option,
           enabled: change != null && (isEnabled?.call(option) ?? true),
           label: labelOf(option),

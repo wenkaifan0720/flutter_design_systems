@@ -446,7 +446,10 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
     final c = theme.colors;
     // Off, it shows no error (Carbon's).
     final wrong =
-        widget.enabled && (errorText != null || widget.error != null);
+        widget.enabled &&
+        (errorText != null ||
+            widget.error != null ||
+            RawInputDecorator.isErrorOf(context));
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (_focus.hasFocus) WidgetState.focused,
