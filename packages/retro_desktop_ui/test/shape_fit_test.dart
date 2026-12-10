@@ -181,6 +181,9 @@ final shapeSpecimens = <String, Widget Function()>{
   'kitSpecimenStats': kitSpecimenStats,
   'kitSpecimenReadings': kitSpecimenReadings,
   'kitSpecimenMeasures': kitSpecimenMeasures,
+  'kitSpecimenAccordion': kitSpecimenAccordion,
+  'kitSpecimenCheckboxGroup': kitSpecimenCheckboxGroup,
+  'kitSpecimenFieldset': kitSpecimenFieldset,
 };
 
 /// A gallery page as published: a host's own specimens, between a pair of `-only-begin` and `-only-end` marks (the
