@@ -119,8 +119,12 @@ class LedgerHeatmap extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final words = RawWidgetsLocalizations.of(context);
     String say(double v) =>
-        formatValue?.call(v) ?? (valueFormat ?? const RawChartValueFormat()).format(v, words);
-    final given = [for (final row in values) for (final v in row) ?v];
+        formatValue?.call(v) ??
+        (valueFormat ?? const RawChartValueFormat()).format(v, words);
+    final given = [
+      for (final row in values)
+        for (final v in row) ?v,
+    ];
     if (given.isEmpty) {
       return Semantics(
         container: true,
@@ -147,7 +151,10 @@ class LedgerHeatmap extends StatelessWidget {
       onShowTable: onShowTable,
       focusNode: focusNode,
       autofocus: autofocus,
-      padding: EdgeInsetsDirectional.only(start: rowGutter, bottom: line + ink.gap),
+      padding: EdgeInsetsDirectional.only(
+        start: rowGutter,
+        bottom: line + ink.gap,
+      ),
       builder: (context, map) {
         final active = map.active;
         final rect = map.activeRect;
@@ -155,6 +162,7 @@ class LedgerHeatmap extends StatelessWidget {
           context,
           focused: map.states.contains(WidgetState.focused),
           frame: map.grid,
+          mark: rect,
           child: MouseRegion(
             cursor: SystemMouseCursors.precise,
             child: Stack(
@@ -176,8 +184,13 @@ class LedgerHeatmap extends StatelessWidget {
                     Positioned.fill(
                       child: _Readout(
                         anchor: rect.topCenter,
-                        lift: map.activeBy == PointerDeviceKind.touch ? 40 : ink.gap,
-                        child: ink.readout(context, _cellTitle(active), [(null, '', say(v))]),
+                        extent: rect.height,
+                        lift: map.activeBy == PointerDeviceKind.touch
+                            ? 40
+                            : ink.gap,
+                        child: ink.readout(context, _cellTitle(active), [
+                          (null, '', say(v)),
+                        ]),
                       ),
                     ),
               ],
@@ -204,7 +217,11 @@ class LedgerHeatmap extends StatelessWidget {
                 Text(say(least), style: ink.label),
                 CustomPaint(
                   size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _LedgerRampPainter(ink, signed: least < 0 && most > 0, rtl: direction == TextDirection.rtl),
+                  painter: _LedgerRampPainter(
+                    ink,
+                    signed: least < 0 && most > 0,
+                    rtl: direction == TextDirection.rtl,
+                  ),
                 ),
                 Text(say(most), style: ink.label),
               ],
@@ -230,15 +247,40 @@ class LedgerHeatmap extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(DoubleProperty('min', min, defaultValue: null))
       ..add(DoubleProperty('max', max, defaultValue: null))
-      ..add(DiagnosticsProperty<RawChartValueFormat>('valueFormat', valueFormat, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawChartValueFormat>(
+          'valueFormat',
+          valueFormat,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<RawChartFormat>.has('formatValue', formatValue))
-      ..add(DiagnosticsProperty<RawHeatmapCell>('highlight', highlight, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawHeatmapCell>(
+          'highlight',
+          highlight,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('legend', value: legend, ifFalse: 'no legend'))
-      ..add(StringProperty('semanticSummary', semanticSummary, defaultValue: null))
+      ..add(
+        StringProperty('semanticSummary', semanticSummary, defaultValue: null),
+      )
       ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
-      ..add(ObjectFlagProperty<ValueChanged<RawHeatmapCell?>>.has('onActiveCellChanged', onActiveCellChanged))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawHeatmapCell?>>.has(
+          'onActiveCellChanged',
+          onActiveCellChanged,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onShowTable', onShowTable))
-      ..add(DiagnosticsProperty<FocusNode>('focusNode', focusNode, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
@@ -288,11 +330,16 @@ class _LedgerHeatmapPainter extends CustomPainter {
     final cellHeight = map.grid.height / map.rows;
     final cellWidth = map.grid.width / map.columns;
     // Row names at each row's start, as many as their lines leave room for.
-    final rowStride = math.max(1, (_lineOf(ink.label, scaler) / cellHeight).ceil());
+    final rowStride = math.max(
+      1,
+      (_lineOf(ink.label, scaler) / cellHeight).ceil(),
+    );
     for (var r = 0; r < map.rows && r < rowLabels.length; r += rowStride) {
       final text = _text(rowLabels[r], ink.label, scaler, map.textDirection);
       final y = map.grid.top + cellHeight * (r + 0.5) - text.height / 2;
-      final x = rtl ? map.grid.right + ink.gap : map.grid.left - ink.gap - text.width;
+      final x = rtl
+          ? map.grid.right + ink.gap
+          : map.grid.left - ink.gap - text.width;
       text.paint(canvas, Offset(x, y));
       text.dispose();
     }
@@ -338,13 +385,19 @@ class _LedgerRampPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (var i = 0; i < 5; i++) {
       final f = i / 4;
-      final rect = Rect.fromLTWH((rtl ? 4 - i : i) * (ink.swatch + ink.cellGap), 0, ink.swatch, ink.swatch);
+      final rect = Rect.fromLTWH(
+        (rtl ? 4 - i : i) * (ink.swatch + ink.cellGap),
+        0,
+        ink.swatch,
+        ink.swatch,
+      );
       ink.paintCell(canvas, rect, f, signed ? f * 2 - 1 : null);
     }
   }
 
   @override
-  bool shouldRepaint(_LedgerRampPainter old) => old.ink != ink || old.signed != signed || old.rtl != rtl;
+  bool shouldRepaint(_LedgerRampPainter old) =>
+      old.ink != ink || old.signed != signed || old.rtl != rtl;
 }
 
 /// Points against two scales, as Ledger engraves a chart: an ink ring per
@@ -451,9 +504,11 @@ class LedgerScatterChart extends StatelessWidget {
         child: ink.empty(context, emptyLabel, height),
       );
     }
-    String sayX(double x) => formatX?.call(x) ?? const RawChartValueFormat().format(x, words);
+    String sayX(double x) =>
+        formatX?.call(x) ?? const RawChartValueFormat().format(x, words);
     String sayY(double y) =>
-        formatY?.call(y) ?? (valueFormat ?? const RawChartValueFormat()).format(y, words);
+        formatY?.call(y) ??
+        (valueFormat ?? const RawChartValueFormat()).format(y, words);
     final line = _lineOf(ink.figure, scaler);
     final many = ordered.length > 1;
     final chart = SizedBox(
@@ -471,9 +526,19 @@ class LedgerScatterChart extends StatelessWidget {
         onShowTable: onShowTable,
         focusNode: focusNode,
         autofocus: autofocus,
-        padding: EdgeInsetsDirectional.fromSTEB(0, line / 2 + ink.markRadius * 2, line / 2, line + ink.gap),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          0,
+          line / 2 + ink.markRadius * 2,
+          line / 2,
+          line + ink.gap,
+        ),
         yLabelGutter: (ticks) =>
-            RawScaleTick.widestLabel(ticks, style: ink.figure, textScaler: scaler, textDirection: direction) +
+            RawScaleTick.widestLabel(
+              ticks,
+              style: ink.figure,
+              textScaler: scaler,
+              textDirection: direction,
+            ) +
             ink.gap,
         builder: (context, chart) {
           final active = chart.active;
@@ -482,6 +547,7 @@ class LedgerScatterChart extends StatelessWidget {
             context,
             focused: chart.states.contains(WidgetState.focused),
             frame: chart.plotArea,
+            mark: at == null ? null : Rect.fromCircle(center: at, radius: 0),
             child: MouseRegion(
               cursor: SystemMouseCursors.precise,
               child: Stack(
@@ -489,16 +555,28 @@ class LedgerScatterChart extends StatelessWidget {
                 children: [
                   CustomPaint(
                     size: chart.size,
-                    painter: _LedgerScatterPainter(chart, ink, scaler, many: many),
+                    painter: _LedgerScatterPainter(
+                      chart,
+                      ink,
+                      scaler,
+                      many: many,
+                    ),
                   ),
                   if (active != null && at != null)
-                    if (chart.series[active.series].points[active.index] case RawChartPoint(:final x, :final y?))
+                    if (chart.series[active.series].points[active.index]
+                        case RawChartPoint(:final x, :final y?))
                       Positioned.fill(
                         child: _Readout(
                           anchor: at,
-                          lift: chart.activeBy == PointerDeviceKind.touch ? 40 : ink.markRadius * 2 + ink.gap,
+                          lift: chart.activeBy == PointerDeviceKind.touch
+                              ? 40
+                              : ink.markRadius * 2 + ink.gap,
                           child: ink.readout(context, sayX(x), [
-                            (many ? active.series : null, ordered[active.series].label, sayY(y)),
+                            (
+                              many ? active.series : null,
+                              ordered[active.series].label,
+                              sayY(y),
+                            ),
                           ]),
                         ),
                       ),
@@ -549,18 +627,42 @@ class LedgerScatterChart extends StatelessWidget {
       ..add(DoubleProperty('height', height, defaultValue: 220.0))
       ..add(ObjectFlagProperty<RawChartFormat>.has('formatX', formatX))
       ..add(ObjectFlagProperty<RawChartFormat>.has('formatY', formatY))
-      ..add(DiagnosticsProperty<RawChartValueFormat>('valueFormat', valueFormat, defaultValue: null))
-      ..add(StringProperty('semanticSummary', semanticSummary, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawChartValueFormat>(
+          'valueFormat',
+          valueFormat,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty('semanticSummary', semanticSummary, defaultValue: null),
+      )
       ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
-      ..add(ObjectFlagProperty<ValueChanged<RawChartPointRef?>>.has('onActivePointChanged', onActivePointChanged))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawChartPointRef?>>.has(
+          'onActivePointChanged',
+          onActivePointChanged,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onShowTable', onShowTable))
-      ..add(DiagnosticsProperty<FocusNode>('focusNode', focusNode, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
 
 class _LedgerScatterPainter extends CustomPainter {
-  _LedgerScatterPainter(this.chart, this.ink, this.scaler, {required this.many});
+  _LedgerScatterPainter(
+    this.chart,
+    this.ink,
+    this.scaler, {
+    required this.many,
+  });
 
   final RawChartDetails chart;
   final _LedgerDataInk ink;
@@ -581,7 +683,11 @@ class _LedgerScatterPainter extends CustomPainter {
     }
     for (final tick in chart.xTicks) {
       final text = _text(tick.label, ink.figure, scaler, chart.textDirection);
-      final x = clampDouble(tick.position - text.width / 2, 0, math.max(0.0, size.width - text.width));
+      final x = clampDouble(
+        tick.position - text.width / 2,
+        0,
+        math.max(0.0, size.width - text.width),
+      );
       text.paint(canvas, Offset(x, plot.bottom + ink.gap));
       text.dispose();
     }
@@ -592,10 +698,16 @@ class _LedgerScatterPainter extends CustomPainter {
       for (var i = 0; i < points.length; i++) {
         final ref = RawChartPointRef(s, i);
         if (points[i].y == null || ref == active) continue;
-        ink.paintMark(canvas, chart.positionOf(ref), many ? s : 0, picked: false);
+        ink.paintMark(
+          canvas,
+          chart.positionOf(ref),
+          many ? s : 0,
+          picked: false,
+        );
       }
     }
-    if (active != null && chart.series[active.series].points[active.index].y != null) {
+    if (active != null &&
+        chart.series[active.series].points[active.index].y != null) {
       final at = chart.positionOf(active);
       ink.paintGuides(canvas, plot, at);
       ink.paintMark(canvas, at, many ? active.series : 0, picked: true);
@@ -604,7 +716,10 @@ class _LedgerScatterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LedgerScatterPainter old) =>
-      old.chart != chart || old.ink != ink || old.scaler != scaler || old.many != many;
+      old.chart != chart ||
+      old.ink != ink ||
+      old.scaler != scaler ||
+      old.many != many;
 }
 
 /// A series' mark in the key.
@@ -619,23 +734,33 @@ class _LedgerKeyPainter extends CustomPainter {
       ink.paintMark(canvas, size.center(Offset.zero), series, picked: false);
 
   @override
-  bool shouldRepaint(_LedgerKeyPainter old) => old.ink != ink || old.series != series;
+  bool shouldRepaint(_LedgerKeyPainter old) =>
+      old.ink != ink || old.series != series;
 }
 
 /// Lays a readout over [anchor]: above it by [lift], below it when there is
 /// no room above, and inside the box.
 class _Readout extends StatelessWidget {
-  const _Readout({required this.anchor, required this.lift, required this.child});
+  const _Readout({
+    required this.anchor,
+    required this.lift,
+    this.extent = 0,
+    required this.child,
+  });
 
   final Offset anchor;
   final double lift;
+
+  /// How far the mark reaches below [anchor]: a readout with no room above
+  /// stands that far lower, clear of it.
+  final double extent;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ExcludeSemantics(
       child: CustomSingleChildLayout(
-        delegate: _ReadoutLayout(anchor, lift),
+        delegate: _ReadoutLayout(anchor, lift, extent),
         child: child,
       ),
     ),
@@ -643,10 +768,11 @@ class _Readout extends StatelessWidget {
 }
 
 class _ReadoutLayout extends SingleChildLayoutDelegate {
-  _ReadoutLayout(this.anchor, this.lift);
+  _ReadoutLayout(this.anchor, this.lift, this.extent);
 
   final Offset anchor;
   final double lift;
+  final double extent;
 
   // A readout may be wider than a small grid: it then stands centred over
   // it, past its edges.
@@ -661,13 +787,17 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
         : clampDouble(anchor.dx - child.width / 2, 0, size.width - child.width);
     var y = anchor.dy - lift - child.height;
     if (y < 0) {
-      y = math.min(anchor.dy + lift, math.max(0.0, size.height - child.height));
+      y = math.min(
+        anchor.dy + extent + lift,
+        math.max(0.0, size.height - child.height),
+      );
     }
     return Offset(x, y);
   }
 
   @override
-  bool shouldRelayout(_ReadoutLayout old) => old.anchor != anchor || old.lift != lift;
+  bool shouldRelayout(_ReadoutLayout old) =>
+      old.anchor != anchor || old.lift != lift || old.extent != extent;
 }
 
 /// The mark of series [shape]: a disc, a square, a triangle, a diamond, in
@@ -677,7 +807,8 @@ Path _markPath(int shape, Offset centre, double radius) {
     case 0:
       return Path()..addOval(Rect.fromCircle(center: centre, radius: radius));
     case 1:
-      return Path()..addRect(Rect.fromCircle(center: centre, radius: radius * 0.89));
+      return Path()
+        ..addRect(Rect.fromCircle(center: centre, radius: radius * 0.89));
     case 2:
       final r = radius * 1.3;
       return Path()
@@ -696,15 +827,24 @@ Path _markPath(int shape, Offset centre, double radius) {
   }
 }
 
-TextPainter _text(String text, TextStyle style, TextScaler scaler, TextDirection direction) =>
-    TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
+TextPainter _text(
+  String text,
+  TextStyle style,
+  TextScaler scaler,
+  TextDirection direction,
+) => TextPainter(
+  text: TextSpan(text: text, style: style),
+  textDirection: direction,
+  textScaler: scaler,
+  maxLines: 1,
+)..layout();
 
-double _widest(List<String> texts, TextStyle style, TextScaler scaler, TextDirection direction) {
+double _widest(
+  List<String> texts,
+  TextStyle style,
+  TextScaler scaler,
+  TextDirection direction,
+) {
   var widest = 0.0;
   for (final t in texts) {
     final text = _text(t, style, scaler, direction);
@@ -717,8 +857,6 @@ double _widest(List<String> texts, TextStyle style, TextScaler scaler, TextDirec
 double _lineOf(TextStyle style, TextScaler scaler) =>
     (scaler.scale(style.fontSize ?? 14) * (style.height ?? 1.3)).ceilToDouble();
 
-
-
 class _LedgerDataInk {
   _LedgerDataInk._(this.t);
 
@@ -727,8 +865,10 @@ class _LedgerDataInk {
 
   final LedgerThemeData t;
 
-  TextStyle get figure => t.meta.sized(10).line(12).tracked(0).colored(t.textTertiary);
-  TextStyle get label => t.meta.sized(11).line(14).tracked(0).colored(t.textTertiary);
+  TextStyle get figure =>
+      t.meta.sized(10).line(12).tracked(0).colored(t.textTertiary);
+  TextStyle get label =>
+      t.meta.sized(11).line(14).tracked(0).colored(t.textTertiary);
   TextStyle get caption => label;
 
   double get gap => LedgerSpacing.s6;
@@ -746,7 +886,12 @@ class _LedgerDataInk {
 
   // An ink ring per point, a series a mark (a ring, a square, a triangle, a
   // diamond); the point read out solid in the accent.
-  void paintMark(Canvas canvas, Offset centre, int series, {required bool picked}) {
+  void paintMark(
+    Canvas canvas,
+    Offset centre,
+    int series, {
+    required bool picked,
+  }) {
     final path = _markPath(series, centre, picked ? 5 : 3.5);
     if (picked) canvas.drawPath(path, Paint()..color = t.accent);
     canvas.drawPath(path, ledgerStroke(t.textPrimary, picked ? 1.2 : 1));
@@ -756,7 +901,11 @@ class _LedgerDataInk {
   void paintGuides(Canvas canvas, Rect plot, Offset at) {
     final paint = ledgerStroke(ledgerWithOpacity(t.textPrimary, .5), .8);
     for (var y = at.dy + 6; y < plot.bottom; y += 4) {
-      canvas.drawLine(Offset(at.dx, y), Offset(at.dx, math.min(y + 1, plot.bottom)), paint);
+      canvas.drawLine(
+        Offset(at.dx, y),
+        Offset(at.dx, math.min(y + 1, plot.bottom)),
+        paint,
+      );
     }
   }
 
@@ -773,11 +922,18 @@ class _LedgerDataInk {
       canvas.save();
       canvas.clipRect(cell);
       canvas.drawPath(
-        ledgerHatchRect(cell.left, cell.top, cell.right, cell.bottom, switch (step) {
-          <= .25 => 9.0,
-          <= .5 => 5.0,
-          _ => 2.6,
-        }, angle: below ? 120 : 60),
+        ledgerHatchRect(
+          cell.left,
+          cell.top,
+          cell.right,
+          cell.bottom,
+          switch (step) {
+            <= .25 => 9.0,
+            <= .5 => 5.0,
+            _ => 2.6,
+          },
+          angle: below ? 120 : 60,
+        ),
         ledgerStroke(ink, .8),
       );
       canvas.restore();
@@ -789,13 +945,20 @@ class _LedgerDataInk {
   void paintCellMark(Canvas canvas, Rect cell) =>
       canvas.drawRect(cell.inflate(1.5), ledgerStroke(t.accent, 1.6));
 
-  Widget readout(BuildContext context, String title, List<(int?, String, String)> rows) => DecoratedBox(
+  Widget readout(
+    BuildContext context,
+    String title,
+    List<(int?, String, String)> rows,
+  ) => DecoratedBox(
     decoration: BoxDecoration(
       color: t.surface,
       border: Border.all(color: t.borderStrong, width: .8),
     ),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s8, vertical: LedgerSpacing.s4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LedgerSpacing.s8,
+        vertical: LedgerSpacing.s4,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -806,14 +969,23 @@ class _LedgerDataInk {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (series != null) ...[
-                  CustomPaint(size: const Size.square(10), painter: _LedgerKeyPainter(this, series)),
+                  CustomPaint(
+                    size: const Size.square(10),
+                    painter: _LedgerKeyPainter(this, series),
+                  ),
                   const SizedBox(width: LedgerSpacing.s4),
                 ],
                 if (name.isNotEmpty) ...[
                   Text(name, style: label.colored(t.textSecondary)),
                   const SizedBox(width: LedgerSpacing.s6),
                 ],
-                Text(value, style: t.figureSmall.sized(16).line(20).colored(t.textPrimary)),
+                Text(
+                  value,
+                  style: t.figureSmall
+                      .sized(16)
+                      .line(20)
+                      .colored(t.textPrimary),
+                ),
               ],
             ),
         ],
@@ -823,21 +995,28 @@ class _LedgerDataInk {
 
   // Ink, keyboard only: the accountant's double rule beneath it, in the
   // darker ink.
-  Widget focusFrame(BuildContext context, {required bool focused, required Rect frame, required Widget child}) =>
-      Stack(
-        clipBehavior: Clip.none,
-        children: [
-          child,
-          if (focused)
-            Positioned(
-              left: frame.left,
-              width: frame.width,
-              bottom: -LedgerSpacing.s8,
-              height: LedgerSpacing.s4,
-              child: IgnorePointer(child: CustomPaint(painter: _LedgerFocusRule(t.textPrimary))),
-            ),
-        ],
-      );
+  Widget focusFrame(
+    BuildContext context, {
+    required bool focused,
+    required Rect frame,
+    Rect? mark,
+    required Widget child,
+  }) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      child,
+      if (focused)
+        Positioned(
+          left: frame.left,
+          width: frame.width,
+          bottom: -LedgerSpacing.s8,
+          height: LedgerSpacing.s4,
+          child: IgnorePointer(
+            child: CustomPaint(painter: _LedgerFocusRule(t.textPrimary)),
+          ),
+        ),
+    ],
+  );
 
   Widget empty(BuildContext context, String? words, double height) => SizedBox(
     height: height,
@@ -859,11 +1038,18 @@ class _LedgerFocusRule extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas
-      ..drawLine(Offset(0, size.height - .75), Offset(size.width, size.height - .75), ledgerStroke(ink, 1.5))
-      ..drawLine(const Offset(0, .5), Offset(size.width, .5), ledgerStroke(ink, 1));
+      ..drawLine(
+        Offset(0, size.height - .75),
+        Offset(size.width, size.height - .75),
+        ledgerStroke(ink, 1.5),
+      )
+      ..drawLine(
+        const Offset(0, .5),
+        Offset(size.width, .5),
+        ledgerStroke(ink, 1),
+      );
   }
 
   @override
   bool shouldRepaint(_LedgerFocusRule old) => old.ink != ink;
 }
-

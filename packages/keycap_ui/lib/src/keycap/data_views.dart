@@ -371,6 +371,7 @@ class KeycapHeatmap extends StatelessWidget {
           context,
           focused: map.states.contains(WidgetState.focused),
           frame: map.grid,
+          mark: rect,
           child: MouseRegion(
             cursor: SystemMouseCursors.precise,
             child: Stack(
@@ -392,6 +393,7 @@ class KeycapHeatmap extends StatelessWidget {
                     Positioned.fill(
                       child: _Readout(
                         anchor: rect.topCenter,
+                        extent: rect.height,
                         lift: map.activeBy == PointerDeviceKind.touch
                             ? 40
                             : ink.gap,
@@ -754,6 +756,7 @@ class KeycapScatterChart extends StatelessWidget {
             context,
             focused: chart.states.contains(WidgetState.focused),
             frame: chart.plotArea,
+            mark: at == null ? null : Rect.fromCircle(center: at, radius: 0),
             child: MouseRegion(
               cursor: SystemMouseCursors.precise,
               child: Stack(
@@ -950,18 +953,23 @@ class _Readout extends StatelessWidget {
   const _Readout({
     required this.anchor,
     required this.lift,
+    this.extent = 0,
     required this.child,
   });
 
   final Offset anchor;
   final double lift;
+
+  /// How far the mark reaches below [anchor]: a readout with no room above
+  /// stands that far lower, clear of it.
+  final double extent;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ExcludeSemantics(
       child: CustomSingleChildLayout(
-        delegate: _ReadoutLayout(anchor, lift),
+        delegate: _ReadoutLayout(anchor, lift, extent),
         child: child,
       ),
     ),
@@ -969,10 +977,11 @@ class _Readout extends StatelessWidget {
 }
 
 class _ReadoutLayout extends SingleChildLayoutDelegate {
-  _ReadoutLayout(this.anchor, this.lift);
+  _ReadoutLayout(this.anchor, this.lift, this.extent);
 
   final Offset anchor;
   final double lift;
+  final double extent;
 
   // A readout may be wider than a small grid: it then stands centred over
   // it, past its edges.
@@ -987,14 +996,17 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
         : clampDouble(anchor.dx - child.width / 2, 0, size.width - child.width);
     var y = anchor.dy - lift - child.height;
     if (y < 0) {
-      y = math.min(anchor.dy + lift, math.max(0.0, size.height - child.height));
+      y = math.min(
+        anchor.dy + extent + lift,
+        math.max(0.0, size.height - child.height),
+      );
     }
     return Offset(x, y);
   }
 
   @override
   bool shouldRelayout(_ReadoutLayout old) =>
-      old.anchor != anchor || old.lift != lift;
+      old.anchor != anchor || old.lift != lift || old.extent != extent;
 }
 
 TextPainter _text(
@@ -1280,6 +1292,7 @@ class _KeycapDataInk {
     BuildContext context, {
     required bool focused,
     required Rect frame,
+    Rect? mark,
     required Widget child,
   }) => Stack(
     clipBehavior: Clip.none,

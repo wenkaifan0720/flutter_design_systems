@@ -45,6 +45,7 @@ export 'material_expressive/components/buttons.dart';
 export 'material_expressive/components/cards.dart';
 export 'material_expressive/components/carousel.dart';
 export 'material_expressive/components/chart.dart' hide expressiveSparseTicks;
+export 'material_expressive/components/data_views.dart';
 export 'material_expressive/components/chips.dart';
 export 'material_expressive/components/choice.dart';
 export 'material_expressive/components/color_picker.dart';
