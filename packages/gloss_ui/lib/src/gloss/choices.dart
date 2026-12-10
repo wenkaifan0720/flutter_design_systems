@@ -294,6 +294,9 @@ class GlossRadio<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chosen = value == groupValue;
+    // A radio of a set in a field in error: its rim turns ruby and it says
+    // invalid, as each row of [GlossRadioGroup] in error does.
+    final wrong = RawInputDecorator.isErrorOf(context);
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged!(value),
       focusNode: focusNode,
@@ -301,13 +304,19 @@ class GlossRadio<T> extends StatelessWidget {
       // A radio, not a button, as Flutter's Radio reads.
       role: RawButtonRole.radio,
       checked: chosen,
+      isError: wrong,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => RawTapTargetPadding(
         minSize: glossHitSize(
           context,
           RawStyleOf([style, GlossTheme.of(context).radioStyle], states),
         ),
-        child: _RadioSocket(chosen: chosen, style: style, states: states),
+        child: _RadioSocket(
+          chosen: chosen,
+          style: style,
+          states: states,
+          error: wrong,
+        ),
       ),
     );
   }

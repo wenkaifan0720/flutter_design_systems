@@ -164,6 +164,17 @@ final _parts = <_Part>[
     line: true,
   ),
   _Part(
+    'radio',
+    GlossRadio<String>,
+    () => GlossRadio<String>(
+      semanticLabel: 'Pickup',
+      value: 'Pickup',
+      groupValue: 'Pickup',
+      onChanged: (_) {},
+    ),
+    line: true,
+  ),
+  _Part(
     'number field',
     GlossStepper,
     () => GlossStepper(
