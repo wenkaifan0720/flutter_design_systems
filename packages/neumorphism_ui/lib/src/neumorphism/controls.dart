@@ -14,6 +14,7 @@ import 'helpers/icon_slot.dart';
 import 'glyphs.dart';
 import 'chrome_metrics.dart';
 
+import 'fields.dart' show NeumorphicFormField;
 import 'frames.dart';
 import 'component_themes.dart';
 import 'styled.dart';
@@ -78,6 +79,7 @@ class NeumorphicTap extends StatefulWidget {
     this.toggled,
     this.mixed = false,
     this.inMutuallyExclusiveGroup = false,
+    this.isError = false,
     this.onDown,
     this.onStatesChanged,
     this.radius,
@@ -158,6 +160,11 @@ class NeumorphicTap extends StatefulWidget {
 
   /// Whether to announce a mixed checkbox state.
   final bool mixed;
+
+  /// Whether the value it holds is wrong: the press's states take [WidgetState.error], so its face and an app's
+  /// style can answer it, and a screen reader hears it as invalid. A helper key beside a field (a clear or a reveal key)
+  /// leaves it false.
+  final bool isError;
 
   /// Whether this is one choice in a mutually exclusive group.
   final bool inMutuallyExclusiveGroup;
@@ -256,6 +263,7 @@ class NeumorphicTap extends StatefulWidget {
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('toggled', toggled, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('mixed', mixed, defaultValue: false))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'))
       ..add(
         DiagnosticsProperty<bool>(
           'inMutuallyExclusiveGroup',
@@ -363,6 +371,7 @@ class _NeumorphicTapState extends State<NeumorphicTap> {
       checked: widget.toggled ?? widget.checked,
       mixed: _buttonRole == RawButtonRole.checkbox && widget.mixed,
       selected: widget.selected ?? false,
+      isError: widget.isError,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onKeyEvent: widget.onKeyEvent,
@@ -4190,7 +4199,11 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
       if (_focused && !NeumorphicFieldListOpen.of(context)) WidgetState.focused,
       if (_hovered && widget.enabled) WidgetState.hovered,
       if (!widget.enabled) WidgetState.disabled,
-      if (widget.errorText != null || widget.error != null) WidgetState.error,
+      // Its own error, or the error of a field round it.
+      if (widget.errorText != null ||
+          widget.error != null ||
+          RawInputDecorator.isErrorOf(context))
+        WidgetState.error,
     };
     final look = neumorphicStyleOf([widget.style, t.textFieldStyle], states);
     final shape = look.shape;
@@ -4697,7 +4710,13 @@ class NeumorphicSelectField extends StatelessWidget {
     this.note,
     this.onPressed,
     this.style,
+    this.errorText,
   });
+
+  /// What is wrong, said under the field as a field says it: the look's error mark leads the words, and a screen
+  /// reader hears the field as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
+  /// the field the error.
+  final String? errorText;
 
   /// Visual slots before the text-field component theme.
   ///
@@ -4724,6 +4743,22 @@ class NeumorphicSelectField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return NeumorphicFormField(
+      errorText: errorText,
+      enabled: onPressed != null,
+      group: true,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
+  Widget _built(BuildContext context) {
     // In a column it takes the column, as every field does.
     return _row(context);
   }
@@ -4737,6 +4772,8 @@ class NeumorphicSelectField extends StatelessWidget {
       themeStyle: t.textFieldStyle,
       // A field: its focus deepens its well, as a text field's does, and never raises the face.
       showFocus: false,
+      // In error (its own, or a field's round it) the well's states hold it, and it is heard as invalid.
+      isError: RawInputDecorator.isErrorOf(context),
       onPressed: onPressed,
       semanticLabel: neumorphicStringOf(value),
       child: Builder(
@@ -4797,6 +4834,7 @@ class NeumorphicSelectField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
@@ -5238,8 +5276,14 @@ class NeumorphicNumberField extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.errorText,
   }) : assert(step > 0),
        assert(min == null || max == null || min <= max);
+
+  /// What is wrong, said under the number field as a field says it: the look's error mark leads the words, and a screen
+  /// reader hears the number field as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
+  /// the field the error.
+  final String? errorText;
 
   /// Key surfaces and the central value, before the stepper component theme.
   ///
@@ -5283,6 +5327,22 @@ class NeumorphicNumberField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return NeumorphicFormField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      group: true,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
+  Widget _built(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final layers = NeumorphicStyle.layered([style, t.stepperStyle]);
     final look = neumorphicStyleOf([layers], const {});
@@ -5376,6 +5436,7 @@ class NeumorphicNumberField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(

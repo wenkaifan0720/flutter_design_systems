@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -10,6 +11,7 @@ import 'controls.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'entries.dart';
+import 'fields.dart' show NeumorphicFormField;
 import 'helpers/cell_bank.dart'
     show neumorphicControlWidth, neumorphicWideButtonSpace;
 import 'localizations.dart';
@@ -55,7 +57,13 @@ class NeumorphicDatePicker extends StatefulWidget {
     this.currentDate,
     this.autofocus = false,
     this.style,
+    this.errorText,
   });
+
+  /// What is wrong, said under the calendar as a field says it: the look's error mark leads the words, and a screen
+  /// reader hears the calendar as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
+  /// the field the error.
+  final String? errorText;
 
   /// Day cells before the date-picker component theme.
   ///
@@ -89,6 +97,7 @@ class NeumorphicDatePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
@@ -265,9 +274,25 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
   // From a medium window up the month keeps its seven days' width (7 medium lines), at the start of its column, never cut;
   // on a phone it spans the column.
   @override
+  Widget build(BuildContext context) {
+    final errorText = widget.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return NeumorphicFormField(
+      errorText: errorText,
+      enabled: widget.onChanged != null,
+      group: true,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
   // Its figures grow with the text only so far (1.3), as the calendar's do: at twice the text its days would run
   // together (2324252627) and its chosen day outgrow its cell.
-  Widget build(BuildContext context) => neumorphicWideButtonSpace(
+  Widget _built(BuildContext context) => neumorphicWideButtonSpace(
     AlignmentDirectional.topStart,
     Listener(
       onPointerHover: (_) {
@@ -619,7 +644,13 @@ class NeumorphicTimePicker extends StatelessWidget {
     this.minuteLabel,
     this.periodLabel,
     this.style,
+    this.errorText,
   }) : assert(minuteStep > 0 && minuteStep <= 30 && 60 % minuteStep == 0);
+
+  /// What is wrong, said under the picker as a field says it: the look's error mark leads the words, and a screen
+  /// reader hears the picker as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
+  /// the field the error.
+  final String? errorText;
 
   /// Hour, minute and period cells before the time-picker theme.
   ///
@@ -652,6 +683,22 @@ class NeumorphicTimePicker extends StatelessWidget {
   final String? periodLabel;
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return NeumorphicFormField(
+      errorText: errorText,
+      enabled: onChanged != null,
+      group: true,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
+  Widget _built(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final partStyle = NeumorphicStyle.layered([style, t.timePickerStyle]);
     final words = NeumorphicLocalizations.of(context);
@@ -761,6 +808,7 @@ class NeumorphicTimePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(

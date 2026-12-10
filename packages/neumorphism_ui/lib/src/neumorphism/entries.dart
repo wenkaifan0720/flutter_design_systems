@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -12,6 +13,7 @@ import 'helpers/icon_slot.dart';
 
 import 'chrome_metrics.dart';
 import 'controls.dart';
+import 'fields.dart' show NeumorphicFormField;
 import 'component_themes.dart';
 import 'styled.dart';
 import 'shapes.dart';
@@ -615,7 +617,8 @@ class _NeumorphicCodeFieldState extends State<NeumorphicInputOtp> {
     final failureLine = hooks?.failureLine;
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
-      if (widget.errorText != null) WidgetState.error,
+      if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
+        WidgetState.error,
     };
     final baseStyle = neumorphicStyleOf([
       widget.style,
@@ -1086,7 +1089,8 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
         // While its list is open the well rests: the list shows where the keys are.
         final states = {
           ...NeumorphicStatesScope.of(context),
-          if (widget.errorText != null) WidgetState.error,
+          if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
+            WidgetState.error,
         }..removeWhere((s) => _open && s == WidgetState.focused);
         final look = neumorphicStyleOf([
           widget.style,
@@ -1227,6 +1231,8 @@ class NeumorphicCheckbox extends StatelessWidget {
     }
     final t = NeumorphicTheme.of(context);
     final mark = t.shapes.corner(6);
+    // Its own error, or the error of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     // Laid out at its target (RawTapTargetPadding), the mark on the start keyline unless its slot says otherwise: the
     // press, the one spoken node and the box are one, so the words or key beside it never take a press a screen reader
     // says is the mark's. Handed a column's whole width, it stands at the start.
@@ -1247,6 +1253,7 @@ class NeumorphicCheckbox extends StatelessWidget {
           semanticLabel: semanticLabel,
           button: false,
           round: false,
+          isError: wrong,
           focusInset:
               (NeumorphicChromeMetrics.targetOf(context).width - 28) / 2,
           // The box is a socket: keyboard focus deepens it, as it does a field's well, and nothing rises round it.
@@ -1260,7 +1267,7 @@ class NeumorphicCheckbox extends StatelessWidget {
               child: _CheckMark(
                 value: value,
                 enabled: onChanged != null,
-                error: isError,
+                error: wrong,
                 style: style,
               ),
             ),
@@ -1644,8 +1651,11 @@ class NeumorphicCheckRow extends StatelessWidget {
     // round that band and not round its words and its control. Elsewhere the row has no face to rise: its box's socket
     // deepens, as a lone checkbox's does.
     final cell = NeumorphicGroupRowScope.cellOf(context);
+    // Its own error, or the error of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     return NeumorphicTap(
       autofocus: autofocus,
+      isError: wrong,
       // The row takes the style's colours, outline and room; its sizes are the mark's.
       style: neumorphicUnsized(style),
       themeStyle: neumorphicUnsized(t.checkboxStyle),
@@ -1683,7 +1693,7 @@ class NeumorphicCheckRow extends StatelessWidget {
               ...NeumorphicStatesScope.of(context),
               if (value != false) WidgetState.selected,
               if (onChanged == null) WidgetState.disabled,
-              if (isError) WidgetState.error,
+              if (wrong) WidgetState.error,
             },
           );
           // 10 of air above and below at the standard density, 2 less a step denser, so the row stands at the medium
@@ -1697,7 +1707,7 @@ class NeumorphicCheckRow extends StatelessWidget {
                 _CheckMark(
                   value: value,
                   enabled: onChanged != null,
-                  error: isError,
+                  error: wrong,
                   style: style,
                 ),
                 const SizedBox(width: 12),
@@ -1832,7 +1842,13 @@ class NeumorphicRadioGroup<T> extends StatelessWidget {
     this.value,
     this.onChanged,
     this.style,
+    this.errorText,
   });
+
+  /// What is wrong, said under the options as a field says it: the look's error mark leads the words, each option's
+  /// socket takes the look's ink on its rim, and a screen reader hears each as invalid. Inside a
+  /// [NeumorphicFormField], leave it null and give the field the error.
+  final String? errorText;
 
   /// Mark surface and group text before the radio theme.
   ///
@@ -1859,6 +1875,20 @@ class NeumorphicRadioGroup<T> extends StatelessWidget {
       options.map((o) => o.value).toSet().length == options.length,
       'Radio values must be distinct.',
     );
+    final errorText = this.errorText;
+    if (errorText != null) {
+      // The field writes the failure under the options and marks each of them; each keeps its own node.
+      return NeumorphicFormField(
+        errorText: errorText,
+        enabled: onChanged != null,
+        group: true,
+        child: _group(),
+      );
+    }
+    return _group();
+  }
+
+  Widget _group() {
     final takesChoice = onChanged != null;
     return Semantics(
       container: true,
@@ -1907,7 +1937,8 @@ class NeumorphicRadioGroup<T> extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IterableProperty<NeumorphicRadio<T>>('options', options))
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
-      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged));
+      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -1952,6 +1983,8 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
     final t = NeumorphicTheme.of(context);
     final o = widget.option;
     final style = widget.style;
+    // The group's error, or the error of a field round it.
+    final wrong = RawInputDecorator.isErrorOf(context);
     // One node for the option: RawRadio's (checked, one of a group, its focus and its tap), with its words.
     return MergeSemantics(
       child: RawRadio<T>(
@@ -1965,6 +1998,9 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
         builder: (context, radio) {
           final selected = radio.value ?? widget.chosen;
           return Semantics(
+            validationResult: wrong
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
             label: [
               ?neumorphicStringOf(o.label),
               ?neumorphicStringOf(o.trailingText),
@@ -1997,11 +2033,24 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                         ...NeumorphicStatesScope.of(context),
                         if (selected) WidgetState.selected,
                         if (!widget.enabled) WidgetState.disabled,
+                        if (wrong) WidgetState.error,
                       };
                       final look = neumorphicStyleOf([
                         style,
                         t.radioStyle,
                       ], states);
+                      // A socket in error takes the look's ink on its rim, as a checkbox's box does, unless the
+                      // style draws an outline of its own; the dot keeps the choice.
+                      final errorRim =
+                          wrong && look.sideColor == null && look.side == null
+                          ? NeumorphicStyle(
+                              sideColor: WidgetStateProperty.resolveWith(
+                                (states) => states.contains(WidgetState.error)
+                                    ? t.colors.text
+                                    : null,
+                              ),
+                            )
+                          : null;
                       // The style's size where it gives one, else the look's 24 between its least and its most.
                       final box = neumorphicSizeOf(look, const Size.square(24));
                       final diameter = math.max(box.width, box.height);
@@ -2021,7 +2070,7 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                               SizedBox.square(
                                 dimension: diameter,
                                 child: NeumorphicSurface(
-                                  style: style,
+                                  style: style?.merge(errorRim) ?? errorRim,
                                   themeStyle: t.radioStyle,
                                   shape: shape,
                                   states: states,
@@ -3083,7 +3132,13 @@ class NeumorphicFileUpload extends StatelessWidget {
     this.active = false,
     this.files = const [],
     this.onRemove,
+    this.errorText,
   });
+
+  /// What is wrong, said under the drop area as a field says it: the look's error mark leads the words, and a screen
+  /// reader hears the drop area as invalid, the words as its hint. Inside a [NeumorphicFormField], leave it null and give
+  /// the field the error.
+  final String? errorText;
 
   /// The well's title; null says 'Drop files here'.
   final Widget? title;
@@ -3114,6 +3169,22 @@ class NeumorphicFileUpload extends StatelessWidget {
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null) return _built(context);
+    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
+    // part is heard as invalid.
+    return NeumorphicFormField(
+      errorText: errorText,
+      enabled: onPressed != null,
+      group: true,
+      child: Semantics(
+        validationResult: SemanticsValidationResult.invalid,
+        child: Builder(builder: _built),
+      ),
+    );
+  }
+
+  Widget _built(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final words = NeumorphicLocalizations.of(context);
     final look = neumorphicStyleOf([
@@ -3214,6 +3285,7 @@ class NeumorphicFileUpload extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties.add(
       DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
     );

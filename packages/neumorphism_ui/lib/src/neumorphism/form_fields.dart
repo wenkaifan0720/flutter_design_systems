@@ -334,7 +334,8 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
         builder: (context) {
           final states = {
             ...NeumorphicStatesScope.of(context),
-            if (error != null) WidgetState.error,
+            if (error != null || RawInputDecorator.isErrorOf(context))
+              WidgetState.error,
           };
           final look = neumorphicStyleOf([
             widget.style,

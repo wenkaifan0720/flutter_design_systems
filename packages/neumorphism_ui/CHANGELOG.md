@@ -1,5 +1,15 @@
 ## 5.1.0
 
+- A control inside a `NeumorphicFormField` in error is in its error state and heard as invalid: a checkbox's and a
+  radio's box take the look's ink on their rim, and a text field, select field, text area, search field, password
+  field, input group, combobox, multi-select, select, date field and code input carry the error state, so an outline
+  of the app's own takes the failure ink. Before, only the field's message showed the error.
+- Parts that take a value and had no error of their own now take `errorText`: `NeumorphicRadioGroup`,
+  `NeumorphicNumberField`, `NeumorphicSelectField`, `NeumorphicDatePicker`, `NeumorphicDateRangePicker`,
+  `NeumorphicTimePicker` and `NeumorphicFileUpload`. The look's error mark leads the words under the part, as under
+  every field, and a screen reader hears the part as invalid, with the words as its hint.
+- A `NeumorphicCheckbox` or `NeumorphicCheckRow` with `isError` is heard as invalid; it was only drawn. A
+  `NeumorphicTap` takes `isError` for a press that holds a value.
 - A carousel turns to the next slide once a swipe passes half the slide, as the other looks' carousels do. Before, it
   turned only past half the strip, which also holds the room for the slide's relief, so a 200 px swipe across a 350 px
   slide sprang back.
