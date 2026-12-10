@@ -277,6 +277,8 @@ class _GlossSearchFieldState extends State<GlossSearchField>
         final states = {
           if (!widget.enabled) WidgetState.disabled,
           if (focused) WidgetState.focused,
+          // A form field round it in error.
+          if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
         };
         final layered = RawStyleOf([
           widget.style,
@@ -450,7 +452,9 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
             final states = {
               if (!widget.enabled) WidgetState.disabled,
               if (focused) WidgetState.focused,
-              if (widget.error != null || widget.errorText != null)
+              if (widget.error != null ||
+                  widget.errorText != null ||
+                  RawInputDecorator.isErrorOf(context))
                 WidgetState.error,
             };
             final layered = RawStyleOf([
@@ -657,7 +661,10 @@ class _GlossInputGroupState extends State<GlossInputGroup>
       child: RawInputGroup(
         focusNode: focusNode,
         enabled: widget.enabled,
-        isError: widget.error != null || widget.errorText != null,
+        isError:
+            widget.error != null ||
+            widget.errorText != null ||
+            RawInputDecorator.isErrorOf(context),
         builder: (context, states, child) {
           final layered = RawStyleOf([
             widget.style,
@@ -862,7 +869,7 @@ class GlossOtpField extends StatelessWidget {
         onChanged: onChanged,
         onCompleted: onCompleted,
         enabled: enabled,
-        isError: isError,
+        isError: isError || RawInputDecorator.isErrorOf(context),
         obscureText: obscureText,
         autofocus: autofocus,
         textDirection: TextDirection.ltr,
@@ -1231,7 +1238,10 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
             final states = {
               if (!enabled) WidgetState.disabled,
               if (focused) WidgetState.focused,
-              if (error != null || errorText != null) WidgetState.error,
+              if (error != null ||
+                  errorText != null ||
+                  RawInputDecorator.isErrorOf(context))
+                WidgetState.error,
             };
             final layered = RawStyleOf([style, theme.comboboxStyle], states);
             return GlossEntryWell(
@@ -1483,7 +1493,10 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
       errorBuilder: _failed,
       layoutBuilder: (context, tags, field) => _TagWell(
         enabled: enabled,
-        error: error != null || errorText != null,
+        error:
+            error != null ||
+            errorText != null ||
+            RawInputDecorator.isErrorOf(context),
         style: style,
         tags: tags,
         field: field,

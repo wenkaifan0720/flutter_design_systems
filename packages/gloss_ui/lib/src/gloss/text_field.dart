@@ -350,7 +350,10 @@ class _GlossTextFieldState extends State<GlossTextField> {
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
-      if (widget.error != null || widget.errorText != null) WidgetState.error,
+      if (widget.error != null ||
+          widget.errorText != null ||
+          RawInputDecorator.isErrorOf(context))
+        WidgetState.error,
     };
     final layered = RawStyleOf([widget.style, theme.textFieldStyle], states);
     final words = theme.textTheme.body

@@ -4,17 +4,20 @@
 /// stepper, the slider's groove and bead, and the latching chip.
 library;
 
+import 'parts/compact_field.dart';
 import 'parts/part_style.dart';
 
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
+import 'parts/field_frame.dart';
 import 'parts/glaze_state.dart';
 import 'parts/socket_rim.dart';
 import 'surface.dart';
@@ -156,7 +159,7 @@ class GlossCheckbox extends StatelessWidget {
       role: RawButtonRole.checkbox,
       checked: value ?? false,
       mixed: value == null,
-      isError: isError,
+      isError: isError || RawInputDecorator.isErrorOf(context),
       semanticLabel: semanticLabel,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.checkboxStyle], states);
@@ -198,7 +201,7 @@ class GlossCheckbox extends StatelessWidget {
                 mixed: value == null,
                 pressed: pressed,
                 disabled: disabled,
-                error: isError,
+                error: isError || RawInputDecorator.isErrorOf(context),
                 fill: layered.backgroundColor,
                 focus: light,
                 highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
@@ -328,11 +331,15 @@ class _RadioSocket extends StatelessWidget {
     required this.chosen,
     required this.style,
     required this.states,
+    this.error = false,
   });
 
   final bool chosen;
   final GlossStyle? style;
   final Set<WidgetState> states;
+
+  /// Whether its group is wrong: the socket's rim turns ruby.
+  final bool error;
 
   @override
   Widget build(BuildContext context) {
@@ -363,6 +370,7 @@ class _RadioSocket extends StatelessWidget {
             t: t,
             round: true,
             mixed: false,
+            error: error,
             pressed: states.contains(WidgetState.pressed),
             disabled: states.contains(WidgetState.disabled),
             fill: layered.backgroundColor,
@@ -397,6 +405,7 @@ class GlossRadioGroup<T> extends StatelessWidget {
   /// A group of [options], [groupValue] chosen.
   const GlossRadioGroup({
     super.key,
+    this.errorText,
     required this.options,
     required this.groupValue,
     required this.labelOf,
@@ -431,6 +440,11 @@ class GlossRadioGroup<T> extends StatelessWidget {
   /// by default.
   final Axis direction;
 
+  /// What is wrong with the choice, said and drawn under it in the danger
+  /// colour, its well rimmed in ruby as a wrong field's is; null when
+  /// nothing is. A GlossFormField round it in error marks it as well.
+  final String? errorText;
+
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
@@ -449,12 +463,16 @@ class GlossRadioGroup<T> extends StatelessWidget {
     _buildPart,
   );
 
-  Widget _buildPart(BuildContext context) =>
-      _GlossRadioGroupBody<T>(group: this);
+  Widget _buildPart(BuildContext context) => GlossFieldFrame(
+    errorText: errorText,
+    enabled: onChanged != null,
+    child: _GlossRadioGroupBody<T>(group: this),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(IterableProperty<T>('options', options))
       ..add(DiagnosticsProperty<T>('groupValue', groupValue))
@@ -563,6 +581,8 @@ class _GlossRadioGroupBodyState<T> extends State<_GlossRadioGroupBody<T>> {
           enabled: onChanged != null && (group.isEnabled?.call(option) ?? true),
           direction: direction,
           style: style,
+          // The group's error, or that of a field round it.
+          error: RawInputDecorator.isErrorOf(context),
         ),
     ];
     final layout = direction == Axis.vertical
@@ -613,6 +633,7 @@ class _GlossRadioRow<T> extends StatelessWidget {
     required this.enabled,
     required this.direction,
     required this.style,
+    this.error = false,
   });
 
   final T value;
@@ -625,6 +646,9 @@ class _GlossRadioRow<T> extends StatelessWidget {
   final bool enabled;
   final Axis direction;
   final GlossStyle? style;
+
+  /// Whether the group is wrong.
+  final bool error;
 
   @override
   Widget build(BuildContext context) {
@@ -648,6 +672,9 @@ class _GlossRadioRow<T> extends StatelessWidget {
           final off = states.contains(WidgetState.disabled);
           return Semantics(
             label: label,
+            validationResult: error
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
             child: ExcludeSemantics(
               // All of its box takes a press, its gaps too:
               // RawRadio's detector finds only what the face
@@ -666,6 +693,7 @@ class _GlossRadioRow<T> extends StatelessWidget {
                           : MainAxisSize.min,
                       children: [
                         _RadioSocket(
+                          error: error,
                           chosen: states.contains(WidgetState.selected),
                           style: style,
                           states: states,
@@ -1716,6 +1744,7 @@ class GlossStepper extends StatelessWidget {
   /// A stepper at [value], between [min] and [max].
   const GlossStepper({
     super.key,
+    this.errorText,
     required this.value,
     required this.onChanged,
     this.min = 0,
@@ -1761,6 +1790,11 @@ class GlossStepper extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
+  /// What is wrong with the count, said and drawn under it in the danger
+  /// colour, its well rimmed in ruby as a wrong field's is; null when
+  /// nothing is. A GlossFormField round it in error marks it as well.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) => glossPartBody(
     context,
@@ -1769,7 +1803,13 @@ class GlossStepper extends StatelessWidget {
     interactive: true,
   );
 
-  Widget _buildPart(BuildContext context) {
+  Widget _buildPart(BuildContext context) => glossCompactField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    builder: (context, wrong) => _stepper(context, wrong: wrong),
+  );
+
+  Widget _stepper(BuildContext context, {required bool wrong}) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
@@ -1833,41 +1873,55 @@ class GlossStepper extends StatelessWidget {
       axis: Axis.vertical,
       mouseCursor: SystemMouseCursors.basic,
       builder: (context, states) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            key(LucideIcons.minus, -step),
-            const SizedBox(width: GlossSpacing.small),
-            // Where the row is narrower than the beads and the words (large
-            // text on a phone), the window gives way and its words shrink
-            // to it, whole.
-            Flexible(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minWidth: theme.controlHeight + 16),
-                child: SizedBox(
-                  height: height,
-                  child: AnimatedGlossSurface(
-                    decoration:
-                        GlossSurfaceDecoration.well(
-                          c,
-                          radius: glossCorner(theme, RawCorner.small),
-                        ).copyWith(
-                          lift: enabled ? -1 : -0.5,
-                          focus: glossGlazeOf(c, states),
+        // The count the keys step says when it is wrong.
+        return Semantics(
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              key(LucideIcons.minus, -step),
+              const SizedBox(width: GlossSpacing.small),
+              // Where the row is narrower than the beads and the words (large
+              // text on a phone), the window gives way and its words shrink
+              // to it, whole.
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: theme.controlHeight + 16,
+                  ),
+                  child: SizedBox(
+                    height: height,
+                    child: AnimatedGlossSurface(
+                      decoration:
+                          GlossSurfaceDecoration.well(
+                            c,
+                            radius: glossCorner(theme, RawCorner.small),
+                          ).copyWith(
+                            lift: enabled ? -1 : -0.5,
+                            // Wrong, the window is rimmed in ruby, and focused
+                            // it takes the red light inside, as a wrong
+                            // field's well does.
+                            edge: wrong ? c.danger : null,
+                            focus: wrong && states.contains(WidgetState.focused)
+                                ? c.danger
+                                : glossGlazeOf(c, states),
+                          ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: GlossSpacing.medium,
                         ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: GlossSpacing.medium,
-                      ),
-                      child: Center(
-                        widthFactor: 1,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: _Rolling(
-                            value: value,
-                            child: RawCapCenter(
-                              capHeightFactor: glossCapHeightFactor,
-                              child: Text(words, maxLines: 1, style: figure),
+                        child: Center(
+                          widthFactor: 1,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _Rolling(
+                              value: value,
+                              child: RawCapCenter(
+                                capHeightFactor: glossCapHeightFactor,
+                                child: Text(words, maxLines: 1, style: figure),
+                              ),
                             ),
                           ),
                         ),
@@ -1876,10 +1930,10 @@ class GlossStepper extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: GlossSpacing.small),
-            key(LucideIcons.plus, step),
-          ],
+              const SizedBox(width: GlossSpacing.small),
+              key(LucideIcons.plus, step),
+            ],
+          ),
         );
       },
     );
@@ -1888,6 +1942,7 @@ class GlossStepper extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(IntProperty('value', value))
       ..add(IntProperty('min', min))

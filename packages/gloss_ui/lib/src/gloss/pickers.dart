@@ -4,6 +4,7 @@
 /// colour picker.
 library;
 
+import 'parts/compact_field.dart';
 import 'parts/part_style.dart';
 import 'parts/content.dart';
 
@@ -855,7 +856,10 @@ class GlossDatePicker extends StatelessWidget {
         hintWidget: hint,
         icon: LucideIcons.calendar,
         enabled: enabled,
-        error: error != null || errorText != null,
+        error:
+            error != null ||
+            errorText != null ||
+            RawInputDecorator.isErrorOf(context),
         // Named by its field (ui_core's RawInputDecorator), or else by its
         // hint.
         semanticLabel: label == null && labelText == null
@@ -1024,7 +1028,10 @@ class GlossDateRangePicker extends StatelessWidget {
         hintWidget: hint,
         icon: LucideIcons.calendarRange,
         enabled: enabled,
-        error: error != null || errorText != null,
+        error:
+            error != null ||
+            errorText != null ||
+            RawInputDecorator.isErrorOf(context),
         // Named by its field (ui_core's RawInputDecorator), or else by its
         // hint.
         semanticLabel: label == null && labelText == null
@@ -1207,24 +1214,26 @@ Widget _drums(
   );
 }
 
-Widget _drumWell(GlossThemeData theme, Widget child) => GlossSurface(
-  decoration: GlossSurfaceDecoration.well(
-    theme.colors,
-    radius: glossCorner(theme, RawCorner.large),
-  ),
-  child: Padding(
-    padding: const EdgeInsets.symmetric(
-      horizontal: GlossSpacing.tight + GlossMetrics.borderPadding,
-      vertical: GlossSpacing.tight,
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(
-        glossCorner(theme, RawCorner.large, 14),
+Widget _drumWell(GlossThemeData theme, Widget child, {bool error = false}) =>
+    GlossSurface(
+      // Wrong, the well is rimmed in ruby, as a wrong field's is.
+      decoration: GlossSurfaceDecoration.well(
+        theme.colors,
+        radius: glossCorner(theme, RawCorner.large),
+      ).copyWith(edge: error ? theme.colors.danger : null),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: GlossSpacing.tight + GlossMetrics.borderPadding,
+          vertical: GlossSpacing.tight,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(
+            glossCorner(theme, RawCorner.large, 14),
+          ),
+          child: child,
+        ),
       ),
-      child: child,
-    ),
-  ),
-);
+    );
 
 /// A wheel: a glossy drum of [items] turning in a well, the chosen one
 /// under a clear lens across the middle. A drag or a fling turns it; Up and
@@ -1342,6 +1351,7 @@ class GlossTimePicker extends StatelessWidget {
   const GlossTimePicker({
     this.style,
     super.key,
+    this.errorText,
     required this.value,
     required this.onChanged,
     this.minuteInterval = 5,
@@ -1357,6 +1367,11 @@ class GlossTimePicker extends StatelessWidget {
   /// The minutes it steps by.
   final int minuteInterval;
 
+  /// What is wrong with the time, said and drawn under it in the danger
+  /// colour, its well rimmed in ruby as a wrong field's is; null when
+  /// nothing is. A GlossFormField round it in error marks it as well.
+  final String? errorText;
+
   /// What a screen reader calls it.
   final String? semanticLabel;
 
@@ -1367,7 +1382,13 @@ class GlossTimePicker extends StatelessWidget {
     _buildPart,
   );
 
-  Widget _buildPart(BuildContext context) {
+  Widget _buildPart(BuildContext context) => glossCompactField(
+    errorText: errorText,
+    enabled: onChanged != null,
+    builder: (context, wrong) => _picker(context, wrong: wrong),
+  );
+
+  Widget _picker(BuildContext context, {required bool wrong}) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
@@ -1427,6 +1448,7 @@ class GlossTimePicker extends StatelessWidget {
     final change = onChanged;
     return _drumWell(
       GlossTheme.of(context),
+      error: wrong,
       Directionality(
         // A clock reads hour then minute in every language.
         textDirection: TextDirection.ltr,
@@ -1484,6 +1506,7 @@ class GlossTimePicker extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(StringProperty('errorText', errorText, defaultValue: null));
     properties
       ..add(DiagnosticsProperty<GlossTime>('value', value))
       ..add(IntProperty('minuteInterval', minuteInterval));
