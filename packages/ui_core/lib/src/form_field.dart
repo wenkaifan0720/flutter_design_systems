@@ -376,23 +376,41 @@ class _RawFieldState extends State<RawInputDecorator> {
       child: widget.child,
     );
     final merge = widget.mergeSemantics;
-    if (merge == null) {
+    // The words of a field round this one (a form field round a design
+    // system's own field), for a control of ui_core's that carries them.
+    final outer = RawFieldWords.maybeOf(context);
+    // A field inside another with nothing of its own to say (no label, no
+    // error or help, not required: a design system's own field round its
+    // control, there to draw its frame) adds no node: the outer field's
+    // words reach the control as if it were not there, and its control says
+    // it is in error itself (isErrorOf).
+    final quiet = outer != null && name == null && told.isEmpty;
+    if (merge == null && !quiet) {
+      // A field with no label of its own inside another is that field's
+      // control: the control that carries the words says the outer field's
+      // name, and this field's error and help before the outer's.
+      final unnamed = outer != null && name == null;
+      final carriedHint = [
+        if (told.isNotEmpty) told,
+        if (unnamed) ?outer.hint,
+      ].join('. ');
       control = _FieldSemantics(
         label: name,
         words: label,
         needed: needed,
         hint: hint.isEmpty ? null : hint,
         invalid: invalid,
+        nested: outer != null,
         textDirection: Directionality.maybeOf(context),
         child: RawFieldWords(
-          name: name,
-          hint: told.isEmpty ? null : told,
+          name: unnamed ? outer.name : name,
+          hint: carriedHint.isEmpty ? null : carriedHint,
           invalid: invalid,
-          required: widget.required,
+          required: widget.required || (unnamed && outer.required),
           child: control,
         ),
       );
-    } else if (merge) {
+    } else if (merge ?? false) {
       control = MergeSemantics(
         child: Semantics(
           label: name,
@@ -763,6 +781,7 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
     required this.needed,
     required this.hint,
     required this.invalid,
+    required this.nested,
     required this.textDirection,
     required super.child,
   });
@@ -772,11 +791,20 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
   final String? needed;
   final String? hint;
   final bool invalid;
+  final bool nested;
   final TextDirection? textDirection;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderFieldSemantics(label, words, needed, hint, invalid, textDirection);
+      _RenderFieldSemantics(
+        label,
+        words,
+        needed,
+        hint,
+        invalid,
+        nested,
+        textDirection,
+      );
 
   @override
   void updateRenderObject(
@@ -789,6 +817,7 @@ class _FieldSemantics extends SingleChildRenderObjectWidget {
       ..needed = needed
       ..hint = hint
       ..invalid = invalid
+      ..nested = nested
       ..wordsDirection = textDirection
       // A rebuild may change what the child says (a control named as the
       // field, or no longer) and leave the field's size as it was: read the
@@ -805,6 +834,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     this._needed,
     this._hint,
     this._invalid,
+    this._nested,
     this._wordsDirection,
   );
 
@@ -845,6 +875,16 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
     markNeedsSemanticsUpdate();
   }
 
+  // Whether it is inside another field: where a control of ui_core's
+  // carries its words, it adds no node of its own, as the outer field
+  // makes one already.
+  bool _nested;
+  set nested(bool value) {
+    if (value == _nested) return;
+    _nested = value;
+    markNeedsSemanticsUpdate();
+  }
+
   // The direction of the words it adds (its label and hint).
   TextDirection? _wordsDirection;
   set wordsDirection(TextDirection? value) {
@@ -875,6 +915,7 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
     final shape = _shape = _read();
+    if (shape.carried && _nested) return;
     config.isSemanticBoundary = true;
     if (shape.carried) {
       config.explicitChildNodes = true;
