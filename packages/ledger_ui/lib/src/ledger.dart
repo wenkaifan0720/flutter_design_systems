@@ -52,6 +52,7 @@ export 'ledger/components/pagination/pagination.dart';
 export 'ledger/components/palette-swatch/palette_swatch.dart';
 export 'ledger/components/password-field/password_field.dart';
 export 'ledger/components/pie/pie.dart';
+export 'ledger/components/stat-message/stat_message.dart';
 export 'ledger/components/popover/popover.dart';
 export 'ledger/components/pressable/pressable.dart'
     show LedgerPressRole, LedgerPressable;
