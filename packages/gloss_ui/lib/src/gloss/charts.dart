@@ -46,20 +46,24 @@ class GlossSlice {
   final Color? color;
 }
 
-/// Gloss's set of gels for series, in light and dark mode.
-List<Color> _gels(GlossColors c) => c.brightness == Brightness.light
-    ? const [
-        Color(0xFF1FA77A),
-        Color(0xFF2F86C8),
-        Color(0xFFE09A22),
-        Color(0xFF9A5AB8),
-      ]
-    : const [
-        Color(0xFF3CC596),
-        Color(0xFF55A6E2),
-        Color(0xFFEDB04A),
-        Color(0xFFB57DD0),
-      ];
+/// Gloss's set of gels for series: the theme's jade first, then jade turned
+/// round the hue circle (toward blue, amber and violet) at its saturation
+/// and lightness, so a rebranded jade brings its own set.
+List<Color> _gels(GlossColors c) {
+  final jade = HSLColor.fromColor(c.jade);
+  // The turned gels as bright as a gel reads on the panel: mid-tone by day,
+  // lifted by night.
+  final light = c.brightness == Brightness.light ? .48 : .62;
+  return [
+    c.jade,
+    for (final turn in const [48.0, -120.0, 120.0])
+      jade
+          .withHue((jade.hue + turn) % 360)
+          .withSaturation(jade.saturation.clamp(.5, .75))
+          .withLightness(light)
+          .toColor(),
+  ];
+}
 
 Color _gelAt(GlossColors c, Color? given, int i) =>
     given ?? _gels(c)[i % _gels(c).length];
@@ -544,28 +548,52 @@ class _BarPainter extends _AxesPainter {
         : labels.length;
     if (n == 0 || series.isEmpty) return;
     final slot = plot.width / n;
-    final group = math.min(slot * 0.68, 22.0 * series.length + 4);
-    final bar = (group - 3 * (series.length - 1)) / series.length;
+    final group = math.min(slot * 0.62, 28.0 * series.length + 4);
+    final bar = (group - 4 * (series.length - 1)) / series.length;
+    final round = Radius.circular(bar / 2);
     for (var i = 0; i < n; i++) {
       final centre = xAt(plot, i, n);
       for (final (si, s) in series.indexed) {
         if (i >= s.values.length) continue;
-        final h = plot.height * (s.values[i] / top) * t;
-        if (h <= 0.5) continue;
-        final offset = -group / 2 + si * (bar + 3);
+        final offset = -group / 2 + si * (bar + 4);
         final x = direction == TextDirection.rtl
             ? centre - offset - bar
             : centre + offset;
-        final rect = Rect.fromLTWH(x, plot.bottom - h, bar, h + 3);
+        // The well a gel stands in: sunk into the panel, the plot's height,
+        // round at both ends.
+        final well = RRect.fromLTRBR(x, plot.top, x + bar, plot.bottom, round);
+        canvas
+          ..drawRRect(well, Paint()..color = c.well)
+          ..drawRRect(
+            well.deflate(.5),
+            Paint()
+              ..color = c.wellShade
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1,
+          );
+        final h = plot.height * (s.values[i] / top) * t;
+        final gel = _gelAt(c, s.color, si);
+        if (h < bar) {
+          // Too short for a capsule: nought a 2 px stub in the gel's edge, a
+          // short value a lozenge of its height.
+          final stub = math.max(h, 2.0);
+          canvas.drawRRect(
+            RRect.fromLTRBR(
+              x,
+              plot.bottom - stub,
+              x + bar,
+              plot.bottom,
+              Radius.circular(stub / 2),
+            ),
+            Paint()..color = h < 2 ? _gelOf(gel).edge : gel,
+          );
+          continue;
+        }
+        // A gel capsule, round at both ends, the lens's sheen across its top.
         paintGlossSurface(
           canvas,
-          rect,
-          _gelOf(_gelAt(c, s.color, si)).copyWith(
-            corners: BorderRadius.vertical(
-              top: Radius.circular(math.min(bar / 2, corner * 8 / 7)),
-              bottom: Radius.circular(corner * 2 / 7),
-            ),
-          ),
+          Rect.fromLTWH(x, plot.bottom - h, bar, h),
+          _gelOf(gel).copyWith(corners: BorderRadius.all(round)),
         );
       }
     }
