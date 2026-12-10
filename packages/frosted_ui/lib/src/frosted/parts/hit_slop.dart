@@ -58,6 +58,18 @@ class FrostedHitSlop extends StatelessWidget {
   }
 }
 
+/// A field's [well] laid out at least the touch target tall
+/// (`FrostedBreakpoints.hitTargetOf`), centred: on a compact desktop the
+/// well draws at the theme's medium height (36) and stands in a 40 band, as a
+/// button's face does beside it, so the two keep one line. A tap in the band
+/// reaches the well's middle, and the field's node spans the band. Plumbing
+/// of the components.
+Widget frostedFieldSlop(BuildContext context, Widget well) =>
+    RawTapTargetPadding(
+      minSize: Size(0, FrostedBreakpoints.hitTargetOf(context)),
+      child: well,
+    );
+
 /// Where the surfaces of the controls under it stand in their touch targets
 /// ([FrostedHitSlop]): [AlignmentDirectional.centerStart] keeps a surface on
 /// the start keyline and grows its target toward the end,

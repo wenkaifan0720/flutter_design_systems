@@ -140,7 +140,9 @@ void main() {
 
     await pump(1);
     final rest = tester.getSize(find.byType(FrostedPressable).first).height;
-    expect(rest, FrostedThemeData.defaultTapTargets.touch.height);
+    // A row stands at the medium control height (44 on a phone), over the
+    // touch target.
+    expect(rest, FrostedControlHeights.look.medium);
     await pump(2);
     for (final month in ['August 2026', 'October 2026']) {
       final words = tester.renderObject<RenderParagraph>(find.text(month));

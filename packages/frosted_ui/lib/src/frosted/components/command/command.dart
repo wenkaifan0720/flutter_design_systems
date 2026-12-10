@@ -475,38 +475,41 @@ class FrostedCommand extends StatelessWidget {
       semanticLabel: label ?? words.searchCommands,
       // At least the field's height, growing with larger text; the line
       // stands on its centre by the row's alignment.
-      fieldBuilder: (context, field) => ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: context.frostedTheme.controlHeights
-              .atDensity(context.frostedTheme.density)
-              .medium,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: FrostedChromeMetrics.fieldInset,
+      fieldBuilder: (context, field) => frostedFieldSlop(
+        context,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: context.frostedTheme.controlHeights
+                .atDensity(context.frostedTheme.density)
+                .medium,
           ),
-          // The line answers taps from the field's top to its bottom.
-          child: FrostedFieldLineBox(
-            child: Row(
-              spacing: FrostedSpacing.s10,
-              children: [
-                FrostedGlyph(
-                  RawGlyph.search,
-                  size: FrostedIconSize.i18,
-                  color: t.colorScheme.textTertiary,
-                ),
-                Expanded(
-                  child: FrostedBareField(
-                    controller: field.controller,
-                    focusNode: field.focusNode,
-                    hintText: hint ?? words.searchCommands,
-                    labelText: label ?? words.searchCommands,
-                    // Return runs the command and the search keeps the
-                    // focus, as the combobox's.
-                    onEditingComplete: field.submit,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: FrostedChromeMetrics.fieldInset,
+            ),
+            // The line answers taps from the field's top to its bottom.
+            child: FrostedFieldLineBox(
+              child: Row(
+                spacing: FrostedSpacing.s10,
+                children: [
+                  FrostedGlyph(
+                    RawGlyph.search,
+                    size: FrostedIconSize.i18,
+                    color: t.colorScheme.textTertiary,
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: FrostedBareField(
+                      controller: field.controller,
+                      focusNode: field.focusNode,
+                      hintText: hint ?? words.searchCommands,
+                      labelText: label ?? words.searchCommands,
+                      // Return runs the command and the search keeps the
+                      // focus, as the combobox's.
+                      onEditingComplete: field.submit,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

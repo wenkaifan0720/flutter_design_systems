@@ -475,15 +475,18 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
         isError: fw.hasError,
         // At least the field's height, growing with larger text; the
         // add-ons stand as tall as the well, the line on its centre.
-        builder: (context, states, child) => ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: t.controlHeights.atDensity(t.density).medium,
-          ),
-          child: FrostedWell(
-            focused: states.contains(WidgetState.focused),
-            error: states.contains(WidgetState.error),
-            enabled: widget.enabled,
-            child: child,
+        builder: (context, states, child) => frostedFieldSlop(
+          context,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: t.controlHeights.atDensity(t.density).medium,
+            ),
+            child: FrostedWell(
+              focused: states.contains(WidgetState.focused),
+              error: states.contains(WidgetState.error),
+              enabled: widget.enabled,
+              child: child,
+            ),
           ),
         ),
         child: ClipRRect(

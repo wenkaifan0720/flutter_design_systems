@@ -330,7 +330,7 @@ void main() {
             .first,
       );
       const inset = 2.0;
-      expect(strip.height, 38 + inset * 2);
+      expect(strip.height, FrostedControlHeights.look.medium);
       expect(plate.top - strip.top, inset);
       expect(strip.bottom - plate.bottom, inset);
       final row = t.getRect(find.byType(Expanded));

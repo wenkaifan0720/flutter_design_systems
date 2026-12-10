@@ -381,34 +381,41 @@ void main() {
       Size band(Finder strip) => t.getSize(
         find.descendant(of: strip, matching: find.byType(FrostedGlass)).first,
       );
-      expect(range.height, target);
+      // The strip stands at the medium control height (44), over the floor;
+      // its segments 2 inside it.
+      final medium = FrostedControlHeights.look.medium;
+      expect(range.height, medium - 4);
       expect(range.width, lessThan(358 - 6));
       expect(
         t.getSize(find.widgetWithText(FrostedPressable, '1Y')).height,
         target,
       );
-      expect(face('1Y').height, 28);
+      expect(face('1Y').height, medium - 4);
       expect(
         band(find.byType(FrostedSegmentedButton<String>).first).height,
-        32,
+        medium,
       );
       final when = t.getSize(find.byType(FrostedSegmentedButton<String>).last);
       expect(when.width, 358);
-      // Its 42 band stands over the finger's floor (40).
-      expect(when.height, 42);
-      expect(target, lessThanOrEqualTo(42));
-      expect(band(find.byType(FrostedSegmentedButton<String>).last).height, 42);
+      // Filled or not, its band stands at the medium height, over the
+      // finger's floor (40).
+      expect(when.height, medium);
+      expect(target, lessThanOrEqualTo(medium));
+      expect(
+        band(find.byType(FrostedSegmentedButton<String>).last).height,
+        medium,
+      );
       expect(
         t.getSize(find.widgetWithText(FrostedPressable, 'Now')).height,
         target,
       );
-      expect(face('Now').height, 38);
+      expect(face('Now').height, medium - 4);
     },
   );
 
   testWidgets(
     'FrostedSegmentedButton fill shares the pill by its words: three unequal '
-    'labels in a 358 field each keep their whole word, 36 tall, the slack '
+    'labels in a 358 field each keep their whole word, 40 tall, the slack '
     'shared equally; words too wide for one row stack, each whole',
     (t) async {
       Widget pill(List<String> labels) => Column(
@@ -441,7 +448,7 @@ void main() {
           moreOrLessEquals(word.textSize.width, epsilon: 0.1),
           reason: '$label is drawn whole',
         );
-        // A 38 face in its touch target.
+        // A 40 face in its touch target.
         expect(
           segment.height,
           FrostedThemeData.defaultTapTargets.touch.height,
@@ -458,7 +465,7 @@ void main() {
                     .first,
               )
               .height,
-          38,
+          FrostedControlHeights.look.medium - 4,
           reason: label,
         );
         widths.add(segment.width);
@@ -908,7 +915,7 @@ void main() {
       matching: find.byType(FrostedWell),
     );
     expect(t.getRect(wells).top - label.bottom, 8);
-    expect(t.getSize(wells).height, 48);
+    expect(t.getSize(wells).height, FrostedControlHeights.look.medium);
     await t.enterText(find.byType(RawTextField).first, 'November top-up');
     expect(seen, ['November top-up']);
     final account = t.widget<RawTextField>(find.byType(RawTextField).last);
