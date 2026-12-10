@@ -200,7 +200,9 @@ void main() {
       expect(find.text('About Returns'), findsNothing);
     });
 
-    testWidgets('a section is a heading at its level, expanded or not', (tester) async {
+    testWidgets('a section is a heading at its level, expanded or not', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       await _pump(tester, _accordion(headingLevel: 3, open: {'Payment'}));
       final head = tester.getSemantics(find.text('Returns')).getSemanticsData();
