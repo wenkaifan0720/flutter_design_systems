@@ -7,10 +7,12 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'form_field.dart' show RawInputDecorator;
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
@@ -138,7 +140,8 @@ class RawColorAreaDetails {
   final HSVColor color;
 
   /// The thumb's states (focused while the keyboard is on it, hovered,
-  /// dragged and pressed while dragged).
+  /// dragged and pressed while dragged, error while a field round the area
+  /// is in error: [RawInputDecorator.isErrorOf]).
   final Set<WidgetState> states;
 }
 
@@ -297,6 +300,7 @@ class _RawColorAreaState extends State<RawColorArea> {
     final words = RawWidgetsLocalizations.of(context);
     // The reader's direction, for what a screen reader says of the area.
     final reading = Directionality.maybeOf(context);
+    final wrong = RawInputDecorator.isErrorOf(context);
     // A colour area is not mirrored right to left: saturation grows rightward.
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -309,6 +313,7 @@ class _RawColorAreaState extends State<RawColorArea> {
               if (_focused) WidgetState.focused,
               if (_hovered) WidgetState.hovered,
               if (_dragging) ...{WidgetState.pressed, WidgetState.dragged},
+              if (wrong) WidgetState.error,
             },
           );
           // "Saturation 40%, Brightness 60%", in the reader's words, digits
@@ -330,6 +335,9 @@ class _RawColorAreaState extends State<RawColorArea> {
             decreasedValue: said((hsv.value - page).clamp(0.0, 1.0)),
             onIncrease: () => _c.brightness = hsv.value + widget.step * 10,
             onDecrease: () => _c.brightness = hsv.value - widget.step * 10,
+            validationResult: wrong
+                ? SemanticsValidationResult.invalid
+                : SemanticsValidationResult.none,
             child: Focus(
               canRequestFocus: false,
               skipTraversal: true,

@@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/range_cursor.dart';
 import 'motion.dart';
@@ -203,7 +204,9 @@ class RawPickerColumnDetails {
   /// Its states: [WidgetState.focused] while the keyboard is on it,
   /// [WidgetState.hovered], [WidgetState.dragged] (and
   /// [WidgetState.pressed]) while a finger or a pointer turns it,
-  /// [WidgetState.disabled] when the picker takes no input.
+  /// [WidgetState.disabled] when the picker takes no input,
+  /// [WidgetState.error] while a field round the picker is in error
+  /// ([RawInputDecorator.isErrorOf]).
   final Set<WidgetState> states;
 
   /// The height of one row, for a band behind the centre row.
@@ -767,8 +770,10 @@ class _RawWheelPickerState extends State<RawPicker> {
     final row = widget.selection[c].clamp(0, column.itemCount - 1);
     final next = column.stepFrom(row, 1);
     final previous = column.stepFrom(row, -1);
+    final wrong = RawInputDecorator.isErrorOf(context);
     final states = <WidgetState>{
       if (!enabled) WidgetState.disabled,
+      if (wrong) WidgetState.error,
       if (enabled && _focused[c]) WidgetState.focused,
       if (enabled && _hovered[c]) WidgetState.hovered,
       if (enabled && _dragged[c]) ...{WidgetState.pressed, WidgetState.dragged},
@@ -850,6 +855,9 @@ class _RawWheelPickerState extends State<RawPicker> {
           ? () => _moveTo(c, previous)
           : null,
       enabled: enabled,
+      validationResult: wrong
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,

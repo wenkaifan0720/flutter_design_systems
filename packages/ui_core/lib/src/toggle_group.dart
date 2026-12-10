@@ -7,12 +7,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/widgets.dart';
 
+import 'form_field.dart' show RawInputDecorator;
 import 'pressable.dart';
 import 'roving_focus.dart';
 import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 
 /// Builds an item's visible box for its [states] (selected, focused while
-/// the keyboard is on it, hovered, pressed, disabled).
+/// the keyboard is on it, hovered, pressed, disabled, and error while a
+/// field round the group is in error: [RawInputDecorator.isErrorOf]).
 ///
 /// {@category Controls}
 typedef RawSegmentBuilder<T> = Widget Function(
@@ -301,6 +303,7 @@ class _RawToggleGroupState<T> extends State<RawSegmentedButton<T>> {
             : RawButtonRole.radio,
         checked: widget.multiSelectionEnabled ? null : on,
         semanticSelected: widget.multiSelectionEnabled ? on : null,
+        isError: RawInputDecorator.isErrorOf(context),
         builder: (context, states, _) => widget.itemBuilder(context, v, states),
       ),
     );
