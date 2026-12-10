@@ -57,12 +57,20 @@ String _figure(RawWidgetsLocalizations words, double v) =>
     ? words.formatDecimal(v.toInt())
     : words.formatDecimal(v, fractionDigits: 1);
 
-// A chart's frame: the scope window, and the legend under it.
+// The glass's room round what is drawn on it.
+const _glassPadding = EdgeInsets.fromLTRB(
+  StudioSpacing.small,
+  StudioSpacing.medium,
+  StudioSpacing.medium,
+  StudioSpacing.small,
+);
+
+// A chart's frame: the scope window, and the legend under it. [chart] is
+// ui_core's chart, given [glass] to frame its drawing: the window, ringed in
+// the focus light while its focus shows (after a key).
 class _Scope extends StatelessWidget {
   const _Scope({
     required this.layered,
-    required this.semanticLabel,
-    required this.readOut,
     required this.legend,
     required this.height,
     required this.chart,
@@ -70,45 +78,36 @@ class _Scope extends StatelessWidget {
 
   // The chart's style, for its scope's relief and corners.
   final RawStyleOf layered;
-  final String semanticLabel;
-  final String readOut;
   final List<(String, Color)> legend;
   final double height;
-  final Widget chart;
+  final Widget Function(Widget Function(bool focused, Widget drawing) glass)
+  chart;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      value: readOut,
-      excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: height,
-            child: StudioSurface(
-              decoration: layered.reliefOn(
-                c.readoutDecoration.copyWith(radius: theme.radiusDisplay),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  StudioSpacing.small,
-                  StudioSpacing.medium,
-                  StudioSpacing.medium,
-                  StudioSpacing.small,
-                ),
-                child: RepaintBoundary(child: chart),
-              ),
-            ),
-          ),
-          if (legend.length > 1) ...[
-            const SizedBox(height: StudioSpacing.small),
-            Wrap(
+    Widget glass(bool focused, Widget drawing) => StudioSurface(
+      decoration: layered.reliefOn(
+        c.readoutDecoration.copyWith(
+          radius: theme.radiusDisplay,
+          focus: focused ? c.focusRing : c.focusRing.withValues(alpha: 0),
+        ),
+      ),
+      child: Padding(
+        padding: _glassPadding,
+        child: RepaintBoundary(child: drawing),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: height, child: chart(glass)),
+        if (legend.length > 1) ...[
+          const SizedBox(height: StudioSpacing.small),
+          ExcludeSemantics(
+            child: Wrap(
               spacing: StudioSpacing.regular,
               runSpacing: StudioSpacing.tight,
               children: [
@@ -128,9 +127,9 @@ class _Scope extends StatelessWidget {
                   ),
               ],
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -142,6 +141,7 @@ abstract class _AxesPainter extends CustomPainter {
     required this.labels,
     required this.series,
     required this.direction,
+    this.at,
   }) : super(repaint: PaintingBinding.instance.systemFonts);
 
   final StudioColors colors;
@@ -150,30 +150,90 @@ abstract class _AxesPainter extends CustomPainter {
   final List<StudioSeries> series;
   final TextDirection direction;
 
+  /// The step picked (by a pointer, a finger or the keys): its label lit,
+  /// its values read over their marks.
+  final int? at;
+
+  /// Whether the steps stand between the plot's ends (bars), or on them (a
+  /// line).
+  bool get between;
+
+  // Lit figures glow on a dark glass only: by day the glass is light.
+  bool get _glows => colors.brightness == Brightness.dark;
+
+  /// The plot's room inside what is drawn: the scale's gutter at the left,
+  /// the steps' labels under it, as [plot] lays it out.
+  EdgeInsets insets() {
+    const room = Size(100000, 100000);
+    final r = plot(room, between: between);
+    return EdgeInsets.fromLTRB(
+      r.left,
+      r.top,
+      room.width - r.right,
+      room.height - r.bottom,
+    );
+  }
+
+  /// The picked step's values, each lit over its mark at [x] and [y] of its
+  /// series.
+  void paintReading(
+    Canvas canvas,
+    Size size,
+    double Function(int series) x,
+    double Function(int series) y, {
+    bool beside = false,
+  }) {
+    final i = at;
+    if (i == null) return;
+    for (final (si, s) in series.indexed) {
+      if (i >= s.values.length) continue;
+      final p = _words(_figure(words, s.values[i]), color: colors.onReadout);
+      // Over its mark; [beside] a rule, past it (before it at the far end).
+      var left = x(si) - p.width / 2;
+      if (beside) {
+        final past = x(si) + StudioSpacing.tight;
+        left = past + p.width <= size.width
+            ? past
+            : x(si) - StudioSpacing.tight - p.width;
+      }
+      left = left.clamp(0.0, math.max(0.0, size.width - p.width)).toDouble();
+      final top = math.max(0.0, y(si) - p.height - StudioSpacing.tight);
+      p.paint(canvas, Offset(left, top));
+      p.dispose();
+    }
+  }
+
   /// The reader's text, whose digits the scale's figures are set in; the
   /// chart gives them before the painter paints.
   late final RawWidgetsLocalizations words;
 
-  /// ui_core's scale up the start, from 0 to a whole step over the most:
-  /// each step a round figure (1, 2 or 5 times a power of ten), so a
-  /// five-hour week reads 0, 1, 2, 3, 4, 5, never 1.3 or 3.8.
+  /// Whether the scale stands on 0 (bars and areas); a line reads its
+  /// values' own range, as Material's does.
+  bool get fromZero => true;
+
+  /// ui_core's scale up the start, from 0 (or a line's least) to a whole step
+  /// over the most: each step a round figure (1, 2 or 5 times a power of
+  /// ten), so a five-hour week reads 0, 1, 2, 3, 4, 5, never 1.3 or 3.8.
   late final RawLinearScale _scale = () {
-    final most = series.fold<double>(
-      0,
-      (m, s) => s.values.fold<double>(m, (a, v) => math.max(a, v)),
-    );
+    final all = [for (final s in series) ...s.values];
+    final most = all.fold<double>(0, math.max);
+    final least = all.isEmpty ? 0.0 : all.reduce(math.min);
+    final low = fromZero ? 0.0 : least;
     return RawLinearScale.nice(
       // An empty or all-zero chart still climbs to 1.
-      min: 0,
-      max: most > 0 ? most : 1,
+      min: low,
+      max: most > low ? most : low + 1,
       start: 0,
       end: 1,
-      includeZero: true,
+      includeZero: fromZero,
     );
   }();
 
   /// The scale's top.
   late final double top = _scale.max;
+
+  /// The scale's foot.
+  late final double bottom = _scale.min;
 
   /// The scale's steps, their figures in the reader's digits.
   late final List<RawScaleTick> _ticks = _scale.ticks(words);
@@ -279,7 +339,10 @@ abstract class _AxesPainter extends CustomPainter {
     // The steps' labels: every one, or every other, every third...,
     // evenly, so no two kept stand closer than a word's space.
     final n = labels.length;
-    final names = [for (final l in labels) _words(l, color: c.onReadoutMuted)];
+    final names = [
+      for (final (i, l) in labels.indexed)
+        _words(l, color: i == at ? c.onReadout : c.onReadoutMuted),
+    ];
     double leftOf(int i) => (xOf(r, i, between: between) - names[i].width / 2)
         .clamp(0.0, math.max(0.0, size.width - names[i].width))
         .toDouble();
@@ -325,7 +388,12 @@ abstract class _AxesPainter extends CustomPainter {
     return rtl ? r.right - r.width * f : r.left + r.width * f;
   }
 
-  double yOf(Rect r, double v) => r.bottom - r.height * (v / top).clamp(0, 1);
+  double yOf(Rect r, double v) =>
+      r.bottom - r.height * ((v - bottom) / (top - bottom)).clamp(0, 1);
+
+  // The picked step's peak lamp: the indicator where it shows on the glass
+  // (a dark glass), else the readout's own ink.
+  Color get _peak => _glows ? colors.indicator : colors.onReadout;
 
   @override
   bool shouldRepaint(_AxesPainter old) =>
@@ -334,7 +402,8 @@ abstract class _AxesPainter extends CustomPainter {
       !listEquals(old.labels, labels) ||
       old.series != series ||
       old.direction != direction ||
-      old.words != words;
+      old.words != words ||
+      old.at != at;
 }
 
 class _LinePainter extends _AxesPainter {
@@ -344,15 +413,32 @@ class _LinePainter extends _AxesPainter {
     required super.labels,
     required super.series,
     required super.direction,
+    super.at,
     required this.area,
   });
 
   final bool area;
 
   @override
+  bool get between => false;
+
+  @override
+  bool get fromZero => area;
+
+  @override
   void paint(Canvas canvas, Size size) {
     final r = plot(size, between: false);
     paintGrid(canvas, size, r, between: false);
+    if (at case final int i when i < labels.length) {
+      final x = xOf(r, i, between: false);
+      canvas.drawLine(
+        Offset(x, r.top),
+        Offset(x, r.bottom),
+        Paint()
+          ..color = colors.onReadout.withValues(alpha: 0.3)
+          ..strokeWidth = 1,
+      );
+    }
     for (final (si, s) in series.indexed) {
       final light = _lightOf(colors, si, s.color);
       final path = Path();
@@ -369,22 +455,12 @@ class _LinePainter extends _AxesPainter {
           ..lineTo(xOf(r, s.values.length - 1, between: false), r.bottom)
           ..lineTo(xOf(r, 0, between: false), r.bottom)
           ..close();
-        canvas.drawPath(
-          fill,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                light.withValues(alpha: 0.32),
-                light.withValues(alpha: 0.02),
-              ],
-            ).createShader(r),
-        );
+        // A low wash of the light, flat, as the glass under a trace lights.
+        canvas.drawPath(fill, Paint()..color = light.withValues(alpha: 0.16));
       }
-      // The trace's glow, then the trace.
-      canvas
-        ..drawPath(
+      // The trace's glow (on a dark glass), then the trace.
+      if (_glows) {
+        canvas.drawPath(
           path,
           Paint()
             ..style = PaintingStyle.stroke
@@ -392,24 +468,46 @@ class _LinePainter extends _AxesPainter {
             ..strokeJoin = StrokeJoin.round
             ..color = light.withValues(alpha: 0.28)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-        )
-        ..drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..strokeJoin = StrokeJoin.round
-            ..strokeCap = StrokeCap.round
-            ..color = light,
-        );
-      for (final (i, v) in s.values.indexed) {
-        canvas.drawCircle(
-          Offset(xOf(r, i, between: false), yOf(r, v)),
-          2.5,
-          Paint()..color = light,
         );
       }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round
+          ..color = light,
+      );
+      for (final (i, v) in s.values.indexed) {
+        final p = Offset(xOf(r, i, between: false), yOf(r, v));
+        if (i == at) {
+          // The picked step's point a lamp in the indicator.
+          if (_glows) {
+            canvas.drawCircle(
+              p,
+              6,
+              Paint()
+                ..color = _peak.withValues(alpha: 0.35)
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+            );
+          }
+          canvas.drawCircle(p, 4, Paint()..color = _peak);
+        } else {
+          canvas.drawCircle(p, 2.5, Paint()..color = light);
+        }
+      }
     }
+    // The lines' values one under another at the top of the glass, beside
+    // the picked step's rule (they would stand on each other at the point).
+    final line = text.fontSize! * 1.3;
+    paintReading(
+      canvas,
+      size,
+      (_) => xOf(r, at!, between: false),
+      (si) => r.top + line * (si + 1) + StudioSpacing.tight,
+      beside: true,
+    );
   }
 }
 
@@ -420,7 +518,11 @@ class _BarPainter extends _AxesPainter {
     required super.labels,
     required super.series,
     required super.direction,
+    super.at,
   });
+
+  @override
+  bool get between => true;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -431,39 +533,61 @@ class _BarPainter extends _AxesPainter {
     final slot = r.width / n;
     final group = slot * 0.62;
     final each = group / series.length;
+    final rtl = direction == TextDirection.rtl;
+    double leftOf(int i, int si) =>
+        xOf(r, i, between: true) -
+        group / 2 +
+        each * (rtl ? series.length - 1 - si : si);
+    // A lamp unlit: the glass's light, faint.
+    final unlit = Paint()..color = colors.onReadout.withValues(alpha: 0.08);
     for (final (si, s) in series.indexed) {
       final light = _lightOf(colors, si, s.color);
       for (final (i, v) in s.values.indexed) {
-        final centre = xOf(r, i, between: true);
-        final rtl = direction == TextDirection.rtl;
-        final left =
-            centre - group / 2 + each * (rtl ? series.length - 1 - si : si);
-        final bar = Rect.fromLTRB(
-          left + 1,
-          yOf(r, v),
-          left + each - 1,
-          r.bottom,
-        );
-        // A bar is a stack of lit segments, as a level meter.
+        final left = leftOf(i, si);
+        final top = yOf(r, v);
+        // A bar is a level meter: the column's lamps up the plot's height,
+        // lit to the value; the picked one's top lamp held in the
+        // indicator, as a meter holds its peak. A zero is the column unlit.
         const seg = 4.0;
-        for (var y = bar.bottom - seg; y >= bar.top - 0.5; y -= seg + 1.5) {
-          final cell = Rect.fromLTRB(bar.left, y, bar.right, y + seg);
-          canvas
-            ..drawRect(
+        var peak = true;
+        final cells = <Rect>[
+          for (var y = r.bottom - seg; y >= r.top - 0.5; y -= seg + 1.5)
+            Rect.fromLTRB(left + 1, y, left + each - 1, y + seg),
+        ];
+        final lit = cells.where((c) => c.top >= top - 0.5).length;
+        for (var k = cells.length - 1; k >= 0; k--) {
+          final cell = cells[k];
+          if (k >= lit) {
+            canvas.drawRect(cell, unlit);
+            continue;
+          }
+          final colour = i == at && peak ? _peak : light;
+          peak = false;
+          if (_glows) {
+            canvas.drawRect(
               cell.inflate(1),
               Paint()
-                ..color = light.withValues(alpha: 0.25)
+                ..color = colour.withValues(alpha: 0.25)
                 ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
-            )
-            ..drawRect(cell, Paint()..color = light);
+            );
+          }
+          canvas.drawRect(cell, Paint()..color = colour);
         }
       }
     }
+    paintReading(
+      canvas,
+      size,
+      (si) => leftOf(at!, si) + each / 2,
+      (si) => yOf(r, series[si].values[at!]),
+    );
   }
 }
 
 // An axes chart (line, area, bar) on the scope's glass: its [painter] over the
-// graticule, its legend, and its values read out to a screen reader.
+// graticule, in ui_core's chart, which picks a step (a pointer, a finger's
+// scrub, the arrow keys once it has focus) and says the chart and each value
+// to a screen reader; its legend under it.
 Widget _axesChart(
   BuildContext context, {
   required RawStyleOf layered,
@@ -471,10 +595,11 @@ Widget _axesChart(
   required List<StudioSeries> series,
   required String semanticLabel,
   required double height,
-  required CustomPainter Function(
+  required _AxesPainter Function(
     StudioColors c,
     TextStyle text,
     TextDirection direction,
+    int? at,
   )
   painter,
 }) {
@@ -486,21 +611,55 @@ Widget _axesChart(
     fontSize: MediaQuery.textScalerOf(context).scale(11),
     fontFeatures: const [FontFeature.tabularFigures()],
   );
+  final direction = Directionality.of(context);
   final readOut = [
     for (final s in series)
       '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : i} ${_figure(words, v)}'].join(', ')}',
   ].join('. ');
-  final scope = painter(c, text, Directionality.of(context));
-  if (scope is _AxesPainter) scope.words = words;
+  _AxesPainter scope(int? at) => painter(c, text, direction, at)..words = words;
+  // ui_core's plot is the painter's: the glass's padding and the room the
+  // scale and the steps' labels take.
+  final room = scope(null).insets();
+  final between = scope(null).between;
+  String step(double x) {
+    final i = x.round();
+    return i >= 0 && i < labels.length ? labels[i] : _figure(words, x + 1);
+  }
+
   return _Scope(
     layered: layered,
-    semanticLabel: semanticLabel,
-    readOut: readOut,
     height: height,
     legend: [
       for (final (i, s) in series.indexed) (s.label, _lightOf(c, i, s.color)),
     ],
-    chart: CustomPaint(size: Size.infinite, painter: scope),
+    chart: (glass) => RawChart(
+      semanticLabel: semanticLabel,
+      semanticSummary: readOut,
+      series: [
+        for (final s in series)
+          RawChartSeries(
+            label: s.label,
+            points: [
+              for (final (i, v) in s.values.indexed)
+                RawChartPoint(i.toDouble(), v),
+            ],
+          ),
+      ],
+      xAxis: between ? RawChartXAxis.band : RawChartXAxis.linear,
+      categories: between ? labels : null,
+      formatX: step,
+      formatY: (v) => _figure(words, v),
+      padding: EdgeInsets.fromLTRB(
+        _glassPadding.left + room.left,
+        _glassPadding.top + room.top,
+        _glassPadding.right + room.right,
+        _glassPadding.bottom + room.bottom,
+      ),
+      builder: (context, chart) => glass(
+        chart.states.contains(WidgetState.focused),
+        CustomPaint(size: Size.infinite, painter: scope(chart.active?.index)),
+      ),
+    ),
   );
 }
 
@@ -559,12 +718,13 @@ class StudioLineChart extends StatelessWidget {
     series: series,
     semanticLabel: semanticLabel,
     height: height,
-    painter: (c, text, d) => _LinePainter(
+    painter: (c, text, d, at) => _LinePainter(
       colors: c,
       text: text,
       labels: labels,
       series: series,
       direction: d,
+      at: at,
       area: false,
     ),
   );
@@ -633,12 +793,13 @@ class StudioAreaChart extends StatelessWidget {
     series: series,
     semanticLabel: semanticLabel,
     height: height,
-    painter: (c, text, d) => _LinePainter(
+    painter: (c, text, d, at) => _LinePainter(
       colors: c,
       text: text,
       labels: labels,
       series: series,
       direction: d,
+      at: at,
       area: true,
     ),
   );
@@ -706,12 +867,13 @@ class StudioBarChart extends StatelessWidget {
     series: series,
     semanticLabel: semanticLabel,
     height: height,
-    painter: (c, text, d) => _BarPainter(
+    painter: (c, text, d, at) => _BarPainter(
       colors: c,
       text: text,
       labels: labels,
       series: series,
       direction: d,
+      at: at,
     ),
   );
 
@@ -794,32 +956,65 @@ class StudioPieChart extends StatelessWidget {
       for (final s in slices)
         '${s.label} ${total == 0 ? 0 : (s.value / total * 100).round()}%',
     ].join(', ');
+    final lights = [
+      for (final (i, s) in slices.indexed) _lightOf(c, i, s.color),
+    ];
+    final glows = c.brightness == Brightness.dark;
+    final figure = theme.textTheme.readout.copyWith(
+      color: c.readoutLit,
+      fontSize: 22,
+      shadows: glows ? theme.readoutGlow(c.readoutLit, alpha: 0.5) : null,
+    );
     return _Scope(
       layered: RawStyleOf([style, theme.components.chart], const {}),
-      semanticLabel: semanticLabel,
-      readOut: readOut,
       height: size + StudioSpacing.medium * 2,
-      legend: [
-        for (final (i, s) in slices.indexed) (s.label, _lightOf(c, i, s.color)),
-      ],
-      chart: Center(
-        child: SizedBox.square(
-          dimension: size - StudioSpacing.small,
-          child: CustomPaint(
+      legend: [for (final (i, s) in slices.indexed) (s.label, lights[i])],
+      // ui_core's pie picks a share (a pointer, a finger, the arrow keys)
+      // and says each; the middle reads the picked one's share and name.
+      chart: (glass) => RawPieChart(
+        semanticLabel: semanticLabel,
+        semanticSummary: readOut,
+        slices: [
+          for (final s in slices)
+            RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
+        ],
+        padding: EdgeInsets.symmetric(
+          horizontal: _glassPadding.horizontal / 2,
+          vertical: StudioSpacing.medium + StudioSpacing.small / 2,
+        ),
+        holeRadius: .7,
+        formatValue: (v) => _figure(words, v),
+        builder: (context, pie) => glass(
+          pie.states.contains(WidgetState.focused),
+          CustomPaint(
             painter: _RingPainter(
-              values: [for (final s in slices) s.value],
-              lights: [
-                for (final (i, s) in slices.indexed) _lightOf(c, i, s.color),
-              ],
-              track: c.onReadout.withValues(alpha: 0.08),
+              pie: pie,
+              lights: lights,
+              unlit: c.onReadout.withValues(alpha: 0.08),
+              glows: glows,
+              inset: _glassPadding.topLeft,
             ),
             child: Center(
-              child: Text(
-                centerLabel ?? _figure(words, total),
-                style: theme.textTheme.readout.copyWith(
-                  color: c.readoutLit,
-                  fontSize: 22,
-                  shadows: theme.readoutGlow(c.readoutLit, alpha: 0.5),
+              child: ExcludeSemantics(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      pie.active == null
+                          ? centerLabel ?? _figure(words, total)
+                          : '${(pie.slices[pie.active!].share * 100).round()}%',
+                      style: figure,
+                    ),
+                    if (pie.active != null)
+                      Text(
+                        slices[pie.active!].label.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.caption.copyWith(
+                          color: c.onReadout,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -836,70 +1031,82 @@ class StudioPieChart extends StatelessWidget {
   }
 }
 
+// The ring as ui_core lays it out, as a meter's ring of lamps: each lamp lit
+// in the light of the share it stands in, the picked share's lamps glowing
+// (on a dark glass), the lamps of no share unlit.
 class _RingPainter extends CustomPainter {
   _RingPainter({
-    required this.values,
+    required this.pie,
     required this.lights,
-    required this.track,
+    required this.unlit,
+    required this.glows,
+    required this.inset,
   });
 
-  final List<double> values;
+  final RawPieChartDetails pie;
   final List<Color> lights;
-  final Color track;
+  final Color unlit;
+  final bool glows;
+
+  // Where the painter stands in the pie's box (inside the glass's padding).
+  final Offset inset;
+
+  static const int _lamps = 60;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = size.shortestSide / 2;
-    final width = r * 0.22;
+    if (pie.radius <= 0) return;
+    final width = pie.radius - pie.holeRadius;
     final rect = Rect.fromCircle(
-      center: size.center(Offset.zero),
-      radius: r - width / 2 - 3,
+      center: pie.centre - inset,
+      radius: pie.holeRadius + width / 2,
     );
-    canvas.drawArc(
-      rect,
-      0,
-      math.pi * 2,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..color = track,
-    );
-    final total = values.fold<double>(0, (a, v) => a + v);
-    if (total <= 0) return;
-    const gap = 0.035;
-    var start = -math.pi / 2;
-    for (final (i, v) in values.indexed) {
-      final sweep = math.pi * 2 * v / total;
-      if (sweep > gap * 2) {
-        final from = start + gap / 2;
-        void arc(Rect rr, Paint p) =>
-            canvas.drawArc(rr, from, sweep - gap, false, p);
+    const step = 2 * math.pi / _lamps;
+    const gap = step * .22;
+    // Which share stands at [angle] (radians from twelve, as the pie runs).
+    int? shareAt(double angle) {
+      for (final (i, s) in pie.slices.indexed) {
+        final from = s.sweepAngle >= 0
+            ? s.startAngle
+            : s.startAngle + s.sweepAngle;
+        var a = angle - from;
+        a %= 2 * math.pi;
+        if (s.sweepAngle.abs() > 1e-6 && a < s.sweepAngle.abs()) return i;
+      }
+      return null;
+    }
+
+    for (var k = 0; k < _lamps; k++) {
+      final from = -math.pi / 2 + k * step + gap / 2;
+      final i = shareAt(from + (step - gap) / 2);
+      final colour = i == null ? unlit : lights[i % lights.length];
+      final picked = i != null && i == pie.active;
+      void arc(Paint p) => canvas.drawArc(rect, from, step - gap, false, p);
+      if (i != null && glows) {
         arc(
-          rect,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = width + 4
-            ..color = lights[i].withValues(alpha: 0.25)
+            ..strokeWidth = width + (picked ? 6 : 3)
+            ..color = colour.withValues(alpha: picked ? .4 : .2)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
         );
-        arc(
-          rect,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = width
-            ..color = lights[i],
-        );
       }
-      start += sweep;
+      arc(
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = picked ? width + 4 : width
+          ..color = colour,
+      );
     }
   }
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      !listEquals(old.values, values) ||
+      old.pie != pie ||
       !listEquals(old.lights, lights) ||
-      old.track != track;
+      old.unlit != unlit ||
+      old.glows != glows ||
+      old.inset != inset;
 }
 
 /// A small trace with no frame, for a figure's trend beside it (in a row,
