@@ -248,6 +248,7 @@ class RawCarousel extends StatefulWidget {
     this.motion = _turnMotion,
     this.clipBehavior = Clip.hardEdge,
     this.mouseCursor,
+    this.slidePadding = EdgeInsets.zero,
   }) : assert(itemCount >= 0),
        assert(initialPage >= 0),
        assert(
@@ -338,6 +339,12 @@ class RawCarousel extends StatefulWidget {
   /// itself.
   final Clip clipBehavior;
 
+  /// Room round each slide inside its page, as for a slide's shadow that the
+  /// page must hold. A swipe turns at half the slide, not half the page: let
+  /// go past half the slide and the next one comes, as on a carousel whose
+  /// slide fills its page. Nothing by default.
+  final EdgeInsetsGeometry slidePadding;
+
   @override
   State<RawCarousel> createState() => _RawCarouselState();
 
@@ -378,6 +385,13 @@ class RawCarousel extends StatefulWidget {
       ..add(IntProperty('initialPage', initialPage, defaultValue: 0))
       ..add(
         DoubleProperty('viewportFraction', viewportFraction, defaultValue: 1),
+      )
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'slidePadding',
+          slidePadding,
+          defaultValue: EdgeInsets.zero,
+        ),
       )
       ..add(
         FlagProperty('loop', value: loop, ifTrue: 'loop', defaultValue: false),
@@ -474,6 +488,8 @@ class _RawCarouselState extends State<RawCarousel> {
   bool _playChosen = false;
   bool _hovered = false;
   bool _dragging = false;
+  // The page at rest as the drag under way began.
+  double? _dragFrom;
   bool _focusWithin = false;
   // The slides' focus, shown as a browser's :focus-visible shows it. Made
   // with the carousel, not at its first focus: it hears which input came
@@ -692,6 +708,10 @@ class _RawCarouselState extends State<RawCarousel> {
   Widget build(BuildContext context) {
     _followStill();
     final n = widget.itemCount;
+    // The room round a slide along the way it turns, both sides.
+    final room = widget.slidePadding
+        .resolve(Directionality.maybeOf(context))
+        .horizontal;
     final viewport = Focus(
       focusNode: _slides,
       autofocus: widget.autofocus && widget.focusable,
@@ -707,8 +727,10 @@ class _RawCarouselState extends State<RawCarousel> {
         onNotification: (n) {
           if (n is ScrollStartNotification && n.dragDetails != null) {
             _autoplayTurn = false;
+            _dragFrom = _pages.page?.roundToDouble();
             _update(() => _dragging = true);
           } else if (n is ScrollEndNotification && _dragging) {
+            _dragFrom = null;
             _update(() => _dragging = false);
           }
           return false;
@@ -717,6 +739,17 @@ class _RawCarouselState extends State<RawCarousel> {
           controller: _pages,
           itemCount: _looping ? null : n,
           clipBehavior: widget.clipBehavior,
+          // Room round a slide: a swipe turns at half the slide.
+          pageSnapping: room == 0,
+          physics: room == 0
+              ? null
+              : _SlidePhysics(
+                  fraction: widget.viewportFraction,
+                  room: room,
+                  from: () => _dragFrom,
+                ).applyTo(
+                  ScrollConfiguration.of(context).getScrollPhysics(context),
+                ),
           onPageChanged: (page) {
             final p = _slideOf(page);
             if (!_autoplayTurn) rawAnnounce(context, _slideLabel(p, n));
@@ -726,10 +759,13 @@ class _RawCarouselState extends State<RawCarousel> {
           },
           itemBuilder: (context, page) {
             final i = _slideOf(page);
+            final slide = widget.itemBuilder(context, i);
             return Semantics(
               container: true,
               label: _slideLabel(i, n),
-              child: widget.itemBuilder(context, i),
+              child: room == 0 && widget.slidePadding == EdgeInsets.zero
+                  ? slide
+                  : Padding(padding: widget.slidePadding, child: slide),
             );
           },
         ),
@@ -787,6 +823,69 @@ class _RawCarouselState extends State<RawCarousel> {
 
 // A spring turn, and when it ends: landed, taken over by another turn or a
 // swipe, or gone with the carousel.
+// A PageView's page physics for slides with room round them: a slow swipe
+// turns once it passes half the slide (the page less its room), not half the
+// page; a fling turns as a page's does.
+class _SlidePhysics extends ScrollPhysics {
+  const _SlidePhysics({
+    required this.fraction,
+    required this.room,
+    required this.from,
+    super.parent,
+  });
+
+  final double fraction;
+  final double room;
+  final double? Function() from;
+
+  @override
+  _SlidePhysics applyTo(ScrollPhysics? ancestor) => _SlidePhysics(
+    fraction: fraction,
+    room: room,
+    from: from,
+    parent: buildParent(ancestor),
+  );
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    if ((velocity <= 0 && position.pixels <= position.minScrollExtent) ||
+        (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final tolerance = toleranceFor(position);
+    final extent = position.viewportDimension * fraction;
+    if (extent <= 0) return super.createBallisticSimulation(position, velocity);
+    final page = position.pixels / extent;
+    final double target;
+    if (velocity.abs() > tolerance.velocity) {
+      target = (page + 0.5 * velocity.sign).roundToDouble();
+    } else {
+      final start = from() ?? page.roundToDouble();
+      final by = page - start;
+      final half = ((extent - room) / 2 / extent).clamp(0.0, 0.5);
+      target = start + by.sign * (by.abs() + 1 - half).floorToDouble();
+    }
+    final pixels = (target * extent).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (pixels == position.pixels) return null;
+    return ScrollSpringSimulation(
+      spring,
+      position.pixels,
+      pixels,
+      velocity,
+      tolerance: tolerance,
+    );
+  }
+
+  @override
+  bool get allowImplicitScrolling => false;
+}
+
 class _SpringTurn extends BallisticScrollActivity {
   _SpringTurn(
     super.delegate,
