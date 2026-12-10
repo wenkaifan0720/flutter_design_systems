@@ -9,6 +9,8 @@
 - New `value` and `headingLevel` on `ComicDisclosure`.
 - New `selected` on `ComicButtonGroupItem`: a latched act takes the toggle group's chosen fill. `ComicButtonGroup` is
   a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends.
+- A panel's caption stands a margin in from the panel's corner, boxed on all four sides, its glyph or words still on the
+  keyline of the panel's own words; it hung flush in the corner.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
 

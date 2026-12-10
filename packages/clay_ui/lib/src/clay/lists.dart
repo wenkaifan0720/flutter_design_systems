@@ -371,7 +371,9 @@ class ClayListTile extends StatelessWidget {
   final bool? toggled;
 
   /// Whether a chevron shows at the end; by default when [onTap] is set and
-  /// no [trailing] control is.
+  /// no [trailing] control is. On a checkbox row ([checked]) the end mark is
+  /// its tick: false leaves the check to the row's own [leading], as a to-do
+  /// list draws it at the start.
   final bool? showChevron;
 
   /// Whether the row destroys something: its text in the danger text colour.
@@ -428,8 +430,9 @@ class ClayListTile extends StatelessWidget {
           ? c.chosenTextSecondary
           : c.textSecondary;
       // A checkbox row with no control of its own at its end draws its
-      // tick there, where another row's chevron stands.
-      final ticks = checked != null && trailing == null;
+      // tick there, where another row's chevron stands, unless it shows its
+      // check at its start itself (showChevron: false).
+      final ticks = checked != null && trailing == null && showChevron != false;
       final chevron =
           ticks || (showChevron ?? (onTap != null && trailing == null));
       final rowHeight = subtitle == null

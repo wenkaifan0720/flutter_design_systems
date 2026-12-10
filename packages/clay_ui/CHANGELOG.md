@@ -10,6 +10,8 @@
 - New `selected` on `ClayButtonGroupItem` (a latched key stays pressed into the slab) and `semanticLabel` on
   `ClayButtonGroup`, now a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to
   the ends.
+- A checkbox row (`ClayListTile.checked`) with `showChevron: false` leaves its check to its own `leading`, as a to-do
+  list draws it at the start; it drew a second tick at its end.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
 
