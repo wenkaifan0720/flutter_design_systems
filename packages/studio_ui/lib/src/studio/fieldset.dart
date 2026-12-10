@@ -238,12 +238,24 @@ class StudioCheckboxGroup<T> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<T>('options', options))
+      ..add(ObjectFlagProperty<String Function(T)>.has('labelOf', labelOf))
       ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const <Never>{},
+        ),
+      )
       ..add(
         ObjectFlagProperty<ValueChanged<Set<T>>>.has('onChanged', onChanged),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(ObjectFlagProperty<bool Function(T)>.has('isEnabled', isEnabled))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
       )

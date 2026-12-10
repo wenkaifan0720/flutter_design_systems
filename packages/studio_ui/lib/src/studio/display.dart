@@ -282,6 +282,19 @@ class StudioAccordion<T> extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
       ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
       ..add(
         FlagProperty(
