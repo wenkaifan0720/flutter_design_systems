@@ -1,3 +1,23 @@
+## 5.2.0
+
+- New `StudioAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
+  Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `StudioDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader hears
+  its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `StudioFieldset` and `StudioCheckboxGroup<T>`: controls that answer one question share one legend, one note and
+  one error, and a screen reader hears the legend as the group's name and the group invalid while it has an error.
+  With `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are
+  checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- New `StudioToolbar`: the controls that act on one thing on one line, one Tab stop. Left and Right (mirrored right to
+  left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
+  keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
+  `RawToolbar`.
+- `StudioCheckbox`, `StudioCheckRow` and `StudioKeyRow` take `mixed`: the key latched in with a lit dash, heard as
+  mixed.
+- A `StudioDisclosure` keeps what is inside it (a field's text, a scroll position) while it is shut.
+- Needs ui_core ^3.5.0.
+
 ## 5.1.0
 
 - By night a field's well, a checkbox and a sheet's handle stand 3:1 off the dark panel round them, as by day: a

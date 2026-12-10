@@ -1,3 +1,21 @@
+## 5.2.0
+
+- New `KeycapAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
+  Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `KeycapDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader hears
+  its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `KeycapFieldset` and `KeycapCheckboxGroup<T>`: controls that answer one question share one legend, one note and
+  one error, and a screen reader hears the legend as the group's name and the group invalid while it has an error.
+  With `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are
+  checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- `KeycapToolbar` is one Tab stop, built on ui_core's `RawToolbar`: Tab lands on the control used last and the next
+  Tab leaves, Left and Right (mirrored right to left) move between the controls, Home and End go to the ends. Before,
+  Tab stopped on every control.
+- `KeycapToolbar` takes `overflowBuilder`, which folds the keys that do not fit into a More key. Without it, a narrow
+  toolbar's row of keys scrolls sideways instead of overflowing.
+- Needs ui_core ^3.5.0.
+
 ## 5.1.0
 
 - By night an open list's highlighted row (a menu, a select, a combobox, an action sheet, the command palette) stands

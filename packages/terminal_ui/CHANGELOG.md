@@ -1,3 +1,20 @@
+## 5.2.0
+
+- New `TermAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
+  Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `TermDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader hears
+  its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `TermFieldset` and `TermCheckboxGroup<T>`: controls that answer one question share one legend, one note and one
+  error, and a screen reader hears the legend as the group's name and the group invalid while it has an error. With
+  `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are checked.
+  Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- New `TermToolbar`: the controls that act on one thing on one line, one Tab stop. Left and Right (mirrored right to
+  left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
+  keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
+  `RawToolbar`.
+- Needs ui_core ^3.5.0.
+
 ## 5.1.0
 
 - Every part that takes a value can now show an error. `TermNumberField`, `TermCombobox`, `TermTagInput`,
