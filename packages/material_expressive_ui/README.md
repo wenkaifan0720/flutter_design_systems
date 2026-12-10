@@ -114,7 +114,7 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.3.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.4.0
 and material_color_utilities alone. An app that puts Material or Cupertino widgets under the look gives them their words
 itself (`GlobalMaterialLocalizations.delegates` in `ExpressiveApp(localizationsDelegates:)`).
 

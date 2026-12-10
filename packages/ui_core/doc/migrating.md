@@ -6,6 +6,14 @@ name keeps working, deprecated, until the next major removes it, and `dart fix -
 its own libraries in its own fix data, as `dart fix` follows no re-export. The [release policy](release_policy.md)
 says what each kind of release may change.
 
+## Moving from 3.3 to 3.4
+
+Raise the constraint to `ui_core: ^3.4.0`. Nothing is renamed or deprecated. A form field's error now reaches the
+controls inside it: ui_core's text, date, time, number and value controls take it themselves, and a design system's
+control on a `RawButton` shows it with `isError: RawInputDecorator.isErrorOf(context)`. A group whose fields say for
+themselves which is wrong (a date's day, month and year boxes) keeps its error to itself with
+`errorMarksInside: false`.
+
 ## Moving from 3.2 to 3.3
 
 Raise the constraint to `ui_core: ^3.3.0`. Nothing is renamed or deprecated. An app on `WidgetsApp` can give

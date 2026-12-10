@@ -1,55 +1,7 @@
-## 3.4.0-dev.5
+## 3.4.0
 
-A fifth pre-release of 3.4.0: a field inside a field says the outer field's words once. Nothing breaks.
-
-### Fixed
-
-- A `RawInputDecorator` inside another with nothing of its own to say (no label, error or help, not required), as a
-  design system's own field round its number field under a form field, adds no node to the semantics tree and lets
-  the outer field's words through. Since 3.4.0-dev.1 such a field kept a number field from reading the form field's
-  error ("Copies, 2, invalid" with no "Wrong") and added an empty node round its control.
-- An unlabelled field with an error or help of its own inside another hands a number field or a tag input's entry
-  the outer field's name, then its own hint and the outer one. A field inside another whose words such a control
-  carries adds no empty node.
-
-## 3.4.0-dev.4
-
-A fourth pre-release of 3.4.0. Nothing breaks.
-
-### Added
-
-- `RawInputDecorator.errorMarksInside`: whether a field's error puts the controls inside it in error too. True by
-  default, so a form field still hands its error to the field it wraps. A group whose fields say for themselves which
-  of them is wrong (a date's day, month and year boxes; a fieldset of choices) sets it false: the group shows its
-  error, and a field inside is in error only by its own.
-
-## 3.4.0-dev.3
-
-A third pre-release of 3.4.0: a carousel whose slides have room round them turns where a swipe expects. Nothing
-breaks.
-
-### Added
-
-- `RawCarousel.slidePadding`: room round each slide inside its page, as for a slide's shadow that the page must
-  hold. A slow swipe turns once it passes half the slide, not half the page: a design system that kept room round its
-  slides inside each one turned only past half the page, so a swipe that turned every other carousel settled back.
-  A fling turns as before.
-
-## 3.4.0-dev.2
-
-A second pre-release of 3.4.0: the value controls whose node ui_core builds take a field's error too. Nothing breaks.
-
-### Fixed
-
-- A wheel picker's columns, a slider's and a range slider's thumbs (any `RawValueHandle`), a colour area, a rating and
-  a segmented button's items inside a field in error carry `WidgetState.error` in the states they are drawn with,
-  and each says it is invalid on its own node. A design system could not mark these nodes itself: ui_core builds
-  them round what it draws. A read-only rating stays as it is.
-
-## 3.4.0-dev.1
-
-A pre-release of 3.4.0: a field's error reaches the controls inside it, and a field in error says so to a screen
-reader on its own node. Nothing breaks.
+A field's error reaches the controls inside it, and a control in error says so to a screen reader on its own node.
+Nothing breaks.
 
 ### Added
 
@@ -58,6 +10,14 @@ reader on its own node. Nothing breaks.
   checkbox or picker puts that control in its error state, as Material's `TextFormField` hands its error to its
   `TextField`; the message stays the form field's. A control on a `RawButton` (a checkbox, a radio, a select's
   button, an upload's button) passes it as `RawButton.isError`.
+- `RawInputDecorator.errorMarksInside`: whether a field's error puts the controls inside it in error too. True by
+  default, so a form field still hands its error to the field it wraps. A group whose fields say for themselves which
+  of them is wrong (a date's day, month and year boxes; a fieldset of choices) sets it false: the group shows its
+  error, and a field inside is in error only by its own.
+- `RawCarousel.slidePadding`: room round each slide inside its page, as for a slide's shadow that the page must
+  hold. A slow swipe turns once it passes half the slide, not half the page: a design system that kept room round its
+  slides inside each one turned only past half the page, so a swipe that turned every other carousel settled back.
+  A fling turns as before.
 
 ### Fixed
 
@@ -72,6 +32,14 @@ reader on its own node. Nothing breaks.
   `maxLength` is invalid too, as it is drawn, and so is a number field whose text does not read as a number.
 - A date or time field inside a field in error carries `WidgetState.error` on its segments and frame and says it is
   invalid; it still says "out of range" only for a date out of range.
+- A wheel picker's columns, a slider's and a range slider's thumbs (any `RawValueHandle`), a colour area, a rating and
+  a segmented button's items inside a field in error carry `WidgetState.error` in the states they are drawn with,
+  and each says it is invalid on its own node. A design system could not mark these nodes itself: ui_core builds
+  them round what it draws. A read-only rating stays as it is.
+- A `RawInputDecorator` inside another with nothing of its own to say (no label, error or help, not required), as a
+  design system's own field round its number field under a form field, adds no node to the semantics tree and lets
+  the outer field's words through. An unlabelled one with an error or help of its own hands a number field or a tag
+  input's entry the outer field's name, then its own hint and the outer one.
 
 ## 3.3.1
 
