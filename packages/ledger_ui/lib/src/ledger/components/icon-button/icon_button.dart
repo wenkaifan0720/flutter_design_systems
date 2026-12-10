@@ -62,6 +62,7 @@ class LedgerIconButton extends StatelessWidget {
     this.autofocus = false,
     this.tapAlignment = AlignmentDirectional.center,
     this.style,
+    this.selected,
     super.key,
   }) : outlined = false;
 
@@ -76,6 +77,7 @@ class LedgerIconButton extends StatelessWidget {
     this.autofocus = false,
     this.tapAlignment = AlignmentDirectional.center,
     this.style,
+    this.selected,
     super.key,
   }) : outlined = true;
 
@@ -110,6 +112,11 @@ class LedgerIconButton extends StatelessWidget {
   /// Whether it carries the green dot.
   final bool showBadge;
 
+  /// Whether it is a toggle that is on: filled in the text colour, its glyph
+  /// in the paper, as a chosen filter pill; heard as pressed. Null: an
+  /// ordinary button.
+  final bool? selected;
+
   /// The button's focus; never disposed when given.
   final FocusNode? focusNode;
 
@@ -141,6 +148,7 @@ class LedgerIconButton extends StatelessWidget {
         DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
       )
       ..add(FlagProperty('showBadge', value: showBadge, ifTrue: 'showBadge'))
+      ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -166,22 +174,31 @@ class LedgerIconButton extends StatelessWidget {
             // moves in Ledger's one motion.
             child: Builder(
               builder: (context) {
+                final on = selected ?? false;
                 final so = LedgerStyleOf(
                   [style, t.components.iconButton],
                   {
                     ...LedgerPressStates.of(context),
                     if (onPressed == null) WidgetState.disabled,
+                    if (on) WidgetState.selected,
                   },
                 );
                 return LedgerSurface(
                   style: so.dress(
                     LedgerSurfaceStyle(
-                      foregroundColor: onPressed == null
+                      foregroundColor: on
+                          ? t.surface
+                          : onPressed == null
                           ? t.textTertiary
                           : t.textPrimary,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: outlined ? Border.all(color: t.border) : null,
+                        color: on ? t.textPrimary : null,
+                        border: on
+                            ? Border.all(color: t.textPrimary)
+                            : outlined
+                            ? Border.all(color: t.border)
+                            : null,
                       ),
                     ),
                   ),
@@ -226,6 +243,7 @@ class LedgerIconButton extends StatelessWidget {
       child: LedgerPressable(
         onTap: onPressed,
         semanticLabel: semanticLabel,
+        toggled: selected,
         borderRadius: ledgerOwnRadius(
           t,
           rest,
