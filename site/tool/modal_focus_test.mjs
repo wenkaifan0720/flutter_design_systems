@@ -12,8 +12,9 @@ import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../examples/web/modal_focus.js', import.meta.url), 'utf8');
 
-// A page with one dialog of [stops] focusable nodes, the focus on [focused] (an index, or null for outside it).
-function page(stops, focused) {
+// A page with one dialog of [stops] focusable nodes, the focus on [focused] (an index, or null for outside it), and
+// with no dialog element (semantics off) an app whose focus is in a dialog, a sheet or a menu when [inModal] says so.
+function page(stops, focused, inModal) {
   const nodes = Array.from({length: stops}, (_, index) => ({
     index,
     tabIndex: 0,
@@ -30,6 +31,7 @@ function page(stops, focused) {
     querySelectorAll: () => (stops ? [modal] : []),
   };
   const window = {addEventListener: (type, listener, options) => listeners.push({type, listener, options})};
+  if (inModal != null) window.flutterFocusInModal = () => inModal;
   vm.runInNewContext(source, {window, document});
   return {nodes, document, listeners};
 }
@@ -95,6 +97,25 @@ const checks = {
     listeners[0].listener(event);
     assert.equal(document.activeElement, nodes[1]);
     assert.equal(event.defaultPrevented, false);
+  },
+  'with semantics off, keeps a Tab Flutter left in the app while its focus is in a dialog, a sheet or a menu': () => {
+    const {listeners} = page(0, null, true);
+    const event = tab();
+    listeners[0].listener(event);
+    assert.equal(event.defaultPrevented, true);
+    assert.equal(event.stopped, false);
+  },
+  'with semantics off, lets a Tab Flutter left go out of the app when its focus is on the page': () => {
+    const {listeners} = page(0, null, false);
+    const event = tab({shiftKey: true});
+    listeners[0].listener(event);
+    assert.equal(event.defaultPrevented, false);
+  },
+  'with semantics off, leaves a Tab Flutter took alone': () => {
+    const {listeners} = page(0, null, true);
+    const event = tab({defaultPrevented: true});
+    listeners[0].listener(event);
+    assert.equal(event.stopped, false);
   },
   'does nothing with no dialog open': () => {
     const {listeners} = page(0, null);

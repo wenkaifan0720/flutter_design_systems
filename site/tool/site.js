@@ -47,6 +47,7 @@ function renderSettings() {
     const height = Math.max(Number(viewport.dataset.height ?? 0), phone ? Number(viewport.dataset.phoneHeight ?? 0) : 0);
     const query = new URLSearchParams(state);
     if (height) query.set('align', 'top');
+    if (readerMode) target.searchParams.set('a11y', '1');
     target.hash = '/' + [select.value, page.page, example.dataset.example].join('/') + '?' + query;
     viewport.classList.toggle('phone-frame', phone);
     viewport.style.height = height ? (height + (state.scale === '2' ? 160 : 0)) + 'px' : '';
@@ -202,4 +203,6 @@ for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette']]) 
     renderSettings();
   });
 }
+// Screen reader mode opens each preview again, with its semantics on or off.
+document.addEventListener('reader-mode', renderSettings);
 renderLook(look);

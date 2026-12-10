@@ -4,8 +4,9 @@ import 'package:flutter/widgets.dart';
 /// Lets focus go from the key that just saved the task.
 ///
 /// Call it after a save made from the Save key succeeds. The save leaves the
-/// draft clean, and a clean draft disables the key. On the web the browser
-/// focuses a key's node as it is pressed (the studies keep semantics on), and
+/// draft clean, and a clean draft disables the key. On the web, with semantics
+/// on (as for a screen reader), the browser focuses a key's node as it is
+/// pressed, and
 /// Flutter moves focus off a node that can no longer hold it to the node
 /// focused before it, as often as not the Assignee or Project combobox,
 /// which opens its list again on that focus. A browser lets focus go from a

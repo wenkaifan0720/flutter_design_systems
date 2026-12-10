@@ -1,3 +1,15 @@
+## 3.4.0-dev.3
+
+A third pre-release of 3.4.0: a carousel whose slides have room round them turns where a swipe expects. Nothing
+breaks.
+
+### Added
+
+- `RawCarousel.slidePadding`: room round each slide inside its page, as for a slide's shadow that the page must
+  hold. A slow swipe turns once it passes half the slide, not half the page: a design system that kept room round its
+  slides inside each one turned only past half the page, so a swipe that turned every other carousel settled back.
+  A fling turns as before.
+
 ## 3.4.0-dev.2
 
 A second pre-release of 3.4.0: the value controls whose node ui_core builds take a field's error too. Nothing breaks.
