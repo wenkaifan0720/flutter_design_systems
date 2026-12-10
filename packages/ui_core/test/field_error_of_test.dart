@@ -105,4 +105,59 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets(
+    'a group whose fields say which is wrong keeps its error to itself',
+    (tester) async {
+      final seen = <String, bool>{};
+      Widget box(String name, {bool isError = false}) => RawInputDecorator(
+        labelText: name,
+        isError: isError,
+        builder: (context, parts) {
+          seen[name] = parts.isError;
+          return parts.control;
+        },
+        child: Builder(
+          builder: (context) {
+            seen['$name inside'] = RawInputDecorator.isErrorOf(context);
+            return const SizedBox(width: 10, height: 10);
+          },
+        ),
+      );
+      Widget group({required bool marksInside, String? outer}) =>
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: RawInputDecorator(
+              errorText: outer,
+              builder: (context, parts) => parts.control,
+              child: RawInputDecorator(
+                labelText: 'Date of birth',
+                errorText: 'Enter a real year.',
+                errorMarksInside: marksInside,
+                builder: (context, parts) {
+                  seen['group'] = parts.isError;
+                  return parts.control;
+                },
+                child: Row(children: [box('Day'), box('Year', isError: true)]),
+              ),
+            ),
+          );
+
+      await tester.pumpWidget(group(marksInside: false));
+      expect(seen['group'], isTrue);
+      expect(seen['Day'], isFalse);
+      expect(seen['Day inside'], isFalse);
+      expect(seen['Year'], isTrue);
+      expect(seen['Year inside'], isTrue);
+
+      // A field round the group in error stops at the group too.
+      await tester.pumpWidget(group(marksInside: false, outer: 'Check this.'));
+      expect(seen['Day inside'], isFalse);
+
+      // By default the group's error reaches every field inside.
+      await tester.pumpWidget(group(marksInside: true));
+      expect(seen['Day'], isTrue);
+      expect(seen['Day inside'], isTrue);
+    },
+  );
 }

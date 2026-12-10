@@ -1,3 +1,14 @@
+## 3.4.0-dev.4
+
+A fourth pre-release of 3.4.0. Nothing breaks.
+
+### Added
+
+- `RawInputDecorator.errorMarksInside`: whether a field's error puts the controls inside it in error too. True by
+  default, so a form field still hands its error to the field it wraps. A group whose fields say for themselves which
+  of them is wrong (a date's day, month and year boxes; a fieldset of choices) sets it false: the group shows its
+  error, and a field inside is in error only by its own.
+
 ## 3.4.0-dev.3
 
 A third pre-release of 3.4.0: a carousel whose slides have room round them turns where a swipe expects. Nothing
