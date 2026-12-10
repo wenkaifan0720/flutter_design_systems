@@ -94,15 +94,17 @@ bool _shows((Uint8List, int) rest, (Uint8List, int) now, Rect box) {
   return s >= 0.3 || (a >= 15 && most >= 10);
 }
 
-int _near((Uint8List, int) shot, Rect box, Color ink) {
+int _near((Uint8List, int) shot, Rect box, List<Color> inks) {
   int level(double c) => (c * 255).round();
-  final (r, g, b) = (level(ink.r), level(ink.g), level(ink.b));
   var count = 0;
-  for (final i in _at(shot, box)) {
-    if ((shot.$1[i] - r).abs() <= 40 &&
-        (shot.$1[i + 1] - g).abs() <= 40 &&
-        (shot.$1[i + 2] - b).abs() <= 40) {
-      count++;
+  for (final ink in inks) {
+    final (r, g, b) = (level(ink.r), level(ink.g), level(ink.b));
+    for (final i in _at(shot, box)) {
+      if ((shot.$1[i] - r).abs() <= 40 &&
+          (shot.$1[i + 1] - g).abs() <= 40 &&
+          (shot.$1[i + 2] - b).abs() <= 40) {
+        count++;
+      }
     }
   }
   return count;
@@ -126,8 +128,9 @@ int _invalid(WidgetTester tester) {
   return count;
 }
 
-Color _danger(Brightness brightness) =>
-    KeycapThemeData.of(brightness).colors.dangerText;
+List<Color> _danger(Brightness brightness) => [
+  KeycapThemeData.of(brightness).colors.dangerText,
+];
 
 /// A case: [make] builds the part, in error or not; [control] finds where
 /// its error is drawn (the control, not the message under it); [part] what

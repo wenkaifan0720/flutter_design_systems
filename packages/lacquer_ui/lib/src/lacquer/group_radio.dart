@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -135,6 +136,8 @@ class _LacquerGroupRadioState<T> extends State<LacquerGroupRadio<T>> {
   @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
+    // In a field in error each radio shows it and is heard as invalid.
+    final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
       child: RawRadio<T>(
         value: widget.value,
@@ -146,6 +149,9 @@ class _LacquerGroupRadioState<T> extends State<LacquerGroupRadio<T>> {
         enabled: widget.enabled && registry != null,
         builder: (context, radio) => Semantics(
           label: widget.label,
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           child: ExcludeSemantics(
             child: MetaData(
               behavior: HitTestBehavior.opaque,
@@ -153,6 +159,7 @@ class _LacquerGroupRadioState<T> extends State<LacquerGroupRadio<T>> {
                 ...radio.states.where((s) => s != WidgetState.focused),
                 if (_keyboard) WidgetState.focused,
                 if (radio.downPosition != null) WidgetState.pressed,
+                if (wrong) WidgetState.error,
               }),
             ),
           ),

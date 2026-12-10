@@ -720,7 +720,10 @@ class _LacquerTextFieldState extends State<LacquerTextField> {
         controller: _controller,
         focusNode: _focus,
         style: widget.style,
-        error: errorText != null || widget.error != null,
+        error:
+            errorText != null ||
+            widget.error != null ||
+            RawInputDecorator.isErrorOf(context),
         hintText: widget.hintText,
         hint: widget.hint,
         semanticLabel:
@@ -890,6 +893,11 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
     final look = RawStyleOf([widget.style, theme.selectStyle], const {});
     // The well's height: 48, or the style's size.
     final height = lacquerConstraints(look, minHeight: 48).minHeight;
+    // Its own error, or the error of a field round it.
+    final wrong =
+        widget.errorText != null ||
+        widget.error != null ||
+        RawInputDecorator.isErrorOf(context);
 
     Widget well(RawOverlayAnchor? anchor) {
       final open = anchor?.isOpen ?? false;
@@ -924,6 +932,7 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
           semanticLabel: widget.semanticLabel,
           semanticValue: lacquerTextOf(chosen?.label),
           excludeSemantics: true,
+          isError: wrong,
           builder: (context, states, _) {
             final focus = states.contains(WidgetState.focused) || open;
             // Held, it shows the brass wash a pointer brings, as a button
@@ -950,18 +959,14 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
                     LacquerWell(
                       focus: f,
                       hover: h,
-                      error: widget.errorText != null || widget.error != null,
+                      error: wrong,
                       enabled: enabled,
                       minHeight: height,
                       corners: look.corners,
                       shape: look.shape,
                       borderRadius: look.borderRadius,
                       side: lacquerStateSide(
-                        look.at({
-                          ...states,
-                          if (widget.errorText != null || widget.error != null)
-                            WidgetState.error,
-                        }),
+                        look.at({...states, if (wrong) WidgetState.error}),
                         theme,
                       ),
                       child: Padding(
