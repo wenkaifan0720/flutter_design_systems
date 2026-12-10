@@ -1,7 +1,7 @@
 name: retro_desktop_ui
 description: >-
   Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, by day and night, in your colours.
-version: 5.0.2
+version: 5.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/retro_desktop/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/retro_desktop_ui
