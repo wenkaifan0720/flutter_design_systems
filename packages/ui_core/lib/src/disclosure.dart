@@ -498,7 +498,9 @@ class _RawDisclosureState extends State<RawDisclosure>
 /// header has the focus, Down and Up move it to the next and the previous
 /// header (Right and Left along a horizontal [orientation], mirrored right to
 /// left), Home and End to the first and the last, round the ends when
-/// [loop]; a header that takes no focus (turned off) is passed over. Keys
+/// [loop]; a header that takes no focus (turned off) is passed over. Every
+/// [RawDisclosure] whose nearest accordion this is joins the arrows, a
+/// section by its `value` or one that keeps its own state. Keys
 /// inside an open region are its controls' own. Each move is a
 /// [RawRovingFocusIntent], which an [Actions] round the accordion overrides;
 /// [shortcuts] changes the key bindings, `const {}` turns them off.
@@ -678,9 +680,7 @@ class _RawAccordionState<T> extends State<RawAccordion<T>> {
   // The section whose header has the focus.
   _RawDisclosureState? _focused() {
     for (final header in _headers) {
-      if (header.widget.value != null && header._headerArea.hasFocus) {
-        return header;
-      }
+      if (header._headerArea.hasFocus) return header;
     }
     return null;
   }
@@ -691,10 +691,7 @@ class _RawAccordionState<T> extends State<RawAccordion<T>> {
     final from = _focused();
     final at = from?._control;
     if (at == null) return false;
-    final nodes = [
-      for (final header in _headers)
-        if (header.widget.value != null) ?header._control,
-    ];
+    final nodes = [for (final header in _headers) ?header._control];
     final all = ReadingOrderTraversalPolicy.sort(nodes).toList();
     final n = all.length;
     final i = all.indexOf(at);

@@ -6,7 +6,6 @@
 // Reduce Motion.
 import 'dart:ui' show Tristate;
 
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,6 +138,42 @@ void main() {
     expect(_focused(nodes), 'Contact', reason: 'round to the last');
     await _key(tester, LogicalKeyboardKey.arrowUp);
     expect(_focused(nodes), 'Warranty');
+  });
+
+  testWidgets('disclosures that keep their own state join the arrows too', (
+    tester,
+  ) async {
+    final nodes = _nodes('own');
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: RawAccordion<String>(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final topic in _topics)
+                  RawDisclosure(
+                    initiallyExpanded: topic == 'Returns',
+                    headerBuilder: (context, details) => RawButton(
+                      focusNode: nodes[topic],
+                      onPressed: details.toggle,
+                      builder: (context, states, _) => plainFace(topic),
+                    ),
+                    bodyBuilder: (context, details) => Text('$topic body'),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Returns body'), findsOneWidget);
+    nodes['Shipping']!.requestFocus();
+    await tester.pump();
+    await _key(tester, LogicalKeyboardKey.arrowDown);
+    expect(_focused(nodes), 'Returns');
+    await _key(tester, LogicalKeyboardKey.end);
+    expect(_focused(nodes), 'Contact');
   });
 
   testWidgets('Home and End go to the first and the last header', (

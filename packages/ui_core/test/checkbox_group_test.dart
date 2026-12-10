@@ -260,7 +260,11 @@ void main() {
   testWidgets('keyboard: each box a tab stop, Space toggles, the arrows do '
       'not move between them', (tester) async {
     final nodes = {for (final o in _options) o: FocusNode(debugLabel: o)};
-    addTearDown(() => nodes.values.forEach((n) => n.dispose()));
+    addTearDown(() {
+      for (final node in nodes.values) {
+        node.dispose();
+      }
+    });
     final told = <Set<String>>[];
     await tester.pumpWidget(
       harness(
@@ -290,7 +294,11 @@ void main() {
     tester,
   ) async {
     final nodes = {for (final o in _options) o: FocusNode(debugLabel: o)};
-    addTearDown(() => nodes.values.forEach((n) => n.dispose()));
+    addTearDown(() {
+      for (final node in nodes.values) {
+        node.dispose();
+      }
+    });
     await tester.pumpWidget(
       harness(
         Center(

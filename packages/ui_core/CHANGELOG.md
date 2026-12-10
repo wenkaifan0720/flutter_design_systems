@@ -1,3 +1,36 @@
+## 3.5.0-dev.1
+
+A pre-release of 3.5.0: an accordion answers the arrow keys, a checkbox group and a toolbar. Nothing breaks.
+
+### Added
+
+- `RawAccordion`: the arrows, Home and End move the focus between its headers, as WAI-ARIA's accordion pattern
+  does: Down and Up (`orientation`, Right and Left along a row, mirrored right to left), round the ends (`loop`),
+  Home and End (`homeAndEnd`), past a header turned off; `shortcuts` changes the key bindings, `const {}` turns
+  them off. Each header stays a tab stop, and a key pressed inside an open region is that region's. Every
+  `RawDisclosure` under it joins, one that keeps its own state too, so a design system's disclosures in a group get
+  the arrows from a `RawAccordion` round them. Each move is a `RawRovingFocusIntent` an `Actions` round the
+  accordion overrides.
+- `RawDisclosure.headingLevel`: the header's level as a heading (1 to 6), as the page's outline places it; on the
+  web, the `<h3>` round each header's button.
+- `RawCheckboxGroup`: a set of checkboxes over options, any number checked, controlled or not, with a parent
+  ("Select all") that is checked, unchecked or mixed and checks or unchecks every enabled option
+  (`RawCheckboxGroupDetails.allChecked`, `onAllChanged`). Its fieldset is the design system's
+  `RawInputDecorator` round it: the legend names the group, its help and error are the group's, and each checkbox
+  keeps its own node. `RawCheckboxGroupDetails.isError` is the field's error for a fieldset that marks every box.
+- `RawToolbar`: one tab stop over the controls in it, whatever they are, entered on the one last focused; the
+  arrows, Home and End between them (WAI-ARIA's toolbar pattern), along a row or down a column, mirrored right to
+  left. A text field keeps its arrows, and a `RawSegmentedButton` or any `RawRovingFocusGroup` in it hands an
+  arrow past its ends, and Home and End, on to the toolbar. A screen reader hears a named group.
+- `RawToolbarOverflow`: lays a toolbar's controls in a line while they fit and folds the last into the control
+  `overflowBuilder` builds (a "More" that opens a menu of them), as Fluent 2's toolbar does; measured, so labels
+  fold as the text grows; a separator never ends the line; right to left the overflow control stands at the left.
+
+### Fixed
+
+- A one-open accordion that keeps its open section (`collapsible: false`) no longer offers a screen reader
+  Collapse on that section's header, which a press would not do.
+
 ## 3.4.0
 
 A field's error reaches the controls inside it, and a control in error says so to a screen reader on its own node.

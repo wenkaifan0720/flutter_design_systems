@@ -5,7 +5,6 @@
 // them on at its ends; a named group to a screen reader. Its overflow
 // layout folds the last controls into the overflow control as the room
 // or the text size asks, out of sight, focus and the semantics tree.
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
