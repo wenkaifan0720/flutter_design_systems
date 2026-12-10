@@ -1,3 +1,17 @@
+## 3.5.0-dev.5
+
+### Added
+
+- `RawTour`: a guided walk over a screen. Each `RawTourStep` points at a widget's `GlobalKey` (or none, for a card in
+  the middle); the screen dims but for a spotlight round the target (`RawTourBarrier`, or `barrierBuilder`) and the
+  card goes beside it on the step's `RawPopoverPlacement` side, flipped when its side lacks room, held inside the
+  screen's margin, aligned from the reading start. `step` and `onStepChanged` drive it; `RawTourDetails` gives the
+  card "Step 2 of 5", `next` (finishes on the last step), `back`, `skip`, the target's rect and the side used. The
+  target is scrolled into view and followed through scrolls and resizes; steps glide, at once under Reduce Motion.
+  Focus moves into the card and stays there, Escape skips, focus returns where it was; each step is announced and
+  the screen behind is hidden from a screen reader. The barrier holds pointers unless the step's target is
+  `targetInteractive`.
+
 ## 3.5.0-dev.4
 
 ### Added

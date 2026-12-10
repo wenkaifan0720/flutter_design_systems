@@ -1005,6 +1005,15 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawTour': (context) => RawTour(
+    steps: const [RawTourStep(semanticLabel: 'Welcome')],
+    step: 0,
+    onStepChanged: (step) {},
+    cardBuilder: (context, tour) => Text(tour.stepLabel),
+    child: const SizedBox(),
+  ),
+  'RawTourBarrier': (context) =>
+      const RawTourBarrier(hole: Rect.fromLTWH(16, 80, 120, 40)),
   'RawDateTimeField': (context) => RawDateTimeField(
     value: DateTime(2026, 12, 10, 9, 30),
     onChanged: (when) {},

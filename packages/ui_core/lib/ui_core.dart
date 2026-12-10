@@ -87,6 +87,7 @@ export 'src/toast.dart';
 export 'src/toggle_group.dart';
 export 'src/toolbar.dart';
 export 'src/tooltip.dart';
+export 'src/tour.dart';
 export 'src/tree.dart';
 export 'src/typeface.dart';
 export 'src/value_handle.dart';
