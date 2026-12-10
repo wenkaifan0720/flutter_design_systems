@@ -85,6 +85,14 @@ String _xWords(
     case RawChartXAxis.time:
       return l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()));
     case RawChartXAxis.linear:
+      // Category names on a numbered axis: a name at each whole x, nothing
+      // between.
+      final i = x.round();
+      if (categories != null) {
+        return (x - i).abs() < 1e-6 && i >= 0 && i < categories.length
+            ? categories[i]
+            : '';
+      }
       return l.formatDecimal(x);
   }
 }
@@ -248,6 +256,9 @@ class _LinePainter extends _AxesPainter {
     paintAxes(canvas);
     final d = details;
     final plot = d.plotArea;
+    // Rings at the points when they stand apart enough to show them.
+    final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
+    final dotted = n > 1 && plot.width / (n - 1) >= 18;
     for (final (i, s) in d.series.indexed) {
       final color = palette[i % palette.length];
       final runs = <List<Offset>>[[]];
@@ -315,6 +326,24 @@ class _LinePainter extends _AxesPainter {
             ),
             Paint()..color = color,
           );
+        } else if (dotted) {
+          // Each point a small ring drawn by hand on the line.
+          for (final (k, o) in run.indexed) {
+            final ring = SketchPencil.disc(
+              0x7069 + i * 131 + k,
+              Rect.fromCircle(center: o, radius: 3.2),
+              wobble: 0.4 * roughness,
+            );
+            canvas
+              ..drawPath(ring, Paint()..color = colors.paper)
+              ..drawPath(
+                ring,
+                Paint()
+                  ..color = color
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = 1.6,
+              );
+          }
         }
       }
     }
@@ -465,8 +494,12 @@ class _BarPainter extends _AxesPainter {
     canvas
       ..save()
       ..clipPath(above);
+    final dashes = <({int series, int index, Rect rect})>[];
     for (final bar in _bars(d, direction, base)) {
-      if (bar.rect.height < 0.5) continue;
+      if (bar.rect.height < 0.5) {
+        dashes.add(bar);
+        continue;
+      }
       final color = palette[bar.series % palette.length];
       final picked = a?.index == bar.index;
       final rect = Rect.fromLTRB(
@@ -488,15 +521,28 @@ class _BarPainter extends _AxesPainter {
       canvas
         ..save()
         ..clipPath(inside);
+      final angle = _angles[bar.series % _angles.length];
       _hatch(
         canvas,
         rect,
-        _angles[bar.series % _angles.length],
+        angle,
         Paint()
           ..color = color.withValues(alpha: picked ? 0.9 : 0.6)
           ..strokeWidth = picked ? 1.6 : 1.2,
         gap: 4.5,
       );
+      // The picked bar cross-hatched: a second hatch across the first.
+      if (picked) {
+        _hatch(
+          canvas,
+          rect,
+          angle + math.pi / 2,
+          Paint()
+            ..color = color.withValues(alpha: 0.9)
+            ..strokeWidth = 1.2,
+          gap: 4.5,
+        );
+      }
       canvas
         ..restore()
         ..drawPath(
@@ -517,6 +563,29 @@ class _BarPainter extends _AxesPainter {
           ..strokeCap = StrokeCap.round
           ..strokeWidth = axisWidth,
       );
+    // A zero: a short pencil dash just over the axis, where its bar would
+    // stand; a gap (no value) draws nothing.
+    for (final z in dashes) {
+      final w = z.rect.width * 0.6;
+      final at = Offset(z.rect.center.dx, base - 4);
+      final dash = Path();
+      SketchPencil.stroke(
+        dash,
+        SketchRandom(z.series * 1000 + z.index + 0x7a),
+        at - Offset(w / 2, 0),
+        at + Offset(w / 2, 0),
+        0.8 * roughness,
+        0,
+      );
+      canvas.drawPath(
+        dash,
+        Paint()
+          ..color = palette[z.series % palette.length]
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = a?.index == z.index ? 2.6 : 2,
+      );
+    }
   }
 
   @override
@@ -755,7 +824,11 @@ class _Cartesian extends StatelessWidget {
         semanticSummary: semanticSummary,
         xAxis: xAxis,
         categories: categories,
-        formatX: formatX,
+        formatX:
+            formatX ??
+            (xAxis == RawChartXAxis.linear && categories != null
+                ? (x) => _xWords(l, xAxis, x, categories, null)
+                : null),
         formatY: formatY,
         yIncludesZero: yIncludesZero,
         onActivePointChanged: onActivePointChanged,
