@@ -156,7 +156,8 @@ class _LedgerMultiSelectState<T extends Object>
       [widget.style, t.components.select],
       {
         if (!enabled) WidgetState.disabled,
-        if (widget.errorText != null) WidgetState.error,
+        if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
+          WidgetState.error,
       },
     );
     final words = so.textStyleIn(

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -1340,6 +1341,7 @@ class LedgerField extends StatelessWidget {
     this.value,
     this.autofocus = false,
     this.style,
+    this.errorText,
     super.key,
   }) : assert(
          value == null || (controller == null && child == null),
@@ -1392,6 +1394,7 @@ class LedgerField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -1447,129 +1450,179 @@ class LedgerField extends StatelessWidget {
         own == labelText.trim().toLowerCase();
   }
 
+  /// What is wrong, under the field in the danger ink in the [note]'s place,
+  /// as a text field writes its error: the rule turns to the danger red, a
+  /// [child] control shows its own error state, and a screen reader hears
+  /// the field as invalid, the error as its hint.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
+    final errorText = this.errorText;
+    if (errorText == null || value != null) {
+      // A read-only value keeps its own node, saying the error as its hint.
+      return Semantics(
+        textField: child == null,
+        readOnly: value != null,
+        value: value,
+        container: child != null,
+        label: _labelSaid ? null : labelText,
+        hint: errorText,
+        validationResult: errorText == null
+            ? SemanticsValidationResult.none
+            : SemanticsValidationResult.invalid,
+        child: _column(
+          context,
+          _line(context, wrong: errorText != null),
+          errorText == null ? null : Text(errorText),
+        ),
+      );
+    }
+    // In error the field stands on ui_core's: it names the control, gives it
+    // the error as its hint, and marks it (and any control in [child])
+    // invalid.
+    return RawInputDecorator(
+      labelText: labelText,
+      errorText: errorText,
+      focusNode: focusNode,
+      builder: (context, parts) => _column(context, parts.control, parts.error),
+      child: _line(context, wrong: true),
+    );
+  }
+
+  // The label in the small capitals, the [line], and the error or the note.
+  Widget _column(BuildContext context, Widget line, Widget? error) {
+    final t = context.ledgerTheme;
+    final so = LedgerStyleOf([style, t.components.textField], const {});
+    return Padding(
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.only(top: LedgerSpacing.s16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LedgerSpacing.s4,
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              labelText.toUpperCase(),
+              style: t.label.colored(t.textSecondary),
+            ),
+          ),
+          line,
+          if (error != null)
+            DefaultTextStyle(
+              style: t.bodySmall.sized(12).line(16).colored(t.over),
+              child: error,
+            )
+          else if (note case final n?)
+            ledgerText(n, style: t.bodySmall.sized(12).line(16)),
+        ],
+      ),
+    );
+  }
+
+  // The [child] control, or the typed or read-only line on its rule.
+  Widget _line(BuildContext context, {required bool wrong}) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf(
       [style, t.components.textField],
-      {if (value != null && child == null) WidgetState.disabled},
+      {
+        if (value != null && child == null) WidgetState.disabled,
+        if (wrong) WidgetState.error,
+      },
     );
     final words = t.rowTitle.sized(16).line(24);
-    final control = child;
     final shown = value;
-    return Semantics(
-      textField: control == null,
-      readOnly: shown != null,
-      value: shown,
-      container: control != null,
-      label: _labelSaid ? null : labelText,
-      child: Padding(
-        padding:
-            so.padding(Directionality.of(context)) ??
-            const EdgeInsets.only(top: LedgerSpacing.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: LedgerSpacing.s4,
+    if (child case final control?) {
+      return Padding(
+        padding: const EdgeInsets.only(
+          top: LedgerSpacing.s4,
+          bottom: LedgerSpacing.s6,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: control,
+        ),
+      );
+    }
+    return Container(
+      constraints: so.sized(const BoxConstraints()),
+      padding: const EdgeInsets.only(
+        top: LedgerSpacing.s4,
+        bottom: LedgerSpacing.s8,
+      ),
+      decoration: BoxDecoration(
+        color: so.backgroundColor,
+        borderRadius: ledgerGivesCorners(so)
+            ? ledgerRadius(t, so, RawCorner.none)
+            : null,
+        boxShadow: so.lift(null),
+        border: Border(
+          // In error the rule is the danger red, as a text field's.
+          bottom: wrong
+              ? so.sideOver(t.danger) ??
+                    BorderSide(color: so.edgeOver(t.danger))
+              : so.side ??
+                    BorderSide(
+                      color:
+                          so.sideColor ??
+                          (LedgerOnCheque.of(context)
+                              ? t.textFaint
+                              : t.headRule),
+                    ),
+        ),
+      ),
+      // A sum reads left to right in either direction, its sign
+      // before the figures.
+      child: Directionality(
+        textDirection: prefix == null
+            ? Directionality.of(context)
+            : TextDirection.ltr,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          spacing: LedgerSpacing.s6,
           children: [
-            ExcludeSemantics(
-              child: Text(
-                labelText.toUpperCase(),
-                style: t.label.colored(t.textSecondary),
+            if (prefix case final p?)
+              Text(
+                p,
+                style: t.figureSmall
+                    .sized(22)
+                    .line(22)
+                    .tracked(0)
+                    .colored(t.textSecondary),
               ),
-            ),
-            if (control != null)
-              Padding(
-                padding: const EdgeInsets.only(
-                  top: LedgerSpacing.s4,
-                  bottom: LedgerSpacing.s6,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: control,
-                ),
-              )
-            else
-              Container(
-                constraints: so.sized(const BoxConstraints()),
-                padding: const EdgeInsets.only(
-                  top: LedgerSpacing.s4,
-                  bottom: LedgerSpacing.s8,
-                ),
-                decoration: BoxDecoration(
-                  color: so.backgroundColor,
-                  borderRadius: ledgerGivesCorners(so)
-                      ? ledgerRadius(t, so, RawCorner.none)
-                      : null,
-                  boxShadow: so.lift(null),
-                  border: Border(
-                    bottom:
-                        so.side ??
-                        BorderSide(
-                          color:
-                              so.sideColor ??
-                              (LedgerOnCheque.of(context)
-                                  ? t.textFaint
-                                  : t.headRule),
+            Expanded(
+              child: shown != null
+                  ? ExcludeSemantics(
+                      child: Text(
+                        shown,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: so.textStyleIn(
+                          words,
+                          so.foregroundColor ?? t.textPrimary,
                         ),
-                  ),
-                ),
-                // A sum reads left to right in either direction, its sign
-                // before the figures.
-                child: Directionality(
-                  textDirection: prefix == null
-                      ? Directionality.of(context)
-                      : TextDirection.ltr,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    spacing: LedgerSpacing.s6,
-                    children: [
-                      if (prefix case final p?)
-                        Text(
-                          p,
-                          style: t.figureSmall
-                              .sized(22)
-                              .line(22)
-                              .tracked(0)
-                              .colored(t.textSecondary),
-                        ),
-                      Expanded(
-                        child: shown != null
-                            ? ExcludeSemantics(
-                                child: Text(
-                                  shown,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: so.textStyleIn(
-                                    words,
-                                    so.foregroundColor ?? t.textPrimary,
-                                  ),
-                                ),
-                              )
-                            : LedgerTextInput(
-                                autofocus: autofocus,
-                                controller: controller,
-                                hintText: hintText,
-                                style: so.textStyleIn(
-                                  words,
-                                  so.foregroundColor ?? t.textPrimary,
-                                ),
-                                hintStyle: so
-                                    .textStyleOver(words)
-                                    .copyWith(fontWeight: FontWeight.w400)
-                                    .colored(t.textTertiary),
-                                onChanged: onChanged,
-                                keyboardType: keyboardType,
-                                focusNode: focusNode,
-                              ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            if (note case final n?)
-              ledgerText(n, style: t.bodySmall.sized(12).line(16)),
+                    )
+                  : LedgerTextInput(
+                      autofocus: autofocus,
+                      controller: controller,
+                      hintText: hintText,
+                      style: so.textStyleIn(
+                        words,
+                        so.foregroundColor ?? t.textPrimary,
+                      ),
+                      hintStyle: so
+                          .textStyleOver(words)
+                          .copyWith(fontWeight: FontWeight.w400)
+                          .colored(t.textTertiary),
+                      onChanged: onChanged,
+                      keyboardType: keyboardType,
+                      focusNode: focusNode,
+                    ),
+            ),
           ],
         ),
       ),
@@ -1968,7 +2021,8 @@ class _StepperFieldState extends State<_StepperField> {
       [s.style, t.components.stepper, t.components.textField],
       {
         if (!enabled) WidgetState.disabled,
-        if (error != null) WidgetState.error,
+        if (error != null || RawInputDecorator.isErrorOf(context))
+          WidgetState.error,
       },
     );
     final ink =

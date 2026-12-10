@@ -68,6 +68,7 @@ class LedgerFileUpload extends StatelessWidget {
     this.hintText,
     this.note,
     this.style,
+    this.errorText,
     super.key,
   });
 
@@ -98,11 +99,18 @@ class LedgerFileUpload extends StatelessWidget {
   /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
+  /// What is wrong with the files as a whole ("Attach a receipt"), under the
+  /// slip in the danger ink, as a field writes its error: the slip's dashes
+  /// in the danger red, and the slip heard as invalid, the error as its
+  /// hint. A file's own trouble is its [LedgerFile.errorText].
+  final String? errorText;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onPick', onPick))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(IterableProperty<LedgerFile>('files', files))
       ..add(
         ObjectFlagProperty<ValueChanged<LedgerFile>>.has('onRemove', onRemove),
@@ -122,6 +130,8 @@ class LedgerFileUpload extends StatelessWidget {
     final direction = Directionality.of(context);
     final at = LedgerStyleOf([style, t.components.fileUpload], const {});
     final corners = ledgerRadius(t, at, RawCorner.full).resolve(direction);
+    // Its own error, or the error of a field round it.
+    final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: LedgerSpacing.s8,
@@ -139,12 +149,18 @@ class LedgerFileUpload extends StatelessWidget {
               ? hintText
               : '$labelText: ${hintText ?? LedgerLocalizations.of(context).attachHint}',
           borderRadius: corners,
+          isError: wrong,
+          hint: errorText,
           child: Builder(
             builder: (context) {
               final hot = LedgerPressStates.isHot(context);
               final so = LedgerStyleOf(
                 [style, t.components.fileUpload],
-                {if (!live) WidgetState.disabled, if (hot) WidgetState.hovered},
+                {
+                  if (!live) WidgetState.disabled,
+                  if (hot) WidgetState.hovered,
+                  if (wrong) WidgetState.error,
+                },
               );
               return LedgerSurface(
                 style: LedgerSurfaceStyle(
@@ -160,6 +176,8 @@ class LedgerFileUpload extends StatelessWidget {
                       so.sideColor ??
                       (!live
                           ? t.border
+                          : wrong
+                          ? t.danger
                           : hot
                           ? t.textPrimary
                           : t.borderStrong),
@@ -236,6 +254,14 @@ class LedgerFileUpload extends StatelessWidget {
             },
           ),
         ),
+        if (errorText case final e?)
+          // The slip says it as its hint.
+          ExcludeSemantics(
+            child: Text(
+              e,
+              style: t.bodySmall.sized(12).line(16).colored(t.over),
+            ),
+          ),
         for (final f in files) _FileLine(file: f, onRemove: onRemove),
       ],
     );

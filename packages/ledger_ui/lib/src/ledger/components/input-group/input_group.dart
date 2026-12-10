@@ -175,7 +175,8 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
       [widget.style, t.components.textField],
       {
         if (!enabled) WidgetState.disabled,
-        if (widget.errorText != null) WidgetState.error,
+        if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
+          WidgetState.error,
       },
     );
     final words = so.textStyleOver(LedgerTextField.textStyleOf(t));
@@ -246,7 +247,7 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
     final group = RawInputGroup(
       focusNode: _focus,
       enabled: enabled,
-      isError: widget.errorText != null,
+      isError: widget.errorText != null || RawInputDecorator.isErrorOf(context),
       builder: (context, states, field) => LedgerSurface(
         style: LedgerSurfaceStyle(
           foregroundColor: !enabled

@@ -15,6 +15,7 @@ Widget _host(Widget part, Brightness brightness, TextDirection direction) =>
     WidgetsApp(
       color: const Color(0xFF000000),
       pageRouteBuilder: keycapPages,
+      debugShowCheckedModeBanner: false,
       home: KeycapTheme(
         data: KeycapThemeData.of(brightness),
         child: RepaintBoundary(
@@ -128,8 +129,8 @@ int _invalid(WidgetTester tester) {
   return count;
 }
 
-List<Color> _danger(Brightness brightness) => [
-  KeycapThemeData.of(brightness).colors.dangerText,
+List<Color> _danger(BuildContext context) => [
+  KeycapTheme.of(context).colors.dangerText,
 ];
 
 /// A case: [make] builds the part, in error or not; [control] finds where
@@ -188,7 +189,7 @@ void errorCases(Map<String, ErrorCase> cases) {
             _near(
               await _pixels(tester),
               _box(tester, c.control.first, 6),
-              _danger(brightness),
+              _danger(tester.element(c.control.first)),
             ),
             greaterThan(0),
             reason: 'focused, the error colour stays drawn',

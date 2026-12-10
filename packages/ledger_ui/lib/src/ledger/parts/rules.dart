@@ -7,19 +7,20 @@ import '../theme.dart';
 /// The rule over a total, as the theme's [LedgerRules.totals] draws it: two
 /// rules 4 apart (Ledger's own), one, or none, in the head rule's colour,
 /// standing 4 tall either way so the total keeps its place. Says nothing.
-/// Plumbing of the totals.
-Widget ledgerTotalRule(LedgerThemeData t) => ExcludeSemantics(
+/// [color] draws it in another ink (a picker in error closes on the danger
+/// red). Plumbing of the totals.
+Widget ledgerTotalRule(LedgerThemeData t, {Color? color}) => ExcludeSemantics(
   child: Container(
     height: LedgerChromeMetrics.doubleRule,
     decoration: switch (t.marks.rules.totals) {
       LedgerTotalRule.double => BoxDecoration(
         border: Border(
-          top: BorderSide(color: t.headRule),
-          bottom: BorderSide(color: t.headRule),
+          top: BorderSide(color: color ?? t.headRule),
+          bottom: BorderSide(color: color ?? t.headRule),
         ),
       ),
       LedgerTotalRule.single => BoxDecoration(
-        border: Border(top: BorderSide(color: t.headRule)),
+        border: Border(top: BorderSide(color: color ?? t.headRule)),
       ),
       LedgerTotalRule.none => null,
     },

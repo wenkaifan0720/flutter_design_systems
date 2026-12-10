@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -337,11 +338,15 @@ class LedgerRadioPress<T> extends StatefulWidget {
     this.ringInsets = EdgeInsets.zero,
     this.focusNode,
     this.autofocus = false,
+    this.isError = false,
     super.key,
   });
 
   /// What choosing it sets.
   final T value;
+
+  /// What it holds is wrong: the node says so, as [LedgerPressable.isError].
+  final bool isError;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -400,7 +405,8 @@ class LedgerRadioPress<T> extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'));
   }
 
   @override
@@ -454,12 +460,19 @@ class _LedgerRadioPressState<T> extends State<LedgerRadioPress<T>> {
               focusNode: node,
             ),
           );
-          return label == null
+          final named = label == null
               ? face
               : Semantics(
                   label: label,
                   child: ExcludeSemantics(child: face),
                 );
+          // A wrong choice is heard as invalid, on the radio's own node.
+          return widget.isError
+              ? Semantics(
+                  validationResult: SemanticsValidationResult.invalid,
+                  child: named,
+                )
+              : named;
         },
       ),
     );

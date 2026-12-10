@@ -163,7 +163,7 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
       controller: widget.controller,
       focusNode: _focus,
       enabled: widget.enabled,
-      isError: widget.errorText != null,
+      isError: widget.errorText != null || RawInputDecorator.isErrorOf(context),
       obscureText: widget.obscureText,
       autofocus: widget.autofocus,
       semanticLabel:

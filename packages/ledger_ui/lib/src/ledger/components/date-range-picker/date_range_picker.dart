@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -19,6 +20,7 @@ import '../icon-button/icon_button.dart';
 
 import '../../parts/end_glyph.dart';
 import '../../style.dart';
+import '../../parts/rules.dart';
 import '../../parts/styled.dart';
 
 /// A span of days, its end null while half chosen: ui_core's
@@ -52,6 +54,7 @@ class LedgerDateRangePicker extends StatefulWidget {
     this.months = 1,
     this.unit = 'nights',
     this.style,
+    this.errorText,
     super.key,
   }) : assert(months >= 1);
 
@@ -83,6 +86,12 @@ class LedgerDateRangePicker extends StatefulWidget {
   /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final LedgerStyle? style;
 
+  /// What is wrong, under the months in the danger ink, as a field writes
+  /// its error: the months close on the accountant's rule in the danger red,
+  /// and the picker is heard as invalid, the error as its hint. A picker in a
+  /// [LedgerField] in error shows it too.
+  final String? errorText;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -110,7 +119,8 @@ class LedgerDateRangePicker extends StatefulWidget {
         ),
       )
       ..add(IntProperty('months', months))
-      ..add(StringProperty('unit', unit));
+      ..add(StringProperty('unit', unit))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
     );
@@ -163,7 +173,38 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
       widget.style,
       context.ledgerTheme.components.calendar,
     ], const {}).padding(Directionality.of(context));
-    final picker = _picker(context);
+    var picker = _picker(context);
+    // Its own error, or the error of a field round it: the months close on
+    // the danger rule, the error's words under it; heard as invalid.
+    final errorText = widget.errorText;
+    if (errorText != null || RawInputDecorator.isErrorOf(context)) {
+      final t = context.ledgerTheme;
+      picker = Semantics(
+        container: true,
+        explicitChildNodes: true,
+        hint: errorText,
+        validationResult: SemanticsValidationResult.invalid,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            picker,
+            const SizedBox(height: LedgerSpacing.s8),
+            ledgerTotalRule(t, color: t.danger),
+            if (errorText != null)
+              Padding(
+                padding: const EdgeInsets.only(top: LedgerSpacing.s6),
+                child: ExcludeSemantics(
+                  child: Text(
+                    errorText,
+                    style: t.bodySmall.sized(12).line(16).colored(t.over),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
     return room == null ? picker : Padding(padding: room, child: picker);
   }
 

@@ -242,11 +242,13 @@ class LedgerCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final on = value ?? true;
-    final ring = isError ? t.danger : t.borderStrong;
+    // Its own error, or the error of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
+    final ring = wrong ? t.danger : t.borderStrong;
     final rest = LedgerStyleOf(
       [style, t.components.checkbox],
       {
-        if (isError) WidgetState.error,
+        if (wrong) WidgetState.error,
         if (onChanged == null) WidgetState.disabled,
       },
     );
@@ -258,7 +260,7 @@ class LedgerCheckbox extends StatelessWidget {
           {
             ...LedgerPressStates.of(context),
             if (value ?? true) WidgetState.selected,
-            if (isError) WidgetState.error,
+            if (wrong) WidgetState.error,
             if (onChanged == null) WidgetState.disabled,
           },
         );
@@ -269,7 +271,7 @@ class LedgerCheckbox extends StatelessWidget {
                   ? t.background
                   : t.background.withValues(alpha: 0),
               decoration: BoxDecoration(
-                color: on ? (isError ? t.danger : t.textPrimary) : t.surface,
+                color: on ? (wrong ? t.danger : t.textPrimary) : t.surface,
                 borderRadius: ledgerOwnRadius(
                   t,
                   so,
@@ -309,7 +311,7 @@ class LedgerCheckbox extends StatelessWidget {
       checked: value ?? false,
       mixed: value == null,
       radio: false,
-      isError: isError,
+      isError: wrong,
       focusNode: focusNode,
       autofocus: autofocus,
       corners: ledgerOwnRadius(
@@ -358,8 +360,15 @@ class LedgerRadio<T> extends StatelessWidget {
     this.autofocus = false,
     this.leading,
     this.style,
+    this.isError = false,
     super.key,
   });
+
+  /// Whether the choice is wrong, as [LedgerCheckbox.isError]: its ring and
+  /// its dot in the danger red, and a screen reader hears it as invalid. A
+  /// radio takes no message; a [LedgerField] round it gives one, and marks
+  /// it wrong as this does.
+  final bool isError;
 
   /// Drawn between the ring and the text, 12 from each: what the text
   /// names, seen (a palette's colour, an account's mark). A screen reader
@@ -423,7 +432,8 @@ class LedgerRadio<T> extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(ledgerSlotProperty('leading', leading, defaultValue: null));
+      ..add(ledgerSlotProperty('leading', leading, defaultValue: null))
+      ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'));
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
     );
@@ -437,17 +447,27 @@ class LedgerRadio<T> extends StatelessWidget {
         group ?? _Alone<T>(groupValue, onChanged ?? (_) {});
     final live = enabled ?? (group != null || onChanged != null);
     final on = value == registry.groupValue;
+    // Its own error, or the error of a field round it: the ring and the dot
+    // in the danger red, as a checkbox's box.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     final so = LedgerStyleOf(
       [style, t.components.radio],
-      {if (on) WidgetState.selected, if (!live) WidgetState.disabled},
+      {
+        if (on) WidgetState.selected,
+        if (!live) WidgetState.disabled,
+        if (wrong) WidgetState.error,
+      },
     );
     final face = so.dress(
       LedgerSurfaceStyle(
-        foregroundColor: t.textPrimary,
+        foregroundColor: wrong ? t.danger : t.textPrimary,
         decoration: BoxDecoration(
           color: t.surface,
           shape: BoxShape.circle,
-          border: Border.all(color: t.borderStrong, width: 1.5),
+          border: Border.all(
+            color: wrong ? t.danger : t.borderStrong,
+            width: 1.5,
+          ),
         ),
       ),
     );
@@ -496,6 +516,7 @@ class LedgerRadio<T> extends StatelessWidget {
         borderRadius: corners,
         focusNode: focusNode,
         autofocus: autofocus,
+        isError: wrong,
         child: face,
       ),
       label: ledgerTextOf(label),
@@ -503,7 +524,7 @@ class LedgerRadio<T> extends StatelessWidget {
       checked: on,
       mixed: false,
       radio: true,
-      isError: false,
+      isError: wrong,
       focusNode: focusNode,
       autofocus: autofocus,
       corners: outer ?? BorderRadius.all(Radius.circular(side / 2)),
