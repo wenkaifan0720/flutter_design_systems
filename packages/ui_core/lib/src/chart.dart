@@ -21,6 +21,7 @@ import 'internal/announce.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'motion.dart';
+import 'slider.dart' show RawSliderInteraction;
 
 /// A point of a [RawChartSeries]: [x] and [y], or a gap where [y] is
 /// null.
@@ -106,6 +107,26 @@ enum RawChartPicking {
   /// the next and the previous series, at its point nearest along x, and
   /// the x scale is widened to round ticks. A scatter (a bubble chart).
   nearest,
+}
+
+/// Which touches and clicks pick on a [RawChart], a [RawPieChart] or a
+/// [RawHeatmap], as [RawSliderInteraction] sets a slider's. A mouse's hover,
+/// the keyboard and a screen reader's actions pick in each.
+///
+/// {@category Data display}
+enum RawChartInteraction {
+  /// A tap picks and holds its pick until a tap elsewhere, and a drag along
+  /// x scrubs. Both stay with the chart: a card holding it hears neither.
+  tapAndDrag,
+
+  /// A drag along x scrubs; a tap or a click goes on to what holds the
+  /// chart (a card that opens on a tap).
+  dragOnly,
+
+  /// No touch or click picks: taps and drags go on to what holds the chart
+  /// (a card that opens on a tap, a page that swipes). A mouse's hover still
+  /// picks.
+  hoverOnly,
 }
 
 /// A point of a chart: the [index]th point of the [series]th series.
@@ -315,6 +336,7 @@ class RawChart extends StatefulWidget {
     this.yIncludesZero = true,
     this.tickCount = 5,
     this.picking = RawChartPicking.alongX,
+    this.interaction = RawChartInteraction.tapAndDrag,
     this.formatX,
     this.formatY,
     this.valueFormat,
@@ -366,6 +388,13 @@ class RawChart extends StatefulWidget {
   /// [RawChartPicking.nearest] for a scatter, whose series hold points in
   /// order along x but share no x values.
   final RawChartPicking picking;
+
+  /// Which touches and clicks pick a point: a tap and a drag
+  /// ([RawChartInteraction.tapAndDrag], the default), a drag alone, leaving
+  /// a tap to what holds it ([RawChartInteraction.dragOnly]: a card that opens
+  /// on a tap), or neither ([RawChartInteraction.hoverOnly]). A mouse's hover,
+  /// the keyboard and a screen reader pick in each.
+  final RawChartInteraction interaction;
 
   /// The x values' labels, readout and speech; null: the scale's own (the
   /// reader's numbers, dates, or [categories]).
@@ -464,6 +493,13 @@ class RawChart extends StatefulWidget {
           'picking',
           picking,
           defaultValue: RawChartPicking.alongX,
+        ),
+      )
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
         ),
       )
       ..add(ObjectFlagProperty<RawChartFormat>.has('formatX', formatX))
@@ -637,8 +673,11 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     required String? nextValue,
     required String? previousValue,
     required VoidCallback? onShowTable,
+    required RawChartInteraction interaction,
   }) {
     final l = RawWidgetsLocalizations.of(context);
+    final taps = interaction == RawChartInteraction.tapAndDrag;
+    final drags = interaction != RawChartInteraction.hoverOnly;
     // A drag ends: a finger's pick goes with it, a mouse's stays as a hover.
     void letGo() {
       if (!_dragging) return;
@@ -682,25 +721,32 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
-              onTapUp: (details) {
-                if (details.kind == PointerDeviceKind.mouse) return;
-                pick(details.localPosition, details.kind);
-                _held = hasPick;
-              },
-              onHorizontalDragStart: (details) {
-                _held = false;
-                _dragging = true;
-                pick(
-                  details.localPosition,
-                  details.kind ?? PointerDeviceKind.touch,
-                );
-              },
-              onHorizontalDragUpdate: (details) => pick(
-                details.localPosition,
-                _activeBy ?? PointerDeviceKind.touch,
-              ),
-              onHorizontalDragEnd: (_) => letGo(),
-              onHorizontalDragCancel: letGo,
+              // Left out, a tap or a drag goes on to what holds the chart.
+              onTapUp: !taps
+                  ? null
+                  : (details) {
+                      if (details.kind == PointerDeviceKind.mouse) return;
+                      pick(details.localPosition, details.kind);
+                      _held = hasPick;
+                    },
+              onHorizontalDragStart: !drags
+                  ? null
+                  : (details) {
+                      _held = false;
+                      _dragging = true;
+                      pick(
+                        details.localPosition,
+                        details.kind ?? PointerDeviceKind.touch,
+                      );
+                    },
+              onHorizontalDragUpdate: !drags
+                  ? null
+                  : (details) => pick(
+                      details.localPosition,
+                      _activeBy ?? PointerDeviceKind.touch,
+                    ),
+              onHorizontalDragEnd: !drags ? null : (_) => letGo(),
+              onHorizontalDragCancel: !drags ? null : letGo,
               child: ExcludeSemantics(child: child),
             ),
           ),
@@ -1217,6 +1263,7 @@ class _RawChartState extends State<RawChart>
       nextValue: next == null ? null : _pointLabel(next, l),
       previousValue: previous == null ? null : _pointLabel(previous, l),
       onShowTable: widget.onShowTable,
+      interaction: widget.interaction,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth.isFinite
@@ -1392,6 +1439,7 @@ class RawPieChart extends StatefulWidget {
     this.valueFormat,
     this.semanticSummary,
     this.onActiveSliceChanged,
+    this.interaction = RawChartInteraction.tapAndDrag,
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
@@ -1439,6 +1487,13 @@ class RawPieChart extends StatefulWidget {
   /// Called as the picked slice changes (null: none).
   final ValueChanged<int?>? onActiveSliceChanged;
 
+  /// Which touches and clicks pick a slice: a tap and a drag
+  /// ([RawChartInteraction.tapAndDrag], the default), a drag alone, leaving
+  /// a tap to what holds it ([RawChartInteraction.dragOnly]: a card that opens
+  /// on a tap), or neither ([RawChartInteraction.hoverOnly]). A mouse's hover,
+  /// the keyboard and a screen reader pick in each.
+  final RawChartInteraction interaction;
+
   /// Shows the data as a table: offered to a screen reader as "Show data
   /// table". Null: not offered.
   final VoidCallback? onShowTable;
@@ -1483,6 +1538,13 @@ class RawPieChart extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<RawPieChartBuilder>.has('builder', builder))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      )
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(
           'padding',
@@ -1776,6 +1838,7 @@ class _RawPieChartState extends State<RawPieChart>
       nextValue: next == null ? null : _sliceLabel(next, l),
       previousValue: previous == null ? null : _sliceLabel(previous, l),
       onShowTable: widget.onShowTable,
+      interaction: widget.interaction,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth.isFinite
@@ -2224,6 +2287,7 @@ class RawHeatmap extends StatefulWidget {
     this.formatValue,
     this.semanticSummary,
     this.onActiveCellChanged,
+    this.interaction = RawChartInteraction.tapAndDrag,
     this.onShowTable,
     this.focusNode,
     this.autofocus = false,
@@ -2269,6 +2333,13 @@ class RawHeatmap extends StatefulWidget {
   /// Called as the picked cell changes (null: none).
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
+  /// Which touches and clicks pick a cell: a tap and a drag
+  /// ([RawChartInteraction.tapAndDrag], the default), a drag alone, leaving
+  /// a tap to what holds it ([RawChartInteraction.dragOnly]: a card that opens
+  /// on a tap), or neither ([RawChartInteraction.hoverOnly]). A mouse's hover,
+  /// the keyboard and a screen reader pick in each.
+  final RawChartInteraction interaction;
+
   /// Shows the data as a table: offered to a screen reader as "Show data
   /// table". Null: not offered.
   final VoidCallback? onShowTable;
@@ -2310,6 +2381,13 @@ class RawHeatmap extends StatefulWidget {
       ..add(IterableProperty<String>('rowLabels', rowLabels))
       ..add(IterableProperty<String>('columnLabels', columnLabels))
       ..add(ObjectFlagProperty<RawHeatmapBuilder>.has('builder', builder))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(DoubleProperty('min', min, defaultValue: null))
       ..add(DoubleProperty('max', max, defaultValue: null))
@@ -2604,6 +2682,7 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
       nextValue: next == null ? null : _cellLabel(next, l),
       previousValue: previous == null ? null : _cellLabel(previous, l),
       onShowTable: widget.onShowTable,
+      interaction: widget.interaction,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth.isFinite
