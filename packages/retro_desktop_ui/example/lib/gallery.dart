@@ -144,6 +144,7 @@ final List<ExamplePage> examplePages = [
         () => [kitSpecimenPageDots(), kitSpecimenStepProgress()],
       ),
       ('A disclosure', () => [kitSpecimenDisclosure()]),
+      ('An accordion', () => [kitSpecimenAccordion()]),
       ('The way back and the way out', () => [const _BackSamples()]),
     ]),
   ),
@@ -175,6 +176,8 @@ final List<ExamplePage> examplePages = [
     build: _page('Cards and media', [
       ('A surface and a card', () => [kitSpecimenSurface(), kitSpecimenCard()]),
       ('A group box', () => [kitSpecimenGroupBox()]),
+      ('A fieldset', () => [kitSpecimenFieldset()]),
+      ('A checkbox group', () => [kitSpecimenCheckboxGroup()]),
       ('A picture card', () => [kitSpecimenPictureCard()]),
       ('Pictures', () => [kitSpecimenPicture()]),
       // Named for what it is: unnamed, the fallback beside a picture read as one that failed to load.

@@ -64,6 +64,7 @@ export 'retro_desktop/chrome_metrics.dart';
 export 'retro_desktop/acts_more.dart';
 export 'retro_desktop/chart_set.dart';
 export 'retro_desktop/fields_more.dart';
+export 'retro_desktop/fieldset.dart';
 export 'retro_desktop/holds_more.dart';
 export 'retro_desktop/pickers_more.dart';
 export 'retro_desktop/raised_more.dart';
