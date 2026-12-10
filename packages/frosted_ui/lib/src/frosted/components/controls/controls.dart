@@ -964,15 +964,22 @@ class FrostedSwitch extends StatelessWidget {
             : AlignmentDirectional.centerStart,
         child: SizedBox.square(
           dimension: knobSide,
-          child: FrostedGlass(
-            material: FrostedMaterial.pane,
-            radius: BorderRadius.circular(knobSide / 2),
-            shape: cut == null
-                ? null
-                : FrostedStyleLayers.around(cut, -inset.top),
-            color: knob.withValues(alpha: knob.a * .62),
-            ring: t.glass.rim,
-            shadows: s.lift(t.shadows.toggleKnob),
+          // The knob's glass clears with the track's under a pointer (the
+          // track's glass hands its surfaces none of its own clearing).
+          child: Builder(
+            builder: (context) => FrostedClearing(
+              level: _KnobClearing.of(context),
+              child: FrostedGlass(
+                material: FrostedMaterial.pane,
+                radius: BorderRadius.circular(knobSide / 2),
+                shape: cut == null
+                    ? null
+                    : FrostedStyleLayers.around(cut, -inset.top),
+                color: knob.withValues(alpha: knob.a * .62),
+                ring: t.glass.rim,
+                shadows: s.lift(t.shadows.toggleKnob),
+              ),
+            ),
           ),
         ),
       ),
@@ -1103,7 +1110,19 @@ class FrostedSwitch extends StatelessWidget {
                       LogicalKeyboardKey.space: flip,
                     },
                   },
-                  child: FrostedPressedSurface(child: control),
+                  // The pointer's clearing, read round the track, reaches
+                  // the knob too; the keyboard's stays the track's own.
+                  child: FrostedPressedSurface(
+                    child: Builder(
+                      builder: (context) => _KnobClearing(
+                        level: switch (FrostedClearing.of(context)) {
+                          final level when level < 1 => level,
+                          _ => 0,
+                        },
+                        child: control,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1796,4 +1815,17 @@ class _RenderCells extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) =>
       defaultPaint(context, offset);
+}
+
+// How far a switch's knob clears: the pointer's clearing round its track.
+class _KnobClearing extends InheritedWidget {
+  const _KnobClearing({required this.level, required super.child});
+
+  final double level;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_KnobClearing>()?.level ?? 0;
+
+  @override
+  bool updateShouldNotify(_KnobClearing old) => old.level != level;
 }

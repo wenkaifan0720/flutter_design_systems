@@ -225,9 +225,14 @@ class _Cleared extends StatefulWidget {
   State<_Cleared> createState() => _ClearedState();
 }
 
-// How far a face under a pointer steps toward the middle: white to 94%,
-// black to 6%.
+// How far a face under a pointer steps toward the middle by night: white to
+// 94%, black to 6%.
 const double _pointerStep = .06;
+
+// By day the step is nearly twice as far: light glass shades to about
+// 1.25:1 against its face at rest (at .06 it stood at 1.15:1, too faint to
+// find). A dark face (the ink act) lightens by as much.
+const double _pointerStepDay = .11;
 
 // Steps what is under [outline] toward the middle by [step]: light pixels
 // darken and dark pixels lighten by it, a mid grey stays. White laid by
@@ -273,7 +278,9 @@ class _ClearedState extends State<_Cleared> {
     // Under a pointer (the rim half lit) the face takes one step toward
     // the middle: white glass shades a little, dark glass and a solid dark
     // face lighten, so the step shows by day and by night.
-    final veil = widget.lit > 0 && widget.lit < 1 ? _pointerStep : 0.0;
+    final veil = widget.lit > 0 && widget.lit < 1
+        ? (t.isDark ? _pointerStep : _pointerStepDay)
+        : 0.0;
     Widget placed(Widget child) => Positioned(
       left: at.left,
       top: at.top,
