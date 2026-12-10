@@ -49,12 +49,13 @@ bool _lcd(ApplianceColors c) => c.display.computeLuminance() > 0.4;
 /// today), as a monitor lights the one figure it shows.
 List<Color> _traces(ApplianceColors c) {
   final soft = _lcd(c) ? 0.34 : 0.3;
-  return [
-    c.onDisplay,
-    c.ready,
-    Color.lerp(c.onDisplay, c.display, soft)!,
-    Color.lerp(c.ready, c.display, soft)!,
-  ];
+  // A softer ink still reads 3:1 on the glass, as a chart's marks must.
+  Color softer(Color ink) => RawPalette.readableTone(
+    Color.lerp(ink, c.display, soft)!,
+    on: [c.display],
+    ratio: 3,
+  );
+  return [c.onDisplay, c.ready, softer(c.onDisplay), softer(c.ready)];
 }
 
 // The display's faint words (the scale, a caption): [night]'s strength on
