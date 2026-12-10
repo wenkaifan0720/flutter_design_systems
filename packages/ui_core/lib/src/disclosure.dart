@@ -463,8 +463,13 @@ class _RawDisclosureState extends State<RawDisclosure>
           child: body,
         ),
       );
-      if (!region) {
-        body = Offstage(child: TickerMode(enabled: false, child: body));
+      // Kept while shut: the same widgets open and shut, so the body's
+      // state (a field's text, a scroll offset) lives on.
+      if (widget.maintainState) {
+        body = Offstage(
+          offstage: !region,
+          child: TickerMode(enabled: region, child: body),
+        );
       }
     }
     return widget.layoutBuilder?.call(context, header, body) ??

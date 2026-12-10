@@ -928,6 +928,97 @@ final Map<String, DocExample> _examples = {
   ),
   'RawPickerWords': (context) =>
       Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
+  'RawPartWords': (context) =>
+      Text(RawWidgetsLocalizations.of(context).tourStepLabel(2, 5)),
+  'RawGauge': (context) => RawGauge(
+    value: 72,
+    max: 120,
+    high: 100,
+    semanticLabel: 'Speed',
+    valueFormat: const RawChartValueFormat(suffix: ' km/h'),
+    builder: (context, details) => Text(details.valueLabel),
+  ),
+  'RawHeatmap': (context) => RawHeatmap(
+    semanticLabel: 'Commits',
+    values: const [
+      [1, 0, 4],
+      [2, 6, null],
+    ],
+    rowLabels: const ['Mon', 'Tue'],
+    columnLabels: const ['9 AM', '10 AM', '11 AM'],
+    builder: (context, heatmap) => CustomPaint(size: heatmap.size),
+  ),
+  'RawStat': (context) => RawStat(
+    label: 'Revenue',
+    value: r'$12,400',
+    change: '12%',
+    trend: RawStatTrend.up,
+    builder: (context, details) => Text(details.value),
+  ),
+  'RawChatMessage': (context) => RawChatMessage(
+    side: RawChatSide.outgoing,
+    text: 'See you at six',
+    status: RawChatStatus.read,
+    builder: (context, details) => const Text('See you at six'),
+  ),
+  'RawStatValue': (context) => const RawStatValue(child: Text(r'$12,400')),
+  'RawRulerPicker': (context) => RawRulerPicker(
+    value: 72,
+    min: 30,
+    max: 200,
+    onChanged: (kg) {},
+    semanticLabel: 'Weight',
+    tickBuilder: (context, tick) => Container(
+      width: 1,
+      height: tick.isMajor ? 24 : 12,
+      color: const Color(0xFF000000),
+    ),
+  ),
+  'RawDialPicker': (context) => RawDialPicker(
+    value: 21,
+    min: 10,
+    max: 30,
+    step: 0.5,
+    onChanged: (celsius) {},
+    semanticLabel: 'Temperature',
+    builder: (context, dial) =>
+        SizedBox.square(dimension: 160, child: Center(child: Text(dial.label))),
+  ),
+  'RawDateTimePicker': (context) => RawDateTimePicker(
+    initialValue: DateTime(2026, 12, 10, 9, 30),
+    firstDate: DateTime(2026),
+    lastDate: DateTime(2027),
+    onCommit: (when) {},
+    builder: (context, picker) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RawCalendarDatePicker(
+          controller: picker.calendar,
+          dayBuilder: (context, day, states) => Text('${day.date.day}'),
+        ),
+        RawTimeField(
+          value: picker.time,
+          onChanged: picker.onTimeChanged,
+          onEditingComplete: picker.commit,
+          segmentBuilder: (context, segment) => Text(segment.text),
+        ),
+      ],
+    ),
+  ),
+  'RawTour': (context) => RawTour(
+    steps: const [RawTourStep(semanticLabel: 'Welcome')],
+    step: 0,
+    onStepChanged: (step) {},
+    cardBuilder: (context, tour) => Text(tour.stepLabel),
+    child: const SizedBox(),
+  ),
+  'RawTourBarrier': (context) =>
+      const RawTourBarrier(hole: Rect.fromLTWH(16, 80, 120, 40)),
+  'RawDateTimeField': (context) => RawDateTimeField(
+    value: DateTime(2026, 12, 10, 9, 30),
+    onChanged: (when) {},
+    segmentBuilder: (context, segment) => Text(segment.text),
+  ),
   'RawDateField': (context) => RawDateField(
     value: DateTime(2026, 11, 16),
     onChanged: (day) {},
