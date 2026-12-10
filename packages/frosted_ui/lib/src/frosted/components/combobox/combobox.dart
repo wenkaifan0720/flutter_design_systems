@@ -674,7 +674,7 @@ class _FrostedMultiSelectState<T extends Object>
             ),
             child: FrostedWell(
               focused: _focus.hasFocus,
-              error: fw.hasError,
+              error: fw.hasError || RawInputDecorator.isErrorOf(context),
               // In by a field's inset, so its words (the first tag's
               // face, the typed words, the hint) start where every
               // field's words do and its list lies as every field's

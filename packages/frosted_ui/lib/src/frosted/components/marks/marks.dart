@@ -768,9 +768,11 @@ class FrostedCheckbox extends StatelessWidget {
     final motion = FrostedMotion.of(context);
     final duration = motion.fast;
     final on = value ?? true;
+    // Its own error, or that of a field round it.
+    final wrong = error || RawInputDecorator.isErrorOf(context);
     final s = FrostedStyleLayers(style, t.components.checkbox, {
       if (on) WidgetState.selected,
-      if (error) WidgetState.error,
+      if (wrong) WidgetState.error,
       if (!live) WidgetState.disabled,
     }, t);
     final cut = s.cut(FrostedCorners.full);
@@ -788,7 +790,7 @@ class FrostedCheckbox extends StatelessWidget {
     // in the words' ink; a wrong one prints its mark in the over ink, an
     // empty one a "!". The keyboard's focus lights the bead's rim, and by
     // day it rises (FrostedGlass, under the check's FrostedCleared).
-    final mark = s.foreground ?? (error ? t.colorScheme.over : null);
+    final mark = s.foreground ?? (wrong ? t.colorScheme.over : null);
     // Under a finger an empty check takes the strong hairline's ink, and a
     // checked one loses its frost: the press shows on both.
     Widget disc(bool down) => SizedBox.fromSize(
@@ -825,7 +827,7 @@ class FrostedCheckbox extends StatelessWidget {
                   color: mark ?? t.colorScheme.textPrimary,
                 ),
               ),
-              if (error && !on)
+              if (wrong && !on)
                 Text(
                   '!',
                   textScaler: TextScaler.noScaling,
@@ -854,7 +856,7 @@ class FrostedCheckbox extends StatelessWidget {
         enabled: live,
         focusable: live,
         onTap: live ? flip : null,
-        validationResult: error
+        validationResult: wrong
             ? SemanticsValidationResult.invalid
             : SemanticsValidationResult.none,
         excludeSemantics: true,

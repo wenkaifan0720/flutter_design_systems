@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -143,7 +144,13 @@ class FrostedRadio<T> extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     shape: const CircleBorder(),
-                    color: s.foreground ?? t.colorScheme.textPrimary,
+                    // A wrong group's chosen dot is printed in the over ink, as a
+                    // wrong check's mark is.
+                    color:
+                        s.foreground ??
+                        (slot.error
+                            ? t.colorScheme.over
+                            : t.colorScheme.textPrimary),
                   ),
                 ),
               ),
@@ -216,6 +223,9 @@ class FrostedRadio<T> extends StatelessWidget {
             return Semantics(
               label: frostedPlainText(label),
               value: frostedPlainText(note),
+              validationResult: slot.error
+                  ? SemanticsValidationResult.invalid
+                  : SemanticsValidationResult.none,
               child: ExcludeSemantics(
                 // The whole row takes the press, its gaps too.
                 child: MetaData(
@@ -266,9 +276,17 @@ final WidgetStateProperty<MouseCursor> _radioCursor =
 // What a FrostedRadioGroup hands one FrostedRadio: its focus node, kept while
 // the option stays, and whether the group takes a choice.
 class _RadioSlot<T> extends StatefulWidget {
-  const _RadioSlot({required this.takesChoice, required this.child, super.key});
+  const _RadioSlot({
+    required this.takesChoice,
+    required this.child,
+    this.error = false,
+    super.key,
+  });
 
   final bool takesChoice;
+
+  /// Whether the group is wrong.
+  final bool error;
   final Widget child;
 
   static _RadioScope<T> of<T>(BuildContext context) {
@@ -294,6 +312,7 @@ class _RadioSlotState<T> extends State<_RadioSlot<T>> {
   Widget build(BuildContext context) => _RadioScope<T>(
     node: _node,
     takesChoice: widget.takesChoice,
+    error: widget.error,
     child: widget.child,
   );
 }
@@ -302,15 +321,17 @@ class _RadioScope<T> extends InheritedWidget {
   const _RadioScope({
     required this.node,
     required this.takesChoice,
+    required this.error,
     required super.child,
   });
 
   final FocusNode node;
   final bool takesChoice;
+  final bool error;
 
   @override
   bool updateShouldNotify(_RadioScope<T> old) =>
-      old.node != node || old.takesChoice != takesChoice;
+      old.node != node || old.takesChoice != takesChoice || old.error != error;
 }
 
 /// One choice of several, all in view: [options] down the column, each a
@@ -385,6 +406,11 @@ class FrostedRadioGroup<T> extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
     final onChanged = this.onChanged;
+    // Its own error, or that of a field round it.
+    final wrong =
+        error != null ||
+        errorText != null ||
+        RawInputDecorator.isErrorOf(context);
     return Semantics(
       container: true,
       label: labelText ?? frostedPlainText(label),
@@ -420,6 +446,7 @@ class FrostedRadioGroup<T> extends StatelessWidget {
                 _RadioSlot<T>(
                   key: ObjectKey(option.value),
                   takesChoice: onChanged != null,
+                  error: wrong,
                   child: option,
                 ),
               // What is wrong eases in under the choices.
@@ -1134,10 +1161,15 @@ class FrostedFileUpload extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
+    // Its own error, or that of a field round it.
+    final wrong =
+        error != null ||
+        errorText != null ||
+        RawInputDecorator.isErrorOf(context);
     final well = FrostedWell(
       radius: t.corner(RawCorner.large, FrostedCorners.r18),
       focused: dragging,
-      error: error != null || errorText != null,
+      error: wrong,
       child: Padding(
         padding: const EdgeInsets.all(FrostedSpacing.s20),
         child: Center(
@@ -1156,10 +1188,18 @@ class FrostedFileUpload extends StatelessWidget {
                 spacing: FrostedSpacing.s8,
                 runSpacing: FrostedSpacing.s6,
                 children: [
-                  FrostedButton.glass(
-                    size: FrostedButtonSize.small,
-                    onPressed: onPressed,
-                    child: Text(words.chooseFile),
+                  // The button the keyboard reaches says the file is wrong.
+                  MergeSemantics(
+                    child: Semantics(
+                      validationResult: wrong
+                          ? SemanticsValidationResult.invalid
+                          : SemanticsValidationResult.none,
+                      child: FrostedButton.glass(
+                        size: FrostedButtonSize.small,
+                        onPressed: onPressed,
+                        child: Text(words.chooseFile),
+                      ),
+                    ),
                   ),
                   Text(words.dropFile, style: t.textTheme.bodySmall),
                 ],
