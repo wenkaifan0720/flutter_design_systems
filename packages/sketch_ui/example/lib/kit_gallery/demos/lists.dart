@@ -7,8 +7,36 @@ import '../shelf/data.dart';
 Widget kitListsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Lists and cards',
-  sections: const [_Rows(), _Cards()],
+  sections: const [_Rows(), _Questions(), _Cards()],
 );
+
+class _Questions extends StatelessWidget {
+  const _Questions();
+
+  @override
+  Widget build(BuildContext context) => const KitSection(
+    title: 'An accordion',
+    note: 'One open at a time; Up and Down move between the headings.',
+    children: [
+      SketchAccordion<String>(
+        multiple: false,
+        initiallyExpanded: {'lend'},
+        children: [
+          SketchDisclosure(
+            value: 'lend',
+            title: Text('How long can I keep a book?'),
+            child: Text('Three weeks, and three more if no one is waiting.'),
+          ),
+          SketchDisclosure(
+            value: 'late',
+            title: Text('What if it comes back late?'),
+            child: Text('Nothing: a note goes on the card.'),
+          ),
+        ],
+      ),
+    ],
+  );
+}
 
 class _Rows extends StatefulWidget {
   const _Rows();

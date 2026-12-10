@@ -18,7 +18,6 @@ import 'parts/words.dart';
 import 'parts/choice_faces.dart' show sketchChoiceOverlay;
 import 'parts/ink_layers.dart';
 import 'parts/state_wash.dart';
-import 'parts/spring.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
 import 'theme.dart';
@@ -55,7 +54,9 @@ Widget _rule(SketchColors c, int seed, {double indent = 0, RawStyleOf? style}) {
 
 /// A disclosure: a heading the reader presses to show or hide what it
 /// holds, a pencil chevron at its end turning down when open. A screen
-/// reader hears a button that is expanded or collapsed.
+/// reader hears a button that is expanded or collapsed, and the open content
+/// as a region named by the heading. In a [SketchAccordion] its [value] makes
+/// it one of the accordion's sections. Built on ui_core's RawDisclosure.
 ///
 /// ```dart
 /// const SketchDisclosure(title: Text('About this edition'), child: Text('First published in 1871.'))
@@ -72,7 +73,19 @@ class SketchDisclosure extends StatefulWidget {
     this.onOpenChanged,
     this.semanticLabel,
     this.style,
+    this.value,
+    this.headingLevel,
   });
+
+  /// Which section of a [SketchAccordion] it is: the accordion keeps its open
+  /// state by this value. Null: it keeps its own, and still joins the
+  /// accordion's arrow keys.
+  final Object? value;
+
+  /// The heading's level (1 to 6), as the page's outline places it; a
+  /// [SketchAccordion]'s sections take the accordion's. Given, or in an
+  /// accordion, a screen reader hears the title as a heading too.
+  final int? headingLevel;
 
   /// Its heading, in the hand (a [Text] takes the label style).
   final Widget title;
@@ -111,121 +124,53 @@ class SketchDisclosure extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', sketchStringOf(title)));
+    properties
+      ..add(StringProperty('title', sketchStringOf(title)))
+      ..add(FlagProperty('initiallyOpen', value: initiallyOpen, ifTrue: 'open'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<bool>>.has(
+          'onOpenChanged',
+          onOpenChanged,
+        ),
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<SketchStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _SketchDisclosureState extends State<SketchDisclosure> {
-  late bool _open = widget.initiallyOpen;
-
-  void _toggle() {
-    setState(() => _open = !_open);
-    widget.onOpenChanged?.call(_open);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final layers = [widget.style, theme.disclosureStyle];
     final rest = RawStyleOf(layers, const {});
-    return SketchSpringValue(
-      value: _open ? 1 : 0,
-      spring: sketchSpring(rest) ?? SketchMotion.of(context).panelSpring,
-      builder: (context, t, _) => Column(
+    final spring = sketchSpring(rest) ?? SketchMotion.of(context).panelSpring;
+    final section = _SketchAccordionScope.maybeOf(context);
+    final words = widget.semanticLabel ?? sketchStringOf(widget.title);
+    return RawDisclosure(
+      value: widget.value,
+      initiallyExpanded: widget.initiallyOpen,
+      onExpansionChanged: widget.onOpenChanged,
+      heading: section != null || widget.headingLevel != null,
+      headingLevel: widget.headingLevel ?? section?.headingLevel,
+      regionLabel: words,
+      // What it holds stays put (what was typed in it) while it is shut.
+      maintainState: true,
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
+      layoutBuilder: (context, header, body) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          RawButton(
-            onPressed: _toggle,
-            expanded: _open,
-            semanticLabel: widget.semanticLabel ?? sketchStringOf(widget.title),
-            excludeSemantics: true,
-            mouseCursor: sketchCursor(layers),
-            builder: (context, states, _) {
-              final layered = RawStyleOf(layers, states);
-              return sketchLayers(
-                layered,
-                states,
-                SketchHandHighlight(
-                  color:
-                      layered.overlayColor?.resolve(states) ??
-                      _rowWash(c, states),
-                  seed: sketchSeed(sketchStringOf(widget.title)),
-                  child: ConstrainedBox(
-                    constraints: sketchConstraints(
-                      layered,
-                      minHeight: math.max(
-                        48,
-                        RawTapTargets.of(context).touch.height,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: sketchPadding(
-                        layered,
-                        context,
-                        const EdgeInsets.symmetric(
-                          horizontal: SketchSpacing.small,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: SketchScribble(
-                                shown: states.contains(WidgetState.focused),
-                                seed: sketchSeed(sketchStringOf(widget.title)),
-                                child: sketchSlotText(
-                                  widget.title,
-                                  style: theme.textTheme.label
-                                      .merge(layered.textStyle)
-                                      .copyWith(
-                                        color:
-                                            layered.foregroundColor ?? c.text,
-                                      ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Transform.rotate(
-                            angle: math.pi / 2 * t,
-                            child: sketchGlyph(
-                              context,
-                              RawGlyph.chevronEnd,
-                              size: layered.iconSize ?? 20,
-                              color: layered.iconColor ?? c.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          ClipRect(
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              heightFactor: t.clamp(0.0, 1.0),
-              child: Offstage(
-                offstage: t == 0 && !_open,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    SketchSpacing.small,
-                    SketchSpacing.tight,
-                    SketchSpacing.small,
-                    SketchSpacing.medium,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: c.text),
-                    child: widget.child,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          header,
+          ?body,
           _rule(
             c,
             sketchSeed('rule${sketchStringOf(widget.title)}'),
@@ -233,8 +178,219 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
           ),
         ],
       ),
+      headerBuilder: (context, details) => RawButton(
+        onPressed: details.toggle,
+        semanticLabel: words,
+        excludeSemantics: true,
+        mouseCursor: sketchCursor(layers),
+        builder: (context, states, _) {
+          final layered = RawStyleOf(layers, states);
+          return sketchLayers(
+            layered,
+            states,
+            SketchHandHighlight(
+              color:
+                  layered.overlayColor?.resolve(states) ?? _rowWash(c, states),
+              seed: sketchSeed(sketchStringOf(widget.title)),
+              child: ConstrainedBox(
+                constraints: sketchConstraints(
+                  layered,
+                  minHeight: math.max(
+                    48,
+                    RawTapTargets.of(context).touch.height,
+                  ),
+                ),
+                child: Padding(
+                  padding: sketchPadding(
+                    layered,
+                    context,
+                    const EdgeInsets.symmetric(horizontal: SketchSpacing.small),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: SketchScribble(
+                            shown: states.contains(WidgetState.focused),
+                            seed: sketchSeed(sketchStringOf(widget.title)),
+                            child: sketchSlotText(
+                              widget.title,
+                              style: theme.textTheme.label
+                                  .merge(layered.textStyle)
+                                  .copyWith(
+                                    color: layered.foregroundColor ?? c.text,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      // The pencil chevron turns down as what it holds opens.
+                      AnimatedBuilder(
+                        animation: details.animation,
+                        builder: (context, chevron) => Transform.rotate(
+                          angle: math.pi / 2 * details.animation.value,
+                          child: chevron,
+                        ),
+                        child: sketchGlyph(
+                          context,
+                          RawGlyph.chevronEnd,
+                          size: layered.iconSize ?? 20,
+                          color: layered.iconColor ?? c.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      bodyBuilder: (context, details) => AnimatedBuilder(
+        animation: details.animation,
+        builder: (context, child) => ClipRect(
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: details.animation.value.clamp(0.0, 1.0),
+            child: child,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            SketchSpacing.small,
+            SketchSpacing.tight,
+            SketchSpacing.small,
+            SketchSpacing.medium,
+          ),
+          child: DefaultTextStyle.merge(
+            style: theme.textTheme.body.copyWith(color: c.text),
+            child: widget.child,
+          ),
+        ),
+      ),
     );
   }
+}
+
+/// Sections one under another on the page, a pencil line under each: a
+/// recipe's steps, a book's notes. Several may be open at once ([multiple],
+/// the default) or one ([multiple] false), the open one closing on its own
+/// press unless [collapsible] is false.
+///
+/// Give each [SketchDisclosure] a `value`: the accordion keeps which are
+/// open, from [initiallyExpanded], or the page does with [expanded] and
+/// [onExpansionChanged]. Each heading is a tab stop; with one focused, Up
+/// and Down move to the previous and next heading, Home and End to the
+/// first and last, wrapping at the ends. A screen reader hears each as a
+/// heading (at [headingLevel]), expanded or collapsed. Built on ui_core's
+/// RawAccordion.
+///
+/// ```dart
+/// SketchAccordion<String>(multiple: false, children: const [SketchDisclosure(value: 'notes', title: Text('Notes'), child: Text('First published in 1871.')), SketchDisclosure(value: 'about', title: Text('About'), child: Text('Two volumes.'))])
+/// ```
+///
+/// {@category Lists and data}
+class SketchAccordion<T> extends StatelessWidget {
+  /// An accordion of [children], usually [SketchDisclosure]s.
+  const SketchAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.headingLevel,
+  });
+
+  /// The sections, top to bottom.
+  final List<Widget> children;
+
+  /// The values of the open sections, when the page holds them; null keeps
+  /// them here, from [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open on first build, when the page does not hold them.
+  final Set<T> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or closes one.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true.
+  final bool multiple;
+
+  /// Whether the open section of a one-open accordion ([multiple] false)
+  /// closes on its own press. Defaults to true.
+  final bool collapsible;
+
+  /// The sections' level as headings, 1 to 6; a disclosure's own
+  /// `headingLevel` wins.
+  final int? headingLevel;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _SketchAccordionScope(
+      headingLevel: headingLevel,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'not collapsible',
+        ),
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
+  }
+}
+
+// Tells a SketchDisclosure it is a section of a SketchAccordion: a heading,
+// at the accordion's level.
+class _SketchAccordionScope extends InheritedWidget {
+  const _SketchAccordionScope({
+    required this.headingLevel,
+    required super.child,
+  });
+
+  final int? headingLevel;
+
+  static _SketchAccordionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SketchAccordionScope>();
+
+  @override
+  bool updateShouldNotify(_SketchAccordionScope old) =>
+      headingLevel != old.headingLevel;
 }
 
 /// A column of a [SketchTable].
