@@ -452,6 +452,7 @@ class StudioRadio<T> extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.isError = false,
   });
 
   /// What choosing it sets.
@@ -480,9 +481,15 @@ class StudioRadio<T> extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
+  /// Whether the choice is wrong: the key takes the danger light on its edge, as a checkbox's `isError` lights its
+  /// box, and a screen reader hears it as invalid. A radio inside a [StudioFormField] in error shows it too.
+  final bool isError;
+
   @override
   Widget build(BuildContext context) {
     final chosen = value == groupValue;
+    // Its own error, or the error of a field round it.
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged!(value),
       focusNode: focusNode,
@@ -490,6 +497,7 @@ class StudioRadio<T> extends StatelessWidget {
       // A radio, not a button, as Flutter's Radio reads.
       role: RawButtonRole.radio,
       checked: chosen,
+      isError: wrong,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => RawTapTargetPadding(
         minSize: studioMinTapTargetSize(
@@ -499,9 +507,20 @@ class StudioRadio<T> extends StatelessWidget {
             StudioTheme.of(context).components.radio,
           ], states).tapTargetSize,
         ),
-        child: _RadioKey(chosen: chosen, style: style, states: states),
+        child: _RadioKey(
+          chosen: chosen,
+          style: style,
+          states: states,
+          error: wrong,
+        ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('isError', value: isError, ifTrue: 'isError'));
   }
 }
 

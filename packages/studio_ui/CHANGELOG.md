@@ -11,6 +11,8 @@
   state and are heard as invalid.
 - `StudioRadioGroup`, `StudioStepper` and `StudioTimePicker` take `errorText` and `error`, drawn as a text field's
   error: the message and its lamp under them and the red edge, each radio and the stepper heard as invalid.
+- A lone `StudioRadio` takes `isError`, as a checkbox does: its key takes the danger light on its edge and a screen
+  reader hears it as invalid. Inside a `StudioFormField` in error it shows the field's error the same way.
 
 ## 5.0.1
 
