@@ -1,6 +1,7 @@
 /// Grouping rows and revealing detail.
 library;
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
@@ -82,17 +83,13 @@ Widget kitSpecimenToolbar() => NeumorphicToolbar(
   semanticLabel: 'Text formatting',
   children: [
     NeumorphicIconButton(
-      const ExcludeSemantics(
-        child: Text('B', style: TextStyle(fontWeight: FontWeight.w700)),
-      ),
+      const Icon(LucideIcons.bold),
       semanticLabel: 'Bold',
       selected: true,
       onPressed: () {},
     ),
     NeumorphicIconButton(
-      const ExcludeSemantics(
-        child: Text('I', style: TextStyle(fontStyle: FontStyle.italic)),
-      ),
+      const Icon(LucideIcons.italic),
       semanticLabel: 'Italic',
       onPressed: () {},
     ),

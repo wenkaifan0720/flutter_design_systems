@@ -316,9 +316,20 @@ class MinimalCheckboxGroup<T> extends StatelessWidget {
     properties
       ..add(IterableProperty<T>('options', options))
       ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(IterableProperty<T>('initialValue', initialValue))
+      ..add(
+        ObjectFlagProperty<String Function(T option)>.has('labelOf', labelOf),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(T option)?>.has(
+          'isEnabled',
+          isEnabled,
+        ),
+      )
       ..add(
         ObjectFlagProperty<ValueChanged<Set<T>>>.has('onChanged', onChanged),
       )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
