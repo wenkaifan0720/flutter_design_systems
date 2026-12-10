@@ -4,6 +4,9 @@
   `TermFileField` and `TermTimeField` take `errorText`, and `TermRadio` takes `isError`, as a checkbox does. They
   draw it as a field's error: the frame line or the value in the danger colour, a `✗` and the message, and a screen
   reader hears them as invalid. A number in error keeps a `✗` after it while it has the keyboard.
+- `TermCombobox.errorText` and `TermTagInput.errorText` are the field's error, as 0.4.0 meant when it renamed the
+  search failure's words to `searchFailedText`. `dart fix` no longer renames an `errorText` on these two: code from
+  before 0.4.0 that still passes the search failure as `errorText` renames it to `searchFailedText` by hand.
 - These parts, the checkbox, and the text, select and date fields now show the error of a field around them (any field
   built on ui_core's `RawInputDecorator`). Before, they showed their own error only.
 - A select's and a date field's value line goes under the keyboard's cursor alone: the label in the frame's top line

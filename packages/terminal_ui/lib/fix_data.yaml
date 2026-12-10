@@ -12,46 +12,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'termStrokeWidth'
-  # 0.4.0: a field's errorText is its error, as InputDecoration's is; a combobox's and a tag input's search failure
-  # words take a name of their own.
-  - title: "Rename to 'searchFailedText'"
-    date: 2026-11-22
-    element:
-      uris: ['terminal_ui.dart', 'terminal_parts.dart']
-      constructor: ''
-      inClass: 'TermCombobox'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'errorText'
-        newName: 'searchFailedText'
-  - title: "Rename to 'searchFailedText'"
-    date: 2026-11-22
-    element:
-      uris: ['terminal_ui.dart', 'terminal_parts.dart']
-      field: 'errorText'
-      inClass: 'TermCombobox'
-    changes:
-      - kind: 'rename'
-        newName: 'searchFailedText'
-  - title: "Rename to 'searchFailedText'"
-    date: 2026-11-22
-    element:
-      uris: ['terminal_ui.dart', 'terminal_parts.dart']
-      constructor: ''
-      inClass: 'TermTagInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'errorText'
-        newName: 'searchFailedText'
-  - title: "Rename to 'searchFailedText'"
-    date: 2026-11-22
-    element:
-      uris: ['terminal_ui.dart', 'terminal_parts.dart']
-      field: 'errorText'
-      inClass: 'TermTagInput'
-    changes:
-      - kind: 'rename'
-        newName: 'searchFailedText'
   # 0.7.0: termContrast went; ui_core's RawPalette.contrastRatio is the same ratio.
   - title: "Replace with 'RawPalette.contrastRatio'"
     date: 2026-11-26
