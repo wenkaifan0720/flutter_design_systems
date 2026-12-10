@@ -54,14 +54,19 @@ List<Color> _gels(GlossColors c) {
   // The turned gels as bright as a gel reads on the panel: mid-tone by day,
   // lifted by night.
   final light = c.brightness == Brightness.light ? .48 : .62;
+  // Each reads 3:1 on the well it stands in, as a chart's marks must.
   return [
     c.jade,
     for (final turn in const [48.0, -120.0, 120.0])
-      jade
-          .withHue((jade.hue + turn) % 360)
-          .withSaturation(jade.saturation.clamp(.5, .75))
-          .withLightness(light)
-          .toColor(),
+      RawPalette.readableTone(
+        jade
+            .withHue((jade.hue + turn) % 360)
+            .withSaturation(jade.saturation.clamp(.5, .75))
+            .withLightness(light)
+            .toColor(),
+        on: [c.well],
+        ratio: 3,
+      ),
   ];
 }
 
