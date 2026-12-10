@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
+import '../helpers/field.dart' show MinimalFieldErrorScope;
 import '../helpers/styled.dart';
 import '../component_themes.dart';
 import '../localizations.dart';
@@ -15,6 +16,7 @@ import '../glyphs.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 import 'button.dart';
+import 'form_field.dart';
 import 'icon_button.dart';
 import 'pressable.dart';
 import 'progress.dart';
@@ -75,6 +77,8 @@ class MinimalFileUpload extends StatelessWidget {
     this.files = const [],
     this.onRemove,
     this.style,
+    this.errorText,
+    this.invalid = false,
   });
 
   /// What to drop or choose.
@@ -111,6 +115,17 @@ class MinimalFileUpload extends StatelessWidget {
   /// rows under it keep the look's list rows.
   final MinimalStyle? style;
 
+  /// What is wrong, under the zone in the destructive colour, as a
+  /// [MinimalFormField] prints it; the zone's dash and focus ring turn destructive and it is
+  /// heard as invalid. Inside a [MinimalFormField], leave it null and give
+  /// the field the error.
+  final String? errorText;
+
+  /// Whether the value is wrong with no message of its own (shadcn/ui's
+  /// `aria-invalid`): the zone's dash and focus ring in the destructive colour, heard
+  /// as invalid.
+  final bool invalid;
+
   /// [title], its [link] words in a link's colour and underline (as
   /// [MinimalLink] draws them) while the zone can browse. Words only: the
   /// zone takes the tap.
@@ -141,11 +156,14 @@ class MinimalFileUpload extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final wrong =
+        invalid || errorText != null || MinimalFieldErrorScope.of(context);
     final so = RawStyleOf(
       [style, t.components.fileUpload],
       {
         if (onBrowse == null) WidgetState.disabled,
         if (dragOver) WidgetState.dragged,
+        if (wrong) WidgetState.error,
       },
     );
     final shape = so.outlineOr(t, RawCorner.medium, t.shapes.medium);
@@ -156,8 +174,15 @@ class MinimalFileUpload extends StatelessWidget {
     Widget face = CustomPaint(
       painter: _DashPainter(
         shape: shape,
+        // A drag over it says where the files go, in error or not.
         color:
-            dash?.color ?? so.sideColor ?? (dragOver ? t.foreground : t.input),
+            dash?.color ??
+            so.sideColor ??
+            (dragOver
+                ? t.foreground
+                : wrong
+                ? t.destructive
+                : t.input),
         fill: so.backgroundColor ?? t.card,
         width: dash?.width ?? t.borderWidth,
         textDirection: Directionality.of(context),
@@ -217,14 +242,25 @@ class MinimalFileUpload extends StatelessWidget {
       shape: shape,
       style: so.press,
       semanticLabel: hint == null ? title : '$title. $hint',
+      invalid: wrong,
       child: face,
     );
-    if (files.isEmpty) return zone;
+    final message = errorText;
+    // The message under the zone, as a form field prints it, above the
+    // files.
+    final told = message == null
+        ? zone
+        : MinimalFormField(
+            errorText: message,
+            enabled: onBrowse != null,
+            child: zone,
+          );
+    if (files.isEmpty) return told;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        zone,
+        told,
         const SizedBox.square(dimension: MinimalSpacing.s8),
         for (final file in files) _FileRow(file: file, onRemove: onRemove),
       ],
@@ -249,7 +285,9 @@ class MinimalFileUpload extends StatelessWidget {
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 

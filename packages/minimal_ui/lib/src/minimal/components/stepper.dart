@@ -17,6 +17,7 @@ import '../helpers/text_entry.dart';
 import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
+import 'form_field.dart';
 import 'pressable.dart';
 
 /// Bounded integer adjustment — guests, servings, pages, sets: a compact
@@ -53,6 +54,8 @@ class MinimalNumberField extends StatefulWidget {
     this.format,
     this.unit,
     this.style,
+    this.errorText,
+    this.invalid = false,
   }) : assert(min <= max),
        assert(value >= min && value <= max),
        assert(step > 0);
@@ -94,6 +97,17 @@ class MinimalNumberField extends StatefulWidget {
   /// `tapTargetSize` the keys' press target.
   final MinimalStyle? style;
 
+  /// What is wrong, under the field in the destructive colour, as a
+  /// [MinimalFormField] prints it; its border and the rules beside the figure turn destructive and it is
+  /// heard as invalid. Inside a [MinimalFormField], leave it null and give
+  /// the field the error.
+  final String? errorText;
+
+  /// Whether the value is wrong with no message of its own (shadcn/ui's
+  /// `aria-invalid`): its border and the rules beside the figure in the destructive colour, heard
+  /// as invalid.
+  final bool invalid;
+
   @override
   State<MinimalNumberField> createState() => _MinimalNumberFieldState();
 
@@ -111,7 +125,9 @@ class MinimalNumberField extends StatefulWidget {
       ..add(StringProperty('unit', unit, defaultValue: null))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 
@@ -177,15 +193,23 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     final t = context.minimalTheme;
     final format = widget.format ?? (int v) => '$v';
     final unit = widget.unit;
+    final wrong =
+        widget.invalid ||
+        widget.errorText != null ||
+        MinimalFieldErrorScope.of(context);
     final so = RawStyleOf(
       [widget.style, t.components.numberField],
-      {if (widget.onChanged == null) WidgetState.disabled},
+      {
+        if (widget.onChanged == null) WidgetState.disabled,
+        if (wrong) WidgetState.error,
+      },
     );
     final layered = so.textStyle;
     final style = layered == null ? t.monoValue : t.monoValue.merge(layered);
     final ink = so.foregroundColor ?? t.foreground;
     final outline = so.outlineOr(t, RawCorner.small, t.shapes.small);
-    final rimColour = so.side?.color ?? so.sideColor ?? t.border;
+    final rimColour =
+        so.side?.color ?? so.sideColor ?? (wrong ? t.destructive : t.border);
     // The unit word is Geist at the value's size, quieter than the figure.
     final unitStyle = t.body.copyWith(
       fontSize: style.fontSize,
@@ -272,6 +296,8 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
         shape: MinimalShapes.inset(outline, t.hairline),
         style: so.press,
         semanticLabel: action,
+        // Each key carries the value, so each is heard as invalid.
+        invalid: wrong,
         child: Semantics(
           value: spoken(widget.value),
           child: GestureDetector(
@@ -333,6 +359,18 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     // At a finger the field stands in a band as tall as the floor, its
     // steppers a finger wide.
     final banded = minimalTapStrip(context, control);
-    return live ? banded : Opacity(opacity: t.disabledOpacity, child: banded);
+    final shown = live
+        ? banded
+        : Opacity(opacity: t.disabledOpacity, child: banded);
+    final errorText = widget.errorText;
+    if (errorText == null) return shown;
+    // The message under the field, as a form field prints it; the field
+    // keeps its own width on the start edge.
+    return MinimalFormField(
+      errorText: errorText,
+      group: true,
+      enabled: live,
+      child: Align(alignment: AlignmentDirectional.centerStart, child: shown),
+    );
   }
 }

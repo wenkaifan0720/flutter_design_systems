@@ -763,14 +763,16 @@ class MinimalInputOtp extends StatelessWidget {
     // Each group is one frame in the field's state; a box draws only the
     // hairline it shares with the box before it (one line, never two), and
     // the box the next figure goes in rings itself over the frame.
+    // Its own message, or a form field's round it.
+    final wrong = errorText != null || MinimalFieldErrorScope.of(context);
     final frame = RawStyleOf([
       style,
       t.components.textField,
-    ], minimalStates(enabled: enabled, error: errorText != null));
+    ], minimalStates(enabled: enabled, error: wrong));
     final whole = frame.outline(t, RawCorner.small);
     final held = frame.heldCorners(t, RawCorner.small);
     final edge = frame.borderSide(
-      errorText != null ? t.destructive : t.border,
+      wrong ? t.destructive : t.border,
       t.borderWidth,
     );
 
@@ -806,10 +808,15 @@ class MinimalInputOtp extends StatelessWidget {
         decoration: at == 0
             ? null
             : BoxDecoration(border: BorderDirectional(start: edge)),
+        // In error the box the next figure goes in keeps the destructive
+        // colour, as a text field's focus does.
         foregroundDecoration: active
             ? minimalFrame(
                 cell,
-                side: so.borderSide(t.ring, MinimalFieldMetrics.focusEdge),
+                side: so.borderSide(
+                  s.isError ? t.destructive : t.ring,
+                  MinimalFieldMetrics.focusEdge,
+                ),
               )
             : null,
         // A figure by its capitals, on the cell's middle (a bullet, which has
@@ -852,7 +859,7 @@ class MinimalInputOtp extends StatelessWidget {
       autofillHints: autofillHints,
       enabled: enabled,
       autofocus: autofocus,
-      isError: errorText != null,
+      isError: wrong,
       obscureText: obscureText,
       keyboardType: keyboardType,
       semanticLabel: labelText ?? words.oneTimeCode,

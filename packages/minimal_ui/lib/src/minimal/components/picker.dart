@@ -16,6 +16,7 @@ import '../helpers/trailing_glyph.dart';
 import '../localizations.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
+import 'form_field.dart';
 import 'menu.dart';
 import 'pressable.dart';
 import 'selection.dart';
@@ -103,6 +104,8 @@ class MinimalSelect<T> extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.errorText,
+    this.invalid = false,
   });
 
   /// What it chooses: the row's words, the sheet's title and the menu's
@@ -153,6 +156,17 @@ class MinimalSelect<T> extends StatefulWidget {
   /// raises its press target.
   final MinimalStyle? style;
 
+  /// What is wrong, under the row in the destructive colour, as a
+  /// [MinimalFormField] prints it; the row's rule and focus ring turn
+  /// destructive and it is heard as invalid. Inside a [MinimalFormField],
+  /// leave it null and give the field the error.
+  final String? errorText;
+
+  /// Whether the choice is wrong with no message of its own (shadcn/ui's
+  /// `aria-invalid` on the trigger): the rule and the focus ring in the
+  /// destructive colour, heard as invalid.
+  final bool invalid;
+
   @override
   State<MinimalSelect<T>> createState() => _MinimalSelectState<T>();
 
@@ -185,7 +199,9 @@ class MinimalSelect<T> extends StatefulWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 
@@ -260,7 +276,15 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
     final chosenIcon = chosen?.icon;
     // A form row spans its column at every width, as a text field and every
     // other form row do, so a form's rows end on one edge.
-    return _row(t, icon, chosen, chosenIcon);
+    final row = _row(t, icon, chosen, chosenIcon);
+    final errorText = widget.errorText;
+    if (errorText == null) return row;
+    // The message under the row, as a form field prints it, heard with it.
+    return MinimalFormField(
+      errorText: errorText,
+      enabled: _enabled,
+      child: row,
+    );
   }
 
   Widget _row(
@@ -269,10 +293,14 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
     MinimalSelectOption<T>? chosen,
     Widget? chosenIcon,
   ) {
+    final wrong =
+        widget.invalid ||
+        widget.errorText != null ||
+        MinimalFieldErrorScope.of(context);
     final so = RawStyleOf([
       widget.style,
       t.components.select,
-    ], minimalStates(enabled: _enabled));
+    ], minimalStates(enabled: _enabled, error: wrong));
     // Disabled, the value prints in the label's quiet ink: in the full ink
     // it would read stronger, once dimmed, than an enabled row's prompt.
     final valueInk =
@@ -291,7 +319,11 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
           : null,
       child: Container(
         foregroundDecoration: BoxDecoration(
-          border: Border(bottom: so.rule(t.rule)),
+          border: Border(
+            bottom: so.rule(
+              wrong ? t.rule.copyWith(color: t.destructive) : t.rule,
+            ),
+          ),
         ),
         child: MinimalPressable(
           focusNode: widget.focusNode,
@@ -302,6 +334,7 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
           shape: face,
           style: so.press,
           outset: MinimalFieldMetrics.rowReach,
+          invalid: wrong,
           child: Container(
             key: _fieldKey,
             constraints: so.boxConstraints(

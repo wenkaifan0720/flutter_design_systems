@@ -4,6 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -11,12 +12,14 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../helpers/controls.dart';
+import '../helpers/field.dart' show MinimalFieldErrorScope;
 import '../helpers/press_feedback.dart';
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
 import '../shapes.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
+import 'form_field.dart';
 import 'pressable.dart';
 import '../helpers/pointer_tint.dart';
 
@@ -80,6 +83,7 @@ class MinimalRadio extends StatelessWidget {
     this.style,
     this.focusNode,
     this.autofocus = false,
+    this.invalid = false,
   }) : _mark = null;
 
   /// The radio's circle alone, for a row that is the control: a `RawRadio`
@@ -96,6 +100,7 @@ class MinimalRadio extends StatelessWidget {
     bool enabled = true,
     this.size = 16,
     this.style,
+    this.invalid = false,
   }) : onPressed = null,
        semanticLabel = null,
        focusNode = null,
@@ -125,6 +130,10 @@ class MinimalRadio extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
+  /// Whether the choice is wrong (shadcn/ui's `aria-invalid`): the circle in
+  /// the destructive colour, its focus ring too, and heard as invalid.
+  final bool invalid;
+
   // Null for the control; for a mark, whether its row is on.
   final bool? _mark;
 
@@ -136,6 +145,7 @@ class MinimalRadio extends StatelessWidget {
     final rest = RawStyleOf(layers, const {});
     final box = rest.boxSize(Size.square(size));
     final own = _disc(t, rest);
+    final wrong = invalid || MinimalFieldErrorScope.of(context);
     Widget mark(Set<WidgetState> states) {
       final so = RawStyleOf(layers, states);
       final shape = _disc(t, so);
@@ -149,7 +159,14 @@ class MinimalRadio extends StatelessWidget {
         decoration: minimalFrame(
           shape,
           fill: so.backgroundColor ?? t.card,
-          side: so.borderSide(selected ? t.primary : t.input, t.borderWidth),
+          side: so.borderSide(
+            wrong
+                ? t.destructive
+                : selected
+                ? t.primary
+                : t.input,
+            t.borderWidth,
+          ),
         ),
         child: AnimatedScale(
           // The dot arrives by size alone, no bounce.
@@ -192,6 +209,7 @@ class MinimalRadio extends StatelessWidget {
         inMutuallyExclusiveGroup: true,
         focusNode: focusNode,
         autofocus: autofocus,
+        invalid: _mark == null && wrong,
         builder: (context, states) =>
             mark({...states, if (selected) WidgetState.selected}),
       ),
@@ -217,7 +235,8 @@ class MinimalRadio extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 
@@ -258,6 +277,8 @@ class MinimalRadioGroup<T> extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.focusNode,
+    this.errorText,
+    this.invalid = false,
   });
 
   /// The options, top to bottom.
@@ -292,9 +313,22 @@ class MinimalRadioGroup<T> extends StatelessWidget {
   /// round it, which a failed submit focuses; null keeps the options' own.
   final FocusNode? focusNode;
 
+  /// What is wrong, under the options in the destructive colour, as a
+  /// [MinimalFormField] prints it; every circle turns destructive and each
+  /// option is heard as invalid. Inside a [MinimalFormField], leave it null
+  /// and give the field the error.
+  final String? errorText;
+
+  /// Whether the choice is wrong with no message of its own (shadcn/ui's
+  /// `aria-invalid` on each item): the circles in the destructive colour,
+  /// each option heard as invalid.
+  final bool invalid;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
+    final wrong =
+        invalid || errorText != null || MinimalFieldErrorScope.of(context);
     final chosen = options.indexWhere((o) => o.value == value && o.enabled);
     final focused = chosen >= 0 ? chosen : options.indexWhere((o) => o.enabled);
     // Options that carry a description run taller than an option's least
@@ -320,7 +354,7 @@ class MinimalRadioGroup<T> extends StatelessWidget {
               children: rows,
             ),
           );
-    return Semantics(
+    final group = Semantics(
       container: true,
       label: semanticLabel,
       child: RadioGroup<T>(
@@ -343,10 +377,20 @@ class MinimalRadioGroup<T> extends StatelessWidget {
                 offered: onChanged != null,
                 disabled: !option.enabled,
                 style: style,
+                invalid: wrong,
               ),
           ]),
         ),
       ),
+    );
+    if (errorText == null) return group;
+    // The message under the options, as a form field prints it; the field
+    // keeps each option's own node.
+    return MinimalFormField(
+      errorText: errorText,
+      group: true,
+      enabled: onChanged != null,
+      child: group,
     );
   }
 
@@ -370,7 +414,9 @@ class MinimalRadioGroup<T> extends StatelessWidget {
           focusNode,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 
@@ -383,6 +429,7 @@ class _Option<T> extends StatefulWidget {
     required this.offered,
     required this.disabled,
     required this.style,
+    this.invalid = false,
   });
 
   final FocusNode? focusNode;
@@ -391,6 +438,7 @@ class _Option<T> extends StatefulWidget {
   final bool offered;
   final bool disabled;
   final MinimalStyle? style;
+  final bool invalid;
 
   @override
   State<_Option<T>> createState() => _OptionState<T>();
@@ -452,7 +500,11 @@ class _OptionState<T> extends State<_Option<T>> {
             Padding(
               padding: EdgeInsets.only(top: middle - mark / 2),
               child: ExcludeSemantics(
-                child: MinimalRadio.mark(selected: selected, style: style),
+                child: MinimalRadio.mark(
+                  selected: selected,
+                  style: style,
+                  invalid: widget.invalid,
+                ),
               ),
             ),
             // The checkbox rows' gap: a form's words start on one edge, 28 in.
@@ -533,7 +585,7 @@ class _OptionState<T> extends State<_Option<T>> {
                 final pressed = enabled && radio.downPosition != null;
                 final focused =
                     enabled && radio.states.contains(WidgetState.focused);
-                return MouseRegion(
+                final mouse = MouseRegion(
                   onEnter: (_) => setState(() => _hover = true),
                   onExit: (_) => setState(() => _hover = false),
                   // The whole option takes the press, its gaps too.
@@ -550,6 +602,7 @@ class _OptionState<T> extends State<_Option<T>> {
                       enabled: enabled,
                       pressed: pressed,
                       focused: focused,
+                      invalid: widget.invalid,
                       // The wash and the ring stand clear of the mark and the
                       // words.
                       outset: const EdgeInsetsDirectional.symmetric(
@@ -559,6 +612,13 @@ class _OptionState<T> extends State<_Option<T>> {
                     ),
                   ),
                 );
+                // Merged into the option's node: heard as invalid.
+                return widget.invalid
+                    ? Semantics(
+                        validationResult: SemanticsValidationResult.invalid,
+                        child: mouse,
+                      )
+                    : mouse;
               },
             ),
           ),

@@ -1,3 +1,18 @@
+## 5.1.0
+
+- Every part that takes a value can now show an error. This covers a select, a checkbox, a radio, a radio group, the
+  date, time and date-range pickers, a number field and a file upload, and matches how shadcn/ui marks a control
+  `aria-invalid`. Set `invalid` and the part draws its border in the destructive colour (a select's rule, the
+  square or circle of a checkbox or radio) and its focus ring too, and a screen reader hears it as invalid. Set
+  `errorText` and the part also prints the message under itself, as a form field does. A checkbox and a bare radio
+  take only `invalid`.
+- These parts now show the error of the form field around them, as the text fields already did. That form field can be
+  a `MinimalFormField` or any field built on ui_core's `RawInputDecorator`.
+- The date pickers keep the destructive colour when they get keyboard focus. Before, the ring's colour replaced it.
+- In a code that is wrong, the box for the next figure keeps the destructive colour, as a focused text field does.
+  Before, it turned to the ring's colour.
+- `MinimalPressable` and `MinimalPressFeedback` take `invalid`, for a part of your own built on them.
+
 ## 5.0.1
 
 - Controls answer the pointer as shadcn/ui's do. A bare or a bordered button, a chip, a toggle, a navigation item, a
