@@ -297,8 +297,9 @@ List<({int series, int index, Rect rect})> _bars(
   final band = d.x as RawBandScale;
   final n = math.max(1, d.series.length);
   final inner = n > 1 ? 4.0 : 0.0;
+  // Carbon Charts' bars stand at most 16 px wide, however wide their band.
   final w = math.min(
-    56.0,
+    16.0,
     math.max(2.0, (band.bandwidth - inner * (n - 1)) / n),
   );
   final group = w * n + inner * (n - 1);
