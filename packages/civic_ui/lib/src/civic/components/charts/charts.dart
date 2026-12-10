@@ -689,7 +689,7 @@ class _CartesianPainter extends CustomPainter {
       Offset(plot.right, zero),
       Paint()
         ..color = t.textPrimary
-        ..strokeWidth = 1,
+        ..strokeWidth = 2,
     );
     _labelsAlong(canvas, plot);
     if (kind == _Kind.bar) {
@@ -870,7 +870,11 @@ class _CartesianPainter extends CustomPainter {
           _missing(canvas, _bar(s, i, 0, zero), zero);
           continue;
         }
-        final box = _bar(s, i, y, zero);
+        // Nought a 2 px stub on the base line, told from a value missing.
+        final bar = _bar(s, i, y, zero);
+        final box = bar.height >= 2
+            ? bar
+            : Rect.fromLTRB(bar.left, zero - 2, bar.right, zero);
         civicFillHatched(
           canvas,
           Path()..addRect(box),
@@ -973,9 +977,18 @@ class _CartesianPainter extends CustomPainter {
       final y = data.points[index].y;
       lines.add(('${data.label}: ${y == null ? missing : say(y)}', looks[s]));
       if (y == null) continue;
+      final bar = _bar(s, index, y, chart.y.map(0));
       final at = kind == _Kind.bar
-          ? _bar(s, index, y, chart.y.map(0)).topCenter
+          ? bar.topCenter
           : Offset(chart.x.map(index.toDouble()), chart.y.map(y));
+      // A picked bar's cap: a 4 px rule in ink across its top, as a
+      // printed chart marks the figure it reads out.
+      if (kind == _Kind.bar && y >= 0) {
+        canvas.drawRect(
+          Rect.fromLTRB(bar.left, bar.top - 4, bar.right, bar.top),
+          Paint()..color = t.textPrimary,
+        );
+      }
       anchorY = math.min(anchorY, at.dy);
       if (kind != _Kind.bar) {
         civicMark(canvas, at, 6, looks[s].mark, looks[s].color, t.background);
