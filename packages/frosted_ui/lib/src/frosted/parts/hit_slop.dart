@@ -59,12 +59,13 @@ class FrostedHitSlop extends StatelessWidget {
 }
 
 /// A field's [well] at least the tap target tall
-/// (`FrostedBreakpoints.hitTargetOf`; Frosted's targets are 40 for a finger
-/// and a pointer): at the compact density, where the theme's medium height
-/// is 36, a text field's well stands 40. The well itself grows, not a band
-/// round it as round a button's face: a band merges what the field holds (a
-/// password's Show button, a search's Clear) into the field's one node, out
-/// of a screen reader's reach. Plumbing of the components.
+/// (`FrostedBreakpoints.hitTargetOf`): under a finger (40) at the compact
+/// density, where the theme's medium height is 36, a text field's well
+/// stands 40; under a pointer the face is the target there, so it draws 36
+/// beside a 36 button. The well itself grows, not a band round it as round a
+/// button's face: a band merges what the field holds (a password's Show
+/// button, a search's Clear) into the field's one node, out of a screen
+/// reader's reach. Plumbing of the components.
 Widget frostedFieldFloor(BuildContext context, Widget well) => ConstrainedBox(
   constraints: BoxConstraints(
     minHeight: FrostedBreakpoints.hitTargetOf(context),
@@ -448,7 +449,7 @@ class FrostedTouchTargets extends StatelessWidget {
   Widget build(BuildContext context) => RawTapTargetScope(
     targets:
         (RawTapTargets.maybeOf(context) ??
-                FrostedTheme.maybeOf(context)?.tapTargets ??
+                FrostedTheme.maybeOf(context)?.tapTargetsAtDensity ??
                 FrostedThemeData.defaultTapTargets)
             .copyWith(input: RawInput.touch),
     child: child,

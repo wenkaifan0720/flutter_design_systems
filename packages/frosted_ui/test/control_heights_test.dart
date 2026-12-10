@@ -212,15 +212,16 @@ void main() {
           _ladder(28, 40, 44),
           null,
         ),
-        // A text field's well never stands under the tap target (Frosted's:
-        // 40 for a finger and a pointer): a band round it would merge the
-        // controls it holds into its node. The pressable parts keep their
-        // faces and stand in a 40 target.
+        // At the compact density a pointer's target is the face: every
+        // medium control draws 36, the fields too.
         'compact (a desktop)': (
           FrostedThemeData(density: FrostedDensity.compact),
-          {..._ladder(24, 36, 40), 'text field': 40},
+          _ladder(24, 36, 40, row: 0),
           TargetPlatform.macOS,
         ),
+        // A finger's target stays 40: a text field's well never stands under
+        // it (a band round it would merge the controls it holds into its
+        // node); the pressable parts keep their faces in a 40 target.
         'compact (a phone)': (
           FrostedThemeData(density: FrostedDensity.compact),
           {..._ladder(24, 36, 40), 'text field': 40},
@@ -253,6 +254,82 @@ void main() {
       }
     });
   }
+
+  testWidgets(
+    'at compact on a desktop a text field and a button share a top and a foot',
+    (t) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        await t.pumpWidget(
+          FrostedApp(
+            debugShowCheckedModeBanner: false,
+            theme: FrostedThemeData(density: FrostedDensity.compact),
+            home: FrostedScaffold(
+              scroll: false,
+              body: Center(
+                child: SizedBox(
+                  width: 420,
+                  child: Row(
+                    spacing: 8,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Expanded(
+                        child: FrostedTextField(
+                          labelText: 'Find',
+                          hintText: 'Search books',
+                        ),
+                      ),
+                      FrostedButton(onPressed: () {}, child: const Text('Add')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final field = t.getRect(
+          find
+              .descendant(
+                of: find.byType(FrostedTextField),
+                matching: find.byType(FrostedGlass),
+              )
+              .first,
+        );
+        final button = t.getRect(
+          find
+              .descendant(
+                of: find.byType(FrostedButton),
+                matching: find.byType(FrostedGlass),
+              )
+              .first,
+        );
+        expect(field.height, 36);
+        expect(field.top, closeTo(button.top, .01));
+        expect(field.bottom, closeTo(button.bottom, .01));
+        expect(
+          FrostedThemeData(density: FrostedDensity.compact)
+              .tapTargetsAtDensity
+              .pointer,
+          const Size.square(24),
+        );
+        expect(
+          FrostedThemeData(density: FrostedDensity.compact)
+              .tapTargetsAtDensity
+              .touch,
+          const Size.square(40),
+        );
+        expect(
+          FrostedThemeData(density: FrostedDensity.standard)
+              .tapTargetsAtDensity
+              .pointer,
+          const Size.square(40),
+        );
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    },
+  );
 
   test('the scale moves 4 a density step and eases', () {
     const look = FrostedControlHeights.look;

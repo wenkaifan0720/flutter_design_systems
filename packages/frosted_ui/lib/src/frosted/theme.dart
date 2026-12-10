@@ -408,7 +408,7 @@ abstract final class FrostedBreakpoints {
           .shortestSide;
 
   static RawTapTargets _targetsOf(BuildContext context) =>
-      FrostedTheme.maybeOf(context)?.tapTargets ??
+      FrostedTheme.maybeOf(context)?.tapTargetsAtDensity ??
       FrostedThemeData.defaultTapTargets;
 
   /// The sidebar's width on the desktop.
@@ -3446,15 +3446,32 @@ class FrostedThemeData with Diagnosticable {
   final FrostedMotion motion;
 
   /// The least area a tap reaches, for a finger and for a pointer, that the
-  /// theme declares round the app (a `RawTapTargetScope`); an app's own
-  /// scope wins. Frosted's: 40 for both.
+  /// theme declares round the app (a `RawTapTargetScope`, as
+  /// [tapTargetsAtDensity] reads them); an app's own scope wins. Frosted's:
+  /// 40 for both, a pointer's the part's face at the compact density.
   final RawTapTargets tapTargets;
 
   /// Frosted's minimums: 40 for a finger and for a pointer (a mouse or a
-  /// trackpad), as Material's desktop density keeps its targets 40.
+  /// trackpad). At the compact density (a desktop's by default) a pointer's
+  /// target is the part's face, never under 24 ([tapTargetsAtDensity]).
   static const RawTapTargets defaultTapTargets = RawTapTargets(
     pointer: Size.square(40),
   );
+
+  /// The targets in force: [tapTargets] as given, but Frosted's own
+  /// ([defaultTapTargets]) at the compact [density] or a denser one take a
+  /// pointer's target at 24, so a part's face is its target there, as
+  /// Material's desktop shrink-wraps its targets: a 36 button and a 36 field
+  /// share a top and a foot. A finger's stays 40 at every density.
+  ///
+  /// ```dart
+  /// FrostedThemeData(density: FrostedDensity.compact).tapTargetsAtDensity.pointer // Size(24, 24)
+  /// ```
+  RawTapTargets get tapTargetsAtDensity =>
+      tapTargets == defaultTapTargets &&
+          density.vertical <= FrostedDensity.compact.vertical
+      ? tapTargets.copyWith(pointer: RawTapTargets.fallback.pointer)
+      : tapTargets;
 
   /// An app's own tokens on the theme, one of each type ([extension]).
   final RawThemeExtensions extensions;
@@ -6068,7 +6085,10 @@ class _FrostedInstall extends StatelessWidget {
     var under = child;
     // Frosted's floors, unless the app declared its own.
     if (RawTapTargets.maybeOf(context) == null) {
-      under = RawTapTargetScope(targets: data.tapTargets, child: under);
+      under = RawTapTargetScope(
+        targets: data.tapTargetsAtDensity,
+        child: under,
+      );
     }
     // The theme's faces, so every label centres its capitals by its own
     // face's cap height (ui_core's RawCapCenter); an app's scope below wins.
