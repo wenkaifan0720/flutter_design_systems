@@ -161,7 +161,12 @@ class KeycapStat extends StatelessWidget {
                     children: [
                       _TrendMark(up: d.trend == RawStatTrend.up, color: tone),
                       const SizedBox(width: 4.0),
-                      Text(signed, style: type.figure.copyWith(color: tone)),
+                      Flexible(
+                        child: Text(
+                          signed,
+                          style: type.figure.copyWith(color: tone),
+                        ),
+                      ),
                     ],
                   ),
                 if (note != null) Text(note, style: type.secondary),

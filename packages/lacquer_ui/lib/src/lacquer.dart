@@ -6,6 +6,7 @@ export 'lacquer/actions.dart';
 export 'lacquer/app.dart';
 export 'lacquer/button.dart' hide LacquerLabel;
 export 'lacquer/charts.dart' hide lacquerSeriesColor;
+export 'lacquer/stat_message.dart';
 export 'lacquer/choices.dart'
     hide
         LacquerCheckIndicator,
