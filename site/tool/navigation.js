@@ -1,6 +1,48 @@
 const page = document.body.dataset;
 const params = new URLSearchParams(location.search);
 
+// Screen reader mode. A preview, like any Flutter web app, builds no accessibility tree until a screen reader asks for
+// one with Flutter's own "Enable accessibility" button, so a click or a touch reaches it as it reaches an app. This
+// mode asks every preview and Stint for the tree up front (?a11y=1 in each frame's address). The choice stays in the
+// page's address and in every link to another page of the site.
+let readerMode = params.get('a11y') === '1';
+const siteRoot = new URL(page.root || './', location.href);
+const readerButton = document.querySelector('.reader-mode');
+
+// [url] with the reader mode's ?a11y=1, or without it.
+function withReaderMode(url) {
+  const target = new URL(url, location.href);
+  if (readerMode) target.searchParams.set('a11y', '1');
+  else target.searchParams.delete('a11y');
+  return target;
+}
+
+function carryReaderMode(link) {
+  if (!link.getAttribute('href') || link.getAttribute('href').startsWith('#')) return;
+  const target = new URL(link.href);
+  if (target.origin !== location.origin || !target.pathname.startsWith(siteRoot.pathname)) return;
+  const next = withReaderMode(target).href;
+  if (link.href !== next) link.href = next;
+}
+
+function setReaderMode(on) {
+  readerMode = on;
+  readerButton?.setAttribute('aria-pressed', on);
+  history.replaceState(null, '', withReaderMode(location.href));
+  for (const link of document.querySelectorAll('a[href]')) carryReaderMode(link);
+  document.dispatchEvent(new CustomEvent('reader-mode'));
+}
+
+readerButton?.setAttribute('aria-pressed', readerMode);
+readerButton?.addEventListener('click', () => setReaderMode(!readerMode));
+// Links a page writes later (a look's pages, Stint's) take the mode as they are followed or copied.
+for (const type of ['click', 'auxclick', 'contextmenu']) {
+  document.addEventListener(type, event => {
+    const link = event.target.closest?.('a[href]');
+    if (link) carryReaderMode(link);
+  }, true);
+}
+
 function selectedLook(ids, fallback) {
   let stored;
   try { stored = localStorage.getItem('flutter-design-systems.look'); } catch {}
@@ -20,8 +62,10 @@ function setLook(id, settings = {}, updateAddress = true) {
       if (address.searchParams.has(key)) target.searchParams.set(key, address.searchParams.get(key));
     }
     link.href = target;
+    carryReaderMode(link);
   }
 }
+for (const link of document.querySelectorAll('a[href]')) carryReaderMode(link);
 if (page.fixedLook) {
   setLook(page.fixedLook, {}, false);
   const directory = document.querySelector('#look-directory');
@@ -29,7 +73,7 @@ if (page.fixedLook) {
     const target = new URL('../' + directory.value + '/', location.href);
     const brightness = new URL(location.href).searchParams.get('brightness');
     if (brightness) target.searchParams.set('brightness', brightness);
-    location.assign(target);
+    location.assign(withReaderMode(target));
   });
 }
 else if (page.page === 'home') {
