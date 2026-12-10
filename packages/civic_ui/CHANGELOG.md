@@ -1,3 +1,20 @@
+## 5.1.0
+
+- Every part that takes input shows an error: in a field an app builds on ui_core's `RawInputDecorator`, a part in
+  error draws its error border itself, as a GOV.UK input in a form group in error does (text, password, search,
+  select, combobox, multi-select, date input and range, time input, number, code, colour picker and file upload), and
+  its control says it is invalid. A radio group in such a field stands on the error rule.
+- A `CivicFieldset`'s error stops at the fieldset, as on GOV.UK: the group stands on the error rule, a date input inside
+  marks only the boxes its own `errorParts` name, and checkboxes and radios keep their plain marks.
+- Each radio of a group in error says it is invalid, and the rule between a text field's prefix or suffix and its words
+  turns red with the rest of its edge.
+- A selectable table row greys while a finger holds it, as a list row does. Popup option rows, menu rows, list rows
+  and swipe rows lean to the floating hairline by night, so their wash shows on a dark panel.
+- After a tap on the web, the file upload's button returns to rest; it kept its hover tint.
+- The file upload keeps the keyboard's focus as its error comes.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.1
 
 - A pagination's page number answers a mouse pointer as a link does: its line thickens and its colour deepens, and a

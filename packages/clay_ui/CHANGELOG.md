@@ -1,3 +1,17 @@
+## 5.1.0
+
+- Every part that takes input shows an error: a part inside a `ClayFormField` in error draws the danger rim and says it
+  is invalid (text field, password, text area, search, select, combobox, multi-select, date and date-range pickers,
+  time picker, checkbox and radio). New `errorText` on `ClayNumberField`, `ClayTimePicker` and `ClayFileDrop` shows
+  the message under the part, as a text field does.
+- Focused in error, an entry keeps a 2 px danger side and draws its rust focus ring inset round it; before, the pink
+  ring stood in for focus. A checkbox or radio keeps its focus ring inside the danger edge, and an app's error side no
+  longer hides the focus ring of a focused part.
+- By night, a field's dent under a pointer and a pressed part's well read as strongly as by day: their lit lip catches
+  more light by night. By day nothing changes.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.1
 
 - The pointer and a press now show plainly on a flat part: a place of the navigation bar, rail or side navigation, a

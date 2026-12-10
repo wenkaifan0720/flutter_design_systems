@@ -1,7 +1,7 @@
 name: carbon_ui
 description: >-
   An independent Flutter implementation of IBM's Carbon Design System: Carbon's four themes, layers, IBM Plex type, icons, sizes, focus and components.
-version: 5.0.1
+version: 5.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/carbon/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/carbon_ui

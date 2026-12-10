@@ -1,3 +1,17 @@
+## 5.1.0
+
+- The select in error takes the danger rim and prints its message in the danger tone, as every other Comic field does.
+  It showed the error as grey help.
+- Every part that takes input shows an error: a part inside a `ComicFormField` in error draws it (the number field's
+  trough, each radio's ring and the date pickers' rules take the danger tone). New `errorText` on `ComicNumberField`,
+  `ComicRadioGroup`, `ComicDatePicker`, `ComicDateRangePicker`, `ComicTimePicker` and `ComicCombobox` shows the
+  message under the part.
+- The textbox itself says it is invalid (text field, password, text area, input group, multi-select, combobox), not
+  only a wrapper round it, and so does the file upload's choose key.
+- A checkbox, a select or a time picker keeps the keyboard's focus as an error comes.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.2
 
 - The pointer shows on newsprint. A part under it takes an even tint in its letters' ink, twice as deep as before, and

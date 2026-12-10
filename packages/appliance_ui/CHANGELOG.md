@@ -1,3 +1,18 @@
+## 5.1.0
+
+- Every part that takes input shows an error: a part in a field in error draws the red rim its text field takes
+  (text, password, search and group wells, the select, date, date-range, combobox and tag keys, the stepper's and time
+  picker's windows, the checkbox, each radio and the drop zone), and its control says it is invalid to a screen reader.
+  New, all optional: `ApplianceCheckbox.isError`, and `errorText` on `ApplianceStepper`, `ApplianceTimePicker`,
+  `ApplianceRadioGroup` and `ApplianceDropZone`, shown under the part beside the red lamp. `applianceFieldFrame`
+  takes `stretch: false` for a control of its own size.
+- Focused in error, a field keeps its red rim and catches the warm focus light just outside it, as wide as a plain
+  field's; before, the light turned red and the focus was hard to find.
+- An error message reads at 4.5:1 or better: it takes the danger hue at the signal text's tone (5:1 on the housing by
+  day, lighter by night). The lamp keeps the danger red.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.1
 
 - A tab or a segment the keyboard's focus is on lights its bezel whether it is the chosen one or not, and a fader's

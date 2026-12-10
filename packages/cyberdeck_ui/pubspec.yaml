@@ -1,7 +1,7 @@
 name: cyberdeck_ui
 description: >-
   Flutter controls cut like a cyberdeck: flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, night first, in its palette or yours.
-version: 5.0.2
+version: 5.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/cyberdeck/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/cyberdeck_ui

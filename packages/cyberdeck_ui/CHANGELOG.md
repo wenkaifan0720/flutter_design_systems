@@ -1,3 +1,21 @@
+## 5.1.0
+
+- The select, the date and date-range pickers, the input group, the number field and the time picker close their well
+  with the hatched "!" tab in error, as the text field always has.
+- Every part that takes input shows an error: a part inside a `CyberdeckFormField` in error takes the danger rim and
+  tab, the checkbox and each radio the danger rim, the file upload a danger dashed edge. New `errorText` on
+  `CyberdeckNumberField`, `CyberdeckRadioGroup`, `CyberdeckTimePicker`, `CyberdeckDateRangePicker`,
+  `CyberdeckFileUpload`, `CyberdeckCombobox` and `CyberdeckTagInput` shows the message under the part.
+- The node the keyboard reaches says it is invalid: the textbox of a text field, password field, text area or input
+  group, the select's and the date pickers' button, each radio and the file upload's choose button.
+- Focus pips keep the focus colour in error, so focus reads against the danger rim, and every part keeps its focus as
+  an error comes.
+- Held under a finger, a breadcrumb link takes the text's ink, a page chip its press wash, and the disclosure header and
+  tree rows a deeper wash. Under the pointer or held, a page chip and the split button's menu half show by night as
+  by day.
+- On ui_core 3.4.0: a part reads the error of the form field round it, and a field in error is announced as invalid
+  (aria-invalid on the web).
+
 ## 5.0.2
 
 - A select's field, a date's and a date range's field, a calendar's day, a page's dot, a number field's steppers, a
