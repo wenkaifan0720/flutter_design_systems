@@ -244,7 +244,8 @@ class MinimalSparkline extends StatelessWidget {
   /// Its height; null takes the style's size, else 40.
   final double? height;
 
-  /// Null takes the style's `foreground`, else the accent.
+  /// Null takes the style's `foreground`, else the text colour: Minimal's
+  /// charts are monochrome, the accent left for what is acted on.
   final Color? color;
 
   /// The line's style, over `components.sparkline`: `foreground` the line's
@@ -277,7 +278,7 @@ class MinimalSparkline extends StatelessWidget {
       child: CustomPaint(
         painter: _SparklinePainter(
           data,
-          color ?? so.foregroundColor ?? t.primary,
+          color ?? so.foregroundColor ?? t.foreground,
           area: area,
           endDot: endDot,
           rtl: Directionality.of(context) == TextDirection.rtl,

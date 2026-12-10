@@ -52,22 +52,25 @@ class MinimalChartSlice {
   final Color? color;
 }
 
-/// The colours a chart gives its series in order: the accent first, then
-/// the text colour, then a grey and the tones — so one series is the accent and a
-/// second reads against it in either mode.
+/// The colours a chart gives its series in order: the look's inks from the
+/// text colour down, then the tones. A chart is an instrument in Minimal's
+/// monochrome; the accent stays for what is acted on, so no series wears it
+/// unless it is given it.
 ///
-/// In light mode the grey is the faint text colour. In dark mode the text colour is softened a fifth
-/// toward the background and the grey is the quiet text colour: a slice of the full
-/// colour glares on the dark background, and one of the faint text colour all but sinks
-/// into it.
+/// In light mode the inks are the text colour, the quiet and the faint text
+/// colours. In dark mode the text colour is softened a fifth toward the
+/// background and the third ink is the text colour at half over the card: a
+/// slice of the full colour glares on the dark background, and one of the faint
+/// text colour all but sinks into it.
 List<Color> minimalChartPalette(MinimalThemeData t) => [
-  t.primary,
   if (t.isLightAppearance) ...[
     t.foreground,
+    t.mutedForeground,
     t.textTertiary,
   ] else ...[
     Color.alphaBlend(t.foreground.withValues(alpha: 0.8), t.card),
     t.mutedForeground,
+    Color.alphaBlend(t.foreground.withValues(alpha: 0.5), t.card),
   ],
   t.success,
   t.warning,
@@ -91,11 +94,16 @@ double _nice(double rough) {
 
 /// The scale a plot of [series] runs on: its lowest and highest rule and
 /// the step between them. [series] holds at least one value.
-({double bottom, double top, double step}) _scaleOf(List<List<double>> series) {
+// A line reads its values' own range, as Material's does; an area stands on
+// zero, its fill meaning the whole of each value.
+({double bottom, double top, double step}) _scaleOf(
+  List<List<double>> series, {
+  bool fromZero = true,
+}) {
   final all = [for (final s in series) ...s];
   var lo = all.reduce(math.min);
   var hi = all.reduce(math.max);
-  if (lo > 0) lo = 0;
+  if (fromZero && lo > 0) lo = 0;
   if (hi == lo) hi = lo + 1;
   final step = _nice((hi - lo) / 4);
   return (
@@ -109,7 +117,8 @@ double _nice(double rough) {
 /// plans against each other: 1.6 px lines with round joins on a plot of
 /// hairline rules, the values' scale in mono down its start edge and
 /// [labels] in mono under it, a legend over it when there is more than one
-/// series. The first series takes the accent.
+/// series. The first series takes the text colour, the next the quieter
+/// inks: no series wears the accent unless given it.
 ///
 /// The readout follows the pointer, a finger dragged across it, or the
 /// arrow keys once the chart has focus: a hairline down the nearest label,
@@ -379,7 +388,9 @@ class _SeriesChartState extends State<_SeriesChart> {
   /// figure needs (never less than [_axis]), at the end edge half the
   /// widest label, so the last label stands centred on its own point.
   ({double axis, double end}) _gutters(TextStyle figure, TextScaler scaler) {
-    final scale = _scaleOf([for (final s in widget.series) s.values]);
+    final scale = _scaleOf([
+      for (final s in widget.series) s.values,
+    ], fromZero: widget.area);
     final widest = RawScaleTick.widestLabel(
       [
         for (
@@ -896,7 +907,7 @@ class _SeriesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final (:bottom, :top, :step) = _scaleOf(series);
+    final (:bottom, :top, :step) = _scaleOf(series, fromZero: area);
     final plotH = size.height - head - strip;
     final plotW = size.width - axis - end;
     final foot = head + plotH;
