@@ -23,6 +23,7 @@ export 'fluent2_design/components/card/card.dart';
 export 'fluent2_design/components/charts/charts.dart';
 export 'fluent2_design/components/charts/series_charts.dart';
 export 'fluent2_design/components/checkbox/checkbox.dart';
+export 'fluent2_design/components/checkbox/checkbox_group.dart';
 export 'fluent2_design/components/collections.dart';
 export 'fluent2_design/components/composer/composer.dart';
 export 'fluent2_design/components/date/date_picker.dart';

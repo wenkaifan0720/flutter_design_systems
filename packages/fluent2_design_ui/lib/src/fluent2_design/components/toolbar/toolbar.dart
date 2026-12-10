@@ -117,9 +117,16 @@ class Fluent2ToolbarItem {
 /// Fluent 2's Toolbar: a row of subtle commands (icon buttons, toggles
 /// that stay pressed, labelled buttons) in groups split by its dividers,
 /// 4 over and under it and 8 at its sides. When the row runs out of space
-/// its last commands fold into the more button at its end, which opens a
+/// (measured at the commands' own size, so larger text folds sooner) its
+/// last commands fold into the more button at its end, which opens a
 /// [Fluent2Menu] of them (a toggle a checkable item). [vertical] stacks it
-/// in a column. 44 tall on a phone. Read as a toolbar of buttons.
+/// in a column. 44 tall on a phone.
+///
+/// The toolbar is one Tab stop: Tab enters on the command last used, else
+/// the first, and the next Tab leaves. Left and Right (Up and Down when
+/// [vertical]) move between the commands, round the ends, mirrored right to
+/// left; Home and End go to the first and the last; commands that are off
+/// are passed over. Read as a group named [semanticLabel].
 ///
 /// ```dart
 /// Fluent2Toolbar(items: [Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.add), label: 'New', onPressed: create), const Fluent2ToolbarItem.divider(), Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.share), label: 'Share', onPressed: share)])
@@ -164,35 +171,6 @@ class Fluent2Toolbar extends StatelessWidget {
     return EdgeInsets.symmetric(horizontal: side, vertical: over);
   }
 
-  /// The width [item] takes in the row at [scaler]; a command is at least
-  /// [least] wide (under a finger its target, the base).
-  double _widthOf(
-    Fluent2ToolbarItem item,
-    Fluent2ThemeData t,
-    TextScaler scaler,
-    TextDirection direction,
-    double least,
-  ) {
-    final m = Fluent2ButtonMetrics.of(_buttonSize);
-    if (item._isDivider) return 25;
-    if (!item.showLabel) return math.max(m.height, least);
-    final painter = TextPainter(
-      text: TextSpan(
-        text: item.label,
-        style: Fluent2ButtonMetrics.typeOf(t, _buttonSize),
-      ),
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final w = math.max(
-      math.max(m.minWidth, least),
-      painter.width + 2 * m.side + m.glyph + m.gap + 1,
-    );
-    painter.dispose();
-    return w;
-  }
-
   Widget _part(Fluent2ToolbarItem item) =>
       _toolbarPart(item, vertical: vertical);
 
@@ -213,18 +191,16 @@ class Fluent2Toolbar extends StatelessWidget {
   );
 
   Widget _buildPart(BuildContext context) {
-    final t = context.fluent2Theme;
     final wide = Fluent2Layout.isWide(context);
     final touch = Fluent2Layout.padded(context);
     final floor = Fluent2Layout.hitTargetOf(context);
-    final least = touch ? floor : 0.0;
     final padding = _padding(wide, touch, floor);
     final label = semanticLabel ?? Fluent2Localizations.of(context).toolbar;
+    // One Tab stop; the arrows, Home and End move between the commands.
     if (vertical) {
-      return Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: label,
+      return RawToolbar(
+        orientation: Axis.vertical,
+        semanticLabel: label,
         child: Padding(
           padding: EdgeInsets.all(padding.top),
           child: Column(
@@ -234,51 +210,21 @@ class Fluent2Toolbar extends StatelessWidget {
         ),
       );
     }
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final room = box.maxWidth - padding.horizontal;
-        final widths = [
-          for (final item in items) _widthOf(item, t, scaler, direction, least),
-        ];
-        var shown = items.length;
-        if (room.isFinite &&
-            widths.fold<double>(0, (s, w) => s + w) > room + 0.5) {
-          final more = math.max(
-            Fluent2ButtonMetrics.of(_buttonSize).height,
-            least,
-          );
-          var used = more;
-          shown = 0;
-          for (final w in widths) {
-            if (used + w > room) break;
-            used += w;
-            shown += 1;
-          }
-          // A divider never ends the row before the more button.
-          while (shown > 0 && items[shown - 1]._isDivider) {
-            shown -= 1;
-          }
-        }
-        final folded = items.skip(shown).toList();
-        return Semantics(
-          container: true,
-          explicitChildNodes: true,
-          label: label,
-          child: Padding(
-            padding: padding,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final item in items.take(shown)) _part(item),
-                if (shown < items.length)
-                  _More(items: folded, size: _buttonSize),
-              ],
-            ),
+    // The commands that don't fit, measured at their own size (so at any
+    // text size), fold into the more button at the row's end.
+    return RawToolbar(
+      semanticLabel: label,
+      child: Padding(
+        padding: padding,
+        child: RawToolbarOverflow(
+          isSeparator: (i) => items[i]._isDivider,
+          overflowBuilder: (context, hidden) => _More(
+            items: [for (final i in hidden) items[i]],
+            size: _buttonSize,
           ),
-        );
-      },
+          children: [for (final item in items) _part(item)],
+        ),
+      ),
     );
   }
 
@@ -895,37 +841,42 @@ class _More extends StatelessWidget {
       const Fluent2Icon(Fluent2Icons.moreHorizontal),
       semanticLabel: RawWidgetsLocalizations.of(anchor).moreButtonTooltip,
       size: size,
-      onPressed: () async {
-        final menu = <Fluent2MenuItem<int>>[];
-        var divider = false;
-        for (final (i, item) in items.indexed) {
-          if (item._isDivider) {
-            divider = menu.isNotEmpty;
-            continue;
-          }
-          final toggle = item._kind == _ToolbarKind.toggle;
-          menu.add(
-            Fluent2MenuItem(
-              i,
-              item.label!,
-              labelWidget: item.labelWidget,
-              icon: item.icon,
-              checked: toggle ? item.checked : null,
-              divider: divider,
-              enabled: toggle ? item.onChanged != null : item.onPressed != null,
-            ),
-          );
-          divider = false;
-        }
-        final picked = await Fluent2Menu.show<int>(anchor, items: menu);
-        if (picked == null) return;
-        final item = items[picked];
-        if (item._kind == _ToolbarKind.toggle) {
-          item.onChanged?.call(!item.checked);
-        } else {
-          item.onPressed?.call();
-        }
-      },
+      // Built while nothing is folded too (the row measures it), out of use.
+      onPressed: items.isEmpty
+          ? null
+          : () async {
+              final menu = <Fluent2MenuItem<int>>[];
+              var divider = false;
+              for (final (i, item) in items.indexed) {
+                if (item._isDivider) {
+                  divider = menu.isNotEmpty;
+                  continue;
+                }
+                final toggle = item._kind == _ToolbarKind.toggle;
+                menu.add(
+                  Fluent2MenuItem(
+                    i,
+                    item.label!,
+                    labelWidget: item.labelWidget,
+                    icon: item.icon,
+                    checked: toggle ? item.checked : null,
+                    divider: divider,
+                    enabled: toggle
+                        ? item.onChanged != null
+                        : item.onPressed != null,
+                  ),
+                );
+                divider = false;
+              }
+              final picked = await Fluent2Menu.show<int>(anchor, items: menu);
+              if (picked == null) return;
+              final item = items[picked];
+              if (item._kind == _ToolbarKind.toggle) {
+                item.onChanged?.call(!item.checked);
+              } else {
+                item.onPressed?.call();
+              }
+            },
     ),
   );
 }
