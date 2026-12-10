@@ -44,23 +44,54 @@ class KeycapChartSeries {
   int get hashCode => Object.hash(label, Object.hashAll(values), color);
 }
 
-/// The series colours in order: the accent colour, then colours that stay apart from
-/// it and each other, each clear on the well.
-List<Color> _inks(KeycapColors c) => c.brightness == Brightness.light
-    ? [
-        c.accentText,
-        const Color(0xFF0F5C66),
-        const Color(0xFF6A2C7C),
-        const Color(0xFF7A4A0C),
-        c.textMuted,
-      ]
-    : [
-        c.accentText,
-        const Color(0xFF6CC8C6),
-        const Color(0xFFD6A4E6),
-        const Color(0xFFE2B465),
-        c.textMuted,
-      ];
+/// The series' printing colours in order, each the colourway's own and clear
+/// on the well: the accent's text, the legends' ink, then the muted ink and the
+/// two signal inks.
+List<Color> _inks(KeycapColors c) => [
+  c.accentText,
+  c.text,
+  c.textMuted,
+  c.success,
+  c.dangerText,
+];
+
+/// The cap a series' marks are moulded in: the first series an accent key,
+/// the rest (or a series given its own colour) moulded in their ink (the
+/// legends' ink a black key by day and a white one by night), each clear on
+/// the well.
+KeycapCapColors _capOf(KeycapColors c, int index, Color? given) {
+  if (given == null && index == 0) return c.accent;
+  final ink = given ?? _inks(c)[index % _inks(c).length];
+  return KeycapCapColors.moulded(ink, legend: c.background, shade: c.shadow);
+}
+
+/// A key of [cap] in [theme]: at rest, or latched part way down when it is
+/// the point read out, lit from under by the theme's backlight.
+KeycapCapDecoration _keyFace(
+  KeycapThemeData theme,
+  KeycapCapColors cap, {
+  required bool picked,
+}) {
+  final face = keycapKeyDecoration(
+    theme,
+    KeycapKind.accent,
+    const <WidgetState>{},
+    latched: picked,
+    corner: RawCorner.extraSmall,
+  );
+  return face.copyWith(
+    top: cap.top,
+    wall: cap.wall,
+    front: cap.front,
+    back: cap.back,
+    backlight: picked ? face.backlight : face.backlight.withValues(alpha: 0),
+  );
+}
+
+/// The walls of a key standing in [rect]: a key's at the size of its
+/// shorter side, no taller than a control's.
+KeycapWalls _wallsFor(KeycapThemeData theme, Rect rect) =>
+    theme.profile.walls(math.min(36, rect.shortestSide));
 
 /// How a chart writes its figures when the app gives no text for them: in
 /// the reader's digits (Arabic's Arabic-Indic, German's decimal comma), a
@@ -244,9 +275,22 @@ class _SeriesChartState extends State<_SeriesChart> {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final inks = _inks(c);
+    final caps = [
+      for (final (i, s) in widget.series.indexed)
+        widget.mark == _Mark.bar
+            ? _capOf(c, i, s.color)
+            : KeycapCapColors.moulded(
+                s.color ?? inks[i % inks.length],
+                legend: c.background,
+                shade: c.shadow,
+              ),
+    ];
+    // A bar is a key, said by its top's plastic; a line is printed in its ink.
     final colours = [
       for (final (i, s) in widget.series.indexed)
-        s.color ?? inks[i % inks.length],
+        widget.mark == _Mark.bar
+            ? caps[i].top
+            : s.color ?? inks[i % inks.length],
     ];
     final empty = widget.empty ?? Text(words.noResultsLabel);
     final emptyLabel = keycapTextOf(empty);
@@ -301,6 +345,8 @@ class _SeriesChartState extends State<_SeriesChart> {
       xAxis: widget.mark == _Mark.bar
           ? RawChartXAxis.band
           : RawChartXAxis.linear,
+      // A line reads its values' own range; bars and areas stand on zero.
+      yIncludesZero: widget.mark != _Mark.line,
       categories: widget.labels,
       formatX: (x) {
         final i = x.round();
@@ -308,7 +354,11 @@ class _SeriesChartState extends State<_SeriesChart> {
       },
       formatY: widget.valueText,
       valueFormat: _figures,
-      tickCount: 4,
+      // As many rules as the figures fit at the reader's text size.
+      tickCount: math.max(
+        2,
+        math.min(4, (widget.height / (line * 2.4)).floor()),
+      ),
       // The scale's figures stand beside the plot, as wide as the widest.
       yLabelGutter: (ticks) => math.max(
         32 * factor,
@@ -324,6 +374,9 @@ class _SeriesChartState extends State<_SeriesChart> {
       focusNode: _focus,
       builder: (context, chart) {
         final at = chart.active?.index;
+        final keys = widget.mark == _Mark.bar
+            ? _barRects(chart, _count)
+            : const <({int series, int index, Rect rect, bool zero})>[];
         return Stack(
           children: [
             Positioned.fill(
@@ -332,8 +385,11 @@ class _SeriesChartState extends State<_SeriesChart> {
                   mark: widget.mark,
                   chart: chart,
                   colours: colours,
+                  caps: caps,
                   rule: c.text.withValues(alpha: 0.12),
                   floor: c.well,
+                  slot: c.edge,
+                  strong: c.text,
                   scale: axis,
                   textScaler: scaler,
                   direction: Directionality.of(context),
@@ -343,6 +399,22 @@ class _SeriesChartState extends State<_SeriesChart> {
                 ),
               ),
             ),
+            // The bars: a key standing in each slot, the one read out latched
+            // part way down and lit from under; a zero an empty slot (drawn
+            // under, by the painter).
+            for (final k in keys)
+              if (!k.zero)
+                Positioned.fromRect(
+                  rect: k.rect,
+                  child: KeycapCap(
+                    decoration: _keyFace(
+                      theme,
+                      caps[k.series],
+                      picked: at == k.index,
+                    ),
+                    walls: _wallsFor(theme, k.rect),
+                  ),
+                ),
             if (at != null && at < _count)
               _farFrom(
                 chart,
@@ -453,13 +525,53 @@ class _Readout extends StatelessWidget {
   }
 }
 
+/// Where each bar's key stands, series by series in each slot (from the
+/// right when the page reads so), as wide as a key at most; a zero is an
+/// empty slot at the foot.
+List<({int series, int index, Rect rect, bool zero})> _barRects(
+  RawChartDetails chart,
+  int count,
+) {
+  final plot = chart.plotArea;
+  final rtl = chart.x.end < chart.x.start;
+  final n = math.max(1, chart.series.length);
+  final band = (chart.x as RawBandScale).step.abs();
+  final w = math.min(64.0, band * 0.72 / n);
+  final group = w * n;
+  final out = <({int series, int index, Rect rect, bool zero})>[];
+  for (final (si, s) in chart.series.indexed) {
+    for (var i = 0; i < math.min(count, s.points.length); i++) {
+      final v = s.points[i].y ?? 0.0;
+      final x = chart.x.map(i.toDouble());
+      final left = rtl ? x + group / 2 - w * (si + 1) : x - group / 2 + w * si;
+      final top = math.min(chart.y.map(v), plot.bottom);
+      final zero = plot.bottom - top < 1;
+      out.add((
+        series: si,
+        index: i,
+        rect: Rect.fromLTRB(
+          left + 2,
+          zero ? plot.bottom - 3 : top,
+          left + w - 2,
+          plot.bottom,
+        ),
+        zero: zero,
+      ));
+    }
+  }
+  return out;
+}
+
 class _SeriesPainter extends CustomPainter {
   _SeriesPainter({
     required this.mark,
     required this.chart,
     required this.colours,
+    required this.caps,
     required this.rule,
     required this.floor,
+    required this.slot,
+    required this.strong,
     required this.scale,
     required this.textScaler,
     required this.direction,
@@ -471,8 +583,15 @@ class _SeriesPainter extends CustomPainter {
   final _Mark mark;
   final RawChartDetails chart;
   final List<Color> colours;
+  final List<KeycapCapColors> caps;
   final Color rule;
   final Color floor;
+
+  // An empty slot's shade: a zero's mark.
+  final Color slot;
+
+  // The label of the point read out.
+  final Color strong;
   final TextStyle scale;
   final TextScaler textScaler;
   final TextDirection direction;
@@ -486,9 +605,10 @@ class _SeriesPainter extends CustomPainter {
     Offset at, {
     double align = 0,
     double? within,
+    TextStyle? style,
   }) {
     final tp = TextPainter(
-      text: TextSpan(text: s, style: scale),
+      text: TextSpan(text: s, style: style ?? scale),
       textDirection: direction,
       textScaler: textScaler,
       maxLines: 1,
@@ -532,6 +652,7 @@ class _SeriesPainter extends CustomPainter {
       1,
       (count * labelSpacing / math.max(plot.width, 1)).ceil(),
     );
+    final cursor = chart.active?.index;
     for (var i = 0; i < count; i += every) {
       _text(
         canvas,
@@ -539,9 +660,11 @@ class _SeriesPainter extends CustomPainter {
         Offset(x(i), size.height - foot / 2 + 2),
         align: 0.5,
         within: size.width,
+        style: i == cursor
+            ? scale.copyWith(color: strong, fontWeight: FontWeight.w600)
+            : null,
       );
     }
-    final cursor = chart.active?.index;
     if (cursor != null && cursor < count && mark != _Mark.bar) {
       canvas.drawLine(
         Offset(x(cursor), plot.top),
@@ -552,31 +675,14 @@ class _SeriesPainter extends CustomPainter {
       );
     }
     if (mark == _Mark.bar) {
-      final n = series.length;
-      final band = (chart.x as RawBandScale).step.abs();
-      final gap = band * 0.28;
-      final w = (band - gap) / n;
-      for (final (si, values) in series.indexed) {
-        for (var i = 0; i < math.min(count, values.length); i++) {
-          final left = rtl
-              ? x(i) + band / 2 - gap / 2 - w * (si + 1)
-              : x(i) - band / 2 + gap / 2 + w * si;
-          final rect = Rect.fromLTRB(
-            left + 1,
-            y(values[i]),
-            left + w - 1,
-            plot.bottom,
-          );
-          final lit = cursor == null || cursor == i;
-          canvas.drawRRect(
-            RRect.fromRectAndCorners(
-              rect,
-              topLeft: const Radius.circular(3),
-              topRight: const Radius.circular(3),
-            ),
-            Paint()..color = colours[si].withValues(alpha: lit ? 1 : 0.45),
-          );
-        }
+      // The keys stand over this (widgets of their own); a zero leaves its
+      // slot empty: a shallow dent at the foot.
+      for (final k in _barRects(chart, count)) {
+        if (!k.zero) continue;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(k.rect, const Radius.circular(1.5)),
+          Paint()..color = slot,
+        );
       }
       return;
     }
@@ -592,17 +698,10 @@ class _SeriesPainter extends CustomPainter {
           ..lineTo(x(n - 1), plot.bottom)
           ..lineTo(x(0), plot.bottom)
           ..close();
+        // A flat wash of the ink, as moulded plastic is one colour through.
         canvas.drawPath(
           fill,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                colours[si].withValues(alpha: 0.32),
-                colours[si].withValues(alpha: 0.04),
-              ],
-            ).createShader(plot),
+          Paint()..color = colours[si].withValues(alpha: 0.16),
         );
       }
       canvas.drawPath(
@@ -614,11 +713,36 @@ class _SeriesPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..strokeCap = StrokeCap.round,
       );
-      if (cursor != null && cursor < n) {
-        final p = Offset(x(cursor), y(values[cursor]));
+      // Each point a small key on the line: its front wall under its
+      // top; the point read out a larger one.
+      final cap = caps[si];
+      for (var i = 0; i < n; i++) {
+        final big = cursor == i;
+        final side = big ? 12.0 : 8.0;
+        final foot = Rect.fromCenter(
+          center: Offset(x(i), y(values[i]) + 1),
+          width: side,
+          height: side + 2,
+        );
+        final top = Rect.fromLTRB(
+          foot.left + 1,
+          foot.top + 0.5,
+          foot.right - 1,
+          foot.bottom - (big ? 3.5 : 2.5),
+        );
         canvas
-          ..drawCircle(p, 5, Paint()..color = floor)
-          ..drawCircle(p, 3.5, Paint()..color = colours[si]);
+          ..drawRRect(
+            RRect.fromRectAndRadius(foot.inflate(1), const Radius.circular(3)),
+            Paint()..color = floor,
+          )
+          ..drawRRect(
+            RRect.fromRectAndRadius(foot, const Radius.circular(2.5)),
+            Paint()..color = cap.front,
+          )
+          ..drawRRect(
+            RRect.fromRectAndRadius(top, const Radius.circular(2)),
+            Paint()..color = colours[si],
+          );
       }
     }
   }
@@ -928,7 +1052,6 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final inks = _inks(c);
     final look = RawStyleOf([widget.style, theme.chartStyle], const {});
     final type = look.textStyle;
     final empty = widget.slices.isEmpty || _total <= 0;
@@ -937,9 +1060,10 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
         widget.empty ??
         Text(RawWidgetsLocalizations.of(context).noResultsLabel);
     final emptyLabel = keycapTextOf(nothing);
-    final colours = [
-      for (var i = 0; i < widget.slices.length; i++) inks[i % inks.length],
+    final caps = [
+      for (var i = 0; i < widget.slices.length; i++) _capOf(c, i, null),
     ];
+    final colours = [for (final cap in caps) cap.top];
     // A legend line's first line of words, for its swatch to centre on.
     final probe = TextPainter(
       text: TextSpan(text: 'Hg', style: t.body),
@@ -981,11 +1105,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
           final a = pie.active;
           final under = a == null ? widget.centerLabel : widget.slices[a].$1;
           return CustomPaint(
-            painter: _DonutPainter(
-              pie: pie,
-              colours: colours,
-              track: c.wellPressed,
-            ),
+            painter: _DonutPainter(pie: pie, caps: caps, track: c.wellShade),
             child: Center(
               child: ExcludeSemantics(
                 child: Column(
@@ -1103,26 +1223,20 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
 }
 
 class _DonutPainter extends CustomPainter {
-  _DonutPainter({
-    required this.pie,
-    required this.colours,
-    required this.track,
-  });
+  _DonutPainter({required this.pie, required this.caps, required this.track});
 
   final RawPieChartDetails pie;
-  final List<Color> colours;
+  final List<KeycapCapColors> caps;
   final Color track;
 
   @override
   void paint(Canvas canvas, Size size) {
     const width = 16.0;
-    final rect = Rect.fromCircle(
-      center: pie.centre,
-      radius: pie.radius - width / 2 - 2,
-    );
+    final radius = pie.radius - width / 2 - 4;
+    // The ring's slot, cut into the well.
     canvas.drawCircle(
-      rect.center,
-      rect.width / 2,
+      pie.centre,
+      radius,
       Paint()
         ..color = track
         ..style = PaintingStyle.stroke
@@ -1130,21 +1244,37 @@ class _DonutPainter extends CustomPainter {
     );
     final at = pie.active;
     for (final (i, s) in pie.slices.indexed) {
-      // A hair's gap at each end, so neighbouring shares stay apart.
+      // A key's gap at each end, so neighbouring shares stay apart.
       final sign = s.sweepAngle.isNegative ? -1.0 : 1.0;
-      final sweep = math.max(0.0, s.sweepAngle.abs() - 0.04);
+      final sweep = math.max(0.0, s.sweepAngle.abs() - 0.06);
       if (sweep == 0) continue;
-      final lit = at == null || at == i;
-      canvas.drawArc(
-        rect,
-        s.startAngle + 0.02 * sign,
-        sweep * sign,
-        false,
-        Paint()
-          ..color = colours[i].withValues(alpha: lit ? 1 : 0.4)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width,
-      );
+      // Each share a curved key: its walls a rim round its top; the share
+      // read out stands a step out of the ring.
+      final cap = caps[i % caps.length];
+      final r = at == i ? radius + 3 : radius;
+      final rect = Rect.fromCircle(center: pie.centre, radius: r);
+      final from = s.startAngle + 0.03 * sign;
+      canvas
+        ..drawArc(
+          rect,
+          from,
+          sweep * sign,
+          false,
+          Paint()
+            ..color = cap.front
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width,
+        )
+        ..drawArc(
+          rect,
+          from + 0.012 * sign,
+          math.max(0.0, sweep - 0.024) * sign,
+          false,
+          Paint()
+            ..color = cap.top
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width - 5,
+        );
     }
   }
 
@@ -1200,7 +1330,7 @@ class KeycapSparkline extends StatelessWidget {
             painter: _SparkPainter(
               values: values,
               line: look.foregroundColor ?? theme.colors.textMuted,
-              dot: theme.colors.accentText,
+              cap: theme.colors.accent,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),
           ),
@@ -1220,13 +1350,15 @@ class _SparkPainter extends CustomPainter {
   _SparkPainter({
     required this.values,
     required this.line,
-    required this.dot,
+    required this.cap,
     required this.rtl,
   });
 
   final List<double> values;
   final Color line;
-  final Color dot;
+
+  // The last value's key.
+  final KeycapCapColors cap;
   final bool rtl;
 
   @override
@@ -1238,8 +1370,8 @@ class _SparkPainter extends CustomPainter {
     final n = values.length;
     Offset p(int i) {
       final f = n == 1 ? 1.0 : i / (n - 1);
-      final x = 3 + (size.width - 6) * (rtl ? 1 - f : f);
-      final y = 3 + (size.height - 6) * (1 - (values[i] - lo) / span);
+      final x = 4 + (size.width - 8) * (rtl ? 1 - f : f);
+      final y = 4 + (size.height - 9) * (1 - (values[i] - lo) / span);
       return Offset(x, y);
     }
 
@@ -1257,13 +1389,35 @@ class _SparkPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..strokeCap = StrokeCap.round,
       )
-      ..drawCircle(p(n - 1), 3, Paint()..color = dot);
+      // Where it stands now: a small accent key, its front wall under it.
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: p(n - 1) + const Offset(0, 1),
+            width: 8,
+            height: 9,
+          ),
+          const Radius.circular(2),
+        ),
+        Paint()..color = cap.front,
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: p(n - 1) - const Offset(0, 0.5),
+            width: 6,
+            height: 5,
+          ),
+          const Radius.circular(1.5),
+        ),
+        Paint()..color = cap.top,
+      );
   }
 
   @override
   bool shouldRepaint(_SparkPainter old) =>
       !listEquals(old.values, values) ||
       old.line != line ||
-      old.dot != dot ||
+      old.cap != cap ||
       old.rtl != rtl;
 }
