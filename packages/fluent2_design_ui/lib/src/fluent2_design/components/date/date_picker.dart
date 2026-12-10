@@ -735,6 +735,9 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
             hint: Fluent2Localizations.of(context).opensCalendar,
             expanded: open,
             focusNode: _focus,
+            isError:
+                widget.invalid ||
+                (Fluent2FieldScope.maybeOf(context)?.invalid ?? false),
             builder: (context, focused, pressed) => Fluent2FieldFrame(
               appearance: widget.appearance,
               style: widget.style,

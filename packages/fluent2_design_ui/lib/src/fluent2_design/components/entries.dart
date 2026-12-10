@@ -409,6 +409,7 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
       child: Semantics(
         label: widget.semanticLabel,
         child: Fluent2FieldEditor(
+          isError: widget.invalid,
           autofocus: widget.autofocus,
           controller: _text,
           focusNode: _focus,
@@ -732,7 +733,8 @@ class Fluent2FileUpload extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: fluent2PlainText(title),
       hint: fluent2PlainText(hint),
-      isError: invalid,
+      // Its own, or that of a field round it.
+      isError: invalid || RawInputDecorator.isErrorOf(context),
       radius: t.radiusXLarge,
       builder: (context, states) {
         final live = states.enabled;
@@ -846,6 +848,7 @@ class Fluent2DateRangePicker extends StatelessWidget {
     this.onChanged,
     this.months,
     this.firstDayOfWeek,
+    this.invalid = false,
   });
 
   /// The days and the range.
@@ -861,6 +864,12 @@ class Fluent2DateRangePicker extends StatelessWidget {
   /// the app's localizations' (RawWidgetsLocalizations.firstDayOfWeek; English is
   /// Sunday). Pass it only to override the locale.
   final int? firstDayOfWeek;
+
+  /// Whether the chosen range is wrong: a red stroke (`paletteRedBorder2`)
+  /// rounds the months, as an invalid input's stroke rounds it. A
+  /// `Fluent2FormField` whose validation is an error does the same; the
+  /// field says it, as a calendar's days are never marked invalid.
+  final bool invalid;
 
   /// How it looks over its component theme
   /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
@@ -885,7 +894,8 @@ class Fluent2DateRangePicker extends StatelessWidget {
     // The month buttons come before the grid, as they stand over it.
     Widget first(Widget button) =>
         FocusTraversalOrder(order: const NumericFocusOrder(0), child: button);
-    return LayoutBuilder(
+    final wrong = invalid || RawInputDecorator.isErrorOf(context);
+    final picker = LayoutBuilder(
       builder: (context, box) {
         final room = box.hasBoundedWidth ? box.maxWidth : 640.0;
         final count = months ?? (room >= 640 ? 2 : 1);
@@ -986,6 +996,18 @@ class Fluent2DateRangePicker extends StatelessWidget {
               );
       },
     );
+    // The stroke stands just outside the months, so it never crosses a day.
+    return CustomPaint(
+      foregroundPainter: wrong
+          ? _InvalidStroke(
+              color: t.sharedColors.paletteRedBorder2,
+              radius: t.radiusMedium,
+              width: t.strokes.thin,
+              outset: t.spacing.xs,
+            )
+          : null,
+      child: picker,
+    );
   }
 
   @override
@@ -1005,7 +1027,8 @@ class Fluent2DateRangePicker extends StatelessWidget {
         ),
       )
       ..add(IntProperty('months', months, defaultValue: null))
-      ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null));
+      ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
 
@@ -1926,4 +1949,38 @@ class _HexFieldState extends State<_HexField> {
       onSubmitted: widget.controller.setHex,
     ),
   );
+}
+
+// A rounded stroke [outset] outside the box it paints over.
+class _InvalidStroke extends CustomPainter {
+  const _InvalidStroke({
+    required this.color,
+    required this.radius,
+    required this.width,
+    required this.outset,
+  });
+
+  final Color color;
+  final double radius;
+  final double width;
+  final double outset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).inflate(outset - width / 2);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_InvalidStroke old) =>
+      old.color != color ||
+      old.radius != radius ||
+      old.width != width ||
+      old.outset != outset;
 }

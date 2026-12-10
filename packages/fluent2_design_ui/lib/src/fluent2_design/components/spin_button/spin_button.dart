@@ -224,6 +224,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
         states = field.states;
         words = field.controller.text;
         final editor = Fluent2FieldEditor(
+          isError: widget.invalid || (scope?.invalid ?? false),
           controller: field.controller,
           focusNode: field.focusNode,
           enabled: live,

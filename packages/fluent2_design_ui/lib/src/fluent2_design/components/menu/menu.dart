@@ -599,11 +599,7 @@ class Fluent2MenuRowSurface extends StatelessWidget {
                 ),
               if (submenu)
                 // Mirrors itself right to left (matchTextDirection).
-                Icon(
-                  Fluent2Icons.chevronRight,
-                  size: 16,
-                  color: glyph,
-                ),
+                Icon(Fluent2Icons.chevronRight, size: 16, color: glyph),
             ],
           ),
         );

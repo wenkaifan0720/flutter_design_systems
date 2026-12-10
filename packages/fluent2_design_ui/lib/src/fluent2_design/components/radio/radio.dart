@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -38,12 +39,14 @@ class _RadioScope extends InheritedWidget {
     required this.chosen,
     required this.enabled,
     required this.stacked,
+    this.invalid = false,
     required super.child,
   });
 
   final bool chosen;
   final bool enabled;
   final bool stacked;
+  final bool invalid;
 
   static _RadioScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_RadioScope>();
@@ -53,7 +56,10 @@ class _RadioScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_RadioScope old) =>
-      chosen != old.chosen || enabled != old.enabled || stacked != old.stacked;
+      chosen != old.chosen ||
+      enabled != old.enabled ||
+      stacked != old.stacked ||
+      invalid != old.invalid;
 }
 
 /// One choice of a [Fluent2RadioGroup], Fluent's Radio: the 16 circle 8 in
@@ -107,26 +113,33 @@ class Fluent2Radio<T> extends StatelessWidget {
     final scope = _RadioScope.of(context);
     final chosen = scope.chosen;
     return MergeSemantics(
-      child: RawTapTargetPadding(
-        minSize: fluent2TapArea(
-          Fluent2Layout.minTapTargetOf(context),
-          Fluent2StyleOf([style, context.fluent2Theme.radioTheme], const {}),
-        ),
-        // On the start keyline by its drawn face, the target growing
-        // toward the end.
-        alignment: AlignmentDirectional.centerStart,
-        child: _RadioPress<T>(
-          value: value,
-          enabled: scope.enabled,
-          label: fluent2PlainText(label) ?? '',
-          builder: (context, states) => Fluent2PressTarget(
-            states: states,
-            ring: scope.stacked,
-            child: _face(
-              context,
-              states,
-              chosen: chosen,
-              stacked: scope.stacked,
+      // A radio of a group in error says it is invalid.
+      child: Semantics(
+        validationResult: scope.invalid
+            ? SemanticsValidationResult.invalid
+            : SemanticsValidationResult.none,
+        child: RawTapTargetPadding(
+          minSize: fluent2TapArea(
+            Fluent2Layout.minTapTargetOf(context),
+            Fluent2StyleOf([style, context.fluent2Theme.radioTheme], const {}),
+          ),
+          // On the start keyline by its drawn face, the target growing
+          // toward the end.
+          alignment: AlignmentDirectional.centerStart,
+          child: _RadioPress<T>(
+            value: value,
+            enabled: scope.enabled,
+            label: fluent2PlainText(label) ?? '',
+            builder: (context, states) => Fluent2PressTarget(
+              states: states,
+              ring: scope.stacked,
+              child: _face(
+                context,
+                states,
+                chosen: chosen,
+                stacked: scope.stacked,
+                invalid: scope.invalid,
+              ),
             ),
           ),
         ),
@@ -139,13 +152,17 @@ class Fluent2Radio<T> extends StatelessWidget {
     Set<WidgetState> states, {
     required bool chosen,
     required bool stacked,
+    bool invalid = false,
   }) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final layers = [style, t.radioTheme];
     final press = states.press;
     final off = press == Fluent2Press.disabled;
-    final stroke = chosen
+    // An invalid radio's ring is the invalid input's red while it can be used.
+    final stroke = invalid && !off
+        ? t.sharedColors.paletteRedBorder2
+        : chosen
         ? press.pick(
             c.compoundBrandStroke,
             c.compoundBrandStrokeHover,
@@ -395,6 +412,7 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
     required this.onChanged,
     this.label,
     this.layout = Fluent2RadioLayout.vertical,
+    this.invalid = false,
     this.style,
     super.key,
   });
@@ -415,6 +433,11 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
 
   /// Fluent's `layout`: the radios under one another or side by side.
   final Fluent2RadioLayout layout;
+
+  /// Whether its value is wrong: each radio's ring turns red (`paletteRedBorder2`), as an
+  /// invalid input's stroke does, and each radio, and it says it is
+  /// invalid. A `Fluent2FormField` whose validation is an error does the same.
+  final bool invalid;
 
   /// How it looks, round the whole part: a plate, border, outline, padding and
   /// least size, and the text colour of the text and icons it leaves unstyled
@@ -440,6 +463,7 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>?>.has('onChanged', onChanged))
       ..add(fluent2WidgetProperty('label', label, defaultValue: null))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(
         EnumProperty<Fluent2RadioLayout>(
           'layout',
@@ -458,6 +482,7 @@ class _Fluent2RadioGroupState<T> extends State<Fluent2RadioGroup<T>> {
   Widget _buildPart(BuildContext context) {
     final layout = widget.layout;
     final change = widget.onChanged;
+    final wrong = widget.invalid || RawInputDecorator.isErrorOf(context);
     final items = [
       for (final option in widget.options)
         _RadioScope(
@@ -465,6 +490,7 @@ class _Fluent2RadioGroupState<T> extends State<Fluent2RadioGroup<T>> {
           chosen: option.value == widget.value,
           enabled: change != null && option.enabled,
           stacked: layout == Fluent2RadioLayout.horizontalStacked,
+          invalid: wrong,
           child: option,
         ),
     ];
