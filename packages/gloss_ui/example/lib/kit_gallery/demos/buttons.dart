@@ -142,6 +142,7 @@ class _Groups extends StatefulWidget {
 class _GroupsState extends State<_Groups> {
   Set<String> _diet = {'veg'};
   String _said = '';
+  final Set<String> _marks = {'Bold'};
 
   @override
   Widget build(BuildContext context) => Column(
@@ -161,6 +162,30 @@ class _GroupsState extends State<_Groups> {
             label: const Text('Reset'),
             onPressed: () => setState(() => _said = ''),
           ),
+        ],
+      ),
+      const SizedBox(height: GlossSpacing.regular),
+      // A toolbar: one Tab stop, arrows between the keys; a latched key
+      // stays sunk into the trough.
+      GlossButtonGroup(
+        semanticLabel: 'Text formatting',
+        iconsOnly: true,
+        items: [
+          for (final (name, glyph) in const [
+            ('Bold', LucideIcons.bold),
+            ('Italic', LucideIcons.italic),
+            ('Underline', LucideIcons.underline),
+          ])
+            GlossButtonGroupItem(
+              label: Text(name),
+              icon: Icon(glyph),
+              selected: _marks.contains(name),
+              onPressed: () => setState(
+                () => _marks.contains(name)
+                    ? _marks.remove(name)
+                    : _marks.add(name),
+              ),
+            ),
         ],
       ),
       const SizedBox(height: GlossSpacing.regular),

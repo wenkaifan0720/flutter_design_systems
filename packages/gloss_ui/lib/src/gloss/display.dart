@@ -1,4 +1,4 @@
-/// Gloss's ways of showing things: the disclosure, the table, the
+/// Gloss's ways of showing things: the disclosure and the accordion, the table, the
 /// description list, the timeline, avatars, the badge and the tag, media in
 /// a sunken frame, the divider engraved in the page, the skeleton and the
 /// meter.
@@ -26,6 +26,12 @@ import 'parts/corners.dart';
 /// A disclosure: a title that opens to [child] under it, its chevron in a
 /// small pearl bead turning over as it opens.
 ///
+/// In a [GlossDisclosureGroup] or a [GlossAccordion] the arrows move between
+/// the titles; in a [GlossAccordion] its [value] names it in the accordion's
+/// open set. A screen reader hears the title as a button that says whether
+/// it is expanded, a heading too in a group or at a [headingLevel]; what it
+/// holds, open, is a region named by its title.
+///
 /// ```dart
 /// GlossDisclosure(title: Text('Storage'), child: Text('Keeps three days in the fridge.'))
 /// ```
@@ -42,8 +48,13 @@ class GlossDisclosure extends StatefulWidget {
     this.expanded,
     this.initiallyExpanded = false,
     this.onExpansionChanged,
+    this.value,
+    this.headingLevel,
     this.style,
-  });
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// What it is about.
   final Widget title;
@@ -63,6 +74,14 @@ class GlossDisclosure extends StatefulWidget {
   /// Called with whether it is now open.
   final ValueChanged<bool>? onExpansionChanged;
 
+  /// Its name in a [GlossAccordion]'s open set; null keeps its own state.
+  final Object? value;
+
+  /// The title's level as a heading to a screen reader, 1 to 6, where the
+  /// page's outline places it. Null: a heading with no level in a group,
+  /// none alone.
+  final int? headingLevel;
+
   /// Its own style, over [GlossThemeData.disclosureStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
@@ -79,23 +98,13 @@ class GlossDisclosure extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Object?>('title', title))
-      ..add(
-        DiagnosticsProperty<bool>('expanded', expanded, defaultValue: null),
-      );
+      ..add(DiagnosticsProperty<bool>('expanded', expanded, defaultValue: null))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _GlossDisclosureState extends State<GlossDisclosure> {
-  late bool _own = widget.initiallyExpanded;
-
-  bool get _open => widget.expanded ?? _own;
-
-  void _toggle() {
-    final next = !_open;
-    if (widget.expanded == null) setState(() => _own = next);
-    widget.onExpansionChanged?.call(next);
-  }
-
   @override
   Widget build(BuildContext context) => glossPartBody(
     context,
@@ -110,135 +119,163 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        RawButton(
-          onPressed: _toggle,
-          expanded: _open,
-          semanticLabel: glossLabelText(widget.title),
-          builder: (context, states, _) {
-            final layered = RawStyleOf([
-              widget.style,
-              theme.disclosureStyle,
-            ], states);
-            final keyed = states.contains(WidgetState.focused);
-            final pressed = states.contains(WidgetState.pressed);
-            final corners = glossCornersOf(
-              theme,
-              layered,
-              RawCorner.small,
-              Directionality.of(context),
-            );
-            final radius = glossCorner(theme, RawCorner.small);
-            // Its head glazes evenly across the whole row under the pointer
-            // or the keys (the keys' lights its rim in the gel's colour), and
-            // sinks under a press.
-            return ConstrainedBox(
-              constraints: BoxConstraints(minHeight: theme.controlHeight + 4),
-              child: AnimatedGlossSurface(
-                decoration: pressed
-                    ? GlossSurfaceDecoration.well(
-                        c,
-                        radius: radius,
-                      ).copyWith(lift: -0.6, corners: corners)
-                    : glossRowGlaze(
-                        c,
-                        highlight: states.contains(WidgetState.hovered) ? 1 : 0,
-                        keyed: keyed ? 1 : 0,
-                        radius: radius,
-                        corners: corners,
-                      ),
-                // Its words 8 in from its plate, as a row's stand in theirs;
-                // the body under it on the same line.
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: GlossSpacing.small,
-                    vertical: GlossSpacing.small,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            glossContent(
-                              widget.title,
-                              style: theme.textTheme.label
-                                  .copyWith(color: c.text)
-                                  .merge(layered.textStyle),
-                            ),
-                            if (widget.subtitle != null)
-                              glossContent(
-                                widget.subtitle!,
-                                style: theme.textTheme.secondary,
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: GlossSpacing.medium),
-                      SizedBox.square(
-                        dimension: 28,
-                        child: AnimatedGlossSurface(
-                          decoration: GlossSurfaceDecoration.pearl(c).copyWith(
-                            travel: states.contains(WidgetState.pressed)
-                                ? 1
-                                : 0,
-                          ),
-                          child: Center(
-                            child: GlossChevron(
-                              open: _open,
-                              color: glossBeadColor(c),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-        ClipRect(
-          child: AnimatedAlign(
-            duration: still ? Duration.zero : const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-            alignment: AlignmentDirectional.topStart,
-            heightFactor: _open ? 1 : 0,
-            child: AnimatedOpacity(
-              duration: still
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
-              opacity: _open ? 1 : 0,
-              child: ExcludeSemantics(
-                excluding: !_open,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    GlossSpacing.small,
-                    0,
-                    GlossSpacing.small,
-                    GlossSpacing.regular,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(
-                      color: c.textSecondary,
+    return RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      heading: _InGroup.of(context) || widget.headingLevel != null,
+      headingLevel: widget.headingLevel,
+      regionLabel: glossLabelText(widget.title),
+      motion: still
+          ? RawMotion.none
+          : const RawMotion.timed(
+              duration: Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+            ),
+      layoutBuilder: (context, header, body) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [header, ?body],
+      ),
+      headerBuilder: (context, details) => RawButton(
+        onPressed: details.toggle,
+        semanticLabel: glossLabelText(widget.title),
+        builder: (context, states, _) {
+          final layered = RawStyleOf([
+            widget.style,
+            theme.disclosureStyle,
+          ], states);
+          final keyed = states.contains(WidgetState.focused);
+          final pressed = states.contains(WidgetState.pressed);
+          final corners = glossCornersOf(
+            theme,
+            layered,
+            RawCorner.small,
+            Directionality.of(context),
+          );
+          final radius = glossCorner(theme, RawCorner.small);
+          // Its head glazes evenly across the whole row under the pointer
+          // or the keys (the keys' lights its rim in the gel's colour), and
+          // sinks under a press.
+          return ConstrainedBox(
+            constraints: BoxConstraints(minHeight: theme.controlHeight + 4),
+            child: AnimatedGlossSurface(
+              decoration: pressed
+                  ? GlossSurfaceDecoration.well(
+                      c,
+                      radius: radius,
+                    ).copyWith(lift: -0.6, corners: corners)
+                  : glossRowGlaze(
+                      c,
+                      highlight: states.contains(WidgetState.hovered) ? 1 : 0,
+                      keyed: keyed ? 1 : 0,
+                      radius: radius,
+                      corners: corners,
                     ),
-                    child: widget.child,
-                  ),
+              // Its words 8 in from its plate, as a row's stand in theirs;
+              // the body under it on the same line.
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: GlossSpacing.small,
+                  vertical: GlossSpacing.small,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          glossContent(
+                            widget.title,
+                            style: theme.textTheme.label
+                                .copyWith(color: c.text)
+                                .merge(layered.textStyle),
+                          ),
+                          if (widget.subtitle != null)
+                            glossContent(
+                              widget.subtitle!,
+                              style: theme.textTheme.secondary,
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: GlossSpacing.medium),
+                    SizedBox.square(
+                      dimension: 28,
+                      child: AnimatedGlossSurface(
+                        decoration: GlossSurfaceDecoration.pearl(c).copyWith(
+                          travel: states.contains(WidgetState.pressed) ? 1 : 0,
+                        ),
+                        child: Center(
+                          child: GlossChevron(
+                            open: details.isExpanded,
+                            color: glossBeadColor(c),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
+          );
+        },
+      ),
+      bodyBuilder: (context, details) => AnimatedBuilder(
+        animation: details.animation,
+        builder: (context, held) {
+          final shown = details.animation.value.clamp(0.0, 1.0);
+          return ClipRect(
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              heightFactor: shown,
+              // The words clear a little ahead of the height, as the glaze
+              // lifts off them.
+              child: Opacity(
+                opacity: (shown / 0.73).clamp(0.0, 1.0),
+                child: held,
+              ),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            GlossSpacing.small,
+            0,
+            GlossSpacing.small,
+            GlossSpacing.regular,
+          ),
+          child: DefaultTextStyle.merge(
+            style: theme.textTheme.body.copyWith(color: c.textSecondary),
+            child: widget.child,
           ),
         ),
-      ],
+      ),
     );
   }
 }
 
+// Marks the disclosures of a GlossDisclosureGroup or a GlossAccordion: their
+// titles are headings.
+class _InGroup extends InheritedWidget {
+  const _InGroup({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
+
+  @override
+  bool updateShouldNotify(_InGroup old) => false;
+}
+
 /// Disclosures stacked in one well, engraved lines between them.
+///
+/// Each keeps its own state. Each title is a Tab stop; while one has the
+/// focus, Down and Up move to the next and the previous title, round the
+/// ends, and Home and End to the first and the last. Each is a heading to a
+/// screen reader. For one open at a time, or open state held by value, use a
+/// [GlossAccordion].
 ///
 /// ```dart
 /// GlossDisclosureGroup(children: [GlossDisclosure(title: Text('Storage'), child: Text('Three days.')), GlossDisclosure(title: Text('Freezing'), child: Text('A month.'))])
@@ -262,6 +299,129 @@ class GlossDisclosureGroup extends StatelessWidget {
   final List<GlossDisclosure> children;
 
   @override
+  Widget build(BuildContext context) => RawAccordion<Object?>(
+    child: _DisclosureWell(style: style, children: children),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('children', children.length));
+  }
+}
+
+/// An accordion: [children] ([GlossDisclosure]s, each with its own
+/// [GlossDisclosure.value]) stacked in one well, engraved lines between
+/// them, as a [GlossDisclosureGroup] sets them. One or several open at once
+/// ([multiple]); the open one shuts again when [collapsible]. Which are open
+/// is the caller's ([expanded], told through [onExpansionChanged]) or the
+/// accordion's own from [initiallyExpanded].
+///
+/// Each title is a Tab stop; while one has the focus, Down and Up move to
+/// the next and the previous title, round the ends, and Home and End to the
+/// first and the last. Each is a heading to a screen reader.
+///
+/// ```dart
+/// GlossAccordion<String>(multiple: false, initiallyExpanded: const {'storage'}, children: const [GlossDisclosure(value: 'storage', title: Text('Storage'), child: Text('Three days.')), GlossDisclosure(value: 'freezing', title: Text('Freezing'), child: Text('A month.'))])
+/// ```
+class GlossAccordion<T> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// An accordion of [children].
+  const GlossAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.style,
+  }) : assert(
+         collapsible || !multiple,
+         'every section of a multiple accordion can shut',
+       );
+
+  /// The disclosures, each with a value.
+  final List<GlossDisclosure> children;
+
+  /// The open disclosures' values, the caller's; null: its own, from
+  /// [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The disclosures open at first, by value.
+  final Set<T> initiallyExpanded;
+
+  /// Called with the open disclosures' values after a press.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether more than one may stand open.
+  final bool multiple;
+
+  /// Whether the open one may be shut again (with none open after).
+  final bool collapsible;
+
+  /// Instance style over [GlossThemeData.disclosureGroupStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _DisclosureWell(style: style, children: children),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('children', children.length))
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'collapsible: false',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<GlossStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// Disclosures in one well, engraved lines between them: a group's and an
+// accordion's.
+class _DisclosureWell extends StatelessWidget {
+  const _DisclosureWell({required this.style, required this.children});
+
+  final GlossStyle? style;
+  final List<GlossDisclosure> children;
+
+  @override
   Widget build(BuildContext context) => glossPartBody(
     context,
     RawStyleOf([style, GlossTheme.of(context).disclosureGroupStyle], const {}),
@@ -279,24 +439,20 @@ class GlossDisclosureGroup extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: GlossSpacing.medium),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, d) in children.indexed) ...[
-              if (i > 0) const GlossDivider(),
-              d,
+        child: _InGroup(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, d) in children.indexed) ...[
+                if (i > 0) const GlossDivider(),
+                d,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(IntProperty('children', children.length));
   }
 }
 

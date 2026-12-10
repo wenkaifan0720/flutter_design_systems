@@ -1,3 +1,9 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "GlossButtonGroup",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "iconsOnly": "Keys show their glyphs only; their labels become the screen reader's names.",
+    "items": "Bold, Italic and Underline keys that stay sunk into the trough while `selected`, and Clear formatting."
+  },
+  "keyboardNote": "Gloss's toolbar is its button group: pearl keys in one trough that scrolls along itself when too long for the row."
 }
