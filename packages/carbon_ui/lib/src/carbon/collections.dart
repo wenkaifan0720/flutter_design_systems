@@ -16,7 +16,6 @@ import 'display.dart' show CarbonSpinner;
 import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/ink_layers.dart';
-import 'parts/spring.dart';
 import 'parts/styled.dart';
 import 'layer.dart';
 import 'theme.dart';
@@ -77,7 +76,9 @@ Widget _rule(
 /// to show or hide what it holds, a 1 px `border-subtle` rule over it, its
 /// chevron at the end pointing down when closed and up when open. Stack
 /// them in a [CarbonAccordion]; alone it draws a rule under itself too. A
-/// screen reader hears a button that is expanded or collapsed.
+/// screen reader hears a button that is expanded or collapsed; in a
+/// [CarbonAccordion] a heading too, and the arrows, Home and End move
+/// between the accordion's headings.
 ///
 /// ```dart
 /// const CarbonDisclosure(title: Text('About this edition'), child: Text('First published in 1871.'))
@@ -93,6 +94,8 @@ class CarbonDisclosure extends StatefulWidget {
     this.initiallyOpen = false,
     this.onOpenChanged,
     this.semanticLabel,
+    this.value,
+    this.headingLevel,
     this.style,
   });
 
@@ -105,11 +108,22 @@ class CarbonDisclosure extends StatefulWidget {
   /// What it holds.
   final Widget child;
 
-  /// Whether it starts open.
+  /// Whether it starts open, unless a [CarbonAccordion] holds it by its
+  /// [value].
   final bool initiallyOpen;
 
   /// Called as it opens (true) or closes.
   final ValueChanged<bool>? onOpenChanged;
+
+  /// Which section of its [CarbonAccordion] it is: the accordion keeps it
+  /// open or shut by this value (its `expanded`, `initiallyExpanded`,
+  /// `multiple`). Null: it keeps its own state, even in an accordion.
+  final Object? value;
+
+  /// Its heading's level to a screen reader, 1 to 6, where the page's
+  /// outline places it (an accordion under a second-level heading: 3).
+  /// Null: a heading with no level in a [CarbonAccordion], none alone.
+  final int? headingLevel;
 
   /// Overrides, over [CarbonThemeData.disclosureStyle]: the heading's overlay
   /// under a pointer or a press ([RawStyle.overlayColor]), its text
@@ -133,18 +147,14 @@ class CarbonDisclosure extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', carbonTextOf(title)));
+    properties
+      ..add(StringProperty('title', carbonTextOf(title)))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _CarbonDisclosureState extends State<CarbonDisclosure> {
-  late bool _open = widget.initiallyOpen;
-
-  void _toggle() {
-    setState(() => _open = !_open);
-    widget.onOpenChanged?.call(_open);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
@@ -155,137 +165,145 @@ class _CarbonDisclosureState extends State<CarbonDisclosure> {
     final alone =
         context.dependOnInheritedWidgetOfExactType<_InAccordion>() == null;
     final rule = _rule(c, style: rest, color: c.borderSubtleAt(level));
-    return CarbonSpringValue(
-      value: _open ? 1 : 0,
-      spring: carbonSpring(rest) ?? CarbonMotion.of(context).panelSpring,
-      builder: (context, t, _) => Column(
+    final spring = carbonSpring(rest) ?? CarbonMotion.of(context).panelSpring;
+    final name = widget.semanticLabel ?? carbonTextOf(widget.title);
+    return RawDisclosure(
+      value: widget.value,
+      initiallyExpanded: widget.initiallyOpen,
+      onExpansionChanged: widget.onOpenChanged,
+      heading: !alone || widget.headingLevel != null,
+      headingLevel: widget.headingLevel,
+      regionLabel: name,
+      motion: RawMotion.spring(
+        dampingRatio: spring.dampingRatio,
+        stiffness: spring.stiffness,
+      ),
+      layoutBuilder: (context, header, body) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
-        children: [
-          rule,
-          RawButton(
-            onPressed: _toggle,
-            expanded: _open,
-            semanticLabel: widget.semanticLabel ?? carbonTextOf(widget.title),
-            excludeSemantics: true,
-            mouseCursor: carbonCursor(layers),
-            builder: (context, states, _) {
-              final layered = RawStyleOf(layers, states);
-              final off = states.contains(WidgetState.disabled);
-              // Carbon's `.cds--accordion__heading`: md 40 at a desk, lg 48
-              // on a phone; `layer-hover` under a pointer; the title 16 in
-              // in `body-01`, the 16 chevron 16 from the end, down when
-              // closed and up when open.
-              return carbonLayers(
-                layered,
-                states,
-                CarbonBackground(
-                  // Held, `layer-active`: a finger draws no hover, and
-                  // Carbon's list rows take it pressed.
-                  color:
-                      layered.overlayColor?.resolve(states) ??
-                      (off
-                          ? null
-                          : states.contains(WidgetState.pressed)
-                          ? c.layerActiveAt(level + 1)
-                          : states.contains(WidgetState.hovered)
-                          ? c.layerHoverAt(level + 1)
-                          : null),
-                  child: CarbonFocusBorder(
-                    shown: states.contains(WidgetState.focused),
-                    child: ConstrainedBox(
-                      constraints: carbonConstraints(
-                        layered,
-                        minHeight: theme.density.height(48, least: 32),
+        children: [rule, header, ?body, if (alone) rule],
+      ),
+      headerBuilder: (context, details) => RawButton(
+        onPressed: details.toggle,
+        semanticLabel: name,
+        excludeSemantics: true,
+        mouseCursor: carbonCursor(layers),
+        builder: (context, states, _) {
+          final layered = RawStyleOf(layers, states);
+          final off = states.contains(WidgetState.disabled);
+          // Carbon's `.cds--accordion__heading`: md 40 at a desk, lg 48
+          // on a phone; `layer-hover` under a pointer; the title 16 in
+          // in `body-01`, the 16 chevron 16 from the end, down when
+          // closed and up when open.
+          return carbonLayers(
+            layered,
+            states,
+            CarbonBackground(
+              // Held, `layer-active`: a finger draws no hover, and
+              // Carbon's list rows take it pressed.
+              color:
+                  layered.overlayColor?.resolve(states) ??
+                  (off
+                      ? null
+                      : states.contains(WidgetState.pressed)
+                      ? c.layerActiveAt(level + 1)
+                      : states.contains(WidgetState.hovered)
+                      ? c.layerHoverAt(level + 1)
+                      : null),
+              child: CarbonFocusBorder(
+                shown: states.contains(WidgetState.focused),
+                child: ConstrainedBox(
+                  constraints: carbonConstraints(
+                    layered,
+                    minHeight: theme.density.height(48, least: 32),
+                  ),
+                  child: Padding(
+                    padding: carbonPadding(
+                      layered,
+                      context,
+                      const EdgeInsets.symmetric(
+                        horizontal: CarbonSpacing.spacing05,
                       ),
-                      child: Padding(
-                        padding: carbonPadding(
-                          layered,
-                          context,
-                          const EdgeInsets.symmetric(
-                            horizontal: CarbonSpacing.spacing05,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: CarbonSpacing.spacing03,
+                            ),
+                            child: carbonText(
+                              widget.title,
+                              style: theme.textTheme.body01
+                                  .merge(layered.textStyle)
+                                  .copyWith(
+                                    color:
+                                        layered.foregroundColor ??
+                                        (off ? c.textDisabled : c.textPrimary),
+                                  ),
+                            ),
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: CarbonSpacing.spacing03,
-                                ),
-                                child: carbonText(
-                                  widget.title,
-                                  style: theme.textTheme.body01
-                                      .merge(layered.textStyle)
-                                      .copyWith(
-                                        color:
-                                            layered.foregroundColor ??
-                                            (off
-                                                ? c.textDisabled
-                                                : c.textPrimary),
-                                      ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: CarbonSpacing.spacing05),
-                            Transform.rotate(
-                              angle: math.pi * t,
-                              child: CarbonIcon(
-                                CarbonIcons.chevronDown,
-                                size: layered.iconSize ?? 16,
-                                color:
-                                    layered.iconColor ??
-                                    (off ? c.iconDisabled : c.iconPrimary),
-                              ),
-                            ),
-                          ],
+                        const SizedBox(width: CarbonSpacing.spacing05),
+                        AnimatedBuilder(
+                          animation: details.animation,
+                          builder: (context, chevron) => Transform.rotate(
+                            angle: math.pi * details.animation.value,
+                            child: chevron,
+                          ),
+                          child: CarbonIcon(
+                            CarbonIcons.chevronDown,
+                            size: layered.iconSize ?? 16,
+                            color:
+                                layered.iconColor ??
+                                (off ? c.iconDisabled : c.iconPrimary),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          ClipRect(
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              heightFactor: t.clamp(0.0, 1.0),
-              child: Offstage(
-                offstage: t == 0 && !_open,
-                // Carbon's open `.cds--accordion__content`: 8 over, 24
-                // under, 16 in, a quarter of the width kept clear at its end
-                // from md up (48 under it).
-                child: LayoutBuilder(
-                  builder: (context, box) => Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      CarbonSpacing.spacing05,
-                      CarbonSpacing.spacing03,
-                      box.maxWidth >= 672
-                          ? box.maxWidth * 0.25
-                          : CarbonSpacing.spacing09,
-                      CarbonSpacing.spacing06,
-                    ),
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.body01.copyWith(
-                        color: c.textPrimary,
-                      ),
-                      child: widget.child,
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
+          );
+        },
+      ),
+      bodyBuilder: (context, details) => ClipRect(
+        child: AnimatedBuilder(
+          animation: details.animation,
+          builder: (context, body) => Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: details.animation.value.clamp(0.0, 1.0),
+            child: body,
           ),
-          if (alone) rule,
-        ],
+          // Carbon's open `.cds--accordion__content`: 8 over, 24 under, 16
+          // in, a quarter of the width kept clear at its end from md up (48
+          // under it).
+          child: LayoutBuilder(
+            builder: (context, box) => Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                CarbonSpacing.spacing05,
+                CarbonSpacing.spacing03,
+                box.maxWidth >= 672
+                    ? box.maxWidth * 0.25
+                    : CarbonSpacing.spacing09,
+                CarbonSpacing.spacing06,
+              ),
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body01.copyWith(color: c.textPrimary),
+                child: widget.child,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
 // Marks disclosures inside a [CarbonAccordion]: the accordion closes the
-// stack with the last rule, so each disclosure draws only the one over it.
+// stack with the last rule, so each disclosure draws only the one over it,
+// and each heading is heard as a heading.
 class _InAccordion extends InheritedWidget {
   const _InAccordion({required super.child});
 
@@ -297,6 +315,13 @@ class _InAccordion extends InheritedWidget {
 /// [CarbonDisclosure]s, stacked, a 1 px `border-subtle` rule over each and
 /// under the last.
 ///
+/// A disclosure given a `value` is one of its sections: the accordion
+/// keeps which are open ([expanded] or its own from [initiallyExpanded]),
+/// one at a time unless [multiple]. One given none keeps its own state.
+/// While a heading has the focus, Down and Up move to the next and the
+/// previous heading, round the ends, and Home and End to the first and the
+/// last; each heading stays a Tab stop.
+///
 /// ```dart
 /// CarbonAccordion(children: [CarbonDisclosure(title: const Text('Shipping'), child: const Text('Two to four days.'))])
 /// ```
@@ -304,10 +329,40 @@ class _InAccordion extends InheritedWidget {
 /// {@category Lists and data}
 class CarbonAccordion extends StatelessWidget {
   /// An accordion of [children].
-  const CarbonAccordion({super.key, required this.children, this.style});
+  const CarbonAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.style,
+  }) : assert(
+         multiple || (expanded?.length ?? initiallyExpanded.length) <= 1,
+         'one open at most when not multiple',
+       );
 
   /// Its items, usually [CarbonDisclosure]s.
   final List<Widget> children;
+
+  /// The values of the open sections, the caller's; null: its own, from
+  /// [initiallyExpanded].
+  final Set<Object?>? expanded;
+
+  /// The sections open at first while [expanded] is null.
+  final Set<Object?> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or shuts one.
+  final ValueChanged<Set<Object?>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true; false:
+  /// opening one shuts the one open.
+  final bool multiple;
+
+  /// Whether the open section shuts on its heading's press while only one
+  /// may be open. Defaults to true.
+  final bool collapsible;
 
   /// The closing rule ([RawStyle.side], else [RawStyle.sideColor]).
   ///
@@ -318,20 +373,38 @@ class CarbonAccordion extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = CarbonTheme.of(context).colors;
     final layered = RawStyleOf([style], const {});
-    return _InAccordion(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...children,
-          _rule(
-            c,
-            style: layered,
-            color: c.borderSubtleAt(CarbonLayer.levelOf(context)),
-          ),
-        ],
+    return RawAccordion<Object?>(
+      expanded: expanded,
+      initiallyExpanded: initiallyExpanded,
+      onExpansionChanged: onExpansionChanged,
+      multiple: multiple,
+      collapsible: collapsible,
+      child: _InAccordion(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ...children,
+            _rule(
+              c,
+              style: layered,
+              color: c.borderSubtleAt(CarbonLayer.levelOf(context)),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<Object?>('expanded', expanded, defaultValue: null))
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty('collapsible', value: collapsible, ifFalse: 'stays open'),
+      );
   }
 }
 
