@@ -117,6 +117,8 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      // A form field round the group puts the group on the error rule.
+      isError: RawInputDecorator.isErrorOf(context),
       enabled: onChanged != null,
       builder: (context, parts) => CivicFieldFrame(
         parts: parts,

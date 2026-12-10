@@ -48,8 +48,27 @@ Future<void> _show(
 const _fieldType = CivicFieldset;
 
 /// [part] in the look's field, in error or not.
-Widget _field(Widget part, {String? error}) =>
-    CivicFieldset(errorText: error, children: [part]);
+// Civic has no form field of its own: a part takes its own errorText, and a
+// fieldset's error stops at the fieldset, as GOV.UK marks the group of
+// answers and not each one. A field an app builds round a part on ui_core's
+// RawInputDecorator hands its error in, as the recipe's form field does; a
+// checkbox or a radio group, whose error the group shows, stands in a
+// fieldset.
+Widget _field(Widget part, {String? error, bool group = false}) => group
+    ? CivicFieldset(errorText: error, children: [part])
+    : RawInputDecorator(
+        errorText: error,
+        isError: error != null,
+        builder: (context, parts) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            parts.control,
+            if (parts.errorText case final text?) Text(text),
+          ],
+        ),
+        child: part,
+      );
 
 /// The nodes inside [part] that take the keyboard's focus, hold its value,
 /// or stand for a field of them (a date field's group round its segments).
@@ -221,7 +240,6 @@ final _parts = <_Part>[
       ],
       onChanged: (_) {},
     ),
-    byFrame: true,
   ),
 ];
 
@@ -242,7 +260,7 @@ void main() {
           for (final error in [null, 'Required']) {
             await _show(
               tester,
-              _field(part.build(), error: error),
+              _field(part.build(), error: error, group: part.byFrame),
               brightness: brightness,
               direction: direction,
             );
@@ -261,8 +279,12 @@ void main() {
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      await _show(tester, _field(part.build(), error: 'Required'));
-      final nodes = _reachable(tester, find.byType(part.type).first);
+      await _show(
+        tester,
+        _field(part.build(), error: 'Required', group: part.byFrame),
+      );
+      final whose = part.byFrame ? _fieldType : part.type;
+      final nodes = _reachable(tester, find.byType(whose).first);
       expect(nodes, isNotEmpty);
       expect(
         nodes.where(
@@ -271,11 +293,11 @@ void main() {
         isNotEmpty,
         reason: '${nodes.map((d) => d.label)}',
       );
-      await _show(tester, _field(part.build()));
+      await _show(tester, _field(part.build(), group: part.byFrame));
       expect(
         _reachable(
           tester,
-          find.byType(part.type).first,
+          find.byType(whose).first,
         ).where((d) => d.validationResult == SemanticsValidationResult.invalid),
         isEmpty,
       );
@@ -284,11 +306,14 @@ void main() {
 
     testWidgets("${part.name} keeps the keyboard's focus as its field's "
         'error comes', (tester) async {
-      await _show(tester, _field(part.build()));
+      await _show(tester, _field(part.build(), group: part.byFrame));
       await tab(tester);
       final focused = FocusManager.instance.primaryFocus;
       expect(focused, isNotNull);
-      await _show(tester, _field(part.build(), error: 'Required'));
+      await _show(
+        tester,
+        _field(part.build(), error: 'Required', group: part.byFrame),
+      );
       expect(FocusManager.instance.primaryFocus, same(focused));
     });
 
@@ -300,7 +325,7 @@ void main() {
         for (final error in [null, 'Required']) {
           await _show(
             tester,
-            _field(part.build(), error: error),
+            _field(part.build(), error: error, group: part.byFrame),
             brightness: brightness,
           );
           final rest = await paintOf(tester, at, around: 6);
@@ -318,4 +343,37 @@ void main() {
       });
     }
   }
+
+  // GOV.UK marks a date's wrong boxes itself; a fieldset's error stands the
+  // group on the rule and stops there (ui_core's errorMarksInside: false).
+  testWidgets("a fieldset's error stops at the fieldset", (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final error in [null, 'Enter a date']) {
+      await _show(
+        tester,
+        CivicFieldset(
+          errorText: error,
+          children: const [
+            CivicDateInput(
+              labelText: 'Due',
+              dayLabel: 'Day',
+              monthLabel: 'Month',
+              yearLabel: 'Year',
+            ),
+          ],
+        ),
+      );
+      final boxes = find.byType(CivicDateInput);
+      final danger = tester.element(boxes).civicTheme.danger;
+      expect((await paintOf(tester, boxes)).shows(danger), isFalse);
+      expect(
+        _reachable(
+          tester,
+          boxes,
+        ).where((d) => d.validationResult == SemanticsValidationResult.invalid),
+        isEmpty,
+      );
+    }
+    semantics.dispose();
+  });
 }
