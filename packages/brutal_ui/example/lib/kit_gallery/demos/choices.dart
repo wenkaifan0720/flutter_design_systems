@@ -27,6 +27,7 @@ class _Choices extends StatefulWidget {
 class _ChoicesState extends State<_Choices> {
   bool _terms = true;
   bool _news = false;
+  Set<String> _seats = {'Aisle'};
   String _pay = 'card';
   bool _remind = true;
   bool _sound = false;
@@ -91,6 +92,23 @@ class _ChoicesState extends State<_Choices> {
                 semanticLabel: 'Required',
               ),
               'Required, left empty (off)',
+            ),
+          ],
+        ),
+        const SizedBox(height: BrutalSpacing.extraLarge),
+        KitSection(
+          title: 'Checkbox group',
+          note: 'One label, help and error for the set; the top box checks them all.',
+          children: [
+            BrutalCheckboxGroup<String>(
+              labelText: 'Seats',
+              helperText: 'Pick any you would take.',
+              errorText: _seats.isEmpty ? 'Pick at least one.' : null,
+              options: const ['Aisle', 'Front row', 'Balcony'],
+              labelOf: (v) => v,
+              selectAllLabel: 'Any seat',
+              value: _seats,
+              onChanged: (next) => setState(() => _seats = next),
             ),
           ],
         ),

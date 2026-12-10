@@ -1,4 +1,4 @@
-/// Brutal's choices: [BrutalCheckbox], [BrutalRadio], [BrutalSwitch],
+/// Brutal's choices: [BrutalCheckbox], [BrutalCheckboxGroup], [BrutalRadio], [BrutalSwitch],
 /// [BrutalSegmentedButton] and [BrutalStepper]. A chosen thing is filled with
 /// text colour and its mark is paper; a cell meets its neighbour on one rule.
 library;
@@ -23,6 +23,7 @@ import 'shared/slot.dart';
 
 import 'shared/glyph_slot.dart';
 import 'shared/field_text.dart';
+import 'entry.dart';
 import 'text_selection.dart';
 
 /// A 0-to-1 value that springs to each new target from where it stands: a
@@ -161,7 +162,6 @@ class BrutalCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    final c = theme.colors;
     // Its own error, or that of a field round it.
     final wrong = isError || RawInputDecorator.isErrorOf(context);
     return RawButton(
@@ -172,99 +172,12 @@ class BrutalCheckbox extends StatelessWidget {
       checked: value,
       isError: wrong,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) => _TurnedOver(
+      builder: (context, states, _) => _CheckFace(
         value: value,
-        held:
-            states.contains(WidgetState.pressed) &&
-            !states.contains(WidgetState.disabled),
-        builder: (context, inked) {
-          final layered = RawStyleOf(
-            [style, theme.checkboxStyle],
-            {
-              ...states,
-              if (value) WidgetState.selected,
-              if (wrong) WidgetState.error,
-            },
-          );
-          final disabled = states.contains(WidgetState.disabled);
-          final rule =
-              layered.ruleColor(c) ??
-              (disabled
-                  ? c.disabled
-                  : wrong
-                  ? c.danger
-                  : c.foreground);
-          final mark =
-              layered.foregroundColor ??
-              (layered.backgroundColor != null && !disabled
-                  ? c.onColor(layered.backgroundColor!)
-                  : disabled
-                  ? c.surface
-                  : inked
-                  ? c.paper
-                  : rule);
-          final side = layered.squareOf(layered.minimumSize?.height ?? 24);
-          final box = SizedBox.square(
-            dimension: side,
-            child: BrutalRuledSurface(
-              states: states,
-              motion: BrutalTheme.of(context).motion.color,
-              decoration: layered.form(
-                BrutalSurfaceDecoration(
-                  fill: layered.backgroundColor ?? (inked ? rule : c.surface),
-                  border: rule,
-                  foreground: mark,
-                  focus: states.contains(WidgetState.focused)
-                      ? theme.focusColorOn(
-                          layered.backgroundColor ?? (inked ? rule : c.surface),
-                        )
-                      : c.foreground.withValues(alpha: 0),
-                  // A box never reads as a radio: it takes the theme's corners
-                  // at its own size against a control's, and a fully round
-                  // theme shape rounds its corners only. Its own style's shape
-                  // still wins.
-                  shape: switch (theme.shape) {
-                    StadiumBorder() || CircleBorder() => RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(side / 4),
-                    ),
-                    final RoundedRectangleBorder s => s.copyWith(
-                      borderRadius:
-                          s.borderRadius * (side / theme.controlHeight),
-                    ),
-                    final BeveledRectangleBorder s => s.copyWith(
-                      borderRadius:
-                          s.borderRadius * (side / theme.controlHeight),
-                    ),
-                    _ => null,
-                  },
-                ),
-              ),
-              child: _Spring(
-                value: value ? 1 : 0,
-                motion: BrutalTheme.of(context).motion.move,
-                builder: (context, t) =>
-                    CustomPaint(painter: _CheckPainter(t, mark)),
-              ),
-            ),
-          );
-          return brutalTapTarget(
-            context,
-            layered,
-            child: disabled && wrong
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      box,
-                      const SizedBox(width: BrutalSpacing.tight),
-                      SizedBox.square(
-                        dimension: 4,
-                        child: ColoredBox(color: c.danger),
-                      ),
-                    ],
-                  )
-                : box,
-          );
-        },
+        states: states,
+        wrong: wrong,
+        style: style,
+        target: true,
       ),
     );
   }
@@ -280,15 +193,388 @@ class BrutalCheckbox extends StatelessWidget {
   }
 }
 
+// A checkbox's box in its states: text colour with a paper check while
+// checked (a paper bar, mixed), turning over under a press; its rule red in
+// error; the inset focus rule under the keyboard. [target] gives it the
+// box's own tap target; a row that holds it is the target instead.
+class _CheckFace extends StatelessWidget {
+  const _CheckFace({
+    required this.value,
+    required this.states,
+    required this.wrong,
+    required this.style,
+    required this.target,
+  });
+
+  final bool? value;
+  final Set<WidgetState> states;
+  final bool wrong;
+  final BrutalStyle? style;
+  final bool target;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    return _TurnedOver(
+      value: value != false,
+      held:
+          states.contains(WidgetState.pressed) &&
+          !states.contains(WidgetState.disabled),
+      builder: (context, inked) {
+        final layered = RawStyleOf(
+          [style, theme.checkboxStyle],
+          {
+            ...states,
+            if (value != false) WidgetState.selected,
+            if (wrong) WidgetState.error,
+          },
+        );
+        final disabled = states.contains(WidgetState.disabled);
+        final rule =
+            layered.ruleColor(c) ??
+            (disabled
+                ? c.disabled
+                : wrong
+                ? c.danger
+                : c.foreground);
+        final mark =
+            layered.foregroundColor ??
+            (layered.backgroundColor != null && !disabled
+                ? c.onColor(layered.backgroundColor!)
+                : disabled
+                ? c.surface
+                : inked
+                ? c.paper
+                : rule);
+        final side = layered.squareOf(layered.minimumSize?.height ?? 24);
+        final box = SizedBox.square(
+          dimension: side,
+          child: BrutalRuledSurface(
+            states: states,
+            motion: BrutalTheme.of(context).motion.color,
+            decoration: layered.form(
+              BrutalSurfaceDecoration(
+                fill: layered.backgroundColor ?? (inked ? rule : c.surface),
+                border: rule,
+                foreground: mark,
+                focus: states.contains(WidgetState.focused)
+                    ? theme.focusColorOn(
+                        layered.backgroundColor ?? (inked ? rule : c.surface),
+                      )
+                    : c.foreground.withValues(alpha: 0),
+                // A box never reads as a radio: it takes the theme's corners
+                // at its own size against a control's, and a fully round
+                // theme shape rounds its corners only. Its own style's shape
+                // still wins.
+                shape: switch (theme.shape) {
+                  StadiumBorder() || CircleBorder() => RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(side / 4),
+                  ),
+                  final RoundedRectangleBorder s => s.copyWith(
+                    borderRadius: s.borderRadius * (side / theme.controlHeight),
+                  ),
+                  final BeveledRectangleBorder s => s.copyWith(
+                    borderRadius: s.borderRadius * (side / theme.controlHeight),
+                  ),
+                  _ => null,
+                },
+              ),
+            ),
+            child: _Spring(
+              value: value != false ? 1 : 0,
+              motion: BrutalTheme.of(context).motion.move,
+              builder: (context, t) => CustomPaint(
+                painter: _CheckPainter(t, mark, mixed: value == null),
+              ),
+            ),
+          ),
+        );
+        final face = disabled && wrong
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  box,
+                  const SizedBox(width: BrutalSpacing.tight),
+                  SizedBox.square(
+                    dimension: 4,
+                    child: ColoredBox(color: c.danger),
+                  ),
+                ],
+              )
+            : box;
+        return target ? brutalTapTarget(context, layered, child: face) : face;
+      },
+    );
+  }
+}
+
+/// Checkboxes for one question, under one label: a [BrutalFormField]'s
+/// [labelText] over a box per one of [options], each beside its words with
+/// the whole row one target, and the help or the error under them. The
+/// set's value is one [Set]. [selectAllLabel] adds a box over the options,
+/// mixed (a bar) while only some are checked, the options set in under it.
+/// [direction] [Axis.horizontal] lays them along a row, wrapping.
+///
+/// Each box is its own Tab stop and Space checks it. The label names the
+/// group to a screen reader and the error (else the help) is its hint; in
+/// error each box's rule turns red and says it is invalid. A null
+/// [onChanged] disables them.
+///
+/// Reads [style] as [BrutalCheckbox] does, over
+/// [BrutalThemeData.checkboxStyle].
+///
+/// ```dart
+/// BrutalCheckboxGroup<String>(labelText: 'Seats', options: const ['Aisle', 'Front row'], labelOf: (v) => v, value: wants, onChanged: (next) => setState(() => wants = next))
+/// ```
+class BrutalCheckboxGroup<T> extends StatelessWidget {
+  /// A checkbox per one of [options], under one label.
+  const BrutalCheckboxGroup({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.isEnabled,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+    this.style,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// Each option's words, beside its box, which a screen reader says too.
+  final String Function(T value) labelOf;
+
+  /// The checked options, the caller's; null: its own, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Called with the checked options after a press; null disables the
+  /// group.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether one option can be changed; all can when null. One that can't
+  /// keeps its state, also under the select-all box's press.
+  final bool Function(T value)? isEnabled;
+
+  /// The question the boxes answer, over them.
+  final String? labelText;
+
+  /// Help under the boxes.
+  final String? helperText;
+
+  /// What is wrong, under the boxes in red; null while the answer is fine.
+  final String? errorText;
+
+  /// Whether it must be answered: the label says so.
+  final bool required;
+
+  /// The words of a box over the options that checks or clears them all;
+  /// null: none.
+  final String? selectAllLabel;
+
+  /// Down the page (the default) or along a row.
+  final Axis direction;
+
+  /// The boxes' style, over [BrutalThemeData.checkboxStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final BrutalStyle? style;
+
+  @override
+  Widget build(BuildContext context) => BrutalFormField(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    required: required,
+    enabled: onChanged != null,
+    child: RawCheckboxGroup<T>(
+      options: options,
+      value: value,
+      initialValue: initialValue,
+      onChanged: onChanged,
+      isEnabled: isEnabled,
+      builder: (context, group) {
+        final rows = [
+          for (final item in group.items)
+            _CheckRow(
+              key: ObjectKey(item.value),
+              label: labelOf(item.value),
+              value: item.checked,
+              onChanged: item.onChanged,
+              style: style,
+            ),
+        ];
+        final list = direction == Axis.vertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: rows,
+              )
+            : Wrap(spacing: BrutalSpacing.large, children: rows);
+        final all = selectAllLabel;
+        if (all == null) return list;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _CheckRow(
+              label: all,
+              value: group.allChecked,
+              onChanged: group.onAllChanged,
+              style: style,
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: BrutalSpacing.large,
+              ),
+              child: list,
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(
+        ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
+      )
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(T value)?>.has('isEnabled', isEnabled),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(
+        DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// One row of a BrutalCheckboxGroup: the box beside its words, the whole row
+// one checkbox that takes the tap, the focus and Space.
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.style,
+  });
+
+  final String label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final BrutalStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    final wrong = RawInputDecorator.isErrorOf(context);
+    final change = onChanged;
+    return RawButton(
+      mouseCursor: brutalCursor([style, theme.checkboxStyle]),
+      // Mixed goes to checked.
+      onPressed: change == null ? null : () => change(value != true),
+      isError: wrong,
+      role: RawButtonRole.checkbox,
+      checked: value ?? false,
+      mixed: value == null,
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) => ConstrainedBox(
+        constraints: BoxConstraints(minHeight: theme.controlHeight),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: BrutalSpacing.tight),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _CheckFace(
+                value: value,
+                states: states,
+                wrong: wrong,
+                style: style,
+                target: false,
+              ),
+              const SizedBox(width: BrutalSpacing.small),
+              Flexible(
+                child: Text(
+                  label,
+                  style: theme.textTheme.body.copyWith(
+                    color: states.contains(WidgetState.disabled)
+                        ? c.disabled
+                        : c.foreground,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CheckPainter extends CustomPainter {
-  _CheckPainter(this.t, this.color);
+  _CheckPainter(this.t, this.color, {this.mixed = false});
 
   final double t;
   final Color color;
 
+  // A bar across the box, drawn from the start, instead of the check.
+  final bool mixed;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
+    if (mixed) {
+      final y = size.height / 2;
+      canvas.drawLine(
+        Offset(size.width * 0.24, y),
+        Offset(size.width * (0.24 + 0.52 * t), y),
+        Paint()
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.square
+          ..color = color,
+      );
+      return;
+    }
     // A check of two straight strokes, square-capped, drawn in order.
     final a = Offset(size.width * 0.18, size.height * 0.52);
     final b = Offset(size.width * 0.42, size.height * 0.76);
@@ -317,7 +603,8 @@ class _CheckPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CheckPainter old) => old.t != t || old.color != color;
+  bool shouldRepaint(_CheckPainter old) =>
+      old.t != t || old.color != color || old.mixed != mixed;
 }
 
 /// One of a set: a circle with a dot, round by meaning so it never reads as
