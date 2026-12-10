@@ -3472,48 +3472,51 @@ class ExpressiveTimePicker extends StatelessWidget {
           colors: colors,
           autoSwitchToMinute: auto,
         );
-        final horizontal = type == ExpressiveTimePickerLayout.horizontal;
-        final display = _ClockDisplay(
-          controller: controller,
-          colors: colors,
-          horizontal: horizontal,
-        );
-        final displayWidth = _timeDisplayWidth(
-          vibrant: vibrant,
-          horizontal: horizontal,
-          is24Hour: controller.is24Hour,
-        );
-        final naturalWidth = horizontal
-            ? displayWidth +
-                  (vibrant
-                      ? ExpressiveTimePickerBehavior.vibrantHorizontalGap
-                      : ExpressiveTimePickerBehavior.clockDisplayBottomMargin) +
-                  ExpressiveTimePickerTokens.clockDialContainerSize
-            : math.max(
-                displayWidth,
-                ExpressiveTimePickerTokens.clockDialContainerSize,
-              );
-        return _PickerViewport(
-          naturalWidth: naturalWidth,
-          naturalHeight: horizontal
-              ? ExpressiveTimePickerTokens.clockDialContainerSize
-              : (vibrant
-                        ? ExpressiveTimePickerBehavior.vibrantFieldHeight +
-                              ExpressiveTimePickerBehavior.vibrantVerticalGap
-                        : ExpressiveTimePickerTokens
-                                  .timeSelectorContainerHeight +
-                              ExpressiveTimePickerBehavior
-                                  .clockDisplayBottomMargin +
-                              ExpressiveTimePickerBehavior
-                                  .clockFaceBottomMargin) +
-                    ExpressiveTimePickerTokens.clockDialContainerSize,
+        double widthOf(bool horizontal) {
+          final displayWidth = _timeDisplayWidth(
+            vibrant: vibrant,
+            horizontal: horizontal,
+            is24Hour: controller.is24Hour,
+          );
+          return horizontal
+              ? displayWidth +
+                    (vibrant
+                        ? ExpressiveTimePickerBehavior.vibrantHorizontalGap
+                        : ExpressiveTimePickerBehavior
+                              .clockDisplayBottomMargin) +
+                    ExpressiveTimePickerTokens.clockDialContainerSize
+              : math.max(
+                  displayWidth,
+                  ExpressiveTimePickerTokens.clockDialContainerSize,
+                );
+        }
+
+        double heightOf(bool horizontal) => horizontal
+            ? ExpressiveTimePickerTokens.clockDialContainerSize
+            : (vibrant
+                      ? ExpressiveTimePickerBehavior.vibrantFieldHeight +
+                            ExpressiveTimePickerBehavior.vibrantVerticalGap
+                      : ExpressiveTimePickerTokens.timeSelectorContainerHeight +
+                            ExpressiveTimePickerBehavior
+                                .clockDisplayBottomMargin +
+                            ExpressiveTimePickerBehavior
+                                .clockFaceBottomMargin) +
+                  ExpressiveTimePickerTokens.clockDialContainerSize;
+
+        Widget laid(bool horizontal) => _PickerViewport(
+          naturalWidth: widthOf(horizontal),
+          naturalHeight: heightOf(horizontal),
           child: Semantics(
             explicitChildNodes: true,
             child: horizontal
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      display,
+                      _ClockDisplay(
+                        controller: controller,
+                        colors: colors,
+                        horizontal: true,
+                      ),
                       SizedBox(
                         width: vibrant
                             ? ExpressiveTimePickerBehavior.vibrantHorizontalGap
@@ -3526,7 +3529,11 @@ class ExpressiveTimePicker extends StatelessWidget {
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      display,
+                      _ClockDisplay(
+                        controller: controller,
+                        colors: colors,
+                        horizontal: false,
+                      ),
                       SizedBox(
                         height: vibrant
                             ? ExpressiveTimePickerBehavior.vibrantVerticalGap
@@ -3541,6 +3548,19 @@ class ExpressiveTimePicker extends StatelessWidget {
                         ),
                     ],
                   ),
+          ),
+        );
+
+        final horizontal = type == ExpressiveTimePickerLayout.horizontal;
+        if (layout != null || !horizontal) return laid(horizontal);
+        // A landscape window and no layout asked for: the dial beside the
+        // fields when the room given holds both, under them (as in portrait)
+        // when it does not, rather than panning a cut dial.
+        return _PickerWidth(
+          width: widthOf(true),
+          height: heightOf(true),
+          child: LayoutBuilder(
+            builder: (context, box) => laid(box.maxWidth >= widthOf(true)),
           ),
         );
       },

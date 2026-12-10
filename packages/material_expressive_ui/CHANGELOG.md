@@ -1,3 +1,10 @@
+## 5.1.0
+
+- An `ExpressiveTimePicker` with no `layout` of its own, in a landscape window, sets its dial beside the time fields
+  only when the box it is given holds both; in a narrower box the dial stands under them, as in portrait. It was set
+  beside them whatever the box and panned, so a narrow column cut the dial, and in a right-to-left app the cut hid the
+  chosen hour.
+
 ## 5.0.2
 
 - A segment's label stays on one line while `ExpressiveSegmentedButton` or a connected `ExpressiveButtonGroup`
