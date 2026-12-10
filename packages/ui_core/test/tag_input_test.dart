@@ -594,15 +594,14 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('an entry that is a field of its own and holds a clear key is '
-        'not merged: the words stay on the entry\'s node, round the text '
-        'field\'s and the key\'s', (tester) async {
+    testWidgets('an entry that is a field of its own with nothing to say '
+        'and holds a clear key reads as one that is not: the words on the '
+        'text field, the key apart', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpField(tester, const ['Red'], decorated: true, clearKey: true);
       expect(walk(), [
         ...tagged('Red'),
-        'Colours | hint: Pick a few',
-        'text field',
+        'Colours | hint: Pick a few | text field',
         'Clear | button',
       ]);
       semantics.dispose();
