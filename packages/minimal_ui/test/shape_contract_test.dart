@@ -452,6 +452,19 @@ final Map<String, _Framed> _framed = {
     ),
     _small,
   ),
+  'MinimalToolbar': _f(
+    () => const MinimalToolbar(
+      semanticLabel: 'Format',
+      children: [
+        MinimalIconButton(
+          Icon(LucideIcons.bold),
+          semanticLabel: 'Bold',
+          onPressed: _tap,
+        ),
+      ],
+    ),
+    _small,
+  ),
 };
 
 /// Every exported widget that draws no frame of its own, and why.
@@ -505,6 +518,9 @@ const Map<String, String> _frameless = {
   'MinimalDivider': 'a hairline',
   'MinimalGap': 'a square gap, a SizedBox',
   'MinimalDisclosure': 'a full-bleed row and its body',
+  'MinimalAccordion': 'lays out disclosures, each its own full-bleed row',
+  'MinimalFieldset': 'a legend, help and error round controls',
+  'MinimalCheckboxGroup': 'lays out checkboxes in a fieldset',
   'MinimalLinearProgressIndicator': 'clips to shapes.pill: its own test below',
   'MinimalCircularProgressIndicator': 'a ring, round by meaning',
   'MinimalSlider': 'paints shapes.pill and a round thumb itself',
