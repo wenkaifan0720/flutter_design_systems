@@ -1,5 +1,8 @@
 ## 5.1.0
 
+- A carousel turns to the next slide once a swipe passes half the slide, as the other looks' carousels do. Before, it
+  turned only past half the strip, which also holds the room for the slide's relief, so a 200 px swipe across a 350 px
+  slide sprang back.
 - By night a checkbox's socket keeps its rim (a lighter lip and a deeper shade), so the box stands off the wall as
   far as by day, and its hover, press and focus move it as far as by day. Before, the box nearly vanished.
 - By night an open list's row sinks under the pointer and presses in under a finger as clearly as by day.
