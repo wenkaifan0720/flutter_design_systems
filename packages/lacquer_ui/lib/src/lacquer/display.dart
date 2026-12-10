@@ -21,7 +21,11 @@ import 'wide_focus.dart';
 
 /// A heading that opens and closes what it holds: its text, a brass
 /// chevron that turns as it opens; a press polishes it, keyboard focus
-/// raises the brass end lines.
+/// raises the brass end lines. A screen reader hears the heading expanded or
+/// not, and the open content as a region named by it. In a
+/// [LacquerAccordion] its [value] makes it one of the accordion's sections.
+///
+/// Built on ui_core's RawDisclosure.
 ///
 /// ```dart
 /// LacquerDisclosure(
@@ -40,6 +44,8 @@ class LacquerDisclosure extends StatefulWidget {
     this.initiallyExpanded = false,
     this.onExpansionChanged,
     this.style,
+    this.value,
+    this.headingLevel,
   });
 
   /// Its heading.
@@ -73,152 +79,163 @@ class LacquerDisclosure extends StatefulWidget {
   /// `fixedSize`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
+  /// Which section of a [LacquerAccordion] it is: the accordion keeps its
+  /// open state by this value. Null: it keeps its own, and still joins the
+  /// accordion's arrow keys.
+  final Object? value;
+
+  /// The heading's level (1 to 6), as the page's outline places it; a
+  /// [LacquerAccordion]'s sections take the accordion's. Given, or in an
+  /// accordion, a screen reader hears the title as a heading too.
+  final int? headingLevel;
+
   @override
   State<LacquerDisclosure> createState() => _LacquerDisclosureState();
 }
 
 class _LacquerDisclosureState extends State<LacquerDisclosure> {
-  late bool _open = widget.initiallyExpanded;
-
-  bool get _shown => widget.expanded ?? _open;
-
-  void _toggle() {
-    final next = !_shown;
-    if (widget.expanded == null) setState(() => _open = next);
-    widget.onExpansionChanged?.call(next);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final open = _shown;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RawButton(
-          onPressed: _toggle,
-          expanded: open,
-          semanticLabel: lacquerTextOf(widget.title),
-          excludeSemantics: lacquerTextOf(widget.title) != null,
-          builder: (context, states, _) => LacquerStateSprings(
-            states: states,
-            builder: (context, v, _) {
-              final layered = RawStyleOf([
-                widget.style,
-                theme.disclosureStyle,
-              ], states);
-              return lacquerTarget(
-                layered,
-                CustomPaint(
-                  painter: LacquerPlatePainter(
-                    LacquerPlate(
-                      shape: lacquerShape(
-                        theme,
-                        RawCorner.extraSmall,
-                        corners: layered.corners,
-                        shape: layered.shape,
-                        borderRadius: layered.borderRadius,
-                      ),
-                      colors: c,
-                      fill: layered.backgroundColor,
-                      side: layered.side,
-                      overlay: lacquerPlateOverlay(
-                        v,
-                        c.text,
-                        metal: c.metal,
-                        sheen: theme.ornament.polish,
-                      ),
+    final section = _LacquerAccordionScope.maybeOf(context);
+    final words = lacquerTextOf(widget.title);
+    return RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      heading: section != null || widget.headingLevel != null,
+      headingLevel: widget.headingLevel ?? section?.headingLevel,
+      regionLabel: words,
+      // What it holds unrolls on an ease-out over 220 ms.
+      motion: const RawMotion.timed(
+        duration: Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      ),
+      headerBuilder: (context, details) => RawButton(
+        onPressed: details.toggle,
+        semanticLabel: words,
+        excludeSemantics: words != null,
+        builder: (context, states, _) => LacquerStateSprings(
+          states: states,
+          builder: (context, v, _) {
+            final layered = RawStyleOf([
+              widget.style,
+              theme.disclosureStyle,
+            ], states);
+            return lacquerTarget(
+              layered,
+              CustomPaint(
+                painter: LacquerPlatePainter(
+                  LacquerPlate(
+                    shape: lacquerShape(
+                      theme,
+                      RawCorner.extraSmall,
+                      corners: layered.corners,
+                      shape: layered.shape,
+                      borderRadius: layered.borderRadius,
                     ),
-                    Directionality.of(context),
-                  ),
-                  // Keyboard focus: a wide part's end lines.
-                  foregroundPainter: LacquerWideLines(
-                    c.accent,
-                    v.focus,
-                    inset: 4,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: lacquerConstraints(
-                      layered,
-                      minHeight: theme.metrics.controlHeight + 4,
+                    colors: c,
+                    fill: layered.backgroundColor,
+                    side: layered.side,
+                    overlay: lacquerPlateOverlay(
+                      v,
+                      c.text,
+                      metal: c.metal,
+                      sheen: theme.ornament.polish,
                     ),
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: LacquerSpacing.small,
-                          ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
+                  ),
+                  Directionality.of(context),
+                ),
+                // Keyboard focus: a wide part's end lines.
+                foregroundPainter: LacquerWideLines(
+                  c.accent,
+                  v.focus,
+                  inset: 4,
+                ),
+                child: ConstrainedBox(
+                  constraints: lacquerConstraints(
+                    layered,
+                    minHeight: theme.metrics.controlHeight + 4,
+                  ),
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: LacquerSpacing.small,
+                        ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              lacquerText(
+                                widget.title,
+                                style: theme.textTheme.body
+                                    .copyWith(
+                                      color: layered.foregroundColor ?? c.text,
+                                      fontWeight: FontWeight.w500,
+                                    )
+                                    .merge(layered.textStyle),
+                              ),
+                              if (widget.subtitle != null)
                                 lacquerText(
-                                  widget.title,
-                                  style: theme.textTheme.body
-                                      .copyWith(
-                                        color:
-                                            layered.foregroundColor ?? c.text,
-                                        fontWeight: FontWeight.w500,
-                                      )
-                                      .merge(layered.textStyle),
-                                ),
-                                if (widget.subtitle != null)
-                                  lacquerText(
-                                    widget.subtitle!,
-                                    style: theme.textTheme.secondary.copyWith(
-                                      color: c.textMuted,
-                                    ),
+                                  widget.subtitle!,
+                                  style: theme.textTheme.secondary.copyWith(
+                                    color: c.textMuted,
                                   ),
-                              ],
-                            ),
+                                ),
+                            ],
                           ),
-                          const SizedBox(width: LacquerSpacing.medium),
-                          AnimatedRotation(
-                            turns: open ? 0.5 : 0,
-                            duration: still
-                                ? Duration.zero
-                                : const Duration(milliseconds: 200),
-                            curve: Curves.easeOutCubic,
-                            child: lacquerGlyph(
-                              context,
-                              RawGlyph.expand,
-                              size: layered.iconSize ?? 18,
-                              color: layered.iconColor ?? c.metal,
-                            ),
+                        ),
+                        const SizedBox(width: LacquerSpacing.medium),
+                        // The chevron turns with what it holds: open, it
+                        // points up.
+                        AnimatedBuilder(
+                          animation: details.animation,
+                          builder: (context, chevron) => Transform.rotate(
+                            angle:
+                                details.animation.value.clamp(0.0, 1.0) *
+                                math.pi,
+                            child: chevron,
                           ),
-                        ],
-                      ),
+                          child: lacquerGlyph(
+                            context,
+                            RawGlyph.expand,
+                            size: layered.iconSize ?? 18,
+                            color: layered.iconColor ?? c.metal,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              );
-            },
+              ),
+            );
+          },
+        ),
+      ),
+      bodyBuilder: (context, details) => AnimatedBuilder(
+        animation: details.animation,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          child: DefaultTextStyle(
+            style: theme.textTheme.body.copyWith(color: c.text),
+            child: widget.child,
           ),
         ),
-        ClipRect(
-          child: AnimatedSize(
-            duration: still ? Duration.zero : const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
+        builder: (context, child) => ClipRect(
+          child: Align(
             alignment: AlignmentDirectional.topStart,
-            child: open
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.body.copyWith(color: c.text),
-                      child: widget.child,
-                    ),
-                  )
-                : const SizedBox(width: double.infinity),
+            heightFactor: details.animation.value.clamp(0.0, 1.0),
+            child: child,
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -227,11 +244,20 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Widget>('title', widget.title))
-      ..add(FlagProperty('open', value: _shown, ifTrue: 'open'));
+      ..add(
+        DiagnosticsProperty<Object>('value', widget.value, defaultValue: null),
+      )
+      ..add(
+        IntProperty('headingLevel', widget.headingLevel, defaultValue: null),
+      );
   }
 }
 
-/// Disclosures one under another, hairlines between them.
+/// Disclosures one under another, hairlines between them. With one focused,
+/// Up and Down move to the previous and next heading, Home and End to the
+/// first and last (ui_core's RawAccordion); each keeps its own open state.
+/// For one-open sections, or open state the page holds, use
+/// [LacquerAccordion].
 ///
 /// ```dart
 /// LacquerDisclosureGroup(
@@ -249,7 +275,122 @@ class LacquerDisclosureGroup extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => LacquerListGroup(children: children);
+  Widget build(BuildContext context) =>
+      RawAccordion<Object?>(child: LacquerListGroup(children: children));
+}
+
+/// Sections one under another in a lacquered list, hairlines between them:
+/// a book's notes, a settings page's groups. Several may be open at once
+/// ([multiple], the default) or one ([multiple] false), the open one closing
+/// on its own press unless [collapsible] is false.
+///
+/// Give each [LacquerDisclosure] a `value`: the accordion keeps which are
+/// open, from [initiallyExpanded], or the page does with [expanded] and
+/// [onExpansionChanged]. Each heading is a tab stop; with one focused, Up
+/// and Down move to the previous and next heading, Home and End to the
+/// first and last, wrapping at the ends. A screen reader hears each as a
+/// heading (at [headingLevel]), expanded or collapsed. Built on ui_core's
+/// RawAccordion.
+///
+/// ```dart
+/// LacquerAccordion<String>(multiple: false, children: const [LacquerDisclosure(value: 'shipping', title: Text('Shipping'), child: Text('Three days.')), LacquerDisclosure(value: 'returns', title: Text('Returns'), child: Text('Thirty days.'))])
+/// ```
+class LacquerAccordion<T> extends StatelessWidget {
+  /// An accordion of [children], usually [LacquerDisclosure]s.
+  const LacquerAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.headingLevel,
+  });
+
+  /// The sections, top to bottom.
+  final List<Widget> children;
+
+  /// The values of the open sections, when the page holds them; null keeps
+  /// them here, from [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open on first build, when the page does not hold them.
+  final Set<T> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or closes one.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true.
+  final bool multiple;
+
+  /// Whether the open section of a one-open accordion ([multiple] false)
+  /// closes on its own press. Defaults to true.
+  final bool collapsible;
+
+  /// The sections' level as headings, 1 to 6; a disclosure's own
+  /// `headingLevel` wins.
+  final int? headingLevel;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _LacquerAccordionScope(
+      headingLevel: headingLevel,
+      child: LacquerListGroup(children: children),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'not collapsible',
+        ),
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
+  }
+}
+
+// Tells a LacquerDisclosure it is a section of a LacquerAccordion: a
+// heading, at the accordion's level.
+class _LacquerAccordionScope extends InheritedWidget {
+  const _LacquerAccordionScope({
+    required this.headingLevel,
+    required super.child,
+  });
+
+  final int? headingLevel;
+
+  static _LacquerAccordionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_LacquerAccordionScope>();
+
+  @override
+  bool updateShouldNotify(_LacquerAccordionScope old) =>
+      headingLevel != old.headingLevel;
 }
 
 /// One column of a [LacquerTable].

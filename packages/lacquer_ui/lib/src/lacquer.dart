@@ -17,6 +17,7 @@ export 'lacquer/editing.dart';
 export 'lacquer/display.dart';
 export 'lacquer/entry.dart';
 export 'lacquer/feedback.dart';
+export 'lacquer/fieldset.dart';
 export 'lacquer/fonts.dart' hide lacquerFontPackage, lacquerRegisteredFamily;
 export 'lacquer/lists.dart'
     hide lacquerMonogramBackground, lacquerMonogramForeground;
@@ -35,4 +36,5 @@ export 'lacquer/text_field.dart'
         LacquerMenuRow,
         LacquerWell;
 export 'lacquer/theme.dart';
+export 'lacquer/toolbar.dart';
 export 'lacquer/wayfinding.dart';

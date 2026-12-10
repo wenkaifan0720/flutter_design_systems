@@ -1241,7 +1241,18 @@ class LacquerCheckboxListTile extends StatelessWidget {
     required this.onChanged,
     this.contentPadding,
     this.style,
+    this.mixed = false,
+    this.isError = false,
   });
+
+  /// Whether the checkbox shows mixed (a bar) instead of [value], heard as
+  /// mixed: a "Select all" row over a set some of whose boxes are checked.
+  /// A press then hands [onChanged] `!value`.
+  final bool mixed;
+
+  /// Whether what it answers is wrong: the checkbox's edge in the danger
+  /// colour, heard as invalid. A [LacquerField] round it marks it too.
+  final bool isError;
 
   /// Its text, as Material's `CheckboxListTile.title`: usually a [Text],
   /// set in the body's typeface in the text colour. A screen reader hears the row by them.
@@ -1280,14 +1291,20 @@ class LacquerCheckboxListTile extends StatelessWidget {
   Widget build(BuildContext context) => RawButton(
     onPressed: onChanged == null ? null : () => onChanged!(!value),
     role: RawButtonRole.checkbox,
-    checked: value,
+    checked: value && !mixed,
+    mixed: mixed,
+    isError: isError || RawInputDecorator.isErrorOf(context),
     builder: (context, states, _) => _ToggleRow(
       title: title,
       subtitle: subtitle,
       states: states,
       padding: contentPadding,
       style: style,
-      face: LacquerCheckIndicator(states: states, value: value, style: style),
+      face: LacquerCheckIndicator(
+        states: states,
+        value: mixed ? null : value,
+        style: style,
+      ),
     ),
   );
 }

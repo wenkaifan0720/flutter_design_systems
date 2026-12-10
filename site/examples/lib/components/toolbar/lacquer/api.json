@@ -1,3 +1,10 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "LacquerToolbar",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "children": "Bold, Italic and Underline toggles and Clear formatting, in reading order.",
+    "direction": "Along a row, or down a column.",
+    "overflowBuilder": "Builds a More control for the controls that do not fit; null: the line scrolls instead."
+  },
+  "keyboardNote": "The bold, italic and underline keys are Lacquer icon buttons, brass while on (`selected`)."
 }
