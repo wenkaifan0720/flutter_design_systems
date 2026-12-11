@@ -282,7 +282,8 @@ final List<LivePage> livePages = [
     id: 'dialogs',
     title: 'Dialogs and sheets',
     icon: LucideIcons.panelTop,
-    summary: 'Dialog, sheets, menu, drawer, popover, hover card and notices.',
+    summary:
+        'Dialog, sheets, menu, drawer, popover, hover card, tour and notices.',
     sections: () => [
       kitSection('Open them for real', children: [kitTryRaised()]),
       kitSection('A dialog', children: [kitSpecimenDialog()]),
@@ -299,6 +300,7 @@ final List<LivePage> livePages = [
       ),
       kitSection('A popover', children: [kitPopover()]),
       kitSection('A hover card', children: [kitHoverCard()]),
+      kitSection('A tour', children: [kitTour()]),
       kitSection('Choices from below', children: [kitSpecimenActionSheet()]),
       kitSection('A decision on a real screen', children: [reviewDialogBody()]),
     ],

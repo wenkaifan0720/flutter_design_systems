@@ -10,6 +10,11 @@
   a 2-pixel ink baseline. The picked cell or mark pops off its print, flat in the primary colour, and a plate reads it;
   with the keys on it the whole chart pops, as Comic's focus does. Both take `interaction` (`dragOnly` leaves a tap to a
   card) and `onShowTable`.
+- New `ComicTour` and `ComicTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the screen in
+  a spotlight inked round as a panel is and the popover's raised panel beside it (flipping when its side lacks room,
+  mirrored right to left), holding the step's place, its title lettered, its words, and Skip, Back and Next or Done as
+  a text button, a button and the filled button. Next takes the first focus, Tab stays in the panel, Escape skips and
+  the focus returns; each step is announced with its place.
 - New `ComicRulerPicker`, `ComicDialPicker` and `ComicDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides an inked strip of ticks under the slider's
   pointer, their numbers lettered under it as a printed ruler's are and the value over it as the stat's is; a fling settles on a step. The dial is the slider's rail bent
