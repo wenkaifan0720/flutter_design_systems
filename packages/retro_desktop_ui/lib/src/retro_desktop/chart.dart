@@ -7,12 +7,16 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 import 'component_themes.dart';
+import 'controls.dart' show RetroDesktopDisclosure;
+import 'frames.dart' show RetroDesktopWell;
 import 'parts/face.dart';
 import 'localizations.dart';
 import 'parts/layout.dart';
+import 'behavior.dart' show RetroDesktopFocusRing;
 import 'press.dart';
 import 'tokens.dart';
 import 'raised.dart' show RetroDesktopTooltipSurface;
+import 'chart_table.dart' show retroDesktopChartTableCell;
 
 /// A named series. Missing values leave a gap in a line and no bar.
 @immutable
@@ -77,6 +81,8 @@ class RetroDesktopChart extends StatefulWidget {
     this.bandHigh,
     this.loading = false,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(height > 0),
        assert((bandLow == null) == (bandHigh == null));
 
@@ -119,6 +125,15 @@ class RetroDesktopChart extends StatefulWidget {
   /// Holds the well, quietly hatched, while the data is on its way.
   final bool loading;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   State<RetroDesktopChart> createState() => _ChartState();
 
@@ -148,53 +163,104 @@ class RetroDesktopChart extends StatefulWidget {
       ..add(StringProperty('summary', summary, defaultValue: null))
       ..add(DoubleProperty('bandLow', bandLow, defaultValue: null))
       ..add(DoubleProperty('bandHigh', bandHigh, defaultValue: null))
-      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'));
+      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
 class _ChartState extends State<RetroDesktopChart> {
-  int? _at;
-  // Whether the chart shows its focus: focused, and the last input a key (ui_core's RawFocusShown). Made with the
-  // chart, not at its first focus: it hears which input came last from then on, the key that brings the focus too.
-  bool _focused = false;
-  late final RawFocusShown _focusShown;
-
-  @override
-  void initState() {
-    super.initState();
-    _focusShown = RawFocusShown((shown) {
-      if (mounted && shown != _focused) setState(() => _focused = shown);
-    });
-  }
-
-  @override
-  void dispose() {
-    _focusShown.dispose();
-    super.dispose();
-  }
-
   int get _count => widget.kind == RetroDesktopChartType.donut
       ? (widget.series.isEmpty ? 0 : widget.series.first.values.length)
       : widget.series.fold<int>(0, (n, s) => math.max(n, s.values.length));
-
-  int _index(double dx, double width) {
-    final n = _count;
-    if (n < 1 || width <= 0) return 0;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    var share = (dx / width).clamp(0.0, 1.0);
-    if (rtl) share = 1 - share;
-    // Each value has its band, whatever the kind (the painter stands it in the band's middle).
-    return (share * n).floor().clamp(0, n - 1);
-  }
 
   // The gutter is measured as the values are laid out: when a face arrives
   // (an Arabic or a CJK fallback on the web, fetched after the first frame)
   // its values relay out, so the gutter is measured again with them.
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _build(context),
-  );
+  Widget build(BuildContext context) {
+    final chart = ListenableBuilder(
+      listenable: PaintingBinding.instance.systemFonts,
+      builder: (context, _) => _build(context),
+    );
+    final labels = widget.labels;
+    String name(int i) => i < labels.length ? labels[i] : '${i + 1}';
+    final donut = widget.kind == RetroDesktopChartType.donut;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The chart stays the column's first child, open or closed, so a
+        // screen reader's "Show data table" keeps its place on it.
+        chart,
+        if (widget.showTableToggle || _open) ...[
+          const SizedBox(height: RetroDesktopSpacing.s8),
+          RetroDesktopDisclosure(
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            expanded: _open,
+            onExpansionChanged: (open) => setState(() => _open = open),
+            // The values in a well, as RetroDesktopTable sets its rows.
+            child: RetroDesktopWell(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: donut
+                    ? RawChartTable.slices(
+                        slices: [
+                          for (final (i, v)
+                              in (widget.series.isEmpty
+                                      ? const <double?>[]
+                                      : widget.series.first.values)
+                                  .indexed)
+                            RawPieSlice(
+                              label: name(i),
+                              value: v != null && v.isFinite && v > 0 ? v : 0,
+                            ),
+                        ],
+                        formatValue: widget.format,
+                        xHeader: widget.labelHeader ?? '',
+                        semanticLabel: widget.semanticLabel,
+                        cellBuilder: retroDesktopChartTableCell,
+                      )
+                    : RawChartTable(
+                        series: _data,
+                        xAxis: RawChartXAxis.band,
+                        categories: [for (var i = 0; i < _count; i++) name(i)],
+                        formatY: widget.format,
+                        xHeader: widget.labelHeader ?? '',
+                        semanticLabel: widget.semanticLabel,
+                        cellBuilder: retroDesktopChartTableCell,
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  // The table's open; a screen reader's "Show data table" opens it.
+  var _open = false;
+
+  void _showTable() => setState(() => _open = true);
+
+  List<RawChartSeries> get _data => [
+    for (final s in widget.series)
+      RawChartSeries(
+        label: s.label,
+        points: [
+          for (final (i, v) in s.values.indexed)
+            RawChartPoint(i.toDouble(), v != null && v.isFinite ? v : null),
+        ],
+      ),
+  ];
 
   Widget _build(BuildContext context) {
     final kind = widget.kind;
@@ -285,154 +351,204 @@ class _ChartState extends State<RetroDesktopChart> {
                         '${s.label}: ${[for (final v in s.values)
                           if (v != null && v.isFinite) fmt(v)].join(', ')}',
                     ].join('; '));
-    final at = _at != null && _at! < _count && !empty && !widget.loading
-        ? _at
-        : null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final quiet = widget.loading || empty;
 
-    Widget plot = LayoutBuilder(
-      builder: (context, box) => MouseRegion(
-        onHover: empty || widget.loading
-            ? null
-            : (e) => setState(
-                () => _at = _index(e.localPosition.dx, box.maxWidth),
+    // The plate of paper and what is drawn on it, the reading [at] marked and
+    // read in a tooltip over the plot.
+    // While the keys' focus shows, [focusAt] is the reading they are on (the
+    // picked one, or before the first arrow the first): marked as picked and
+    // ringed in the look's own focus (Platinum's ring, Chisel's dots).
+    Widget plate(int? at, {RawPieChartDetails? pie, int? focusAt}) => Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: retroDesktopSurface(
+            states: const {},
+            component: theme.chartTheme.over(
+              RetroDesktopStyle(
+                backgroundColor: WidgetStatePropertyAll(theme.colors.paper),
               ),
-        onExit: (_) => setState(() => _at = null),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: empty || widget.loading
-              ? null
-              : (e) => setState(() {
-                  final i = _index(e.localPosition.dx, box.maxWidth);
-                  _at = _at == i ? null : i;
-                }),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: retroDesktopSurface(
-                  states: const {},
-                  component: theme.chartTheme.over(
-                    RetroDesktopStyle(
-                      backgroundColor: WidgetStatePropertyAll(
-                        theme.colors.paper,
+            ),
+            style: style,
+            scale: RetroDesktopSurfaceScale.surface,
+            padding: EdgeInsets.zero,
+            child: quiet
+                ? CustomPaint(
+                    painter: _QuietPainter(
+                      colors: plotColors,
+                      hatch: widget.loading,
+                    ),
+                    // The words on a plate of paper: the hatch never runs through them.
+                    child: Center(
+                      child: ColoredBox(
+                        color: plotColors.paper,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            read,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.meta,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  style: style,
-                  scale: RetroDesktopSurfaceScale.surface,
-                  padding: EdgeInsets.zero,
-                  child: widget.loading || empty
-                      ? CustomPaint(
-                          painter: _QuietPainter(
-                            colors: plotColors,
-                            hatch: widget.loading,
-                          ),
-                          // The words on a plate of paper: the hatch never runs through them.
-                          child: Center(
-                            child: ColoredBox(
-                              color: plotColors.paper,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                child: Text(
-                                  read,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.meta,
-                                ),
+                  )
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CustomPaint(
+                        painter: pie != null
+                            ? _DonutPainter(
+                                pie: pie,
+                                inks: plotInks,
+                                colors: plotColors,
+                                rtl: rtl,
+                                focus: focusAt == null ? null : theme.focus,
+                              )
+                            : _ChartPainter(
+                                series: series,
+                                kind: kind,
+                                low: low,
+                                high: high,
+                                bandLow: widget.bandLow,
+                                bandHigh: widget.bandHigh,
+                                ticks: ticks,
+                                colors: plotColors,
+                                inks: plotInks,
+                                guideWidth: theme.strokes.hairline,
+                                seriesWidth: theme.strokes.heavy,
+                                rtl: rtl,
+                                at: at ?? focusAt,
+                                pad: pad,
                               ),
-                            ),
-                          ),
-                        )
-                      : CustomPaint(
-                          painter: donut
-                              ? _DonutPainter(
-                                  values: series.first.values,
-                                  inks: plotInks,
-                                  colors: plotColors,
-                                  at: at,
-                                )
-                              : _ChartPainter(
-                                  series: series,
-                                  kind: kind,
-                                  low: low,
-                                  high: high,
-                                  bandLow: widget.bandLow,
-                                  bandHigh: widget.bandHigh,
-                                  ticks: ticks,
-                                  colors: plotColors,
-                                  inks: plotInks,
-                                  guideWidth: theme.strokes.hairline,
-                                  seriesWidth: theme.strokes.heavy,
-                                  rtl: rtl,
-                                  at: at,
-                                  pad: pad,
+                      ),
+                      if (pie == null && focusAt != null && _count > 0)
+                        LayoutBuilder(
+                          builder: (context, box) {
+                            // The reading's band, as the painter lays it out.
+                            final bounds = (Offset.zero & box.biggest).deflate(
+                              1,
+                            );
+                            final slot = bounds.width / _count;
+                            final share = (focusAt + .5) / _count;
+                            final centre = Offset(
+                              bounds.left +
+                                  (rtl ? 1 - share : share) * bounds.width,
+                              bounds.center.dy,
+                            );
+                            return Stack(
+                              children: [
+                                Positioned.fromRect(
+                                  rect: Rect.fromCenter(
+                                    center: centre,
+                                    width: slot,
+                                    height: bounds.height,
+                                  ).deflate(1),
+                                  child: IgnorePointer(
+                                    child: RetroDesktopHighlight(
+                                      shape: theme.shapes.small,
+                                      focused: true,
+                                      inside: true,
+                                      child: const SizedBox.expand(),
+                                    ),
+                                  ),
                                 ),
+                              ],
+                            );
+                          },
                         ),
-                ),
-              ),
-              if (at != null)
-                PositionedDirectional(
-                  top: 6,
-                  start: 0,
-                  end: 0,
-                  child: Align(
-                    alignment: AlignmentDirectional(
-                      donut || _count < 2
-                          ? 0
-                          : (kind == RetroDesktopChartType.bar
-                                        ? (at + .5) / _count
-                                        : at / (_count - 1)) *
-                                    2 -
-                                1,
-                      -1,
-                    ),
-                    child: IgnorePointer(
-                      child: RetroDesktopTooltipSurface(message: reading(at)),
-                    ),
+                    ],
                   ),
-                ),
-            ],
           ),
         ),
-      ),
+        if (at != null)
+          PositionedDirectional(
+            top: 6,
+            start: 0,
+            end: 0,
+            child: Align(
+              alignment: AlignmentDirectional(
+                donut || _count < 2
+                    ? 0
+                    : (kind == RetroDesktopChartType.bar
+                                  ? (at + .5) / _count
+                                  : at / (_count - 1)) *
+                              2 -
+                          1,
+                -1,
+              ),
+              child: IgnorePointer(
+                child: RetroDesktopTooltipSurface(message: reading(at)),
+              ),
+            ),
+          ),
+      ],
     );
-    plot = Focus(
-      canRequestFocus: !empty && !widget.loading,
-      onFocusChange: (on) {
-        _focusShown.onFocusChange(on);
-        if (!on && _at != null) setState(() => _at = null);
-      },
-      onKeyEvent: (_, event) {
-        if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-          return KeyEventResult.ignored;
-        }
-        final key = event.logicalKey;
-        final forward = rtl
-            ? LogicalKeyboardKey.arrowLeft
-            : LogicalKeyboardKey.arrowRight;
-        final back = rtl
-            ? LogicalKeyboardKey.arrowRight
-            : LogicalKeyboardKey.arrowLeft;
-        if (key == forward) {
-          setState(() => _at = math.min(_count - 1, (_at ?? -1) + 1));
-        } else if (key == back) {
-          setState(() => _at = math.max(0, (_at ?? _count) - 1));
-        } else if (key == LogicalKeyboardKey.escape && _at != null) {
-          setState(() => _at = null);
-        } else {
-          return KeyEventResult.ignored;
-        }
-        return KeyEventResult.handled;
-      },
-      child: RetroDesktopHighlight(
+
+    // ui_core's chart picks the reading: a pointer over a value's band (or a
+    // donut's segment), a finger's scrub, a tap, or the arrow keys once it has
+    // focus; a screen reader hears the name, the summary and each reading. Its
+    // focus shows only after a key, on the reading the keys are on.
+    final Widget plot;
+    if (quiet) {
+      plot = RetroDesktopHighlight(
         shape: theme.shapes.medium,
-        focused: _focused,
-        child: plot,
-      ),
-    );
+        focused: false,
+        child: plate(null),
+      );
+    } else if (donut) {
+      plot = RawPieChart(
+        onShowTable: _showTable,
+        semanticLabel: widget.semanticLabel,
+        semanticSummary: widget.summary,
+        slices: [
+          for (final (i, v) in series.first.values.indexed)
+            RawPieSlice(
+              label: i < labels.length ? labels[i] : '${i + 1}',
+              value: v != null && v.isFinite && v > 0 ? v : 0,
+            ),
+        ],
+        // The ring stands 8 inside the plate; its hole is .58 of it.
+        padding: const EdgeInsets.all(8),
+        holeRadius: .58,
+        formatValue: widget.format,
+        builder: (context, pie) => plate(
+          pie.active,
+          pie: pie,
+          focusAt: pie.states.contains(WidgetState.focused)
+              ? pie.active ?? 0
+              : null,
+        ),
+      );
+    } else {
+      plot = RawChart(
+        onShowTable: _showTable,
+        semanticLabel: widget.semanticLabel,
+        semanticSummary: widget.summary,
+        series: _data,
+        // Every kind stands each value in the middle of its band (as the
+        // painter draws it), so a band picks it.
+        xAxis: RawChartXAxis.band,
+        categories: [
+          for (var i = 0; i < _count; i++)
+            i < labels.length ? labels[i] : '${i + 1}',
+        ],
+        // Its scale is the picking's and the speech's only (the plate draws
+        // its own); from zero, an all-zero line names no value below it.
+        yIncludesZero: true,
+        formatY: widget.format,
+        builder: (context, chart) => plate(
+          chart.active?.index,
+          focusAt: chart.states.contains(WidgetState.focused)
+              ? chart.active?.index ?? 0
+              : null,
+        ),
+      );
+    }
     final legend = Wrap(
       spacing: RetroDesktopSpacing.s14,
       runSpacing: RetroDesktopSpacing.s6,
@@ -486,187 +602,188 @@ class _ChartState extends State<RetroDesktopChart> {
       tp.dispose();
     }
     gutter = math.min(gutter, math.max(60.0, most));
-    return Semantics(
-      container: true,
-      label: widget.semanticLabel,
-      value: at == null ? read : reading(at),
-      liveRegion: at != null,
-      excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: widget.height,
-            child: donut
-                ? Center(child: AspectRatio(aspectRatio: 1, child: plot))
-                // With nothing to scale, no gutter: the plate takes the column.
-                : empty || widget.loading
-                ? plot
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        width: gutter,
-                        child: LayoutBuilder(
-                          builder: (context, box) {
-                            // Each value level with its gridline (the
-                            // plot's lines run 1 px inside its box), the
-                            // end ones held inside the gutter; a value whose
-                            // words would meet those of the one below it is
-                            // left unnamed, counted from the foot, so large
-                            // text never stacks two values on each other.
-                            final line =
-                                MediaQuery.textScalerOf(context)
-                                    .scale(note.fontSize ?? 12) *
-                                (note.height ?? 1.3);
-                            final inset = math.min(
-                              pad,
-                              math.max(0.0, box.maxHeight - 2) / 4,
-                            );
-                            final span = math.max(
-                              0.0,
-                              box.maxHeight - 2 - 2 * inset,
-                            );
-                            // How far down the plot a value stands, as
-                            // the painter reckons it (a range too wide
-                            // to subtract is taken by its magnitude).
-                            final range = high - low;
-                            final magnitude = math.max(low.abs(), high.abs());
-                            double down(double v) => range.isFinite
-                                ? (high - v) / range
-                                : (high / magnitude - v / magnitude) /
-                                      (high / magnitude - low / magnitude);
-                            final room = math.max(0.0, box.maxHeight - line);
-                            double top(double v) =>
-                                (1 + inset + span * down(v) - line / 2).clamp(
-                                  0.0,
-                                  room,
-                                );
-                            // One stride from the foot (every value, every
-                            // second, every third…): the first whose names
-                            // all stand clear of each other, so the named
-                            // values keep an even step.
-                            var named = <double, double>{};
-                            for (
-                              var every = 1;
-                              every <= ticks.length;
-                              every++
-                            ) {
-                              final pick = <double, double>{};
-                              var clear = true;
-                              var limit = double.infinity;
-                              for (var i = 0; i < ticks.length; i += every) {
-                                final at = top(ticks[i]);
-                                if (at + line > limit) {
-                                  clear = false;
-                                  break;
-                                }
-                                pick[ticks[i]] = at;
-                                limit = at - 2;
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: widget.height,
+          child: donut
+              ? Center(child: AspectRatio(aspectRatio: 1, child: plot))
+              // With nothing to scale, no gutter: the plate takes the column.
+              : empty || widget.loading
+              ? plot
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: gutter,
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          // Each value level with its gridline (the
+                          // plot's lines run 1 px inside its box), the
+                          // end ones held inside the gutter; a value whose
+                          // words would meet those of the one below it is
+                          // left unnamed, counted from the foot, so large
+                          // text never stacks two values on each other.
+                          final line =
+                              MediaQuery.textScalerOf(context)
+                                  .scale(note.fontSize ?? 12) *
+                              (note.height ?? 1.3);
+                          final inset = math.min(
+                            pad,
+                            math.max(0.0, box.maxHeight - 2) / 4,
+                          );
+                          final span = math.max(
+                            0.0,
+                            box.maxHeight - 2 - 2 * inset,
+                          );
+                          // How far down the plot a value stands, as
+                          // the painter reckons it (a range too wide
+                          // to subtract is taken by its magnitude).
+                          final range = high - low;
+                          final magnitude = math.max(low.abs(), high.abs());
+                          double down(double v) => range.isFinite
+                              ? (high - v) / range
+                              : (high / magnitude - v / magnitude) /
+                                    (high / magnitude - low / magnitude);
+                          final room = math.max(0.0, box.maxHeight - line);
+                          double top(double v) =>
+                              (1 + inset + span * down(v) - line / 2).clamp(
+                                0.0,
+                                room,
+                              );
+                          // One stride from the foot (every value, every
+                          // second, every third…): the first whose names
+                          // all stand clear of each other, so the named
+                          // values keep an even step.
+                          var named = <double, double>{};
+                          for (var every = 1; every <= ticks.length; every++) {
+                            final pick = <double, double>{};
+                            var clear = true;
+                            var limit = double.infinity;
+                            for (var i = 0; i < ticks.length; i += every) {
+                              final at = top(ticks[i]);
+                              if (at + line > limit) {
+                                clear = false;
+                                break;
                               }
-                              named = pick;
-                              if (clear) break;
+                              pick[ticks[i]] = at;
+                              limit = at - 2;
                             }
-                            return Stack(
-                              children: [
-                                for (final MapEntry(key: v, value: top)
-                                    in named.entries)
-                                  Positioned(
-                                    left: 0,
-                                    right: 0,
-                                    top: top,
-                                    child: Text(
-                                      fmt(v),
-                                      style: note,
-                                      textAlign: TextAlign.end,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                            named = pick;
+                            if (clear) break;
+                          }
+                          return Stack(
+                            children: [
+                              for (final MapEntry(key: v, value: top)
+                                  in named.entries)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: top,
+                                  child: Text(
+                                    fmt(v),
+                                    style: note,
+                                    textAlign: TextAlign.end,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                              ],
-                            );
-                          },
-                        ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
-                      const SizedBox(width: RetroDesktopSpacing.s8),
-                      Expanded(child: plot),
-                    ],
-                  ),
-          ),
-          if (labels.isNotEmpty && !donut && !empty && !widget.loading)
-            Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: gutter + 8,
-                top: RetroDesktopSpacing.s4,
-              ),
-              // Each name whole, on one line under its column; where the widest is wider than a column, every
-              // second (or third…) one is named, so no word breaks inside itself.
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final painters = [
-                    for (final text in labels)
-                      TextPainter(
-                        text: TextSpan(text: text, style: note),
-                        textDirection: Directionality.of(context),
-                        textScaler: MediaQuery.textScalerOf(context),
-                        locale: Localizations.maybeLocaleOf(context),
-                        maxLines: 1,
-                      )..layout(),
-                  ];
-                  final widest = painters.fold(
-                    0.0,
-                    (w, p) => math.max(w, p.width.ceilToDouble()),
-                  );
-                  final tall = painters.fold(
-                    0.0,
-                    (h, p) => math.max(h, p.height.ceilToDouble()),
-                  );
-                  for (final p in painters) {
-                    p.dispose();
-                  }
-                  final column = box.maxWidth / labels.length;
-                  final every = column <= 0
-                      ? labels.length
-                      : math.max(1, ((widest + 6) / column).ceil());
-                  return SizedBox(
-                    height: tall,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        for (var i = 0; i < labels.length; i += every)
-                          PositionedDirectional(
-                            top: 0,
-                            width: widest,
-                            // Centred on its column, held off the plot's far end (it may reach into the gutter).
-                            start: math.max(
-                              -60,
-                              math.min(
-                                (i + .5) * column - widest / 2,
-                                box.maxWidth - widest,
-                              ),
-                            ),
-                            child: Text(
-                              labels[i],
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: note,
+                    ),
+                    const SizedBox(width: RetroDesktopSpacing.s8),
+                    Expanded(child: plot),
+                  ],
+                ),
+        ),
+        if (labels.isNotEmpty && !donut && !empty && !widget.loading)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: gutter + 8,
+              top: RetroDesktopSpacing.s4,
+            ),
+            // Each name whole, on one line under its column; where the widest is wider than a column, every
+            // second (or third…) one is named, so no word breaks inside itself.
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final painters = [
+                  for (final text in labels)
+                    TextPainter(
+                      text: TextSpan(text: text, style: note),
+                      textDirection: Directionality.of(context),
+                      textScaler: MediaQuery.textScalerOf(context),
+                      locale: Localizations.maybeLocaleOf(context),
+                      maxLines: 1,
+                    )..layout(),
+                ];
+                final widest = painters.fold(
+                  0.0,
+                  (w, p) => math.max(w, p.width.ceilToDouble()),
+                );
+                final tall = painters.fold(
+                  0.0,
+                  (h, p) => math.max(h, p.height.ceilToDouble()),
+                );
+                for (final p in painters) {
+                  p.dispose();
+                }
+                final column = box.maxWidth / labels.length;
+                final every = column <= 0
+                    ? labels.length
+                    : math.max(1, ((widest + 6) / column).ceil());
+                return SizedBox(
+                  height: tall,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      for (var i = 0; i < labels.length; i += every)
+                        PositionedDirectional(
+                          top: 0,
+                          width: widest,
+                          // Centred on its column, held off the plot's far end (it may reach into the gutter).
+                          start: math.max(
+                            -60,
+                            math.min(
+                              (i + .5) * column - widest / 2,
+                              box.maxWidth - widest,
                             ),
                           ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                          child: Text(
+                            labels[i],
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: note,
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
-          if (!empty && !widget.loading) ...[
-            const SizedBox(height: RetroDesktopSpacing.s8),
-            legend,
-          ],
+          ),
+        if (!empty && !widget.loading) ...[
+          const SizedBox(height: RetroDesktopSpacing.s8),
+          ExcludeSemantics(child: legend),
         ],
-      ),
+      ],
     );
+    // Quiet, the chart says its state alone; with data, the plot's own node
+    // says it (the scale, the names and the legend are drawn words only).
+    if (quiet) {
+      return Semantics(
+        container: true,
+        label: widget.semanticLabel,
+        value: read,
+        excludeSemantics: true,
+        child: body,
+      );
+    }
+    return body;
   }
 }
 
@@ -868,41 +985,48 @@ class _QuietPainter extends CustomPainter {
 // stands out a little from the ring.
 class _DonutPainter extends CustomPainter {
   const _DonutPainter({
-    required this.values,
+    required this.pie,
     required this.inks,
     required this.colors,
-    this.at,
+    required this.rtl,
+    this.focus,
   });
-  final List<double?> values;
+
+  // The look's focus ring while the keys are on the ring: the segment they
+  // are on (before the first arrow, the first) stands out and is ringed.
+  final RetroDesktopFocusRing? focus;
+
+  /// The ring as ui_core lays it out: each segment's angles, the picked one.
+  final RawPieChartDetails pie;
   final List<Color> inks;
   final RetroDesktopColors colors;
-  final int? at;
+  final bool rtl;
   @override
   void paint(Canvas canvas, Size size) {
-    final total = values.fold<double>(
-      0,
-      (sum, v) => sum + (v != null && v.isFinite && v > 0 ? v : 0),
-    );
-    if (total <= 0 || size.isEmpty) return;
-    final centre = size.center(Offset.zero);
-    final outer = size.shortestSide / 2 - 8;
-    final inner = outer * .58;
-    var start = -math.pi / 2;
-    for (final (i, v) in values.indexed) {
-      if (v == null || !v.isFinite || v <= 0) continue;
-      final sweep = v / total * math.pi * 2;
-      final grow = i == at ? 4.0 : 0.0;
+    if (size.isEmpty || pie.radius <= 0) return;
+    final centre = pie.centre;
+    final outer = pie.radius, inner = pie.holeRadius;
+    final edge = Paint()
+      ..color = colors.outline
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final lit =
+        pie.active ?? (focus != null && pie.slices.isNotEmpty ? 0 : null);
+    Path? ringed;
+    for (final (i, s) in pie.slices.indexed) {
+      if (s.sweepAngle.abs() < 1e-3) continue;
+      final grow = i == lit ? 4.0 : 0.0;
       final path = Path()
         ..arcTo(
           Rect.fromCircle(center: centre, radius: outer + grow),
-          start,
-          sweep,
+          s.startAngle,
+          s.sweepAngle,
           true,
         )
         ..arcTo(
           Rect.fromCircle(center: centre, radius: inner),
-          start + sweep,
-          -sweep,
+          s.startAngle + s.sweepAngle,
+          -s.sweepAngle,
           false,
         )
         ..close();
@@ -916,24 +1040,62 @@ class _DonutPainter extends CustomPainter {
         i,
       );
       canvas.restore();
-      // A paper seam between segments keeps neighbours apart without colour.
-      canvas.drawLine(
-        centre + Offset(math.cos(start), math.sin(start)) * inner,
-        centre + Offset(math.cos(start), math.sin(start)) * (outer + grow),
-        Paint()
-          ..color = colors.paper
-          ..strokeWidth = 2,
-      );
-      start += sweep;
+      // Each segment drawn round in a 1 px line: the lines part neighbours
+      // without colour, as the system's own pie charts did.
+      canvas.drawPath(path, edge);
+      if (i == lit) ringed = path;
     }
+    final ring = focus;
+    if (ring != null && ringed != null && ring.width > 0) {
+      final pen = Paint()
+        ..color = ring.color ?? colors.text
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ring.width;
+      if (!ring.dotted) {
+        canvas.drawPath(ringed, pen);
+      } else {
+        // Chisel's dots: a pixel on, a pixel off, round the segment.
+        for (final m in ringed.computeMetrics()) {
+          for (var d = 0.0; d < m.length; d += 2) {
+            canvas.drawPath(m.extractPath(d, math.min(d + 1, m.length)), pen);
+          }
+        }
+      }
+    }
+    // The ring's bevel: its outer rim lit at the top start, shaded at the
+    // bottom end (the light mirrored right to left).
+    final rim = Rect.fromCircle(center: centre, radius: outer + 2);
+    final light = rtl ? -math.pi / 4 : -3 * math.pi / 4;
+    canvas
+      ..drawArc(
+        rim,
+        light - math.pi / 2,
+        math.pi,
+        false,
+        Paint()
+          ..color = colors.bevelLight
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      )
+      ..drawArc(
+        rim,
+        light + math.pi / 2,
+        math.pi,
+        false,
+        Paint()
+          ..color = colors.bevelDark
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
   }
 
   @override
   bool shouldRepaint(_DonutPainter old) =>
-      !listEquals(values, old.values) ||
+      pie != old.pie ||
       !listEquals(inks, old.inks) ||
       colors != old.colors ||
-      at != old.at;
+      rtl != old.rtl ||
+      focus != old.focus;
 }
 
 class _ChartPainter extends CustomPainter {
@@ -1012,14 +1174,37 @@ class _ChartPainter extends CustomPainter {
         Paint()..color = colors.highlightContainer,
       );
     }
+    // The picked bars' column washed in the highlight's tint, under the
+    // gridlines; a line's reading, a rule down the plot.
+    if (at case final int read
+        when read < count && kind == RetroDesktopChartType.bar) {
+      final slot = bounds.width / math.max(1, count);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(x(read), bounds.center.dy),
+          width: slot,
+          height: bounds.height,
+        ),
+        Paint()..color = colors.highlightContainer,
+      );
+    }
+    // The gridlines dotted, a pixel on and one off, as the system drew its
+    // guides.
     final guide = Paint()
       ..color = colors.divider
       ..strokeWidth = guideWidth;
     for (final tick in ticks) {
-      final at = y(tick);
-      canvas.drawLine(Offset(bounds.left, at), Offset(bounds.right, at), guide);
+      final at = y(tick).roundToDouble() + .5;
+      for (var dx = bounds.left; dx < bounds.right; dx += 2) {
+        canvas.drawLine(
+          Offset(dx, at),
+          Offset(math.min(dx + 1, bounds.right), at),
+          guide,
+        );
+      }
     }
-    if (at case final int read when read < count) {
+    if (at case final int read
+        when read < count && kind != RetroDesktopChartType.bar) {
       canvas.drawLine(
         Offset(x(read), bounds.top),
         Offset(x(read), bounds.bottom),
@@ -1084,13 +1269,27 @@ class _ChartPainter extends CustomPainter {
           // in right to left (the days turned and their bars did not).
           final place = rtl ? series.length - 1 - index : index;
           final left = x(i) - slot * .375 + place * barWidth;
-          final bar = Rect.fromLTRB(
+          var bar = Rect.fromLTRB(
             left,
             math.min(y(0), y(value)),
             left + barWidth * .85,
             math.max(y(0), y(value)),
-          );
+          ).snap();
+          // A zero still stands: a raised stub a pixel and its bevel tall.
+          if (bar.height < 3) {
+            bar = Rect.fromLTRB(bar.left, base - 3, bar.right, base);
+          }
           _paintBar(canvas, bar, ink, colors.paper, index);
+          _bevel(canvas, bar, colors, rtl: rtl);
+          if (i == at) {
+            canvas.drawRect(
+              bar.inflate(.5),
+              Paint()
+                ..color = colors.outline
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1,
+            );
+          }
         }
       }
       if (kind == RetroDesktopChartType.area) {
@@ -1168,6 +1367,31 @@ void _paintLine(Canvas canvas, Path path, Paint stroke, int index) {
       part++;
     }
   }
+}
+
+extension on Rect {
+  // On whole pixels, so a bar's 1 px bevel stays crisp.
+  Rect snap() => Rect.fromLTRB(
+    left.roundToDouble(),
+    top.roundToDouble(),
+    right.roundToDouble(),
+    bottom.roundToDouble(),
+  );
+}
+
+/// A raised block's 1 px bevel: lit along its top and start edges, shaded
+/// along its bottom and end (the light mirrored right to left).
+void _bevel(Canvas canvas, Rect r, RetroDesktopColors c, {required bool rtl}) {
+  if (r.width < 3 || r.height < 3) return;
+  final lit = Paint()..color = c.bevelLight;
+  final shade = Paint()..color = c.bevelDark;
+  final start = rtl ? r.right - 1 : r.left;
+  final end = rtl ? r.left : r.right - 1;
+  canvas
+    ..drawRect(Rect.fromLTWH(r.left, r.top, r.width, 1), lit)
+    ..drawRect(Rect.fromLTWH(start, r.top, 1, r.height), lit)
+    ..drawRect(Rect.fromLTWH(r.left, r.bottom - 1, r.width, 1), shade)
+    ..drawRect(Rect.fromLTWH(end, r.top + 1, 1, r.height - 1), shade);
 }
 
 void _paintBar(Canvas canvas, Rect bar, Color ink, Color paper, int index) {

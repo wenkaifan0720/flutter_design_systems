@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 import '../helpers/cap_label.dart';
 import '../component_themes.dart';
 import '../helpers/chart_figures.dart';
+import '../helpers/chart_view.dart';
 import '../helpers/controls.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
@@ -52,22 +53,25 @@ class MinimalChartSlice {
   final Color? color;
 }
 
-/// The colours a chart gives its series in order: the accent first, then
-/// the text colour, then a grey and the tones — so one series is the accent and a
-/// second reads against it in either mode.
+/// The colours a chart gives its series in order: the look's inks from the
+/// text colour down, then the tones. A chart is an instrument in Minimal's
+/// monochrome; the accent stays for what is acted on, so no series wears it
+/// unless it is given it.
 ///
-/// In light mode the grey is the faint text colour. In dark mode the text colour is softened a fifth
-/// toward the background and the grey is the quiet text colour: a slice of the full
-/// colour glares on the dark background, and one of the faint text colour all but sinks
-/// into it.
+/// In light mode the inks are the text colour, the quiet and the faint text
+/// colours. In dark mode the text colour is softened a fifth toward the
+/// background and the third ink is the text colour at half over the card: a
+/// slice of the full colour glares on the dark background, and one of the faint
+/// text colour all but sinks into it.
 List<Color> minimalChartPalette(MinimalThemeData t) => [
-  t.primary,
   if (t.isLightAppearance) ...[
     t.foreground,
+    t.mutedForeground,
     t.textTertiary,
   ] else ...[
     Color.alphaBlend(t.foreground.withValues(alpha: 0.8), t.card),
     t.mutedForeground,
+    Color.alphaBlend(t.foreground.withValues(alpha: 0.5), t.card),
   ],
   t.success,
   t.warning,
@@ -91,11 +95,16 @@ double _nice(double rough) {
 
 /// The scale a plot of [series] runs on: its lowest and highest rule and
 /// the step between them. [series] holds at least one value.
-({double bottom, double top, double step}) _scaleOf(List<List<double>> series) {
+// A line reads its values' own range, as Material's does; an area stands on
+// zero, its fill meaning the whole of each value.
+({double bottom, double top, double step}) _scaleOf(
+  List<List<double>> series, {
+  bool fromZero = true,
+}) {
   final all = [for (final s in series) ...s];
   var lo = all.reduce(math.min);
   var hi = all.reduce(math.max);
-  if (lo > 0) lo = 0;
+  if (fromZero && lo > 0) lo = 0;
   if (hi == lo) hi = lo + 1;
   final step = _nice((hi - lo) / 4);
   return (
@@ -109,7 +118,8 @@ double _nice(double rough) {
 /// plans against each other: 1.6 px lines with round joins on a plot of
 /// hairline rules, the values' scale in mono down its start edge and
 /// [labels] in mono under it, a legend over it when there is more than one
-/// series. The first series takes the accent.
+/// series. The first series takes the text colour, the next the quieter
+/// inks: no series wears the accent unless given it.
 ///
 /// The readout follows the pointer, a finger dragged across it, or the
 /// arrow keys once the chart has focus: a hairline down the nearest label,
@@ -135,6 +145,8 @@ class MinimalLineChart extends StatelessWidget {
     this.semanticLabel,
     this.format,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The lines.
@@ -175,6 +187,15 @@ class MinimalLineChart extends StatelessWidget {
   /// short (`1.2k`).
   final String Function(double value)? format;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _SeriesChart(
     series: series,
@@ -186,6 +207,8 @@ class MinimalLineChart extends StatelessWidget {
     format: format,
     styles: [style, context.minimalTheme.components.lineChart],
     area: false,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -203,7 +226,15 @@ class MinimalLineChart extends StatelessWidget {
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -228,6 +259,8 @@ class MinimalAreaChart extends StatelessWidget {
     this.semanticLabel,
     this.format,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The areas.
@@ -263,6 +296,15 @@ class MinimalAreaChart extends StatelessWidget {
   /// Prints a value in the readout and to a screen reader.
   final String Function(double value)? format;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _SeriesChart(
     series: series,
@@ -274,6 +316,8 @@ class MinimalAreaChart extends StatelessWidget {
     format: format,
     styles: [style, context.minimalTheme.components.areaChart],
     area: true,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -291,7 +335,15 @@ class MinimalAreaChart extends StatelessWidget {
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -306,7 +358,12 @@ class _SeriesChart extends StatefulWidget {
     this.format,
     required this.styles,
     required this.area,
+    required this.showTableToggle,
+    required this.labelHeader,
   });
+
+  final bool showTableToggle;
+  final String? labelHeader;
 
   final List<MinimalChartSeries> series;
   final List<String>? labels;
@@ -327,6 +384,9 @@ class _SeriesChart extends StatefulWidget {
 }
 
 class _SeriesChartState extends State<_SeriesChart> {
+  // Whether the values show as a table under the chart.
+  var _open = false;
+
   final _ChartWords _words = _ChartWords();
 
   // Whether the chart shows its focus.
@@ -379,7 +439,9 @@ class _SeriesChartState extends State<_SeriesChart> {
   /// figure needs (never less than [_axis]), at the end edge half the
   /// widest label, so the last label stands centred on its own point.
   ({double axis, double end}) _gutters(TextStyle figure, TextScaler scaler) {
-    final scale = _scaleOf([for (final s in widget.series) s.values]);
+    final scale = _scaleOf([
+      for (final s in widget.series) s.values,
+    ], fromZero: widget.area);
     final widest = RawScaleTick.widestLabel(
       [
         for (
@@ -490,6 +552,7 @@ class _SeriesChartState extends State<_SeriesChart> {
           includeSemantics: false,
           onFocusChange: _shown.onFocusChange,
           child: RawChart(
+            onShowTable: () => setState(() => _open = true),
             semanticLabel:
                 widget.semanticLabel ??
                 [for (final s in widget.series) s.name].join(', '),
@@ -518,71 +581,65 @@ class _SeriesChartState extends State<_SeriesChart> {
               final at = chart.active?.index;
               final width = chart.size.width;
               final span = width - axis - end;
+              // While the keys' focus shows, the place they are on (before
+              // the first arrow, the first) is marked as picked and its
+              // points ringed in the focus ring's ink; the plot keeps no
+              // frame of its own.
               final ring =
                   chart.states.contains(WidgetState.focused) && _shown.value;
-              return DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: minimalFrame(
-                  frame,
-                  side: ring
-                      ? minimalLineSide(
-                          t.ring,
-                          t.focusWidth,
-                        ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
-                      : BorderSide.none,
-                ),
-                // Reading a line is aiming at a point: the crosshair.
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.precise,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      CustomPaint(
-                        size: Size(width, whole),
-                        painter: _SeriesPainter(
-                          series: [for (final s in widget.series) s.values],
-                          colours: colours,
-                          labels: widget.labels,
-                          area: widget.area,
-                          at: at,
-                          format: _say,
-                          rule: ruleColour,
-                          guide: t.textTertiary,
-                          ground: so.backgroundColor ?? t.card,
-                          figure: figure,
-                          stroke: ruleWidth,
-                          axis: axis,
-                          end: end,
-                          figureGap: _figureGap,
-                          head: head,
-                          strip: strip,
-                          labelGap: _labelGap,
-                          rtl: Directionality.of(context) == TextDirection.rtl,
-                          scaler: scaler,
-                          words: _words,
-                        ),
+              // Reading a line is aiming at a point: the crosshair.
+              return MouseRegion(
+                cursor: SystemMouseCursors.precise,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    CustomPaint(
+                      size: Size(width, whole),
+                      painter: _SeriesPainter(
+                        series: [for (final s in widget.series) s.values],
+                        colours: colours,
+                        labels: widget.labels,
+                        area: widget.area,
+                        at: at ?? (ring ? 0 : null),
+                        focus: ring ? t.ring : null,
+                        focusWidth: t.focusWidth,
+                        format: _say,
+                        rule: ruleColour,
+                        guide: t.textTertiary,
+                        ground: so.backgroundColor ?? t.card,
+                        figure: figure,
+                        stroke: ruleWidth,
+                        axis: axis,
+                        end: end,
+                        figureGap: _figureGap,
+                        head: head,
+                        strip: strip,
+                        labelGap: _labelGap,
+                        rtl: Directionality.of(context) == TextDirection.rtl,
+                        scaler: scaler,
+                        words: _words,
                       ),
-                      if (at != null)
-                        _ReadoutCard(
-                          label: labels != null && at < labels.length
-                              ? labels[at]
-                              : null,
-                          rows: [
-                            for (var s = 0; s < widget.series.length; s++)
-                              if (at < widget.series[s].values.length)
-                                (
-                                  widget.series[s].name,
-                                  _say(widget.series[s].values[at]),
-                                  colours[s],
-                                ),
-                          ],
-                          x: n <= 1
-                              ? axis + span / 2
-                              : axis + span * at / (n - 1),
-                          width: width,
-                        ),
-                    ],
-                  ),
+                    ),
+                    if (at != null)
+                      MinimalChartReadout(
+                        label: labels != null && at < labels.length
+                            ? labels[at]
+                            : null,
+                        rows: [
+                          for (var s = 0; s < widget.series.length; s++)
+                            if (at < widget.series[s].values.length)
+                              (
+                                widget.series[s].name,
+                                _say(widget.series[s].values[at]),
+                                colours[s],
+                              ),
+                        ],
+                        x: n <= 1
+                            ? axis + span / 2
+                            : axis + span * at / (n - 1),
+                        width: width,
+                      ),
+                  ],
                 ),
               );
             },
@@ -595,13 +652,48 @@ class _SeriesChartState extends State<_SeriesChart> {
         ? Semantics(container: true, label: widget.semanticLabel, child: plot)
         : plot;
     final room = so.paddingIn(context);
-    final whole2 = legend == null
-        ? node
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [legend, node],
-          );
+    // The chart stays the column's first rows whether its table shows or
+    // not, so opening the table keeps the reading it was on.
+    final whole2 = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?legend,
+        node,
+        if (n > 0 && !widget.loading && (widget.showTableToggle || _open))
+          minimalChartTable(
+            context,
+            open: _open,
+            onChanged: (open) => setState(() => _open = open),
+            table: RawChartTable(
+              series: [
+                for (final s in widget.series)
+                  RawChartSeries(
+                    label: s.name,
+                    points: [
+                      for (var i = 0; i < s.values.length; i++)
+                        RawChartPoint(i.toDouble(), s.values[i]),
+                    ],
+                  ),
+              ],
+              xAxis: RawChartXAxis.band,
+              categories: [
+                for (var i = 0; i < n; i++)
+                  widget.labels != null && i < widget.labels!.length
+                      ? widget.labels![i]
+                      : '${i + 1}',
+              ],
+              formatY: widget.format,
+              valueFormat: minimalChartValues,
+              xHeader: widget.labelHeader ?? '',
+              semanticLabel:
+                  widget.semanticLabel ??
+                  [for (final s in widget.series) s.name].join(', '),
+              cellBuilder: minimalChartTableCell,
+            ),
+          ),
+      ],
+    );
     return room == null ? whole2 : Padding(padding: room, child: whole2);
   }
 }
@@ -639,127 +731,6 @@ class _Legend extends StatelessWidget {
               ],
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// The readout's card, over the plot's top beside the guide line.
-class _ReadoutCard extends StatelessWidget {
-  const _ReadoutCard({
-    required this.label,
-    required this.rows,
-    required this.x,
-    required this.width,
-  });
-
-  final String? label;
-  final List<(String, String, Color)> rows;
-
-  /// The guide's x from the plot's left edge.
-  final double x;
-  final double width;
-
-  static const double _width = 140;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.minimalTheme;
-    final direction = Directionality.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
-    double measure(String text, TextStyle style) => TextPainter.computeWidth(
-      text: TextSpan(text: text, style: style),
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: 1,
-    );
-    const dot = 6.0, gap = MinimalSpacing.s4 + 2;
-    final label = this.label;
-    final rowWidth = rows.fold<double>(
-      0,
-      (widest, row) => math.max(
-        widest,
-        dot +
-            gap +
-            measure(row.$1, t.caption) +
-            MinimalSpacing.s4 +
-            measure(row.$2, t.countFigure),
-      ),
-    );
-    final contentWidth = math.max(
-      rowWidth,
-      label == null ? 0.0 : measure(label, t.caption.medium),
-    );
-    final desired = (contentWidth + 2 * (MinimalSpacing.s8 + t.hairline))
-        .ceilToDouble();
-    final cardWidth = math.min(width, math.max(_width, desired));
-    final stackRows =
-        rowWidth + 2 * (MinimalSpacing.s8 + t.hairline) > cardWidth;
-    final gx = direction == TextDirection.rtl ? width - x : x;
-    final left = gx + 8 + cardWidth <= width
-        ? gx + 8
-        : math.max(0.0, gx - 8 - cardWidth);
-    return Positioned(
-      left: left,
-      top: 0,
-      width: cardWidth,
-      child: IgnorePointer(
-        child: ExcludeSemantics(
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: MinimalSpacing.s8,
-              vertical: MinimalSpacing.s4 + 2,
-            ),
-            decoration: minimalFrame(
-              t.shapes.small,
-              fill: t.card,
-              side: minimalLineSide(t.border, t.hairline),
-              shadows: t.shadowSm,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (label != null)
-                  Text(label, style: t.caption.medium.c(t.foreground)),
-                for (final (name, value, colour) in rows)
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: ShapeDecoration(
-                          color: colour,
-                          shape: const CircleBorder(),
-                        ),
-                      ),
-                      const SizedBox.square(dimension: MinimalSpacing.s4 + 2),
-                      if (stackRows)
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(name, style: t.caption.c(t.mutedForeground)),
-                              Text(value, style: t.countFigure.c(t.foreground)),
-                            ],
-                          ),
-                        )
-                      else ...[
-                        Expanded(
-                          child: Text(
-                            name,
-                            style: t.caption.c(t.mutedForeground),
-                          ),
-                        ),
-                        const SizedBox.square(dimension: MinimalSpacing.s4),
-                        Text(value, style: t.countFigure.c(t.foreground)),
-                      ],
-                    ],
-                  ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -858,7 +829,14 @@ class _SeriesPainter extends CustomPainter {
     required this.rtl,
     required this.scaler,
     required this.words,
+    this.focus,
+    this.focusWidth = 0,
   });
+
+  /// The focus ring's ink while the keys are on the chart: the points at
+  /// [at] are ringed in it, [focusWidth] wide and 2 px out.
+  final Color? focus;
+  final double focusWidth;
 
   final List<List<double>> series;
   final List<Color> colours;
@@ -896,7 +874,7 @@ class _SeriesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final (:bottom, :top, :step) = _scaleOf(series);
+    final (:bottom, :top, :step) = _scaleOf(series, fromZero: area);
     final plotH = size.height - head - strip;
     final plotW = size.width - axis - end;
     final foot = head + plotH;
@@ -1006,6 +984,16 @@ class _SeriesPainter extends CustomPainter {
               ..strokeWidth = 2
               ..color = colour,
           );
+        if (focus case final ink? when focusWidth > 0) {
+          canvas.drawCircle(
+            c,
+            5 + 2 + focusWidth / 2,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = focusWidth
+              ..color = ink,
+          );
+        }
       }
     }
   }
@@ -1015,6 +1003,8 @@ class _SeriesPainter extends CustomPainter {
       old.series != series ||
       old.colours.length != colours.length ||
       old.at != at ||
+      old.focus != focus ||
+      old.focusWidth != focusWidth ||
       old.area != area ||
       old.rule != rule ||
       old.figure != figure ||
@@ -1084,6 +1074,8 @@ class MinimalPieChart extends StatefulWidget {
     this.semanticLabel,
     this.format,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The parts.
@@ -1126,6 +1118,15 @@ class MinimalPieChart extends StatefulWidget {
   /// `depth` do not apply.
   final MinimalStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   State<MinimalPieChart> createState() => _MinimalPieChartState();
 
@@ -1147,13 +1148,24 @@ class MinimalPieChart extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
 class _MinimalPieChartState extends State<MinimalPieChart> {
   /// ui_core's picked slice, mirrored for the legend beside the ring.
   int? _at;
+
+  // Whether the values show as a table under the chart.
+  var _open = false;
 
   // Whether the ring shows its focus.
   late final RawFocusShown _shown = RawFocusShown((_) {
@@ -1251,6 +1263,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
           includeSemantics: false,
           onFocusChange: _shown.onFocusChange,
           child: RawPieChart(
+            onShowTable: () => setState(() => _open = true),
             semanticLabel:
                 widget.semanticLabel ??
                 widget.centerLabel ??
@@ -1267,57 +1280,50 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
             builder: (context, pie) {
               final active = pie.active;
               final picked = active == null ? null : widget.slices[active];
+              // While the keys' focus shows, the slice they are on (before
+              // the first arrow, the first) is marked as picked and ringed
+              // in the focus ring's ink; the ring keeps no frame of its own.
               final ring =
                   pie.states.contains(WidgetState.focused) && _shown.value;
-              return DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: minimalFrame(
-                  const CircleBorder(),
-                  side: ring
-                      ? minimalLineSide(
-                          t.ring,
-                          t.focusWidth,
-                        ).copyWith(strokeAlign: BorderSide.strokeAlignOutside)
-                      : BorderSide.none,
-                ),
-                // A slice is picked by a tap, as a control is.
-                child: MouseRegion(
-                  child: CustomPaint(
-                    size: pie.size,
-                    painter: _DonutPainter(
-                      values: [
-                        for (final s in widget.slices) math.max(0.0, s.value),
-                      ],
-                      colours: colours,
-                      thickness: widget.thickness,
-                      track: so.sideColor ?? t.border,
-                      gap: gap,
-                      at: active,
-                      rtl: rtl,
-                    ),
-                    child: Center(
-                      child: ExcludeSemantics(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              picked == null
-                                  ? widget.centerValue ?? format(total)
-                                  : share(picked.value),
-                              style: so.text(
-                                t.figure,
-                                so.foregroundColor ?? t.foreground,
-                              ),
+              // A slice is picked by a tap, as a control is.
+              return MouseRegion(
+                child: CustomPaint(
+                  size: pie.size,
+                  painter: _DonutPainter(
+                    values: [
+                      for (final s in widget.slices) math.max(0.0, s.value),
+                    ],
+                    colours: colours,
+                    thickness: widget.thickness,
+                    track: so.sideColor ?? t.border,
+                    gap: gap,
+                    at: active ?? (ring ? 0 : null),
+                    rtl: rtl,
+                    focus: ring ? t.ring : null,
+                    focusWidth: t.focusWidth,
+                  ),
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            picked == null
+                                ? widget.centerValue ?? format(total)
+                                : share(picked.value),
+                            style: so.text(
+                              t.figure,
+                              so.foregroundColor ?? t.foreground,
                             ),
-                            if (picked != null || widget.centerLabel != null)
-                              Text(
-                                picked?.label ?? widget.centerLabel!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: t.caption.c(t.mutedForeground),
-                              ),
-                          ],
-                        ),
+                          ),
+                          if (picked != null || widget.centerLabel != null)
+                            Text(
+                              picked?.label ?? widget.centerLabel!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.caption.c(t.mutedForeground),
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -1429,7 +1435,35 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
               );
       },
     );
-    return room == null ? chart : Padding(padding: room, child: chart);
+    // The chart stays the column's first row whether its table shows or
+    // not, so opening the table keeps the reading it was on.
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        chart,
+        if (total > 0 && !widget.loading && (widget.showTableToggle || _open))
+          minimalChartTable(
+            context,
+            open: _open,
+            onChanged: (open) => setState(() => _open = open),
+            table: RawChartTable.slices(
+              slices: [
+                for (final s in widget.slices)
+                  RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
+              ],
+              formatValue: format,
+              xHeader: widget.labelHeader ?? '',
+              semanticLabel:
+                  widget.semanticLabel ??
+                  widget.centerLabel ??
+                  [for (final s in widget.slices) s.label].join(', '),
+              cellBuilder: minimalChartTableCell,
+            ),
+          ),
+      ],
+    );
+    return room == null ? body : Padding(padding: room, child: body);
   }
 }
 
@@ -1442,7 +1476,14 @@ class _DonutPainter extends CustomPainter {
     required this.gap,
     required this.at,
     this.rtl = false,
+    this.focus,
+    this.focusWidth = 0,
   });
+
+  /// The focus ring's ink while the keys are on the ring: the slice at
+  /// [at] is ringed in it, [focusWidth] wide and 2 px out.
+  final Color? focus;
+  final double focusWidth;
 
   final List<double> values;
   final List<Color> colours;
@@ -1468,6 +1509,7 @@ class _DonutPainter extends CustomPainter {
       return;
     }
     var start = -math.pi / 2;
+    Path? outline;
     for (var i = 0; i < values.length; i++) {
       final sweep = sign * values[i] / total * 2 * math.pi;
       if (sweep == 0) continue;
@@ -1479,6 +1521,23 @@ class _DonutPainter extends CustomPainter {
         false,
         ring..color = colours[i].withValues(alpha: faded ? 0.3 : 1),
       );
+      if (i == at && focus != null && focusWidth > 0) {
+        final c = size.center(Offset.zero);
+        final out = size.width / 2 + 2 + focusWidth / 2;
+        final inner = math.max(
+          0.0,
+          size.width / 2 - thickness - 2 - focusWidth / 2,
+        );
+        outline = Path()
+          ..arcTo(Rect.fromCircle(center: c, radius: out), start, sweep, true)
+          ..arcTo(
+            Rect.fromCircle(center: c, radius: inner),
+            start + sweep,
+            -sweep,
+            false,
+          )
+          ..close();
+      }
       start += sweep;
     }
     // A 2 px gap of the surface at each boundary.
@@ -1496,12 +1555,24 @@ class _DonutPainter extends CustomPainter {
         a += sign * v / total * 2 * math.pi;
       }
     }
+    // The ring round the slice the keys are on, over the gaps.
+    if (outline != null) {
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = focusWidth
+          ..color = focus!,
+      );
+    }
   }
 
   @override
   bool shouldRepaint(_DonutPainter old) =>
       old.values != values ||
       old.at != at ||
+      old.focus != focus ||
+      old.focusWidth != focusWidth ||
       old.thickness != thickness ||
       old.track != track ||
       old.gap != gap ||

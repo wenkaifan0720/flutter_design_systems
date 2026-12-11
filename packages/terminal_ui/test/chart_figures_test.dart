@@ -4,6 +4,7 @@
 // point and thousands mark, in German with a comma for the point, and in
 // English as before, grouped past 999 as the number field groups.
 import 'package:flutter/rendering.dart' show RenderParagraph, SemanticsNode;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -86,11 +87,17 @@ void main() {
       );
       await tester.pumpAndSettle();
       final painted = _painted(tester);
-      final heard = _heard(tester);
+      // The keys step down the bars; each is heard as it is picked.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       for (final (i, name) in ['api', 'web', 'db'].indexed) {
         final figure = _bars[lang]![i];
         expect(painted, contains(figure));
-        expect(heard, contains('$name, $figure'));
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expect(
+          _heard(tester),
+          contains(allOf(startsWith(name), endsWith(': $figure'))),
+        );
         // The value's column holds it on one line. (Arabic's digits are in
         // neither bundled face: the test font draws them a cell and a
         // half wide, where a device's Arabic face draws them about a cell.)

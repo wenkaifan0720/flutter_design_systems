@@ -172,14 +172,22 @@ void main() {
         displayHost(
           const Column(
             children: [
-              MinimalBarChart([0, 0, 0], labels: ['M', 'T', 'W'], height: 40),
+              MinimalBarChart(
+                [0, 0, 0],
+                labels: ['M', 'T', 'W'],
+                height: 40,
+                semanticLabel: 'Check-ins',
+              ),
               MinimalBarChart([], height: 40),
             ],
           ),
         ),
       );
       expect(tester.takeException(), isNull);
-      final node = tester.getSemantics(find.bySemanticsLabel('M: 0'));
+      // A chart read as one, by ui_core's chart: its bars in its summary,
+      // never a button.
+      final node = tester.getSemantics(find.bySemanticsLabel('Check-ins'));
+      expect(node.getSemanticsData().value, contains('M: 0'));
       expect(node.getSemanticsData().flagsCollection.isButton, isFalse);
       handle.dispose();
     });

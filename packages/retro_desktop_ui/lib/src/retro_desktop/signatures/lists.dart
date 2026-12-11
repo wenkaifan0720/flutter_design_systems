@@ -1928,6 +1928,8 @@ class RetroDesktopTreeBars extends StatelessWidget {
     required this.rows,
     this.totalName,
     this.total,
+    this.semanticLabel,
+    this.interaction = RawChartInteraction.tapOnly,
   });
 
   /// The rows displayed in order.
@@ -1938,6 +1940,19 @@ class RetroDesktopTreeBars extends StatelessWidget {
 
   /// The total value displayed after the items.
   final String? total;
+
+  /// What the tree shows ("Disk use"), said first; a screen reader then hears
+  /// the total and each row as it is picked: its name, its figure and its
+  /// share.
+  final String? semanticLabel;
+
+  /// Which touches and clicks pick a row. Defaults to
+  /// [RawChartInteraction.tapOnly]: a tap picks and holds one, and a drag goes
+  /// on to the window, which scrolls through the rows as through any list;
+  /// [RawChartInteraction.tapAndDrag] scrubs them with a vertical drag. A
+  /// mouse's hover, the keys (Up and Down) and a screen reader pick in every
+  /// mode.
+  final RawChartInteraction interaction;
 
   /// {@macro retro_desktop.style}
   ///
@@ -2069,8 +2084,17 @@ class RetroDesktopTreeBars extends StatelessWidget {
         return RetroDesktopColumn(
           gap: 4,
           children: [
-            for (final r in rows)
-              row(r.name, r.value, r.share, r.level, r.isExpanded),
+            if (rows.isNotEmpty)
+              _picking(
+                context,
+                RetroDesktopColumn(
+                  gap: 4,
+                  children: [
+                    for (final r in rows)
+                      row(r.name, r.value, r.share, r.level, r.isExpanded),
+                  ],
+                ),
+              ),
             if (total != null)
               Padding(
                 padding: const EdgeInsets.only(top: RetroDesktopSpacing.s2),
@@ -2114,7 +2138,91 @@ class RetroDesktopTreeBars extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('total', total, defaultValue: null));
+      ..add(StringProperty('total', total, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapOnly,
+        ),
+      );
+  }
+
+  // ui_core's chart of rows picks one: the row under a pointer, a tap, Up and
+  // Down once it has focus; a screen reader hears the label, the total and
+  // each row picked. It lies under [list], which draws the rows as before:
+  // the picked row is washed in the highlight's tint, as a bar chart washes
+  // its picked column, and while the keys are on it (the first row before an
+  // arrow) ringed in the look's focus.
+  Widget _picking(BuildContext context, Widget list) {
+    final t = RetroDesktopTheme.of(context);
+    final l = RawWidgetsLocalizations.of(context);
+    // The rows' gap: each row's band takes half of the gap on either side.
+    const gap = 4.0;
+    String name(double x) {
+      final r = rows[x.round().clamp(0, rows.length - 1)];
+      return '${r.name}${l.listSeparator}${r.value}';
+    }
+
+    final sum = [
+      retroDesktopPlainText(totalName),
+      total,
+    ].whereType<String>().where((s) => s.isNotEmpty).join(' ');
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: RawChart(
+            semanticLabel: semanticLabel ?? '',
+            semanticSummary: sum.isEmpty ? null : sum,
+            series: [
+              RawChartSeries(
+                label: l.chartShareHeader,
+                points: [
+                  for (final (i, r) in rows.indexed)
+                    RawChartPoint(i.toDouble(), r.share),
+                ],
+              ),
+            ],
+            xAxis: RawChartXAxis.band,
+            categories: [for (final r in rows) r.name],
+            direction: Axis.vertical,
+            interaction: interaction,
+            formatX: name,
+            formatY: l.formatPercent,
+            builder: (context, chart) {
+              final focused = chart.states.contains(WidgetState.focused);
+              final lit = chart.active?.index ?? (focused ? 0 : null);
+              if (lit == null) return const SizedBox.expand();
+              final h = chart.size.height;
+              final rowH = (h - gap * (rows.length - 1)) / rows.length;
+              final top = math.max(0.0, lit * (rowH + gap) - gap / 2);
+              final bottom = math.min(h, lit * (rowH + gap) + rowH + gap / 2);
+              return Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: top,
+                    height: bottom - top,
+                    child: ColoredBox(
+                      color: t.colors.highlightContainer,
+                      child: RetroDesktopHighlight(
+                        shape: t.shapes.small,
+                        focused: focused,
+                        inside: true,
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        IgnorePointer(child: ExcludeSemantics(child: list)),
+      ],
+    );
   }
 }
 

@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/menu.dart' show SketchPanel;
+import 'collections.dart' show SketchDisclosure;
 import 'parts/chart_inks.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
@@ -85,6 +86,14 @@ String _xWords(
     case RawChartXAxis.time:
       return l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()));
     case RawChartXAxis.linear:
+      // Category names on a numbered axis: a name at each whole x, nothing
+      // between.
+      final i = x.round();
+      if (categories != null) {
+        return (x - i).abs() < 1e-6 && i >= 0 && i < categories.length
+            ? categories[i]
+            : '';
+      }
       return l.formatDecimal(x);
   }
 }
@@ -154,6 +163,22 @@ abstract class _AxesPainter extends CustomPainter {
     details.y.min <= 0 && details.y.max >= 0 ? 0 : details.y.min,
   );
 
+  /// Whether the keys are on the chart (their focus shows).
+  bool get focused => details.states.contains(WidgetState.focused);
+
+  /// The point read out; before the first arrow, the keys' place: the first
+  /// point.
+  RawChartPointRef? get lit {
+    final a = details.active;
+    if (a != null || !focused) return a;
+    for (final (i, s) in details.series.indexed) {
+      for (final (j, p) in s.points.indexed) {
+        if (p.y != null) return RawChartPointRef(i, j);
+      }
+    }
+    return null;
+  }
+
   void paintAxes(Canvas canvas) {
     final d = details;
     final plot = d.plotArea;
@@ -199,6 +224,12 @@ abstract class _AxesPainter extends CustomPainter {
         ..strokeWidth = axisWidth,
     );
     var last = rtl ? double.infinity : -double.infinity;
+    // The keys' focus: the pencil zigzag under the words of the point they
+    // are on, as under any focused part's text.
+    final on = focused ? lit : null;
+    final onX = on == null
+        ? null
+        : d.x.map(d.series[on.series].points[on.index].x);
     for (final t in d.xTicks) {
       final painter = TextPainter(
         text: TextSpan(text: t.label, style: labelStyle),
@@ -208,9 +239,31 @@ abstract class _AxesPainter extends CustomPainter {
       final left = t.position - painter.width / 2;
       final right = t.position + painter.width / 2;
       final clear = rtl ? right + 6 <= last : left - 6 >= last;
-      if (clear && left >= 0 && right <= d.size.width) {
+      final mine = onX != null && (t.position - onX).abs() < 0.5;
+      if ((clear || mine) && left >= 0 && right <= d.size.width) {
         painter.paint(canvas, Offset(left, plot.bottom + 8));
         last = rtl ? left : right;
+        if (mine) {
+          final w = math.max(12.0, painter.width);
+          canvas.drawPath(
+            SketchPencil.zigzag(
+              0x7a69 + on!.index,
+              Rect.fromLTWH(
+                t.position - w / 2,
+                plot.bottom + 8 + painter.height + 1,
+                w,
+                3.6,
+              ),
+              direction,
+            ),
+            Paint()
+              ..color = colors.accent
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.6
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round,
+          );
+        }
       }
       painter.dispose();
     }
@@ -248,6 +301,9 @@ class _LinePainter extends _AxesPainter {
     paintAxes(canvas);
     final d = details;
     final plot = d.plotArea;
+    // Rings at the points when they stand apart enough to show them.
+    final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
+    final dotted = n > 1 && plot.width / (n - 1) >= 18;
     for (final (i, s) in d.series.indexed) {
       final color = palette[i % palette.length];
       final runs = <List<Offset>>[[]];
@@ -315,10 +371,28 @@ class _LinePainter extends _AxesPainter {
             ),
             Paint()..color = color,
           );
+        } else if (dotted) {
+          // Each point a small ring drawn by hand on the line.
+          for (final (k, o) in run.indexed) {
+            final ring = SketchPencil.disc(
+              0x7069 + i * 131 + k,
+              Rect.fromCircle(center: o, radius: 3.2),
+              wobble: 0.4 * roughness,
+            );
+            canvas
+              ..drawPath(ring, Paint()..color = colors.paper)
+              ..drawPath(
+                ring,
+                Paint()
+                  ..color = color
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = 1.6,
+              );
+          }
         }
       }
     }
-    final a = d.active;
+    final a = lit;
     if (a != null) {
       final x = d.x.map(d.series[a.series].points[a.index].x);
       final p = Path();
@@ -427,7 +501,7 @@ class _BarPainter extends _AxesPainter {
     final d = details;
     final band = d.x as RawBandScale;
     final plot = d.plotArea;
-    final a = d.active;
+    final a = lit;
     if (a != null) {
       final x = band.map(a.index.toDouble());
       final wash = Path();
@@ -465,8 +539,12 @@ class _BarPainter extends _AxesPainter {
     canvas
       ..save()
       ..clipPath(above);
+    final dashes = <({int series, int index, Rect rect})>[];
     for (final bar in _bars(d, direction, base)) {
-      if (bar.rect.height < 0.5) continue;
+      if (bar.rect.height < 0.5) {
+        dashes.add(bar);
+        continue;
+      }
       final color = palette[bar.series % palette.length];
       final picked = a?.index == bar.index;
       final rect = Rect.fromLTRB(
@@ -488,15 +566,28 @@ class _BarPainter extends _AxesPainter {
       canvas
         ..save()
         ..clipPath(inside);
+      final angle = _angles[bar.series % _angles.length];
       _hatch(
         canvas,
         rect,
-        _angles[bar.series % _angles.length],
+        angle,
         Paint()
           ..color = color.withValues(alpha: picked ? 0.9 : 0.6)
           ..strokeWidth = picked ? 1.6 : 1.2,
         gap: 4.5,
       );
+      // The picked bar cross-hatched: a second hatch across the first.
+      if (picked) {
+        _hatch(
+          canvas,
+          rect,
+          angle + math.pi / 2,
+          Paint()
+            ..color = color.withValues(alpha: 0.9)
+            ..strokeWidth = 1.2,
+          gap: 4.5,
+        );
+      }
       canvas
         ..restore()
         ..drawPath(
@@ -517,6 +608,29 @@ class _BarPainter extends _AxesPainter {
           ..strokeCap = StrokeCap.round
           ..strokeWidth = axisWidth,
       );
+    // A zero: a short pencil dash just over the axis, where its bar would
+    // stand; a gap (no value) draws nothing.
+    for (final z in dashes) {
+      final w = z.rect.width * 0.6;
+      final at = Offset(z.rect.center.dx, base - 4);
+      final dash = Path();
+      SketchPencil.stroke(
+        dash,
+        SketchRandom(z.series * 1000 + z.index + 0x7a),
+        at - Offset(w / 2, 0),
+        at + Offset(w / 2, 0),
+        0.8 * roughness,
+        0,
+      );
+      canvas.drawPath(
+        dash,
+        Paint()
+          ..color = palette[z.series % palette.length]
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = a?.index == z.index ? 2.6 : 2,
+      );
+    }
   }
 
   @override
@@ -706,8 +820,12 @@ class _Cartesian extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
+  final bool showTableToggle;
+  final String? labelHeader;
   final List<RawChartSeries> series;
   final String semanticLabel;
   final RawChartXAxis xAxis;
@@ -743,93 +861,116 @@ class _Cartesian extends StatelessWidget {
     final spring = sketchSpring(rest) ?? SketchMotion.of(context).panelSpring;
     // Room for the axes' words, which grow with the text.
     final grow = MediaQuery.textScalerOf(context).scale(12) / 12;
-    Widget chart = SizedBox(
-      height: height,
-      child: RawChart(
-        motion: RawMotion.spring(
-          dampingRatio: spring.dampingRatio,
-          stiffness: spring.stiffness,
-        ),
-        series: series,
-        semanticLabel: semanticLabel,
-        semanticSummary: semanticSummary,
-        xAxis: xAxis,
-        categories: categories,
-        formatX: formatX,
-        formatY: formatY,
-        yIncludesZero: yIncludesZero,
-        onActivePointChanged: onActivePointChanged,
-        padding:
-            rest.padding(direction) ??
-            EdgeInsetsDirectional.fromSTEB(
-              8 + 36 * grow,
-              12,
-              12,
-              10 + 18 * grow,
-            ),
-        builder: (context, d) {
-          final a = d.active;
-          final at = d.activePosition;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              CustomPaint(
-                size: d.size,
-                painter: paint(d, theme, palette, direction, rest),
+    final words =
+        formatX ??
+        (xAxis == RawChartXAxis.linear && categories != null
+            ? (double x) => _xWords(l, xAxis, x, categories, null)
+            : null);
+    Widget framed(VoidCallback showTable) {
+      Widget chart = SizedBox(
+        height: height,
+        child: RawChart(
+          onShowTable: showTable,
+          motion: RawMotion.spring(
+            dampingRatio: spring.dampingRatio,
+            stiffness: spring.stiffness,
+          ),
+          series: series,
+          semanticLabel: semanticLabel,
+          semanticSummary: semanticSummary,
+          xAxis: xAxis,
+          categories: categories,
+          formatX: words,
+          formatY: formatY,
+          yIncludesZero: yIncludesZero,
+          onActivePointChanged: onActivePointChanged,
+          padding:
+              rest.padding(direction) ??
+              EdgeInsetsDirectional.fromSTEB(
+                8 + 36 * grow,
+                12,
+                12,
+                10 + 18 * grow,
               ),
-              if (a != null && at != null)
-                Positioned.fill(
-                  child: CustomSingleChildLayout(
-                    delegate: _ReadoutLayout(
-                      at,
-                      d.activeBy == PointerDeviceKind.touch ? 40 : 14,
-                    ),
-                    child: _Readout(
-                      title: _xWords(
-                        l,
-                        xAxis,
-                        d.series[a.series].points[a.index].x,
-                        categories,
-                        formatX,
+          builder: (context, d) {
+            final a = d.active;
+            final at = d.activePosition;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                CustomPaint(
+                  size: d.size,
+                  painter: paint(d, theme, palette, direction, rest),
+                ),
+                if (a != null && at != null)
+                  Positioned.fill(
+                    child: CustomSingleChildLayout(
+                      delegate: _ReadoutLayout(
+                        at,
+                        d.activeBy == PointerDeviceKind.touch ? 40 : 14,
                       ),
-                      rows: [
-                        for (final (i, s) in d.series.indexed)
-                          if (a.index < s.points.length &&
-                              s.points[a.index].y != null)
-                            (
-                              palette[i % palette.length],
-                              s.label,
-                              formatY?.call(s.points[a.index].y!) ??
-                                  l.formatDecimal(s.points[a.index].y!),
-                            ),
-                      ],
+                      child: _Readout(
+                        title: _xWords(
+                          l,
+                          xAxis,
+                          d.series[a.series].points[a.index].x,
+                          categories,
+                          formatX,
+                        ),
+                        rows: [
+                          for (final (i, s) in d.series.indexed)
+                            if (a.index < s.points.length &&
+                                s.points[a.index].y != null)
+                              (
+                                palette[i % palette.length],
+                                s.label,
+                                formatY?.call(s.points[a.index].y!) ??
+                                    l.formatDecimal(s.points[a.index].y!),
+                              ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            ],
-          );
-        },
-      ),
-    );
-    chart = sketchSized(rest, chart);
-    if (rest.backgroundColor case final paper?) {
-      chart = ColoredBox(color: paper, child: chart);
-    }
-    if (series.length < 2) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        const SizedBox(height: SketchSpacing.medium),
-        _Legend(
-          style: rest,
-          entries: [
-            for (final (i, s) in series.indexed)
-              (palette[i % palette.length], s.label),
-          ],
+              ],
+            );
+          },
         ),
-      ],
+      );
+      chart = sketchSized(rest, chart);
+      if (rest.backgroundColor case final paper?) {
+        chart = ColoredBox(color: paper, child: chart);
+      }
+      if (series.length < 2) return chart;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          chart,
+          const SizedBox(height: SketchSpacing.medium),
+          _Legend(
+            style: rest,
+            entries: [
+              for (final (i, s) in series.indexed)
+                (palette[i % palette.length], s.label),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return _WithTable(
+      toggle: showTableToggle,
+      chart: framed,
+      table: () => RawChartTable(
+        series: series,
+        xAxis: xAxis,
+        categories: categories,
+        formatX: words,
+        formatY: formatY,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
     );
   }
 }
@@ -864,6 +1005,8 @@ class SketchLineChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The series.
@@ -913,6 +1056,15 @@ class SketchLineChart extends StatelessWidget {
 
   bool get _filled => false;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _Cartesian(
     series: series,
@@ -926,6 +1078,8 @@ class SketchLineChart extends StatelessWidget {
     semanticSummary: semanticSummary,
     onActivePointChanged: onActivePointChanged,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
     paint: (d, theme, palette, direction, rest) => _LinePainter(
       details: d,
       colors: theme.colors,
@@ -944,7 +1098,15 @@ class SketchLineChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('series', series.length));
+      ..add(IntProperty('series', series.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -970,6 +1132,8 @@ class SketchAreaChart extends SketchLineChart {
     super.semanticSummary,
     super.onActivePointChanged,
     super.style,
+    super.showTableToggle,
+    super.labelHeader,
   }) : super(yIncludesZero: true);
 
   @override
@@ -997,6 +1161,8 @@ class SketchBarChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Overrides, over [SketchThemeData.chartStyle]: the paper behind it
@@ -1036,6 +1202,15 @@ class SketchBarChart extends StatelessWidget {
   /// Called as a category is picked (null when none is).
   final ValueChanged<SketchChartPointRef?>? onActivePointChanged;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _Cartesian(
     series: series,
@@ -1048,6 +1223,8 @@ class SketchBarChart extends StatelessWidget {
     semanticSummary: semanticSummary,
     onActivePointChanged: onActivePointChanged,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
     paint: (d, theme, palette, direction, rest) => _BarPainter(
       details: d,
       colors: theme.colors,
@@ -1064,7 +1241,16 @@ class SketchBarChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('semanticLabel', semanticLabel));
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -1092,6 +1278,8 @@ class SketchPieChart extends StatelessWidget {
     this.semanticSummary,
     this.onActiveSliceChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(holeRadius >= 0 && holeRadius < 1, 'a hole inside the pie');
 
   /// The slices.
@@ -1135,6 +1323,15 @@ class SketchPieChart extends StatelessWidget {
   /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
   final SketchStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
@@ -1148,9 +1345,10 @@ class SketchPieChart extends StatelessWidget {
             : sketchSeriesColor(c, i),
     ];
     final spring = sketchSpring(rest) ?? SketchMotion.of(context).panelSpring;
-    final pie = SizedBox.square(
+    Widget pieOf(VoidCallback showTable) => SizedBox.square(
       dimension: size,
       child: RawPieChart(
+        onShowTable: showTable,
         motion: RawMotion.spring(
           dampingRatio: spring.dampingRatio,
           stiffness: spring.stiffness,
@@ -1176,6 +1374,7 @@ class SketchPieChart extends StatelessWidget {
                   palette: palette,
                   paper: rest.backgroundColor ?? c.paper,
                   pencil: c.pencil,
+                  accent: c.accent,
                   roughness: theme.effects.line,
                 ),
               ),
@@ -1222,22 +1421,32 @@ class SketchPieChart extends StatelessWidget {
       ),
     );
     final total = slices.fold<double>(0, (s, x) => s + x.value);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        sketchSized(rest, pie),
-        const SizedBox(height: SketchSpacing.medium),
-        _Legend(
-          style: rest,
-          entries: [
-            for (final (i, s) in slices.indexed)
-              (
-                palette[i % palette.length],
-                '${s.label} · ${l.formatPercent(total == 0 ? 0 : s.value / total)}',
-              ),
-          ],
-        ),
-      ],
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: slices,
+        formatValue: formatValue,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          sketchSized(rest, pieOf(showTable)),
+          const SizedBox(height: SketchSpacing.medium),
+          _Legend(
+            style: rest,
+            entries: [
+              for (final (i, s) in slices.indexed)
+                (
+                  palette[i % palette.length],
+                  '${s.label} · ${l.formatPercent(total == 0 ? 0 : s.value / total)}',
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -1246,8 +1455,106 @@ class SketchPieChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('slices', slices.length));
+      ..add(IntProperty('slices', slices.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
+}
+
+/// A chart and, on request, its values as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure under
+/// the chart opens and closes it for anyone. Once open, the disclosure stays
+/// to close it.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  // A disclosure keeps its own open state: a screen reader's request opens a
+  // new one, open.
+  var _asked = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.chart(
+        () => setState(() {
+          if (!_open) _asked++;
+          _open = true;
+        }),
+      ),
+      if (widget.toggle || _open) ...[
+        const SizedBox(height: SketchSpacing.medium),
+        SketchDisclosure(
+          key: ValueKey(_asked),
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          initiallyOpen: _open,
+          onOpenChanged: (open) => setState(() => _open = open),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A cell of a chart's table, as [SketchTable] sets one: small headings in
+/// the pencil's grey over a pencil line, a light line between rows, figures
+/// at the end in even widths.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = SketchTheme.of(context);
+  final c = theme.colors;
+  final numeric = cell.column > 0;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: cell.isHeader
+            ? BorderSide(color: c.pencil, width: 1.2)
+            : BorderSide(color: c.hairline),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: SketchSpacing.small,
+        vertical: SketchSpacing.small,
+      ),
+      child: Text(
+        cell.text,
+        textAlign: numeric ? TextAlign.end : TextAlign.start,
+        style: cell.isHeader
+            ? theme.textTheme.labelSmall.copyWith(color: c.textMuted)
+            : theme.textTheme.body.copyWith(
+                color: c.text,
+                fontFeatures: numeric
+                    ? const [FontFeature.tabularFigures()]
+                    : null,
+              ),
+      ),
+    ),
+  );
 }
 
 class _PiePainter extends CustomPainter {
@@ -1256,6 +1563,7 @@ class _PiePainter extends CustomPainter {
     required this.palette,
     required this.paper,
     required this.pencil,
+    required this.accent,
     required this.roughness,
   });
 
@@ -1263,6 +1571,9 @@ class _PiePainter extends CustomPainter {
   final List<Color> palette;
   final Color paper;
   final Color pencil;
+
+  // The keys' focus: a pencil zigzag along the slice they are on.
+  final Color accent;
   final double roughness;
 
   // A slice drawn by hand: its rim wavers a little (one wave round the
@@ -1319,7 +1630,7 @@ class _PiePainter extends CustomPainter {
       0,
       through: path,
     );
-    final steps = math.max(3, (d.radius * sweep / 6).ceil());
+    final steps = math.max(3, (d.radius * sweep.abs() / 6).ceil());
     for (var k = 1; k <= steps; k++) {
       final at = on(start + sweep * k / steps, d.radius);
       path.lineTo(at.dx, at.dy);
@@ -1336,7 +1647,7 @@ class _PiePainter extends CustomPainter {
       through: path,
     );
     if (hole > 0) {
-      final inner = math.max(2, (hole * sweep / 6).ceil());
+      final inner = math.max(2, (hole * sweep.abs() / 6).ceil());
       for (var k = 1; k <= inner; k++) {
         final at = on(end - sweep * k / inner, hole);
         path.lineTo(at.dx, at.dy);
@@ -1348,9 +1659,14 @@ class _PiePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final d = details;
+    final focused = d.states.contains(WidgetState.focused);
+    // The slice read out; before the first arrow, the keys' place: the first.
+    final lit = d.active ?? (focused && d.slices.isNotEmpty ? 0 : null);
     for (final (i, s) in d.slices.indexed) {
-      if (s.sweepAngle <= 0) continue;
-      final out = d.active == i ? 6.0 : 0.0;
+      // Right to left the ring runs the other way round: its sweeps are
+      // negative.
+      if (s.sweepAngle == 0) continue;
+      final out = lit == i ? 6.0 : 0.0;
       final shift = Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * out;
       final centre = d.centre + shift;
       final outer = Rect.fromCircle(center: centre, radius: d.radius);
@@ -1371,7 +1687,7 @@ class _PiePainter extends CustomPainter {
         outer,
         _angles[i % _angles.length],
         Paint()
-          ..color = color.withValues(alpha: d.active == i ? 0.95 : 0.7)
+          ..color = color.withValues(alpha: lit == i ? 0.95 : 0.7)
           ..strokeWidth = 1.4,
         gap: 4.5,
       );
@@ -1383,8 +1699,33 @@ class _PiePainter extends CustomPainter {
             ..color = color
             ..style = PaintingStyle.stroke
             ..strokeJoin = StrokeJoin.round
-            ..strokeWidth = d.active == i ? 2.4 : 1.6,
+            ..strokeWidth = lit == i ? 2.4 : 1.6,
         );
+      if (focused && lit == i) {
+        // The pencil zigzag the look draws under a focused part's words,
+        // run along the slice's rim, just outside it.
+        final zig = Path();
+        final steps = math.max(
+          4,
+          (d.radius * s.sweepAngle.abs() / 3.5).round(),
+        );
+        final r = SketchRandom(0x7a70 + i);
+        for (var k = 0; k <= steps; k++) {
+          final at = s.startAngle + s.sweepAngle * k / steps;
+          final rim = d.radius + 5 + (k.isOdd ? 4 : 0) + (r.next() - 0.5) * 0.8;
+          final p = centre + Offset(math.cos(at), math.sin(at)) * rim;
+          k == 0 ? zig.moveTo(p.dx, p.dy) : zig.lineTo(p.dx, p.dy);
+        }
+        canvas.drawPath(
+          zig,
+          Paint()
+            ..color = accent
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round,
+        );
+      }
     }
   }
 
@@ -1394,6 +1735,7 @@ class _PiePainter extends CustomPainter {
       old.palette != palette ||
       old.paper != paper ||
       old.pencil != pencil ||
+      old.accent != accent ||
       old.roughness != roughness;
 }
 

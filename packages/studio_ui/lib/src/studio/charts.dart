@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
+import 'display.dart' show StudioDisclosure;
 import 'parts/fonts.dart';
 import 'parts/label_stride.dart';
 import 'surface.dart';
@@ -57,12 +58,37 @@ String _figure(RawWidgetsLocalizations words, double v) =>
     ? words.formatDecimal(v.toInt())
     : words.formatDecimal(v, fractionDigits: 1);
 
-// A chart's frame: the scope window, and the legend under it.
+// The glass's room round what is drawn on it.
+const _glassPadding = EdgeInsets.fromLTRB(
+  StudioSpacing.small,
+  StudioSpacing.medium,
+  StudioSpacing.medium,
+  StudioSpacing.small,
+);
+
+/// A lit mark's edge light in [light], as a focused key's edge glows: drawn
+/// by [paint] with a glow that spills only outside the mark (a tight one,
+/// then a wide one), never over it and never as a line round it.
+void _paintEdgeLight(Color light, void Function(Paint) paint) {
+  paint(
+    Paint()
+      ..color = light
+      ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 2),
+  );
+  paint(
+    Paint()
+      ..color = light.withValues(alpha: 0.7)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 5),
+  );
+}
+
+// A chart's frame: the scope window, and the legend under it. [chart] is
+// ui_core's chart, given [glass] to frame its drawing: the window. The keys'
+// focus is the mark they are on, its own edge glowing in the focus light,
+// never the window.
 class _Scope extends StatelessWidget {
   const _Scope({
     required this.layered,
-    required this.semanticLabel,
-    required this.readOut,
     required this.legend,
     required this.height,
     required this.chart,
@@ -70,45 +96,32 @@ class _Scope extends StatelessWidget {
 
   // The chart's style, for its scope's relief and corners.
   final RawStyleOf layered;
-  final String semanticLabel;
-  final String readOut;
   final List<(String, Color)> legend;
   final double height;
-  final Widget chart;
+  final Widget Function(Widget Function(Widget drawing) glass) chart;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      value: readOut,
-      excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: height,
-            child: StudioSurface(
-              decoration: layered.reliefOn(
-                c.readoutDecoration.copyWith(radius: theme.radiusDisplay),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  StudioSpacing.small,
-                  StudioSpacing.medium,
-                  StudioSpacing.medium,
-                  StudioSpacing.small,
-                ),
-                child: RepaintBoundary(child: chart),
-              ),
-            ),
-          ),
-          if (legend.length > 1) ...[
-            const SizedBox(height: StudioSpacing.small),
-            Wrap(
+    Widget glass(Widget drawing) => StudioSurface(
+      decoration: layered.reliefOn(
+        c.readoutDecoration.copyWith(radius: theme.radiusDisplay),
+      ),
+      child: Padding(
+        padding: _glassPadding,
+        child: RepaintBoundary(child: drawing),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: height, child: chart(glass)),
+        if (legend.length > 1) ...[
+          const SizedBox(height: StudioSpacing.small),
+          ExcludeSemantics(
+            child: Wrap(
               spacing: StudioSpacing.regular,
               runSpacing: StudioSpacing.tight,
               children: [
@@ -128,9 +141,9 @@ class _Scope extends StatelessWidget {
                   ),
               ],
             ),
-          ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -142,7 +155,29 @@ abstract class _AxesPainter extends CustomPainter {
     required this.labels,
     required this.series,
     required this.direction,
+    this.at,
   }) : super(repaint: PaintingBinding.instance.systemFonts);
+
+  /// The step the keys are on while their focus shows (the picked one, or
+  /// before the first arrow the first): lit as picked, its mark's own edge
+  /// glowing in [focus], the look's focus light. Set before the painter
+  /// paints.
+  int? focusAt;
+
+  /// The focus light.
+  Color? focus;
+
+  /// The step lit: the one picked, or the keys'.
+  int? get lit => at ?? focusAt;
+
+  /// The focus light on [mark], the lit mark's own shape: its edge glows in
+  /// [focus] as a focused key's edge light does, spilling out from the mark;
+  /// never a line or a frame round it.
+  void paintFocus(Canvas canvas, Path mark) {
+    final light = focus;
+    if (light == null) return;
+    _paintEdgeLight(light, (p) => canvas.drawPath(mark, p));
+  }
 
   final StudioColors colors;
   final TextStyle text;
@@ -150,30 +185,90 @@ abstract class _AxesPainter extends CustomPainter {
   final List<StudioSeries> series;
   final TextDirection direction;
 
+  /// The step picked (by a pointer, a finger or the keys): its label lit,
+  /// its values read over their marks.
+  final int? at;
+
+  /// Whether the steps stand between the plot's ends (bars), or on them (a
+  /// line).
+  bool get between;
+
+  // Lit figures glow on a dark glass only: by day the glass is light.
+  bool get _glows => colors.brightness == Brightness.dark;
+
+  /// The plot's room inside what is drawn: the scale's gutter at the left,
+  /// the steps' labels under it, as [plot] lays it out.
+  EdgeInsets insets() {
+    const room = Size(100000, 100000);
+    final r = plot(room, between: between);
+    return EdgeInsets.fromLTRB(
+      r.left,
+      r.top,
+      room.width - r.right,
+      room.height - r.bottom,
+    );
+  }
+
+  /// The picked step's values, each lit over its mark at [x] and [y] of its
+  /// series.
+  void paintReading(
+    Canvas canvas,
+    Size size,
+    double Function(int series) x,
+    double Function(int series) y, {
+    bool beside = false,
+  }) {
+    final i = at;
+    if (i == null) return;
+    for (final (si, s) in series.indexed) {
+      if (i >= s.values.length) continue;
+      final p = _words(_figure(words, s.values[i]), color: colors.onReadout);
+      // Over its mark; [beside] a rule, past it (before it at the far end).
+      var left = x(si) - p.width / 2;
+      if (beside) {
+        final past = x(si) + StudioSpacing.tight;
+        left = past + p.width <= size.width
+            ? past
+            : x(si) - StudioSpacing.tight - p.width;
+      }
+      left = left.clamp(0.0, math.max(0.0, size.width - p.width)).toDouble();
+      final top = math.max(0.0, y(si) - p.height - StudioSpacing.tight);
+      p.paint(canvas, Offset(left, top));
+      p.dispose();
+    }
+  }
+
   /// The reader's text, whose digits the scale's figures are set in; the
   /// chart gives them before the painter paints.
   late final RawWidgetsLocalizations words;
 
-  /// ui_core's scale up the start, from 0 to a whole step over the most:
-  /// each step a round figure (1, 2 or 5 times a power of ten), so a
-  /// five-hour week reads 0, 1, 2, 3, 4, 5, never 1.3 or 3.8.
+  /// Whether the scale stands on 0 (bars and areas); a line reads its
+  /// values' own range, as Material's does.
+  bool get fromZero => true;
+
+  /// ui_core's scale up the start, from 0 (or a line's least) to a whole step
+  /// over the most: each step a round figure (1, 2 or 5 times a power of
+  /// ten), so a five-hour week reads 0, 1, 2, 3, 4, 5, never 1.3 or 3.8.
   late final RawLinearScale _scale = () {
-    final most = series.fold<double>(
-      0,
-      (m, s) => s.values.fold<double>(m, (a, v) => math.max(a, v)),
-    );
+    final all = [for (final s in series) ...s.values];
+    final most = all.fold<double>(0, math.max);
+    final least = all.isEmpty ? 0.0 : all.reduce(math.min);
+    final low = fromZero ? 0.0 : least;
     return RawLinearScale.nice(
       // An empty or all-zero chart still climbs to 1.
-      min: 0,
-      max: most > 0 ? most : 1,
+      min: low,
+      max: most > low ? most : low + 1,
       start: 0,
       end: 1,
-      includeZero: true,
+      includeZero: fromZero,
     );
   }();
 
   /// The scale's top.
   late final double top = _scale.max;
+
+  /// The scale's foot.
+  late final double bottom = _scale.min;
 
   /// The scale's steps, their figures in the reader's digits.
   late final List<RawScaleTick> _ticks = _scale.ticks(words);
@@ -279,7 +374,10 @@ abstract class _AxesPainter extends CustomPainter {
     // The steps' labels: every one, or every other, every third...,
     // evenly, so no two kept stand closer than a word's space.
     final n = labels.length;
-    final names = [for (final l in labels) _words(l, color: c.onReadoutMuted)];
+    final names = [
+      for (final (i, l) in labels.indexed)
+        _words(l, color: i == lit ? c.onReadout : c.onReadoutMuted),
+    ];
     double leftOf(int i) => (xOf(r, i, between: between) - names[i].width / 2)
         .clamp(0.0, math.max(0.0, size.width - names[i].width))
         .toDouble();
@@ -325,7 +423,12 @@ abstract class _AxesPainter extends CustomPainter {
     return rtl ? r.right - r.width * f : r.left + r.width * f;
   }
 
-  double yOf(Rect r, double v) => r.bottom - r.height * (v / top).clamp(0, 1);
+  double yOf(Rect r, double v) =>
+      r.bottom - r.height * ((v - bottom) / (top - bottom)).clamp(0, 1);
+
+  // The picked step's peak lamp: the indicator where it shows on the glass
+  // (a dark glass), else the readout's own ink.
+  Color get _peak => _glows ? colors.indicator : colors.onReadout;
 
   @override
   bool shouldRepaint(_AxesPainter old) =>
@@ -334,7 +437,10 @@ abstract class _AxesPainter extends CustomPainter {
       !listEquals(old.labels, labels) ||
       old.series != series ||
       old.direction != direction ||
-      old.words != words;
+      old.words != words ||
+      old.at != at ||
+      old.focusAt != focusAt ||
+      old.focus != focus;
 }
 
 class _LinePainter extends _AxesPainter {
@@ -344,15 +450,32 @@ class _LinePainter extends _AxesPainter {
     required super.labels,
     required super.series,
     required super.direction,
+    super.at,
     required this.area,
   });
 
   final bool area;
 
   @override
+  bool get between => false;
+
+  @override
+  bool get fromZero => area;
+
+  @override
   void paint(Canvas canvas, Size size) {
     final r = plot(size, between: false);
     paintGrid(canvas, size, r, between: false);
+    if (at case final int i when i < labels.length) {
+      final x = xOf(r, i, between: false);
+      canvas.drawLine(
+        Offset(x, r.top),
+        Offset(x, r.bottom),
+        Paint()
+          ..color = colors.onReadout.withValues(alpha: 0.3)
+          ..strokeWidth = 1,
+      );
+    }
     for (final (si, s) in series.indexed) {
       final light = _lightOf(colors, si, s.color);
       final path = Path();
@@ -369,22 +492,12 @@ class _LinePainter extends _AxesPainter {
           ..lineTo(xOf(r, s.values.length - 1, between: false), r.bottom)
           ..lineTo(xOf(r, 0, between: false), r.bottom)
           ..close();
-        canvas.drawPath(
-          fill,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                light.withValues(alpha: 0.32),
-                light.withValues(alpha: 0.02),
-              ],
-            ).createShader(r),
-        );
+        // A low wash of the light, flat, as the glass under a trace lights.
+        canvas.drawPath(fill, Paint()..color = light.withValues(alpha: 0.16));
       }
-      // The trace's glow, then the trace.
-      canvas
-        ..drawPath(
+      // The trace's glow (on a dark glass), then the trace.
+      if (_glows) {
+        canvas.drawPath(
           path,
           Paint()
             ..style = PaintingStyle.stroke
@@ -392,24 +505,56 @@ class _LinePainter extends _AxesPainter {
             ..strokeJoin = StrokeJoin.round
             ..color = light.withValues(alpha: 0.28)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-        )
-        ..drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..strokeJoin = StrokeJoin.round
-            ..strokeCap = StrokeCap.round
-            ..color = light,
-        );
-      for (final (i, v) in s.values.indexed) {
-        canvas.drawCircle(
-          Offset(xOf(r, i, between: false), yOf(r, v)),
-          2.5,
-          Paint()..color = light,
         );
       }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round
+          ..color = light,
+      );
+      for (final (i, v) in s.values.indexed) {
+        final p = Offset(xOf(r, i, between: false), yOf(r, v));
+        if (i == lit) {
+          // The picked step's point a lamp in the indicator; the keys' one
+          // backlit in the focus light, as a focused lamp glows.
+          final backlight = i == focusAt ? focus : null;
+          if (backlight != null) {
+            canvas.drawCircle(
+              p,
+              7,
+              Paint()
+                ..color = backlight
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+            );
+          } else if (_glows) {
+            canvas.drawCircle(
+              p,
+              6,
+              Paint()
+                ..color = _peak.withValues(alpha: 0.35)
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+            );
+          }
+          canvas.drawCircle(p, 4, Paint()..color = _peak);
+        } else {
+          canvas.drawCircle(p, 2.5, Paint()..color = light);
+        }
+      }
     }
+    // The lines' values one under another at the top of the glass, beside
+    // the picked step's rule (they would stand on each other at the point).
+    final line = text.fontSize! * 1.3;
+    paintReading(
+      canvas,
+      size,
+      (_) => xOf(r, at!, between: false),
+      (si) => r.top + line * (si + 1) + StudioSpacing.tight,
+      beside: true,
+    );
   }
 }
 
@@ -420,7 +565,11 @@ class _BarPainter extends _AxesPainter {
     required super.labels,
     required super.series,
     required super.direction,
+    super.at,
   });
+
+  @override
+  bool get between => true;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -431,39 +580,184 @@ class _BarPainter extends _AxesPainter {
     final slot = r.width / n;
     final group = slot * 0.62;
     final each = group / series.length;
+    final rtl = direction == TextDirection.rtl;
+    double leftOf(int i, int si) =>
+        xOf(r, i, between: true) -
+        group / 2 +
+        each * (rtl ? series.length - 1 - si : si);
+    // A lamp unlit: the glass's light, faint.
+    final unlit = Paint()..color = colors.onReadout.withValues(alpha: 0.08);
+    // The lamps of the meter the keys are on, for their edge light.
+    final focused = Path();
     for (final (si, s) in series.indexed) {
       final light = _lightOf(colors, si, s.color);
       for (final (i, v) in s.values.indexed) {
-        final centre = xOf(r, i, between: true);
-        final rtl = direction == TextDirection.rtl;
-        final left =
-            centre - group / 2 + each * (rtl ? series.length - 1 - si : si);
-        final bar = Rect.fromLTRB(
-          left + 1,
-          yOf(r, v),
-          left + each - 1,
-          r.bottom,
-        );
-        // A bar is a stack of lit segments, as a level meter.
+        final left = leftOf(i, si);
+        final top = yOf(r, v);
+        // A bar is a level meter: the column's lamps up the plot's height,
+        // lit to the value; the picked one's top lamp held in the
+        // indicator, as a meter holds its peak. A zero is the column unlit.
         const seg = 4.0;
-        for (var y = bar.bottom - seg; y >= bar.top - 0.5; y -= seg + 1.5) {
-          final cell = Rect.fromLTRB(bar.left, y, bar.right, y + seg);
-          canvas
-            ..drawRect(
+        var peak = true;
+        final cells = <Rect>[
+          for (var y = r.bottom - seg; y >= r.top - 0.5; y -= seg + 1.5)
+            Rect.fromLTRB(left + 1, y, left + each - 1, y + seg),
+        ];
+        final on = cells.where((c) => c.top >= top - 0.5).length;
+        if (i == focusAt && cells.isNotEmpty) {
+          // Its stack of lit lamps (a zero's first lamp, unlit), whose
+          // outer edge lights; the gaps between its lamps stay dark.
+          final top = cells[math.max(1, on) - 1];
+          focused.addRect(
+            Rect.fromLTRB(top.left, top.top, top.right, cells.first.bottom),
+          );
+        }
+        for (var k = cells.length - 1; k >= 0; k--) {
+          final cell = cells[k];
+          if (k >= on) {
+            canvas.drawRect(cell, unlit);
+            continue;
+          }
+          final colour = i == lit && peak ? _peak : light;
+          peak = false;
+          if (_glows) {
+            canvas.drawRect(
               cell.inflate(1),
               Paint()
-                ..color = light.withValues(alpha: 0.25)
+                ..color = colour.withValues(alpha: 0.25)
                 ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
-            )
-            ..drawRect(cell, Paint()..color = light);
+            );
+          }
+          canvas.drawRect(cell, Paint()..color = colour);
         }
       }
     }
+    // The keys' focus: the meter they are on, its lit lamps' edges glowing
+    // in the focus light.
+    paintFocus(canvas, focused);
+    paintReading(
+      canvas,
+      size,
+      (si) => leftOf(at!, si) + each / 2,
+      (si) => yOf(r, series[si].values[at!]),
+    );
   }
 }
 
+/// A chart and, on request, its values as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure under
+/// the chart opens and closes it for anyone. Once open, the disclosure stays
+/// to close it.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  // A disclosure keeps its own open state: a screen reader's request opens a
+  // new one, open.
+  var _asked = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        widget.chart(
+          () => setState(() {
+            if (!_open) _asked++;
+            _open = true;
+          }),
+        ),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: StudioSpacing.small),
+          StudioDisclosure(
+            key: ValueKey(_asked),
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            initiallyExpanded: _open,
+            onExpansionChanged: (open) => setState(() => _open = open),
+            // The values on a display, as StudioTable shows rows.
+            child: StudioSurface(
+              decoration: c.displayDecoration.copyWith(
+                radius: theme.radiusDisplay,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(StudioMetrics.recessInset),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: widget.table(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A cell of a chart's table, as [StudioTable] sets one: the headings in the
+/// legend's small capitals on the display, the rows parted by its lines,
+/// figures at the end in tabular widths.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = StudioTheme.of(context);
+  final c = theme.colors;
+  final numeric = cell.column > 0;
+  const pad = EdgeInsets.symmetric(
+    horizontal: StudioSpacing.medium,
+    vertical: StudioSpacing.medium - 2,
+  );
+  if (cell.isHeader) {
+    return Padding(
+      padding: pad,
+      child: Align(
+        alignment: numeric
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        widthFactor: 1,
+        child: StudioLegend(Text(cell.text), color: c.onDisplayMuted),
+      ),
+    );
+  }
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: c.displayLine)),
+    ),
+    child: Padding(
+      padding: pad,
+      child: Text(
+        cell.text,
+        textAlign: numeric ? TextAlign.end : TextAlign.start,
+        style: theme.textTheme.body.copyWith(
+          color: c.onDisplay,
+          fontFeatures: numeric ? const [FontFeature.tabularFigures()] : null,
+        ),
+      ),
+    ),
+  );
+}
+
 // An axes chart (line, area, bar) on the scope's glass: its [painter] over the
-// graticule, its legend, and its values read out to a screen reader.
+// graticule, in ui_core's chart, which picks a step (a pointer, a finger's
+// scrub, the arrow keys once it has focus) and says the chart and each value
+// to a screen reader; its legend under it.
 Widget _axesChart(
   BuildContext context, {
   required RawStyleOf layered,
@@ -471,10 +765,13 @@ Widget _axesChart(
   required List<StudioSeries> series,
   required String semanticLabel,
   required double height,
-  required CustomPainter Function(
+  required bool showTableToggle,
+  required String? labelHeader,
+  required _AxesPainter Function(
     StudioColors c,
     TextStyle text,
     TextDirection direction,
+    int? at,
   )
   painter,
 }) {
@@ -486,21 +783,79 @@ Widget _axesChart(
     fontSize: MediaQuery.textScalerOf(context).scale(11),
     fontFeatures: const [FontFeature.tabularFigures()],
   );
+  final direction = Directionality.of(context);
   final readOut = [
     for (final s in series)
       '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : i} ${_figure(words, v)}'].join(', ')}',
   ].join('. ');
-  final scope = painter(c, text, Directionality.of(context));
-  if (scope is _AxesPainter) scope.words = words;
-  return _Scope(
-    layered: layered,
-    semanticLabel: semanticLabel,
-    readOut: readOut,
-    height: height,
-    legend: [
-      for (final (i, s) in series.indexed) (s.label, _lightOf(c, i, s.color)),
-    ],
-    chart: CustomPaint(size: Size.infinite, painter: scope),
+  _AxesPainter scope(int? at, {int? focusAt}) => painter(c, text, direction, at)
+    ..words = words
+    ..focusAt = focusAt
+    ..focus = focusAt == null ? null : c.focusRing;
+  // ui_core's plot is the painter's: the glass's padding and the room the
+  // scale and the steps' labels take.
+  final room = scope(null).insets();
+  final between = scope(null).between;
+  String step(double x) {
+    final i = x.round();
+    return i >= 0 && i < labels.length ? labels[i] : _figure(words, x + 1);
+  }
+
+  final data = [
+    for (final s in series)
+      RawChartSeries(
+        label: s.label,
+        points: [
+          for (final (i, v) in s.values.indexed) RawChartPoint(i.toDouble(), v),
+        ],
+      ),
+  ];
+  return _WithTable(
+    toggle: showTableToggle,
+    table: () => RawChartTable(
+      series: data,
+      xAxis: between ? RawChartXAxis.band : RawChartXAxis.linear,
+      categories: between ? labels : null,
+      formatX: step,
+      formatY: (v) => _figure(words, v),
+      xHeader: labelHeader ?? '',
+      semanticLabel: semanticLabel,
+      cellBuilder: _tableCell,
+    ),
+    chart: (showTable) => _Scope(
+      layered: layered,
+      height: height,
+      legend: [
+        for (final (i, s) in series.indexed) (s.label, _lightOf(c, i, s.color)),
+      ],
+      chart: (glass) => RawChart(
+        onShowTable: showTable,
+        semanticLabel: semanticLabel,
+        semanticSummary: readOut,
+        series: data,
+        xAxis: between ? RawChartXAxis.band : RawChartXAxis.linear,
+        categories: between ? labels : null,
+        formatX: step,
+        formatY: (v) => _figure(words, v),
+        padding: EdgeInsets.fromLTRB(
+          _glassPadding.left + room.left,
+          _glassPadding.top + room.top,
+          _glassPadding.right + room.right,
+          _glassPadding.bottom + room.bottom,
+        ),
+        builder: (context, chart) => glass(
+          CustomPaint(
+            size: Size.infinite,
+            painter: scope(
+              chart.active?.index,
+              focusAt: chart.states.contains(WidgetState.focused)
+                  ? chart.active?.index ?? 0
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
 
@@ -519,6 +874,8 @@ class StudioLineChart extends StatelessWidget {
     required this.semanticLabel,
     this.height = 220,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Its style, over [StudioComponentThemes.chart].
@@ -541,6 +898,15 @@ class StudioLineChart extends StatelessWidget {
   /// Its height; the scope takes the width it is given.
   final double height;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => studioPartStyled(
     context,
@@ -559,12 +925,15 @@ class StudioLineChart extends StatelessWidget {
     series: series,
     semanticLabel: semanticLabel,
     height: height,
-    painter: (c, text, d) => _LinePainter(
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
+    painter: (c, text, d, at) => _LinePainter(
       colors: c,
       text: text,
       labels: labels,
       series: series,
       direction: d,
+      at: at,
       area: false,
     ),
   );
@@ -574,7 +943,15 @@ class StudioLineChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('series', series.length));
+      ..add(IntProperty('series', series.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -593,6 +970,8 @@ class StudioAreaChart extends StatelessWidget {
     required this.semanticLabel,
     this.height = 220,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Its style, over [StudioComponentThemes.chart].
@@ -615,6 +994,15 @@ class StudioAreaChart extends StatelessWidget {
   /// Its height; the scope takes the width it is given.
   final double height;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => studioPartStyled(
     context,
@@ -633,12 +1021,15 @@ class StudioAreaChart extends StatelessWidget {
     series: series,
     semanticLabel: semanticLabel,
     height: height,
-    painter: (c, text, d) => _LinePainter(
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
+    painter: (c, text, d, at) => _LinePainter(
       colors: c,
       text: text,
       labels: labels,
       series: series,
       direction: d,
+      at: at,
       area: true,
     ),
   );
@@ -648,7 +1039,15 @@ class StudioAreaChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('series', series.length));
+      ..add(IntProperty('series', series.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -666,6 +1065,8 @@ class StudioBarChart extends StatelessWidget {
     required this.semanticLabel,
     this.height = 220,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Its style, over [StudioComponentThemes.chart].
@@ -688,6 +1089,15 @@ class StudioBarChart extends StatelessWidget {
   /// Its height; the scope takes the width it is given.
   final double height;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => studioPartStyled(
     context,
@@ -706,12 +1116,15 @@ class StudioBarChart extends StatelessWidget {
     series: series,
     semanticLabel: semanticLabel,
     height: height,
-    painter: (c, text, d) => _BarPainter(
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
+    painter: (c, text, d, at) => _BarPainter(
       colors: c,
       text: text,
       labels: labels,
       series: series,
       direction: d,
+      at: at,
     ),
   );
 
@@ -720,7 +1133,15 @@ class StudioBarChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('series', series.length));
+      ..add(IntProperty('series', series.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -755,6 +1176,8 @@ class StudioPieChart extends StatelessWidget {
     this.size = 200,
     this.centerLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Its style, over [StudioComponentThemes.chart].
@@ -777,6 +1200,15 @@ class StudioPieChart extends StatelessWidget {
   /// What the middle reads; the total when null.
   final String? centerLabel;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => studioPartStyled(
     context,
@@ -794,32 +1226,79 @@ class StudioPieChart extends StatelessWidget {
       for (final s in slices)
         '${s.label} ${total == 0 ? 0 : (s.value / total * 100).round()}%',
     ].join(', ');
-    return _Scope(
-      layered: RawStyleOf([style, theme.components.chart], const {}),
-      semanticLabel: semanticLabel,
-      readOut: readOut,
-      height: size + StudioSpacing.medium * 2,
-      legend: [
-        for (final (i, s) in slices.indexed) (s.label, _lightOf(c, i, s.color)),
-      ],
-      chart: Center(
-        child: SizedBox.square(
-          dimension: size - StudioSpacing.small,
-          child: CustomPaint(
-            painter: _RingPainter(
-              values: [for (final s in slices) s.value],
-              lights: [
-                for (final (i, s) in slices.indexed) _lightOf(c, i, s.color),
-              ],
-              track: c.onReadout.withValues(alpha: 0.08),
-            ),
-            child: Center(
-              child: Text(
-                centerLabel ?? _figure(words, total),
-                style: theme.textTheme.readout.copyWith(
-                  color: c.readoutLit,
-                  fontSize: 22,
-                  shadows: theme.readoutGlow(c.readoutLit, alpha: 0.5),
+    final lights = [
+      for (final (i, s) in slices.indexed) _lightOf(c, i, s.color),
+    ];
+    final glows = c.brightness == Brightness.dark;
+    final figure = theme.textTheme.readout.copyWith(
+      color: c.readoutLit,
+      fontSize: 22,
+      shadows: glows ? theme.readoutGlow(c.readoutLit, alpha: 0.5) : null,
+    );
+    final data = [
+      for (final s in slices)
+        RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
+    ];
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: data,
+        formatValue: (v) => _figure(words, v),
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => _Scope(
+        layered: RawStyleOf([style, theme.components.chart], const {}),
+        height: size + StudioSpacing.medium * 2,
+        legend: [for (final (i, s) in slices.indexed) (s.label, lights[i])],
+        // ui_core's pie picks a share (a pointer, a finger, the arrow keys)
+        // and says each; the middle reads the picked one's share and name.
+        chart: (glass) => RawPieChart(
+          onShowTable: showTable,
+          semanticLabel: semanticLabel,
+          semanticSummary: readOut,
+          slices: data,
+          padding: EdgeInsets.symmetric(
+            horizontal: _glassPadding.horizontal / 2,
+            vertical: StudioSpacing.medium + StudioSpacing.small / 2,
+          ),
+          holeRadius: .7,
+          formatValue: (v) => _figure(words, v),
+          builder: (context, pie) => glass(
+            CustomPaint(
+              painter: _RingPainter(
+                pie: pie,
+                lights: lights,
+                unlit: c.onReadout.withValues(alpha: 0.08),
+                glows: glows,
+                inset: _glassPadding.topLeft,
+                focus: pie.states.contains(WidgetState.focused)
+                    ? c.focusRing
+                    : null,
+              ),
+              child: Center(
+                child: ExcludeSemantics(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        pie.active == null
+                            ? centerLabel ?? _figure(words, total)
+                            : '${(pie.slices[pie.active!].share * 100).round()}%',
+                        style: figure,
+                      ),
+                      if (pie.active != null)
+                        Text(
+                          slices[pie.active!].label.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.caption.copyWith(
+                            color: c.onReadout,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -832,74 +1311,117 @@ class StudioPieChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('slices', slices.length));
+    properties
+      ..add(IntProperty('slices', slices.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
+// The ring as ui_core lays it out, as a meter's ring of lamps: each lamp lit
+// in the light of the share it stands in, the picked share's lamps glowing
+// (on a dark glass), the lamps of no share unlit.
 class _RingPainter extends CustomPainter {
   _RingPainter({
-    required this.values,
+    required this.pie,
     required this.lights,
-    required this.track,
+    required this.unlit,
+    required this.glows,
+    required this.inset,
+    this.focus,
   });
 
-  final List<double> values;
+  // The focus light while the keys are on the ring: the share they are on
+  // (before the first arrow, the first) is lit, its lamps' edges glowing in
+  // it.
+  final Color? focus;
+
+  final RawPieChartDetails pie;
   final List<Color> lights;
-  final Color track;
+  final Color unlit;
+  final bool glows;
+
+  // Where the painter stands in the pie's box (inside the glass's padding).
+  final Offset inset;
+
+  static const int _lamps = 60;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = size.shortestSide / 2;
-    final width = r * 0.22;
+    if (pie.radius <= 0) return;
+    final width = pie.radius - pie.holeRadius;
     final rect = Rect.fromCircle(
-      center: size.center(Offset.zero),
-      radius: r - width / 2 - 3,
+      center: pie.centre - inset,
+      radius: pie.holeRadius + width / 2,
     );
-    canvas.drawArc(
-      rect,
-      0,
-      math.pi * 2,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..color = track,
-    );
-    final total = values.fold<double>(0, (a, v) => a + v);
-    if (total <= 0) return;
-    const gap = 0.035;
-    var start = -math.pi / 2;
-    for (final (i, v) in values.indexed) {
-      final sweep = math.pi * 2 * v / total;
-      if (sweep > gap * 2) {
-        final from = start + gap / 2;
-        void arc(Rect rr, Paint p) =>
-            canvas.drawArc(rr, from, sweep - gap, false, p);
+    const step = 2 * math.pi / _lamps;
+    const gap = step * .22;
+    // Which share stands at [angle] (radians from twelve, as the pie runs).
+    int? shareAt(double angle) {
+      for (final (i, s) in pie.slices.indexed) {
+        final from = s.sweepAngle >= 0
+            ? s.startAngle
+            : s.startAngle + s.sweepAngle;
+        var a = angle - from;
+        a %= 2 * math.pi;
+        if (s.sweepAngle.abs() > 1e-6 && a < s.sweepAngle.abs()) return i;
+      }
+      return null;
+    }
+
+    final lit =
+        pie.active ?? (focus != null && pie.slices.isNotEmpty ? 0 : null);
+    for (var k = 0; k < _lamps; k++) {
+      final from = -math.pi / 2 + k * step + gap / 2;
+      final i = shareAt(from + (step - gap) / 2);
+      final colour = i == null ? unlit : lights[i % lights.length];
+      final picked = i != null && i == lit;
+      void arc(Paint p) => canvas.drawArc(rect, from, step - gap, false, p);
+      if (i != null && glows) {
         arc(
-          rect,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = width + 4
-            ..color = lights[i].withValues(alpha: 0.25)
+            ..strokeWidth = width + (picked ? 6 : 3)
+            ..color = colour.withValues(alpha: picked ? .4 : .2)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
         );
-        arc(
-          rect,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = width
-            ..color = lights[i],
+      }
+      arc(
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = picked ? width + 4 : width
+          ..color = colour,
+      );
+      final light = focus;
+      if (picked && light != null) {
+        // The keys' focus: the lit share's lamps' own edges glow in the
+        // focus light; never a line round the share.
+        _paintEdgeLight(
+          light,
+          (p) => arc(
+            p
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = width + 4,
+          ),
         );
       }
-      start += sweep;
     }
   }
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      !listEquals(old.values, values) ||
+      old.pie != pie ||
       !listEquals(old.lights, lights) ||
-      old.track != track;
+      old.unlit != unlit ||
+      old.glows != glows ||
+      old.inset != inset ||
+      old.focus != focus;
 }
 
 /// A small trace with no frame, for a figure's trend beside it (in a row,

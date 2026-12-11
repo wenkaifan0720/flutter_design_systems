@@ -44,8 +44,10 @@ typedef LedgerPlotParts = ({
 /// A plot sized by its constraints: as wide as it may be, as tall as
 /// [height] or Ledger's aspect for its width class ([phoneAspect] up to
 /// 1024, [deskAspect] from it), its engraving drawn by [draw] at that size
-/// in Ledger's own units (one unit a pixel), and its labels over it.
-/// Plumbing of the engravings.
+/// in Ledger's own units (one unit a pixel), and its labels over it. In a
+/// right-to-left page ([textDirection]) the engraving and its labels'
+/// places are mirrored, time running from the right as the page reads;
+/// each label's words keep their own order. Plumbing of the engravings.
 class LedgerPlot extends StatelessWidget {
   /// A plot drawn by [draw], sized by [height] or its aspects.
   const LedgerPlot({
@@ -53,8 +55,14 @@ class LedgerPlot extends StatelessWidget {
     required this.deskAspect,
     required this.draw,
     this.height,
+    this.textDirection,
     super.key,
   });
+
+  /// The way the plot reads: [TextDirection.rtl] mirrors the engraving
+  /// [draw] gives (drawn left to right) and its labels' places. Null takes
+  /// the page's.
+  final TextDirection? textDirection;
 
   /// Height over width, as Ledger's phone and desktop plots stand.
   final double phoneAspect;
@@ -74,12 +82,21 @@ class LedgerPlot extends StatelessWidget {
     properties
       ..add(DoubleProperty('phoneAspect', phoneAspect))
       ..add(DoubleProperty('deskAspect', deskAspect))
-      ..add(DoubleProperty('height', height, defaultValue: null));
+      ..add(DoubleProperty('height', height, defaultValue: null))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final wide = LedgerLayout.isWide(context);
+    final mirror =
+        (textDirection ?? Directionality.of(context)) == TextDirection.rtl;
     return LayoutBuilder(
       builder: (context, box) {
         final w = box.maxWidth.isFinite ? box.maxWidth : _fallbackWidth;
@@ -89,22 +106,30 @@ class LedgerPlot extends StatelessWidget {
         return SizedBox(
           width: w,
           height: h,
-          // The plot reads left to right in any page, its labels with it:
-          // each stands beside the point it names, and a figure's sign and
-          // a date's words keep their order there.
+          // Drawn left to right and mirrored as a whole in a right-to-left
+          // page, its labels with it: each stands beside the point it
+          // names, and a figure's sign and a date's words keep their order.
           child: Stack(
             clipBehavior: Clip.none,
             textDirection: TextDirection.ltr,
             children: [
-              Positioned.fill(child: CustomPaint(painter: parts.painter)),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: mirror ? _Mirrored(parts.painter) : parts.painter,
+                ),
+              ),
               if (parts.labels.isNotEmpty)
                 Positioned.fill(
+                  // Each label's room and leader on the side the plot
+                  // draws them, mirrored with it; its words set by it.
                   child: Directionality(
-                    textDirection: TextDirection.ltr,
+                    textDirection: mirror
+                        ? TextDirection.rtl
+                        : TextDirection.ltr,
                     child: MediaQuery.withClampedTextScaling(
                       maxScaleFactor: labelTextScale,
                       child: CustomMultiChildLayout(
-                        delegate: _LabelLayout(parts.labels),
+                        delegate: _LabelLayout(parts.labels, mirror: mirror),
                         children: [
                           for (var i = 0; i < parts.labels.length; i++)
                             LayoutId(id: i, child: parts.labels[i].child),
@@ -129,10 +154,33 @@ class LedgerPlot extends StatelessWidget {
   static const double _fallbackWidth = 342;
 }
 
+/// [painter]'s engraving mirrored across the plot's middle.
+class _Mirrored extends CustomPainter {
+  _Mirrored(this.painter);
+
+  final CustomPainter painter;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..save()
+      ..translate(size.width, 0)
+      ..scale(-1, 1);
+    painter.paint(canvas, size);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Mirrored old) => painter.shouldRepaint(old.painter);
+}
+
 class _LabelLayout extends MultiChildLayoutDelegate {
-  _LabelLayout(this.labels);
+  _LabelLayout(this.labels, {this.mirror = false});
 
   final List<LedgerPlotLabel> labels;
+
+  /// Whether each label's box stands mirrored across the plot's middle.
+  final bool mirror;
 
   @override
   void performLayout(Size size) {
@@ -142,7 +190,13 @@ class _LabelLayout extends MultiChildLayoutDelegate {
       final x = l.left != null
           ? l.left! + l.shift.dx * s.width
           : size.width - l.right! - s.width + l.shift.dx * s.width;
-      positionChild(i, Offset(x, l.top + l.shift.dy * s.height));
+      positionChild(
+        i,
+        Offset(
+          mirror ? size.width - x - s.width : x,
+          l.top + l.shift.dy * s.height,
+        ),
+      );
     }
   }
 
@@ -252,16 +306,17 @@ class LedgerDayRulerLabels extends StatelessWidget {
       base.fontSize ?? _fallbackSize,
     );
     final lineHeight = scaler.scale(_height);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Padding(
       padding: const EdgeInsets.only(top: _top),
       child: SizedBox(
         height: lineHeight * (secondLine == null ? 1 : 2),
         width: width,
-        // Under its plot, which reads left to right in any page.
+        // Under its plot, mirrored with it in a right-to-left page.
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: CustomMultiChildLayout(
-            delegate: _LabelLayout([
+            delegate: _LabelLayout(mirror: rtl, [
               for (final m in shown)
                 LedgerPlotLabel(
                   left: m.x,
@@ -383,15 +438,14 @@ class LedgerMonthKeys extends StatelessWidget {
     final base = t.plotScale(wide);
     return Padding(
       padding: const EdgeInsets.only(top: _top),
-      // Under its plot, which reads left to right in any page: mirrored,
-      // each month would name another month's point. A month's letter
-      // stands centred on its column, so it grows as the plot's labels do
+      // Under its plot, in the page's direction as the plot is: each month
+      // stands under its own point. A month's letter stands centred on its
+      // column, so it grows as the plot's labels do
       // ([LedgerPlot.labelTextScale]): past that, a run of them would close
       // up into one word.
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: LedgerPlot.labelTextScale,
         child: Row(
-          textDirection: TextDirection.ltr,
           children: [
             for (var i = 0; i < keys.length; i++)
               Expanded(
