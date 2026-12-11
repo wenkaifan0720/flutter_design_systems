@@ -183,7 +183,7 @@ void main() {
     testWidgets('a tap picks the row under it, washed with no ring; a drag '
         'scrolls the window', (tester) async {
       await tester.pumpWidget(
-        _app(Column(children: [tree, const SizedBox(height: 2000)])),
+        _app(const Column(children: [tree, SizedBox(height: 2000)])),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Mail'));

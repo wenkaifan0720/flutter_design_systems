@@ -164,7 +164,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _app(Column(children: [chart, const SizedBox(height: 2000)])),
+        _app(const Column(children: [chart, SizedBox(height: 2000)])),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('worker'));
@@ -201,7 +201,9 @@ void main() {
 
     testWidgets('right to left: the names stand at the right', (tester) async {
       await tester.pumpWidget(
-        _app(Directionality(textDirection: TextDirection.rtl, child: chart)),
+        _app(
+          const Directionality(textDirection: TextDirection.rtl, child: chart),
+        ),
       );
       await tester.pumpAndSettle();
       expect(
