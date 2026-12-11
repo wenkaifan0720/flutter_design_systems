@@ -197,7 +197,7 @@ class PixelBanner extends StatelessWidget {
                     const PixelGapX(4),
                     ConstrainedBox(
                       constraints: BoxConstraints(
-                        maxWidth: grid.floorExtent(constraints.maxWidth / 2),
+                        maxWidth: grid.floorExtent(constraints.maxWidth * 0.6),
                       ),
                       child: keys,
                     ),
