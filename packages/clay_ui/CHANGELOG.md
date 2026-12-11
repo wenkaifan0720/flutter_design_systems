@@ -1,5 +1,14 @@
 ## 5.2.0
 
+- New `ClayGauge`, `ClayHeatmap` and `ClayScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
+  picking). The gauge rolls a coil of clay along a groove pressed into the clay, the accent's or (with `low`, `high`,
+  `optimum`) the zone's colour, the reading in the middle and the scale's ends under the arc; one screen-reader node,
+  no focus. The heatmap sets each value as a raised pillow in a step of the accent (from a second hue through pale clay
+  when the scale runs either side of zero), an empty cell as a dimple, rows and columns named, a legend of five steps;
+  the arrows move a cell at a time past empty ones, Home and End to a row's ends (with Control the grid's), and the
+  picked pillow rises under a slab that reads it. The scatter draws each point as a small ball of clay, each series its
+  own shape so colour is not the only channel; the nearest point is picked, Up and Down go between series. The heatmap
+  and the scatter take `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
 - New `ClayAccordion<T>`: disclosures in one clay card, one or several open (`multiple`, `collapsible`), held by the
   caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the headings,
   round the ends, Home and End to the first and the last; each is a heading to a screen reader.
