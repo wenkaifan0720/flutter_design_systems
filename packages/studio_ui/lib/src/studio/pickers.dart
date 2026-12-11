@@ -306,9 +306,11 @@ class _StudioCalendarState extends State<StudioCalendar> {
               ),
               Expanded(
                 child: Center(
+                  // At large text in a narrow month the year goes under
+                  // the month's name rather than off the head.
                   child: Text(
                     header.label,
-                    maxLines: 1,
+                    textAlign: TextAlign.center,
                     style: t.label.copyWith(
                       color: c.onDisplay,
                       fontWeight: FontWeight.w600,

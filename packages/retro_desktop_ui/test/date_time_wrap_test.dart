@@ -68,7 +68,8 @@ void main() {
   testWidgets('200% text: the month head keeps its year, in whole words', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    // A phone's width: the field and 16 each side.
+    tester.view.physicalSize = const Size(320, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -98,7 +99,7 @@ void main() {
     // A line break comes between the month and the year, not in a word:
     // the month's letters stand on one line.
     final month = head.getBoxesForSelection(
-      TextSelection(baseOffset: 0, extentOffset: 'December'.length),
+      const TextSelection(baseOffset: 0, extentOffset: 'December'.length),
     );
     expect({for (final box in month) box.top}, hasLength(1));
     // Each day's figures stand whole, clear of the next day's.

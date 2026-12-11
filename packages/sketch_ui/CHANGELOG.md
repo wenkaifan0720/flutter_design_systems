@@ -67,6 +67,8 @@
 - `SketchContextMenu` takes `mergeSemantics`: what it holds and its Show menu are heard as one node, for a child that
   is one thing (a message, a file's tile); a `SketchMessageBubble` in one reads as one sentence with Show menu as its
   action. `regionLabel` names the region a child of several parts stands in.
+- `SketchCalendar`'s day names stay whole in their columns at large text ("Mo", never "M" over "o"), drawn smaller
+  where they outgrow them.
 
 ## 5.1.0
 

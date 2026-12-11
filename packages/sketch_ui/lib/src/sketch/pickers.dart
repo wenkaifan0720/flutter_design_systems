@@ -293,10 +293,16 @@ class _SketchCalendarState extends State<SketchCalendar> {
         ),
         weekdayBuilder: (context, weekday, label) => ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 28),
+          // A day's name stays whole in its column ("Mo", never "M" over
+          // "o"), drawn smaller where large text outgrows it.
           child: Center(
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall.copyWith(color: c.textMuted),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: theme.textTheme.bodySmall.copyWith(color: c.textMuted),
+              ),
             ),
           ),
         ),
