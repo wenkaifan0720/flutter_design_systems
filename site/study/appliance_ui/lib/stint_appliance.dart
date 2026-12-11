@@ -1,5 +1,4 @@
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';

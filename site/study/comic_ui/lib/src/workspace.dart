@@ -14,8 +14,10 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController(),
       taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
   @override
   void dispose() {
     search.dispose();
@@ -84,8 +86,11 @@ class _WorkspaceState extends State<_Workspace> {
     label,
     ComicIconButton(Icon(glyph), semanticLabel: label, onPressed: press),
   );
-  Widget get commands =>
-      icon(ComicGlyphs.search, '${w.commands}  ${modifier}K', palette);
+  Widget get commands => icon(
+    ComicGlyphs.search,
+    '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
+    palette,
+  );
   void palette() {
     if (!c.signedIn || deciding) return;
     showComicCommand(
@@ -108,7 +113,7 @@ class _WorkspaceState extends State<_Workspace> {
           RawCommand(
             label: w.save,
             data: ComicGlyphs.check,
-            shortcut: '${modifier}S',
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
             onPressed: save,
           ),
       ],

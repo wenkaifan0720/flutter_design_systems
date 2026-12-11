@@ -215,7 +215,7 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget settings() {
     final p = c.settings, colors = theme.colors;
     final me = c.personName('maya');
-    final mac = modifier == '⌘';
+    final mac = stintCommandKey;
     final account = _Group(
       header: w.account,
       rows: [

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:keycap_ui/keycap_parts.dart' show KeycapToggleKey;
 import 'package:keycap_ui/keycap_ui.dart';

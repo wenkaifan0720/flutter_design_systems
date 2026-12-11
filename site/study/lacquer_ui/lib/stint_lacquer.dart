@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:lacquer_ui/lacquer_parts.dart' show LacquerCheckIndicator;
 import 'package:lacquer_ui/lacquer_ui.dart';

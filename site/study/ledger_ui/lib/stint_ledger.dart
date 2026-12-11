@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-
 import 'design/theme.dart';
 
 import 'dart:math' as math;

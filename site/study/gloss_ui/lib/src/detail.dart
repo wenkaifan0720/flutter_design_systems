@@ -44,7 +44,7 @@ class _EditorState extends State<_Editor> {
             child: GlossScreen(
               topBar: GlossTopBar(title: Text(w.taskDetail), onBack: close),
               footer: GlossTooltip(
-                message: '${widget.studio.modifier}S',
+                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: GlossButton.filled(
                   icon: const Icon(LucideIcons.check, size: 16),
                   onPressed: d.dirty ? widget.studio.save : null,

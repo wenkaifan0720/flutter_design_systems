@@ -46,7 +46,7 @@ class _TaskEditorState extends State<_TaskEditor> {
             },
             child: NeumorphicScaffold(
               footer: NeumorphicTooltip(
-                message: '${widget.studio.modifier}S',
+                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: NeumorphicButton.filled(
                   icon: Icon(LucideIcons.check),
                   wide: true,

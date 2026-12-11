@@ -276,15 +276,15 @@ extension _TimeAndSettings on _WorkspaceState {
         KeycapListTile(
           title: Text(w.findCommand),
           trailing: KeycapShortcut(
-            keys: [Text(modifier == '⌘' ? 'Cmd' : 'Ctrl'), Text('K')],
-            semanticLabel: modifier == '⌘' ? 'Command K' : 'Control K',
+            keys: [Text(stintCommandKey ? 'Cmd' : 'Ctrl'), Text('K')],
+            semanticLabel: stintCommandKey ? 'Command K' : 'Control K',
           ),
         ),
         KeycapListTile(
           title: Text(w.save),
           trailing: KeycapShortcut(
-            keys: [Text(modifier == '⌘' ? 'Cmd' : 'Ctrl'), Text('S')],
-            semanticLabel: modifier == '⌘' ? 'Command S' : 'Control S',
+            keys: [Text(stintCommandKey ? 'Cmd' : 'Ctrl'), Text('S')],
+            semanticLabel: stintCommandKey ? 'Command S' : 'Control S',
           ),
         ),
       ],

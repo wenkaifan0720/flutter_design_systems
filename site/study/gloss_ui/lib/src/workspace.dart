@@ -16,8 +16,10 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
 
   @override
   void dispose() {
@@ -102,7 +104,7 @@ class _WorkspaceState extends State<_Workspace> {
         if (c.draft != null)
           GlossCommand(
             label: Text(w.save),
-            shortcut: '${modifier}S',
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
             onPressed: save,
           ),
       ],
@@ -110,7 +112,7 @@ class _WorkspaceState extends State<_Workspace> {
   }
 
   Widget get command => GlossIconButton(
-    tooltip: '${w.commands}  ${modifier}K',
+    tooltip: '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
     icon: const Icon(LucideIcons.search, size: 18),
     onPressed: palette,
   );

@@ -194,7 +194,7 @@ class _EditorState extends State<_Editor> {
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: _tip(
-                          '${w.save}  ${studio.modifier}S',
+                          '${w.save}  ${studio.shortcut(LogicalKeyboardKey.keyS)}',
                           ComicButton.filled(
                             icon: Icon(ComicGlyphs.check),
                             onPressed: () {

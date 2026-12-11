@@ -11,6 +11,7 @@ export 'src/forms.dart';
 export 'src/models.dart';
 export 'src/panes.dart';
 export 'src/repository.dart';
+export 'src/shortcuts.dart';
 export 'src/tap_targets.dart';
 export 'src/words.dart';
 

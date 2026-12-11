@@ -65,7 +65,7 @@ class _EditorState extends State<_Editor> {
               maxWidth: CyberdeckMetrics.readingWidth,
               // Save is the page's fill key, at its foot.
               footer: CyberdeckTooltip(
-                message: '${widget.studio.modifier}S',
+                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: CyberdeckButton.primary(
                   icon: const Icon(LucideIcons.check),
                   onPressed: d.dirty ? widget.studio.save : null,

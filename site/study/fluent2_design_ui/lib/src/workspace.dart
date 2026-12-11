@@ -20,8 +20,10 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   final search = TextEditingController();
   bool deciding = false;
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
   @override
   void dispose() {
     search.dispose();
@@ -93,8 +95,11 @@ class _WorkspaceState extends State<_Workspace> {
     label,
     Fluent2IconButton(Icon(glyph), semanticLabel: label, onPressed: pressed),
   );
-  Widget get commands =>
-      icon(Fluent2Icons.search, '${w.commands}  ${modifier}K', palette);
+  Widget get commands => icon(
+    Fluent2Icons.search,
+    '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
+    palette,
+  );
   Widget _personAvatar(Person person, {double size = 32}) => Fluent2Avatar(
     name: person.name.$1,
     initials: fluent2Initials(w.text(person.name)),
@@ -204,7 +209,7 @@ class _WorkspaceState extends State<_Workspace> {
                   RawCommand(
                     label: w.save,
                     data: Fluent2Icons.checkmark,
-                    shortcut: '${modifier}S',
+                    shortcut: shortcut(LogicalKeyboardKey.keyS),
                     onPressed: save,
                   ),
               ],

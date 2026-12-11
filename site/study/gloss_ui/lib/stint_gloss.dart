@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:gloss_ui/gloss_parts.dart' show glossFocusOf;
 import 'package:gloss_ui/gloss_ui.dart';

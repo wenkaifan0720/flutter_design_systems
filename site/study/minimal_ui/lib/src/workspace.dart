@@ -19,8 +19,10 @@ class _WorkspaceState extends State<_Workspace> {
   /// The day of a week whose bar was pressed, read out over the chart.
   (DateTime, int)? bar;
   void readBar(DateTime week, int day) => setState(() => bar = (week, day));
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
 
   @override
   void dispose() {
@@ -109,7 +111,7 @@ class _WorkspaceState extends State<_Workspace> {
         if (c.draft != null)
           MinimalCommandItem(
             w.save,
-            shortcut: '${modifier}S',
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
             onSelected: saveShortcut,
           ),
       ],
@@ -131,7 +133,7 @@ class _WorkspaceState extends State<_Workspace> {
           child: icon(LucideIcons.search, w.commands, palette),
         )
       : MinimalTooltip(
-          message: '${w.commands}  ${modifier}K',
+          message: '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
           child: icon(LucideIcons.command, w.commands, palette),
         );
   Widget get brand => Builder(

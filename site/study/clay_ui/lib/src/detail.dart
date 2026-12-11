@@ -44,7 +44,7 @@ class _EditorState extends State<_Editor> {
             child: ClayScreen(
               topBar: ClayTopBar(title: Text(w.taskDetail), onBack: close),
               footer: ClayTooltip(
-                message: '${widget.studio.modifier}S',
+                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: ClayButton.filled(
                   icon: const Icon(LucideIcons.check),
                   onPressed: d.dirty ? widget.studio.save : null,

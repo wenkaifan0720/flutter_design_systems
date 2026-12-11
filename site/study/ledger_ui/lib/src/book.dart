@@ -30,8 +30,10 @@ class _BookState extends State<_Book> {
   // Where the search's clear key stands: over the field's end, outside it.
   final searchEnd = LayerLink();
   bool asking = false;
-  String get mod =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
   @override
   void dispose() {
     search.dispose();
@@ -93,7 +95,11 @@ class _BookState extends State<_Book> {
           LedgerCommand(label: w.place(place), onPressed: () => go(place)),
         LedgerCommand(label: w.addEntry, onPressed: addEntry),
         if (c.draft != null)
-          LedgerCommand(label: w.save, shortcut: '${mod}S', onPressed: save),
+          LedgerCommand(
+            label: w.save,
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
+            onPressed: save,
+          ),
       ],
     );
   }
@@ -185,7 +191,11 @@ class _BookState extends State<_Book> {
           // glyph there, as the palette searches the app's commands.
           narrow
               ? action(LucideIcons.search, w.commands, palette)
-              : action(LucideIcons.command, '${w.commands}  ${mod}K', palette),
+              : action(
+                  LucideIcons.command,
+                  '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
+                  palette,
+                ),
         ],
       ];
       if (strip && narrow) {

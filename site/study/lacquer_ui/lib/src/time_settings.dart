@@ -299,7 +299,7 @@ extension _TimeAndSettings on _WorkspaceState {
         onChanged: (v) => p.update(() => p.compact = v),
       ),
     ]);
-    final mac = modifier == '⌘';
+    final mac = stintCommandKey;
     Widget keys(String key) => Semantics(
       label: mac ? 'Command $key' : 'Control $key',
       excludeSemantics: true,

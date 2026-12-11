@@ -22,8 +22,9 @@ class _ConsoleState extends State<_Console> {
     super.dispose();
   }
 
-  String get mod =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
   Future<bool> leave() async {
     if (c.draft?.dirty != true) return true;
     if (asking) return false;
@@ -101,7 +102,11 @@ class _ConsoleState extends State<_Console> {
           ),
         RawCommand(label: w.addEntry, onPressed: addEntry),
         if (c.draft != null)
-          RawCommand(label: w.save, shortcut: '${mod}S', onPressed: save),
+          RawCommand(
+            label: w.save,
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
+            onPressed: save,
+          ),
       ],
     );
   }
@@ -189,7 +194,12 @@ class _ConsoleState extends State<_Console> {
             c.signedIn && !(enlarged && phone) ? w.place(c.place) : null,
           ),
           actions: [
-            if (c.signedIn) act('>', '${w.commands} ${mod}K', commands),
+            if (c.signedIn)
+              act(
+                '>',
+                '${w.commands} ${shortcut(LogicalKeyboardKey.keyK)}',
+                commands,
+              ),
           ],
         ),
         statusLine: !c.signedIn || reflow
@@ -197,7 +207,13 @@ class _ConsoleState extends State<_Console> {
             : TermStatusLine(
                 mode: Text(w.place(c.place).toUpperCase()),
                 segments: [TermStatusSegment(c.draft?.task.id ?? w.teamName)],
-                keys: [if (!phone) (keys: '${mod}K', label: w.commands)],
+                keys: [
+                  if (!phone)
+                    (
+                      keys: shortcut(LogicalKeyboardKey.keyK),
+                      label: w.commands,
+                    ),
+                ],
               ),
         body: reflow
             ? RawAdaptiveShell(

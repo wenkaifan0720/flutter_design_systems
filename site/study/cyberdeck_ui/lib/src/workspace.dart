@@ -16,8 +16,10 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
 
   @override
   void dispose() {
@@ -96,7 +98,11 @@ class _WorkspaceState extends State<_Workspace> {
           RawCommand(label: w.place(p), onPressed: () => go(p)),
         RawCommand(label: w.addEntry, onPressed: addTime),
         if (c.draft != null)
-          RawCommand(label: w.save, shortcut: '${modifier}S', onPressed: save),
+          RawCommand(
+            label: w.save,
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
+            onPressed: save,
+          ),
       ],
     );
   }
@@ -116,7 +122,11 @@ class _WorkspaceState extends State<_Workspace> {
   // glyph, as the palette searches the app's commands.
   Widget get command => MediaQuery.sizeOf(context).width < 600
       ? glyphKey(LucideIcons.search, w.commands, palette)
-      : glyphKey(LucideIcons.command, '${w.commands}  ${modifier}K', palette);
+      : glyphKey(
+          LucideIcons.command,
+          '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
+          palette,
+        );
 
   Widget dataBody(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),

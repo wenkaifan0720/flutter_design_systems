@@ -1,6 +1,5 @@
 import 'package:cyberdeck_ui/cyberdeck_parts.dart' show CyberdeckCheckIndicator;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';

@@ -46,7 +46,7 @@ class _EditorState extends State<_Editor> {
               maxWidth: KeycapMetrics.readingWidth,
               // Save is the page's accent key, at its foot.
               footer: KeycapTooltip(
-                message: '${widget.studio.modifier}S',
+                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: KeycapButton.accent(
                   icon: const Icon(LucideIcons.check),
                   onPressed: d.dirty ? widget.studio.save : null,

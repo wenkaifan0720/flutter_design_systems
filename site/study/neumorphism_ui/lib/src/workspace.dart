@@ -19,8 +19,10 @@ class _WorkspaceState extends State<_Workspace> {
   // The task Today's stopped timer would start, once the reader chooses one.
   String? queued;
   void queue(String id) => setState(() => queued = id);
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
 
   @override
   void dispose() {
@@ -100,7 +102,11 @@ class _WorkspaceState extends State<_Workspace> {
           onPressed: addTime,
         ),
         if (c.draft != null)
-          RawCommand(label: w.save, shortcut: '${modifier}S', onPressed: save),
+          RawCommand(
+            label: w.save,
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
+            onPressed: save,
+          ),
       ],
     );
   }
@@ -110,7 +116,7 @@ class _WorkspaceState extends State<_Workspace> {
   Widget get command {
     final phone = MediaQuery.sizeOf(context).width < 600;
     return NeumorphicTooltip(
-      message: phone ? w.commands : '${modifier}K',
+      message: phone ? w.commands : shortcut(LogicalKeyboardKey.keyK),
       child: NeumorphicIconButton(
         Icon(phone ? LucideIcons.search : LucideIcons.command),
         semanticLabel: w.commands,

@@ -53,7 +53,7 @@ class _EditorState extends State<_Editor> {
               maxWidth: LacquerTheme.of(context).metrics.readingWidth,
               // Save is the page's primary key, at its foot.
               footer: LacquerTooltip(
-                message: '${widget.studio.modifier}S',
+                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: LacquerButton.primary(
                   icon: const Icon(LucideIcons.check),
                   onPressed: d.dirty ? widget.studio.save : null,

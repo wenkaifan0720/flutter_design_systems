@@ -29,8 +29,10 @@ class _StudioState extends State<_Studio> {
   final navigator = GlobalKey<NavigatorState>();
   final search = TextEditingController();
   bool prompting = false;
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
 
   @override
   void dispose() {
@@ -153,7 +155,7 @@ class _StudioState extends State<_Studio> {
               if (c.draft != null)
                 BrutalCommand(
                   label: w.save,
-                  shortcut: '${modifier}S',
+                  shortcut: shortcut(LogicalKeyboardKey.keyS),
                   onPressed: save,
                 ),
             ],

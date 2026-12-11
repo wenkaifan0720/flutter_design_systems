@@ -23,8 +23,10 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
 
   /// The reader's text size against Pixel's own: 1 where the body is set at
   /// its 10 font pixels, 2 where at twice that.
@@ -120,7 +122,7 @@ class _WorkspaceState extends State<_Workspace> {
           PixelCommand(
             label: w.save,
             icon: const PixelIcon(PixelIcons.save),
-            shortcut: '${modifier}S',
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
             onPressed: save,
           ),
       ],
@@ -149,7 +151,7 @@ class _WorkspaceState extends State<_Workspace> {
       ? glyphKey(PixelIcons.search, w.commands, palette, flat: true)
       : glyphKey(
           PixelIcons.command,
-          '${w.commands}  ${modifier}K',
+          '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
           palette,
           flat: true,
         );

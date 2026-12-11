@@ -211,7 +211,8 @@ class _EditorState extends State<_Editor> {
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: Fluent2Tooltip(
-                          message: '${w.save}  ${studio.modifier}S',
+                          message:
+                              '${w.save}  ${studio.shortcut(LogicalKeyboardKey.keyS)}',
                           child: Fluent2Button(
                             appearance: Fluent2ButtonAppearance.primary,
                             icon: Icon(Fluent2Icons.checkmark),

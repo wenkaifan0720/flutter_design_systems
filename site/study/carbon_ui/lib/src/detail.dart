@@ -49,7 +49,7 @@ class _EditorState extends State<_Editor> {
               maxWidth: _formWidth,
               // Save is the page's primary key, at its foot.
               footer: CarbonTooltip(
-                message: '${widget.studio.modifier}S',
+                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: CarbonButton.primary(
                   icon: const Icon(CarbonIcons.checkmark),
                   onPressed: d.dirty ? widget.studio.save : null,

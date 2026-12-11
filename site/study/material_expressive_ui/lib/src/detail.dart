@@ -185,7 +185,9 @@ class _EditorState extends State<_Editor> {
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: ExpressiveTooltip.plain(
-                              message: Text('${w.save}  ${studio.modifier}S'),
+                              message: Text(
+                                '${w.save}  ${studio.shortcut(LogicalKeyboardKey.keyS)}',
+                              ),
                               child: ExpressiveFilledButton(
                                 icon: Icon(ExpressiveSymbols.check),
                                 onPressed: d.dirty ? studio.save : null,

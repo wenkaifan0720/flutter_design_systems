@@ -1,6 +1,5 @@
 import 'package:clay_ui/clay_parts.dart' show ClayCheckMark, clayChosenFill;
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';

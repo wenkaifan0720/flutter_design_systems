@@ -15,8 +15,10 @@ class _ServiceState extends State<_Service> {
   final records = GlobalKey<NavigatorState>();
   final search = TextEditingController();
   bool confirming = false;
-  String get modifier =>
-      defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
+  /// "Ctrl+S" elsewhere.
+  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
   @override
   void dispose() {
     search.dispose();
@@ -87,7 +89,11 @@ class _ServiceState extends State<_Service> {
           RawCommand(label: w.place(p), onPressed: () => enter(p)),
         RawCommand(label: w.addEntry, onPressed: newEntry),
         if (c.draft != null)
-          RawCommand(label: w.save, shortcut: '${modifier}S', onPressed: save),
+          RawCommand(
+            label: w.save,
+            shortcut: shortcut(LogicalKeyboardKey.keyS),
+            onPressed: save,
+          ),
       ],
     );
   }

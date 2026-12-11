@@ -49,7 +49,7 @@ class _EditorState extends State<_Editor> {
               maxWidth: _readingWidth,
               // Save is the page's primary key, at its foot.
               footer: SketchTooltip(
-                message: '${widget.studio.modifier}S',
+                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                 child: SketchButton.primary(
                   icon: const Icon(LucideIcons.check),
                   onPressed: d.dirty ? widget.studio.save : null,

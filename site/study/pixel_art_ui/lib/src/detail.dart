@@ -251,7 +251,7 @@ class _EditorState extends State<_Editor> {
                 // Save is the page's primary key, at its foot.
                 _Foot(
                   child: PixelTooltip(
-                    message: '${widget.studio.modifier}S',
+                    message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
                     child: PixelButton.primary(
                       icon: const PixelIcon(PixelIcons.save),
                       onPressed: d.dirty ? widget.studio.save : null,
