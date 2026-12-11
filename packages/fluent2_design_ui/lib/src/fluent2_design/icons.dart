@@ -1668,6 +1668,62 @@ abstract final class Fluent2Icons {
     fontPackage: fluent2FontPackage,
   );
 
+  /// `text_bold` 20 regular.
+  static const IconData textBold = IconData(
+    0xf7a4,
+    fontFamily: 'Fluent2Icons',
+    fontPackage: fluent2FontPackage,
+  );
+
+  /// `text_bold` 20 filled.
+  static const IconData textBoldFilled = IconData(
+    0xf7bc,
+    fontFamily: 'Fluent2IconsFilled',
+    fontPackage: fluent2FontPackage,
+  );
+
+  /// `text_clear_formatting` 20 regular.
+  static const IconData textClearFormatting = IconData(
+    0xf7bc,
+    fontFamily: 'Fluent2Icons',
+    fontPackage: fluent2FontPackage,
+  );
+
+  /// `text_clear_formatting` 20 filled.
+  static const IconData textClearFormattingFilled = IconData(
+    0xf7d4,
+    fontFamily: 'Fluent2IconsFilled',
+    fontPackage: fluent2FontPackage,
+  );
+
+  /// `text_italic` 20 regular.
+  static const IconData textItalic = IconData(
+    0xf7f4,
+    fontFamily: 'Fluent2Icons',
+    fontPackage: fluent2FontPackage,
+  );
+
+  /// `text_italic` 20 filled.
+  static const IconData textItalicFilled = IconData(
+    0xf80c,
+    fontFamily: 'Fluent2IconsFilled',
+    fontPackage: fluent2FontPackage,
+  );
+
+  /// `text_underline` 20 regular.
+  static const IconData textUnderline = IconData(
+    0xf80a,
+    fontFamily: 'Fluent2Icons',
+    fontPackage: fluent2FontPackage,
+  );
+
+  /// `text_underline` 20 filled.
+  static const IconData textUnderlineFilled = IconData(
+    0xf823,
+    fontFamily: 'Fluent2IconsFilled',
+    fontPackage: fluent2FontPackage,
+  );
+
   /// `text_bullet_list_ltr` 20 regular.
   static const IconData textBulletListLtr = IconData(
     0xecd9,

@@ -14,6 +14,7 @@ Widget kitComposerDemo(Brightness brightness) => kitScreen(
   title: 'Composer',
   sections: [
     kitSection('In a thread', children: const [_Thread()]),
+    kitSection('Message bubbles', children: [kitSpecimenMessages()]),
     kitSection(
       'Messages',
       children: [
@@ -357,4 +358,29 @@ Widget kitSpecimenComposerLayoutThread() => MinimalComposerLayout(
       )),
     ],
   ),
+);
+
+/// A short conversation: a run from Ana, then yours, read.
+Widget kitSpecimenMessages() => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    MinimalMessageBubble(
+      text: 'Are we still on for six?',
+      sender: 'Ana',
+      position: RawChatRunPosition.first,
+      time: DateTime(2026, 12, 10, 17, 2),
+    ),
+    MinimalMessageBubble(
+      text: 'I can bring the maps',
+      sender: 'Ana',
+      position: RawChatRunPosition.last,
+      time: DateTime(2026, 12, 10, 17, 3),
+    ),
+    MinimalMessageBubble(
+      text: 'Yes, see you there',
+      outgoing: true,
+      status: RawChatStatus.read,
+      time: DateTime(2026, 12, 10, 17, 5),
+    ),
+  ],
 );

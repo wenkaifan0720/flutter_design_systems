@@ -51,8 +51,9 @@ enum ComicSpeaker {
       ComicSpeaker.plain => (c.paper, c.onPaper),
     };
 
-/// A narration caption: the square box a narrator talks from. By default it hangs in its panel's top corner, ruled on its two
-/// open sides. [free] stands it alone with all four edges, to lay over art. [tight] is the size for a small panel.
+/// A narration caption: the square box a narrator talks from. By default it is ruled on its two open sides, to hang flush
+/// in a corner of art. [free] stands it alone with all four edges, as a panel's caption stands inset from its rim, or to lay
+/// over art. [tight] is the size for a small panel.
 ///
 /// ```dart
 /// ComicCaption(Text('Meanwhile, by the lake'), icon: Icon(ComicGlyphs.mapPin))
@@ -317,7 +318,7 @@ EdgeInsets comicPanelInset(ComicThemeData t) => t.desk
       )
     : const EdgeInsets.all(ComicSpace.gap);
 
-/// The panel: a 3 px square contour on a fill, with an optional caption in its corner. Every box on a page is one of these. It
+/// The panel: a 3 px square contour on a fill, with an optional caption inset in its top corner. Every box on a page is one of these. It
 /// takes the height its tier gives it, and its child grows to fill that. Children: anything. [bleed] takes away the inside, for
 /// art that runs to the contour. [compact] asks a star inside for its short form on a phone.
 ///
@@ -454,6 +455,13 @@ class ComicPanel extends StatelessWidget {
         look.padding(Directionality.of(context)) ??
         padding ??
         comicPanelInset(t);
+    // The caption stands a margin in from the rim, boxed on all four sides, with room enough inside it for its words to
+    // start on the keyline of the panel's own words.
+    final insetStart = _startOf(inset, context);
+    final captionMargin =
+        bleed || insetStart >= ComicSpace.close + ComicSpace.near
+        ? ComicSpace.close
+        : ComicSpace.tight;
     final Widget? body = child == null
         ? null
         : bleed
@@ -471,14 +479,19 @@ class ComicPanel extends StatelessWidget {
             children: [
               if (caption != null)
                 Padding(
-                  padding: EdgeInsetsDirectional.only(start: slantStart),
+                  padding: EdgeInsetsDirectional.only(
+                    start: slantStart + captionMargin,
+                    top: captionMargin,
+                    end: slantEnd + captionMargin,
+                  ),
                   child: ComicCaption(
                     caption!,
                     icon: captionIcon,
                     tone: captionTone,
+                    free: true,
                     tight: slantStart + slantEnd > 0,
                     // The caption's words on the keyline of the panel's own words.
-                    textStart: bleed ? null : _startOf(inset, context),
+                    textStart: bleed ? null : insetStart - captionMargin,
                   ),
                 ),
               if (body != null) ComicGrow(child: body),

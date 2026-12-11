@@ -11,6 +11,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
+import 'values.dart';
 
 /// The comparison page's Friday.
 final DateTime _today = DateTime(2026, 8, 28);
@@ -184,6 +185,9 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection('Selection list', children: [const _PartList()]),
+    kitSection('Ruler', children: const [KitRulerDemo()]),
+    kitSection('Dial', children: const [KitDialDemo()]),
+    kitSection('Day and time', children: const [KitDateTimeDemo()]),
     kitSection(
       'Menu',
       children: [

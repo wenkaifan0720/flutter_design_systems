@@ -132,11 +132,14 @@ void main() {
       await tester.tapAt(const Offset(_width - 40, _height - 40));
       await tester.pumpAndSettle();
       expect(find.byType(FrostedMenu<String>), findsNothing);
+      // The helper's own fade (the nearest; the field's dim stands round it).
       final shown = tester.widget<AnimatedOpacity>(
-        find.ancestor(
-          of: find.text(_helper),
-          matching: find.byType(AnimatedOpacity),
-        ),
+        find
+            .ancestor(
+              of: find.text(_helper),
+              matching: find.byType(AnimatedOpacity),
+            )
+            .first,
       );
       expect(shown.opacity, 1);
     }, tags: const ['goldens']);

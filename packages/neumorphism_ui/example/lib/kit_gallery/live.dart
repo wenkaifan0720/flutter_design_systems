@@ -12,10 +12,15 @@ import 'demos/moves.dart' show kitSlide;
 import 'demos/collections.dart';
 import 'demos/fields.dart';
 import 'demos/foundations.dart' show kitPaletteSamples;
+import 'demos/holds.dart'
+    show kitSpecimenAccordion, kitSpecimenCheckboxGroup, kitSpecimenToolbar;
 import 'demos/overlays.dart';
 import 'demos/pickers.dart'
     show kitPickerToday, kitSpecimenCalendar, kitSpecimenDateRangePicker;
 import 'demos/records.dart';
+import 'demos/rows.dart' show kitSpecimenMessages, kitSpecimenStatTile;
+import 'demos/tour.dart';
+import 'demos/values.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../demo_art.dart';
@@ -666,6 +671,7 @@ class _LiveExampleState extends State<LiveExample> {
         const NeumorphicButton(child: Text('Unavailable')),
       ]),
     ]),
+    _part('Toolbar', [kitSpecimenToolbar()]),
     _part('Icon and round keys', [
       _wrap([
         NeumorphicIconButton(
@@ -841,6 +847,7 @@ class _LiveExampleState extends State<LiveExample> {
         runGap: 12,
       ),
     ]),
+    _part('Checkbox group', [kitSpecimenCheckboxGroup()]),
     _part('Radio group', [
       NeumorphicRadioGroup<String>(
         key: const Key('live-radio'),
@@ -1117,6 +1124,8 @@ class _LiveExampleState extends State<LiveExample> {
     ]),
     _part('Calendar', [kitSpecimenCalendar()]),
     _part('Date range', [kitSpecimenDateRangePicker()]),
+    _part('Day and time', [kitSpecimenDateTimePicker()]),
+    _part('Ruler', [kitSpecimenRulerPicker()]),
     _part('File drop', [
       NeumorphicFileUpload(
         hint: Text('PDF or image, up to 10\u00a0MB'),
@@ -1448,6 +1457,9 @@ class _LiveExampleState extends State<LiveExample> {
         child: const Text('Your data stays on your devices.'),
       ),
     ]),
+    _part('Accordion', [kitSpecimenAccordion()]),
+    _part('Dashboard figure', [kitSpecimenStatTile()]),
+    _part('Messages', [kitSpecimenMessages()]),
     _part('Table', [
       NeumorphicTable(
         columns: const [
@@ -1937,6 +1949,11 @@ class _LiveExampleState extends State<LiveExample> {
       ]),
       _rainChart(),
     ]),
+    _part('Heatmap and scatter', [
+      kitSpecimenHeatmap(),
+      kitSpecimenScatterChart(),
+    ]),
+    _part('Tour', [kitSpecimenTour()]),
     _part('Donut and sparkline', [
       const NeumorphicPieChart(
         semanticLabel: 'Energy today',

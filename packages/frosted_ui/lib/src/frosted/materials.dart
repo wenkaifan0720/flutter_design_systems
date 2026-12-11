@@ -123,11 +123,23 @@ class FrostedMaterialRecipe {
   /// [filter] with its frost cleared to [level] (0 to 1,
   /// [FrostedClearing]): the blur falls to 30% of its sigma, the colour
   /// matrix and the range that keep the text stays.
-  ui.ImageFilter clearedFilter(double level) {
-    if (level <= 0) return filter;
-    final sigma = blur * (1 - .7 * level.clamp(0.0, 1.0));
+  ///
+  /// [presence] is how far the frost has formed (0 to 1, `FrostedPresence`):
+  /// as a panel opens its blur grows from none to its sigma and its colour
+  /// matrix from none to its own, and melts back as it closes.
+  ui.ImageFilter clearedFilter(double level, {double presence = 1}) {
+    if (level <= 0 && presence >= 1) return filter;
+    final formed = presence.clamp(0.0, 1.0);
+    final sigma = blur * (1 - .7 * level.clamp(0.0, 1.0)) * formed;
+    final matrix = _matrix;
+    if (formed < 1) {
+      for (var i = 0; i < matrix.length; i++) {
+        final identity = i % 6 == 0 && i < 20 ? 1.0 : 0.0;
+        matrix[i] = identity + (matrix[i] - identity) * formed;
+      }
+    }
     return ui.ImageFilter.compose(
-      outer: ui.ColorFilter.matrix(_matrix),
+      outer: ui.ColorFilter.matrix(matrix),
       inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
     );
   }

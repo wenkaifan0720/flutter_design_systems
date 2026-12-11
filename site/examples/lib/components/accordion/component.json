@@ -1,0 +1,8 @@
+{
+  "order": 90,
+  "group": "Containers",
+  "title": "Accordion",
+  "examples": {
+    "read-questions": "Read delivery questions"
+  }
+}

@@ -17,6 +17,8 @@ import 'kit_gallery/demos/ordinary.dart';
 import 'kit_gallery/demos/papers.dart';
 import 'kit_gallery/demos/raised.dart';
 import 'kit_gallery/demos/rows.dart';
+import 'kit_gallery/demos/values.dart';
+import 'kit_gallery/demos/tour.dart';
 import 'kit_gallery/kit.dart';
 
 void main() => runApp(const GalleryApp());
@@ -107,6 +109,8 @@ final List<ExamplePage> examplePages = [
       ('A range', () => [kitSpecimenRangeSlider()]),
       ('A stepper', () => [kitSpecimenStepper()]),
       ('A rating', () => [kitSpecimenRating()]),
+      ('A ruler', () => [kitSpecimenRulerPicker()]),
+      ('A dial', () => [kitSpecimenDialPicker()]),
     ]),
   ),
   (
@@ -116,6 +120,7 @@ final List<ExamplePage> examplePages = [
       ('A select menu', () => [kitSpecimenSelect()]),
       ('A date', () => [kitSpecimenDatePicker()]),
       ('A time', () => [kitSpecimenTimePicker()]),
+      ('A day and its time', () => [kitSpecimenDateTimePicker()]),
       ('A file drop', () => [kitSpecimenFileDrop()]),
       ('A combo box', () => [kitSpecimenCombobox()]),
       ('A calendar', () => [kitSpecimenCalendar()]),
@@ -144,6 +149,7 @@ final List<ExamplePage> examplePages = [
         () => [kitSpecimenPageDots(), kitSpecimenStepProgress()],
       ),
       ('A disclosure', () => [kitSpecimenDisclosure()]),
+      ('An accordion', () => [kitSpecimenAccordion()]),
       ('The way back and the way out', () => [const _BackSamples()]),
     ]),
   ),
@@ -175,6 +181,8 @@ final List<ExamplePage> examplePages = [
     build: _page('Cards and media', [
       ('A surface and a card', () => [kitSpecimenSurface(), kitSpecimenCard()]),
       ('A group box', () => [kitSpecimenGroupBox()]),
+      ('A fieldset', () => [kitSpecimenFieldset()]),
+      ('A checkbox group', () => [kitSpecimenCheckboxGroup()]),
       ('A picture card', () => [kitSpecimenPictureCard()]),
       ('Pictures', () => [kitSpecimenPicture()]),
       // Named for what it is: unnamed, the fallback beside a picture read as one that failed to load.
@@ -242,6 +250,9 @@ final List<ExamplePage> examplePages = [
       ('Lines', () => [kitSpecimenLineChart()]),
       ('An area', () => [kitSpecimenAreaChart()]),
       ('A donut', () => [kitSpecimenDonutChart()]),
+      ('A heatmap', () => [kitSpecimenHeatmap()]),
+      ('A scatter chart', () => [kitSpecimenScatterChart()]),
+      ('A tour', () => [kitSpecimenTour()]),
       ('A sparkline', () => [kitSpecimenSparkline()]),
       (
         'Empty and loading',
@@ -365,6 +376,8 @@ final List<ExamplePage> examplePages = [
       ('A reading head', () => [kitSpecimenReadingHead()]),
       ('Facts', () => [kitSpecimenFacts()]),
       ('Stats', () => [kitSpecimenStats()]),
+      ('A dashboard figure', () => [kitSpecimenStatTile()]),
+      ('Messages', () => [kitSpecimenMessages()]),
       ('Readings', () => [kitSpecimenReadings()]),
       ('Measures', () => [kitSpecimenMeasures()]),
       ('An object beside its words', () => [kitSpecimenBeside()]),
@@ -386,6 +399,7 @@ final List<ExamplePage> examplePages = [
       ('A scale', () => [kitSpecimenScaleBar()]),
       ('A span', () => [kitSpecimenSpanBar()]),
       ('A tree of shares', () => [kitSpecimenTreeBars()]),
+      ('A gauge', () => [kitSpecimenGauge()]),
     ]),
   ),
 ];

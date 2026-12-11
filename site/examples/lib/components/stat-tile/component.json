@@ -1,0 +1,8 @@
+{
+  "order": 93,
+  "group": "Charts",
+  "title": "Stat tile",
+  "examples": {
+    "read-weekly-figures": "Read the week's figures"
+  }
+}

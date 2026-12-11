@@ -103,7 +103,10 @@ class _Hinge extends StatelessWidget {
 
 /// A section that opens and closes: its title on a row in a well, a
 /// chevron turning as its content slides out under it, calmly. Built on
-/// Keycap's press; the state is its own unless [expanded] is given.
+/// Keycap's press and ui_core's RawDisclosure; the state is its own unless
+/// [expanded] is given. A screen reader hears the row expanded or not, and
+/// the open content as a region named by the title. In a [KeycapAccordion]
+/// its [value] makes it one of the accordion's sections.
 ///
 /// ```dart
 /// KeycapDisclosure(title: const Text('Advanced export'), child: options)
@@ -120,7 +123,19 @@ class KeycapDisclosure extends StatefulWidget {
     this.onExpansionChanged,
     this.initiallyExpanded = false,
     this.style,
+    this.value,
+    this.headingLevel,
   });
+
+  /// Which section of a [KeycapAccordion] it is: the accordion keeps its
+  /// open state by this value. Null: it keeps its own, and still joins the
+  /// accordion's arrow keys.
+  final Object? value;
+
+  /// The title's level as a heading (1 to 6), as the page's outline places
+  /// it; a [KeycapAccordion]'s sections take the accordion's. Given, or in an
+  /// accordion, a screen reader hears the title as a heading too.
+  final int? headingLevel;
 
   /// Overrides, over [KeycapThemeData.disclosureStyle]: [RawStyle.backgroundColor] the
   /// well's background, [RawStyle.foregroundColor] the title's colour and the hinge's,
@@ -159,131 +174,255 @@ class KeycapDisclosure extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<Widget>('title', title));
+    properties
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _KeycapDisclosureState extends State<KeycapDisclosure> {
-  late bool _open = widget.initiallyExpanded;
-
-  bool get _isOpen => widget.expanded ?? _open;
-
-  void _toggle() {
-    final next = !_isOpen;
-    if (widget.expanded == null) setState(() => _open = next);
-    widget.onExpansionChanged?.call(next);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final expanded = _isOpen;
     final layered = RawStyleOf([widget.style, theme.disclosureStyle], const {});
     final ink = layered.foregroundColor;
     final outline = keycapStyledOutline(theme, layered);
     final band = outline == null
         ? null
         : keycapInset(outline, const EdgeInsets.all(KeycapSpacing.hairline));
-    return KeycapWell(
-      page: true,
-      backgroundColor: layered.backgroundColor,
-      style: keycapWellStyle(layered),
-      child: KeycapSpringValue(
-        value: expanded ? 1 : 0,
-        spring: KeycapTheme.of(context).motion.panel,
-        builder: (context, v, _) => Column(
+    final section = _KeycapAccordionScope.maybeOf(context);
+    final words = widget.semanticLabel ?? keycapTextOf(widget.title);
+    return RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      heading: section != null || widget.headingLevel != null,
+      headingLevel: widget.headingLevel ?? section?.headingLevel,
+      regionLabel: words,
+      // What opens keeps its state while shut, as it always has.
+      maintainState: true,
+      motion: theme.motion.panel,
+      layoutBuilder: (context, header, body) => KeycapWell(
+        page: true,
+        backgroundColor: layered.backgroundColor,
+        style: keycapWellStyle(layered),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            RawButton(
-              onPressed: _toggle,
-              expanded: expanded,
-              semanticLabel: widget.semanticLabel ?? keycapTextOf(widget.title),
-              excludeSemantics:
-                  (widget.semanticLabel ?? keycapTextOf(widget.title)) != null,
-              builder: (context, states, _) => KeycapSpringColor(
-                color: _rowFloor(context, c, states),
-                darken: KeycapTheme.of(context).motion.press,
-                lighten: KeycapTheme.of(context).motion.colour,
-                builder: (context, floor, child) => Container(
-                  margin: const EdgeInsets.all(KeycapSpacing.hairline),
-                  decoration: _rowBand(c, states, floor, band),
-                  child: child,
-                ),
-                child: ConstrainedBox(
-                  constraints: keycapConstraints(
-                    layered,
-                    minHeight: theme.controlHeight + 4,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: KeycapSpacing.regular - 2,
-                      vertical: KeycapSpacing.small,
-                    ),
-                    child: Row(
+          children: [header, ?body],
+        ),
+      ),
+      headerBuilder: (context, details) => RawButton(
+        onPressed: details.toggle,
+        semanticLabel: words,
+        excludeSemantics: words != null,
+        builder: (context, states, _) => KeycapSpringColor(
+          color: _rowFloor(context, c, states),
+          darken: KeycapTheme.of(context).motion.press,
+          lighten: KeycapTheme.of(context).motion.colour,
+          builder: (context, floor, child) => Container(
+            margin: const EdgeInsets.all(KeycapSpacing.hairline),
+            decoration: _rowBand(c, states, floor, band),
+            child: child,
+          ),
+          child: ConstrainedBox(
+            constraints: keycapConstraints(
+              layered,
+              minHeight: theme.controlHeight + 4,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: KeycapSpacing.regular - 2,
+                vertical: KeycapSpacing.small,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              keycapText(
-                                widget.title,
-                                style: theme.textTheme.body
-                                    .merge(layered.textStyle)
-                                    .copyWith(
-                                      color: ink ?? c.text,
-                                      fontWeight:
-                                          layered.textStyle?.fontWeight ??
-                                          FontWeight.w500,
-                                    ),
+                        keycapText(
+                          widget.title,
+                          style: theme.textTheme.body
+                              .merge(layered.textStyle)
+                              .copyWith(
+                                color: ink ?? c.text,
+                                fontWeight:
+                                    layered.textStyle?.fontWeight ??
+                                    FontWeight.w500,
                               ),
-                              if (widget.subtitle != null)
-                                keycapText(
-                                  widget.subtitle!,
-                                  style: theme.textTheme.secondary,
-                                ),
-                            ],
-                          ),
                         ),
-                        const SizedBox(width: KeycapSpacing.medium),
-                        _Hinge(turn: v, color: ink ?? c.textMuted),
+                        if (widget.subtitle != null)
+                          keycapText(
+                            widget.subtitle!,
+                            style: theme.textTheme.secondary,
+                          ),
                       ],
                     ),
                   ),
-                ),
-              ),
-            ),
-            ClipRect(
-              child: Align(
-                alignment: AlignmentDirectional.topStart,
-                heightFactor: v.clamp(0.0, 1.0),
-                child: Visibility(
-                  visible: v > 0.01,
-                  maintainState: true,
-                  child: Opacity(
-                    opacity: v.clamp(0.0, 1.0),
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          const EdgeInsets.fromLTRB(
-                            KeycapSpacing.regular,
-                            KeycapSpacing.tight,
-                            KeycapSpacing.regular,
-                            KeycapSpacing.regular,
-                          ),
-                      child: widget.child,
+                  const SizedBox(width: KeycapSpacing.medium),
+                  AnimatedBuilder(
+                    animation: details.animation,
+                    builder: (context, _) => _Hinge(
+                      turn: details.animation.value,
+                      color: ink ?? c.textMuted,
                     ),
                   ),
-                ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
+      ),
+      bodyBuilder: (context, details) => AnimatedBuilder(
+        animation: details.animation,
+        child: Padding(
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.fromLTRB(
+                KeycapSpacing.regular,
+                KeycapSpacing.tight,
+                KeycapSpacing.regular,
+                KeycapSpacing.regular,
+              ),
+          child: widget.child,
+        ),
+        builder: (context, child) {
+          final v = details.animation.value;
+          return ClipRect(
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              heightFactor: v.clamp(0.0, 1.0),
+              child: Opacity(opacity: v.clamp(0.0, 1.0), child: child),
+            ),
+          );
+        },
       ),
     );
   }
+}
+
+/// Sections stacked in one well's run, a key gap between them: an
+/// export's options, a settings page's groups. Several may be open at once
+/// ([multiple], the default) or one ([multiple] false), the open one
+/// closing on its own press unless [collapsible] is false.
+///
+/// Give each [KeycapDisclosure] a `value`: the accordion keeps which are
+/// open, from [initiallyExpanded], or the page does with [expanded] and
+/// [onExpansionChanged]. Each row is a tab stop; with one focused, Up and
+/// Down move to the previous and next row, Home and End to the first and
+/// last, wrapping at the ends. A screen reader hears each row as a heading
+/// (at [headingLevel]), expanded or collapsed. Built on ui_core's
+/// RawAccordion.
+///
+/// ```dart
+/// KeycapAccordion<String>(multiple: false, children: const [KeycapDisclosure(value: 'export', title: Text('Export'), child: Text('PNG at 2x')), KeycapDisclosure(value: 'share', title: Text('Share'), child: Text('Anyone with the link'))])
+/// ```
+class KeycapAccordion<T> extends StatelessWidget {
+  /// An accordion of [children], usually [KeycapDisclosure]s.
+  const KeycapAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.headingLevel,
+  });
+
+  /// The sections, top to bottom.
+  final List<Widget> children;
+
+  /// The values of the open sections, when the page holds them; null keeps
+  /// them here, from [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open on first build, when the page does not hold them.
+  final Set<T> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or closes one.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true.
+  final bool multiple;
+
+  /// Whether the open section of a one-open accordion ([multiple] false)
+  /// closes on its own press. Defaults to true.
+  final bool collapsible;
+
+  /// The sections' level as headings, 1 to 6; a disclosure's own
+  /// `headingLevel` wins.
+  final int? headingLevel;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _KeycapAccordionScope(
+      headingLevel: headingLevel,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KeycapMetrics.keyGap,
+        children: children,
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'not collapsible',
+        ),
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
+  }
+}
+
+// Tells a KeycapDisclosure it is a section of a KeycapAccordion: a heading,
+// at the accordion's level.
+class _KeycapAccordionScope extends InheritedWidget {
+  const _KeycapAccordionScope({
+    required this.headingLevel,
+    required super.child,
+  });
+
+  final int? headingLevel;
+
+  static _KeycapAccordionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_KeycapAccordionScope>();
+
+  @override
+  bool updateShouldNotify(_KeycapAccordionScope old) =>
+      headingLevel != old.headingLevel;
 }
 
 /// A column of a [KeycapTable]: its heading, whether it holds figures

@@ -1,0 +1,9 @@
+{
+  "order": 100,
+  "group": "Inputs",
+  "title": "Date-time picker",
+  "previewHeight": 640,
+  "examples": {
+    "schedule-call": "Schedule a call"
+  }
+}

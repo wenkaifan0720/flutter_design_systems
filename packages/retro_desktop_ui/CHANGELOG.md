@@ -1,3 +1,79 @@
+## 5.2.0
+
+- New `RetroDesktopAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`).
+  Up and Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading
+  at `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `RetroDesktopDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader
+  hears its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `RetroDesktopFieldset` and `RetroDesktopCheckboxGroup<T>`: controls that answer one question share one legend,
+  one note and one error, and a screen reader hears the legend as the group's name and the group invalid while it has
+  an error. With `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some
+  are checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- `RetroDesktopToolbar` is one Tab stop, built on ui_core's `RawToolbar`: Tab lands on the control used last and the
+  next Tab leaves, Left and Right (mirrored right to left) move between the controls, Home and End go to the ends.
+  Before, Tab stopped on every control.
+- `RetroDesktopToolbar` takes `semanticLabel`, the name a screen reader hears for its group.
+- `RetroDesktopCheckRow` takes `mixed`: the grey mark, heard as mixed.
+- A `RetroDesktopDisclosure`'s focus rectangle stands as far off the triangle as off the capitals above and below it (6
+  px), reaching 3 past the column's keyline; the triangle stays on it.
+- A `RetroDesktopIconButton` holds its glyph on the middle of its face: a letter, or an icon smaller than the face,
+  stood in its top corner.
+- New `RetroDesktopStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
+  (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
+  sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
+  change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
+  The look has no red: a change reads by its mark and its words.
+- `RetroDesktopStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
+- New `RetroDesktopMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
+- New `RetroDesktopGauge`: a reading on a dial, as the period's control panels drew one: a sunken paper plate, tick
+  marks and a 1 px needle from a raised hub. `low`, `high` and `optimum` split the scale into zones as an HTML meter's
+  do, and `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the
+  scale). A screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's
+  `RawGauge`.
+- New `RetroDesktopHeatmap`: a grid of values as bevelled pixel tiles on a sunken paper plate; the picked cell framed
+  in the highlight, its value in the look's tooltip. A mouse shows the cell under it, a tap holds one, a finger scrubs
+  along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with Control or
+  Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the data, or the
+  picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell. Built on
+  ui_core's `RawHeatmap`.
+- New `RetroDesktopScatterChart`: points against two scales as 4 px squares (solid, hollow, a cross) on a sunken paper
+  plate; the picked one in the highlight. Each series has its own mark as well as its own ink. A mouse shows the
+  nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a series' points
+  and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the data, or the
+  picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
+  a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
+  `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
+- Needs ui_core ^3.5.0.
+- New `RetroDesktopRulerPicker`: a value picked on a ruler, 1 px ticks, the value over the scale and a platinum slider
+  grip over the middle. A drag moves the scale and a fling coasts onto a step. It is one Tab stop: the arrows step it
+  (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go to the ends, and a screen reader
+  hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `RetroDesktopDialPicker`: a value picked round the gauge's paper dial, as `RetroDesktopGauge` reads one, the
+  needle to the value with a platinum grip at its tip, its bevel turned in while held. A press or a drag points it at
+  the pointer; the arrows, Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on
+  ui_core's `RawDialPicker`.
+- New `RetroDesktopDateTimePicker`: a day and a time typed in one sunk box, the figure the keys are on in the
+  highlight as a clock's spin box shows it; the calendar button opens the date dialog with the time under the month.
+  Each figure is a stop the arrows step and digits type; OK sets the day and the time at once, Cancel or Escape leaves
+  the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`. Where the day and the time do
+  not fit on one line (large text, a narrow phone), the time goes under the day, and a day wider than the field breaks
+  after a separator.
+- New `RetroDesktopTour` and `RetroDesktopTourStep`: a short look round a screen, one part at a time. The page dims
+  but for the part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the
+  last step) and Skip; it goes above a part at the foot of the screen. The card is a raised window panel, Next the
+  default button with its heavy ring. Next takes the focus, Tab stays in the card, Escape skips, and the focus goes
+  back where it was when the tour ends; a screen reader hears the card as a dialog named by its title and step
+  ("Search, Step 1 of 3") and nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's
+  `RawTour`; `RawPopoverSide` is exported with the parts.
+- The calendar's month head keeps its words whole at large text: "December" over "2026", never a word broken across
+  two lines.
+
 ## 5.1.0
 
 - A control inside a `RetroDesktopFormField` in error shows it: a text field's, date field's, select's, code

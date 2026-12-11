@@ -16,6 +16,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'entry.dart' show GlossFormField;
 import 'fonts.dart';
 import 'parts/field_frame.dart';
 import 'parts/glaze_state.dart';
@@ -149,8 +150,6 @@ class GlossCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = GlossTheme.of(context);
-    final c = theme.colors;
     return RawButton(
       onPressed: onChanged == null ? null : _next,
       focusNode: focusNode,
@@ -161,75 +160,13 @@ class GlossCheckbox extends StatelessWidget {
       mixed: value == null,
       isError: isError || RawInputDecorator.isErrorOf(context),
       semanticLabel: semanticLabel,
-      builder: (context, states, _) {
-        final layered = RawStyleOf([style, theme.checkboxStyle], states);
-        final disabled = states.contains(WidgetState.disabled);
-        final pressed = states.contains(WidgetState.pressed);
-        final size = glossBodySize(layered, const Size.square(24));
-        final on = value != false;
-        final socket = SizedBox.fromSize(
-          size: size,
-          child: _Sprung(
-            target: on ? 1 : 0,
-            motion: layered.motion,
-            damping: .78,
-            stiffness: 700,
-            builder: (context, t) => glossAnimatedGlazePaint(
-              context,
-              glossGlazeOf(c, states),
-              (light) => _SocketPainter(
-                styles: layered,
-                theme: theme,
-                rtl: Directionality.of(context) == TextDirection.rtl,
-                colors: c,
-                corner: glossCorner(
-                  GlossTheme.of(context),
-                  RawCorner.extraSmall,
-                ),
-                // An app's corners for the socket, the insert concentric.
-                corners: glossCornersOf(
-                  theme,
-                  layered,
-                  RawCorner.extraSmall,
-                  Directionality.of(context),
-                ),
-                drawMark: !theme.glyphs.has(
-                  value == null ? RawGlyph.indeterminate : RawGlyph.check,
-                ),
-                t: t,
-                round: false,
-                mixed: value == null,
-                pressed: pressed,
-                disabled: disabled,
-                error: isError || RawInputDecorator.isErrorOf(context),
-                fill: layered.backgroundColor,
-                focus: light,
-                highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
-              ),
-            ),
-          ),
-        );
-        final role = value == null ? RawGlyph.indeterminate : RawGlyph.check;
-        final customMark = on && theme.glyphs.has(role);
-        return RawTapTargetPadding(
-          minSize: glossHitSize(context, layered),
-          child: customMark
-              ? Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    socket,
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        size: layered.iconSize ?? size.shortestSide * .57,
-                        color: layered.iconColor ?? c.onJade,
-                      ),
-                      child: theme.glyphs.build(context, role),
-                    ),
-                  ],
-                )
-              : socket,
-        );
-      },
+      builder: (context, states, _) => _checkFace(
+        context,
+        value: value,
+        states: states,
+        style: style,
+        error: isError || RawInputDecorator.isErrorOf(context),
+      ),
     );
   }
 
@@ -242,6 +179,328 @@ class GlossCheckbox extends StatelessWidget {
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       )
       ..add(FlagProperty('tristate', value: tristate, ifTrue: 'tristate'));
+  }
+}
+
+// A checkbox's socket at [value] in [states]: the checkbox's face, inside
+// its tap target ([target]) or bare for a row that is itself the control.
+Widget _checkFace(
+  BuildContext context, {
+  required bool? value,
+  required Set<WidgetState> states,
+  required GlossStyle? style,
+  required bool error,
+  bool target = true,
+}) {
+  final theme = GlossTheme.of(context);
+  final c = theme.colors;
+  final layered = RawStyleOf([style, theme.checkboxStyle], states);
+  final disabled = states.contains(WidgetState.disabled);
+  final pressed = states.contains(WidgetState.pressed);
+  final size = glossBodySize(layered, const Size.square(24));
+  final on = value != false;
+  final socket = SizedBox.fromSize(
+    size: size,
+    child: _Sprung(
+      target: on ? 1 : 0,
+      motion: layered.motion,
+      damping: .78,
+      stiffness: 700,
+      builder: (context, t) => glossAnimatedGlazePaint(
+        context,
+        glossGlazeOf(c, states),
+        (light) => _SocketPainter(
+          styles: layered,
+          theme: theme,
+          rtl: Directionality.of(context) == TextDirection.rtl,
+          colors: c,
+          corner: glossCorner(GlossTheme.of(context), RawCorner.extraSmall),
+          // An app's corners for the socket, the insert concentric.
+          corners: glossCornersOf(
+            theme,
+            layered,
+            RawCorner.extraSmall,
+            Directionality.of(context),
+          ),
+          drawMark: !theme.glyphs.has(
+            value == null ? RawGlyph.indeterminate : RawGlyph.check,
+          ),
+          t: t,
+          round: false,
+          mixed: value == null,
+          pressed: pressed,
+          disabled: disabled,
+          error: error,
+          fill: layered.backgroundColor,
+          focus: light,
+          highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
+        ),
+      ),
+    ),
+  );
+  final role = value == null ? RawGlyph.indeterminate : RawGlyph.check;
+  final customMark = on && theme.glyphs.has(role);
+  final face = customMark
+      ? Stack(
+          alignment: Alignment.center,
+          children: [
+            socket,
+            IconTheme.merge(
+              data: IconThemeData(
+                size: layered.iconSize ?? size.shortestSide * .57,
+                color: layered.iconColor ?? c.onJade,
+              ),
+              child: theme.glyphs.build(context, role),
+            ),
+          ],
+        )
+      : socket;
+  if (!target) return face;
+  return RawTapTargetPadding(
+    minSize: glossHitSize(context, layered),
+    child: face,
+  );
+}
+
+/// Checkboxes for one question, under one label: a [GlossFormField]'s
+/// [labelText] over a socket per one of [options], each beside its words
+/// with the whole row one target, and the help or the error under them. The
+/// set's value is one [Set]. [selectAllLabel] adds a box over the options,
+/// mixed (a bar in the insert) while only some are checked, the options set
+/// in under it. [direction] [Axis.horizontal] lays them along a row,
+/// wrapping.
+///
+/// Each box is its own Tab stop and Space checks it. The label names the
+/// group to a screen reader and the error (else the help) is its hint; in
+/// error each socket's border turns ruby and says it is invalid. A null
+/// [onChanged] disables them.
+///
+/// Reads [style] as [GlossCheckbox] does, over
+/// [GlossThemeData.checkboxStyle].
+///
+/// ```dart
+/// GlossCheckboxGroup<String>(labelText: 'Diet', options: const ['Vegetarian', 'Gluten-free'], labelOf: (v) => v, value: diet, onChanged: (next) => setState(() => diet = next))
+/// ```
+class GlossCheckboxGroup<T> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// A checkbox per one of [options], under one label.
+  const GlossCheckboxGroup({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.isEnabled,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.isRequired = false,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+    this.style,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// Each option's words, beside its box, which a screen reader says too.
+  final String Function(T value) labelOf;
+
+  /// The checked options, the caller's; null: its own, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Called with the checked options after a press; null disables the
+  /// group.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether one option can be changed; all can when null. One that can't
+  /// keeps its state, also under the select-all box's press.
+  final bool Function(T value)? isEnabled;
+
+  /// The question the boxes answer, over them.
+  final String? labelText;
+
+  /// Help under the boxes.
+  final String? helperText;
+
+  /// What is wrong, under the boxes in ruby; null while the answer is fine.
+  final String? errorText;
+
+  /// Whether it must be answered: the label says so.
+  final bool isRequired;
+
+  /// The words of a box over the options that checks or clears them all;
+  /// null: none.
+  final String? selectAllLabel;
+
+  /// Down the page (the default) or along a row.
+  final Axis direction;
+
+  /// The boxes' style, over [GlossThemeData.checkboxStyle].
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
+  /// `shadows` and `motion`.
+  final GlossStyle? style;
+
+  @override
+  Widget build(BuildContext context) => GlossFormField(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    isRequired: isRequired,
+    enabled: onChanged != null,
+    child: RawCheckboxGroup<T>(
+      options: options,
+      value: value,
+      initialValue: initialValue,
+      onChanged: onChanged,
+      isEnabled: isEnabled,
+      builder: (context, group) {
+        final rows = [
+          for (final item in group.items)
+            _GroupCheckRow(
+              key: ObjectKey(item.value),
+              label: labelOf(item.value),
+              value: item.checked,
+              onChanged: item.onChanged,
+              style: style,
+            ),
+        ];
+        final list = direction == Axis.vertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: rows,
+              )
+            : Wrap(spacing: GlossSpacing.regular, children: rows);
+        final all = selectAllLabel;
+        if (all == null) return list;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _GroupCheckRow(
+              label: all,
+              value: group.allChecked,
+              onChanged: group.onAllChanged,
+              style: style,
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: GlossSpacing.large,
+              ),
+              child: list,
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(
+        ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
+      )
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(T value)?>.has('isEnabled', isEnabled),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('isRequired', value: isRequired, ifTrue: 'required'))
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(
+        DiagnosticsProperty<GlossStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// One row of a GlossCheckboxGroup: the socket beside its words, the whole
+// row one checkbox that takes the tap, the focus and Space.
+class _GroupCheckRow extends StatelessWidget {
+  const _GroupCheckRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.style,
+  });
+
+  final String label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final GlossStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final wrong = RawInputDecorator.isErrorOf(context);
+    final change = onChanged;
+    return RawButton(
+      // Mixed goes to checked.
+      onPressed: change == null ? null : () => change(value != true),
+      role: RawButtonRole.checkbox,
+      checked: value ?? false,
+      mixed: value == null,
+      isError: wrong,
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) => ConstrainedBox(
+        constraints: BoxConstraints(minHeight: theme.controlHeight),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _checkFace(
+              context,
+              value: value,
+              states: states,
+              style: style,
+              error: wrong,
+              target: false,
+            ),
+            const SizedBox(width: GlossSpacing.small),
+            Flexible(
+              child: Text(
+                label,
+                style: theme.textTheme.body.copyWith(
+                  color: states.contains(WidgetState.disabled)
+                      ? c.textDisabled
+                      : c.text,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

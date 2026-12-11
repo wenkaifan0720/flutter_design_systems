@@ -21,6 +21,7 @@ class _ChoicesState extends State<_Choices> {
   bool _gift = true;
   bool _note = false;
   String _delivery = 'standard';
+  Set<String> _wash = {'Prewash'};
   bool _updates = true;
   bool _letter = false;
   String _view = 'grid';
@@ -87,6 +88,24 @@ class _ChoicesState extends State<_Choices> {
               },
               semanticLabel: 'Delivery',
               onChanged: (x) => setState(() => _delivery = x),
+            ),
+          ],
+        ),
+        const SizedBox(height: ApplianceSpacing.extraLarge),
+        KitSection(
+          title: 'Latching keys for one question',
+          note: 'A checkbox group: one label, help and fault lamp for the set; the top key latches them all.',
+          gap: ApplianceSpacing.medium,
+          children: [
+            ApplianceCheckboxGroup<String>(
+              labelText: 'Wash options',
+              helperText: 'Choose any that suit the load.',
+              errorText: _wash.isEmpty ? 'Choose at least one option.' : null,
+              options: const ['Prewash', 'Extra rinse', 'Steam'],
+              labelOf: (v) => v,
+              selectAllLabel: 'All options',
+              value: _wash,
+              onChanged: (next) => setState(() => _wash = next),
             ),
           ],
         ),

@@ -60,6 +60,16 @@ class _LaidOutTapTargetGuideline extends MinimumTapTargetGuideline {
   @override
   bool shouldSkipNode(SemanticsNode node) {
     if (super.shouldSkipNode(node)) return true;
+    // A typed date's figures (its day, month, hour) stand the width of their
+    // digits: the keys spin them, and a finger picks the moment through the
+    // field's calendar button, which meets the floor.
+    final data = node.getSemanticsData();
+    if (data.hasAction(SemanticsAction.increase) &&
+        data.hasAction(SemanticsAction.decrease) &&
+        !data.flagsCollection.isSlider &&
+        node.rect.height < size.height) {
+      return true;
+    }
     for (SemanticsNode? n = node; n != null; n = n.parent) {
       if (_planeScale(n.transform) < 1 - precisionErrorTolerance) {
         final own = node.rect.size;

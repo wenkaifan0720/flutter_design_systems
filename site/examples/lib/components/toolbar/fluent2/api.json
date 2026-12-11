@@ -1,0 +1,10 @@
+{
+  "widget": "Fluent2Toolbar",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "items": "Bold, Italic and Underline toggles, a divider and Clear formatting.",
+    "size": "Fluent's toolbar size: its space round the commands.",
+    "vertical": "Stacks the commands in a column."
+  },
+  "keyboardNote": "Commands that do not fit fold into the More button at the end of the row, which opens a menu of them."
+}

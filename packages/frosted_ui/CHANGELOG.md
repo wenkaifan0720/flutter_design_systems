@@ -1,3 +1,47 @@
+## 5.2.0
+
+- New `FrostedAccordion<T>`: disclosures on the glass they stand on, a hairline between each two, one or several open
+  (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
+  (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;
+  each is a heading to a screen reader.
+- New `FrostedCheckboxGroup<T>`: a check per option under one label, each row one target, its help or error under
+  them; `selectAllLabel` adds a check over the options, mixed while only some are checked. In error each check prints
+  its mark in the over ink and says it is invalid.
+- New `value` and `headingLevel` on `FrostedDisclosure`; an open disclosure is a region named by its title.
+- `FrostedButtonGroup` is a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to
+  the ends. Acts too wide for their row (long words, large text) scroll along the capsule instead of spilling out of
+  it.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `FrostedButton.quiet`, Material's text button in glass: its word alone on the page at rest, the glass act's pane
+  forming under a pointer, the keyboard or a press and melting as they leave. It stands as tall as the other acts.
+- One height scale for the controls: new `FrostedControlHeights` (small 32, medium 44, large 48) on
+  `FrostedThemeData.controlHeights`, and the density moves all three together (4 a step). The buttons, the icon
+  buttons, the text, password, search and number fields, the select, the date and time fields, the combobox and the
+  segmented strip take the medium step; a small button, a small icon button and a chip the small one; a wide button and
+  a large icon button the large one. A menu's or a select list's row takes the medium step, never under the 40 touch
+  floor. A field now stands 44 tall at the standard density (it was 48 at every density).
+- At the compact density (a desktop's by default) a pointer's target is the part's face, never under 24, as Material's
+  desktop shrink-wraps its targets: it was 40, so a 36 button stood in a 40 band and a field could not line up with it.
+  A 36 text field and a 36 button now share a top and a foot. A finger's target stays 40 at every density
+  (`FrostedThemeData.tapTargetsAtDensity`); an app's own `tapTargets` are used as given. `FrostedChromeMetrics.segmentHeight` and `segmentFillHeight` are deprecated: the strip follows
+  the scale.
+- A menu, a select's list, a dialog, a sheet and a popover form their frost as they open and melt it as they close: the
+  blur, the tint and the words grow together from none, never an Opacity over the blur, and the grow stays. Under
+  `FrostedMotion.still` and Reduce Motion the frost stands whole at once. New `FrostedPresence` and the
+  `presence` of `FrostedMaterialRecipe.clearedFilter` let an app's own panel do the same.
+- A pointer over a part reads by day on glass: its face steps about 1.3:1 from rest (it was about 1.15:1). A switch's
+  knob clears with its track under a pointer. Night is unchanged.
+- By day a held value reads in ink: a checked box is an ink disc with a light tick, a switch that is on has an ink
+  track, and the chosen segment stands on a deeper strip as the tab bar's chosen tab does. Night keeps its own reading.
+- A field or a group out of use dims once as a whole, its label, words and options with it: a radio group, a labelled
+  segmented button, an icon picker, a one-time code and a picker row too. Before, the label stayed at full strength or
+  a part dimmed twice.
+- A press lands in about 60 ms and its release eases out over `FrostedMotion.base`; `FrostedMotion.still` stills
+  both.
+- The keyboard's plate round a link's words takes the theme's smallest corner (6 in Frosted's own shapes); it was
+  square.
+
 ## 5.1.0
 
 - New `errorText` on `FrostedNumberField`, `FrostedTimePicker`, `FrostedDatePicker` and `FrostedDateRangePicker`,

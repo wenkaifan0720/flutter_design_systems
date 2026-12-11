@@ -651,6 +651,21 @@ final Map<String, DocExample> _examples = {
     title: Text('Shipping'),
     child: Text('Ships in two days.'),
   ),
+  'ExpressiveAccordion': (context) => const ExpressiveAccordion<String>(
+    multiple: false,
+    children: [
+      ExpressiveDisclosure(
+        value: 'shipping',
+        title: Text('Shipping'),
+        child: Text('Ships in two days.'),
+      ),
+      ExpressiveDisclosure(
+        value: 'returns',
+        title: Text('Returns'),
+        child: Text('Thirty days.'),
+      ),
+    ],
+  ),
   'ExpressiveGrid': (context) {
     const photos = ['Fern', 'Cactus', 'Monstera'];
     Widget photoTile(String photo) => Text(photo);
@@ -909,6 +924,40 @@ final Map<String, DocExample> _examples = {
         value: receipts,
         onChanged: (v) => setState(() => receipts = v),
       ),
+    );
+  },
+  'ExpressiveFieldset': (context) {
+    var messages = true;
+    return StatefulBuilder(
+      builder: (context, setState) {
+        void setMessages(bool v) => setState(() => messages = v);
+        return ExpressiveFieldset(
+          labelText: 'Notify me',
+          children: [
+            ExpressiveSwitchRow(
+              label: const Text('Messages'),
+              value: messages,
+              onChanged: setMessages,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ],
+        );
+      },
+    );
+  },
+  'ExpressiveCheckboxGroup': (context) {
+    var toppings = {'Basil'};
+    return StatefulBuilder(
+      builder: (context, setState) {
+        void setToppings(Set<String> v) => setState(() => toppings = v);
+        return ExpressiveCheckboxGroup<String>(
+          labelText: 'Toppings',
+          options: const ['Basil', 'Olives'],
+          labelOf: (o) => o,
+          value: toppings,
+          onChanged: setToppings,
+        );
+      },
     );
   },
   'ExpressiveRadioRow': (context) {
@@ -1219,6 +1268,110 @@ final Map<String, DocExample> _examples = {
     return AnimatedExpressiveTheme(
       data: ExpressiveThemeData.from(seed: seed),
       child: const ExpressiveFilledButton(child: Text('Save')),
+    );
+  },
+  // Round B parts (5.2.0).
+  'ExpressiveRulerPicker': (context) {
+    var weight = 72.0;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveRulerPicker(
+        value: weight,
+        min: 30,
+        max: 200,
+        label: 'Weight',
+        valueFormat: const RawChartValueFormat(suffix: ' kg'),
+        onChanged: (next) => setState(() => weight = next),
+      ),
+    );
+  },
+  'ExpressiveDialPicker': (context) {
+    var celsius = 21.0;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveDialPicker(
+        value: celsius,
+        min: 10,
+        max: 30,
+        step: 0.5,
+        label: 'Thermostat',
+        valueFormat: const RawChartValueFormat(
+          suffix: ' °C',
+          fractionDigits: 1,
+        ),
+        onChanged: (next) => setState(() => celsius = next),
+      ),
+    );
+  },
+  'ExpressiveGauge': (context) => const ExpressiveGauge(
+    value: 72,
+    max: 120,
+    high: 100,
+    label: 'Speed',
+    valueFormat: RawChartValueFormat(suffix: ' km/h'),
+  ),
+  'ExpressiveHeatmap': (context) => const ExpressiveHeatmap(
+    semanticLabel: 'Commits',
+    values: [
+      [1, 0, 4],
+      [2, 6, null],
+    ],
+    rowLabels: ['Mon', 'Tue'],
+    columnLabels: ['9 AM', '10 AM', '11 AM'],
+  ),
+  'ExpressiveScatterChart': (context) => const ExpressiveScatterChart(
+    semanticLabel: 'Height and weight',
+    series: [
+      RawChartSeries(
+        label: 'Cats',
+        points: [RawChartPoint(2.1, 3.9), RawChartPoint(2.6, 4.4)],
+      ),
+    ],
+  ),
+  'ExpressiveTour': (context) {
+    final searchKey = GlobalKey();
+    final screen = Center(
+      child: SizedBox(key: searchKey, width: 80, height: 40),
+    );
+    int? step = 0;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveTour(
+        steps: [
+          ExpressiveTourStep(
+            target: searchKey,
+            title: 'Search',
+            description: const Text('Find any note.'),
+          ),
+        ],
+        step: step,
+        onStepChanged: (s) => setState(() => step = s),
+        child: screen,
+      ),
+    );
+  },
+  'ExpressiveTourStep': (context) {
+    final searchKey = GlobalKey();
+    return ExpressiveTour(
+      steps: [
+        ExpressiveTourStep(
+          target: searchKey,
+          title: 'Search',
+          description: const Text('Find any note by its words.'),
+        ),
+      ],
+      step: 0,
+      onStepChanged: (_) {},
+      child: Center(child: SizedBox(key: searchKey, width: 80, height: 40)),
+    );
+  },
+  'ExpressiveDateTimePicker': (context) {
+    DateTime? callAt;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveDateTimePicker(
+        label: 'Call at',
+        value: callAt,
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027),
+        onChanged: (next) => setState(() => callAt = next),
+      ),
     );
   },
 };

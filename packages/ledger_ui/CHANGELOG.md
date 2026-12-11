@@ -1,3 +1,73 @@
+## 5.2.0
+
+- New `LedgerAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
+  Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `LedgerDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader hears
+  its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `LedgerFieldset` and `LedgerCheckboxGroup<T>`: controls that answer one question share one legend, one note and
+  one error, and a screen reader hears the legend as the group's name and the group invalid while it has an error.
+  With `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are
+  checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- New `LedgerToolbar`: the controls that act on one thing on one line, one Tab stop. Left and Right (mirrored right to
+  left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
+  keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
+  `RawToolbar`.
+- `LedgerIconButton` takes `selected`: on, a toggle is filled in the text colour with its glyph in the paper, as a
+  chosen filter pill, and a screen reader hears it pressed. A letter for a glyph ("B") takes the glyph's ink too.
+- A `LedgerDisclosure` line's hover and a labelled `LedgerCheckbox` line's hover and press stand 14 past the words and
+  the box on each side, as far as above and below them; the words, the box and the line's hairline stay on the column's
+  keylines. The words and the box touched the fill's start.
+- New `LedgerStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
+  (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
+  sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
+  change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
+- `LedgerStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
+- New `LedgerMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
+- `LedgerGauge` is built on ui_core's `RawGauge`. Its API, its drawing and what a screen reader hears (its label and
+  the share spent) are unchanged.
+- New `LedgerHeatmap`: a grid of values as engraved squares, hatched closer the greater the value and solid at the top
+  of the scale; the picked cell framed in the accent on a ruled slip. A mouse shows the cell under it, a tap holds
+  one, a finger scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's
+  ends (with Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence
+  about the data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own
+  cell. Built on ui_core's `RawHeatmap`.
+- New `LedgerScatterChart`: points against two scales as an engraving: ink rings, squares, triangles and diamonds on
+  dotted rules over a double ink rule; the picked one solid in the accent. Each series has its own mark as well as its
+  own ink. A mouse shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step
+  through a series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence
+  about the data, or the picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
+  a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
+  `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
+- Needs ui_core ^3.5.0.
+- New `LedgerRulerPicker`: a value picked on a ruler, ruled ticks, the value over the scale in the ledger's figures and
+  a double rule in the accent over the middle, as under a total. A drag moves the scale and a fling coasts onto a step.
+  It is one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and
+  End go to the ends, and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `LedgerDialPicker`: a value picked on a printed instrument dial, a fine-ruled scale round two thirds of a turn
+  with its figures inside the rules, a band hatched from the least value to the picked one and a hairline needle; the
+  value stands in the scale's open foot, a double rule under it while the keyboard's focus is on it. It grows with the
+  text. A press or a drag points it at the pointer; the arrows, Page Up, Page Down, Home and End step it, and a screen
+  reader hears a slider. Built on ui_core's `RawDialPicker`.
+- New `LedgerDateTimePicker`: a day and a time written on one ruled line, the figure the keys are on struck on the
+  text colour, the rule doubling while the keys are in it; the calendar act at the line's end raises the month and the
+  time in a sheet, where Done sets both. Each figure is a stop the arrows step and digits type; Done sets the day and
+  the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and
+  `RawDateTimePicker`. Where the day and the time do not fit on one line (large text, a narrow phone), the time goes
+  under the day, and a day wider than the field breaks after a separator.
+- New `LedgerTour` and `LedgerTourStep`: a short look round a screen, one part at a time. The page dims but for the
+  part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step)
+  and Skip; it goes above a part at the foot of the screen. The card is a slip of the ledger's paper, Next the filled
+  button. Next takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was when the
+  tour ends; a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3") and
+  nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is
+  exported with the parts.
 ## 5.1.0
 
 - A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe

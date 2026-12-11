@@ -873,9 +873,14 @@ void main() {
       await tester.tap(find.text('Shipping'));
       await tester.pumpAndSettle();
       expect(find.text('Two to four days.').hitTestable(), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('^Shipping, ')), findsOneWidget);
-      final open = _node(tester, 'Shipping, ${_expanded(tester, true)}');
-      expect(open, isSemantics(isButton: true));
+      // ui_core's disclosure (5.2.0): the row says its state as a flag,
+      // expanded, rather than in its name; the open body is a region named
+      // by the row.
+      final open = tester.getSemantics(find.bySemanticsLabel('Shipping').first);
+      expect(
+        open,
+        isSemantics(isButton: true, hasExpandedState: true, isExpanded: true),
+      );
       await tester.tap(find.text('Shipping'));
       await tester.pumpAndSettle();
       expect(seen, [true, false]);
@@ -1647,7 +1652,3 @@ void main() {
     expect(broken, isEmpty);
   });
 }
-
-String _expanded(WidgetTester tester, bool expanded) =>
-    MinimalLocalizations.of(tester.element(find.byType(MinimalDisclosure)))
-        .expandedState(expanded: expanded);

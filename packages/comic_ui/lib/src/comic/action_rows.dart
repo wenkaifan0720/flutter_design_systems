@@ -36,6 +36,7 @@ class ComicButtonGroupItem {
     this.icon,
     this.onPressed,
     this.iconOnly = false,
+    this.selected,
   });
 
   /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
@@ -52,10 +53,20 @@ class ComicButtonGroupItem {
 
   /// Shows the glyph alone (give it an [icon]).
   final bool iconOnly;
+
+  /// Whether the action stays on (bold, italic): on (true) it takes the
+  /// toggle group's chosen fill and a screen reader hears it selected; off
+  /// (false) it stands plain. Null: a plain action.
+  final bool? selected;
 }
 
 /// Related actions joined in one trough, the segmented control's: each its own press, its tint and ring concentric
-/// with the trough, none chosen (for one that stays on, a [ComicToggleGroup]). Each takes its own width.
+/// with the trough. Each takes its own width. An action can stay on ([ComicButtonGroupItem.selected]), as a toolbar's
+/// bold does; for one choice of several, a [ComicToggleGroup].
+///
+/// It is a toolbar: one Tab stop, Tab entering on the action last used, else the first, and the next Tab leaving.
+/// Left and Right move between the actions, round the ends, mirrored right to left; Home and End go to the first and
+/// the last; actions that are off are passed over. A screen reader hears one toolbar named by [semanticLabel].
 ///
 /// ```dart
 /// ComicButtonGroup(semanticLabel: 'Text', items: [ComicButtonGroupItem('Copy', onPressed: copy), ComicButtonGroupItem('Paste', onPressed: paste)])
@@ -97,10 +108,8 @@ class ComicButtonGroup extends StatelessWidget {
     final inner = ComicTrack.cellShape(outer, rim);
     return comicSized(
       look,
-      Semantics(
-        label: semanticLabel,
-        container: semanticLabel != null,
-        explicitChildNodes: true,
+      RawToolbar(
+        semanticLabel: semanticLabel,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           widthFactor: 1,
@@ -116,23 +125,33 @@ class ComicButtonGroup extends StatelessWidget {
                   look: look,
                   semanticLabel: item.label,
                   onPressed: item.onPressed,
+                  selected: item.selected,
                   tint: false,
                   ring: false,
                   sink: false,
-                  builder: (context, states) => ComicTrackCell(
-                    states: states,
-                    shape: inner,
-                    side: comicDisabledRowSide(t, look.at(states)),
-                    child: _words(
-                      t,
-                      item.label,
-                      item.icon,
-                      item.iconOnly,
-                      c.dark ? c.text : c.onPaper,
-                      shown: item.labelWidget,
-                      textStyle: look.textStyle,
-                    ),
-                  ),
+                  builder: (context, states) {
+                    // On: the toggle group's chosen fill.
+                    final on = item.selected ?? false;
+                    final lit = comicStyleOf(
+                      [style, t.components.segmentedButtonStyle],
+                      const {WidgetState.selected},
+                    );
+                    return ComicTrackCell(
+                      states: states.difference({WidgetState.selected}),
+                      shape: inner,
+                      side: comicDisabledRowSide(t, look.at(states)),
+                      fill: on ? (lit.backgroundColor ?? c.caption) : null,
+                      child: _words(
+                        t,
+                        item.label,
+                        item.icon,
+                        item.iconOnly,
+                        on ? c.onCaption : (c.dark ? c.text : c.onPaper),
+                        shown: item.labelWidget,
+                        textStyle: look.textStyle,
+                      ),
+                    );
+                  },
                 ),
             ],
           ),

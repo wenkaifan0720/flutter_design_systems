@@ -1,0 +1,11 @@
+{
+  "widget": "ExpressiveDateTimePicker",
+  "parameters": {
+    "label": "The field's name: Call starts.",
+    "value": "The day and time, or null while none is set.",
+    "onChanged": "Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.",
+    "firstDate, lastDate": "The first and last days that can be chosen.",
+    "initialTime": "The time a day picked without one takes: 9:00.",
+    "field": "A day and a time typed in one outlined field (M3's date input and time input in one frame), the figure the keys are on in `primaryContainer`; the calendar button docks the month and the time under the field."
+  }
+}

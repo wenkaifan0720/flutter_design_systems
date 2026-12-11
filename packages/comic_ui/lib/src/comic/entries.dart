@@ -14,6 +14,7 @@ import 'parts/reach.dart';
 import 'parts/track.dart';
 
 import 'controls.dart';
+import 'rows.dart' show ComicFormField;
 import 'component_themes.dart';
 import 'tell.dart';
 import 'styled.dart';
@@ -675,6 +676,258 @@ class ComicCheckRow extends StatelessWidget {
           defaultValue: false,
         ),
       );
+  }
+}
+
+/// Checkboxes for one question, under one label: a [ComicFormField]'s
+/// [label] over a box per one of [options], each beside its words with the
+/// whole row one target, and the help or the error under them. The set's
+/// value is one [Set]. [selectAllLabel] adds a box over the options, mixed
+/// while only some are checked, the options set in under it. [direction]
+/// [Axis.horizontal] lays them along a row, wrapping.
+///
+/// Each box is its own Tab stop and Space checks it. The label names the
+/// group to a screen reader and the error (else the help) is its hint; in
+/// error each box takes the danger rim and says it is invalid. A null
+/// [onChanged] disables them.
+///
+/// Reads [style] as [ComicCheckRow] does, over
+/// [ComicComponentThemes.checkboxStyle].
+///
+/// ```dart
+/// ComicCheckboxGroup<String>(label: const Text('Pull list'), options: const ['Monthly', 'Annuals'], labelOf: (v) => v, value: pulls, onChanged: (next) => setState(() => pulls = next))
+/// ```
+class ComicCheckboxGroup<T> extends StatelessWidget {
+  /// A checkbox per one of [options], under one label.
+  const ComicCheckboxGroup({
+    super.key,
+    required this.label,
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.isEnabled,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+    this.style,
+  });
+
+  /// {@macro comic.label}
+  final Widget label;
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// Each option's words, beside its box, which a screen reader says too.
+  final String Function(T value) labelOf;
+
+  /// The checked options, the caller's; null: its own, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Called with the checked options after a press; null disables the
+  /// group.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether one option can be changed; all can when null. One that can't
+  /// keeps its state, also under the select-all box's press.
+  final bool Function(T value)? isEnabled;
+
+  /// Help under the boxes.
+  final String? helperText;
+
+  /// What is wrong, in the danger tone in place of [helperText]; null while
+  /// the answer is fine.
+  final String? errorText;
+
+  /// Whether it must be answered: a mark beside the label, and said aloud.
+  final bool required;
+
+  /// The words of a box over the options that checks or clears them all;
+  /// null: none.
+  final String? selectAllLabel;
+
+  /// Down the page (the default) or along a row.
+  final Axis direction;
+
+  /// {@macro comic.style}
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `tapTargetSize`.
+  final ComicStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return ComicFormField(
+      label,
+      helperText: helperText,
+      errorText: errorText,
+      required: required,
+      enabled: onChanged != null,
+      group: true,
+      // The field names the group: its own node, with the error (else the
+      // help) as its hint; each box keeps its node inside it.
+      child: RawCheckboxGroup<T>(
+        options: options,
+        value: value,
+        initialValue: initialValue,
+        onChanged: onChanged,
+        isEnabled: isEnabled,
+        builder: (context, group) {
+          final rows = [
+            for (final item in group.items)
+              _GroupCheckRow(
+                key: ObjectKey(item.value),
+                label: labelOf(item.value),
+                value: item.checked,
+                onChanged: item.onChanged,
+                style: style,
+              ),
+          ];
+          final list = direction == Axis.vertical
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: rows,
+                )
+              : Wrap(spacing: ComicSpace.gap, children: rows);
+          final all = selectAllLabel;
+          if (all == null) return list;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _GroupCheckRow(
+                label: all,
+                value: group.allChecked,
+                onChanged: group.onAllChanged,
+                style: style,
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: ComicSpace.gap,
+                ),
+                child: list,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(IterableProperty<T>('options', options))
+      ..add(
+        ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
+      )
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(T value)?>.has('isEnabled', isEnabled),
+      )
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'required',
+          value: required,
+          ifTrue: 'required',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(
+        DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// One row of a ComicCheckboxGroup: a ComicCheckRow that can be mixed, the
+// box beside its words, the whole row one checkbox.
+class _GroupCheckRow extends StatelessWidget {
+  const _GroupCheckRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.style,
+  });
+
+  final String label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final ComicStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.checkboxStyle], const {});
+    final wrong = comicFieldInError(context);
+    final change = onChanged;
+    return ComicPressable(
+      semanticLabel: label,
+      checked: value ?? false,
+      mixed: value == null,
+      error: wrong,
+      button: false,
+      // Mixed goes to checked.
+      onPressed: change == null ? null : () => change(value != true),
+      overlay: look.overlayColor,
+      builder: (context, states) => Padding(
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(vertical: ComicSpace.close),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeFocus(
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: ComicRowMark(
+                    child: ComicCheckbox(
+                      semanticLabel: label,
+                      isError: wrong,
+                      style: comicMarkStyle(look.at(states)),
+                      value: value,
+                      tristate: true,
+                      onChanged: change == null ? null : (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: ComicSpace.near),
+            Flexible(child: Text(label, style: t.type.title)),
+          ],
+        ),
+      ),
+    );
   }
 }
 

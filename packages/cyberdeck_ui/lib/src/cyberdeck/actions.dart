@@ -11,9 +11,16 @@ import 'cut.dart';
 import 'label.dart';
 import 'theme.dart';
 
-/// A horizontal or wrapping toolbar of related Cyberdeck actions framed on a
-/// quiet cut bar. Reads [CyberdeckThemeData.buttonGroupStyle] and
-/// [CyberdeckThemeData.cardStyle].
+/// A horizontal or wrapping toolbar of related Cyberdeck actions, framed on
+/// a quiet cut bar when [framed]. Reads [CyberdeckThemeData.buttonGroupStyle]
+/// and [CyberdeckThemeData.cardStyle].
+///
+/// It is one Tab stop: Tab enters on the control last used, else the first,
+/// and the next Tab leaves. Left and Right move between the controls, round
+/// the ends, mirrored right to left; Home and End go to the first and the
+/// last; controls that are off are passed over. A screen reader hears one
+/// toolbar named by [semanticLabel]. An icon button's `isSelected` makes a
+/// toggle (bold, italic).
 ///
 /// ```dart
 /// CyberdeckButtonGroup(children: [CyberdeckButton(onPressed: () {}, child: const Text('Copy'))])
@@ -25,8 +32,12 @@ class CyberdeckButtonGroup extends StatelessWidget {
     required this.children,
     this.spacing = CyberdeckSpacing.small,
     this.framed = false,
+    this.semanticLabel,
     this.style,
   });
+
+  /// What a screen reader calls the toolbar.
+  final String? semanticLabel;
 
   /// The action controls in the group.
   final List<Widget> children;
@@ -46,11 +57,14 @@ class CyberdeckButtonGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final row = Wrap(
-      spacing: spacing,
-      runSpacing: spacing,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: children,
+    final row = RawToolbar(
+      semanticLabel: semanticLabel,
+      child: Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: children,
+      ),
     );
     if (!framed) return row;
     final theme = CyberdeckTheme.of(context);
@@ -94,7 +108,8 @@ class CyberdeckButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('children', children.length))
-      ..add(FlagProperty('framed', value: framed, ifTrue: 'framed'));
+      ..add(FlagProperty('framed', value: framed, ifTrue: 'framed'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 

@@ -1,0 +1,9 @@
+{
+  "widget": "ClayButtonGroup",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "iconsOnly": "Keys show their glyphs only; their labels become the screen reader's names.",
+    "items": "Bold, Italic and Underline keys that stay pressed into the slab while `selected`, and Clear formatting."
+  },
+  "keyboardNote": "Clay's toolbar is its button group: one slab of keys that scrolls along itself when too long for the row."
+}

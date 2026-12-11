@@ -1,3 +1,18 @@
+## 5.2.0
+
+- New `BrutalAccordion<T>`: disclosures in one ruled slab, one or several open (`multiple`, `collapsible`), held by
+  the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
+  headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
+- New `BrutalCheckboxGroup<T>`: a box per option under one label, its help or error under them; `selectAllLabel` adds
+  a box over the options, a bar while only some are checked. In error each box says it is invalid.
+- New `value` and `headingLevel` on `BrutalDisclosure`; `BrutalDisclosureGroup` keeps its look on the shared accordion
+  behaviour, its headers now headings.
+- New `selected` on `BrutalButtonGroupItem`: a latched act takes the chosen fill. `BrutalButtonGroup` is a toolbar:
+  one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends, and a screen reader hears
+  a toolbar.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+
 ## 5.1.0
 
 - Every part that takes input shows an error: a part in a `BrutalFormField` in error draws its rule red as a text

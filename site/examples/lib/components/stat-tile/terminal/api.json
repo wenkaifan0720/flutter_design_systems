@@ -1,0 +1,14 @@
+{
+  "widget": "TermStat",
+  "parameters": {
+    "label": "What the figure is (\"Revenue\"); a screen reader hears it as the name.",
+    "value": "The figure as it is read (\"$12,400\").",
+    "valueParts": "The figure as runs of digits and units, so the units are set smaller (\"15\", \"h\", \" 45\", \"m\").",
+    "delta": "How much it moved, without a sign (\"12%\").",
+    "deltaUp": "Whether it went up.",
+    "deltaGood": "Whether the move is good; null, a rise is good. True for a fall where lower is better.",
+    "detail": "What it is measured against (\"vs last month\").",
+    "footnote": "A line under it (\"Updated 5 min ago\").",
+    "history": "Earlier values, drawn as a sparkline and heard as historySummary."
+  }
+}

@@ -1,3 +1,70 @@
+## 5.2.0
+
+- New `ExpressiveAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up
+  and Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `ExpressiveDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader
+  hears its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `ExpressiveFieldset` and `ExpressiveCheckboxGroup<T>`: controls that answer one question share one legend, one
+  note and one error, and a screen reader hears the legend as the group's name and the group invalid while it has an
+  error. With `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are
+  checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- `ExpressiveFloatingToolbar` and `ExpressiveDockedToolbar` are one Tab stop, built on ui_core's `RawToolbar`: Tab
+  lands on the control used last and the next Tab leaves, Left and Right (mirrored right to left) move between the
+  controls, Home and End go to the ends. Before, Tab stopped on every control.
+- An open `ExpressiveDisclosure`'s answer container spans the heading's width. Before, it shrank to its words.
+- The lines of an `ExpressiveCheckboxGroup` take a list item's 16 dp padding: the state layer and the focus ring reach
+  16 past the box and the words on each side, the box staying on the column's keyline. The box touched the state layer's
+  start.
+- `ExpressiveStat` is built on ui_core's `RawStat` and takes `unit`, `change`, `increaseIsPositive`,
+  `footnote`, `history` and `historySummary`. A screen reader now hears the label as the node's name and the
+  figure with its change and supporting line as its value (before, one merged label).
+- `ExpressiveStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
+- `ExpressiveMessageBubble` takes `semanticText`, `time` and `onRetry`. With `semanticText` it is built on
+  ui_core's `RawChatMessage`: one sentence per message (who, the words, the time, what became of it) and Try again
+  as an action when it was not sent. Without it, it reads as before.
+- New `ExpressiveGauge`: a reading as Material 3 draws a circular indicator: a thick round-capped arc, the reading in
+  the primary along the track with a 4 dp gap, the figure in the middle. `low`, `high` and `optimum` split the scale
+  into zones as an HTML meter's do, and `valueFormat` writes the reading and the scale's ends with their unit (else a
+  whole percentage of the scale). A screen reader hears one node: `semanticLabel` (else `label`) and the reading.
+  Built on ui_core's `RawGauge`.
+- New `ExpressiveHeatmap`: a grid of values as rounded squares in a tonal ramp of the primary; the picked cell
+  outlined in the on-surface, its value in a rich tooltip. A mouse shows the cell under it, a tap holds one, a finger
+  scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with
+  Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the
+  data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell.
+  Built on ui_core's `RawHeatmap`.
+- New `ExpressiveScatterChart`: points against two scales as circles, squares and triangles in each series' colour;
+  the picked one in full colour and larger, its values in a rich tooltip. Each series has its own mark as well as its
+  own ink. A mouse shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step
+  through a series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence
+  about the data, or the picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
+  a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
+  `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
+- Needs ui_core ^3.5.0.
+- New `ExpressiveRulerPicker`: a value picked on a ruler, rounded stops, the value over the scale in the emphasized
+  headline and the slider's handle in the primary over the middle. A drag moves the scale and a fling coasts onto a
+  step. It is one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home
+  and End go to the ends, and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `ExpressiveDialPicker`: a value picked round the gauge's track, as `ExpressiveGauge` reads one, the track in the
+  primary up to the value and the slider's handle across it at the value, narrower while held. A press or a drag points
+  it at the pointer; the arrows, Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on
+  ui_core's `RawDialPicker`.
+- New `ExpressiveDateTimePicker`: a day and a time typed in one outlined field (M3's date input and time input in one
+  frame), the figure the keys are on in `primaryContainer`; the calendar button docks the month and the time under the
+  field. Each figure is a stop the arrows step and digits type; OK sets the day and the time at once, Cancel or Escape
+  leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`. Where the day and the
+  time do not fit on one line (large text, a narrow phone), the time goes under the day, and a day wider than the
+  field breaks after a separator.
+- New `ExpressiveTour` and `ExpressiveTourStep`: a short look round a screen, one part at a time. The page dims but
+  for the part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last
+  step) and Skip; it goes above a part at the foot of the screen. The card is Material 3's popover surface, Next a
+  filled button and Back and Skip text buttons. Next takes the focus, Tab stays in the card, Escape skips, and the
+  focus goes back where it was when the tour ends; a screen reader hears the card as a dialog named by its title and
+  step ("Search, Step 1 of 3") and nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's
+  `RawTour`; `RawPopoverSide` is exported with the parts.
 ## 5.1.0
 
 - A control inside an `ExpressiveFormField` in error shows it: a checkbox's box and a radio's ring take the error

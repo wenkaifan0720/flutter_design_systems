@@ -1,0 +1,11 @@
+{
+  "widget": "KeycapTour",
+  "parameters": {
+    "steps": "The steps, `KeycapTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.",
+    "step": "The step showing, or null while the tour is off.",
+    "onStepChanged": "Called with the next step, or null when the tour ends.",
+    "onFinish, onSkip": "Called when Done finishes the tour, or Skip or Escape ends it.",
+    "width": "The card's greatest width.",
+    "card": "A keycap panel, its buttons keys (Next the accent key)."
+  }
+}

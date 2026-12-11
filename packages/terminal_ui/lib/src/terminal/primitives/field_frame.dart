@@ -5,6 +5,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -37,6 +38,7 @@ class TermFieldFrame extends StatefulWidget {
     required this.active,
     this.edge,
     this.lines = 1,
+    this.grows = false,
     this.label,
     this.helper,
     this.error,
@@ -75,6 +77,11 @@ class TermFieldFrame extends StatefulWidget {
   /// The lines of text inside the frame: one for a field, more for a
   /// text area.
   final int lines;
+
+  /// Whether [child] may wrap onto more lines than [lines] (a date-time
+  /// field's time under its day, the day broken at large text): the frame
+  /// then grows by whole lines to hold it. Else [child] is held to [lines].
+  final bool grows;
 
   /// The field's line: the input, or the chosen value.
   final Widget child;
@@ -264,7 +271,7 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
           ),
           child: SizedBox(
             width: box.width,
-            height: box.height,
+            height: widget.grows ? null : box.height,
             child: Stack(
               children: [
                 // The label is words only: the control carries its name.
@@ -309,7 +316,7 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                   ),
                 if (noteFits && noteWidget != null)
                   PositionedDirectional(
-                    top: box.height - lh,
+                    bottom: 0,
                     start: cw * 2,
                     end: cw * 2,
                     child: line(noteWidget, noteStyle),
@@ -318,7 +325,20 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                 // line: a tap anywhere in the frame reaches it (three lines,
                 // over a finger's floor), and a screen reader outlines the
                 // frame.
-                if (inset == null)
+                if (widget.grows)
+                  _TermLinesFit(
+                    minHeight: box.height,
+                    lineHeight: lh,
+                    // The frame's top and bottom lines round the input's.
+                    margin: inset == null ? lh * 2 : 0,
+                    child: Padding(
+                      padding:
+                          inset ??
+                          EdgeInsetsDirectional.symmetric(horizontal: cw * 2),
+                      child: child,
+                    ),
+                  )
+                else if (inset == null)
                   PositionedDirectional(
                     top: 0,
                     bottom: 0,
@@ -370,6 +390,89 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
         );
       },
     );
+  }
+}
+
+/// [child] at its own height and [margin], rounded up to whole lines of
+/// [lineHeight] and at least [minHeight]; laid out again at that height, so
+/// what it holds centres in it as in a frame of fixed lines.
+class _TermLinesFit extends SingleChildRenderObjectWidget {
+  const _TermLinesFit({
+    required this.minHeight,
+    required this.lineHeight,
+    required this.margin,
+    required super.child,
+  });
+
+  final double minHeight;
+  final double lineHeight;
+  final double margin;
+
+  @override
+  _RenderTermLinesFit createRenderObject(BuildContext context) =>
+      _RenderTermLinesFit(minHeight, lineHeight, margin);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTermLinesFit renderObject,
+  ) => renderObject
+    ..minHeight = minHeight
+    ..lineHeight = lineHeight
+    ..margin = margin;
+}
+
+class _RenderTermLinesFit extends RenderProxyBox {
+  _RenderTermLinesFit(this._minHeight, this._lineHeight, this._margin);
+
+  double _minHeight;
+  set minHeight(double value) {
+    if (value == _minHeight) return;
+    _minHeight = value;
+    markNeedsLayout();
+  }
+
+  double _lineHeight;
+  set lineHeight(double value) {
+    if (value == _lineHeight) return;
+    _lineHeight = value;
+    markNeedsLayout();
+  }
+
+  double _margin;
+  set margin(double value) {
+    if (value == _margin) return;
+    _margin = value;
+    markNeedsLayout();
+  }
+
+  double _heightFor(double own) => math.max(
+    _minHeight,
+    math.max(0, ((own + _margin) / _lineHeight - 1e-6).ceil()) * _lineHeight,
+  );
+
+  Size _sizeFor(BoxConstraints constraints, double own) =>
+      constraints.constrain(Size(constraints.maxWidth, _heightFor(own)));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final loose = BoxConstraints(maxWidth: constraints.maxWidth);
+    return _sizeFor(constraints, child?.getDryLayout(loose).height ?? 0);
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = _sizeFor(constraints, 0);
+      return;
+    }
+    child.layout(
+      BoxConstraints(maxWidth: constraints.maxWidth),
+      parentUsesSize: true,
+    );
+    size = _sizeFor(constraints, child.size.height);
+    child.layout(BoxConstraints.tight(size));
   }
 }
 

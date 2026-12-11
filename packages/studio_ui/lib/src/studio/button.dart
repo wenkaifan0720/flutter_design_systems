@@ -379,6 +379,9 @@ class StudioIconButton extends StatelessWidget {
       selected: selected ?? false,
       semanticSelected: selected,
       semanticLabel: tooltip,
+      // The key's name is its tooltip; a glyph drawn as text is not read
+      // after it.
+      excludeSemantics: true,
       builder: (context, states, _) {
         final layered = RawStyleOf([
           style,

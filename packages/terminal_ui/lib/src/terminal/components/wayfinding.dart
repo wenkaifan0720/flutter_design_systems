@@ -712,6 +712,8 @@ class TermContextMenu extends StatelessWidget {
     required this.menuChildren,
     required this.child,
     this.semanticLabel,
+    this.regionLabel,
+    this.mergeSemantics = false,
     this.style,
   });
 
@@ -723,6 +725,16 @@ class TermContextMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// What a screen reader calls the region the menu opens over, for a
+  /// [child] of several parts each heard inside it; null: the words of the
+  /// parts in it. Not used with [mergeSemantics].
+  final String? regionLabel;
+
+  /// Whether [child] and the menu's "Show menu" are heard as one node, the
+  /// child's words and actions with the menu's: for a child that is one
+  /// thing (a message, a file's tile). False by default.
+  final bool mergeSemantics;
 
   /// Overrides, over the theme's [TermComponentThemes.contextMenu] and then
   /// [TermComponentThemes.menu]: the rows' `fill` (the highlighted row) and
@@ -751,6 +763,8 @@ class TermContextMenu extends StatelessWidget {
       ]),
       menuChildren: menuChildren,
       semanticLabel: semanticLabel,
+      regionLabel: regionLabel,
+      mergeSemantics: mergeSemantics,
       itemBuilder: (context, entry, level, states) =>
           _menuRow(context, entry, states, style: layered),
       dividerBuilder: _menuDivider,
@@ -763,6 +777,15 @@ class TermContextMenu extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'mergeSemantics',
+          value: mergeSemantics,
+          ifTrue: 'one node with its child',
+        ),
+      );
     properties.add(IntProperty('menuChildren', menuChildren.length));
   }
 }

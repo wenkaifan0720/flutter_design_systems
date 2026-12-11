@@ -376,6 +376,17 @@ final Map<String, DocExample> _examples = {
       onChanged: change,
     );
   },
+  'ComicCheckboxGroup': (context) {
+    var pulls = <String>{};
+    void setState(VoidCallback change) => change();
+    return ComicCheckboxGroup<String>(
+      label: const Text('Pull list'),
+      options: const ['Monthly', 'Annuals'],
+      labelOf: (v) => v,
+      value: pulls,
+      onChanged: (next) => setState(() => pulls = next),
+    );
+  },
   'ComicRadioGroup': (context) {
     void change([Object? a, Object? b]) {}
     return ComicRadioGroup<String>(
@@ -530,6 +541,22 @@ final Map<String, DocExample> _examples = {
   'ComicDisclosure': (context) => const ComicDisclosure(
     title: Text('More about this issue'),
     child: Text('The full story'),
+  ),
+  'ComicAccordion': (context) => const ComicAccordion<String>(
+    multiple: false,
+    initiallyExpanded: {'cast'},
+    children: [
+      ComicDisclosure(
+        value: 'cast',
+        title: Text('The cast'),
+        child: Text('Six heroes and a cat.'),
+      ),
+      ComicDisclosure(
+        value: 'run',
+        title: Text('The run'),
+        child: Text('Twelve issues, monthly.'),
+      ),
+    ],
   ),
   'ComicTable': (context) => const ComicTable(
     columns: [Text('Issue'), Text('Pages')],

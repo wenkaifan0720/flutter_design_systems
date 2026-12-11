@@ -430,19 +430,22 @@ class _Accordions extends StatelessWidget {
   Widget build(BuildContext context) => kitSection(
     'Accordion',
     children: <Widget>[
-      ExpressiveListSection(
+      ExpressiveAccordion<String>(
+        multiple: false,
+        initiallyExpanded: const {'shipping'},
         containerColor: _group(context),
         children: const <Widget>[
           ExpressiveDisclosure(
+            value: 'shipping',
             title: Text('How long does shipping take?'),
             leading: Icon(ExpressiveSymbols.localShipping),
-            initiallyExpanded: true,
             child: Text(
               'Standard orders arrive in four to six days; express orders '
               'placed before noon arrive the next day.',
             ),
           ),
           ExpressiveDisclosure(
+            value: 'returns',
             title: Text('Can I return an item?'),
             leading: Icon(ExpressiveSymbols.autorenew),
             child: Text(
@@ -451,6 +454,7 @@ class _Accordions extends StatelessWidget {
             ),
           ),
           ExpressiveDisclosure(
+            value: 'abroad',
             title: Text('Do you ship abroad?'),
             leading: Icon(ExpressiveSymbols.public),
             child: Text('We ship to 28 countries across Europe.'),

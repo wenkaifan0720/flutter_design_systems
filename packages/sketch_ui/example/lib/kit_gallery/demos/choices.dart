@@ -6,8 +6,37 @@ import '../kit.dart';
 Widget kitChoicesDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Selection',
-  sections: const [_Checks(), _Segments(), _Tabs(), _Slider()],
+  sections: const [_Checks(), _Group(), _Segments(), _Tabs(), _Slider()],
 );
+
+class _Group extends StatefulWidget {
+  const _Group();
+
+  @override
+  State<_Group> createState() => _GroupState();
+}
+
+class _GroupState extends State<_Group> {
+  Set<String> _bring = const {'Pencils'};
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'A checkbox group',
+    note: 'One legend, help and error for the set; the parent box dashes while some are ticked.',
+    children: [
+      SketchCheckboxGroup<String>(
+        labelText: 'Bring to the workshop',
+        helperText: 'Choose at least one.',
+        errorText: _bring.isEmpty ? 'Choose at least one thing.' : null,
+        options: const ['Pencils', 'Paper', 'An eraser'],
+        labelOf: (option) => option,
+        selectAllLabel: 'Everything',
+        value: _bring,
+        onChanged: (next) => setState(() => _bring = next),
+      ),
+    ],
+  );
+}
 
 class _Checks extends StatefulWidget {
   const _Checks();

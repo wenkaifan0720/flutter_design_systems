@@ -1,0 +1,14 @@
+{
+  "widget": "KeycapDialPicker",
+  "parameters": {
+    "value": "The temperature: 21.",
+    "onChanged": "Called as a press, a drag or a key moves it.",
+    "min, max": "The dial's ends: 10 and 30 °C.",
+    "step": "The step it snaps to: half a degree.",
+    "pageStep": "The step of Page Up and Page Down.",
+    "label": "Its name, under the value: Thermostat.",
+    "valueFormat": "How the value is written: suffix ' °C', one decimal.",
+    "size": "The dial's width.",
+    "dial": "A value picked round a ring of small keys, as `KeycapGauge` reads one, the keys lit in the accent's cap up to the value and a round key at the value."
+  }
+}

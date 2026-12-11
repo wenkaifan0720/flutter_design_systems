@@ -1,0 +1,13 @@
+{
+  "widget": "SketchStat",
+  "parameters": {
+    "label": "What the figure is, as a widget.",
+    "value": "The figure, as a widget.",
+    "change": "How much it moved, without a sign (\"12%\").",
+    "trend": "Which way it moved: RawStatTrend.up, down or flat.",
+    "increaseIsPositive": "Whether a rise is good; false where lower is better (refunds, errors).",
+    "note": "What it is measured against (\"vs last month\").",
+    "footnote": "A line under it (\"Updated 5 min ago\").",
+    "history": "Earlier values, drawn as a sparkline and heard as historySummary."
+  }
+}

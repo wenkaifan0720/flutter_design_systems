@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../parts/corners.dart';
+import '../../parts/field_frame.dart';
 import '../../parts/state_face.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
@@ -18,6 +19,7 @@ import '../icon-button/icon_button.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
 import '../sheet.dart';
+import '../text-field/text_field.dart';
 
 import '../../parts/end_glyph.dart';
 import '../../parts/rules.dart';
@@ -486,6 +488,312 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
   // its time 12 apart, the pills 8 apart, the compact line 6 above and under.
   static const double _gap = 12;
   static const double _lineGap = 6;
+}
+
+/// A day and a time written on one ruled line, as a text field is: the
+/// date's figures, then the clock's, the one the keys are on struck on the
+/// text colour, as the calendar strikes its chosen day; the rule under the
+/// line doubles while the keys are in it. The calendar act at the line's end
+/// raises the month and the time in a sheet; its Done sets both at once,
+/// Cancel or Escape leaves the value as it was.
+///
+/// [onChanged] gets the moment once every figure is set, and null when one
+/// is cleared. [initialTime] is the time the sheet offers before one is set
+/// (null leaves it to be typed).
+///
+/// ```dart
+/// LedgerDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class LedgerDateTimePicker extends StatelessWidget {
+  /// A date-time line showing [value].
+  const LedgerDateTimePicker({
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.currentDate,
+    this.selectable,
+    this.use24hFormat = false,
+    this.autofocus = false,
+    this.style,
+    super.key,
+  });
+
+  /// The moment; null while a figure is empty.
+  final DateTime? value;
+
+  /// Told the moment typed or chosen; null when a figure is cleared. Null
+  /// holds the line and dims it.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The label in the small capitals over the line, and its name.
+  final String? labelText;
+
+  /// Help under the rule.
+  final String? helperText;
+
+  /// What is wrong, under the rule in the danger red; the rule turns red.
+  final String? errorText;
+
+  /// The time the sheet offers while [value] is null; null leaves it to be
+  /// typed.
+  final RawTimeOfDay? initialTime;
+
+  /// The day the sheet's month rings as today.
+  final DateTime? currentDate;
+
+  /// Which days can be chosen, beside the bounds; null for all.
+  final bool Function(DateTime day)? selectable;
+
+  /// Whether the clock stands on its twenty-four-hour face.
+  final bool use24hFormat;
+
+  /// Whether it takes the focus as it first shows, on its first figure.
+  final bool autofocus;
+
+  /// The line's style, over `components.textField`: its `edge` colours the
+  /// rule, `fill` lays a paper behind the line, `side` rings it in place
+  /// of the rule, and `textStyle` and `foreground` the figures.
+  final LedgerStyle? style;
+
+  // A ruled line, as a text field's, round the figures; [trailing] at its end.
+  ({
+    RawDateFieldFrameBuilder frame,
+    RawDateLiteralBuilder literal,
+    RawDateSegmentBuilder segment,
+  })
+  _ruled(
+    BuildContext context, {
+    required bool enabled,
+    required String? label,
+    String? helper,
+    String? error,
+    required Widget trailing,
+  }) {
+    final t = context.ledgerTheme;
+    final words = LedgerTextField.textStyleOf(t)
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final so = LedgerStyleOf(
+      [style, t.components.textField],
+      {if (!enabled) WidgetState.disabled},
+    );
+    final ink =
+        so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
+    final figures = so.textStyleIn(words, ink);
+    return (
+      frame: (context, states, segments) => RawInputDecorator(
+        labelText: label,
+        helperText: helper,
+        errorText: error,
+        isError: states.contains(WidgetState.error),
+        enabled: enabled,
+        builder: (context, parts) =>
+            LedgerFieldFrame(parts: parts, line: parts.control, style: style),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: LedgerTextField.heightOf(t)),
+          child: Row(
+            spacing: 6,
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: segments,
+                ),
+              ),
+              trailing,
+            ],
+          ),
+        ),
+      ),
+      literal: (context, literal) =>
+          Text(literal, style: figures.colored(t.textSecondary)),
+      segment: (context, segment) {
+        final on = enabled && segment.states.contains(WidgetState.focused);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: on ? t.textPrimary : null,
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              segment.text,
+              style: figures.colored(
+                on
+                    ? t.textInverse
+                    : segment.isPlaceholder
+                    ? t.textTertiary
+                    : ink,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _raise(BuildContext context) async {
+    final raw = RawWidgetsLocalizations.of(context);
+    RawDateTimePickerDetails? latest;
+    final picked = await LedgerSheet.show<DateTime>(
+      context,
+      title: labelText ?? LedgerLocalizations.of(context).date,
+      builder: (sheetContext) => [
+        RawDateTimePicker(
+          initialValue: value,
+          initialTime: initialTime,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          currentDate: currentDate,
+          selectable: selectable,
+          onCancel: () => Navigator.of(sheetContext).pop(),
+          onCommit: (when) => Navigator.of(sheetContext).pop(when),
+          builder: (context, picker) {
+            latest = picker;
+            final time = _ruled(
+              context,
+              enabled: true,
+              label: raw.timePickerInputHelpText,
+              trailing: ledgerGlyph(
+                context,
+                LucideIcons.clock,
+                size: 18,
+                color: context.ledgerTheme.textSecondary,
+              ),
+            );
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                LedgerDatePicker(
+                  value: picker.calendar.selectedDate,
+                  labelText: raw.datePickerHelpText,
+                  presentation: LedgerDatePickerPresentation.inline,
+                  firstDate: firstDate,
+                  lastDate: lastDate,
+                  currentDate: currentDate,
+                  onChanged: picker.calendar.select,
+                ),
+                RawTimeField(
+                  value: picker.time,
+                  onChanged: picker.onTimeChanged,
+                  onEditingComplete: picker.commit,
+                  alwaysUse24HourFormat: use24hFormat ? true : null,
+                  frameBuilder: time.frame,
+                  literalBuilder: time.literal,
+                  segmentBuilder: time.segment,
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+      foot: (sheetContext) => [
+        LedgerButton(
+          Text(raw.cancelButtonLabel),
+          expand: true,
+          onPressed: () => Navigator.of(sheetContext).pop(),
+        ),
+        LedgerButton.filled(
+          Text(raw.doneButtonLabel),
+          expand: true,
+          onPressed: () => latest?.commit?.call(),
+        ),
+      ],
+    );
+    if (picked != null) onChanged?.call(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.ledgerTheme;
+    final enabled = onChanged != null;
+    final line = _ruled(
+      context,
+      enabled: enabled,
+      label: labelText,
+      helper: helperText,
+      error: errorText,
+      trailing: LedgerIconButton(
+        ledgerGlyph(
+          context,
+          LucideIcons.calendar,
+          size: 18,
+          color: enabled ? t.textSecondary : t.textTertiary,
+        ),
+        semanticLabel: RawWidgetsLocalizations.of(context).datePickerHelpText,
+        size: LedgerIconButtonSize.small,
+        onPressed: enabled ? () => _raise(context) : null,
+      ),
+    );
+    return RawDateTimeField(
+      value: value,
+      onChanged: onChanged,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      alwaysUse24HourFormat: use24hFormat ? true : null,
+      autofocus: autofocus,
+      frameBuilder: line.frame,
+      literalBuilder: line.literal,
+      segmentBuilder: line.segment,
+      // The time's line under the day's, where both do not fit.
+      runSpacing: LedgerSpacing.s4,
+      separatorBuilder: (context) => const SizedBox(width: 12),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime)>.has(
+          'selectable',
+          selectable,
+        ),
+      )
+      ..add(
+        FlagProperty('use24hFormat', value: use24hFormat, ifTrue: '24-hour'),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+      );
+  }
 }
 
 /// The picker's days, months, clock and figures in the reader's language, as

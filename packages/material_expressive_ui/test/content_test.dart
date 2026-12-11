@@ -272,10 +272,11 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.bySemanticsLabel('Pages this week, 42, +6 on last week'),
-        findsOneWidget,
+      // ui_core's stat node (5.2.0): the label, then the number and the line.
+      final node = tester.getSemantics(
+        find.bySemanticsLabel('Pages this week'),
       );
+      expect(node.getSemanticsData().value, '42, +6 on last week');
       expect(find.byIcon(ExpressiveSymbols.trendingUp), findsOneWidget);
       final value = tester.widget<Text>(find.text('42'));
       expect(value.style!.fontSize, _theme.type.headlineMedium.fontSize);

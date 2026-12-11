@@ -309,6 +309,20 @@ final _parts = <String, _Part>{
     ),
     disables: false,
   ),
+  // Its sections open and close themselves with no callback, as the disclosure.
+  'ExpressiveAccordion': _Part(
+    (hit) => ExpressiveAccordion<String>(
+      onExpansionChanged: _on(hit),
+      children: const [
+        ExpressiveDisclosure(
+          value: 'shipping',
+          title: Text('Shipping'),
+          child: Text('Ships in two days.'),
+        ),
+      ],
+    ),
+    disables: false,
+  ),
   'ExpressiveTableRow': _Part(
     (hit) => ExpressiveTable(
       columns: const [
@@ -459,6 +473,14 @@ final _parts = <String, _Part>{
       onChanged: _on(hit),
     ),
   ),
+  'ExpressiveCheckboxGroup': _Part(
+    (hit) => ExpressiveCheckboxGroup<String>(
+      labelText: 'Toppings',
+      options: const ['Basil', 'Olives'],
+      labelOf: (o) => o,
+      onChanged: _on(hit),
+    ),
+  ),
   'ExpressiveRadio': _Part(
     (hit) => ExpressiveRadio(
       selected: false,
@@ -505,6 +527,103 @@ final _parts = <String, _Part>{
     ),
     keys: false,
     pressable: false,
+  ),
+  // The value pickers step by the arrows (ui_core's RawRulerPicker and
+  // RawDialPicker), as the slider does.
+  'ExpressiveRulerPicker': _Part(
+    (hit) => ExpressiveRulerPicker(
+      value: 72,
+      min: 40,
+      max: 120,
+      label: 'Weight',
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ExpressiveDialPicker': _Part(
+    (hit) => ExpressiveDialPicker(
+      value: 21,
+      min: 10,
+      max: 30,
+      label: 'Thermostat',
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  // Its first stop is the field's month, which the arrows step and figures
+  // type; the calendar opens from its button.
+  'ExpressiveDateTimePicker': _Part(
+    (hit) => ExpressiveDateTimePicker(
+      label: 'Call at',
+      value: DateTime(2026, 12, 14, 9, 30),
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  // An overlay over its child: its card's buttons are Expressive's buttons,
+  // held here as they are; tour_test walks it by the keys.
+  'ExpressiveTour': _Part(
+    (hit) => ExpressiveTour(
+      steps: const [
+        ExpressiveTourStep(
+          title: 'Welcome',
+          description: Text('A short look round.'),
+        ),
+      ],
+      step: null,
+      onStepChanged: (_) => hit?.call(),
+      child: const SizedBox(width: 200, height: 40),
+    ),
+    keys: false,
+    focus: false,
+    pressable: false,
+    disables: false,
+  ),
+  // A failed message offers its retry as a text button.
+  'ExpressiveMessageBubble': _Part(
+    (hit) => ExpressiveMessageBubble(
+      text: const Text('Not sent'),
+      side: ExpressiveMessageSide.outgoing,
+      status: ExpressiveMessageStatus.failed,
+      onRetry: hit,
+    ),
+  ),
+  // A chart is one stop whose arrows walk the data, with or without a
+  // listener for the picked cell or point.
+  'ExpressiveHeatmap': _Part(
+    (hit) => ExpressiveHeatmap(
+      semanticLabel: 'Commits',
+      values: const [
+        [1, 0, 4],
+        [2, 6, null],
+      ],
+      rowLabels: const ['Mon', 'Tue'],
+      columnLabels: const ['9 AM', '10 AM', '11 AM'],
+      onActiveCellChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  'ExpressiveScatterChart': _Part(
+    (hit) => ExpressiveScatterChart(
+      semanticLabel: 'Height and weight',
+      series: const [
+        RawChartSeries(
+          label: 'Cats',
+          points: [RawChartPoint(4.0, 4.1), RawChartPoint(2.1, 3.9)],
+        ),
+      ],
+      onActivePointChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
   ),
   'ExpressiveVerticalSlider': _Part(
     (hit) => SizedBox(

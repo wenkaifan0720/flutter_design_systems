@@ -27,6 +27,7 @@ class _ChoicesState extends State<_Choices> {
   String format = 'Paper';
   String shelf = 'fiction';
   final chips = <String>{'Fiction'};
+  Set<String> formats = {'Paper'};
   double goal = 24;
 
   @override
@@ -60,6 +61,21 @@ class _ChoicesState extends State<_Choices> {
             title: const Text('Borrowed from the library'),
             value: lent,
             onChanged: (v) => setState(() => lent = v!),
+          ),
+        ],
+      ),
+      KitSection(
+        title: 'Checkbox group',
+        children: [
+          CyberdeckCheckboxGroup<String>(
+            labelText: 'Formats',
+            helperText: 'Any you would read.',
+            errorText: formats.isEmpty ? 'Pick at least one.' : null,
+            options: const ['Paper', 'Ebook', 'Audio'],
+            labelOf: (f) => f,
+            selectAllLabel: 'Every format',
+            value: formats,
+            onChanged: (next) => setState(() => formats = next),
           ),
         ],
       ),

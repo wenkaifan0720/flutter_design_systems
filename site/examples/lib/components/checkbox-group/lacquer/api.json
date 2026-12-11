@@ -1,0 +1,14 @@
+{
+  "widget": "LacquerCheckboxGroup",
+  "parameters": {
+    "labelText": "The legend: the question the boxes answer.",
+    "helperText": "Says what to choose.",
+    "errorText": "Says what to fix in the danger colour; every checkbox is edged in the danger colour.",
+    "options": "Orders, Messages and Offers, in reading order.",
+    "labelOf": "Each option's words.",
+    "value": "The checked options.",
+    "onChanged": "Called with the checked options after a press.",
+    "selectAllLabel": "Adds a parent box that checks or clears them all, mixed while some are checked.",
+    "direction": "Down a column, or along a row."
+  }
+}

@@ -24,6 +24,7 @@ class BrutalButtonGroupItem {
     this.label,
     this.icon,
     this.tooltip,
+    this.selected,
   }) : assert(label != null || icon != null, 'Give the cell words or a glyph');
 
   /// What a press does; null disables the cell.
@@ -37,13 +38,26 @@ class BrutalButtonGroupItem {
 
   /// What a screen reader calls a cell of a glyph alone.
   final String? tooltip;
+
+  /// Whether the cell is a toggle that is on (true) or off (false): on, it
+  /// stays text colour with paper words, and a screen reader hears it
+  /// selected or not. Null: a plain command.
+  final bool? selected;
 }
 
 /// A toolbar: cells butted on shared rules in one raised strip with its
-/// hard shadow. A pressed cell goes text colour with paper words; the keyboard's
-/// cell gets the inset focus rule. Its text grows with the reader's text to
-/// twice their size, as Material's time picker's figures do, and keep that
-/// size beyond, so they stay whole in the strip's height.
+/// hard shadow. A pressed cell goes text colour with paper words, and so does
+/// a toggle cell while it is on ([BrutalButtonGroupItem.selected]); the
+/// keyboard's cell gets the inset focus rule. Its text grows with the
+/// reader's text to twice their size, as Material's time picker's figures
+/// do, and keep that size beyond, so they stay whole in the strip's height;
+/// too long for its room, the strip scrolls.
+///
+/// The strip is one Tab stop: Tab enters on the cell last used, else the
+/// first, and the next Tab leaves. Left and Right move between the cells,
+/// round the ends, mirrored right to left; Home and End go to the first and
+/// the last; cells that are off are passed over. It is one toolbar to a
+/// screen reader, named by [semanticLabel].
 ///
 /// ```dart
 /// BrutalButtonGroup(semanticLabel: 'Ticket', items: [BrutalButtonGroupItem(label: Text('Print'), icon: const Icon(LucideIcons.printer), onPressed: printTicket), BrutalButtonGroupItem(label: Text('Share'), icon: const Icon(LucideIcons.share2), onPressed: share)])
@@ -91,9 +105,8 @@ class BrutalButtonGroup extends StatelessWidget {
     );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: _maxTextScale,
-      child: Semantics(
-        container: true,
-        label: semanticLabel,
+      child: RawToolbar(
+        semanticLabel: semanticLabel,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           widthFactor: 1,
@@ -160,17 +173,20 @@ class BrutalButtonGroup extends StatelessWidget {
       child: RawButton(
         mouseCursor: brutalCursor(layers),
         onPressed: item.onPressed,
+        selected: item.selected ?? false,
+        semanticSelected: item.selected,
         semanticLabel: brutalTextOf(item.label) ?? item.tooltip,
         excludeSemantics:
             item.label == null || brutalTextOf(item.label) != null,
         builder: (context, states, _) {
           final layered = RawStyleOf(layers, states);
           final disabled = states.contains(WidgetState.disabled);
-          final lit = states.contains(WidgetState.pressed);
+          final on = states.contains(WidgetState.selected);
+          final lit = on || states.contains(WidgetState.pressed);
           final words =
               layered.foregroundColor ??
               (disabled
-                  ? c.disabled
+                  ? (on ? c.surface : c.disabled)
                   : lit
                   ? c.paper
                   : c.foreground);
@@ -181,7 +197,9 @@ class BrutalButtonGroup extends StatelessWidget {
               decoration: layered.formCell(
                 context,
                 BrutalSurfaceDecoration(
-                  fill: lit ? c.foreground : c.foreground.withValues(alpha: 0),
+                  fill: lit
+                      ? (disabled ? c.disabled : c.foreground)
+                      : c.foreground.withValues(alpha: 0),
                   border: c.foreground.withValues(alpha: 0),
                   foreground: words,
                   borderWidth: 0,

@@ -15,6 +15,7 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
   sections: const <Widget>[
     _CheckboxStates(),
     _Checklist(),
+    _PackingGroup(),
     _RadioStates(),
     _Delivery(),
     _SwitchStates(),
@@ -199,6 +200,61 @@ class _ChecklistState extends State<_Checklist> {
         value: false,
         enabled: false,
         onChanged: _ignore,
+      ),
+    ],
+  );
+}
+
+/// The same packing list as one question: a checkbox group in its fieldset,
+/// a "pack everything" parent over the items; and a fieldset of switches.
+class _PackingGroup extends StatefulWidget {
+  const _PackingGroup();
+
+  @override
+  State<_PackingGroup> createState() => _PackingGroupState();
+}
+
+class _PackingGroupState extends State<_PackingGroup> {
+  static const List<String> _gear = <String>[
+    'Rain shell',
+    'Trail snacks',
+    'Headlamp',
+  ];
+  Set<String> _packed = <String>{'Rain shell'};
+  var _messages = true;
+  var _offers = false;
+
+  @override
+  Widget build(BuildContext context) => kitSection(
+    'Checkbox group',
+    children: <Widget>[
+      ExpressiveCheckboxGroup<String>(
+        labelText: 'Packing list',
+        helperText: 'Pack at least one item.',
+        errorText: _packed.isEmpty ? 'Choose something to pack.' : null,
+        required: true,
+        options: _gear,
+        labelOf: (item) => item,
+        selectAllLabel: 'Pack everything',
+        value: _packed,
+        onChanged: (next) => setState(() => _packed = next),
+      ),
+      ExpressiveFieldset(
+        labelText: 'Notify me',
+        children: <Widget>[
+          ExpressiveSwitchRow(
+            label: const Text('Messages'),
+            value: _messages,
+            onChanged: (v) => setState(() => _messages = v),
+            contentPadding: EdgeInsets.zero,
+          ),
+          ExpressiveSwitchRow(
+            label: const Text('Offers'),
+            value: _offers,
+            onChanged: (v) => setState(() => _offers = v),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ],
       ),
     ],
   );

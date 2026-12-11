@@ -118,6 +118,7 @@ final List<LivePage> livePages = [
       kitSection('Sizes', children: [_sizes()]),
       kitSection('Busy and unavailable', children: [_busy()]),
       kitSection('A group of buttons', children: [kitSpecimenButtonGroup()]),
+      kitSection('A toolbar', children: [kitSpecimenToolbar()]),
       kitSection('A toggle group', children: [kitSpecimenToggleGroup()]),
       kitSection('A split button', children: [kitSpecimenSplitButton()]),
       kitSection('Keys', children: [kitSpecimenKbd()]),
@@ -147,6 +148,10 @@ final List<LivePage> livePages = [
     sections: () => [
       kitSection('A tick', children: [kitSpecimenCheck()]),
       kitSection('A tick on a row', children: [kitSpecimenCheckRow()]),
+      kitSection(
+        'Ticks for one question',
+        children: [kitSpecimenCheckboxGroup()],
+      ),
       kitSection('One of a few', children: [kitSpecimenRadio()]),
       kitSection('Choices', children: [kitSpecimenChoices()]),
       kitSection('A box of your own', children: [kitSpecimenChoiceBox()]),
@@ -249,6 +254,7 @@ final List<LivePage> livePages = [
       kitSection('Described', children: [kitSpecimenDescriptionList()]),
       kitSection('A divider', children: [kitSpecimenDivider()]),
       kitSection('More to read', children: [kitSpecimenDisclosure()]),
+      kitSection('An accordion', children: [kitSpecimenAccordion()]),
     ],
   ),
   (

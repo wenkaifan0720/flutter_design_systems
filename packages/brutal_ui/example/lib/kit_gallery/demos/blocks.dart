@@ -152,6 +152,36 @@ class _Media extends StatelessWidget {
           ],
         ),
         const SizedBox(height: BrutalSpacing.extraLarge),
+        const KitSection(
+          title: 'Accordion',
+          note:
+              'One open at a time: opening a row shuts the one open; the '
+              'arrows move between the rows.',
+          children: [
+            BrutalAccordion<String>(
+              multiple: false,
+              initiallyExpanded: {'doors'},
+              children: [
+                BrutalDisclosure(
+                  value: 'doors',
+                  title: Text('When do doors open?'),
+                  child: Text('An hour before the first act.'),
+                ),
+                BrutalDisclosure(
+                  value: 'bags',
+                  title: Text('Can I bring a bag?'),
+                  child: Text('Small bags only; the cloakroom takes the rest.'),
+                ),
+                BrutalDisclosure(
+                  value: 'late',
+                  title: Text('What if I am late?'),
+                  child: Text('Doors stay open until the last act starts.'),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: BrutalSpacing.extraLarge),
         KitSection(
           title: 'Avatars and counts',
           note:

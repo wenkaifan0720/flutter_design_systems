@@ -51,10 +51,16 @@ class StudioCheckbox extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.mixed = false,
   });
 
   /// Whether it is checked.
   final bool value;
+
+  /// Whether it shows mixed instead of [value]: the key latched in with a
+  /// lit dash, heard as mixed. A "Select all" over a set some of whose boxes
+  /// are checked shows it; a press then hands [onChanged] `!value`.
+  final bool mixed;
 
   /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
@@ -92,7 +98,8 @@ class StudioCheckbox extends StatelessWidget {
       autofocus: autofocus,
       // A checkbox, not a button, as Flutter's Checkbox reads.
       role: RawButtonRole.checkbox,
-      checked: value,
+      checked: value && !mixed,
+      mixed: mixed,
       isError: wrong,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => RawTapTargetPadding(
@@ -105,6 +112,7 @@ class StudioCheckbox extends StatelessWidget {
         ),
         child: _CheckKey(
           value: value,
+          mixed: mixed,
           isError: wrong,
           style: style,
           states: states,
@@ -118,6 +126,7 @@ class StudioCheckbox extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('value', value: value, ifTrue: 'checked'))
+      ..add(FlagProperty('mixed', value: mixed, ifTrue: 'mixed'))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
@@ -128,13 +137,16 @@ class StudioCheckbox extends StatelessWidget {
 // whose whole row is the one target.
 class _CheckKey extends StatelessWidget {
   const _CheckKey({
-    required this.value,
+    required bool value,
+    this.mixed = false,
     required this.isError,
     required this.style,
     required this.states,
-  });
+  }) : value = value || mixed;
 
+  // Latched: checked, or mixed (a dash in the check's place).
   final bool value;
+  final bool mixed;
   final bool isError;
   final StudioStyle? style;
   final Set<WidgetState> states;
@@ -188,6 +200,7 @@ class _CheckKey extends StatelessWidget {
           on: value,
           painter: (t) => _CheckPainter(
             t: t,
+            mixed: mixed,
             lit: disabled
                 ? c.disabled
                 : Color.lerp(
@@ -225,10 +238,15 @@ class StudioCheckRow extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.mixed = false,
   });
 
   /// What it checks.
   final Widget label;
+
+  /// Whether the key shows mixed instead of [value], as
+  /// [StudioCheckbox.mixed].
+  final bool mixed;
 
   /// A line under [label]; none when null.
   final Widget? note;
@@ -268,7 +286,8 @@ class StudioCheckRow extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       role: RawButtonRole.checkbox,
-      checked: value,
+      checked: value && !mixed,
+      mixed: mixed,
       isError: isError,
       semanticLabel: note == null
           ? studioPlainText(label)
@@ -294,6 +313,7 @@ class StudioCheckRow extends StatelessWidget {
               children: [
                 _CheckKey(
                   value: value,
+                  mixed: mixed,
                   isError: isError,
                   style: style,
                   states: states,
@@ -336,6 +356,7 @@ class StudioCheckRow extends StatelessWidget {
     properties
       ..add(StringProperty('label', studioPlainText(label)))
       ..add(FlagProperty('value', value: value, ifTrue: 'checked'))
+      ..add(FlagProperty('mixed', value: mixed, ifTrue: 'mixed'))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
@@ -390,20 +411,32 @@ class _GlyphState extends State<_Glyph> with SingleTickerProviderStateMixin {
 }
 
 class _CheckPainter extends CustomPainter {
-  _CheckPainter({required this.t, required this.lit, required this.unlit});
+  _CheckPainter({
+    required this.t,
+    required this.lit,
+    required this.unlit,
+    this.mixed = false,
+  });
 
   final double t;
   final Color lit;
   final Color unlit;
 
+  // A dash across the middle in the check's place.
+  final bool mixed;
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
     final o = Offset((size.width - s) / 2, (size.height - s) / 2);
-    final path = Path()
-      ..moveTo(o.dx + s * 0.27, o.dy + s * 0.52)
-      ..lineTo(o.dx + s * 0.43, o.dy + s * 0.67)
-      ..lineTo(o.dx + s * 0.74, o.dy + s * 0.35);
+    final path = mixed
+        ? (Path()
+            ..moveTo(o.dx + s * 0.3, o.dy + s * 0.5)
+            ..lineTo(o.dx + s * 0.7, o.dy + s * 0.5))
+        : (Path()
+            ..moveTo(o.dx + s * 0.27, o.dy + s * 0.52)
+            ..lineTo(o.dx + s * 0.43, o.dy + s * 0.67)
+            ..lineTo(o.dx + s * 0.74, o.dy + s * 0.35));
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4
@@ -426,7 +459,7 @@ class _CheckPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CheckPainter old) =>
-      old.t != t || old.lit != lit || old.unlit != unlit;
+      old.t != t || old.lit != lit || old.unlit != unlit || old.mixed != mixed;
 }
 
 /// A radio button: a round key that latches in when chosen, its lamp lit.

@@ -6,6 +6,8 @@ export 'lacquer/actions.dart';
 export 'lacquer/app.dart';
 export 'lacquer/button.dart' hide LacquerLabel;
 export 'lacquer/charts.dart' hide lacquerSeriesColor;
+export 'lacquer/stat_message.dart';
+export 'lacquer/data_views.dart';
 export 'lacquer/choices.dart'
     hide
         LacquerCheckIndicator,
@@ -17,6 +19,7 @@ export 'lacquer/editing.dart';
 export 'lacquer/display.dart';
 export 'lacquer/entry.dart';
 export 'lacquer/feedback.dart';
+export 'lacquer/fieldset.dart';
 export 'lacquer/fonts.dart' hide lacquerFontPackage, lacquerRegisteredFamily;
 export 'lacquer/lists.dart'
     hide lacquerMonogramBackground, lacquerMonogramForeground;
@@ -35,4 +38,6 @@ export 'lacquer/text_field.dart'
         LacquerMenuRow,
         LacquerWell;
 export 'lacquer/theme.dart';
+export 'lacquer/toolbar.dart';
+export 'lacquer/tour.dart';
 export 'lacquer/wayfinding.dart';

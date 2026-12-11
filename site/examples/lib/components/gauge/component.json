@@ -1,0 +1,8 @@
+{
+  "order": 95,
+  "group": "Charts",
+  "title": "Gauge",
+  "examples": {
+    "check-storage": "Check storage use"
+  }
+}

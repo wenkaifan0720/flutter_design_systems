@@ -1,3 +1,80 @@
+## 5.2.0
+
+- New `TermAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
+  Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `TermDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader hears
+  its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `TermFieldset` and `TermCheckboxGroup<T>`: controls that answer one question share one legend, one note and one
+  error, and a screen reader hears the legend as the group's name and the group invalid while it has an error. With
+  `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are checked.
+  Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- New `TermToolbar`: the controls that act on one thing on one line, one Tab stop. Left and Right (mirrored right to
+  left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
+  keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
+  `RawToolbar`.
+- A pressed `TermDisclosure` title's inverse-video block reaches half a cell past the words on each side, as the
+  keyboard's cursor does; it hugged the words.
+- New `TermStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
+  (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
+  sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
+  change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
+- `TermStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
+- New `TermMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
+- New `TermGauge`: a reading as a bar of blocks on the screen's cells, the reading in brackets in the zone's ink, the
+  scale's ends under it. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do, and
+  `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the scale). A
+  screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
+- New `TermHeatmap`: a grid of values on the screen's cells, a shade glyph per cell (░ ▒ ▓ █ by value, zero a dim
+  dot); the picked cell in the accent, its value in brackets. A mouse shows the cell under it, a tap holds one, a
+  finger scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends
+  (with Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about
+  the data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell.
+  Built on ui_core's `RawHeatmap`.
+- New `TermScatterChart`: points against two scales in braille dots on dim dotted rules; the picked one a block cell,
+  its values in brackets. Each series has its own mark as well as its own ink. A mouse shows the nearest point, a tap
+  holds one, a finger scrubs; it is one Tab stop, Left and Right step through a series' points and Up and Down move
+  between series. A screen reader hears `semanticLabel` and a sentence about the data, or the picked point, and Show
+  data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
+  a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
+  `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
+- Needs ui_core ^3.5.0.
+- New `TermRulerPicker`: a value picked on a ruler set on the grid, a 1 px rule a cell, a whole line tall where a number
+  stands, the value over the scale and the block cursor over the middle. A drag moves the scale and a fling coasts onto
+  a step. It is one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps,
+  Home and End go to the ends, and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `TermDialPicker`: a value picked on a ring of braille dots drawn in the screen's cells, dim on the track and lit
+  up to the value, the picked cell in inverse video and the reading in brackets in the middle, in inverse video while
+  the keyboard's focus is on it. It grows with the text, as the cells do. A press or a drag points it at the pointer;
+  the arrows, Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's
+  `RawDialPicker`.
+- New `TermDateTimePicker`: a day and a time typed as a terminal takes them (`2026-12-14 09:30` in the reader's
+  order), the figure the keys are on in the cursor's block; a `[▾]` at the line's end opens the month as `cal` prints
+  it and the time under the field. Each figure is a stop the arrows step and digits type; OK sets the day and the time
+  at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`.
+  Where the day and the time do not fit on one line (large text, a narrow phone), the time goes under the day, and a
+  day wider than the field breaks after a separator; the frame takes the lines.
+- `TermFieldFrame` takes `grows`: a child that wraps onto more lines than `lines` (the date-time field's) gets them,
+  the frame growing by whole lines.
+- New `TermTour` and `TermTourStep`: a short look round a screen, one part at a time. The page dims but for the part a
+  step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step) and Skip;
+  it goes above a part at the foot of the screen. The card is a raised pane titled with the step ("Step 1 of 3"), Next
+  the filled button. Next takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was
+  when the tour ends; a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3")
+  and nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is
+  exported with the parts.
+- `TermContextMenu` takes `mergeSemantics`: what it holds and its Show menu are heard as one node, for a child that is
+  one thing (a message, a file's tile); a `TermMessageBubble` in one reads as one sentence with Show menu as its
+  action. `regionLabel` names the region a child of several parts stands in.
+- `TermCalendar`'s text grows with the reader's only as far as a day's two figures and half a cell fit a seventh of
+  the month, as Material's calendar's does: in a narrow month at large text no day is cut to one figure. Its head
+  takes a second line for the year rather than losing it.
 ## 5.1.0
 
 - Every part that takes a value can now show an error. `TermNumberField`, `TermCombobox`, `TermTagInput`,

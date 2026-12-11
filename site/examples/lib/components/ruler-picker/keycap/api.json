@@ -1,0 +1,13 @@
+{
+  "widget": "KeycapRulerPicker",
+  "parameters": {
+    "value": "The weight: 68.",
+    "onChanged": "Called as the scale moves, with each step it reaches.",
+    "min, max": "The scale's ends: 30 and 150 kg.",
+    "step": "The step the scale settles on: 1 kg.",
+    "majorEvery": "How many steps between numbered ticks: 10.",
+    "label": "Its name, over the scale: Weight.",
+    "valueFormat": "How the value is written: suffix ' kg'.",
+    "ruler": "A value picked on a ruler in the chart's well, ticks in the legend ink, the value over the scale and a slim key in the accent's cap over the middle."
+  }
+}

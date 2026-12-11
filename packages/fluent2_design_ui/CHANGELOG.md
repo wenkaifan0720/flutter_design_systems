@@ -1,3 +1,16 @@
+## 5.2.0
+
+- `Fluent2Accordion`'s headers move with Down and Up, round the ends, and Home and End, as Fluent's accordion
+  navigates; they are headings (new `headingLevel`), and an open panel is a region named by its header.
+- New `Fluent2CheckboxGroup<T>`: a box per option in a `Fluent2FormField`, the label over them and the validation line
+  under; `selectAllLabel` adds Fluent's parent checkbox, mixed while only some are checked, the options 24 in.
+  `direction: Axis.horizontal` lays them along a row. In error the group and each box are invalid.
+- `Fluent2Toolbar` is one Tab stop: the arrows move within (mirrored right to left), Home and End go to the ends, and
+  commands that don't fit fold into More, measured at their own size.
+- New `Fluent2Icons.textBold`, `textItalic`, `textUnderline` and `textClearFormatting`, each with its filled form.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+
 ## 5.1.0
 
 - New `invalid` on `Fluent2Checkbox`, `Fluent2RadioGroup` and `Fluent2DateRangePicker`, as the other parts have: the

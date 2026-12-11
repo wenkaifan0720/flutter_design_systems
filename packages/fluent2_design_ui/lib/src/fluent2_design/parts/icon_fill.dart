@@ -1,5 +1,5 @@
 // Generated from icons.dart; regenerate rather than edit. Each regular glyph's codepoint to
-// its filled twin (157 pairs).
+// its filled twin (161 pairs).
 import 'package:flutter/widgets.dart' show IconData, WidgetState;
 
 import '../icons.dart';
@@ -185,6 +185,10 @@ const Map<int, IconData> _filled = {
   0xf76f: Fluent2Icons.shoppingBagFilled,
   0xf77c: Fluent2Icons.tagFilled,
   0xf781: Fluent2Icons.targetFilled,
+  0xf7a4: Fluent2Icons.textBoldFilled,
+  0xf7bc: Fluent2Icons.textClearFormattingFilled,
+  0xf7f4: Fluent2Icons.textItalicFilled,
+  0xf80a: Fluent2Icons.textUnderlineFilled,
   0xf81d: Fluent2Icons.thumbDislikeFilled,
   0xf81f: Fluent2Icons.thumbLikeFilled,
   0xf836: Fluent2Icons.trophyFilled,

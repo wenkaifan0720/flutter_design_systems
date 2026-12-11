@@ -1,0 +1,12 @@
+{
+  "widget": "SketchMessageBubble",
+  "parameters": {
+    "text": "The message.",
+    "outgoing": "Whether it is yours: at the end of the line, in your colour.",
+    "position": "Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.",
+    "sender": "The sender's name, over the first incoming message of a run.",
+    "time": "When it was sent, under the last of a run.",
+    "status": "What became of yours (RawChatStatus): sending, sent, delivered, read or failed.",
+    "onRetry": "Adds Try again to a message that was not sent."
+  }
+}

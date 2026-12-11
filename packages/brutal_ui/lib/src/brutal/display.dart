@@ -1,5 +1,5 @@
 /// Brutal's display parts, each drawn whole in flat ruled shapes: a
-/// disclosure and its group, a plain table, a description list, a
+/// disclosure, its group and the accordion, a plain table, a description list, a
 /// timeline, square avatars and their pile, a count badge, media with its
 /// fallback, a skeleton and a meter.
 library;
@@ -26,7 +26,12 @@ bool _still(BuildContext context) => rawReduceMotionOf(context);
 ///
 /// Give [expanded] to hold it from outside; otherwise it keeps its own,
 /// starting at [initiallyExpanded]. Stack several in a
-/// [BrutalDisclosureGroup].
+/// [BrutalDisclosureGroup], or in a [BrutalAccordion] that holds which are
+/// open by each one's [value]; there the arrows move between the headings.
+///
+/// A screen reader hears the heading as a button that says whether it is
+/// expanded, a heading too in a group or at a [headingLevel]; the open part
+/// is a region named by the heading's words.
 ///
 /// Reads [style]'s `fill` (the heading while pressed), `foreground`,
 /// `padding`, `minimumSize` (the heading's least height) and `textStyle`
@@ -46,8 +51,13 @@ class BrutalDisclosure extends StatefulWidget {
     this.expanded,
     this.initiallyExpanded = false,
     this.onExpansionChanged,
+    this.value,
+    this.headingLevel,
     this.style,
-  });
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// The heading.
   final Widget title;
@@ -67,6 +77,14 @@ class BrutalDisclosure extends StatefulWidget {
   /// Called with the state a press asks for.
   final ValueChanged<bool>? onExpansionChanged;
 
+  /// Its name in a [BrutalAccordion]'s open set; null keeps its own state.
+  final Object? value;
+
+  /// The heading's level to a screen reader, 1 to 6, where the page's
+  /// outline places it. Null: a heading with no level in a group, none
+  /// alone.
+  final int? headingLevel;
+
   /// Its style, over [BrutalThemeData.disclosureStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
@@ -83,157 +101,154 @@ class BrutalDisclosure extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Widget>('title', title))
-      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'));
+      ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _BrutalDisclosureState extends State<BrutalDisclosure> {
-  late bool _own = widget.initiallyExpanded;
-
-  bool get _open => widget.expanded ?? _own;
-
-  void _toggle() {
-    final next = !_open;
-    if (widget.expanded == null) setState(() => _own = next);
-    widget.onExpansionChanged?.call(next);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final open = _open;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          expanded: open,
-          child: RawButton(
-            mouseCursor: brutalCursor([widget.style, theme.disclosureStyle]),
-            onPressed: _toggle,
-            builder: (context, states, _) {
-              final lit = states.contains(WidgetState.pressed);
-              final layered = RawStyleOf(
-                [widget.style, theme.disclosureStyle],
-                {...states, if (open) WidgetState.selected},
-              );
-              final ink =
-                  layered.foregroundColor ??
-                  (lit
-                      ? c.onColor(layered.backgroundColor ?? c.foreground)
-                      : c.foreground);
-              return AnimatedBrutalSurface(
-                motion: BrutalTheme.of(context).motion.color,
-                // In a group, a cell of its frame (family rule 8).
-                decoration: _InGroup.of(context)
-                    ? layered.formCell(
-                        context,
-                        BrutalSurfaceDecoration(
-                          fill: lit
-                              ? (layered.backgroundColor ?? c.foreground)
-                              : c.foreground.withValues(alpha: 0),
-                          border: c.foreground.withValues(alpha: 0),
-                          foreground: ink,
-                          borderWidth: 0,
-                        ),
-                        own: RawStyleOf([widget.style], states),
-                      )
-                    : layered.form(
-                        BrutalSurfaceDecoration(
-                          fill: lit
-                              ? (layered.backgroundColor ?? c.foreground)
-                              : c.foreground.withValues(alpha: 0),
-                          border: c.foreground.withValues(alpha: 0),
-                          foreground: ink,
-                          borderWidth: 0,
-                        ),
-                      ),
-                child: CustomPaint(
-                  foregroundPainter: brutalCellMark(
-                    states,
-                    focus: ink,
-                    ink: ink,
+    final title = brutalTextOf(widget.title);
+    return RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      heading: _InGroup.of(context) || widget.headingLevel != null,
+      headingLevel: widget.headingLevel,
+      regionLabel: title,
+      motion: _still(context)
+          ? RawMotion.none
+          : const RawMotion.timed(
+              duration: Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+            ),
+      layoutBuilder: (context, header, body) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [header, ?body],
+      ),
+      headerBuilder: (context, details) => RawButton(
+        mouseCursor: brutalCursor([widget.style, theme.disclosureStyle]),
+        onPressed: details.toggle,
+        builder: (context, states, _) {
+          final lit = states.contains(WidgetState.pressed);
+          final layered = RawStyleOf(
+            [widget.style, theme.disclosureStyle],
+            {...states, if (details.isExpanded) WidgetState.selected},
+          );
+          final ink =
+              layered.foregroundColor ??
+              (lit
+                  ? c.onColor(layered.backgroundColor ?? c.foreground)
+                  : c.foreground);
+          return AnimatedBrutalSurface(
+            motion: BrutalTheme.of(context).motion.color,
+            // In a group, a cell of its frame (family rule 8).
+            decoration: _InGroup.of(context)
+                ? layered.formCell(
+                    context,
+                    BrutalSurfaceDecoration(
+                      fill: lit
+                          ? (layered.backgroundColor ?? c.foreground)
+                          : c.foreground.withValues(alpha: 0),
+                      border: c.foreground.withValues(alpha: 0),
+                      foreground: ink,
+                      borderWidth: 0,
+                    ),
+                    own: RawStyleOf([widget.style], states),
+                  )
+                : layered.form(
+                    BrutalSurfaceDecoration(
+                      fill: lit
+                          ? (layered.backgroundColor ?? c.foreground)
+                          : c.foreground.withValues(alpha: 0),
+                      border: c.foreground.withValues(alpha: 0),
+                      foreground: ink,
+                      borderWidth: 0,
+                    ),
                   ),
-                  child: ConstrainedBox(
-                    constraints: layered.boxOf(
-                      BoxConstraints(
-                        minHeight:
-                            layered.minimumSize?.height ??
-                            theme.controlHeight + 8,
-                      ),
-                    ),
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          const EdgeInsets.symmetric(
-                            horizontal: BrutalSpacing.regular,
-                            vertical: BrutalSpacing.medium,
-                          ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                brutalSlot(
-                                  widget.title,
-                                  layered.text(t.label).copyWith(color: ink),
-                                  (w, s) => Text(w, style: s),
-                                ),
-                                if (widget.subtitle != null)
-                                  brutalSlot(
-                                    widget.subtitle!,
-                                    t.secondary.copyWith(
-                                      color: lit ? c.paper : c.textMuted,
-                                    ),
-                                    (w, s) => Text(w, style: s),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: BrutalSpacing.medium),
-                          _PlusCell(
-                            open: open,
-                            ink: ink,
-                            width: theme.borderWidth,
-                          ),
-                        ],
-                      ),
-                    ),
+            child: CustomPaint(
+              foregroundPainter: brutalCellMark(states, focus: ink, ink: ink),
+              child: ConstrainedBox(
+                constraints: layered.boxOf(
+                  BoxConstraints(
+                    minHeight:
+                        layered.minimumSize?.height ?? theme.controlHeight + 8,
                   ),
                 ),
-              );
-            },
-          ),
-        ),
-        ClipRect(
-          child: AnimatedSize(
-            duration: _still(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            alignment: AlignmentDirectional.topStart,
-            child: open
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                child: Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: BrutalSpacing.regular,
+                        vertical: BrutalSpacing.medium,
+                      ),
+                  child: Row(
                     children: [
-                      BrutalRule(color: c.foreground),
-                      Padding(
-                        padding: const EdgeInsets.all(BrutalSpacing.regular),
-                        child: DefaultTextStyle.merge(
-                          style: t.body.copyWith(color: c.foreground),
-                          child: widget.child,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            brutalSlot(
+                              widget.title,
+                              layered.text(t.label).copyWith(color: ink),
+                              (w, s) => Text(w, style: s),
+                            ),
+                            if (widget.subtitle != null)
+                              brutalSlot(
+                                widget.subtitle!,
+                                t.secondary.copyWith(
+                                  color: lit ? c.paper : c.textMuted,
+                                ),
+                                (w, s) => Text(w, style: s),
+                              ),
+                          ],
                         ),
                       ),
+                      const SizedBox(width: BrutalSpacing.medium),
+                      _PlusCell(
+                        open: details.isExpanded,
+                        ink: ink,
+                        width: theme.borderWidth,
+                      ),
                     ],
-                  )
-                : const SizedBox(width: double.infinity),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      bodyBuilder: (context, details) => ClipRect(
+        child: AnimatedBuilder(
+          animation: details.animation,
+          builder: (context, body) => Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: details.animation.value.clamp(0.0, 1.0),
+            child: body,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BrutalRule(color: c.foreground),
+              Padding(
+                padding: const EdgeInsets.all(BrutalSpacing.regular),
+                child: DefaultTextStyle.merge(
+                  style: t.body.copyWith(color: c.foreground),
+                  child: widget.child,
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -265,6 +280,12 @@ class _PlusCell extends StatelessWidget {
 
 /// Disclosures stacked in one ruled box, a rule between each.
 ///
+/// Each keeps its own state. Each heading is a Tab stop; while one has the
+/// focus, Down and Up move to the next and the previous heading, round the
+/// ends, and Home and End to the first and the last. Each is a heading to a
+/// screen reader. For one open at a time, or open state held by value, use a
+/// [BrutalAccordion].
+///
 /// Reads [style]'s `fill` and `edge` (the box and its rules), then
 /// [BrutalThemeData.disclosureStyle]'s.
 ///
@@ -283,6 +304,131 @@ class BrutalDisclosureGroup extends StatelessWidget {
   /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
+  final BrutalStyle? style;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<Object?>(
+    child: _DisclosureBox(style: style, children: children),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<BrutalDisclosure>('children', children))
+      ..add(
+        DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// An accordion: [children] ([BrutalDisclosure]s, each with its own
+/// [BrutalDisclosure.value]) stacked in one ruled box, a rule between each,
+/// as a [BrutalDisclosureGroup] stacks them. One or several open at once
+/// ([multiple]); the open one shuts again when [collapsible]. Which are open
+/// is the caller's ([expanded], told through [onExpansionChanged]) or the
+/// accordion's own from [initiallyExpanded].
+///
+/// Each heading is a Tab stop; while one has the focus, Down and Up move to
+/// the next and the previous heading, round the ends, and Home and End to
+/// the first and the last. Each is a heading to a screen reader.
+///
+/// Reads [style] as [BrutalDisclosureGroup] does.
+///
+/// ```dart
+/// BrutalAccordion<String>(multiple: false, initiallyExpanded: const {'refunds'}, children: const [BrutalDisclosure(value: 'refunds', title: Text('Refunds'), child: Text('Up to a day before.')), BrutalDisclosure(value: 'access', title: Text('Access'), child: Text('Step-free from the side door.'))])
+/// ```
+class BrutalAccordion<T> extends StatelessWidget {
+  /// An accordion of [children].
+  const BrutalAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.style,
+  }) : assert(
+         collapsible || !multiple,
+         'every part of a multiple accordion can shut',
+       );
+
+  /// The disclosures, top to bottom, each with a value.
+  final List<BrutalDisclosure> children;
+
+  /// The open disclosures' values, the caller's; null: its own, from
+  /// [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The disclosures open at first, by value.
+  final Set<T> initiallyExpanded;
+
+  /// Called with the open disclosures' values after a press.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether more than one may stand open.
+  final bool multiple;
+
+  /// Whether the open one may be shut again (with none open after).
+  final bool collapsible;
+
+  /// Its style, over [BrutalThemeData.disclosureStyle].
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final BrutalStyle? style;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _DisclosureBox(style: style, children: children),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<BrutalDisclosure>('children', children))
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'collapsible: false',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// Disclosures in one ruled box, a rule between each: a group's and an
+// accordion's.
+class _DisclosureBox extends StatelessWidget {
+  const _DisclosureBox({required this.children, required this.style});
+
+  final List<BrutalDisclosure> children;
   final BrutalStyle? style;
 
   @override
@@ -313,16 +459,6 @@ class BrutalDisclosureGroup extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(IterableProperty<BrutalDisclosure>('children', children))
-      ..add(
-        DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
-      );
   }
 }
 

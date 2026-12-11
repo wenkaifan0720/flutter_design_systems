@@ -26,9 +26,12 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
     kitSection('A progress bar', children: [kitSpecimenProgress()]),
     kitSection('An etched line', children: [kitSpecimenEtch()]),
     kitSection('A disclosure', children: [kitSpecimenDisclosure()]),
+    kitSection('An accordion', children: [kitSpecimenAccordion()]),
     kitSection('Choices', children: [kitSpecimenChoices()]),
     kitSection('A stepper', children: [kitSpecimenStepper()]),
     kitSection('A group box', children: [kitSpecimenGroupBox()]),
+    kitSection('A checkbox group', children: [kitSpecimenCheckboxGroup()]),
+    kitSection('A fieldset', children: [kitSpecimenFieldset()]),
     kitSection('Folder tabs', children: [kitSpecimenFolderTabs()]),
   ],
 );
@@ -259,6 +262,53 @@ Widget kitSpecimenDisclosure() => const RetroDesktopDisclosure(
   initiallyExpanded: true,
   title: Text('Versions'),
   child: Text('What it opens onto.'),
+);
+
+Widget kitSpecimenAccordion() => const RetroDesktopAccordion<String>(
+  multiple: false,
+  initiallyExpanded: {'cut'},
+  children: [
+    RetroDesktopDisclosure(
+      value: 'cut',
+      title: Text('Cut list'),
+      subtitle: Text('18 parts'),
+      child: Text('Sides, shelves and a back panel.'),
+    ),
+    RetroDesktopDisclosure(
+      value: 'tools',
+      title: Text('Tools'),
+      child: Text('A saw, a square and clamps.'),
+    ),
+  ],
+);
+
+Widget kitSpecimenCheckboxGroup() => kitValue<Set<String>>(
+  const {'Extensions'},
+  (value, change) => RetroDesktopCheckboxGroup<String>(
+    labelText: 'Show',
+    helperText: 'In every folder window.',
+    errorText: value.isEmpty ? 'Show at least one.' : null,
+    options: const ['Hidden files', 'Extensions', 'Sizes'],
+    labelOf: (option) => option,
+    selectAllLabel: 'Everything',
+    value: value,
+    onChanged: change,
+  ),
+);
+
+Widget kitSpecimenFieldset() => kitValue<bool>(
+  true,
+  (value, change) => RetroDesktopFieldset(
+    labelText: 'Startup',
+    helperText: 'Takes effect next time.',
+    children: [
+      RetroDesktopCheckRow(
+        label: const Text('Sync on start'),
+        value: value,
+        onChanged: change,
+      ),
+    ],
+  ),
 );
 
 Widget kitSpecimenChoices() => kitValue(

@@ -7,6 +7,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
+import 'values.dart';
 
 // Morning run, August: minutes out the door per weekday this week, and the
 // kept count per week of the month.
@@ -119,6 +120,8 @@ Widget kitStatsDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection('Sparklines', children: const [_Sparklines()]),
+    kitSection('Gauge', children: [kitSpecimenGauge()]),
+    kitSection('Scatter chart', children: [kitSpecimenScatterChart()]),
   ],
 );
 

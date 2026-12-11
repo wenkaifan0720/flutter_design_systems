@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGauge;
 
 import '../../format.dart';
 import '../../parts/engraving.dart';
@@ -138,11 +139,14 @@ class LedgerGauge extends StatelessWidget {
     // It runs from the reading start, as the words around it do: mirrored
     // in right to left, its labels with it.
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return Semantics(
-      label: (semanticLabel ?? LedgerLocalizations.of(context).spent),
-      value: '$percent%',
-      excludeSemantics: true,
-      child: LayoutBuilder(
+    // ui_core's gauge: one node, its label and the share spent; the bar's end
+    // stands at the budget over [budgetAt].
+    return RawGauge(
+      value: ratio,
+      max: budgetAt > 0 ? 1 / budgetAt : 1,
+      semanticLabel: semanticLabel ?? LedgerLocalizations.of(context).spent,
+      semanticValue: '$percent%',
+      builder: (context, gauge) => LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth;
           final at = budgetAt * w;

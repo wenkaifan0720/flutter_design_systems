@@ -1,0 +1,9 @@
+{
+  "widget": "CarbonToolbar",
+  "parameters": {
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "children": "Bold, Italic and Underline toggles and Clear formatting, in reading order.",
+    "direction": "Along a row, or down a column."
+  },
+  "keyboardNote": "The bold, italic and underline keys are Carbon ghost icon buttons held down while on (`selected`)."
+}

@@ -519,6 +519,65 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     title: const Text('Could not load'),
     onRetry: hit,
   ),
+  'RetroDesktopMessageBubble': (hit) => RetroDesktopMessageBubble(
+    text: 'Not sent',
+    outgoing: true,
+    status: RawChatStatus.failed,
+    onRetry: hit,
+  ),
+  'RetroDesktopRulerPicker': (hit) => RetroDesktopRulerPicker(
+    value: 72,
+    min: 40,
+    max: 120,
+    label: 'Weight',
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
+  'RetroDesktopDialPicker': (hit) => RetroDesktopDialPicker(
+    value: 21,
+    min: 10,
+    max: 30,
+    step: .5,
+    label: 'Thermostat',
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
+  'RetroDesktopDateTimePicker': (hit) => RetroDesktopDateTimePicker(
+    labelText: 'Call at',
+    value: DateTime(2026, 12, 14, 9, 30),
+    firstDate: DateTime(2026),
+    lastDate: DateTime(2027),
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
+  'RetroDesktopTour': (hit) => RetroDesktopTour(
+    steps: const [
+      RetroDesktopTourStep(
+        title: 'Welcome',
+        description: Text('A short look round.'),
+      ),
+    ],
+    step: null,
+    onStepChanged: (_) => hit?.call(),
+    child: RetroDesktopButton(const Text('Take the tour'), onPressed: hit),
+  ),
+  'RetroDesktopHeatmap': (hit) => RetroDesktopHeatmap(
+    semanticLabel: 'Commits',
+    values: const [
+      [1, 0, 4],
+      [2, 6, null],
+    ],
+    rowLabels: const ['Mon', 'Tue'],
+    columnLabels: const ['9 AM', '10 AM', '11 AM'],
+    onActiveCellChanged: hit == null ? null : (_) => hit(),
+  ),
+  'RetroDesktopScatterChart': (hit) => RetroDesktopScatterChart(
+    semanticLabel: 'Height and weight',
+    series: const [
+      RawChartSeries(
+        label: 'Cats',
+        points: [RawChartPoint(4.0, 4.1), RawChartPoint(2.1, 3.9)],
+      ),
+    ],
+    onActivePointChanged: hit == null ? null : (_) => hit(),
+  ),
 };
 
 /// [controller], disposed when the test that built it ends.

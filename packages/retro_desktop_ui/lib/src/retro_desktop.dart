@@ -53,6 +53,8 @@ export 'retro_desktop/shapes.dart';
 export 'retro_desktop/desk.dart';
 
 export 'retro_desktop/chart.dart';
+export 'retro_desktop/stat_message.dart';
+export 'retro_desktop/data_views.dart';
 export 'retro_desktop/wayfinding.dart';
 
 export 'retro_desktop/fonts.dart';
@@ -64,9 +66,11 @@ export 'retro_desktop/chrome_metrics.dart';
 export 'retro_desktop/acts_more.dart';
 export 'retro_desktop/chart_set.dart';
 export 'retro_desktop/fields_more.dart';
+export 'retro_desktop/fieldset.dart';
 export 'retro_desktop/holds_more.dart';
 export 'retro_desktop/pickers_more.dart';
 export 'retro_desktop/raised_more.dart';
+export 'retro_desktop/tour.dart';
 
 // ui_core's values the new parts take, so a page needs only this import.
 export 'package:ui_core/ui_core.dart'

@@ -1,0 +1,10 @@
+{
+  "widget": "NeumorphicGauge",
+  "parameters": {
+    "value": "The reading, between min and max.",
+    "max": "The scale's greatest value.",
+    "figure": "The reading as written in the middle (\"72 GB\").",
+    "name": "What it measures; a screen reader hears it as the name.",
+    "note": "A line under the figure (\"Running low\"), heard after the figure."
+  }
+}

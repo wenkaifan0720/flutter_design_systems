@@ -38,12 +38,24 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
         kitRow([
           const FrostedButton(onPressed: null, child: Text('Review transfer')),
           const FrostedButton.glass(onPressed: null, child: Text('Cancel')),
+          const FrostedButton.quiet(onPressed: null, child: Text('Not now')),
           const FrostedButton.glass(
             size: FrostedButtonSize.small,
             onPressed: null,
             child: Text('Edit'),
           ),
         ]),
+      ],
+    ),
+    kitSection(
+      'Quiet, beside the main act: its pane forms under a pointer or the keyboard',
+      children: [
+        FrostedButtonRow(
+          children: [
+            FrostedButton.quiet(onPressed: () {}, child: Text('Not now')),
+            FrostedButton(onPressed: () {}, child: Text('Turn on')),
+          ],
+        ),
       ],
     ),
     kitSection(

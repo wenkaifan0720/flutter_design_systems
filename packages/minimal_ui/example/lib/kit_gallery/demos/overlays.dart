@@ -7,6 +7,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
+import 'tour.dart';
 
 Widget _details(BuildContext context) {
   final t = context.minimalTheme;
@@ -140,6 +141,7 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection('Panel', children: const [_PanelOverPage()]),
+    kitSection('Tour', children: const [KitTourDemo()]),
     kitSection(
       'Popover',
       children: [

@@ -100,5 +100,34 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    const KitSection(
+      title: 'Accordion',
+      note:
+          'One cut panel, a rule between sections; one open at a time. It '
+          'switches open, it does not slide.',
+      children: [
+        CyberdeckAccordion<String>(
+          multiple: false,
+          initiallyExpanded: {'meta'},
+          children: [
+            CyberdeckDisclosure(
+              value: 'meta',
+              title: Text('Metadata'),
+              child: Text('ISBN 978-0-441-47812-5, 271 pages.'),
+            ),
+            CyberdeckDisclosure(
+              value: 'loans',
+              title: Text('Loans'),
+              child: Text('Two out, one due Friday.'),
+            ),
+            CyberdeckDisclosure(
+              value: 'notes',
+              title: Text('Notes'),
+              child: Text('Read again in winter.'),
+            ),
+          ],
+        ),
+      ],
+    ),
   ],
 );

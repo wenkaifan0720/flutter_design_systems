@@ -16,7 +16,6 @@ import '../localizations.dart';
 import '../primitives/box.dart';
 import '../primitives/words.dart';
 import '../primitives/control.dart';
-import '../primitives/spring.dart';
 import '../primitives/style_slots.dart';
 import '../primitives/pointer.dart';
 import '../style.dart';
@@ -71,7 +70,11 @@ class _Rule extends StatelessWidget {
 /// A part that opens to show more: `▸ title` (`title ◂` right to left),
 /// pressed `▾ title` with
 /// [child] revealed under it from its top line, a short reveal with no
-/// bounce (none under Reduce Motion).
+/// bounce (none under Reduce Motion). A screen reader hears it expanded or
+/// not, and the open [child] as a region named by the title. In a
+/// [TermAccordion] its [value] makes it one of the accordion's sections.
+///
+/// Built on ui_core's RawDisclosure.
 ///
 /// ```dart
 /// TermDisclosure(title: Text('environment'), child: Text('NODE_ENV=production'))
@@ -85,6 +88,8 @@ class TermDisclosure extends StatefulWidget {
     this.initiallyExpanded = false,
     this.onExpansionChanged,
     this.style,
+    this.value,
+    this.headingLevel,
   });
 
   /// Its title.
@@ -106,24 +111,30 @@ class TermDisclosure extends StatefulWidget {
   /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
+  /// Which section of a [TermAccordion] it is: the accordion keeps its open
+  /// state by this value. Null: it keeps its own, and still joins the
+  /// accordion's arrow keys.
+  final Object? value;
+
+  /// The title's level as a heading (1 to 6), as the page's outline places
+  /// it; a [TermAccordion]'s sections take the accordion's. Given, or in an
+  /// accordion, a screen reader hears the title as a heading too.
+  final int? headingLevel;
+
   @override
   State<TermDisclosure> createState() => _TermDisclosureState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<Widget>('title', title));
+    properties
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _TermDisclosureState extends State<TermDisclosure> {
-  late bool _open = widget.initiallyExpanded;
-
-  void _toggle() {
-    setState(() => _open = !_open);
-    widget.onExpansionChanged?.call(_open);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
@@ -132,57 +143,82 @@ class _TermDisclosureState extends State<TermDisclosure> {
       widget.style,
       theme.components.disclosure,
     ], const {});
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TermTapTarget(
-          size: rest.tapTargetSize,
-          child: RawButton(
-            onPressed: _toggle,
-            expanded: _open,
-            semanticLabel: termTextOf(widget.title),
-            excludeSemantics: true,
-            mouseCursor: termMouseCursor([
+    final section = _TermAccordionScope.maybeOf(context);
+    final words = termTextOf(widget.title);
+    final reveal = context.termTheme.motion.reveal;
+    return RawDisclosure(
+      value: widget.value,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      heading: section != null || widget.headingLevel != null,
+      headingLevel: widget.headingLevel ?? section?.headingLevel,
+      regionLabel: words,
+      // The reveal's spring, as a menu opens under its field.
+      motion: RawMotion.spring(
+        dampingRatio: reveal.dampingRatio,
+        stiffness: reveal.stiffness,
+      ),
+      headerBuilder: (context, details) => TermTapTarget(
+        size: rest.tapTargetSize,
+        child: RawButton(
+          onPressed: details.toggle,
+          semanticLabel: words,
+          excludeSemantics: true,
+          mouseCursor: termMouseCursor([
+            widget.style,
+            theme.components.disclosure,
+          ]),
+          builder: (context, states, _) {
+            final own = RawStyleOf([
               widget.style,
-              TermTheme.of(context).components.disclosure,
-            ]),
-            builder: (context, states, _) {
-              final own = RawStyleOf([
-                widget.style,
-                theme.components.disclosure,
-              ], states);
-              final pressed = states.contains(WidgetState.pressed);
-              final ink = own.foregroundColor ?? theme.foreground;
-              // A press: the title in inverse video. The keyboard's focus:
-              // the cursor behind it, half a cell past it each side.
-              return TermStateSprings(
-                pressed: pressed,
-                focused: states.contains(WidgetState.focused) && !pressed,
-                // The title's line: a line tall, or the app's size.
-                builder: (context, press, focus) => SizedBox(
-                  height: termControlSize(own, Size(0, grid.lineHeight)).height,
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: grid.cols(2),
-                        // Closed, it points along the line; open, down at
-                        // what it shows.
-                        child: Text(
-                          _open
-                              ? context.termGlyphs.expanded
-                              : Directionality.of(context) == TextDirection.rtl
-                              ? context.termGlyphs.collapsedRtl
-                              : context.termGlyphs.collapsed,
-                          style: theme.textStyle
-                              .merge(rest.textStyle)
-                              .copyWith(color: own.sideColor ?? theme.accent),
-                        ),
+              theme.components.disclosure,
+            ], states);
+            final pressed = states.contains(WidgetState.pressed);
+            final ink = own.foregroundColor ?? theme.foreground;
+            final open = details.isExpanded;
+            // A press: the title in inverse video. The keyboard's focus:
+            // the cursor behind it, half a cell past it each side.
+            return TermStateSprings(
+              pressed: pressed,
+              focused: states.contains(WidgetState.focused) && !pressed,
+              // The title's line: a line tall, or the app's size.
+              // A title longer than the line wraps under itself, the marker
+              // on its first line.
+              builder: (context, press, focus) => ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: termControlSize(
+                    own,
+                    Size(0, grid.lineHeight),
+                  ).height,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: grid.cols(2),
+                      // Closed, it points along the line; open, down at
+                      // what it shows.
+                      child: Text(
+                        open
+                            ? context.termGlyphs.expanded
+                            : Directionality.of(context) == TextDirection.rtl
+                            ? context.termGlyphs.collapsedRtl
+                            : context.termGlyphs.collapsed,
+                        style: theme.textStyle
+                            .merge(rest.textStyle)
+                            .copyWith(color: own.sideColor ?? theme.accent),
                       ),
-                      TermCursorSpan(
+                    ),
+                    Flexible(
+                      child: TermCursorSpan(
                         focus: focus,
-                        child: ColoredBox(
-                          color: pressed ? ink : _clear,
+                        // A press: the title in inverse video, the block
+                        // as wide as the cursor's, half a cell past it each
+                        // side.
+                        child: CustomPaint(
+                          painter: pressed
+                              ? _TermPressBlock(ink, grid.cellWidth * .5)
+                              : null,
                           child: termLabel(
                             context,
                             widget.title,
@@ -208,38 +244,152 @@ class _TermDisclosureState extends State<TermDisclosure> {
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              );
-            },
-          ),
-        ),
-        TermSpring(
-          target: _open ? 1 : 0,
-          token: context.termTheme.motion.reveal,
-          spatial: true,
-          child: Padding(
-            padding:
-                rest.padding(Directionality.of(context)) ??
-                EdgeInsetsDirectional.only(start: grid.cols(2)),
-            child: widget.child,
-          ),
-          builder: (context, t, child) {
-            final v = t >= 0.995 ? 1.0 : t.clamp(0.0, 1.0);
-            if (v <= 0.005) return const SizedBox.shrink();
-            return ClipRect(
-              child: Align(
-                alignment: AlignmentDirectional.topStart,
-                heightFactor: v,
-                child: child,
               ),
             );
           },
         ),
-      ],
+      ),
+      bodyBuilder: (context, details) => AnimatedBuilder(
+        animation: details.animation,
+        child: Padding(
+          padding:
+              rest.padding(Directionality.of(context)) ??
+              EdgeInsetsDirectional.only(start: grid.cols(2)),
+          child: widget.child,
+        ),
+        builder: (context, child) {
+          final t = details.animation.value;
+          final v = t >= 0.995 ? 1.0 : t.clamp(0.0, 1.0);
+          if (v <= 0.005) return const SizedBox.shrink();
+          return ClipRect(
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              heightFactor: v,
+              child: child,
+            ),
+          );
+        },
+      ),
     );
   }
+}
+
+/// Disclosures one under another, as a program's help prints its sections:
+/// `▸ Delivery times`, `▾ Returns` and what it says. Several may be open
+/// at once ([multiple], the default) or one ([multiple] false), the open one
+/// shutting on its own press unless [collapsible] is false.
+///
+/// Give each [TermDisclosure] a `value`: the accordion keeps which are
+/// open, from [initiallyExpanded], or the page does with [expanded] and
+/// [onExpansionChanged]. Each title is a tab stop; with one focused, Up and
+/// Down move to the previous and next title, Home and End to the first and
+/// last, wrapping at the ends. A screen reader hears each title as a
+/// heading (at [headingLevel]), expanded or collapsed. Built on ui_core's
+/// RawAccordion.
+///
+/// ```dart
+/// TermAccordion<String>(multiple: false, children: const [TermDisclosure(value: 'env', title: Text('environment'), child: Text('NODE_ENV=production')), TermDisclosure(value: 'logs', title: Text('logs'), child: Text('3 warnings'))])
+/// ```
+class TermAccordion<T> extends StatelessWidget {
+  /// An accordion of [children], usually [TermDisclosure]s.
+  const TermAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.headingLevel,
+  });
+
+  /// The sections, top to bottom.
+  final List<Widget> children;
+
+  /// The values of the open sections, when the page holds them; null keeps
+  /// them here, from [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open on first build, when the page does not hold them.
+  final Set<T> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or shuts one.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true.
+  final bool multiple;
+
+  /// Whether the open section of a one-open accordion ([multiple] false)
+  /// shuts on its own press. Defaults to true.
+  final bool collapsible;
+
+  /// The sections' level as headings, 1 to 6; a disclosure's own
+  /// `headingLevel` wins.
+  final int? headingLevel;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _TermAccordionScope(
+      headingLevel: headingLevel,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'not collapsible',
+        ),
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
+  }
+}
+
+// Tells a TermDisclosure it is a section of a TermAccordion: a heading, at
+// the accordion's level.
+class _TermAccordionScope extends InheritedWidget {
+  const _TermAccordionScope({required this.headingLevel, required super.child});
+
+  final int? headingLevel;
+
+  static _TermAccordionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TermAccordionScope>();
+
+  @override
+  bool updateShouldNotify(_TermAccordionScope old) =>
+      headingLevel != old.headingLevel;
 }
 
 /// A column of a [TermTable].
@@ -2264,4 +2414,23 @@ class TermDescriptionList extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The inverse-video block behind a pressed title: [reach] past its words on
+/// each side, as the keyboard's cursor stands.
+class _TermPressBlock extends CustomPainter {
+  const _TermPressBlock(this.color, this.reach);
+
+  final Color color;
+  final double reach;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Rect.fromLTRB(-reach, 0, size.width + reach, size.height),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_TermPressBlock old) =>
+      old.color != color || old.reach != reach;
 }

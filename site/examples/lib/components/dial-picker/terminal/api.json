@@ -1,0 +1,14 @@
+{
+  "widget": "TermDialPicker",
+  "parameters": {
+    "value": "The temperature: 21.",
+    "onChanged": "Called as a press, a drag or a key moves it.",
+    "min, max": "The dial's ends: 10 and 30 °C.",
+    "step": "The step it snaps to: half a degree.",
+    "pageStep": "The step of Page Up and Page Down.",
+    "label": "Its name, under the value: Thermostat.",
+    "valueFormat": "How the value is written: suffix ' °C', one decimal.",
+    "size": "The dial's width.",
+    "dial": "A value picked on a ring of braille dots drawn in the screen's cells, dim on the track and lit up to the value, the picked cell in inverse video and the reading in brackets in the middle, in inverse video while the keyboard's focus is on it. It grows with the text, as the cells do."
+  }
+}

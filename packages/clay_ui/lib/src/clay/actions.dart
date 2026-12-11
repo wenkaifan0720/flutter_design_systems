@@ -29,6 +29,7 @@ class ClayButtonGroupItem {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.selected,
   });
 
   /// What the key says; with [ClayButtonGroup.iconsOnly], what a screen
@@ -41,13 +42,25 @@ class ClayButtonGroupItem {
   /// The key's glyph, before its text: an [Icon] or any widget, drawn at
   /// the key's icon size in its text colour.
   final Widget? icon;
+
+  /// Whether the key latches: on (true) it stays pressed into the slab, as
+  /// a key held down, and a screen reader hears it selected; off (false) it
+  /// stands at rest. Null: a plain key.
+  final bool? selected;
 }
 
 /// Keys moulded side by side in one slab of clay, a groove between each: a
 /// toolbar. A key pressed dents its own part of the slab.
 ///
 /// The slab stands a control's height, so a group sits level with the
-/// fields and keys beside it.
+/// fields and keys beside it. Keys too wide for their row scroll along the
+/// slab.
+///
+/// The slab is one Tab stop: Tab enters on the key last used, else the
+/// first, and the next Tab leaves. Left and Right move between the keys,
+/// round the ends, mirrored right to left; Home and End go to the first and
+/// the last; keys that are off are passed over. It is one toolbar to a
+/// screen reader, named by [semanticLabel].
 ///
 /// ```dart
 /// ClayButtonGroup(items: [ClayButtonGroupItem(label: const Text('Copy'), onPressed: () {}), ClayButtonGroupItem(label: const Text('Share'), onPressed: () {})])
@@ -58,11 +71,15 @@ class ClayButtonGroup extends StatelessWidget {
     super.key,
     required this.items,
     this.iconsOnly = false,
+    this.semanticLabel,
     this.style,
   });
 
   /// The keys, in order.
   final List<ClayButtonGroupItem> items;
+
+  /// What a screen reader calls the toolbar.
+  final String? semanticLabel;
 
   /// Whether the keys show their glyphs only (each item needs an icon).
   final bool iconsOnly;
@@ -96,9 +113,8 @@ class ClayButtonGroup extends StatelessWidget {
       slab,
       const EdgeInsets.all(_inset),
     );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
+    return RawToolbar(
+      semanticLabel: semanticLabel,
       child: ConstrainedBox(
         constraints: layered.boxOf(
           BoxConstraints.tightFor(height: theme.controlHeight),
@@ -122,6 +138,7 @@ class ClayButtonGroup extends StatelessWidget {
                       label: item.label,
                       icon: item.icon,
                       onPressed: item.onPressed,
+                      selected: item.selected,
                       iconOnly: iconsOnly && item.icon != null,
                       radius: dent.radius,
                       shape: dent.shape,
@@ -143,7 +160,8 @@ class ClayButtonGroup extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('iconsOnly', value: iconsOnly, ifTrue: 'icons only'));
+      ..add(FlagProperty('iconsOnly', value: iconsOnly, ifTrue: 'icons only'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -207,6 +225,7 @@ class _DentKey extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onPressed,
+    required this.selected,
     required this.iconOnly,
     required this.radius,
     required this.shape,
@@ -217,6 +236,7 @@ class _DentKey extends StatelessWidget {
   final Widget label;
   final Widget? icon;
   final VoidCallback? onPressed;
+  final bool? selected;
   final bool iconOnly;
 
   // The dent's corners: the slab's less its inset (family rule 8).
@@ -231,9 +251,16 @@ class _DentKey extends StatelessWidget {
     final c = theme.colors;
     return RawButton(
       onPressed: onPressed,
+      selected: selected ?? false,
+      semanticSelected: selected,
       semanticLabel: iconOnly ? clayTextOf(label) : null,
-      builder: (context, states, _) {
-        final layered = RawStyleOf([style, themeStyle], states);
+      builder: (context, pressStates, _) {
+        // A latched key stays pressed into the slab.
+        final states = {
+          ...pressStates,
+          if (pressStates.contains(WidgetState.selected)) WidgetState.pressed,
+        };
+        final layered = RawStyleOf([style, themeStyle], pressStates);
         final disabled = states.contains(WidgetState.disabled);
         final words =
             layered.foregroundColor ?? (disabled ? c.textDisabled : c.text);

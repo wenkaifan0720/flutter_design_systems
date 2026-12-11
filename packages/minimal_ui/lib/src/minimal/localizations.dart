@@ -237,6 +237,11 @@ abstract class MinimalLocalizations {
   String get sort => 'sort';
 
   /// A stat's change as a screen reader says it: "up 12%", "down 3".
+  @Deprecated(
+    "MinimalStat says its change in ui_core's words: "
+    'RawWidgetsLocalizations.statIncreaseLabel and statDecreaseLabel. '
+    'Deprecated in 5.2.0.',
+  )
   String trend(String change, {required bool up}) =>
       '${up ? 'up' : 'down'} $change';
 
@@ -471,6 +476,26 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
 
   /// The strings every look shares, in the app's language.
   final RawWidgetsLocalizations shared;
+
+  // A contribution grid's words live here, not on [MinimalLocalizations]:
+  // an app translates them as every Minimal word, by extending this class.
+  // MinimalHeatmap reads them from the app's words when they extend it and
+  // in English otherwise.
+
+  /// A contribution grid's week, said with a picked day ([MinimalHeatmap]):
+  /// `Week 3`, counted from the oldest.
+  String heatmapWeek(int week) => 'Week $week';
+
+  /// A contribution grid's length, said after its record: `4 weeks`.
+  String heatmapWeeks(int weeks) => weeks == 1 ? '1 week' : '$weeks weeks';
+
+  /// A contribution grid's day level, said with a picked day
+  /// ([MinimalHeatmap]): 0 `Not kept`, 1 `Partly kept`, 2 `Kept`.
+  String heatmapLevel(int level) => switch (level) {
+    <= 0 => 'Not kept',
+    1 => 'Partly kept',
+    _ => 'Kept',
+  };
 
   @override
   String monthYear(DateTime month) => shared.formatMonthYear(month);
