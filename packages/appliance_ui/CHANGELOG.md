@@ -4,6 +4,15 @@
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the rows, round the ends, Home and End to the first and the last;
   each row is a heading to a screen reader.
+- New `ApplianceRulerPicker`, `ApplianceDialPicker` and `ApplianceDateTimePicker` on ui_core 3.5.0's
+  `RawRulerPicker`, `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler is a radio's tuning scale:
+  ticks sliding in a moulded well under a signal-coloured needle, the value in the title's figures over it; a fling
+  settles on a step. The dial is a thermostat's: the slider's slot bent round, lit to a round moulded cap whose index
+  line points at the middle and lights under the keyboard's focus. Both are sliders to a screen reader and step with
+  the arrows, Page Up and Page Down, Home and End; inside a field in error they take the danger colour. The date-time
+  picker types a day and a time in the text field's well (the time moves under the day where both do not fit); its key
+  opens the month, an Enter time well, Cancel and OK on a plate, or a sheet on a phone as the date picker's does: OK,
+  or Enter in the time, commits both at once; Escape drops them.
 - New `ApplianceCheckboxGroup<T>`: a check per option under one label, each row a latching key beside its words, the
   help or the error beside the fault lamp. `selectAllLabel` adds a key over the options, a dash while only some are
   down. In error each key's rim turns the danger red and says it is invalid.
