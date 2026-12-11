@@ -123,7 +123,10 @@ class CivicCarousel extends StatelessWidget {
       so,
       RawCarousel(
         itemCount: itemCount,
-        itemBuilder: itemBuilder,
+        // Each slide built in its own context under the slides' theme, so it
+        // follows the theme as the keyboard comes and goes.
+        itemBuilder: (context, index) =>
+            Builder(builder: (context) => itemBuilder(context, index)),
         initialPage: initialPage,
         viewportFraction: viewportFraction,
         onPageChanged: onPageChanged,

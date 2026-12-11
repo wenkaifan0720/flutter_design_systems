@@ -299,7 +299,7 @@ void main() {
 
     testWidgets('the keyboard on the slides turns their ground yellow and '
         'keeps the page', (tester) async {
-      final grounds = <Color>[];
+      Color? ground;
       await _app(
         tester,
         SizedBox(
@@ -309,25 +309,32 @@ void main() {
             itemCount: 3,
             height: 120,
             itemBuilder: (context, i) {
-              grounds.add(context.civicTheme.surface);
+              ground = context.civicTheme.surface;
               return Text('Zone ${'ABC'[i]}');
             },
           ),
         ),
       );
       final t = CivicThemeData.light();
+      bool onSlides() =>
+          FocusManager.instance.primaryFocus?.debugLabel ==
+          'RawCarousel slides';
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(find.text('2 of 3'), findsOneWidget);
-      expect(grounds.last, t.surface);
-      // Tab until the keyboard is on the slides.
-      for (var i = 0; i < 6 && grounds.last != t.focus; i++) {
+      expect(ground, t.surface);
+      for (var i = 0; i < 6 && !onSlides(); i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
       }
-      expect(grounds.last, t.focus, reason: 'the slides stand in yellow');
+      expect(onSlides(), isTrue, reason: 'the keyboard reaches the slides');
+      expect(ground, t.focus, reason: 'the slides stand in yellow');
       expect(find.text('2 of 3'), findsOneWidget, reason: 'same page');
       expect(find.text('Zone B').hitTestable(), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(onSlides(), isFalse);
+      expect(ground, t.surface, reason: 'the yellow goes with the keyboard');
     });
   });
 
