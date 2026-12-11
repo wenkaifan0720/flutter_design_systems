@@ -715,47 +715,62 @@ class _FrostedMultiSelectState<T extends Object>
         tagBuilder: (context, value, tag) {
           final name = widget.displayStringForOption(value);
           final type = t.textTheme.labelLarge;
-          final chip = FrostedGlass(
-            material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(
-              t.corner(RawCorner.small, FrostedCorners.r10),
-            ),
-            color: tag.focused ? t.colorScheme.accentSubtle : t.glass.fillHigh,
-            ring: tag.focused ? t.colorScheme.accent : t.glass.edge,
-            padding: const EdgeInsetsDirectional.only(start: FrostedSpacing.s10)
-                .resolve(Directionality.of(context)),
-            // Large text grows the tag by its words' extra line: held
-            // to its 28 remover, at 200% the words stood out of the
-            // glass above and below.
-            child: SizedBox(
-              height: frostedGrownHeight(context, 28, type),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(name, style: type.c(t.colorScheme.textPrimary)),
-                  // Its node spans the tag's lane, as its tap does.
-                  FrostedLaneKey(
-                    child: FrostedPressable(
-                      onPressed: tag.onDeleted,
-                      semanticLabel: '${words.remove} $name',
-                      radius: t.corner(RawCorner.small, FrostedCorners.r10),
-                      builder: (context, states, _) => SizedBox(
-                        width: 28,
-                        height: 28,
-                        child: FrostedGlyph(
-                          RawGlyph.close,
-                          size: 14,
-                          color: states.contains(WidgetState.hovered)
-                              ? t.colorScheme.textPrimary
-                              : t.colorScheme.textTertiary,
+          final chip = // The tag the keys hold is a small pane: its frost clears and its
+              // rim catches a little more light, as every part's does.
+              FrostedCleared(
+                level: tag.focused ? 1 : 0,
+                lit: tag.focused ? 1 : 0,
+                outline: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    t.corner(RawCorner.small, FrostedCorners.r10),
+                  ),
+                ),
+                child: FrostedGlass(
+                  material: FrostedMaterial.paint,
+                  radius: BorderRadius.circular(
+                    t.corner(RawCorner.small, FrostedCorners.r10),
+                  ),
+                  color: t.glass.fillHigh,
+                  ring: t.glass.edge,
+                  padding: const EdgeInsetsDirectional.only(
+                    start: FrostedSpacing.s10,
+                  ).resolve(Directionality.of(context)),
+                  // Large text grows the tag by its words' extra line: held
+                  // to its 28 remover, at 200% the words stood out of the
+                  // glass above and below.
+                  child: SizedBox(
+                    height: frostedGrownHeight(context, 28, type),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(name, style: type.c(t.colorScheme.textPrimary)),
+                        // Its node spans the tag's lane, as its tap does.
+                        FrostedLaneKey(
+                          child: FrostedPressable(
+                            onPressed: tag.onDeleted,
+                            semanticLabel: '${words.remove} $name',
+                            radius: t.corner(
+                              RawCorner.small,
+                              FrostedCorners.r10,
+                            ),
+                            builder: (context, states, _) => SizedBox(
+                              width: 28,
+                              height: 28,
+                              child: FrostedGlyph(
+                                RawGlyph.close,
+                                size: 14,
+                                color: states.contains(WidgetState.hovered)
+                                    ? t.colorScheme.textPrimary
+                                    : t.colorScheme.textTertiary,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          );
+                ),
+              );
           return FrostedTargetLane(child: chip);
         },
         optionBuilder: (context, option, states) => FrostedPanelRow(

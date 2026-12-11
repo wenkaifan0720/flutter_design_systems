@@ -395,8 +395,8 @@ class _Link extends StatelessWidget {
       radius: h / 2,
       child: SizedBox(
         height: h,
-        // The page shown stands on thicker, brighter glass raised off the
-        // bar's; the others are the bar's own glass. Both keep the same room,
+        // Under the page shown the bar's own glass is lit, level with it;
+        // the others are the bar's glass as it stands. Both keep the same room,
         // so a link's glyph and word stand still when it is chosen (one
         // leading keyline).
         child: selected

@@ -1,5 +1,12 @@
 ## 5.2.0
 
+- Focus draws no line: the focused part's frost clears and the rim its glass already has catches a little more white
+  light (by night at most about half white, never a hard white ring). A part with no rim of its own (a row, a link, a
+  crumb, a header cell) takes the clearing alone, and a white key by night no longer takes a dark line inside its rim.
+  The multi-select's highlighted tag clears like any pane instead of taking an outline in the accent.
+- The chosen segment, tab, toggle, navigation and sidebar item are the bar's own glass lit under the choice, level with
+  it: no rim, no light along its top, no shadow, where they were a second raised plate on the bar.
+- The ink act on a pane (a card, a dialog, a sheet, a bar) casts no shadow of its own; on the page it keeps it.
 - New `FrostedAccordion<T>`: disclosures on the glass they stand on, a hairline between each two, one or several open
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;

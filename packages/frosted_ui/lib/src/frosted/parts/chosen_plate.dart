@@ -5,13 +5,11 @@ import '../theme.dart';
 import 'css_shadow.dart';
 import 'face.dart';
 
-/// How Frosted says "chosen" (the chosen chip, segment, tab, sidebar link):
-/// the glass under the choice is thicker and brighter than the glass it
-/// stands on, raised off it. In light mode it is a near-white platter, in dark mode
-/// the night glass lit a few steps; its light runs along its top edge, its
-/// own glass edge holds it (the highlighted hairline in light mode, the night glass's rim
-/// in dark mode), and a soft lift stands under it. In light mode it draws no dark
-/// outline: the look raises the glass instead of drawing round it.
+/// How Frosted says "chosen" in a bar (the chosen segment, tab, toggle,
+/// navigation and sidebar item, a menu's checked row): the bar's own glass
+/// lit under the choice, level with it. In light mode a near-white wash, in
+/// dark mode the night glass lit a few steps. Not a second pane laid on the
+/// bar: no rim, no light along its top edge, no shadow under it.
 /// Plumbing of the components.
 class FrostedChosenPlate extends StatelessWidget {
   /// Creates a [FrostedChosenPlate].
@@ -20,13 +18,8 @@ class FrostedChosenPlate extends StatelessWidget {
     this.shape,
     this.padding = EdgeInsets.zero,
     this.child,
-    this.painted = false,
     super.key,
   });
-
-  /// Paint the plate, blurring nothing: on a solid band (the tab bar on
-  /// the media background), where no glass passes under it.
-  final bool painted;
 
   /// The plate's corners.
   final BorderRadius radius;
@@ -57,23 +50,20 @@ class FrostedChosenPlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
+    // Paint over the bar's glass, which already blurs what is behind it.
     return FrostedGlass(
-      material: painted ? FrostedMaterial.paint : FrostedMaterial.pane,
+      material: FrostedMaterial.paint,
       radius: radius,
       shape: shape,
       color: fillOf(t),
-      sheen: lightOf(t),
-      // By night the plate keeps the night glass's rim.
-      ring: t.isDark ? t.controlEdge : null,
       padding: padding,
-      shadows: shadowsOf(t),
       child: child,
     );
   }
 
-  /// What holds the plate off the glass under it: its own faint glass edge,
-  /// the raised step's shadow and a soft lift, thicker glass standing a
-  /// little further off.
+  /// What holds a chosen chip, a part of its own, off the glass under it:
+  /// its own faint glass edge, the raised step's shadow and a soft lift,
+  /// thicker glass standing a little further off. A bar's choice takes none.
   /// In light mode the lift is broad and faint, so the plate's foot never reads as
   /// a dark line on the glass it stands in.
   static List<BoxShadow> shadowsOf(FrostedThemeData t) => [
@@ -91,7 +81,6 @@ class FrostedChosenPlate extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<bool>('painted', painted))
       ..add(DiagnosticsProperty<BorderRadius>('radius', radius))
       ..add(DiagnosticsProperty<OutlinedBorder>('shape', shape))
       ..add(DiagnosticsProperty<EdgeInsets>('padding', padding));

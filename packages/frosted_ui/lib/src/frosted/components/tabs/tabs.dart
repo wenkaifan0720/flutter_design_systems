@@ -175,18 +175,13 @@ class _FrostedTabBarState extends State<FrostedTabBar>
             material: FrostedMaterial.paint,
             radius: BorderRadius.circular(corner),
             shape: cut,
-            // The chosen tab stands on the look's chosen plate: thicker,
-            // brighter glass raised off the row.
+            // The chosen tab is the row's own glass lit under it, level
+            // with the row: no rim, no shadow of its own.
             color: s.fill ?? (on ? FrostedChosenPlate.fillOf(t) : null),
             overlayColor: s.overlay,
             edge: edge,
             edges: edges,
-            sheen: on ? FrostedChosenPlate.lightOf(t) : null,
-            shadows: s.lift(
-              (on && s.side == null
-                  ? FrostedChosenPlate.shadowsOf(t)
-                  : const <BoxShadow>[]),
-            ),
+            shadows: s.lift(const <BoxShadow>[]),
             padding:
                 s.padding?.resolve(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(
