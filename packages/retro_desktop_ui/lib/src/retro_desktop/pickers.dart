@@ -8,7 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 
 import 'fields_more.dart' show RetroDesktopFormField;
-import 'parts/face.dart' show retroDesktopErrorEdge;
+import 'parts/face.dart'
+    show retroDesktopErrorEdge, retroDesktopFieldNote, retroDesktopSurface;
 
 import 'package:ui_core/ui_core.dart';
 
@@ -774,6 +775,372 @@ Future<DateTime?> showRetroDesktopDatePicker(
       );
     },
   );
+}
+
+/// A day and a time typed in one box, sunk as a text field's: the date's
+/// figures, then the clock's, the one the keys are on in the highlight, as a
+/// clock's spin box shows it. The calendar button at its end opens the date
+/// dialog with the time under the month; OK sets both at once, Cancel or
+/// Escape leaves the value as it was.
+///
+/// [onChanged] gets the moment once every figure is set, and null when one
+/// is cleared. [initialTime] is the time the dialog offers before one is set
+/// (null leaves it to be typed).
+///
+/// ```dart
+/// RetroDesktopDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class RetroDesktopDateTimePicker extends StatelessWidget {
+  /// Creates a date-time box showing [value].
+  const RetroDesktopDateTimePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.currentDate,
+    this.selectable,
+    this.alwaysUse24HourFormat,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The moment; null while a figure is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null when a figure is cleared.
+  /// Null: the box is disabled.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The time the dialog offers while [value] is null; null leaves it to be
+  /// typed.
+  final RawTimeOfDay? initialTime;
+
+  /// The box's name, drawn above it and spoken as its name.
+  final String? labelText;
+
+  /// Supporting text under the box; an error takes its place.
+  final String? helperText;
+
+  /// What is wrong, under the box after the warning sign, the box's edge
+  /// heavier.
+  final String? errorText;
+
+  /// Its spoken name when there is no [labelText].
+  final String? semanticLabel;
+
+  /// The day the dialog's month marks as today.
+  final DateTime? currentDate;
+
+  /// Which days can be chosen, beside the bounds; null for all.
+  final bool Function(DateTime day)? selectable;
+
+  /// Whether the clock runs to 24; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// Whether it takes the focus as it first shows, on its first figure.
+  final bool autofocus;
+
+  /// Overrides for the box, over [RetroDesktopThemeData.textFieldTheme].
+  final RetroDesktopStyle? style;
+
+  // The box a text field sinks, the figures in it; [trailing] at its end.
+  ({
+    RawDateFieldFrameBuilder frame,
+    RawDateLiteralBuilder literal,
+    RawDateSegmentBuilder segment,
+  })
+  _sunk(
+    BuildContext context, {
+    required bool enabled,
+    required Widget trailing,
+  }) {
+    final t = RetroDesktopTheme.of(context);
+    final c = t.colors;
+    // The look's own figures, as its date field's: tabular figures would
+    // turn its zeros slashed.
+    final body = t.textTheme.body;
+    final lineHeight =
+        MediaQuery.textScalerOf(context).scale(body.fontSize ?? 14) *
+        (body.height ?? 1.3);
+    final tall = RetroDesktopReach.padsAcross(context)
+        ? math.max(lineHeight + 12, RetroDesktopReach.least(context))
+        : lineHeight + 12;
+    final shape = t.shapes.styled(
+      t.textFieldTheme.shape?.resolve(const {}),
+      t.shapes.small,
+      radius: t.textFieldTheme.borderRadius?.resolve(const {}),
+      corners: t.textFieldTheme.corners?.resolve(const {}),
+      textDirection: Directionality.of(context),
+    );
+    return (
+      frame: (context, states, segments) {
+        final wrong =
+            errorText != null ||
+            states.contains(WidgetState.error) ||
+            RawInputDecorator.isErrorOf(context);
+        final face = retroDesktopSurface(
+          states: states,
+          sunken: true,
+          component: t.textFieldTheme.over(
+            RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
+          ),
+          style: style,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            RetroDesktopSpacing.s8,
+            RetroDesktopSpacing.s2,
+            RetroDesktopSpacing.s2,
+            RetroDesktopSpacing.s2,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: tall - 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: segments,
+                  ),
+                ),
+                const SizedBox(width: RetroDesktopSpacing.s6),
+                trailing,
+              ],
+            ),
+          ),
+        );
+        return Opacity(
+          opacity: enabled ? 1 : .5,
+          child: retroDesktopErrorEdge(t, shape, on: wrong, child: face),
+        );
+      },
+      literal: (context, literal) =>
+          Text(literal, style: body.copyWith(color: c.text)),
+      segment: (context, segment) {
+        final on = enabled && segment.states.contains(WidgetState.focused);
+        return ColoredBox(
+          color: on ? c.highlight : const Color(0x00000000),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 1),
+            child: Text(
+              segment.text,
+              style: body.copyWith(
+                color: on
+                    ? c.onHighlight
+                    : segment.isPlaceholder
+                    ? c.textTertiary
+                    : c.text,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _open(BuildContext context) async {
+    final words = RetroDesktopLocalizations.of(context);
+    final raw = RawWidgetsLocalizations.of(context);
+    final when = await showRetroDesktopDialog<DateTime>(
+      context,
+      builder: (context) {
+        final measures = _monthMeasures(context, null);
+        final month = 7 * measures.slot + measures.frame;
+        return RawDateTimePicker(
+          initialValue: value,
+          initialTime: initialTime,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          currentDate: currentDate,
+          selectable: selectable,
+          onCancel: () => Navigator.pop(context),
+          onCommit: (when) => Navigator.pop(context, when),
+          builder: (context, picker) {
+            final time = _sunk(
+              context,
+              enabled: true,
+              trailing: RetroDesktopGlyph(
+                RawGlyph.clock,
+                size: MediaQuery.textScalerOf(context).scale(15),
+                color: RetroDesktopTheme.of(context).colors.text,
+              ),
+            );
+            return RetroDesktopDialog(
+              title: Text(labelText ?? semanticLabel ?? words.chooseDate),
+              constraints: BoxConstraints(
+                maxWidth: month + 2 * RetroDesktopSpacing.s16,
+              ),
+              content: [
+                Center(
+                  child: SizedBox(
+                    width: month,
+                    child: RetroDesktopDatePicker(
+                      value: picker.calendar.selectedDate,
+                      firstDate: firstDate,
+                      lastDate: lastDate,
+                      today: currentDate,
+                      autofocus: true,
+                      onChanged: picker.calendar.select,
+                    ),
+                  ),
+                ),
+                Center(
+                  child: SizedBox(
+                    width: month,
+                    child: RawTimeField(
+                      value: picker.time,
+                      onChanged: picker.onTimeChanged,
+                      onEditingComplete: picker.commit,
+                      alwaysUse24HourFormat: alwaysUse24HourFormat,
+                      semanticLabel: raw.timePickerInputHelpText,
+                      frameBuilder: time.frame,
+                      literalBuilder: time.literal,
+                      segmentBuilder: time.segment,
+                    ),
+                  ),
+                ),
+              ],
+              actions: [
+                RetroDesktopButton(
+                  Text(raw.cancelButtonLabel),
+                  onPressed: picker.cancel,
+                ),
+                RetroDesktopButton(
+                  Text(raw.okButtonLabel),
+                  isDefaultAction: true,
+                  onPressed: picker.commit,
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    if (when != null) onChanged?.call(when);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = RetroDesktopTheme.of(context);
+    final enabled = onChanged != null;
+    final box = _sunk(
+      context,
+      enabled: enabled,
+      trailing: RetroDesktopIconButton(
+        RetroDesktopGlyph(
+          RawGlyph.calendar,
+          size: MediaQuery.textScalerOf(context).scale(15),
+          color: t.colors.text,
+        ),
+        semanticLabel: RawWidgetsLocalizations.of(context).datePickerHelpText,
+        size: RetroDesktopButtonSize.small,
+        onPressed: enabled ? () => _open(context) : null,
+      ),
+    );
+    final note = errorText ?? helperText;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The box speaks its name, so the line above it is drawn only.
+        if (labelText != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
+            child: ExcludeSemantics(
+              child: Text(labelText!, style: t.textTheme.body),
+            ),
+          ),
+        RawDateTimeField(
+          value: value,
+          onChanged: onChanged,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+          semanticLabel: labelText ?? semanticLabel,
+          autofocus: autofocus,
+          frameBuilder: box.frame,
+          literalBuilder: box.literal,
+          segmentBuilder: box.segment,
+          separatorBuilder: (context) =>
+              const SizedBox(width: RetroDesktopSpacing.s12),
+        ),
+        if (note != null)
+          Semantics(
+            liveRegion: errorText != null,
+            child: Padding(
+              padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+              child: retroDesktopFieldNote(
+                t,
+                Text(note),
+                error: errorText != null,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime)>.has(
+          'selectable',
+          selectable,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24-hour',
+          ifFalse: '12-hour',
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<RetroDesktopStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
+  }
 }
 
 /// A clock time without a date, timezone or dependency on Material's TimeOfDay.

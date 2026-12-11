@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawGauge;
+import 'package:ui_core/ui_core.dart' show RawDialPicker, RawGauge;
 
 import '../helpers/icon_slot.dart';
 
@@ -19,6 +19,8 @@ import '../theme.dart';
 import '../component_themes.dart';
 import '../styled.dart';
 import '../helpers/moulded.dart';
+import '../helpers/pointer_depth.dart' show neumorphicPaintHoverSwell;
+import '../helpers/relief.dart' show NeumorphicReliefDepth, neumorphicElevation;
 
 double _ang(double v, double lo, double hi) =>
     -135 + 270 * ((v - lo) / (hi - lo)).clamp(0.0, 1.0);
@@ -1568,16 +1570,65 @@ class _KnobPainter extends CustomPainter {
 
 /// A round knob, 76: a level you turn, on a scale of ticks that light as it goes.
 ///
+/// Without [onChanged] it shows a level. With it, it turns: a press or a drag
+/// points it at the pointer, the arrows step it (Page Up and Page Down a
+/// tenth, Home and End the ends), and a screen reader hears a slider. Focus
+/// lifts its cap, as a slider's thumb rises.
+///
 /// ```dart
 /// NeumorphicKnob(value: .38)
 /// ```
+///
+/// ```dart
+/// NeumorphicKnob(
+///   value: volume,
+///   semanticLabel: 'Volume',
+///   onChanged: (next) => setState(() => volume = next),
+/// )
+/// ```
 class NeumorphicKnob extends StatelessWidget {
   /// Creates a [NeumorphicKnob].
-  const NeumorphicKnob({super.key, this.style, required this.value})
-    : assert(value >= 0 && value <= 1);
+  const NeumorphicKnob({
+    super.key,
+    this.style,
+    required this.value,
+    this.onChanged,
+    this.divisions,
+    this.semanticLabel,
+    this.semanticFormatter,
+    this.onChangeStart,
+    this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
+  }) : assert(value >= 0 && value <= 1),
+       assert(divisions == null || divisions > 0);
 
   /// 0 to 1.
   final double value;
+
+  /// Called as it turns; null shows the level only.
+  final ValueChanged<double>? onChanged;
+
+  /// Its stops; null turns it in hundredths.
+  final int? divisions;
+
+  /// What a screen reader calls it.
+  final String? semanticLabel;
+
+  /// How a screen reader says a value; null: a percentage.
+  final String Function(double value)? semanticFormatter;
+
+  /// Called as a drag or a key starts turning it.
+  final ValueChanged<double>? onChangeStart;
+
+  /// Called as a drag ends, or after a key turned it.
+  final ValueChanged<double>? onChangeEnd;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
+
+  /// {@macro design.autofocus}
+  final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
   ///
@@ -1592,7 +1643,7 @@ class NeumorphicKnob extends StatelessWidget {
       t.dialStyle,
     ], NeumorphicStatesScope.of(context));
     final knob = neumorphicSizeOf(look, const Size.square(76));
-    return neumorphicOwnSize(
+    Widget face(double shown, Set<WidgetState> states) => neumorphicOwnSize(
       width: knob.width,
       height: knob.height,
       child: Directionality(
@@ -1601,10 +1652,40 @@ class NeumorphicKnob extends StatelessWidget {
           painter: _KnobPainter(
             c,
             NeumorphicFlatScope.of(context),
-            value.clamp(0, 1).toDouble(),
+            shown.clamp(0, 1).toDouble(),
           ),
+          foregroundPainter:
+              states.contains(WidgetState.focused) ||
+                  states.contains(WidgetState.hovered)
+              ? _KnobLift(
+                  c,
+                  neumorphicElevation(t, look),
+                  pointer: !states.contains(WidgetState.focused),
+                )
+              : null,
         ),
       ),
+    );
+    final onChanged = this.onChanged;
+    if (onChanged == null) return face(value, const {});
+    final divisions = this.divisions;
+    return RawDialPicker(
+      value: value,
+      onChanged: onChanged,
+      // A stepped knob stops on its divisions; a free one on hundredths.
+      step: divisions == null ? .01 : 1 / divisions,
+      max: 1,
+      pageStep: divisions == null ? .1 : null,
+      // It turns clockwise either way round, as the ticks light.
+      matchTextDirection: false,
+      tickCount: 10,
+      format: (v, _) => semanticFormatter?.call(v) ?? '${(v * 100).round()}%',
+      semanticLabel: semanticLabel,
+      onChangeStart: onChangeStart,
+      onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      builder: (context, dial) => face(dial.value, dial.states),
     );
   }
 
@@ -1614,8 +1695,72 @@ class NeumorphicKnob extends StatelessWidget {
     properties.add(
       DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
     );
-    properties.add(DoubleProperty('value', value));
+    properties
+      ..add(DoubleProperty('value', value))
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>>.has('onChanged', onChanged),
+      )
+      ..add(IntProperty('divisions', divisions, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double)>.has(
+          'semanticFormatter',
+          semanticFormatter,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>>.has(
+          'onChangeStart',
+          onChangeStart,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>>.has(
+          'onChangeEnd',
+          onChangeEnd,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
+}
+
+// The knob's cap rising: lifted for the keyboard's focus, a little swell under
+// the pointer, as a slider's thumb.
+class _KnobLift extends CustomPainter {
+  _KnobLift(this.c, this.elevation, {required this.pointer});
+  final NeumorphicColors c;
+  final NeumorphicReliefDepth elevation;
+  final bool pointer;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final cap = Path()
+      ..addOval(
+        Rect.fromCircle(center: s.center(Offset.zero), radius: s.width * .34),
+      );
+    if (pointer) {
+      neumorphicPaintHoverSwell(
+        canvas,
+        cap,
+        c,
+        reach: .6,
+        elevation: elevation,
+      );
+    } else {
+      neumorphicPaintFocusLift(canvas, cap, c, reach: .6, elevation: elevation);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_KnobLift o) =>
+      o.c != c || o.elevation != elevation || o.pointer != pointer;
 }
 
 /// A knob with its name and its figure beside it.

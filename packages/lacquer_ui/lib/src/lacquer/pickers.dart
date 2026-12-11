@@ -967,31 +967,23 @@ class LacquerTimeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = LacquerTheme.of(context);
-    final c = theme.colors;
+    final c = LacquerTheme.of(context).colors;
     final enabled = onChanged != null;
-    // The well grows as the figures' line grows at a large text size.
-    double lineAt(TextScaler scaler) {
-      final painter = TextPainter(
-        text: TextSpan(text: '0', style: theme.textTheme.body),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-      );
-      final line = painter.preferredLineHeight;
-      painter.dispose();
-      return line;
-    }
-
-    final grown = math.max(
-      0.0,
-      lineAt(MediaQuery.textScalerOf(context)) - lineAt(TextScaler.noScaling),
+    final well = _segmentWell(
+      context,
+      style: style,
+      enabled: enabled,
+      error: errorText != null,
+      trailing: (size) => Padding(
+        padding: const EdgeInsetsDirectional.only(end: LacquerSpacing.small),
+        child: lacquerGlyph(
+          context,
+          RawGlyph.clock,
+          size: size,
+          color: enabled ? c.textMuted : c.textDisabled,
+        ),
+      ),
     );
-    // The field's height: 48 (and the line's growth), or the style's size.
-    final height = lacquerConstraints(
-      RawStyleOf([style, theme.textFieldStyle], const {}),
-      minHeight: 48 + grown,
-    ).minHeight;
-    final plaque = height - 12;
     return LacquerField(
       labelText: labelText,
       helperText: helperText,
@@ -1003,149 +995,9 @@ class LacquerTimeField extends StatelessWidget {
         showSeconds: showSeconds,
         autofocus: autofocus,
         semanticLabel: labelText,
-        frameBuilder: (context, states, segments) {
-          final layered = RawStyleOf([style, theme.textFieldStyle], states);
-          final focused = states.contains(WidgetState.focused);
-          final hovered = states.contains(WidgetState.hovered);
-          // Its own error, or the error of a field round it.
-          final wrong =
-              errorText != null || RawInputDecorator.isErrorOf(context);
-          return LacquerSpringValue(
-            value: focused && enabled ? 1 : 0,
-            spring: LacquerMotion.of(context).focusSpring,
-            spatial: false,
-            builder: (context, f, _) => LacquerSpringValue(
-              value: hovered && enabled && !focused ? 1 : 0,
-              spring: LacquerMotion.of(context).hoverSpring,
-              spatial: false,
-              builder: (context, h, _) => lacquerTarget(
-                layered,
-                lacquerSized(
-                  layered,
-                  LacquerWell(
-                    focus: f,
-                    hover: h,
-                    error: wrong,
-                    enabled: enabled,
-                    fill: layered.backgroundColor,
-                    corners: layered.corners,
-                    shape: layered.shape,
-                    borderRadius: layered.borderRadius,
-                    side: lacquerStateSide(
-                      layered.at({...states, if (wrong) WidgetState.error}),
-                      theme,
-                    ),
-                    minHeight: height,
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          const EdgeInsets.symmetric(
-                            horizontal: LacquerSpacing.tight,
-                          ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: segments,
-                            ),
-                          ),
-                          const SizedBox(width: LacquerSpacing.small),
-                          lacquerGlyph(
-                            context,
-                            RawGlyph.clock,
-                            size: layered.iconSize ?? 18,
-                            color: enabled ? c.textMuted : c.textDisabled,
-                          ),
-                          const SizedBox(width: LacquerSpacing.small),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-        literalBuilder: (context, literal) => Text(
-          literal,
-          style: theme.textTheme.body.copyWith(color: c.textMuted),
-        ),
-        segmentBuilder: (context, segment) {
-          final focused = segment.states.contains(WidgetState.focused);
-          return MouseRegion(
-            cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: RawTapTargets.of(context).touch.width,
-              ),
-              child: SizedBox(
-                height: height,
-                child: Center(
-                  widthFactor: 1,
-                  child: SizedBox(
-                    height: plaque,
-                    child: LacquerSpringValue(
-                      value: focused ? 1 : 0,
-                      spring: LacquerMotion.of(context).toggleSpring,
-                      spatial: false,
-                      builder: (context, t, child) {
-                        final ink = !enabled
-                            ? c.textDisabled
-                            : Color.lerp(
-                                segment.isPlaceholder ? c.textMuted : c.text,
-                                c.onLacquer,
-                                t,
-                              )!;
-                        return CustomPaint(
-                          painter: LacquerPlatePainter(
-                            lacquerPlaque(
-                              theme,
-                              const LacquerStateValues(
-                                hover: 0,
-                                press: 0,
-                                focus: 0,
-                                select: 0,
-                              ),
-                              shape: lacquerShape(theme, RawCorner.extraSmall),
-                              foregroundColor: ink,
-                              chosen: t,
-                            ),
-                            Directionality.of(context),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: LacquerSpacing.small,
-                            ),
-                            child: Center(
-                              widthFactor: 1,
-                              child: Text(
-                                segment.text,
-                                style: theme.textTheme.body
-                                    .copyWith(
-                                      color: ink,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    )
-                                    .merge(
-                                      RawStyleOf([
-                                        style,
-                                        theme.textFieldStyle,
-                                      ], segment.states).textStyle,
-                                    ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+        frameBuilder: well.frame,
+        literalBuilder: well.literal,
+        segmentBuilder: well.segment,
       ),
     );
   }
@@ -1155,6 +1007,430 @@ class LacquerTimeField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(DiagnosticsProperty<LacquerTime>('value', value));
   }
+}
+
+/// A day and a time typed in one lacquer well, a calendar button at its
+/// end: the date's segments, then the time's, each on a plaque as the
+/// keys reach it. The button opens the calendar and the time in a lacquer
+/// panel; OK sets both at once, Cancel or Escape leaves the value as it was.
+///
+/// [onChanged] gets the moment once every segment holds a figure, and null
+/// when one is cleared. [initialTime] is the time the panel offers before
+/// one is set (null makes it typed).
+///
+/// ```dart
+/// LacquerDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class LacquerDateTimePicker extends StatelessWidget {
+  /// A date-time field at [value].
+  const LacquerDateTimePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.currentDate,
+    this.selectableDayPredicate,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The moment; null while a part is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null turns the field off.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The time the panel offers while [value] is null; null leaves it to be
+  /// typed.
+  final RawTimeOfDay? initialTime;
+
+  /// What it asks for, over it.
+  final String? labelText;
+
+  /// Help under it.
+  final String? helperText;
+
+  /// What is wrong, under it.
+  final String? errorText;
+
+  /// Its name for a screen reader when there is no [labelText].
+  final String? semanticLabel;
+
+  /// Today; null: the clock's.
+  final DateTime? currentDate;
+
+  /// Whether a day may be chosen; null: all between the bounds.
+  final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// {@macro design.autofocus}
+  final bool autofocus;
+
+  /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  final LacquerStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final enabled = onChanged != null;
+    final name = labelText ?? semanticLabel;
+    return LacquerField(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      child: RawPopover(
+        motion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
+        semanticLabel: name,
+        placement: _calendarPlacement,
+        anchorBuilder: (context, anchor) {
+          final well = _segmentWell(
+            context,
+            style: style,
+            enabled: enabled,
+            error: errorText != null,
+            trailing: (size) => LacquerIconButton(
+              onPressed: enabled ? anchor.toggle : null,
+              semanticLabel: words.datePickerHelpText,
+              selected: anchor.isOpen,
+              style: LacquerStyle(iconSize: WidgetStatePropertyAll(size)),
+              icon: lacquerGlyph(context, RawGlyph.calendar),
+            ),
+          );
+          return RawDateTimeField(
+            value: value,
+            onChanged: onChanged,
+            firstDate: firstDate,
+            lastDate: lastDate,
+            semanticLabel: name,
+            autofocus: autofocus,
+            frameBuilder: well.frame,
+            literalBuilder: well.literal,
+            segmentBuilder: well.segment,
+            separatorBuilder: (context) =>
+                const SizedBox(width: LacquerSpacing.small),
+          );
+        },
+        overlayBuilder: (context, info) => _calendarPanel(
+          info,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: RawDateTimePicker(
+              initialValue: value,
+              initialTime: initialTime,
+              firstDate: firstDate,
+              lastDate: lastDate,
+              currentDate: currentDate,
+              selectable: selectableDayPredicate,
+              onCancel: info.close,
+              onCommit: (when) {
+                info.close();
+                onChanged?.call(when);
+              },
+              builder: (context, picker) {
+                final time = _segmentWell(
+                  context,
+                  style: style,
+                  enabled: true,
+                  error: false,
+                  trailing: (size) => Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: LacquerSpacing.small,
+                    ),
+                    child: lacquerGlyph(
+                      context,
+                      RawGlyph.clock,
+                      size: size,
+                      color: LacquerTheme.of(context).colors.textMuted,
+                    ),
+                  ),
+                );
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    LacquerCalendar(
+                      firstDate: firstDate,
+                      lastDate: lastDate,
+                      selectedDate: picker.calendar.selectedDate,
+                      currentDate: currentDate,
+                      selectableDayPredicate: selectableDayPredicate,
+                      autofocus: true,
+                      onDateChanged: picker.calendar.select,
+                    ),
+                    const SizedBox(height: LacquerSpacing.small),
+                    RawTimeField(
+                      value: picker.time,
+                      onChanged: picker.onTimeChanged,
+                      onEditingComplete: picker.commit,
+                      semanticLabel: words.timePickerInputHelpText,
+                      frameBuilder: time.frame,
+                      literalBuilder: time.literal,
+                      segmentBuilder: time.segment,
+                    ),
+                    const SizedBox(height: LacquerSpacing.medium),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: LacquerSpacing.small,
+                      runSpacing: LacquerSpacing.small,
+                      children: [
+                        LacquerButton(
+                          onPressed: picker.cancel,
+                          child: Text(words.cancelButtonLabel),
+                        ),
+                        LacquerButton.primary(
+                          onPressed: picker.commit,
+                          child: Text(words.okButtonLabel),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime)>.has(
+          'selectableDayPredicate',
+          selectableDayPredicate,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// The well a time is typed in, or a day and a time: each segment on a
+// lacquer plaque, [trailing] at its end (the clock's glyph; the calendar's
+// button). It grows as the figures' line grows at a large text size.
+({
+  RawDateFieldFrameBuilder frame,
+  RawDateLiteralBuilder literal,
+  RawDateSegmentBuilder segment,
+})
+_segmentWell(
+  BuildContext context, {
+  required LacquerStyle? style,
+  required bool enabled,
+  required bool error,
+  required Widget Function(double iconSize) trailing,
+}) {
+  final theme = LacquerTheme.of(context);
+  final c = theme.colors;
+  // The well grows as the figures' line grows at a large text size.
+  double lineAt(TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: '0', style: theme.textTheme.body),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    );
+    final line = painter.preferredLineHeight;
+    painter.dispose();
+    return line;
+  }
+
+  final grown = math.max(
+    0.0,
+    lineAt(MediaQuery.textScalerOf(context)) - lineAt(TextScaler.noScaling),
+  );
+  // The field's height: 48 (and the line's growth), or the style's size.
+  final height = lacquerConstraints(
+    RawStyleOf([style, theme.textFieldStyle], const {}),
+    minHeight: 48 + grown,
+  ).minHeight;
+  final plaque = height - 12;
+  return (
+    frame: (context, states, segments) {
+      final layered = RawStyleOf([style, theme.textFieldStyle], states);
+      final focused = states.contains(WidgetState.focused);
+      final hovered = states.contains(WidgetState.hovered);
+      // Its own error, a day out of range, or the error of a field
+      // round it.
+      final wrong =
+          error ||
+          states.contains(WidgetState.error) ||
+          RawInputDecorator.isErrorOf(context);
+      return LacquerSpringValue(
+        value: focused && enabled ? 1 : 0,
+        spring: LacquerMotion.of(context).focusSpring,
+        spatial: false,
+        builder: (context, f, _) => LacquerSpringValue(
+          value: hovered && enabled && !focused ? 1 : 0,
+          spring: LacquerMotion.of(context).hoverSpring,
+          spatial: false,
+          builder: (context, h, _) => lacquerTarget(
+            layered,
+            lacquerSized(
+              layered,
+              LacquerWell(
+                focus: f,
+                hover: h,
+                error: wrong,
+                enabled: enabled,
+                fill: layered.backgroundColor,
+                corners: layered.corners,
+                shape: layered.shape,
+                borderRadius: layered.borderRadius,
+                side: lacquerStateSide(
+                  layered.at({...states, if (wrong) WidgetState.error}),
+                  theme,
+                ),
+                minHeight: height,
+                child: Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: LacquerSpacing.tight,
+                      ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: segments,
+                        ),
+                      ),
+                      const SizedBox(width: LacquerSpacing.small),
+                      trailing(layered.iconSize ?? 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+    literal: (context, literal) =>
+        Text(literal, style: theme.textTheme.body.copyWith(color: c.textMuted)),
+    segment: (context, segment) {
+      final focused = segment.states.contains(WidgetState.focused);
+      return MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: RawTapTargets.of(context).touch.width,
+          ),
+          child: SizedBox(
+            height: height,
+            child: Center(
+              widthFactor: 1,
+              child: SizedBox(
+                height: plaque,
+                child: LacquerSpringValue(
+                  value: focused ? 1 : 0,
+                  spring: LacquerMotion.of(context).toggleSpring,
+                  spatial: false,
+                  builder: (context, t, child) {
+                    final ink = !enabled
+                        ? c.textDisabled
+                        : Color.lerp(
+                            segment.isPlaceholder ? c.textMuted : c.text,
+                            c.onLacquer,
+                            t,
+                          )!;
+                    return CustomPaint(
+                      painter: LacquerPlatePainter(
+                        lacquerPlaque(
+                          theme,
+                          const LacquerStateValues(
+                            hover: 0,
+                            press: 0,
+                            focus: 0,
+                            select: 0,
+                          ),
+                          shape: lacquerShape(theme, RawCorner.extraSmall),
+                          foregroundColor: ink,
+                          chosen: t,
+                        ),
+                        Directionality.of(context),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: LacquerSpacing.small,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text(
+                            segment.text,
+                            style: theme.textTheme.body
+                                .copyWith(
+                                  color: ink,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                )
+                                .merge(
+                                  RawStyleOf([
+                                    style,
+                                    theme.textFieldStyle,
+                                  ], segment.states).textStyle,
+                                ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 // A wheel's row height: 40, taller at a large text size, so a row's

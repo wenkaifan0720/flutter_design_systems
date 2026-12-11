@@ -3027,6 +3027,357 @@ class _ExpressiveDockedDatePickerState
   );
 }
 
+/// A day and a time typed in one outlined field (M3's date input and time
+/// input in one frame): the date's figures, then the clock's, the one the
+/// keys are on in `primaryContainer`, the label over the field in
+/// `primary` while it has focus, as a form field's. The calendar button at
+/// its end docks the month (no header, no toggle) and the time under the
+/// field; OK sets both at once, Cancel or Escape leaves the value as it was.
+///
+/// [onChanged] gets the moment once every figure is set, and null when one
+/// is cleared. [initialTime] is the time the popover offers before one is
+/// set (null leaves it to be typed).
+///
+/// ```dart
+/// ExpressiveDateTimePicker(label: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class ExpressiveDateTimePicker extends StatelessWidget {
+  /// A date-time field showing [value].
+  const ExpressiveDateTimePicker({
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.label,
+    this.supportingText,
+    this.errorText,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.currentDate,
+    this.selectableDayPredicate,
+    this.firstDayOfWeek,
+    this.alwaysUse24HourFormat,
+    this.autofocus = false,
+    this.style,
+    super.key,
+  });
+
+  /// The moment; null while a figure is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null when a figure is cleared.
+  /// Disabled when null.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The label over the field, and its name.
+  final String? label;
+
+  /// The line under the field.
+  final String? supportingText;
+
+  /// What is wrong, under the field in the error colour: the outline and
+  /// the label take the error colour.
+  final String? errorText;
+
+  /// The time the popover offers while [value] is null; null leaves it to
+  /// be typed.
+  final RawTimeOfDay? initialTime;
+
+  /// As [ExpressiveDatePicker.currentDate].
+  final DateTime? currentDate;
+
+  /// As [ExpressiveDatePicker.selectableDayPredicate].
+  final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// As [ExpressiveDatePicker.firstDayOfWeek].
+  final int? firstDayOfWeek;
+
+  /// Whether the clock runs to 24; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// Whether it takes the focus as it first shows, on its first figure.
+  final bool autofocus;
+
+  /// Stateful visual overrides for the field's frame.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final ExpressiveComponentThemeData? style;
+
+  // The outlined frame round the figures; [trailing] at its end.
+  ({
+    RawDateFieldFrameBuilder frame,
+    RawDateLiteralBuilder literal,
+    RawDateSegmentBuilder segment,
+  })
+  _outlined(
+    BuildContext context, {
+    required bool enabled,
+    required Widget trailing,
+  }) {
+    final t = context.expressiveTheme;
+    final c = t.colors;
+    final figures = t.type.bodyLarge.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return (
+      frame: (context, states, segments) => ExpressiveFieldFrame(
+        states: {...states, if (errorText != null) WidgetState.error},
+        style: style,
+        padding: const EdgeInsetsDirectional.only(
+          start: ExpressiveSpacing.s16,
+          end: ExpressiveSpacing.s4,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: segments,
+              ),
+            ),
+            trailing,
+          ],
+        ),
+      ),
+      literal: (context, literal) => Text(
+        literal,
+        style: figures.copyWith(
+          color: enabled
+              ? c.onSurfaceVariant
+              : c.onSurface.withValues(alpha: 0.38),
+        ),
+      ),
+      segment: (context, segment) {
+        final on = enabled && segment.states.contains(WidgetState.focused);
+        return DecoratedBox(
+          decoration: ShapeDecoration(
+            color: on ? c.primaryContainer : null,
+            shape: t.shapes.extraSmall,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              segment.text,
+              style: figures.copyWith(
+                color: !enabled
+                    ? c.onSurface.withValues(alpha: 0.38)
+                    : on
+                    ? c.onPrimaryContainer
+                    : segment.isPlaceholder
+                    ? c.onSurfaceVariant
+                    : c.onSurface,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _show(BuildContext context) async {
+    final strings = ExpressiveLocalizations.of(context);
+    final raw = RawWidgetsLocalizations.of(context);
+    DateTime? when;
+    await showExpressivePopover(
+      context,
+      padding: EdgeInsets.zero,
+      label: label ?? strings.date,
+      builder: (popover) => SingleChildScrollView(
+        child: SizedBox(
+          width: ExpressiveDatePickerModalTokens.containerWidth,
+          child: RawDateTimePicker(
+            initialValue: value,
+            initialTime: initialTime,
+            firstDate: firstDate,
+            lastDate: lastDate,
+            currentDate: currentDate,
+            selectable: selectableDayPredicate,
+            onCancel: () => ExpressivePopover.close(popover),
+            onCommit: (next) {
+              when = next;
+              ExpressivePopover.close(popover);
+            },
+            builder: (context, picker) {
+              final time = _outlined(
+                context,
+                enabled: true,
+                trailing: const Padding(
+                  padding: EdgeInsets.all(ExpressiveSpacing.s8),
+                  child: ExpressiveGlyph(RawGlyph.clock),
+                ),
+              );
+              // One container under the month, the time and the actions:
+              // the calendar's own colour, so the panel reads as one.
+              return ColoredBox(
+                color: context.expressiveTheme.colors.role(
+                  ExpressiveDatePickerModalTokens.containerColor,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ExpressiveDatePicker(
+                      style: style,
+                      selected: picker.calendar.selectedDate,
+                      showHeader: false,
+                      showModeToggle: false,
+                      firstDate: firstDate,
+                      lastDate: lastDate,
+                      selectableDayPredicate: selectableDayPredicate,
+                      currentDate: currentDate,
+                      firstDayOfWeek: firstDayOfWeek,
+                      onChanged: picker.calendar.select,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ExpressiveSpacing.s16,
+                      ),
+                      child: RawTimeField(
+                        value: picker.time,
+                        onChanged: picker.onTimeChanged,
+                        onEditingComplete: picker.commit,
+                        alwaysUse24HourFormat: alwaysUse24HourFormat,
+                        semanticLabel: raw.timePickerInputHelpText,
+                        frameBuilder: time.frame,
+                        literalBuilder: time.literal,
+                        segmentBuilder: time.segment,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        ExpressiveSpacing.s12,
+                        ExpressiveSpacing.s8,
+                        ExpressiveSpacing.s12,
+                        ExpressiveSpacing.s8,
+                      ),
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: ExpressiveSpacing.s8,
+                        children: [
+                          ExpressiveTextButton(
+                            onPressed: picker.cancel,
+                            child: Text(strings.cancel),
+                          ),
+                          ExpressiveTextButton(
+                            onPressed: picker.commit,
+                            child: Text(strings.ok),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    final picked = when;
+    if (picked != null) onChanged?.call(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onChanged != null;
+    final strings = ExpressiveLocalizations.of(context);
+    final field = _outlined(
+      context,
+      enabled: enabled,
+      trailing: ExpressiveIconButton(
+        const ExpressiveGlyph(RawGlyph.calendar),
+        onPressed: enabled ? () => _show(context) : null,
+        semanticLabel: strings.selectDate,
+      ),
+    );
+    return ExpressiveFormField(
+      labelText: label ?? strings.date,
+      helperText: supportingText,
+      errorText: errorText,
+      enabled: enabled,
+      child: RawDateTimeField(
+        value: value,
+        onChanged: onChanged,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        autofocus: autofocus,
+        frameBuilder: field.frame,
+        literalBuilder: field.literal,
+        segmentBuilder: field.segment,
+        separatorBuilder: (context) =>
+            const SizedBox(width: ExpressiveSpacing.s12),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime?>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>?>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(
+        StringProperty('supportingText', supportingText, defaultValue: null),
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay?>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<DateTime?>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime day)?>.has(
+          'selectableDayPredicate',
+          selectableDayPredicate,
+        ),
+      )
+      ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24-hour',
+          ifFalse: '12-hour',
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // The date picker dialog.
 

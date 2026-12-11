@@ -20,6 +20,8 @@ import 'chrome_metrics.dart';
 import 'theme.dart';
 import 'helpers/reach.dart' show neumorphicAtEnd;
 import 'helpers/day_face.dart';
+import 'helpers/eased_lines.dart';
+import 'helpers/error_line.dart';
 import 'helpers/out_of_use.dart';
 import 'helpers/moulded.dart';
 import 'helpers/icon_slot.dart';
@@ -911,6 +913,369 @@ Future<DateTime?> showNeumorphicDatePicker(
       },
     ),
   );
+}
+
+/// A day and a time typed in a field's groove: the date's figures, then the
+/// clock's, the one the keys are on lifted in the quiet tint as selected
+/// text is, the label over the groove lit while the keys are in it. The
+/// calendar key at the groove's end raises the month and the time in a sheet;
+/// its filled OK sets both at once, Cancel or Escape leaves the value as it
+/// was.
+///
+/// [onChanged] gets the moment once every figure is set, and null when one
+/// is cleared. [initialTime] is the time the sheet offers before one is set
+/// (null leaves it to be typed).
+///
+/// ```dart
+/// NeumorphicDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class NeumorphicDateTimePicker extends StatelessWidget {
+  /// A date-time field named [labelText]; a null [onChanged] puts it out of
+  /// use.
+  const NeumorphicDateTimePicker({
+    super.key,
+    required this.labelText,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.helperText,
+    this.errorText,
+    this.currentDate,
+    this.selectable,
+    this.alwaysUse24HourFormat,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The field's name, over the groove.
+  final String labelText;
+
+  /// The moment; null while a figure is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null when a figure is cleared.
+  /// Null puts the field out of use.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The time the sheet offers while [value] is null; null leaves it to be
+  /// typed.
+  final RawTimeOfDay? initialTime;
+
+  /// Help under the groove.
+  final String? helperText;
+
+  /// What is wrong, under the groove after the mark.
+  final String? errorText;
+
+  /// The day the sheet's month marks as today; the clock's when null.
+  final DateTime? currentDate;
+
+  /// Which days can be chosen, beside the bounds; null for all.
+  final bool Function(DateTime day)? selectable;
+
+  /// Whether the clock runs to 24; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// Whether it takes the focus as it first shows, on its first figure.
+  final bool autofocus;
+
+  /// The groove's slots, over [NeumorphicThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
+
+  // The groove a text field sinks, the figures in it; [label] over it,
+  // lit while the keys are in it; [trailing] at its end.
+  ({
+    RawDateFieldFrameBuilder frame,
+    RawDateLiteralBuilder literal,
+    RawDateSegmentBuilder segment,
+  })
+  _groove(
+    BuildContext context, {
+    required bool enabled,
+    String? label,
+    required Widget trailing,
+  }) {
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final figures = t.textTheme.body.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return (
+      frame: (context, states, segments) {
+        final all = {
+          ...states,
+          if (errorText != null || RawInputDecorator.isErrorOf(context))
+            WidgetState.error,
+        };
+        final box = NeumorphicOutOfUse(
+          off: !enabled,
+          child: NeumorphicFieldBox(
+            style: style,
+            states: all,
+            child: Padding(
+              padding: t.density.padding(
+                const EdgeInsets.symmetric(vertical: 6),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: segments,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  trailing,
+                ],
+              ),
+            ),
+          ),
+        );
+        if (label == null) return box;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The one label style, lit in the pigment's ink while focused,
+            // as a text field's.
+            NeumorphicFieldLabel(
+              focused: enabled && states.contains(WidgetState.focused),
+              style: t.textTheme.caption.copyWith(fontWeight: FontWeight.w700),
+              child: ExcludeSemantics(child: Text(label)),
+            ),
+            const SizedBox(height: 8),
+            box,
+          ],
+        );
+      },
+      literal: (context, literal) =>
+          Text(literal, style: figures.copyWith(color: c.textSecondary)),
+      segment: (context, segment) {
+        final on = enabled && segment.states.contains(WidgetState.focused);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: on ? c.quiet.withValues(alpha: .45) : null,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              segment.text,
+              style: figures.copyWith(
+                color: segment.isPlaceholder ? c.textTertiary : c.text,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _open(BuildContext context) async {
+    final words = NeumorphicLocalizations.of(context);
+    final raw = RawWidgetsLocalizations.of(context);
+    final when = await showNeumorphicBottomSheet<DateTime>(
+      context,
+      builder: (context) => LayoutBuilder(
+        builder: (context, box) {
+          // As the date sheet: where the column would hold the month at a
+          // control's width, the sheet narrows round the month.
+          const inset = 40.0;
+          final room = box.maxWidth - inset;
+          final most = _monthMost(context);
+          final month = box.hasBoundedWidth && room > most * 1.5
+              ? neumorphicControlWidth(context, room, most)
+              : room;
+          final sheet = RawDateTimePicker(
+            initialValue: value,
+            initialTime: initialTime,
+            firstDate: firstDate,
+            lastDate: lastDate,
+            currentDate: currentDate,
+            selectable: selectable,
+            onCancel: () => Navigator.of(context).pop(),
+            onCommit: (when) => Navigator.of(context).pop(when),
+            builder: (context, picker) {
+              final time = _groove(
+                context,
+                enabled: true,
+                trailing: neumorphicGlyph(
+                  context,
+                  RawGlyph.clock,
+                  size: 18,
+                  color: NeumorphicTheme.of(context).colors.textSecondary,
+                ),
+              );
+              return NeumorphicBottomSheet(
+                title: Text(labelText),
+                actions: [
+                  NeumorphicButton(
+                    onPressed: picker.cancel,
+                    child: Text(words.cancel),
+                  ),
+                  NeumorphicButton.filled(
+                    onPressed: picker.commit,
+                    child: Text(raw.okButtonLabel),
+                  ),
+                ],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    NeumorphicDatePicker(
+                      autofocus: true,
+                      style: style,
+                      value: picker.calendar.selectedDate,
+                      firstDate: firstDate,
+                      lastDate: lastDate,
+                      currentDate: currentDate,
+                      onChanged: picker.calendar.select,
+                    ),
+                    const SizedBox(height: 16),
+                    RawTimeField(
+                      value: picker.time,
+                      onChanged: picker.onTimeChanged,
+                      onEditingComplete: picker.commit,
+                      alwaysUse24HourFormat: alwaysUse24HourFormat,
+                      semanticLabel: raw.timePickerInputHelpText,
+                      frameBuilder: time.frame,
+                      literalBuilder: time.literal,
+                      segmentBuilder: time.segment,
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+          return month < room
+              ? SizedBox(width: month + inset, child: sheet)
+              : sheet;
+        },
+      ),
+    );
+    if (when != null) onChanged?.call(when);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = NeumorphicTheme.of(context);
+    final enabled = onChanged != null;
+    final groove = _groove(
+      context,
+      enabled: enabled,
+      label: labelText,
+      trailing: NeumorphicIconButton(
+        neumorphicGlyph(
+          context,
+          RawGlyph.calendar,
+          size: 18,
+          color: t.colors.textSecondary,
+        ),
+        semanticLabel: RawWidgetsLocalizations.of(context).datePickerHelpText,
+        size: 36,
+        onPressed: enabled ? () => _open(context) : null,
+      ),
+    );
+    return RawInputDecorator(
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      builder: (context, parts) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          parts.control,
+          // The help or the failure eases in under the groove.
+          NeumorphicHintSlot(
+            child: errorText != null
+                ? NeumorphicErrorLine(live: false, child: parts.error!)
+                : helperText != null
+                ? DefaultTextStyle.merge(
+                    style: t.textTheme.caption,
+                    child: parts.helper!,
+                  )
+                : null,
+          ),
+        ],
+      ),
+      child: RawDateTimeField(
+        value: value,
+        onChanged: onChanged,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        semanticLabel: labelText,
+        autofocus: autofocus,
+        frameBuilder: groove.frame,
+        literalBuilder: groove.literal,
+        segmentBuilder: groove.segment,
+        separatorBuilder: (context) => const SizedBox(width: 14),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText))
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime)>.has(
+          'selectable',
+          selectable,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24-hour',
+          ifFalse: '12-hour',
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
+  }
 }
 
 /// Raises a clock in a sheet and returns its value only when confirmed.

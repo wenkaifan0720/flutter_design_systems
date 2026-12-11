@@ -885,14 +885,19 @@ class SketchTimeField extends StatelessWidget {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
-    final layers = [style, theme.timeFieldStyle, theme.textFieldStyle];
-    final rest = RawStyleOf(layers, const {});
-    // Its own error, or the field's round it (a form field's).
-    final wrong =
-        errorText != null ||
-        error != null ||
-        RawInputDecorator.isErrorOf(context);
-    final figures = theme.textTheme.figure.merge(rest.textStyle);
+    final box = _segmentBox(
+      context,
+      layers: [style, theme.timeFieldStyle, theme.textFieldStyle],
+      enabled: enabled,
+      error: errorText != null || error != null,
+      seed: sketchSeed('time$labelText'),
+      trailing: (size, color) => sketchGlyph(
+        context,
+        RawGlyph.clock,
+        size: size,
+        color: enabled ? color ?? c.textMuted : c.disabledText,
+      ),
+    );
     return SketchField(
       labelText: labelText,
       label: label,
@@ -908,77 +913,9 @@ class SketchTimeField extends StatelessWidget {
           onChanged: onChanged,
           alwaysUse24HourFormat: alwaysUse24HourFormat,
           semanticLabel: labelText ?? semanticLabel,
-          frameBuilder: (context, states, segments) => SketchFieldBox(
-            style: RawStyleOf(layers, {
-              ...states,
-              if (wrong) WidgetState.error,
-            }),
-            enabled: enabled,
-            focused: states.contains(WidgetState.focused),
-            focusShown: states.contains(WidgetState.focused),
-            hovered: states.contains(WidgetState.hovered),
-            isError: wrong,
-            seed: sketchSeed('time$labelText'),
-            padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: segments,
-                  ),
-                ),
-                sketchGlyph(
-                  context,
-                  RawGlyph.clock,
-                  size: rest.iconSize ?? 20,
-                  color: enabled
-                      ? rest.iconColor ?? c.textMuted
-                      : c.disabledText,
-                ),
-              ],
-            ),
-          ),
-          literalBuilder: (context, literal) =>
-              Text(literal, style: figures.copyWith(color: c.textMuted)),
-          segmentBuilder: (context, segment) {
-            final on = segment.states.contains(WidgetState.focused);
-            final touch = RawTapTargets.of(context).touch;
-            // Each segment answers a finger in a 40 dp box; its wash hugs the
-            // figures.
-            return ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: touch.width,
-                minHeight: touch.height,
-              ),
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color:
-                        rest.overlayColor?.resolve(segment.states) ??
-                        (on ? SketchColors.mix(c.accent, 0.18, c.sunk) : null),
-                    borderRadius: const BorderRadius.all(Radius.circular(3)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 3,
-                      vertical: 4,
-                    ),
-                    child: Text(
-                      segment.text,
-                      style: figures.copyWith(
-                        color: !enabled || segment.isPlaceholder
-                            ? c.disabledText
-                            : rest.foregroundColor ?? c.text,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
+          frameBuilder: box.frame,
+          literalBuilder: box.literal,
+          segmentBuilder: box.segment,
         ),
       ),
     );
@@ -989,6 +926,359 @@ class SketchTimeField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(DiagnosticsProperty<SketchTime>('value', value));
   }
+}
+
+/// A day and a time typed in one pencil box, a calendar key at its end: the
+/// date's segments, then the time's. The key opens the calendar and the time
+/// on a sheet of paper under it; OK sets both at once, Cancel or Escape
+/// leaves the value as it was.
+///
+/// [onChanged] gets the moment once every segment holds a figure, and null
+/// when one is cleared. [initialTime] is the time the sheet offers before one
+/// is set (null makes it typed).
+///
+/// ```dart
+/// SketchDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+///
+/// {@category Forms}
+class SketchDateTimePicker extends StatelessWidget {
+  /// A date-time field at [value].
+  const SketchDateTimePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.currentDate,
+    this.selectableDayPredicate,
+    this.alwaysUse24HourFormat,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The moment; null while a part is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null turns the field off.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The time the sheet offers while [value] is null; null leaves it to be
+  /// typed.
+  final RawTimeOfDay? initialTime;
+
+  /// The text over it.
+  final String? labelText;
+
+  /// Help under it.
+  final String? helperText;
+
+  /// What is wrong, under it.
+  final String? errorText;
+
+  /// What a screen reader calls it when there is no [labelText].
+  final String? semanticLabel;
+
+  /// Today; null: the clock's.
+  final DateTime? currentDate;
+
+  /// Whether a day may be chosen; null: all between the bounds.
+  final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Whether the clock runs to 24; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// {@macro design.autofocus}
+  final bool autofocus;
+
+  /// Overrides, over [SketchThemeData.timeFieldStyle] (then
+  /// [SketchThemeData.textFieldStyle]), as [SketchTimeField.style] reads
+  /// them.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final SketchStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final enabled = onChanged != null;
+    final name = labelText ?? semanticLabel;
+    final layers = [style, theme.timeFieldStyle, theme.textFieldStyle];
+    return SketchField(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      mergeSemantics: false,
+      child: SketchOwnFocus(
+        child: RawPopover(
+          motion: RawMotion.spring(
+            dampingRatio: SketchMotion.of(context).panelSpring.dampingRatio,
+            stiffness: SketchMotion.of(context).panelSpring.stiffness,
+          ),
+          semanticLabel: name,
+          placement: _calendarPlacement,
+          anchorBuilder: (context, anchor) {
+            final box = _segmentBox(
+              context,
+              layers: layers,
+              enabled: enabled,
+              error: errorText != null,
+              seed: sketchSeed('when$labelText'),
+              trailing: (size, color) => SketchIconButton(
+                onPressed: enabled ? anchor.toggle : null,
+                semanticLabel: words.datePickerHelpText,
+                icon: sketchGlyph(context, RawGlyph.calendar, size: size),
+              ),
+            );
+            return RawDateTimeField(
+              value: value,
+              onChanged: onChanged,
+              firstDate: firstDate,
+              lastDate: lastDate,
+              alwaysUse24HourFormat: alwaysUse24HourFormat,
+              semanticLabel: name,
+              autofocus: autofocus,
+              frameBuilder: box.frame,
+              literalBuilder: box.literal,
+              segmentBuilder: box.segment,
+              separatorBuilder: (context) =>
+                  const SizedBox(width: SketchSpacing.small),
+            );
+          },
+          overlayBuilder: (context, info) => _calendarPanel(
+            info,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
+              child: RawDateTimePicker(
+                initialValue: value,
+                initialTime: initialTime,
+                firstDate: firstDate,
+                lastDate: lastDate,
+                currentDate: currentDate,
+                selectable: selectableDayPredicate,
+                onCancel: info.close,
+                onCommit: (when) {
+                  info.close();
+                  onChanged?.call(when);
+                },
+                builder: (context, picker) {
+                  final time = _segmentBox(
+                    context,
+                    layers: layers,
+                    enabled: true,
+                    error: false,
+                    seed: sketchSeed('when-time$labelText'),
+                    trailing: (size, color) => sketchGlyph(
+                      context,
+                      RawGlyph.clock,
+                      size: size,
+                      color: color ?? c.textMuted,
+                    ),
+                  );
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SketchCalendar(
+                        firstDate: firstDate,
+                        lastDate: lastDate,
+                        selectedDate: picker.calendar.selectedDate,
+                        currentDate: currentDate,
+                        selectableDayPredicate: selectableDayPredicate,
+                        autofocus: true,
+                        onDateChanged: picker.calendar.select,
+                      ),
+                      const SizedBox(height: SketchSpacing.small),
+                      RawTimeField(
+                        value: picker.time,
+                        onChanged: picker.onTimeChanged,
+                        onEditingComplete: picker.commit,
+                        alwaysUse24HourFormat: alwaysUse24HourFormat,
+                        semanticLabel: words.timePickerInputHelpText,
+                        frameBuilder: time.frame,
+                        literalBuilder: time.literal,
+                        segmentBuilder: time.segment,
+                      ),
+                      const SizedBox(height: SketchSpacing.medium),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: SketchSpacing.small,
+                        runSpacing: SketchSpacing.small,
+                        children: [
+                          SketchButton(
+                            small: true,
+                            onPressed: picker.cancel,
+                            child: Text(words.cancelButtonLabel),
+                          ),
+                          SketchButton.primary(
+                            small: true,
+                            onPressed: picker.commit,
+                            child: Text(words.okButtonLabel),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime)>.has(
+          'selectableDayPredicate',
+          selectableDayPredicate,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24-hour',
+          ifFalse: '12-hour',
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<SketchStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// The pencil box a time is typed in, or a day and a time: the segment the
+// keys are on washed in the accent, [trailing] at its end (the clock's
+// glyph; the calendar's key), given the style's glyph size and colour.
+({
+  RawDateFieldFrameBuilder frame,
+  RawDateLiteralBuilder literal,
+  RawDateSegmentBuilder segment,
+})
+_segmentBox(
+  BuildContext context, {
+  required List<SketchStyle?> layers,
+  required bool enabled,
+  required bool error,
+  required int seed,
+  required Widget Function(double size, Color? color) trailing,
+}) {
+  final theme = SketchTheme.of(context);
+  final c = theme.colors;
+  final rest = RawStyleOf(layers, const {});
+  // Its own error, or the field's round it (a form field's).
+  final wrong = error || RawInputDecorator.isErrorOf(context);
+  final figures = theme.textTheme.figure.merge(rest.textStyle);
+  return (
+    frame: (context, states, segments) {
+      final faulty = wrong || states.contains(WidgetState.error);
+      return SketchFieldBox(
+        style: RawStyleOf(layers, {...states, if (faulty) WidgetState.error}),
+        enabled: enabled,
+        focused: states.contains(WidgetState.focused),
+        focusShown: states.contains(WidgetState.focused),
+        hovered: states.contains(WidgetState.hovered),
+        isError: faulty,
+        seed: seed,
+        padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: segments,
+              ),
+            ),
+            trailing(rest.iconSize ?? 20, rest.iconColor),
+          ],
+        ),
+      );
+    },
+    literal: (context, literal) =>
+        Text(literal, style: figures.copyWith(color: c.textMuted)),
+    segment: (context, segment) {
+      final on = segment.states.contains(WidgetState.focused);
+      final touch = RawTapTargets.of(context).touch;
+      // Each segment answers a finger in a 40 dp box; its wash hugs the
+      // figures.
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: touch.width,
+          minHeight: touch.height,
+        ),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color:
+                  rest.overlayColor?.resolve(segment.states) ??
+                  (on ? SketchColors.mix(c.accent, 0.18, c.sunk) : null),
+              borderRadius: const BorderRadius.all(Radius.circular(3)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+              child: Text(
+                segment.text,
+                style: figures.copyWith(
+                  color: !enabled || segment.isPlaceholder
+                      ? c.disabledText
+                      : rest.foregroundColor ?? c.text,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// A column of a [SketchWheelPicker].
