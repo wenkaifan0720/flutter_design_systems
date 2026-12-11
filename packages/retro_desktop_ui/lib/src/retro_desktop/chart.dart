@@ -188,7 +188,6 @@ class _ChartState extends State<RetroDesktopChart> {
       listenable: PaintingBinding.instance.systemFonts,
       builder: (context, _) => _build(context),
     );
-    if (!widget.showTableToggle && !_open) return chart;
     final labels = widget.labels;
     String name(int i) => i < labels.length ? labels[i] : '${i + 1}';
     final donut = widget.kind == RetroDesktopChartType.donut;
@@ -196,46 +195,52 @@ class _ChartState extends State<RetroDesktopChart> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The chart stays the column's first child, open or closed, so a
+        // screen reader's "Show data table" keeps its place on it.
         chart,
-        const SizedBox(height: RetroDesktopSpacing.s8),
-        RetroDesktopDisclosure(
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          expanded: _open,
-          onExpansionChanged: (open) => setState(() => _open = open),
-          // The values in a well, as RetroDesktopTable sets its rows.
-          child: RetroDesktopWell(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: donut
-                  ? RawChartTable.slices(
-                      slices: [
-                        for (final (i, v)
-                            in (widget.series.isEmpty
-                                    ? const <double?>[]
-                                    : widget.series.first.values)
-                                .indexed)
-                          RawPieSlice(
-                            label: name(i),
-                            value: v != null && v.isFinite && v > 0 ? v : 0,
-                          ),
-                      ],
-                      formatValue: widget.format,
-                      xHeader: widget.labelHeader ?? '',
-                      semanticLabel: widget.semanticLabel,
-                      cellBuilder: _tableCell,
-                    )
-                  : RawChartTable(
-                      series: _data,
-                      xAxis: RawChartXAxis.band,
-                      categories: [for (var i = 0; i < _count; i++) name(i)],
-                      formatY: widget.format,
-                      xHeader: widget.labelHeader ?? '',
-                      semanticLabel: widget.semanticLabel,
-                      cellBuilder: _tableCell,
-                    ),
+        if (widget.showTableToggle || _open) ...[
+          const SizedBox(height: RetroDesktopSpacing.s8),
+          RetroDesktopDisclosure(
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            expanded: _open,
+            onExpansionChanged: (open) => setState(() => _open = open),
+            // The values in a well, as RetroDesktopTable sets its rows.
+            child: RetroDesktopWell(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: donut
+                    ? RawChartTable.slices(
+                        slices: [
+                          for (final (i, v)
+                              in (widget.series.isEmpty
+                                      ? const <double?>[]
+                                      : widget.series.first.values)
+                                  .indexed)
+                            RawPieSlice(
+                              label: name(i),
+                              value: v != null && v.isFinite && v > 0 ? v : 0,
+                            ),
+                        ],
+                        formatValue: widget.format,
+                        xHeader: widget.labelHeader ?? '',
+                        semanticLabel: widget.semanticLabel,
+                        cellBuilder: _tableCell,
+                      )
+                    : RawChartTable(
+                        series: _data,
+                        xAxis: RawChartXAxis.band,
+                        categories: [for (var i = 0; i < _count; i++) name(i)],
+                        formatY: widget.format,
+                        xHeader: widget.labelHeader ?? '',
+                        semanticLabel: widget.semanticLabel,
+                        cellBuilder: _tableCell,
+                      ),
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
