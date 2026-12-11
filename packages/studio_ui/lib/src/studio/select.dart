@@ -239,18 +239,17 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
             c.displayDecoration.copyWith(
               radius: theme.radiusKey,
               fill: enabled ? null : Color.lerp(c.display, c.panelLow, 0.4),
-              // The window's rim lights as it opens; half lit under a
-              // finger, before it does.
-              edge: invalid
-                  ? c.danger
-                  : open
-                  ? c.indicator.withValues(alpha: 0.9)
-                  : states.contains(WidgetState.pressed)
+              // The window glows from inside as it opens or takes the
+              // keyboard; half lit under a finger, faintly under a pointer.
+              // In error the glow is the danger light's.
+              recessGlow: invalid
+                  ? c.danger.withValues(alpha: 0.85)
+                  : states.contains(WidgetState.pressed) && !open
                   ? c.indicator.withValues(alpha: 0.45)
-                  : states.contains(WidgetState.hovered) && enabled
+                  : states.contains(WidgetState.hovered) && enabled && !open
                   ? c.indicator.withValues(alpha: 0.22)
                   : c.indicator.withValues(alpha: 0),
-              focus: states.contains(WidgetState.focused) && !open
+              focus: states.contains(WidgetState.focused) || open
                   ? c.focusRing
                   : c.focusRing.withValues(alpha: 0),
             ),

@@ -175,6 +175,7 @@ class StudioButton extends StatelessWidget {
           child: ConstrainedBox(
             constraints: layered.box(Size(0, theme.controlHeight)),
             child: AnimatedStudioSurface(
+              seated: true,
               decoration: face,
               style: layered,
               states: states,
@@ -238,19 +239,21 @@ class StudioButton extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final cue = studioControlLight(states);
     Color legend(Color ink) => Color.lerp(ink, c.litLegend, cue)!;
-    // A destructive legend is already lit red and a lit key's lamp is already
-    // on: a brighter legend or lamp would barely show, so focus lights the
-    // key's rim.
-    // The same rim warms under a pointer.
-    final edge = (isDestructiveAction || _kind == _KeyKind.lit) && !disabled
+    // The keyboard's light spills from the gap round the key. A destructive
+    // legend is already lit red and a lit key's lamp is already on, so a
+    // pointer shows there as a faint spill too; elsewhere it lifts the
+    // legend.
+    final edge = disabled
+        ? c.focusRing.withValues(alpha: 0)
+        : isDestructiveAction || _kind == _KeyKind.lit
         ? studioEdgeLight(c, states)
-        : c.focusRing.withValues(alpha: 0);
+        : studioEdgeLight(c, states.difference(const {WidgetState.hovered}));
     switch (_kind) {
       case _KeyKind.text:
         return c.recessDecoration.copyWith(
           radius: theme.radiusKey,
           presence: pressed ? 1 : 0,
-          edge: edge,
+          focus: edge,
           foreground: disabled
               ? disabledInk
               : isDestructiveAction
@@ -261,7 +264,7 @@ class StudioButton extends StatelessWidget {
         return c.keyDecoration.copyWith(
           radius: theme.radiusKey,
           travel: pressed ? 1 : 0,
-          edge: edge,
+          focus: edge,
           foreground: disabled
               ? disabledInk
               : isDestructiveAction
@@ -276,7 +279,7 @@ class StudioButton extends StatelessWidget {
         if (disabled) {
           return c.keyDecoration.copyWith(
             radius: theme.radiusKey,
-            edge: edge,
+            focus: edge,
             foreground: disabledInk,
             fill: Color.lerp(c.key, c.panelLow, 0.5),
             presence: studioUnpowered,
@@ -290,7 +293,7 @@ class StudioButton extends StatelessWidget {
             .copyWith(
               radius: theme.radiusKey,
               travel: pressed ? 1 : 0,
-              edge: edge,
+              focus: edge,
             );
     }
   }
@@ -416,6 +419,7 @@ class StudioIconButton extends StatelessWidget {
           child: SizedBox.fromSize(
             size: layered.size(Size.square(side)),
             child: AnimatedStudioSurface(
+              seated: true,
               decoration: face,
               style: layered,
               states: states,
@@ -541,9 +545,6 @@ class StudioTransportKey extends StatelessWidget {
               ? c.dangerLegend
               : c.onKey,
           focus: studioEdgeLight(c, states),
-          // Its lamp is already lit while it plays or records, so focus
-          // lights its rim as well.
-          edge: studioLitFocus(c, states, lit: lit),
         );
         final layered = RawStyleOf([
           style,
@@ -554,6 +555,7 @@ class StudioTransportKey extends StatelessWidget {
           child: SizedBox.square(
             dimension: size,
             child: AnimatedStudioSurface(
+              seated: true,
               decoration: layered.reliefOn(face),
               child: Stack(
                 alignment: Alignment.center,

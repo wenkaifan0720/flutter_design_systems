@@ -522,19 +522,19 @@ class StudioPageDots extends StatelessWidget {
                             theme.components.pageDots,
                           ], states).tapTargetSize,
                         ),
-                        child: Container(
-                          padding: const EdgeInsets.all(StudioSpacing.tight),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            // A press lights the lamp's ring whole, as it lights a card's edge.
-                            border: Border.all(
-                              color: states.contains(WidgetState.pressed)
-                                  ? c.focusRing
-                                  : studioEdgeLight(c, states),
-                              width: 2,
-                            ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(
+                            StudioSpacing.tight + 2,
                           ),
-                          child: StudioLamp(on: i == index, size: 8),
+                          // The lamp lights itself: a soft glow round it
+                          // with the keyboard on it or held, fainter under
+                          // a pointer. No ring.
+                          child: _DotGlow(
+                            color: states.contains(WidgetState.pressed)
+                                ? c.focusRing
+                                : studioEdgeLight(c, states),
+                            child: StudioLamp(on: i == index, size: 8),
+                          ),
                         ),
                       );
                     },
@@ -551,4 +551,36 @@ class StudioPageDots extends StatelessWidget {
       ..add(IntProperty('count', count))
       ..add(IntProperty('index', index));
   }
+}
+
+// A page dot's own glow, eased to [color].
+class _DotGlow extends StatelessWidget {
+  const _DotGlow({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<Color?>(
+    tween: ColorTween(end: color),
+    duration: RawMotionPolicy.of(context).reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 140),
+    builder: (context, lit, child) => DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: lit == null || lit.a == 0
+            ? null
+            : [
+                BoxShadow(
+                  color: lit.withValues(alpha: lit.a * 0.85),
+                  blurRadius: 6,
+                  spreadRadius: 2.5,
+                ),
+              ],
+      ),
+      child: child,
+    ),
+    child: child,
+  );
 }

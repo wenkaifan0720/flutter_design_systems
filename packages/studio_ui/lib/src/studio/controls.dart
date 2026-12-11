@@ -876,6 +876,18 @@ class _KnobPainter extends CustomPainter {
     final c = light.colors;
     final centre = size.center(Offset.zero);
     final r = size.shortestSide / 2 - 6;
+    // Focused, light spills from the gap under the knob: no line.
+    if (focus != null) {
+      paintStudioFocusLight(
+        canvas,
+        RRect.fromRectAndRadius(
+          Rect.fromCircle(center: centre, radius: r),
+          Radius.circular(r),
+        ),
+        focus!,
+        light,
+      );
+    }
     // Ticks on the metal round it.
     final tick = Paint()
       ..strokeWidth = 1.5
@@ -898,18 +910,6 @@ class _KnobPainter extends CustomPainter {
     } else {
       _body(canvas, centre, r, turn);
       _pointer(canvas, centre, r, dir, pointer);
-    }
-    // Focused, the knob's own edge lights amber, as Studio's keys do.
-    if (focus != null) {
-      paintStudioFocusLight(
-        canvas,
-        RRect.fromRectAndRadius(
-          Rect.fromCircle(center: centre, radius: r),
-          Radius.circular(r),
-        ),
-        focus!,
-        light,
-      );
     }
   }
 

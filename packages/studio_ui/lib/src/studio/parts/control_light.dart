@@ -17,9 +17,9 @@ double studioControlLight(Set<WidgetState> states) {
   return states.contains(WidgetState.hovered) ? 0.5 : 0;
 }
 
-/// The edge light of a part whose lamp is already [lit], on focus: a brighter
-/// lamp would barely show, so the part's edge glows at full strength, as a
-/// focused latched key's does in light mode. Clear when the part is unfocused,
+/// The keyboard's light on a part whose lamp is already [lit]: a brighter
+/// lamp would barely show, so light spills from the gap round the part at
+/// full strength. Clear when the part is unfocused,
 /// disabled or its lamp is out.
 Color studioLitFocus(
   StudioColors c,
@@ -31,6 +31,14 @@ Color studioLitFocus(
         !states.contains(WidgetState.disabled)
     ? c.focusRing
     : c.focusRing.withValues(alpha: 0);
+
+/// [face] with a fault on it: its material warmed by the danger light, with
+/// no line round it.
+StudioDecoration studioFaultFace(StudioDecoration face, StudioColors c) =>
+    face.copyWith(
+      fill: Color.lerp(face.fill, c.danger, 0.2),
+      fillLow: Color.lerp(face.fillLow, c.danger, 0.26),
+    );
 
 /// Brightens the lens without changing its latched state or its housing.
 class StudioControlLamp extends StatelessWidget {

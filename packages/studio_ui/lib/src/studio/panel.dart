@@ -64,7 +64,7 @@ class StudioPanel extends StatelessWidget {
           style: layered.text(
             TextStyle(color: layered.foregroundColor ?? theme.colors.legend),
           ),
-          child: child,
+          child: StudioGroundScope(ground: StudioGround.plate, child: child),
         ),
       ),
     );
@@ -164,8 +164,8 @@ class _Cheeks extends CustomPainter {
 /// in light mode and dark in dark mode; [readout] makes it a readout window's glass,
 /// lit in the indicator's hue from behind in light mode and dark in dark mode.
 ///
-/// With [onTap] it is pressable as a whole (a card): a press lights its edge,
-/// the keyboard focuses it with a ring outside it.
+/// With [onTap] it is pressable as a whole (a card): held, or with the
+/// keyboard on it, the pane glows from inside its recess.
 ///
 /// Reads [style]'s `fill`, `foreground`, `edge` (the edge) and `padding`,
 /// then [StudioComponentThemes.display].
@@ -230,11 +230,13 @@ class StudioDisplay extends StatelessWidget {
       return layered
           .on(base)
           .copyWith(
-            edge: c.indicator.withValues(
+            // Held or with the keyboard on it the pane glows from inside
+            // its recess; under a pointer, faintly.
+            recessGlow: c.indicator.withValues(
               alpha: pressed || focused
-                  ? 0.85
+                  ? 0.8
                   : hovered
-                  ? 0.35
+                  ? 0.3
                   : 0,
             ),
           );
@@ -250,7 +252,7 @@ class StudioDisplay extends StatelessWidget {
             const EdgeInsets.all(StudioSpacing.regular),
         child: DefaultTextStyle.merge(
           style: layered.text(TextStyle(color: face.foreground)),
-          child: child,
+          child: StudioGroundScope(ground: StudioGround.glass, child: child),
         ),
       );
       return onTap == null

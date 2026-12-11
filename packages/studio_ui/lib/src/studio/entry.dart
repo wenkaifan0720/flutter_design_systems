@@ -30,9 +30,8 @@ import 'words.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
 
-// A window's face for [states]: the glass, its rim lit while focused and
-// red with an error, dimmed when off. Focus lights its edge as it does a
-// key's: however it came, it is where the typing goes.
+// A window's face for [states]: the glass, glowing from inside its recess
+// while focused, red with an error, dimmed when off.
 StudioDecoration _window(StudioThemeData theme, Set<WidgetState> states) {
   final c = theme.colors;
   final error = states.contains(WidgetState.error);
@@ -40,11 +39,7 @@ StudioDecoration _window(StudioThemeData theme, Set<WidgetState> states) {
   final disabled = states.contains(WidgetState.disabled);
   return c.displayDecoration.copyWith(
     radius: theme.radiusKey,
-    edge: error
-        ? c.danger
-        : focused
-        ? c.indicator.withValues(alpha: 0.9)
-        : c.indicator.withValues(alpha: 0),
+    recessGlow: c.danger.withValues(alpha: error ? 0.85 : 0),
     focus: focused ? c.focusRing : c.focusRing.withValues(alpha: 0),
     fill: disabled ? Color.lerp(c.display, c.panelLow, 0.4) : null,
   );
@@ -832,12 +827,10 @@ class StudioCodeField extends StatelessWidget {
                   ], const {}).reliefOn(
                     c.readoutDecoration.copyWith(
                       radius: StudioTheme.of(context).radiusSmall,
-                      edge: slot.isError
-                          ? c.danger
-                          : slot.active && slot.focused
-                          ? c.readoutLit.withValues(alpha: 0.9)
-                          : c.readoutLit.withValues(alpha: 0),
-                      focus: slot.isError && slot.active && slot.focused
+                      recessGlow: c.danger.withValues(
+                        alpha: slot.isError ? 0.85 : 0,
+                      ),
+                      focus: slot.active && slot.focused
                           ? c.focusRing
                           : c.focusRing.withValues(alpha: 0),
                     ),
@@ -1056,12 +1049,10 @@ class StudioStepper extends StatelessWidget {
                         ], const {}).reliefOn(
                           c.readoutDecoration.copyWith(
                             radius: StudioTheme.of(context).radiusSmall,
-                            edge: wrong
-                                ? c.danger
-                                : focused
-                                ? c.readoutLit.withValues(alpha: 0.9)
-                                : c.readoutLit.withValues(alpha: 0),
-                            focus: wrong && focused
+                            recessGlow: c.danger.withValues(
+                              alpha: wrong ? 0.85 : 0,
+                            ),
+                            focus: focused
                                 ? c.focusRing
                                 : c.focusRing.withValues(alpha: 0),
                           ),
