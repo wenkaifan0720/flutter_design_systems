@@ -1791,6 +1791,8 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
         frameBuilder: line.frame,
         literalBuilder: line.literal,
         segmentBuilder: line.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: MinimalSpacing.s4,
         separatorBuilder: (context) =>
             const SizedBox.square(dimension: MinimalSpacing.s12),
       ),

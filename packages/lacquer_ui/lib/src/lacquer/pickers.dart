@@ -1124,6 +1124,8 @@ class LacquerDateTimePicker extends StatelessWidget {
             frameBuilder: well.frame,
             literalBuilder: well.literal,
             segmentBuilder: well.segment,
+            // The time's line under the day's, where both do not fit.
+            runSpacing: LacquerSpacing.tight,
             separatorBuilder: (context) =>
                 const SizedBox(width: LacquerSpacing.small),
           );

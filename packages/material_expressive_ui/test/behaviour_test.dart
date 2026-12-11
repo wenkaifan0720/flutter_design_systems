@@ -33,11 +33,16 @@ class _Part {
     this.disables = true,
     this.ringOnly = false,
     this.crushes,
+    this.squareGlyphs,
   });
   final Widget Function(VoidCallback? hit) build;
 
   /// Why a word of it stands crushed at 2.0 text on a phone, where Compose's own layout crushes it the same way.
   final String? crushes;
+
+  /// Why it outgrows a phone at 2.0 text only in the test's square glyphs, and where it is laid out in the look's own
+  /// fonts instead.
+  final String? squareGlyphs;
 
   /// Enter and Space on its first focus stop call its main callback.
   final bool keys;
@@ -564,6 +569,10 @@ final _parts = <String, _Part>{
     ),
     keys: false,
     pressable: false,
+    squareGlyphs:
+        'its day, ten figures in one row, is wider than a phone at 2.0 text in '
+        "square glyphs; date_time_wrap_test lays it out at 280 in the look's "
+        'own fonts',
   ),
   // A failed message offers its retry as a text button.
   'ExpressiveMessageBubble': _Part(
@@ -1259,17 +1268,19 @@ void main() {
               }),
               isEmpty,
             );
-            expect(
-              await _faults(() async {
-                await tester.pumpWidget(
-                  _host(part.build(() {}), still: true, scale: 2),
-                );
-                await tester.pump();
-              }),
-              isEmpty,
-              reason: 'at 2.0 text',
-            );
-            if (part.crushes == null) {
+            if (part.squareGlyphs == null || width >= 600) {
+              expect(
+                await _faults(() async {
+                  await tester.pumpWidget(
+                    _host(part.build(() {}), still: true, scale: 2),
+                  );
+                  await tester.pump();
+                }),
+                isEmpty,
+                reason: 'at 2.0 text',
+              );
+            }
+            if (part.crushes == null && part.squareGlyphs == null) {
               expect(_crushed(tester), isEmpty, reason: 'at 2.0 text');
             }
             expect(

@@ -507,4 +507,33 @@ void main() {
       });
     }
   });
+
+  testWidgets('a message in its context menu is one node with Show menu', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final at = DateTime(2026, 12, 10, 9, 41);
+    await tester.pumpWidget(
+      host(
+        MinimalMenu(
+          trigger: MinimalMenuTrigger.longPress,
+          items: [MinimalMenuItem('Copy', onPressed: () {})],
+          mergeSemantics: true,
+          child: MinimalMessageBubble(
+            text: 'On my way',
+            sender: 'Ana',
+            time: at,
+          ),
+        ),
+      ),
+    );
+    final data = tester
+        .getSemantics(find.byType(MinimalMessageBubble))
+        .getSemanticsData();
+    expect(data.label, contains('On my way'));
+    expect(data.hasAction(SemanticsAction.longPress), isTrue);
+    expect(data.customSemanticsActionIds, isNotEmpty, reason: 'Show menu');
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
 }

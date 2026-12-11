@@ -747,6 +747,8 @@ class LedgerDateTimePicker extends StatelessWidget {
       frameBuilder: line.frame,
       literalBuilder: line.literal,
       segmentBuilder: line.segment,
+      // The time's line under the day's, where both do not fit.
+      runSpacing: LedgerSpacing.s4,
       separatorBuilder: (context) => const SizedBox(width: 12),
     );
   }

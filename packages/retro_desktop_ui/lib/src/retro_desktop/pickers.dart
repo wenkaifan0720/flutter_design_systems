@@ -1071,6 +1071,8 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
           frameBuilder: box.frame,
           literalBuilder: box.literal,
           segmentBuilder: box.segment,
+          // The time's line under the day's, where both do not fit.
+          runSpacing: RetroDesktopSpacing.s4,
           separatorBuilder: (context) =>
               const SizedBox(width: RetroDesktopSpacing.s12),
         ),

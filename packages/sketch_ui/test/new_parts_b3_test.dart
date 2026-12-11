@@ -325,30 +325,6 @@ void main() {
       }
       handle.dispose();
     });
-
-    testWidgets(
-      '200% text',
-      (tester) async {
-        await tester.pumpWidget(
-          host(
-            SketchDateTimePicker(
-              labelText: 'Call at',
-              value: DateTime(2026, 12, 14, 9, 30),
-              firstDate: DateTime(2026),
-              lastDate: DateTime(2027),
-              currentDate: DateTime(2026, 12, 10),
-              onChanged: (_) {},
-              errorText: 'Choose a weekday',
-            ),
-            scale: 2,
-          ),
-        );
-        expect(tester.takeException(), isNull);
-      },
-      // RawDateTimeField lays its date and time in a Row; ui_core dev.9
-      // wraps them (finding msg_af63f94b1c36).
-      skip: true,
-    );
   });
 
   testWidgets('a stat draws its units and is heard whole', (tester) async {

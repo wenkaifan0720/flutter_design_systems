@@ -976,6 +976,8 @@ class StudioDateTimePicker extends StatelessWidget {
         frameBuilder: window.frame,
         literalBuilder: window.literal,
         segmentBuilder: window.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: StudioSpacing.tight,
         separatorBuilder: (context) =>
             const SizedBox(width: StudioSpacing.small),
       );

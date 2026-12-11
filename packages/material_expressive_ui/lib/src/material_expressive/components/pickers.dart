@@ -3314,6 +3314,8 @@ class ExpressiveDateTimePicker extends StatelessWidget {
         frameBuilder: field.frame,
         literalBuilder: field.literal,
         segmentBuilder: field.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: ExpressiveSpacing.s4,
         separatorBuilder: (context) =>
             const SizedBox(width: ExpressiveSpacing.s12),
       ),

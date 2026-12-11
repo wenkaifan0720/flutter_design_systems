@@ -1221,6 +1221,8 @@ class NeumorphicDateTimePicker extends StatelessWidget {
         frameBuilder: groove.frame,
         literalBuilder: groove.literal,
         segmentBuilder: groove.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: 4,
         separatorBuilder: (context) => const SizedBox(width: 14),
       ),
     );

@@ -1027,6 +1027,8 @@ class _KeycapDateTimePickerState extends State<KeycapDateTimePicker> {
         frameBuilder: well.frame,
         literalBuilder: well.literal,
         segmentBuilder: well.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: KeycapSpacing.tight,
         separatorBuilder: (context) =>
             const SizedBox(width: KeycapSpacing.small),
       );

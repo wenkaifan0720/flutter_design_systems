@@ -1058,6 +1058,8 @@ class SketchDateTimePicker extends StatelessWidget {
               frameBuilder: box.frame,
               literalBuilder: box.literal,
               segmentBuilder: box.segment,
+              // The time's line under the day's, where both do not fit.
+              runSpacing: SketchSpacing.tight,
               separatorBuilder: (context) =>
                   const SizedBox(width: SketchSpacing.small),
             );
