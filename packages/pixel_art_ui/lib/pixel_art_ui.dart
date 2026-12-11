@@ -38,6 +38,7 @@ export 'src/parts/focus.dart';
 export 'src/parts/progress.dart';
 export 'src/parts/select.dart';
 export 'src/parts/slider.dart';
+export 'src/parts/sliders.dart';
 export 'src/parts/tabs.dart';
 export 'src/parts/text_field.dart';
 export 'src/parts/toast.dart' show PixelToaster, showPixelToast;
