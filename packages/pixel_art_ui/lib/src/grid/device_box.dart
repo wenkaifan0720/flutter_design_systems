@@ -460,13 +460,11 @@ class PixelText extends StatelessWidget {
         )..layout();
         final width = painter.width;
         painter.dispose();
-        var k = whole;
-        while (k > 1 && width * k / whole > constraints.maxWidth + 1e-6) {
-          k--;
-        }
         return _text(
           context,
-          (style ?? const TextStyle()).copyWith(fontSize: step * k),
+          (style ?? const TextStyle()).copyWith(
+            fontSize: step * _fitSteps(width, whole, constraints.maxWidth),
+          ),
         );
       },
     );
@@ -513,6 +511,46 @@ class PixelText extends StatelessWidget {
       ..add(StringProperty('data', data, showName: false))
       ..add(IntProperty('maxLines', maxLines, defaultValue: null));
   }
+}
+
+/// How many of its [whole] font-pixel steps a text [width] wide keeps to
+/// fit [maxWidth], at least one.
+int _fitSteps(double width, int whole, double maxWidth) {
+  var k = whole;
+  while (k > 1 && width * k / whole > maxWidth + 1e-6) {
+    k--;
+  }
+  return k;
+}
+
+/// The one size at which each of [texts] keeps to a line [maxWidth] wide:
+/// [style]'s own, stepped down a font pixel at a time as [PixelText.fit]
+/// steps, until the longest fits. Names that stand side by side, as a
+/// navigation bar's do, take it and step down together. Null when [style]
+/// is in no Pixel face.
+double? pixelFitSize(
+  BuildContext context,
+  Iterable<String> texts,
+  TextStyle style,
+  double maxWidth,
+) {
+  final base = DefaultTextStyle.of(context).style.merge(style);
+  final face = PixelFace.ofFamily(base.fontFamily);
+  final size = base.fontSize;
+  if (face == null || size == null) return null;
+  final step = face.em * PixelGrid.of(context).unit;
+  final whole = (size / step).round();
+  var widest = 0.0;
+  for (final text in texts) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: base),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    widest = math.max(widest, painter.width);
+    painter.dispose();
+  }
+  return step * _fitSteps(widest, whole, maxWidth);
 }
 
 /// The whole of [value] in art pixels of [grid], at least [least].

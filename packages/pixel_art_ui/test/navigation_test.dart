@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
@@ -98,6 +99,57 @@ void main() {
   });
 
   group('PixelNavigationBar and rail', () {
+    testWidgets('at 200% a bar steps its names down together, as one size', (
+      tester,
+    ) async {
+      setView(tester, 2, const Size(390, 844));
+      const names = {
+        'en': ['Today', 'Tasks', 'Time', 'Settings'],
+        // Stint's: on a phone's bar, 'Zeiterfassung' and 'Einstellungen'
+        // fit at no size.
+        'de': ['Heute', 'Aufgaben', 'Stunden', 'Optionen'],
+        'ar': ['اليوم', 'المهام', 'الوقت', 'الإعدادات'],
+      };
+      const icons = [
+        PixelIcons.home,
+        PixelIcons.tasks,
+        PixelIcons.clock,
+        PixelIcons.settings,
+      ];
+      for (final MapEntry(key: language, value: labels) in names.entries) {
+        await tester.pumpWidget(
+          host(
+            SizedBox(
+              width: 390,
+              child: PixelNavigationBar(
+                destinations: [
+                  for (final (i, label) in labels.indexed)
+                    PixelDestination(icon: PixelIcon(icons[i]), label: label),
+                ],
+                selectedIndex: 2,
+                onDestinationSelected: (_) {},
+              ),
+            ),
+            textScale: 2,
+            rtl: language == 'ar',
+          ),
+        );
+        final sizes = {
+          for (final label in labels)
+            tester.widget<Text>(find.text(label)).style?.fontSize,
+        };
+        expect(sizes, hasLength(1), reason: '$language: ${sizes.join(', ')}');
+        // Arabic's 'الإعدادات', in Unifont's 8-pixel letters, overruns a
+        // phone's quarter at any size: there the one size is what counts.
+        if (language == 'ar') continue;
+        for (final label in labels) {
+          final text = tester.renderObject<RenderParagraph>(find.text(label));
+          expect(text.didExceedMaxLines, isFalse, reason: '$language: $label');
+        }
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a press chooses; the current place is said selected', (
       tester,
     ) async {

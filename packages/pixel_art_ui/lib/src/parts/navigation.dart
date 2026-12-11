@@ -219,7 +219,9 @@ Widget _stackedPlace(
               d.label,
               fit: true,
               textAlign: TextAlign.center,
-              style: look.text(theme.textTheme.caption).copyWith(color: ink),
+              style: look
+                  .text(theme.textTheme.caption)
+                  .copyWith(color: ink, fontSize: _PlaceNameSize.of(context)),
             ),
           ],
         ),
@@ -299,6 +301,19 @@ Widget _rowPlace(
   );
 }
 
+// The one size a bar gives its places' names.
+class _PlaceNameSize extends InheritedWidget {
+  const _PlaceNameSize({required this.size, required super.child});
+
+  final double? size;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PlaceNameSize>()?.size;
+
+  @override
+  bool updateShouldNotify(_PlaceNameSize oldWidget) => size != oldWidget.size;
+}
+
 // The places as keys of their own, for a bar or a rail outside a scaffold.
 List<Widget> _ownPlaces(
   List<PixelDestination> destinations,
@@ -339,10 +354,12 @@ class PixelNavigationBar extends StatelessWidget {
     this.style,
   }) : _items = null;
 
-  const PixelNavigationBar._shell(List<Widget> this._items, {this.style})
-    : destinations = const [],
-      selectedIndex = 0,
-      onDestinationSelected = _ignore;
+  const PixelNavigationBar._shell(
+    List<Widget> this._items, {
+    this.destinations = const [],
+    this.style,
+  }) : selectedIndex = 0,
+       onDestinationSelected = _ignore;
 
   final List<Widget>? _items;
 
@@ -391,11 +408,24 @@ class PixelNavigationBar extends StatelessWidget {
           grid.art(2),
           grid.art(1) + grid.ceilExtent(MediaQuery.paddingOf(context).bottom),
         ),
-        // Whole art pixels to each place.
-        child: PixelFlexRow(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          flexes: [for (final _ in items) 1],
-          children: items,
+        // Whole art pixels to each place. Their names step down together,
+        // to the one size the longest fits: none stands larger than the rest.
+        child: LayoutBuilder(
+          builder: (context, constraints) => _PlaceNameSize(
+            size: destinations.isEmpty
+                ? null
+                : pixelFitSize(
+                    context,
+                    [for (final d in destinations) d.label],
+                    look.text(theme.textTheme.caption),
+                    grid.art(grid.floor(constraints.maxWidth) ~/ items.length),
+                  ),
+            child: PixelFlexRow(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              flexes: [for (final _ in items) 1],
+              children: items,
+            ),
+          ),
         ),
       ),
     );
@@ -739,6 +769,7 @@ class PixelScaffold extends StatelessWidget {
     return switch (details.mode) {
       RawNavigationMode.bar => PixelNavigationBar._shell(
         details.destinations,
+        destinations: destinations,
         style: own,
       ),
       RawNavigationMode.rail ||
