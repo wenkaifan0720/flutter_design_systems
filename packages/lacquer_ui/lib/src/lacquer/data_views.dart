@@ -21,6 +21,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A reading on an arc, as Lacquer inlays one: a band of the sunk ground
 /// edged in two gilt hairlines, the reading in the first series' tone along it
 /// from the scale's start and a gilt lozenge where it ends, the figure in the
@@ -1397,6 +1399,92 @@ class _LacquerDataInk {
     final lozenge = _markPath(3, end, band * 0.7);
     canvas
       ..drawPath(lozenge, Paint()..color = c.metal)
+      ..drawPath(
+        lozenge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _stroke
+          ..color = c.metalDark,
+      );
+  }
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 10;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.45;
+  bool get rulerFade => true;
+
+  double tickLength({required bool major}) => major ? 18 : 10;
+
+  // A tick: a gilt line where a number stands, an inlaid hairline between.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) => canvas.drawLine(
+    Offset(size.width / 2, 0),
+    Offset(size.width / 2, size.height),
+    Paint()
+      ..color = major ? c.metal : c.line
+      ..strokeWidth = major ? 2 * _stroke : _stroke,
+  );
+
+  // The indicator: a slim lacquer bar edged in gilt over the middle; the
+  // danger lacquer in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) {
+    final bar = Rect.fromCenter(
+      center: Offset(scale.center.dx, scale.top + 13),
+      width: 6,
+      height: 26,
+    );
+    canvas
+      ..drawRect(bar, Paint()..color = error ? c.danger : c.lacquer)
+      ..drawRect(
+        bar,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _stroke
+          ..color = c.metal,
+      );
+  }
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.textTheme.figure.copyWith(
+        fontSize: 28,
+        height: 34 / 28,
+        color: error ? c.danger : c.text,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  // The knob: the gauge's gilt lozenge, larger, where the reading ends; the
+  // danger lacquer inside it in error.
+  void paintKnob(
+    Canvas canvas,
+    Offset centre,
+    double radius,
+    double angle,
+    Set<WidgetState> states,
+  ) {
+    final lozenge = _markPath(
+      3,
+      centre + RawGaugeDetails.offsetOf(angle, radius),
+      10,
+    );
+    canvas
+      ..drawPath(
+        lozenge,
+        Paint()
+          ..color = states.contains(WidgetState.error) ? c.danger : c.metal,
+      )
       ..drawPath(
         lozenge,
         Paint()

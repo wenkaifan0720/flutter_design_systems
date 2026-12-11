@@ -24,6 +24,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A reading on a dial, as the period's control panels drew one: a sunken
 /// paper plate with tick marks round the scale and a 1 px needle from a raised
 /// hub, the figure under the hub. In the zone [low], [high] and [optimum]
@@ -1344,5 +1346,106 @@ class _RetroDesktopDataInk {
     final cap = hub.deflate(1);
     px.fill(cap, c.platinum);
     px.bevel(cap, c.bevelLight, c.bevelDark);
+  }
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 8;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.5;
+  bool get rulerFade => false;
+
+  double tickLength({required bool major}) => major ? 10 : 5;
+
+  // A tick: a 1 px line, the numbered ones in the text ink.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) {
+    final px = _px(canvas);
+    px.ruleDown(
+      0,
+      size.height,
+      px.x(size.width / 2),
+      major ? c.text : c.textSecondary,
+    );
+  }
+
+  // The stop sign's red where it stands 3:1 on the paper, else the text ink.
+  Color get _stop {
+    final a = c.illustration.stop.computeLuminance(),
+        b = c.paper.computeLuminance();
+    return (math.max(a, b) + .05) / (math.min(a, b) + .05) >= 3
+        ? c.illustration.stop
+        : c.text;
+  }
+
+  // The indicator: a platinum slider grip, outlined and raised by a bevel,
+  // a notch down its middle; the notch red in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) {
+    final px = _px(canvas);
+    final grip = px.snap(
+      Rect.fromCenter(
+        center: Offset(scale.center.dx, scale.top + 9),
+        width: 11,
+        height: 18,
+      ),
+    );
+    px.fill(grip, c.outline);
+    final cap = grip.deflate(1);
+    px.fill(cap, c.platinum);
+    px.bevel(cap, c.bevelLight, c.bevelDark);
+    px.ruleDown(
+      cap.top + 3,
+      cap.bottom - 3,
+      px.x(cap.center.dx),
+      error ? _stop : c.text,
+    );
+  }
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.textTheme.title.copyWith(
+        color: error ? _stop : c.text,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  // The knob: a platinum grip at the needle's tip, its bevel turned in while
+  // it is held.
+  void paintKnob(
+    Canvas canvas,
+    Offset centre,
+    double radius,
+    double angle,
+    Set<WidgetState> states,
+  ) {
+    final px = _px(canvas);
+    final held =
+        states.contains(WidgetState.dragged) ||
+        states.contains(WidgetState.pressed);
+    final grip = px.snap(
+      Rect.fromCenter(
+        center: centre + RawGaugeDetails.offsetOf(angle, radius - 8),
+        width: 11,
+        height: 11,
+      ),
+    );
+    px.fill(grip, c.outline);
+    final cap = grip.deflate(1);
+    px.fill(cap, c.platinum);
+    px.bevel(
+      cap,
+      held ? c.bevelDark : c.bevelLight,
+      held ? c.bevelLight : c.bevelDark,
+    );
+    if (states.contains(WidgetState.error)) px.fill(cap.deflate(2), _stop);
   }
 }

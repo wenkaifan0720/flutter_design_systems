@@ -21,6 +21,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A reading on a VU meter's window: lamp segments round the scale lit up to
 /// the reading, unlit past it, a needle from the pivot and the figure under it.
 /// In the zone [low], [high] and [optimum] call worst, the lamps and the figure
@@ -1392,4 +1394,60 @@ class _StudioDataInk {
       )
       ..drawCircle(centre, 3.5, Paint()..color = c.onReadout);
   }
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 10;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => _margin;
+  double get offOpacity => 0.45;
+  bool get rulerFade => true;
+
+  double tickLength({required bool major}) => major ? 16 : 8;
+
+  // A tick: the graticule's line on the glass, the numbered ones brighter.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) => canvas.drawLine(
+    Offset(size.width / 2, 0),
+    Offset(size.width / 2, size.height),
+    Paint()
+      ..color = c.onReadout.withValues(alpha: major ? .7 : .3)
+      ..strokeWidth = 1,
+  );
+
+  // The indicator: a lamp segment lit in the readout's light; the danger
+  // light in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) {
+    final lamp = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset(scale.center.dx, scale.top + 12),
+            width: 4,
+            height: 24,
+          ),
+          const Radius.circular(1),
+        ),
+      );
+    final light = error ? _danger : c.readoutLit;
+    _glow(canvas, lamp, light);
+    canvas.drawPath(lamp, Paint()..color = light);
+  }
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.textTheme.readout.copyWith(
+        color: error ? _danger : c.onReadout,
+        fontFeatures: const [FontFeature.tabularFigures()],
+        shadows: c.readoutGlow(error ? _danger : c.onReadout),
+      );
 }

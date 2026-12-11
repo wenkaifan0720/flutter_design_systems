@@ -21,6 +21,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A reading on an arc of keys, as a keyboard's lit row would show it: small
 /// keys round the scale, lit in the reading's cap up to the reading and unlit
 /// in the well's shade past it, the figure in the middle. The lit keys take
@@ -1384,5 +1386,85 @@ class _KeycapDataInk {
         _unlit(canvas, rect);
       }
     }
+  }
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 10;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.45;
+  bool get rulerFade => true;
+
+  double tickLength({required bool major}) => major ? 18 : 10;
+
+  // A tick: a slim key's edge in the legend ink, a major one heavier.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) {
+    final width = major ? 2.0 : 1.0;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width / 2 - width / 2, 0, width, size.height),
+        Radius.circular(width / 2),
+      ),
+      Paint()..color = major ? c.text : c.textMuted,
+    );
+  }
+
+  // The indicator: a slim key in the accent's cap standing over the middle,
+  // lit from under by the backlight; the danger cap in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) {
+    final rect = Rect.fromCenter(
+      center: Offset(scale.center.dx, scale.top + 13),
+      width: 8,
+      height: 26,
+    );
+    _glow(canvas, rect);
+    _cap(canvas, rect, error ? _zone(RawMeterZone.critical) : c.accent);
+  }
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.textTheme.figure.copyWith(
+        fontSize: 28,
+        height: 34 / 28,
+        color: error ? c.dangerText : c.text,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  // The knob: a round key in the accent's cap on the ring at the value,
+  // lit from under while it is held.
+  void paintKnob(
+    Canvas canvas,
+    Offset centre,
+    double radius,
+    double angle,
+    Set<WidgetState> states,
+  ) {
+    final rect = Rect.fromCircle(
+      center: centre + RawGaugeDetails.offsetOf(angle, radius),
+      radius: 10,
+    );
+    if (states.contains(WidgetState.dragged) ||
+        states.contains(WidgetState.pressed)) {
+      _glow(canvas, rect, round: true);
+    }
+    _cap(
+      canvas,
+      rect,
+      states.contains(WidgetState.error)
+          ? _zone(RawMeterZone.critical)
+          : c.accent,
+      round: true,
+    );
   }
 }

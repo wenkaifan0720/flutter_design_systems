@@ -25,6 +25,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A reading on an arc, as Material 3 draws a circular indicator: a thick
 /// round-capped arc, the track in the highest container and the reading in
 /// the primary along it from the scale's start (the tertiary, or the error,
@@ -1404,6 +1406,115 @@ class _ExpressiveDataInk {
         sweep,
         false,
         stroke(_zone(gauge.zone)),
+      );
+    }
+  }
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 10;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.38;
+  bool get rulerFade => true;
+
+  double tickLength({required bool major}) => major ? 16 : 8;
+
+  // A tick: a rounded stop, the numbered ones longer and in the on-surface
+  // variant.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) {
+    final width = major ? 2.0 : 1.0;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.width / 2 - width / 2, 0, width, size.height),
+        Radius.circular(width / 2),
+      ),
+      Paint()..color = major ? c.onSurfaceVariant : c.outlineVariant,
+    );
+  }
+
+  // The indicator: the slider's handle, a 4 dp bar in the primary; the
+  // error colour in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) {
+    final at = Offset(scale.center.dx, scale.top + 14);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: at, width: 4, height: 28),
+        const Radius.circular(2),
+      ),
+      Paint()..color = error ? c.error : c.primary,
+    );
+    if (focused) _handleRing(canvas, at, math.pi / 2, 28);
+  }
+
+  // Material's focus ring round a slider's handle: 2 dp in the secondary,
+  // standing 2 dp off it. [angle] lays the handle's length along it.
+  void _handleRing(Canvas canvas, Offset at, double angle, double length) {
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..rotate(angle)
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: length + 6,
+            height: 4 + 6,
+          ),
+          const Radius.circular(5),
+        ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = c.secondary,
+      )
+      ..restore();
+  }
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.type.headlineSmallEmphasized.copyWith(
+        color: error ? c.error : c.onSurface,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  // The knob: the slider's handle across the track where the reading ends,
+  // in the gap the track leaves; narrower while it is held.
+  void paintKnob(
+    Canvas canvas,
+    Offset centre,
+    double radius,
+    double angle,
+    Set<WidgetState> states,
+  ) {
+    final held =
+        states.contains(WidgetState.dragged) ||
+        states.contains(WidgetState.pressed);
+    final colour = states.contains(WidgetState.error) ? c.error : c.primary;
+    canvas.drawLine(
+      centre + RawGaugeDetails.offsetOf(angle, radius - 14),
+      centre + RawGaugeDetails.offsetOf(angle, radius + 14),
+      Paint()
+        ..color = colour
+        ..strokeWidth = held ? 2 : 4
+        ..strokeCap = StrokeCap.round,
+    );
+    if (states.contains(WidgetState.focused)) {
+      _handleRing(
+        canvas,
+        centre + RawGaugeDetails.offsetOf(angle, radius),
+        angle,
+        28,
       );
     }
   }

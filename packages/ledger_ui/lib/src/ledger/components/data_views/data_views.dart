@@ -21,6 +21,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A grid of values as engraved squares, as Ledger rules a book: each cell a
 /// square ruled in ink, hatched closer the greater its value and solid at the
 /// top of the scale, values below zero (on a scale that crosses it) hatched
@@ -1067,6 +1069,56 @@ class _LedgerDataInk {
         style: t.bodySmall.colored(t.textTertiary),
       ),
     ),
+  );
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 10;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.45;
+  bool get rulerFade => false;
+
+  double tickLength({required bool major}) => major ? 14 : 7;
+
+  // A tick: a ruled line, the numbered ones in the ink.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) => canvas.drawLine(
+    Offset(size.width / 2, 0),
+    Offset(size.width / 2, size.height),
+    Paint()
+      ..color = major ? t.textPrimary : t.textTertiary
+      ..strokeWidth = major ? 1.5 : 1,
+  );
+
+  // The indicator: a double rule in the accent, as under a total; the
+  // danger ink in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) {
+    final ink = Paint()
+      ..color = error ? t.danger : t.accent
+      ..strokeWidth = 1.5;
+    for (final dx in [-2.0, 2.0]) {
+      canvas.drawLine(
+        Offset(scale.center.dx + dx, scale.top),
+        Offset(scale.center.dx + dx, scale.top + 22),
+        ink,
+      );
+    }
+  }
+
+  TextStyle rulerReading({required bool error}) => t.figureMedium.copyWith(
+    color: error ? t.danger : t.textPrimary,
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
 }
 

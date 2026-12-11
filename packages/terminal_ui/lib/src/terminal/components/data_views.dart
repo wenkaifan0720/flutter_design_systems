@@ -23,6 +23,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A reading as a bar of blocks on the screen's cells, as Terminal draws a
 /// meter: what it measures in the dim ink, the reading in brackets ([72 km/h])
 /// in the zone's ink, the bar filled to the eighth of a cell over a dim track,
@@ -1334,6 +1336,65 @@ class _TermDataInk {
   // A screen's whole lines, as near [height] as they come.
   double lines(double height) =>
       grid.lines(math.max(2, (height / grid.lineHeight).round()));
+
+  // The ruler and the dial.
+
+  double get tickSpacing => grid.cellWidth;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.5;
+  bool get rulerFade => false;
+
+  double tickLength({required bool major}) =>
+      major ? grid.lineHeight : grid.lineHeight / 2;
+
+  // A tick: a 1 px rule in the dim ink, a whole line tall where a number
+  // stands.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) => canvas.drawLine(
+    Offset(size.width / 2, 0),
+    Offset(size.width / 2, size.height),
+    Paint()
+      ..color = major ? theme.foreground : theme.dim
+      ..strokeWidth = 1,
+  );
+
+  // The indicator: the block cursor over the middle, a cell wide; the
+  // danger ink in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) {
+    canvas.drawRect(
+      Rect.fromCenter(
+        center: Offset(scale.center.dx, scale.top + grid.lineHeight / 2),
+        width: grid.cellWidth,
+        height: grid.lineHeight,
+      ),
+      Paint()..color = error ? theme.danger : theme.accent,
+    );
+    // While the focus shows, a 1 px frame in the accent round the scale, as
+    // round a focused pane.
+    if (focused) {
+      canvas.drawRect(
+        scale.deflate(.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = theme.accent,
+      );
+    }
+  }
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.boldStyle.copyWith(color: error ? theme.danger : theme.accent);
 }
 
 /// Lays a heatmap on whole cells of the screen: [columns] of one to four

@@ -26,6 +26,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A habit's or a contributor's record as a grid of small squares — one
 /// column per week, seven days down (Monday first), oldest week at the
 /// start: at the left, or at the right in a right-to-left language, so
@@ -1876,6 +1878,75 @@ class _MinimalDataInk {
           ..color = _zone(gauge.zone),
       );
     }
+  }
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 10;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.5;
+  bool get rulerFade => true;
+
+  double tickLength({required bool major}) => major ? 14 : 7;
+
+  // A tick: a hairline, the numbered ones in the muted foreground.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) => canvas.drawLine(
+    Offset(size.width / 2, 0),
+    Offset(size.width / 2, size.height),
+    Paint()
+      ..color = major ? t.mutedForeground : t.borderStrong
+      ..strokeWidth = _rule,
+  );
+
+  // The indicator: a 2 px line in the foreground; the destructive ink in
+  // error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) => canvas.drawRect(
+    Rect.fromCenter(
+      center: Offset(scale.center.dx, scale.top + 10),
+      width: 2,
+      height: 20,
+    ),
+    Paint()..color = error ? t.destructive : t.foreground,
+  );
+
+  TextStyle rulerReading({required bool error}) => t.h2
+      .c(error ? t.destructiveText : t.foreground)
+      .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  // The knob: the slider's thumb on the arc, a 16 px disc in the background
+  // ringed in the foreground.
+  void paintKnob(
+    Canvas canvas,
+    Offset centre,
+    double radius,
+    double angle,
+    Set<WidgetState> states,
+  ) {
+    final at = centre + RawGaugeDetails.offsetOf(angle, radius);
+    canvas
+      ..drawCircle(at, 8, Paint()..color = t.background)
+      ..drawCircle(
+        at,
+        7.5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = states.contains(WidgetState.error)
+              ? t.destructive
+              : t.foreground,
+      );
   }
 }
 

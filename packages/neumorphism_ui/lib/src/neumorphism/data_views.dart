@@ -25,6 +25,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A grid of values pressed into the surface: each cell a dimple, a raised
 /// chip in it as large as its value in four steps, values below zero (on a
 /// scale that crosses it) in the danger ink, zero the dimple alone; the
@@ -1118,4 +1120,53 @@ class _NeumorphicDataInk {
       ),
     ),
   );
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 10;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => _margin;
+  double get offOpacity => 0.45;
+  bool get rulerFade => true;
+
+  double tickLength({required bool major}) => major ? 16 : 8;
+
+  // A tick: a crease in the well, the numbered ones in the quiet text ink.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) => canvas.drawLine(
+    Offset(size.width / 2, 0),
+    Offset(size.width / 2, size.height),
+    neumorphicStrokePaint(major ? c.textTertiary : c.crease, major ? 1.5 : 1),
+  );
+
+  // The indicator: a raised pill in the pigment standing in the well; the
+  // danger ink in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) => _knob(
+    canvas,
+    Path()..addRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(scale.center.dx, scale.top + 13),
+          width: 8,
+          height: 26,
+        ),
+        const Radius.circular(4),
+      ),
+    ),
+    error ? c.danger : c.pigment,
+    picked: true,
+  );
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.textTheme.title.tabular.copyWith(color: error ? c.danger : c.text);
 }

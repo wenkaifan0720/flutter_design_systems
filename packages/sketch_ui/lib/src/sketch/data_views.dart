@@ -23,6 +23,8 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat,
         RawHeatmapCell;
 
+part 'value_pickers.dart';
+
 /// A reading on a dial drawn in pencil: an arc round the scale, gone over
 /// again in the accent up to the reading, tick scratches at the scale's steps
 /// and a hand-drawn needle, the figure under the hub. In the zone [low],
@@ -1429,6 +1431,80 @@ class _SketchDataInk {
       )
       ..drawPath(
         SketchPencil.circle(0x6875, hub, wobble: .5 * _rough),
+        _pencil(c.pencil, 1.2),
+      );
+  }
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 10;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.45;
+  bool get rulerFade => true;
+
+  double tickLength({required bool major}) => major ? 16 : 8;
+
+  // A tick: a short pencil stroke, the numbered ones heavier.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) => canvas.drawPath(
+    _line(
+      major ? 0x7431 : 0x7432,
+      Offset(size.width / 2, 0),
+      Offset(size.width / 2, size.height),
+      wobble: .5,
+    ),
+    _pencil(major ? c.text : c.pencil, major ? 1.6 : 1.1),
+  );
+
+  // The indicator: a heavy accent stroke over the middle, as the gauge's
+  // reading is drawn; the danger pencil in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) => canvas.drawPath(
+    _line(
+      0x6964,
+      Offset(scale.center.dx, scale.top + 1),
+      Offset(scale.center.dx, scale.top + 24),
+      wobble: .6,
+    ),
+    _pencil(error ? c.danger : c.accent, 3),
+  );
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.textTheme.title.copyWith(
+        color: error ? c.danger : c.text,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  // The knob: a pencilled disc in the accent at the needle's tip.
+  void paintKnob(
+    Canvas canvas,
+    Offset centre,
+    double radius,
+    double angle,
+    Set<WidgetState> states,
+  ) {
+    final oval = Rect.fromCircle(
+      center: centre + RawGaugeDetails.offsetOf(angle, radius - 4),
+      radius: 8,
+    );
+    canvas
+      ..drawPath(
+        SketchPencil.disc(0x6b6e, oval, wobble: .5 * _rough),
+        Paint()
+          ..color = states.contains(WidgetState.error) ? c.danger : c.accent,
+      )
+      ..drawPath(
+        SketchPencil.circle(0x6b6e, oval, wobble: .5 * _rough),
         _pencil(c.pencil, 1.2),
       );
   }
