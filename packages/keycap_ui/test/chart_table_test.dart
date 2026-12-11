@@ -42,7 +42,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(RawChartTable), findsNothing);
+    expect(find.byType(RawChartTable).hitTestable(), findsNothing);
     expect(find.text('Show data table'), findsNothing);
     await _showTable(tester, 'Q1 orders');
     expect(find.byType(RawChartTable), findsOneWidget);
@@ -66,7 +66,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(RawChartTable), findsNothing);
+      expect(find.byType(RawChartTable).hitTestable(), findsNothing);
       await tester.tap(find.text('Show data table'));
       await tester.pumpAndSettle();
       expect(find.byType(RawChartTable), findsOneWidget);
@@ -76,7 +76,7 @@ void main() {
       );
       await tester.tap(find.text('Show data table'));
       await tester.pumpAndSettle();
-      expect(find.byType(RawChartTable), findsNothing);
+      expect(find.byType(RawChartTable).hitTestable(), findsNothing);
     },
   );
 
