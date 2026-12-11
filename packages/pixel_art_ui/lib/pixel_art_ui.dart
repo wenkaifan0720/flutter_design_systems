@@ -11,21 +11,36 @@ library;
 
 export 'package:flutter/widgets.dart';
 
-export 'pixel_art_parts.dart';
 export 'src/app.dart';
+export 'src/grid/canvas.dart';
+export 'src/grid/device_box.dart' show PixelDeviceBox, PixelText;
+export 'src/grid/grid.dart';
+export 'src/grid/motion.dart';
+export 'src/grid/scroll.dart';
+export 'src/grid/shape.dart';
+export 'src/icons/icons.dart';
 export 'src/parts/actions.dart';
 export 'src/parts/button.dart';
-export 'src/parts/focus.dart';
-export 'src/parts/choices.dart' hide PixelSwitchFace;
+export 'src/parts/choices.dart';
+export 'src/parts/common.dart' show PixelGapX, PixelGapY;
 export 'src/parts/containers.dart';
-export 'src/parts/dialog.dart' show PixelDialog, showPixelDialog;
+export 'src/parts/dialog.dart'
+    show
+        PixelDialog,
+        PixelScrim,
+        PixelUnroll,
+        PixelUnrollFrame,
+        showPixelDialog;
+export 'src/parts/focus.dart';
 export 'src/parts/progress.dart';
 export 'src/parts/select.dart';
 export 'src/parts/slider.dart';
-export 'src/parts/tabs.dart' hide PixelTabSurface;
+export 'src/parts/tabs.dart';
 export 'src/parts/text_field.dart';
 export 'src/parts/toast.dart' show PixelToaster, showPixelToast;
 export 'src/theme/colors.dart';
 export 'src/theme/fonts.dart';
+export 'src/theme/materials.dart';
+export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';
 export 'src/theme/theme.dart';

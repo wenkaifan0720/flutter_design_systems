@@ -50,10 +50,11 @@ extension PixelKit on PixelCanvas {
     required PixelEffects effects,
     PixelKeyState state = PixelKeyState.rest,
     Color? edge,
+    int? front,
     int x = 0,
     int y = 0,
   }) {
-    final band = effects.band;
+    final band = front ?? effects.band;
     if (state == PixelKeyState.disabled) {
       shape(face, colors.well.face, dx: x, dy: y + band);
       ditherShape(face, colors.background, 6, dx: x, dy: y + band);
@@ -97,9 +98,9 @@ extension PixelKit on PixelCanvas {
 }
 
 /// How far a key's face has sunk in [state], in art pixels.
-int pixelSink(PixelKeyState state, PixelEffects effects) => switch (state) {
-  PixelKeyState.pressed => effects.band,
-  PixelKeyState.latched => effects.band ~/ 2,
+int pixelSink(PixelKeyState state, int band) => switch (state) {
+  PixelKeyState.pressed => band,
+  PixelKeyState.latched => band ~/ 2,
   _ => 0,
 };
 

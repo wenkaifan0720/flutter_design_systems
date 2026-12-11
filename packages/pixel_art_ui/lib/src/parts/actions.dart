@@ -8,10 +8,16 @@ import '../grid/shape.dart';
 import '../icons/icons.dart';
 import '../theme/colors.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
 import 'kit.dart';
+
+MouseCursor _cursor(List<PixelStyle?> layers) =>
+    WidgetStateMouseCursor.resolveWith(
+      (states) => PixelStyleOf(layers, states).cursor(pixelClickCursor(states)),
+    );
 
 // One key of a row joined edge to edge: its stepped corners only where the
 // row ends, its start edge drawn over its neighbour's end edge, so one
@@ -21,6 +27,7 @@ class _Segment extends StatelessWidget {
     required this.index,
     required this.count,
     required this.states,
+    required this.layers,
     required this.child,
     this.ramp,
     this.latched = false,
@@ -31,7 +38,9 @@ class _Segment extends StatelessWidget {
   final int index;
   final int count;
   final Set<WidgetState> states;
-  final Widget Function(BuildContext context, Color ink) child;
+  final List<PixelStyle?> layers;
+  final Widget Function(BuildContext context, Color ink, PixelStyleOf look)
+  child;
   final PixelRamp? ramp;
   final bool latched;
   final int minWidth;
@@ -42,14 +51,20 @@ class _Segment extends StatelessWidget {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final effects = theme.effects;
-    final u = PixelGrid.of(context).unit;
-    final band = effects.band;
+    final grid = PixelGrid.of(context);
+    final u = grid.unit;
+    final look = PixelStyleOf(layers, states);
+    final band = look.band(effects.band);
     final state = pixelKeyState(states, latched: latched);
-    final sink = pixelSink(state, effects);
-    final r = ramp ?? c.key;
+    final sink = pixelSink(state, band);
+    final r = look.ramp(ramp ?? c.key);
     final ink = state == PixelKeyState.disabled
         ? c.textFaint
-        : (latched && ramp == null ? c.linkText : r.onFace);
+        : look.words(latched && ramp == null ? c.linkText : r.onFace);
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: pad, top: 3, right: pad, bottom: 3);
+    final least = look.artMinimumSize(grid) ?? (minWidth, 0);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final first = index == 0, last = index == count - 1;
     final leftEnd = rtl ? last : first, rightEnd = rtl ? first : last;
@@ -61,14 +76,17 @@ class _Segment extends StatelessWidget {
         bottom: (band - sink).toDouble(),
       ),
       child: PixelPaint(
-        minSize: (minWidth, 0),
+        minSize: least,
         painter: (canvas) {
           final join = leftEnd ? 0 : 1;
           canvas.keyShape(
             pixelSegmentShape(
               canvas.width + join,
               canvas.height - band,
-              PixelCorners.medium,
+              look.cornerSteps(
+                PixelCorners.medium,
+                height: canvas.height - band,
+              ),
               left: leftEnd,
               right: rightEnd,
             ),
@@ -76,17 +94,18 @@ class _Segment extends StatelessWidget {
             colors: c,
             effects: effects,
             state: state,
+            front: band,
             x: -join,
           );
         },
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            pad * u,
-            (3 + sink) * u,
-            pad * u,
-            (3 + band - sink) * u,
+            room.left * u,
+            (room.top + sink) * u,
+            room.right * u,
+            (room.bottom + band - sink) * u,
           ),
-          child: Center(widthFactor: 1, child: child(context, ink)),
+          child: Center(widthFactor: 1, child: child(context, ink, look)),
         ),
       ),
     );
@@ -95,22 +114,24 @@ class _Segment extends StatelessWidget {
 
 Widget _segmentWords(
   BuildContext context,
-  Color ink, {
+  Color ink,
+  PixelStyleOf look, {
   required String label,
   Widget? icon,
   bool iconOnly = false,
 }) {
   final theme = PixelTheme.of(context);
   final glyph = icon;
-  if (iconOnly && glyph != null) return pixelTinted(glyph, ink);
+  final glyphInk = look.iconColor ?? ink;
+  if (iconOnly && glyph != null) return pixelTinted(glyph, glyphInk);
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (glyph != null) ...[pixelTinted(glyph, ink), const PixelGapX(3)],
+      if (glyph != null) ...[pixelTinted(glyph, glyphInk), const PixelGapX(3)],
       Flexible(
         child: pixelLabel(
           Text(label),
-          style: theme.textTheme.label,
+          style: look.text(theme.textTheme.label),
           color: ink,
         ),
       ),
@@ -165,7 +186,20 @@ class PixelButtonGroup extends StatelessWidget {
     required this.items,
     this.iconsOnly = false,
     this.semanticLabel,
+    this.style,
   });
+
+  /// Overrides, over [PixelThemeData.buttonGroupStyle], for each state: each key's face
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its words and
+  /// glyph (`foregroundColor`, `iconColor`, `textStyle`), its outline
+  /// (`sideColor`), the row's end corners (`corners`), the room inside
+  /// (`padding`), the least size (`minimumSize`), the front band (`depth`)
+  /// and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
+  /// `mouseCursor` and `slots`.
+  final PixelStyle? style;
 
   /// The keys, in order.
   final List<PixelButtonGroupItem> items;
@@ -177,7 +211,9 @@ class PixelButtonGroup extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final layers = [style, PixelTheme.of(context).buttonGroupStyle];
+    return Semantics(
     container: true,
     explicitChildNodes: true,
     label: semanticLabel,
@@ -192,18 +228,18 @@ class PixelButtonGroup extends StatelessWidget {
               statesController: item.statesController,
               semanticLabel: iconsOnly && item.icon != null ? item.label : null,
               excludeSemantics: iconsOnly && item.icon != null,
-              mouseCursor: const WidgetStateMouseCursor.resolveWith(
-                pixelClickCursor,
-              ),
+              mouseCursor: _cursor(layers),
               builder: (context, states, _) => _Segment(
                 index: i,
                 count: items.length,
                 states: states,
+                layers: layers,
                 minWidth: iconsOnly ? 18 : 20,
                 pad: iconsOnly ? 3 : 6,
-                child: (context, ink) => _segmentWords(
+                child: (context, ink, look) => _segmentWords(
                   context,
                   ink,
+                  look,
                   label: item.label,
                   icon: item.icon,
                   iconOnly: iconsOnly,
@@ -214,6 +250,7 @@ class PixelButtonGroup extends StatelessWidget {
       ),
     ),
   );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -274,7 +311,20 @@ class PixelToggleGroup<T> extends StatelessWidget {
     this.emptySelectionAllowed = true,
     this.iconsOnly = false,
     this.semanticLabel,
+    this.style,
   });
+
+  /// Overrides, over [PixelThemeData.toggleGroupStyle], for each state: each key's face (selected while it is on)
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its words and
+  /// glyph (`foregroundColor`, `iconColor`, `textStyle`), its outline
+  /// (`sideColor`), the row's end corners (`corners`), the room inside
+  /// (`padding`), the least size (`minimumSize`), the front band (`depth`)
+  /// and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
+  /// `mouseCursor` and `slots`.
+  final PixelStyle? style;
 
   /// The toggles, in order.
   final List<PixelToggleOption<T>> options;
@@ -300,6 +350,7 @@ class PixelToggleGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final layers = [style, PixelTheme.of(context).toggleGroupStyle];
     final byValue = {for (final o in options) o.value: o};
     final order = [for (final o in options) o.value];
     return RawSegmentedButton<T>(
@@ -312,19 +363,21 @@ class PixelToggleGroup<T> extends StatelessWidget {
       labelOf: (v) => byValue[v]!.label,
       semanticLabel: semanticLabel,
       minimumSize: Size.zero,
-      mouseCursor: const WidgetStateMouseCursor.resolveWith(pixelClickCursor),
+      mouseCursor: _cursor(layers),
       itemBuilder: (context, value, states) {
         final option = byValue[value]!;
         return _Segment(
           index: order.indexOf(value),
           count: order.length,
           states: states,
+          layers: layers,
           latched: states.contains(WidgetState.selected),
           minWidth: iconsOnly ? 18 : 20,
           pad: iconsOnly ? 3 : 6,
-          child: (context, ink) => _segmentWords(
+          child: (context, ink, look) => _segmentWords(
             context,
             ink,
+            look,
             label: option.label,
             icon: option.icon,
             iconOnly: iconsOnly,
@@ -365,7 +418,18 @@ class PixelSegmented<T> extends StatelessWidget {
     required this.onChanged,
     this.expanded = false,
     this.semanticLabel,
+    this.style,
   });
+
+  /// Overrides, over [PixelThemeData.segmentedStyle], for each state: the chosen key's
+  /// face (`backgroundColor` while selected, or a whole
+  /// `PixelStyleSlots.ramp`), each choice's words and glyph
+  /// (`foregroundColor`, `iconColor`, `textStyle`), the chosen key's outline
+  /// (`sideColor`) and front band (`depth`), and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `textStyle`, `depth`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
 
   /// The choices, in order.
   final List<PixelToggleOption<T>> options;
@@ -388,7 +452,10 @@ class PixelSegmented<T> extends StatelessWidget {
     final c = theme.colors;
     final effects = theme.effects;
     final u = PixelGrid.of(context).unit;
-    final band = effects.band;
+    final layers = [style, theme.segmentedStyle];
+    final band = PixelStyleOf(layers, const {
+      WidgetState.selected,
+    }).band(effects.band);
     final byValue = {for (final o in options) o.value: o};
     final chosen = value;
     final change = onChanged;
@@ -403,7 +470,7 @@ class PixelSegmented<T> extends StatelessWidget {
       isEnabled: (v) => byValue[v]!.enabled,
       semanticLabel: semanticLabel,
       minimumSize: Size.zero,
-      mouseCursor: const WidgetStateMouseCursor.resolveWith(pixelClickCursor),
+      mouseCursor: _cursor(layers),
       layoutBuilder: (context, items) => PixelPaint(
         painter: (canvas) =>
             canvas.well(colors: c, effects: effects, disabled: change == null),
@@ -424,9 +491,13 @@ class PixelSegmented<T> extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final hovered = states.contains(WidgetState.hovered);
         final sink = on && pressed ? band : 0;
+        final look = PixelStyleOf(layers, states);
+        final ramp = on ? look.ramp(c.fill) : c.fill;
         final ink = off
             ? c.textFaint
-            : (on ? c.fill.onFace : (hovered ? c.text : c.textMuted));
+            : look.words(
+                on ? ramp.onFace : (hovered ? c.text : c.textMuted),
+              );
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           gap: on ? -3 : -2,
@@ -441,9 +512,10 @@ class PixelSegmented<T> extends StatelessWidget {
             painter: (canvas) {
               if (on) {
                 canvas.key(
-                  c.fill,
+                  ramp,
                   colors: c,
                   effects: effects,
+                  front: band,
                   corner: PixelCorners.small,
                   state: off
                       ? PixelKeyState.disabled
@@ -477,6 +549,7 @@ class PixelSegmented<T> extends StatelessWidget {
                 child: _segmentWords(
                   context,
                   ink,
+                  look,
                   label: option.label,
                   icon: option.icon,
                 ),
@@ -524,6 +597,7 @@ class PixelSplitButton extends StatelessWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
+    this.style,
   }) : _primary = false;
 
   /// The screen's main action, in the fill colour.
@@ -534,9 +608,22 @@ class PixelSplitButton extends StatelessWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
+    this.style,
   }) : _primary = true;
 
   final bool _primary;
+
+  /// Overrides, over [PixelThemeData.splitButtonStyle], for each state: each half's face (the arrow half selected while its menu is open)
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its words and
+  /// glyph (`foregroundColor`, `iconColor`, `textStyle`), its outline
+  /// (`sideColor`), the row's end corners (`corners`), the room inside
+  /// (`padding`), the least size (`minimumSize`), the front band (`depth`)
+  /// and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
+  /// `mouseCursor` and `slots`.
+  final PixelStyle? style;
 
   /// The main action's words.
   final String label;
@@ -559,6 +646,7 @@ class PixelSplitButton extends StatelessWidget {
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final ramp = _primary ? c.fill : null;
+    final layers = [style, theme.splitButtonStyle];
     return RawSplitButton(
       label: label,
       onPressed: onPressed,
@@ -569,7 +657,7 @@ class PixelSplitButton extends StatelessWidget {
         align: RawPopoverAlign.end,
         gap: grid.art(1),
       ),
-      mouseCursor: const WidgetStateMouseCursor.resolveWith(pixelClickCursor),
+      mouseCursor: _cursor(layers),
       layoutBuilder: (context, main, toggle) => IntrinsicHeight(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -586,12 +674,13 @@ class PixelSplitButton extends StatelessWidget {
           index: main ? 0 : 1,
           count: 2,
           states: details.states,
+          layers: layers,
           ramp: ramp,
           latched: !main && details.isOpen,
           minWidth: main ? 24 : 16,
           pad: main ? 7 : 2,
-          child: (context, ink) => main
-              ? _segmentWords(context, ink, label: label, icon: icon)
+          child: (context, ink, look) => main
+              ? _segmentWords(context, ink, look, label: label, icon: icon)
               : PixelIcon(
                   details.isOpen ? PixelIcons.collapse : PixelIcons.expand,
                   color: ramp != null && details.isOpen ? ramp.onFace : ink,
@@ -647,7 +736,16 @@ class PixelLink extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   });
+
+  /// Overrides, over [PixelThemeData.linkStyle], for each state: its words
+  /// (`foregroundColor`, `textStyle`), the rule under them (`sideColor`,
+  /// else the words' colour) and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `foregroundColor`, `sideColor`, `textStyle` and
+  /// `mouseCursor`.
+  final PixelStyle? style;
 
   /// The words: usually a [Text], set in the body face.
   final Widget label;
@@ -672,6 +770,7 @@ class PixelLink extends StatelessWidget {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final u = PixelGrid.of(context).unit;
+    final layers = [style, theme.linkStyle];
     return RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
@@ -679,12 +778,14 @@ class PixelLink extends StatelessWidget {
       semanticLabel: semanticLabel,
       statesController: statesController,
       role: RawButtonRole.link,
-      mouseCursor: const WidgetStateMouseCursor.resolveWith(pixelClickCursor),
+      mouseCursor: _cursor(layers),
       builder: (context, states, _) {
         final off = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         final hovered = states.contains(WidgetState.hovered);
-        final ink = off ? c.textFaint : c.linkText;
+        final look = PixelStyleOf(layers, states);
+        final ink = off ? c.textFaint : look.words(c.linkText);
+        final rule = off ? ink : look.outline(ink);
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           child: PixelPaint(
@@ -704,14 +805,18 @@ class PixelLink extends StatelessWidget {
               if (off) return;
               final y = canvas.height - 1;
               if (hovered || pressed) {
-                canvas.rect(0, y, canvas.width, 1, ink);
+                canvas.rect(0, y, canvas.width, 1, rule);
               } else {
-                canvas.dots(0, y, canvas.width, ink);
+                canvas.dots(0, y, canvas.width, rule);
               }
             },
             child: Padding(
               padding: EdgeInsets.only(bottom: u),
-              child: pixelLabel(label, style: theme.textTheme.body, color: ink),
+              child: pixelLabel(
+                label,
+                style: look.text(theme.textTheme.body),
+                color: ink,
+              ),
             ),
           ),
         );
@@ -739,7 +844,18 @@ class PixelLink extends StatelessWidget {
 /// {@category Buttons}
 class PixelKbd extends StatelessWidget {
   /// A cap reading [label].
-  const PixelKbd(this.label, {super.key, this.semanticLabel});
+  const PixelKbd(this.label, {super.key, this.semanticLabel, this.style});
+
+  /// Overrides, over [PixelThemeData.kbdStyle], for each state: the cap's face
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its legend
+  /// (`foregroundColor`, `textStyle`), its outline (`sideColor`), its
+  /// corners (`corners`), the room inside (`padding`), the least size
+  /// (`minimumSize`) and the front band (`depth`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle`, `depth` and `slots`.
+  final PixelStyle? style;
+
 
   /// What is printed on the cap.
   final String label;
@@ -771,28 +887,43 @@ class PixelKbd extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
-    final u = PixelGrid.of(context).unit;
-    final band = theme.effects.band;
+    final grid = PixelGrid.of(context);
+    final u = grid.unit;
+    final look = PixelStyleOf([style, theme.kbdStyle], const {});
+    final band = look.band(theme.effects.band);
+    final ramp = look.ramp(c.key);
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: 3, top: 1, right: 3, bottom: 1);
     return Semantics(
       label: semanticLabel ?? label,
       child: ExcludeSemantics(
         child: PixelPaint(
-          minSize: (12, 0),
+          minSize: look.artMinimumSize(grid) ?? (12, 0),
           painter: (canvas) => canvas.key(
-            c.key,
+            ramp,
             colors: c,
             effects: theme.effects,
-            corner: PixelCorners.small,
+            front: band,
+            corner: look.cornerSteps(
+              PixelCorners.small,
+              height: canvas.height - band,
+            ),
           ),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(3 * u, u, 3 * u, (1 + band) * u),
+            padding: EdgeInsets.fromLTRB(
+              room.left * u,
+              room.top * u,
+              room.right * u,
+              (room.bottom + band) * u,
+            ),
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
               child: pixelLabel(
                 Text(label),
-                style: theme.textTheme.caption,
-                color: c.key.onFace,
+                style: look.text(theme.textTheme.caption),
+                color: look.words(ramp.onFace),
                 alignment: Alignment.center,
               ),
             ),
@@ -861,7 +992,18 @@ class PixelToolbar extends StatelessWidget {
     this.direction = Axis.horizontal,
     this.overflowBuilder,
     this.framed = true,
+    this.style,
   });
+
+  /// Overrides, over [PixelThemeData.toolbarStyle], for each state: the strip's face
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its outline
+  /// (`sideColor`), its corners (`corners`) and the room inside (`padding`,
+  /// 3 art pixels of its own).
+  ///
+  /// Reads only `backgroundColor`, `sideColor`, `corners`, `padding`
+  /// and `slots`.
+  final PixelStyle? style;
+
 
   /// The controls, in order.
   final List<Widget> children;
@@ -884,6 +1026,10 @@ class PixelToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final grid = PixelGrid.of(context);
+    final look = PixelStyleOf([style, theme.toolbarStyle], const {});
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: 3, top: 3, right: 3, bottom: 3);
     final overflow = overflowBuilder;
     final Widget line = overflow == null
         ? SingleChildScrollView(
@@ -910,10 +1056,20 @@ class PixelToolbar extends StatelessWidget {
               painter: (canvas) => canvas.window(
                 colors: theme.colors,
                 effects: theme.effects,
-                corner: PixelCorners.medium,
+                ramp: look.ramp(theme.colors.surface),
+                corner: look.cornerSteps(
+                  PixelCorners.medium,
+                  height: canvas.height,
+                ),
                 raised: false,
               ),
-              child: Padding(padding: EdgeInsets.all(grid.art(3)), child: line),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  grid.art(room.left),
+                  grid.art(room.top),
+                  grid.art(room.right),
+                  grid.art(room.bottom),
+                ), child: line),
             )
           : line,
     );
