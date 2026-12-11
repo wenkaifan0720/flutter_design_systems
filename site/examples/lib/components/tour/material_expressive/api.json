@@ -1,3 +1,11 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "ExpressiveTour",
+  "parameters": {
+    "steps": "The steps, `ExpressiveTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.",
+    "step": "The step showing, or null while the tour is off.",
+    "onStepChanged": "Called with the next step, or null when the tour ends.",
+    "onFinish, onSkip": "Called when Done finishes the tour, or Skip or Escape ends it.",
+    "width": "The card's greatest width.",
+    "card": "Material 3's popover surface, Next a filled button and Back and Skip text buttons."
+  }
 }

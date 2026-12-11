@@ -1,3 +1,11 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "TermDateTimePicker",
+  "parameters": {
+    "labelText": "The field's name: Call starts.",
+    "value": "The day and time, or null while none is set.",
+    "onChanged": "Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.",
+    "firstDate, lastDate": "The first and last days that can be chosen.",
+    "initialTime": "The time a day picked without one takes: 9:00.",
+    "field": "A day and a time typed as a terminal takes them (`2026-12-14 09:30` in the reader's order), the figure the keys are on in the cursor's block; a `[▾]` at the line's end opens the month as `cal` prints it and the time under the field."
+  }
 }

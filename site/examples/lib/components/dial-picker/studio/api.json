@@ -1,3 +1,11 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "StudioKnob",
+  "parameters": {
+    "value": "Where the knob points, 0 to 1: here 10 to 30 °C mapped onto it.",
+    "onChanged": "Called as a press, a drag or a key turns it.",
+    "divisions": "The stops it snaps to: 40, half a degree each.",
+    "semanticLabel": "Its name for a screen reader: Thermostat.",
+    "semanticFormatter": "How a screen reader hears the value: 21.0 °C."
+  },
+  "keyboardNote": "Studio's dial is its knob: a value from 0 to 1, turned by a press, a drag or the arrows."
 }

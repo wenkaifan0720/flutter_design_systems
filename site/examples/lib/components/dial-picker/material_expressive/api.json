@@ -1,3 +1,14 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "ExpressiveDialPicker",
+  "parameters": {
+    "value": "The temperature: 21.",
+    "onChanged": "Called as a press, a drag or a key moves it.",
+    "min, max": "The dial's ends: 10 and 30 °C.",
+    "step": "The step it snaps to: half a degree.",
+    "pageStep": "The step of Page Up and Page Down.",
+    "label": "Its name, under the value: Thermostat.",
+    "valueFormat": "How the value is written: suffix ' °C', one decimal.",
+    "size": "The dial's width.",
+    "dial": "A value picked round the gauge's track, as `ExpressiveGauge` reads one, the track in the primary up to the value and the slider's handle across it at the value, narrower while held."
+  }
 }

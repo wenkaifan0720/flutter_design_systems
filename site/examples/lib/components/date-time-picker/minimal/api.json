@@ -1,3 +1,11 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "MinimalDateTimePicker",
+  "parameters": {
+    "labelText": "The field's name: Call starts.",
+    "value": "The day and time, or null while none is set.",
+    "onChanged": "Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.",
+    "firstDate, lastDate": "The first and last days that can be chosen.",
+    "initialTime": "The time a day picked without one takes: 9:00.",
+    "field": "A day and a time typed in one box, as a text field stands beside it; its calendar button opens the month and the time in a popover (in a sheet on a phone's width)."
+  }
 }
