@@ -1,4 +1,5 @@
 // A chart's values as a table on request, as every chart of the look offers them.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -27,6 +28,17 @@ class RetroDesktopChartWithTable extends StatefulWidget {
 
   /// Whether a disclosure under the chart opens the table for anyone.
   final bool toggle;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        ObjectFlagProperty<Widget Function(VoidCallback)>.has('chart', chart),
+      )
+      ..add(ObjectFlagProperty<Widget Function()>.has('table', table))
+      ..add(FlagProperty('toggle', value: toggle, ifTrue: 'toggle'));
+  }
 
   @override
   State<RetroDesktopChartWithTable> createState() =>

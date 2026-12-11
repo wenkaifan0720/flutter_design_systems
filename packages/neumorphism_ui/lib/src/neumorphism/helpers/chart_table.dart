@@ -1,4 +1,5 @@
 // A chart's values as a table on request, as every chart of the look offers them.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -31,6 +32,18 @@ class NeumorphicChartWithTable extends StatefulWidget {
   /// Whether the chart takes the slack of a stretched column, as a
   /// `NeumorphicGrow` child does (a chart that stands at the well's foot).
   final bool grow;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        ObjectFlagProperty<Widget Function(VoidCallback)>.has('chart', chart),
+      )
+      ..add(ObjectFlagProperty<Widget Function()>.has('table', table))
+      ..add(FlagProperty('toggle', value: toggle, ifTrue: 'toggle'))
+      ..add(FlagProperty('grow', value: grow, ifTrue: 'grow'));
+  }
 
   @override
   State<NeumorphicChartWithTable> createState() =>
