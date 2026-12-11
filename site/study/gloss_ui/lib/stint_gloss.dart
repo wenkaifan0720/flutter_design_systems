@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
-import 'package:gloss_ui/gloss_parts.dart' show glossFocusOf;
+import 'package:gloss_ui/gloss_parts.dart'
+    show glossFocusOf, glossLitFloor, glossRowGlaze;
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
