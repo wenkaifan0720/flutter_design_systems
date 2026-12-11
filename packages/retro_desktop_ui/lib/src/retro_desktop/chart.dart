@@ -16,6 +16,7 @@ import 'behavior.dart' show RetroDesktopFocusRing;
 import 'press.dart';
 import 'tokens.dart';
 import 'raised.dart' show RetroDesktopTooltipSurface;
+import 'chart_table.dart' show retroDesktopChartTableCell;
 
 /// A named series. Missing values leave a gap in a line and no bar.
 @immutable
@@ -226,7 +227,7 @@ class _ChartState extends State<RetroDesktopChart> {
                         formatValue: widget.format,
                         xHeader: widget.labelHeader ?? '',
                         semanticLabel: widget.semanticLabel,
-                        cellBuilder: _tableCell,
+                        cellBuilder: retroDesktopChartTableCell,
                       )
                     : RawChartTable(
                         series: _data,
@@ -235,7 +236,7 @@ class _ChartState extends State<RetroDesktopChart> {
                         formatY: widget.format,
                         xHeader: widget.labelHeader ?? '',
                         semanticLabel: widget.semanticLabel,
-                        cellBuilder: _tableCell,
+                        cellBuilder: retroDesktopChartTableCell,
                       ),
               ),
             ),
@@ -982,38 +983,6 @@ class _QuietPainter extends CustomPainter {
 
 // A ring in segments, one per value, each in its tone and hatch; the one read
 // stands out a little from the ring.
-/// A cell of a chart's table, as [RetroDesktopTable] sets one: heads in the
-/// system typeface over a rule, the first column heavier, figures in the
-/// mono face at the column's end, rows on dotted-grey dividers.
-Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
-  final t = RetroDesktopTheme.of(context);
-  final c = t.colors;
-  final figures = cell.column > 0;
-  final style = cell.isHeader
-      ? t.textTheme.chrome
-      : figures
-      ? t.textTheme.mono(12, 18)
-      : t.textTheme.text(12, 18, weight: FontWeight.w700);
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      border: Border(
-        bottom: BorderSide(color: cell.isHeader ? c.outline : c.divider),
-      ),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: RetroDesktopSpacing.s8,
-        vertical: RetroDesktopSpacing.s4,
-      ),
-      child: Text(
-        cell.text,
-        textAlign: figures ? TextAlign.end : TextAlign.start,
-        style: style.copyWith(color: c.text),
-      ),
-    ),
-  );
-}
-
 class _DonutPainter extends CustomPainter {
   const _DonutPainter({
     required this.pie,
