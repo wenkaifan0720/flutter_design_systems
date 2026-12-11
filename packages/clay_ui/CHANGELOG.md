@@ -9,6 +9,13 @@
   picked pillow rises under a slab that reads it. The scatter draws each point as a small ball of clay, each series its
   own shape so colour is not the only channel; the nearest point is picked, Up and Down go between series. The heatmap
   and the scatter take `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `ClayRulerPicker`, `ClayDialPicker` and `ClayDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides a scale along a well under a coral peg,
+  the value in large figures over it; a fling settles on a step. The dial turns the slider's ball round a groove, the
+  coral coil following it, the value in the middle. Both are sliders to a screen reader and step with the arrows, Page
+  Up and Page Down, Home and End; inside a field in error the value takes the danger colour. The date-time picker
+  types a day and a time in one well (the time moves under the day where both do not fit) and opens the month and a
+  time well on one slab with Cancel and OK: OK, or Enter in the time, commits both at once; Escape drops them.
 - New `ClayAccordion<T>`: disclosures in one clay card, one or several open (`multiple`, `collapsible`), held by the
   caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the headings,
   round the ends, Home and End to the first and the last; each is a heading to a screen reader.
