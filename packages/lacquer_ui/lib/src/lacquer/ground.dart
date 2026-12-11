@@ -18,7 +18,7 @@ enum LacquerGround {
 
 /// Says what the parts under it stand on. Inside a frame a button keeps its
 /// border and filet and leaves the corner hardware to the frame, and a card
-/// takes the quiet frame. [LacquerCard], the dialog and the sheet set it; an
+/// takes one string for its frame. [LacquerCard], the dialog and the sheet set it; an
 /// app that draws a frame of its own wraps its content in one. With none
 /// above a part, the part is on the page.
 ///

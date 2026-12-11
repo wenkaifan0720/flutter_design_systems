@@ -825,6 +825,11 @@ enum LacquerCardOrnament {
   /// The whole frame: a card standing on its own. Nothing rises above its
   /// top edge or stands at its foot; the ornament is in its border.
   full,
+
+  /// One string and no pattern: a tile beside a showpiece card, so one
+  /// frame leads the screen. A card inside another frame draws this
+  /// whatever it asks for.
+  single,
 }
 
 /// A Deco card: its corners stepped twice, alike on all four, its border
@@ -886,10 +891,12 @@ class LacquerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
-    // Inside another frame a card steps down to the quiet frame.
-    final full =
-        ornament == LacquerCardOrnament.full &&
-        LacquerGroundScope.of(context) == LacquerGround.page;
+    // Inside another frame a card steps down to one string: the frame
+    // round it leads.
+    final inner =
+        ornament == LacquerCardOrnament.single ||
+        LacquerGroundScope.of(context) == LacquerGround.framed;
+    final full = ornament == LacquerCardOrnament.full && !inner;
     Widget face(Set<WidgetState> states, LacquerStateValues? v) {
       final c = theme.colors;
       final layered = RawStyleOf([style, theme.cardStyle], states);
@@ -912,6 +919,7 @@ class LacquerCard extends StatelessWidget {
           outline: outline,
           side: layered.side,
           full: full,
+          inner: inner,
           frame: theme.frame,
           fill: layered.backgroundColor ?? c.surface,
           edge: layered.sideColor ?? c.metal,
@@ -964,6 +972,7 @@ class _CardPainter extends CustomPainter {
     required this.outline,
     required this.side,
     required this.full,
+    required this.inner,
     required this.frame,
     required this.fill,
     required this.edge,
@@ -977,6 +986,7 @@ class _CardPainter extends CustomPainter {
   final OutlinedBorder outline;
   final BorderSide? side;
   final bool full;
+  final bool inner;
   final LacquerFrame frame;
   final Color fill;
   final Color edge;
@@ -1012,6 +1022,7 @@ class _CardPainter extends CustomPainter {
       fill: fill,
       edge: edge,
       quiet: !full,
+      single: inner,
       stroke: stroke,
       side: side,
       direction: direction,
@@ -1032,6 +1043,7 @@ class _CardPainter extends CustomPainter {
       old.outline != outline ||
       old.side != side ||
       old.full != full ||
+      old.inner != inner ||
       old.frame != frame ||
       old.fill != fill ||
       old.edge != edge ||

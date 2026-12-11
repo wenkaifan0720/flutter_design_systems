@@ -2,7 +2,7 @@
 
 - In dark mode the brass main key is inlaid flush: a flat polished field level with the lacquer inside the frames'
   brass hairline, in place of a raised plate with a lit top and a shaded foot. New `LacquerPlate.flush`.
-- Inside a frame the ornament steps down: a `LacquerCard` in a card, a dialog or a sheet takes the quiet frame, and a
+- Inside a frame the ornament steps down: a `LacquerCard` in a card, a dialog or a sheet draws one string for its frame (new `LacquerCardOrnament.single` asks for it on the page, for a tile beside a showpiece card), and a
   button there keeps its border and filet and leaves the corner hardware to the frame. New `LacquerGroundScope` and
   `LacquerGround` say what the parts under them stand on; the card, the dialog and the sheet set it, and an app's own
   frame can. With no scope a part is on the page, as before.
