@@ -1,0 +1,10 @@
+{
+  "widget": "PixelReorderableList",
+  "parameters": {
+    "items": "The rows.",
+    "onReorder": "Called to move a row from one place to another.",
+    "labelOf": "A row's label.",
+    "itemBuilder": "Builds a row's own content in place of its label.",
+    "longPressToDrag": "Whether a long press on the row lifts it, as well as its handle."
+  }
+}

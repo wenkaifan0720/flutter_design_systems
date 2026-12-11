@@ -1,0 +1,6 @@
+{
+  "widget": "PixelBreadcrumb",
+  "parameters": {
+    "crumbs": "The pages, first to current."
+  }
+}

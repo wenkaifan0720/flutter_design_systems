@@ -1,0 +1,10 @@
+{
+  "widget": "PixelTable",
+  "parameters": {
+    "columns": "The columns.",
+    "rows": "The rows, a cell per column.",
+    "striped": "Whether every other row is shaded.",
+    "semanticLabel": "The table's name, for a screen reader.",
+    "style": "Overrides, over PixelThemeData.tableStyle."
+  }
+}

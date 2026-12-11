@@ -1,0 +1,13 @@
+{
+  "widget": "PixelBarChart",
+  "parameters": {
+    "labels": "The labels along the foot, one per bar group.",
+    "series": "The series: each a name and its values, a null value a gap.",
+    "semanticLabel": "What it shows, for a screen reader.",
+    "height": "Its height in art pixels, the labels included.",
+    "valueFormat": "Writes the values with their unit.",
+    "interaction": "What a tap or a drag does; tapOnly leaves drags to a list that scrolls.",
+    "onActivePointChanged": "Called with the point picked, or null.",
+    "horizontal": "Whether the bars run as rows, their names at the start."
+  }
+}

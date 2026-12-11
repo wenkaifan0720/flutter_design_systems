@@ -224,7 +224,12 @@ class _Legend extends StatelessWidget {
     final grid = PixelGrid.of(context);
     final edge = PixelTheme.of(context).colors.edge;
     return Wrap(
-      spacing: grid.art(6),
+      // Wider than a word space at any text size, so a name of two words
+      // stays one entry.
+      spacing: math.max(
+        grid.art(6),
+        grid.ceilExtent(1.5 * (style.fontSize ?? 0)),
+      ),
       runSpacing: grid.art(2),
       children: [
         for (final (label, colour) in entries)
@@ -681,26 +686,57 @@ class _Plot extends StatelessWidget {
           );
           // Every label that fits.
           final every = names == null
-              ? 1
+              ? math.max(
+                  1,
+                  ((cell + grid.art(3)) /
+                          math.max(
+                            entries.length > 1
+                                ? (entries[1].$2 - entries[0].$2).abs()
+                                : plot.width,
+                            1,
+                          ))
+                      .ceil(),
+                )
               : math.max(
                   1,
                   (count * (cell + grid.art(6)) / math.max(plot.width, 1))
                       .ceil(),
                 );
+          // A label that would touch the one before it is left out.
+          double? lastLeft;
+          double? lastRight;
           for (var i = 0; i < entries.length; i += every) {
-            children.add(
-              at(
+            final width = grid.ceilExtent(
+              _measure(context, entries[i].$1, axis).width,
+            );
+            final double left =
                 // Clear of the figures' gutter, so a name never runs under
                 // the floor's own figure.
-                (entries[i].$2 - cell / 2).clamp(
-                  rtl ? grid.art(3) : plot.left,
-                  math.max(
-                    rtl ? grid.art(3) : plot.left,
-                    rtl ? plot.right - cell : d.size.width - cell - grid.art(3),
-                  ),
-                ),
+                grid
+                    .art(grid.round(entries[i].$2 - width / 2))
+                    .clamp(
+                      rtl ? grid.art(3) : plot.left,
+                      math.max(
+                        rtl ? grid.art(3) : plot.left,
+                        rtl
+                            ? plot.right - width
+                            : d.size.width - width - grid.art(3),
+                      ),
+                    )
+                    .toDouble();
+            if (lastLeft != null &&
+                lastRight != null &&
+                left < lastRight + grid.art(3) &&
+                left + width > lastLeft - grid.art(3)) {
+              continue;
+            }
+            lastLeft = left;
+            lastRight = left + width;
+            children.add(
+              at(
+                left,
                 plot.bottom + grid.art(2),
-                cell,
+                width,
                 _words(entries[i].$1, axis),
               ),
             );
@@ -1931,7 +1967,9 @@ class PixelStat extends StatelessWidget {
         final toneInk = tone == null
             ? c.textMuted
             : _markInk(tone, ramp.face, c.text);
-        final moved = d.signedChange ?? d.change;
+        // The face has no minus sign of its own (U+2212): the hyphen-minus
+        // stands for it, drawn on the grid like the plus.
+        final moved = (d.signedChange ?? d.change)?.replaceAll('\u2212', '-');
         final versus = d.comparison;
         final note = d.footnote;
         return PixelPaint(
@@ -2019,7 +2057,7 @@ class PixelStat extends StatelessWidget {
                 ],
                 if (note != null) ...[
                   const PixelGapY(2),
-                  PixelText(note, style: small.copyWith(color: c.textFaint)),
+                  PixelText(note, style: small),
                 ],
               ],
             ),

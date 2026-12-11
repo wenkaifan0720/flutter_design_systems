@@ -1,0 +1,8 @@
+{
+  "widget": "PixelSectionHeader",
+  "parameters": {
+    "text": "The header's text.",
+    "trailing": "A text key or a count at its end.",
+    "ruled": "Whether a dotted rule runs under it."
+  }
+}

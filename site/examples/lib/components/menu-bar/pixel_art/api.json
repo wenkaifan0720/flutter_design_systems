@@ -1,0 +1,7 @@
+{
+  "widget": "PixelMenuBar",
+  "parameters": {
+    "menus": "The menus, each a title and its commands.",
+    "semanticLabel": "The bar's name, for a screen reader."
+  }
+}

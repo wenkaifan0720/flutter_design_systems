@@ -1,0 +1,9 @@
+{
+  "widget": "PixelAppBar",
+  "parameters": {
+    "title": "The page's name.",
+    "actions": "Keys at the bar's end.",
+    "leading": "A key at its start; the back key on a pushed page when null.",
+    "automaticallyImplyLeading": "Whether a pushed page gets a back key of its own."
+  }
+}

@@ -30,7 +30,7 @@ class SheetSection extends StatelessWidget {
           Wrap(
             spacing: grid.art(8),
             runSpacing: grid.art(6),
-            crossAxisAlignment: WrapCrossAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.start,
             children: children,
           ),
         ],

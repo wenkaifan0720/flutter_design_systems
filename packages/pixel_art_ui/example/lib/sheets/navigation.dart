@@ -86,6 +86,10 @@ class NavigationSheet extends StatelessWidget {
         ),
       ],
     );
+    // Tall enough for four places at every text size.
+    final em = grid.ceil(theme.textTheme.caption.fontSize ?? 0);
+    final tall = math.max(190, 26 * em);
+    final railTall = math.max(150, 21 * em);
     Widget shell(int w, int h, RawNavigationMode mode) => SizedBox(
       width: grid.art(w),
       height: grid.art(h),
@@ -169,8 +173,8 @@ class NavigationSheet extends StatelessWidget {
         SheetSection(
           'Scaffold',
           children: [
-            Spec('Phone: the bar', shell(180, 160, RawNavigationMode.bar)),
-            Spec('Tablet: the rail', shell(200, 160, RawNavigationMode.rail)),
+            Spec('Phone: the bar', shell(180, tall, RawNavigationMode.bar)),
+            Spec('Tablet: the rail', shell(200, tall, RawNavigationMode.rail)),
             Spec(
               'Desktop: the column',
               // Wide enough for the column and a page at every text size.
@@ -179,7 +183,7 @@ class NavigationSheet extends StatelessWidget {
                   260,
                   30 * grid.ceil(theme.textTheme.caption.fontSize ?? 0),
                 ),
-                160,
+                tall,
                 RawNavigationMode.sidebar,
               ),
             ),
@@ -203,7 +207,7 @@ class NavigationSheet extends StatelessWidget {
             Spec(
               'Rail',
               SizedBox(
-                height: grid.art(130),
+                height: grid.art(railTall),
                 child: Live<int>(
                   initial: 2,
                   builder: (context, at, set) => PixelNavigationRail(
@@ -217,7 +221,7 @@ class NavigationSheet extends StatelessWidget {
             Spec(
               'Rail, extended',
               SizedBox(
-                height: grid.art(130),
+                height: grid.art(railTall),
                 child: Live<int>(
                   initial: 0,
                   builder: (context, at, set) => PixelNavigationRail(

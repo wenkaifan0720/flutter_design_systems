@@ -1,0 +1,10 @@
+{
+  "widget": "PixelScaffold",
+  "parameters": {
+    "header": "Names the app beside its navigation on wider windows.",
+    "destinations": "The places, each a glyph and a name, in reading order.",
+    "selectedIndex": "The place on screen.",
+    "onDestinationSelected": "Receives the place the reader chooses.",
+    "branches": "Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "PixelAvatarGroup",
+  "parameters": {
+    "children": "The people: PixelAvatars.",
+    "max": "The most tiles shown before the count.",
+    "size": "A tile's side, in art pixels.",
+    "overlap": "How far each tile sits over the one before, in art pixels.",
+    "semanticLabel": "The group's name, for a screen reader."
+  }
+}

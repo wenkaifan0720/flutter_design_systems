@@ -1,0 +1,11 @@
+{
+  "widget": "PixelNavigationRail",
+  "parameters": {
+    "destinations": "The places, each a glyph and a name.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "extended": "True for the column of rows, each glyph beside its name.",
+    "header": "The app's name over the rows.",
+    "footer": "What stands under the rows."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "PixelScrollArea",
+  "parameters": {
+    "controller": "The scroll view's controller.",
+    "child": "The scroll view.",
+    "axis": "Which way it scrolls.",
+    "alwaysShown": "Whether the bar shows while nothing scrolls.",
+    "semanticLabel": "Its name, for a screen reader."
+  }
+}

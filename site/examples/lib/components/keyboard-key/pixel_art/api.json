@@ -1,0 +1,6 @@
+{
+  "widget": "PixelKbd",
+  "parameters": {
+    "label": "The one key's legend."
+  }
+}

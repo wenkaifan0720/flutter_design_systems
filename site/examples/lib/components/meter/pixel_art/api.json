@@ -1,0 +1,11 @@
+{
+  "widget": "PixelMeter",
+  "parameters": {
+    "value": "How full, from min to max (0 to 1 by default).",
+    "semanticLabel": "What it measures, for a screen reader.",
+    "semanticValue": "The reading as words.",
+    "high": "Past this the bar turns to the danger colour; never when null.",
+    "low": "Under this the bar warns; never when null.",
+    "optimum": "Where the reading is best: it decides which side of low and high is good."
+  }
+}

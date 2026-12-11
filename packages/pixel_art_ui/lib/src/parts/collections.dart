@@ -1475,3 +1475,188 @@ class _PixelRefreshPipsState extends State<PixelRefreshPips>
     );
   }
 }
+
+/// The heading over a section of a page or a list: small words in the
+/// quiet ink over a dotted rule, a key or a count at its end.
+///
+/// ```dart
+/// PixelSectionHeader(Text('Today'))
+/// ```
+///
+/// {@category Containers}
+class PixelSectionHeader extends StatelessWidget {
+  /// A heading reading [text].
+  const PixelSectionHeader(
+    this.text, {
+    super.key,
+    this.trailing,
+    this.ruled = true,
+    this.style,
+  });
+
+  /// The heading: usually a [Text].
+  final Widget text;
+
+  /// A text key or a count at its end.
+  final Widget? trailing;
+
+  /// Whether a dotted rule runs under it.
+  final bool ruled;
+
+  /// Overrides, over [PixelThemeData.sectionHeaderStyle]: the words
+  /// (`foregroundColor`, `textStyle`), the rule (`sideColor`) and the room
+  /// round them (`padding`).
+  final PixelStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final look = PixelStyleOf([style, theme.sectionHeaderStyle], const {});
+    final grid = PixelGrid.of(context);
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: 0, top: 2, right: 0, bottom: ruled ? 2 : 1);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            grid.art(room.left),
+            grid.art(room.top),
+            grid.art(room.right),
+            grid.art(room.bottom),
+          ),
+          // The key drops under the words where both do not fit.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: grid.art(4),
+            runSpacing: grid.art(1),
+            children: [
+              Semantics(
+                header: true,
+                child: pixelLabel(
+                  text,
+                  style: look.text(theme.textTheme.caption),
+                  color: look.words(c.textMuted),
+                ),
+              ),
+              ?trailing,
+            ],
+          ),
+        ),
+        if (ruled)
+          PixelPaint(
+            minSize: (0, 1),
+            painter: (canvas) {
+              final ink = look.outline(c.textFaint);
+              for (var x = 0; x < canvas.width; x += 2) {
+                canvas.startRect(x, 0, 1, 1, ink);
+              }
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// A group of rows under one heading: the rows in a sunk well, a dotted
+/// rule between them, a note under the group.
+///
+/// ```dart
+/// PixelListGroup(
+///   header: Text('Delivery'),
+///   children: [PixelListTile(title: Text('Email'), onTap: choose)],
+/// )
+/// ```
+///
+/// {@category Containers}
+class PixelListGroup extends StatelessWidget {
+  /// The rows [children] under [header].
+  const PixelListGroup({
+    super.key,
+    required this.children,
+    this.header,
+    this.footer,
+    this.style,
+  });
+
+  /// The rows: usually [PixelListTile]s.
+  final List<Widget> children;
+
+  /// The group's name, over it.
+  final Widget? header;
+
+  /// A note under the group.
+  final Widget? footer;
+
+  /// Overrides, over [PixelThemeData.sectionHeaderStyle]: the heading's and
+  /// the note's words (`foregroundColor`, `textStyle`) and the rules
+  /// between the rows (`sideColor`).
+  final PixelStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final grid = PixelGrid.of(context);
+    final look = PixelStyleOf([style, theme.sectionHeaderStyle], const {});
+    final rule = look.outline(c.textFaint);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (header != null) ...[
+          PixelSectionHeader(header!, ruled: false, style: style),
+          const PixelGapY(1),
+        ],
+        PixelPaint(
+          painter: (canvas) => canvas.well(
+            colors: c,
+            effects: theme.effects,
+            corner: PixelCorners.small,
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(grid.art(1)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, child) in children.indexed) ...[
+                  if (i > 0)
+                    PixelPaint(
+                      minSize: (0, 1),
+                      painter: (canvas) {
+                        for (var x = 0; x < canvas.width; x += 2) {
+                          canvas.startRect(x, 0, 1, 1, rule);
+                        }
+                      },
+                    ),
+                  child,
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (footer != null) ...[
+          const PixelGapY(2),
+          // A note may run to several lines.
+          pixelLabel(
+            footer!,
+            style: look.text(theme.textTheme.caption),
+            color: look.words(c.textMuted),
+            maxLines: null,
+          ),
+        ],
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('children', children.length));
+  }
+}
