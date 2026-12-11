@@ -1,3 +1,13 @@
+## 3.5.0-dev.9
+
+### Fixed
+
+- `RawCapCenter` (and so `RawLabel`) reported its child's baseline where the label was laid out, not where it is drawn
+  (moved to centre its capitals), so in a `Row` aligned by `CrossAxisAlignment.baseline` a cap-centred label sat off its
+  neighbours by the move (18 px for a 14 px label in a 48 px box), and a cap-centred figure in `RawStatValue(fit: true)`
+  by the move's unshrunk part. Its baseline and dry baseline are now the label's as drawn. 3.4.0 has the same fault, as
+  has every release since 2.0.0.
+
 ## 3.5.0-dev.8
 
 ### Added
