@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart'
     show CircleAvatar, DatePickerDialog, FilledButton, Icons, TextField;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -290,4 +291,19 @@ void main() {
     expect(find.text('Sam Okafor').hitTestable(), findsOneWidget);
     expect(find.text('Noor Haddad').hitTestable(), findsOneWidget);
   });
+  testWidgets("The commands button's tooltip names the platform's keys", (
+    t,
+  ) async {
+    window(t, 1440);
+    const w = StintWords();
+    await show(t, const StintLaunch(place: Place.today));
+    final apple = switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS => true,
+      _ => false,
+    };
+    expect(
+      find.byTooltip('${w.commands} · ${apple ? '⌘ K' : 'Ctrl+K'}'),
+      findsOneWidget,
+    );
+  }, variant: TargetPlatformVariant.all());
 }

@@ -2,7 +2,9 @@
 // (sidebar), built on the package's parts. The bars, the section heads and
 // the week chart are the example's own until the package has them (M2).
 import 'package:pixel_art_ui/pixel_art_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawButton;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:ui_core/ui_core.dart' show RawButton, rawShortcutLabel;
 
 import 'words.dart';
 
@@ -746,9 +748,9 @@ class _Sidebar extends StatelessWidget {
               trailing:
                   theme.textTheme.body.fontSize! <=
                       PixelGrid.of(context).art(10)
-                  ? const Directionality(
+                  ? Directionality(
                       textDirection: TextDirection.ltr,
-                      child: Text('Ctrl K'),
+                      child: Text(_commandsShortcut(context)),
                     )
                   : null,
               onTap: () {},
@@ -758,6 +760,19 @@ class _Sidebar extends StatelessWidget {
       ),
     );
   }
+}
+
+// The command palette's keys as the platform writes them, as Material's
+// menus do: ⌘ K on macOS and iOS, Ctrl+K elsewhere.
+String _commandsShortcut(BuildContext context) {
+  final apple = switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.iOS => true,
+    _ => false,
+  };
+  return rawShortcutLabel(
+    context,
+    SingleActivator(LogicalKeyboardKey.keyK, meta: apple, control: !apple),
+  );
 }
 
 /// The week's hours as stepped bars; today's in the fill colour.

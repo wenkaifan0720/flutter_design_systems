@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -264,7 +265,7 @@ class _Desk extends State<_Workspace> {
                 title: Text(editorOnly ? w.taskDetail : w.place(c.place)),
                 actions: [
                   IconButton(
-                    tooltip: '${w.commands} · Ctrl/⌘ K',
+                    tooltip: '${w.commands} · ${_commandsKeys(context)}',
                     onPressed: commands,
                     icon: const Icon(Icons.search),
                   ),
@@ -553,3 +554,10 @@ List<Color> stintMaterialSwatches(String accent, Brightness brightness) {
   final scheme = stintMaterialTheme(accent, brightness).colorScheme;
   return [scheme.primary, scheme.primaryContainer, scheme.surface];
 }
+
+// The command palette's keys as Material's menus write them: ⌘ K on macOS and
+// iOS, Ctrl+K elsewhere, Ctrl in the reader's language.
+String _commandsKeys(BuildContext context) => switch (defaultTargetPlatform) {
+  TargetPlatform.macOS || TargetPlatform.iOS => '⌘ K',
+  _ => '${MaterialLocalizations.of(context).keyboardKeyControl}+K',
+};

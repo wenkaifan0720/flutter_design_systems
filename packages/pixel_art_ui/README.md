@@ -4,6 +4,19 @@ Flutter controls drawn as pixel art: one chunky grid snapped to the device's pix
 dithered light, pixel fonts and icons, in Pixel's palette or yours. Every art pixel lands on whole device pixels at
 any density, text included, so nothing blurs: not on a 2.625× phone, not at 200% text, not while it scrolls.
 
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/desktop_light.webp" width="72.7%" alt="Pixel on a 1024 × 768 desktop in light mode: Stint's Today beside a sidebar of places, a running timer with a blue Stop key, the week's hours as bars, today's plan and the team's activity in stepped-corner panels.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/phone_light.webp" width="25.2%" alt="Pixel on a 375 × 812 phone in light mode: the running timer and the week's bars above today's plan, with a bar of places at the foot.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Pixel on a 1024 × 768 desktop in dark mode: the same Today on night blue, the timer's figures, the Stop key and the current day in amber.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/pixel_art_ui/screenshots/phone_dark.webp" width="25.2%" alt="Pixel on a 375 × 812 phone in dark mode: the timer and the week's bars on night blue, the Stop key and the current day in amber.">
+</p>
+
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=pixel_art) · [API
+reference](https://pub.dev/documentation/pixel_art_ui/latest/)
+
 ## Install
 
 ```sh
@@ -33,6 +46,8 @@ void main() => runApp(
   ),
 );
 ```
+
+The pictures are Stint's Today screen in the example, `example/lib/stint/today.dart`.
 
 ## Scripts
 

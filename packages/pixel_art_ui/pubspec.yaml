@@ -12,6 +12,15 @@ topics:
   - ui
   - theme
   - pixel-art
+screenshots:
+  - description: "Pixel on a 1024 × 768 desktop by day: Stint's Today beside a sidebar of places, a running timer, the week's hours as bars, the plan and the team."
+    path: screenshots/desktop_light.webp
+  - description: "Pixel on a 375 × 812 phone by day: the running timer and the week's bars above the plan, a bar of places at the foot."
+    path: screenshots/phone_light.webp
+  - description: "Pixel on a 1024 × 768 desktop by night: the same Today on night blue, the timer and the Stop key in amber."
+    path: screenshots/desktop_dark.webp
+  - description: "Pixel on a 375 × 812 phone by night: the timer and the week's bars on night blue, the current day in amber."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
