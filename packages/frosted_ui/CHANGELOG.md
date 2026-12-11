@@ -4,6 +4,15 @@
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;
   each is a heading to a screen reader.
+- New `FrostedRulerPicker`, `FrostedDialPicker` and `FrostedDateTimePicker` on ui_core's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along a field's recessed glass
+  under a mark in the slider's accent, hairline ticks hanging from its top edge and a figure under each long one, the
+  value over it in the stat figures; a fling settles on a step. The dial is the gauge's glass tube bent to an open arc,
+  filled to the value with the iris hue, the slider's white knob riding it. Held by the keys the ruler's frost clears
+  and the dial's knob clears its frost and grows, as the slider's does; in error the glass takes the danger's tint, the
+  hue turns coral and the value takes the over text colour. The date-time picker types a day and a time in a field's
+  glass, the figure the keys hold on the selection's tint, its round calendar button raising the date picker's card
+  with the month, the time and Cancel and OK; a draft is committed once.
 - New `FrostedCheckboxGroup<T>`: a check per option under one label, each row one target, its help or error under
   them; `selectAllLabel` adds a check over the options, mixed while only some are checked. In error each check prints
   its mark in the over ink and says it is invalid.

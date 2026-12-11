@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,6 +15,10 @@ import '../../parts/panel.dart' show frostedRingFor;
 import '../../parts/styled.dart';
 import '../../parts/today_ring.dart';
 import '../../theme.dart';
+import '../icon-button/round_button.dart';
+import '../../parts/measure.dart';
+import '../../parts/field_words.dart';
+import '../../parts/well.dart';
 import '../button/button.dart';
 import '../forms/forms.dart';
 import '../pressable/pressable.dart';
@@ -1301,4 +1306,449 @@ class _PickerCard extends StatelessWidget {
           ],
         ),
       );
+}
+
+// ---------------------------------------------------------------------------
+// Date and time
+// ---------------------------------------------------------------------------
+
+/// A day and a time in one field, as a meeting's start: a field's recessed
+/// glass holding the day's and the time's figures, each typed in its place,
+/// and a round glass calendar button at its end. The button raises the
+/// date picker's card holding the month, the time in a glass of its own,
+/// and Cancel and OK: a day picked and a time typed stay a draft until OK
+/// (or Enter in the time) commits them together, and Escape or Cancel drops
+/// them.
+///
+/// Typed in the field, the value is sent once both the day and the time are
+/// whole: never the day alone. The figure the keys hold stands on the
+/// selection's tint and the glass's frost clears, as a text field's does.
+/// Wrong, the glass takes the danger's tint and [errorText] stands under it
+/// in the over text colour. Right to left the button stands at the left;
+/// at large text sizes the time moves under the day.
+///
+/// ```dart
+/// FrostedDateTimePicker(labelText: 'Call starts', value: start, firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), onChanged: (when) => setState(() => start = when))
+/// ```
+class FrostedDateTimePicker extends StatelessWidget {
+  /// A date-time picker at [value].
+  const FrostedDateTimePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.labelText,
+    this.label,
+    this.helperText,
+    this.helper,
+    this.errorText,
+    this.error,
+    this.currentDate,
+    this.initialTime,
+    this.alwaysUse24HourFormat,
+    this.style,
+  });
+
+  /// The day and the time; null while none is chosen.
+  final DateTime? value;
+
+  /// Called with the day at the time once both are whole; null turns the
+  /// field off.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The earliest day it takes.
+  final DateTime firstDate;
+
+  /// The latest day it takes.
+  final DateTime lastDate;
+
+  /// The text over the glass, the field's spoken name and the card's title.
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place.
+  final Widget? label;
+
+  /// {@macro frosted.helper}
+  final String? helperText;
+
+  /// [helperText] as a widget of the app's own, drawn in its place.
+  final Widget? helper;
+
+  /// {@macro frosted.error}
+  final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over text colour.
+  final Widget? error;
+
+  /// The day the month rings as today; null: the clock's.
+  final DateTime? currentDate;
+
+  /// The time the card offers with a day while [value] is null; null leaves
+  /// it empty, so OK waits for one.
+  final RawTimeOfDay? initialTime;
+
+  /// Whether the time is written on a 24-hour clock; null: the platform's.
+  final bool? alwaysUse24HourFormat;
+
+  /// This field's own style, over `FrostedThemeData.components.textField`,
+  /// as a text field's: the glass's fill, edge, overlay, side and shape,
+  /// each per state, its size and its text style.
+  final FrostedStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.frostedTheme;
+    final live = onChanged != null;
+    final words = RawWidgetsLocalizations.of(context);
+    final fw = FrostedFieldLabels(
+      label: label,
+      labelText: labelText,
+      helper: helper,
+      helperText: helperText,
+      error: error,
+      errorText: errorText,
+    );
+    final layers = FrostedStyleLayers(
+      style,
+      t.components.textField,
+      const <WidgetState>{},
+      t,
+    );
+    Future<void> open(BuildContext context) async {
+      final picked = await showFrostedDialog<DateTime>(
+        context,
+        builder: (dialogContext) => _DateTimeCard(
+          title: fw.labelPlainText ?? words.datePickerHelpText,
+          value: value,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          currentDate: currentDate,
+          initialTime: initialTime,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+        ),
+      );
+      if (picked != null) onChanged?.call(picked);
+    }
+
+    // Its column's width, as a text field's; alone in a row, its content's.
+    return FrostedFieldWidth(
+      child: RawInputDecorator(
+        labelText: fw.labelPlainText,
+        helperText: fw.helperPlainText,
+        errorText: fw.errorPlainText,
+        isError: fw.hasError,
+        enabled: live,
+        // The figures are each their own node; the field names them.
+        mergeSemantics: false,
+        builder: fw.builder(frostedFieldColumn),
+        child: Builder(
+          builder: (context) {
+            final wrong = fw.hasError || RawInputDecorator.isErrorOf(context);
+            return RawDateTimeField(
+              value: value,
+              onChanged: onChanged,
+              firstDate: firstDate,
+              lastDate: lastDate,
+              alwaysUse24HourFormat: alwaysUse24HourFormat,
+              frameBuilder: (context, states, parts) => _dateTimeGlass(
+                context,
+                states,
+                parts,
+                layers: layers,
+                error: wrong,
+                end: FrostedIconButton(
+                  const FrostedGlyph(RawGlyph.calendar),
+                  semanticLabel: words.datePickerHelpText,
+                  size: FrostedIconButtonSize.small,
+                  onPressed: live ? () => open(context) : null,
+                ),
+              ),
+              // Each figure's room stands either side already.
+              separatorBuilder: (context) =>
+                  const SizedBox(width: FrostedSpacing.s8),
+              literalBuilder: _dateTimeLiteral,
+              segmentBuilder: _dateTimeSegment,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>?>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<bool>(
+          'alwaysUse24HourFormat',
+          alwaysUse24HourFormat,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// The date picker's card holding the month and the time: OK commits both,
+// Cancel drops them. As the date picker's card, it hugs the weeks of the
+// month it shows and stands at the top of the room six weeks take.
+class _DateTimeCard extends StatefulWidget {
+  const _DateTimeCard({
+    required this.title,
+    required this.value,
+    required this.firstDate,
+    required this.lastDate,
+    required this.currentDate,
+    required this.initialTime,
+    required this.alwaysUse24HourFormat,
+  });
+
+  final String title;
+  final DateTime? value;
+  final DateTime firstDate;
+  final DateTime lastDate;
+  final DateTime? currentDate;
+  final RawTimeOfDay? initialTime;
+  final bool? alwaysUse24HourFormat;
+
+  @override
+  State<_DateTimeCard> createState() => _DateTimeCardState();
+}
+
+class _DateTimeCardState extends State<_DateTimeCard> {
+  late DateTime _shown = _openingMonth(
+    widget.value ?? widget.currentDate ?? DateTime.now(),
+    widget.firstDate,
+    widget.lastDate,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final (:row, :gap) = _dayRows(context);
+    final weeks = _weeksIn(_shown, words.firstDayOfWeek);
+    final motion = FrostedMotion.of(context);
+    final layers = FrostedStyleLayers(
+      null,
+      context.frostedTheme.components.textField,
+      const <WidgetState>{},
+      context.frostedTheme,
+    );
+    return RawDateTimePicker(
+      initialValue: widget.value,
+      initialTime: widget.initialTime,
+      firstDate: widget.firstDate,
+      lastDate: widget.lastDate,
+      currentDate: widget.currentDate,
+      onCommit: (when) => Navigator.of(context).pop(when),
+      onCancel: () => Navigator.of(context).pop(),
+      builder: (context, picker) => AnimatedPadding(
+        padding: EdgeInsets.only(bottom: (6 - weeks) * (row + gap)),
+        duration: motion.base,
+        curve: motion.curve,
+        child: _HugWeeks(
+          child: _PickerCard(
+            month: true,
+            title: widget.title,
+            onDone: picker.commit,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: FrostedSpacing.s16,
+              children: [
+                FrostedDatePicker(
+                  value: picker.calendar.selectedDate,
+                  firstDate: widget.firstDate,
+                  lastDate: widget.lastDate,
+                  currentDate: widget.currentDate,
+                  onChanged: picker.calendar.select,
+                  onDisplayedMonthChanged: (m) => setState(() => _shown = m),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: FrostedChromeMetrics.fieldLabelGap,
+                  children: [
+                    // The glass says its name; the drawn label is silent.
+                    FrostedFieldLabel(Text(words.timePickerInputHelpText)),
+                    RawTimeField(
+                      value: picker.time,
+                      onChanged: picker.onTimeChanged,
+                      onEditingComplete: picker.commit,
+                      alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
+                      semanticLabel: words.timePickerInputHelpText,
+                      frameBuilder: (context, states, parts) => _dateTimeGlass(
+                        context,
+                        states,
+                        parts,
+                        layers: layers,
+                        error: false,
+                      ),
+                      literalBuilder: _dateTimeLiteral,
+                      segmentBuilder: _dateTimeSegment,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The room either side of a figure, for its tint.
+const double _segmentRoom = 3;
+
+// A text field's recessed glass round the figures, its frost cleared while
+// the keys hold one of them, and [end] (the calendar button) at its end.
+Widget _dateTimeGlass(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget parts, {
+  required FrostedStyleLayers layers,
+  required bool error,
+  Widget? end,
+}) {
+  final t = context.frostedTheme;
+  return ConstrainedBox(
+    constraints: layers.constraintsOr(
+      t.controlHeights.atDensity(t.density).medium,
+    ),
+    child: FrostedWell(
+      layers: layers,
+      focused: states.contains(WidgetState.focused),
+      error: error,
+      enabled: !states.contains(WidgetState.disabled),
+      padding: EdgeInsetsDirectional.only(
+        start: FrostedChromeMetrics.fieldInset - _segmentRoom,
+        end: end == null ? FrostedChromeMetrics.fieldInset : FrostedSpacing.s4,
+      ).resolve(Directionality.of(context)),
+      child: Row(
+        spacing: FrostedSpacing.s8,
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: parts,
+            ),
+          ),
+          ?end,
+        ],
+      ),
+    ),
+  );
+}
+
+TextStyle _figures(FrostedThemeData t) =>
+    t.textTheme.bodyLarge.line(19.2).tabular;
+
+// What stands between two figures: a slash, a colon, drawn on the seam
+// between their targets, inside the room each figure keeps (no width of
+// its own, so the targets meet).
+Widget _dateTimeLiteral(BuildContext context, String literal) {
+  final t = context.frostedTheme;
+  return SizedBox(
+    width: 0,
+    child: OverflowBox(
+      maxWidth: double.infinity,
+      fit: OverflowBoxFit.deferToChild,
+      child: Text(
+        literal.trim(),
+        maxLines: 1,
+        style: _figures(t).c(t.colorScheme.textTertiary),
+      ),
+    ),
+  );
+}
+
+// A figure: on the selection's tint while the keys hold it, as selected
+// text stands; each figure is the input's least target. Every figure takes
+// the same room either side (what two figures need to reach the target),
+// so the slashes and the colon stand evenly between them.
+Widget _dateTimeSegment(BuildContext context, RawDateSegmentDetails segment) {
+  final t = context.frostedTheme;
+  final focused = segment.states.contains(WidgetState.focused);
+  final least = FrostedBreakpoints.hitTargetOf(context);
+  double width(String text) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(_figures(t)),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final w = painter.width;
+    painter.dispose();
+    return w;
+  }
+
+  // Room for half the slash drawn on the seam, and the figure's own.
+  final room = math.max(
+    _segmentRoom + width('/') / 2,
+    (least - width(RawWidgetsLocalizations.of(context).formatDecimal(10))) / 2,
+  );
+  return ConstrainedBox(
+    constraints: BoxConstraints(minWidth: least, minHeight: least),
+    child: Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: focused
+              ? t.colorScheme.accent.withValues(alpha: 0.3)
+              : const Color(0x00000000),
+          borderRadius: BorderRadius.circular(FrostedCorners.r6),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: room, vertical: 2),
+          child: Text(
+            segment.text,
+            style: _figures(t).c(
+              segment.isPlaceholder
+                  ? t.colorScheme.textTertiary
+                  : t.colorScheme.textPrimary,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
