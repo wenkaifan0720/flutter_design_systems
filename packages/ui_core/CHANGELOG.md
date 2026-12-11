@@ -1,3 +1,11 @@
+## 3.5.0-dev.10
+
+### Fixed
+
+- `RawDateTimeField` gave its day an unbounded width, so a day wider than the field (200% text at 280–390 wide) kept
+  to one line and overflowed. The day now takes what the line leaves and breaks after one of its separators as a
+  `RawDateField` does ("12 /", "14 /", "2026"), in reading and focus order, right to left too.
+
 ## 3.5.0-dev.9
 
 ### Added

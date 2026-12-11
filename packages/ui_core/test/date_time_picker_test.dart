@@ -10,8 +10,12 @@ import 'behaviour_harness.dart';
 RawDateTimePickerDetails? _picker;
 Set<WidgetState>? _frame;
 
-Widget _segment(BuildContext context, RawDateSegmentDetails s) =>
-    Text(s.text, key: ValueKey(s.type));
+RawDateSegmentType? _focusedSegment;
+
+Widget _segment(BuildContext context, RawDateSegmentDetails s) {
+  if (s.states.contains(WidgetState.focused)) _focusedSegment = s.type;
+  return Text(s.text, key: ValueKey(s.type));
+}
 
 Widget _pickerHost({
   Key? key,
@@ -360,6 +364,84 @@ void main() {
         expect(hour.right, lessThanOrEqualTo(field.right), reason: '$dir');
         expect(hour.left, greaterThanOrEqualTo(field.left), reason: '$dir');
       }
+    });
+
+    testWidgets('too narrow for the day itself, at 200% text: the day breaks '
+        'after a separator, in reading and focus order', (tester) async {
+      Rect at(RawDateSegmentType type) =>
+          tester.getRect(find.byKey(ValueKey(type)));
+      for (final dir in TextDirection.values) {
+        await tester.pumpWidget(
+          harness(
+            _Field(value: DateTime(2026, 3, 4, 17, 5), width: 160),
+            textDirection: dir,
+            textScale: 2,
+          ),
+        );
+        expect(tester.takeException(), isNull, reason: '$dir');
+        final field = tester.getRect(find.byType(RawDateTimeField));
+        for (final type in [
+          RawDateSegmentType.month,
+          RawDateSegmentType.day,
+          RawDateSegmentType.year,
+          RawDateSegmentType.hour,
+          RawDateSegmentType.minute,
+        ]) {
+          expect(
+            at(type).left,
+            greaterThanOrEqualTo(field.left),
+            reason: '$dir $type',
+          );
+          expect(
+            at(type).right,
+            lessThanOrEqualTo(field.right),
+            reason: '$dir $type',
+          );
+        }
+        final month = at(RawDateSegmentType.month);
+        final year = at(RawDateSegmentType.year);
+        expect(year.top, greaterThanOrEqualTo(month.bottom), reason: '$dir');
+        expect(
+          at(RawDateSegmentType.hour).top,
+          greaterThanOrEqualTo(year.bottom),
+          reason: '$dir',
+        );
+        // Tab still walks month, day, year, then the time.
+        await tester.tap(find.byKey(const ValueKey(RawDateSegmentType.month)));
+        await tester.pump();
+        final walked = [_focusedSegment];
+        for (var i = 0; i < 4; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          walked.add(_focusedSegment);
+        }
+        expect(walked, [
+          RawDateSegmentType.month,
+          RawDateSegmentType.day,
+          RawDateSegmentType.year,
+          RawDateSegmentType.hour,
+          RawDateSegmentType.minute,
+        ], reason: '$dir');
+      }
+    });
+
+    testWidgets('with no width limit (in a Row), the field keeps one line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          Row(children: [_Field(value: DateTime(2026, 3, 4, 17, 5))]),
+          textScale: 2,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final month = tester.getRect(
+        find.byKey(const ValueKey(RawDateSegmentType.month)),
+      );
+      final hour = tester.getRect(
+        find.byKey(const ValueKey(RawDateSegmentType.hour)),
+      );
+      expect(hour.center.dy, closeTo(month.center.dy, 0.01));
     });
 
     testWidgets('with room for both, the time stays on the day\'s line', (
