@@ -194,4 +194,33 @@ void main() {
       expect(find.text('Fri 6'), findsOneWidget);
     });
   });
+
+  for (final direction in TextDirection.values) {
+    testWidgets("DayBars' limit figure stands past the bars' end, where a bar "
+        "past the limit can't cover it (${direction.name})", (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const RetroDesktopDayBars(
+            values: [41, 52, 47, 38, 55],
+            labels: ['Thu\n5', 'Fri\n6', 'Sat\n7', 'Sun\n8', 'Mon\n9'],
+            limit: 50,
+            max: 62,
+            semanticLabel: 'Steps',
+          ),
+          direction: direction,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final bars = tester.getRect(find.byType(RawChart));
+      final limit = tester.getRect(find.text('50'));
+      if (direction == TextDirection.ltr) {
+        expect(limit.left, greaterThanOrEqualTo(bars.right));
+      } else {
+        expect(limit.right, lessThanOrEqualTo(bars.left));
+      }
+      // On the dashed line, at the limit's height in the bars' band.
+      expect(limit.top, greaterThanOrEqualTo(bars.top));
+      expect(limit.bottom, lessThan(bars.bottom));
+    });
+  }
 }

@@ -3257,31 +3257,6 @@ class RetroDesktopDayBars extends StatelessWidget {
                 painter: _DashAcross(c.textTertiary),
               ),
             ),
-          if (limit != null)
-            PositionedDirectional(
-              end: 0,
-              bottom: 2 + (limit! / scale).clamp(0, 1) * room,
-              child: ColoredBox(
-                color: c.platinum,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    RetroDesktopSpacing.s2,
-                    0,
-                    RetroDesktopSpacing.s2 + RetroDesktopSpacing.px,
-                    0,
-                  ),
-                  child: Text(
-                    show(limit!),
-                    style: t.textTheme.text(
-                      11,
-                      12,
-                      weight: FontWeight.w600,
-                      color: c.textTertiary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           Positioned.fill(
             bottom: 1,
             child: Row(
@@ -3351,7 +3326,7 @@ class RetroDesktopDayBars extends StatelessWidget {
       );
     }
 
-    return RetroDesktopColumn(
+    final bars = RetroDesktopColumn(
       children: [
         chart(height, plot),
         // The chart says its labels itself, as its bars are stepped through.
@@ -3381,6 +3356,55 @@ class RetroDesktopDayBars extends StatelessWidget {
                   ),
                 ],
               ],
+            ),
+          ),
+        ),
+      ],
+    );
+    if (limit == null) return bars;
+    // The limit's figure stands past the bars' end, on the dashed line's
+    // end, where no bar (one past the limit, or its figure) can cover it.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: bars),
+        ExcludeSemantics(
+          child: IntrinsicWidth(
+            child: SizedBox(
+              height: height,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ColoredBox(
+                    color: c.platinum,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        RetroDesktopSpacing.s2,
+                        0,
+                        RetroDesktopSpacing.s2 + RetroDesktopSpacing.px,
+                        0,
+                      ),
+                      child: Text(
+                        show(limit!),
+                        style: t.textTheme.text(
+                          11,
+                          12,
+                          weight: FontWeight.w600,
+                          color: c.textTertiary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 1,
+                    child: RetroDesktopPixelPaint(
+                      painter: _DashAcross(c.textTertiary),
+                    ),
+                  ),
+                  SizedBox(height: 1 + (limit! / scale).clamp(0, 1) * room),
+                ],
+              ),
             ),
           ),
         ),
