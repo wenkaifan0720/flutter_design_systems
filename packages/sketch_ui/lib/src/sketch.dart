@@ -7,6 +7,7 @@ export 'sketch/actions.dart';
 export 'sketch/app.dart';
 export 'sketch/button.dart';
 export 'sketch/charts.dart';
+export 'sketch/data_views.dart';
 export 'sketch/choices.dart';
 export 'sketch/collections.dart';
 export 'sketch/display.dart';
