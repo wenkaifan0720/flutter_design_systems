@@ -378,7 +378,7 @@ class _TermRulerFade extends StatelessWidget {
 /// A value picked on a dial drawn in the screen's cells: a ring of braille
 /// dots round three quarters of a turn, dim on the track and lit from the
 /// least value to the picked one, the picked cell in inverse video, and the reading in brackets
-/// in the middle ([21.5 °C]) with [label] under it. The scale's ends stand
+/// in the middle (`[21.5 °C]`) with [label] under it. The scale's ends stand
 /// under the ring's ends. While the keyboard's focus is on it the reading
 /// stands in inverse video, as a terminal selection does.
 ///
