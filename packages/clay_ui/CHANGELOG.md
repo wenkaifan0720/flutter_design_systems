@@ -14,6 +14,16 @@
   list draws it at the start; it drew a second tick at its end.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `ClayStat`: one figure on a raised clay card, the change a success or danger tag with its arrow
+  (whichever way a rise counts), a sparkline of its history; a figure too long for its card shrinks with its
+  baseline, so stats in a baseline row line up. One sentence to a screen reader; with `onPressed` the card is a
+  button that squashes in. On ui_core 3.5.0's `RawStat`.
+- New `ClayMessageBubble`: a message on a raised slab of clay, theirs white, yours in the accent, close together
+  within a run; the sender over a run, the time and status (glyph and words) under it; a message that failed is
+  rimmed in the danger colour, says so and offers Try again. One sentence to a screen reader. On ui_core's
+  `RawChatMessage`.
+- `ClaySparkline.interaction`: on a card that opens on a tap, `RawChartInteraction.hoverOnly` leaves the tap to the
+  card (ui_core 3.5.0).
 
 ## 5.1.0
 
