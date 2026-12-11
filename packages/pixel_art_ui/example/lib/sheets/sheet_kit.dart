@@ -25,7 +25,7 @@ class SheetSection extends StatelessWidget {
             style: theme.textTheme.label.copyWith(color: theme.colors.text),
           ),
           const PixelGapY(1),
-          const PixelDivider(),
+          const SizedBox(width: double.infinity, child: PixelDivider()),
           const PixelGapY(4),
           Wrap(
             spacing: grid.art(8),

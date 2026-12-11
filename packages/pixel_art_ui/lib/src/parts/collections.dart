@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid/canvas.dart';
+import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/motion.dart';
 import '../grid/shape.dart';
@@ -64,7 +65,7 @@ void pixelRowGround(
 /// open.
 ///
 /// ```dart
-/// PixelDisclosure(title: const Text('Shipping'), child: const Text('Two to four days.'))
+/// PixelDisclosure(title: const Text('Shipping'), child: const PixelText('Two to four days.'))
 /// ```
 ///
 /// {@category Containers}
@@ -88,13 +89,15 @@ class PixelDisclosure extends StatelessWidget {
   /// The heading's words: usually a [Text].
   final Widget title;
 
-  /// What it opens.
+  /// What opens under the heading: any widgets. Set its words with
+  /// [PixelText], which keeps them on the grid; they take the body style.
   final Widget child;
 
   /// A glyph after the arrow: usually a [PixelIcon].
   final Widget? leading;
 
-  /// Words or a glyph at the heading's end (a count).
+  /// What sits at the heading's end: a count, a badge. Set words with
+  /// [PixelText].
   final Widget? trailing;
 
   /// What names it to a [PixelAccordion] round it.
@@ -262,8 +265,8 @@ class PixelDisclosure extends StatelessWidget {
 ///
 /// ```dart
 /// PixelAccordion<String>(children: [
-///   PixelDisclosure(value: 'ship', title: const Text('Shipping'), child: const Text('Two to four days.')),
-///   PixelDisclosure(value: 'back', title: const Text('Returns'), child: const Text('Within thirty days.')),
+///   PixelDisclosure(value: 'ship', title: const Text('Shipping'), child: const PixelText('Two to four days.')),
+///   PixelDisclosure(value: 'back', title: const Text('Returns'), child: const PixelText('Within thirty days.')),
 /// ])
 /// ```
 ///

@@ -33,6 +33,7 @@ export 'src/parts/dialog.dart'
         PixelUnrollFrame,
         showPixelDialog;
 export 'src/parts/display.dart';
+export 'src/parts/feedback.dart';
 export 'src/parts/focus.dart';
 export 'src/parts/progress.dart';
 export 'src/parts/select.dart';

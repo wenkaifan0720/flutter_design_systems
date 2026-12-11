@@ -153,7 +153,7 @@ class PixelScrollArea extends StatelessWidget {
 /// ```
 ///
 /// {@category Containers}
-class PixelSplitView extends StatelessWidget {
+class PixelSplitView extends StatefulWidget {
   /// [first] and [second], split along [axis].
   const PixelSplitView({
     super.key,
@@ -203,22 +203,48 @@ class PixelSplitView extends StatelessWidget {
   final PixelStyle? style;
 
   @override
+  State<PixelSplitView> createState() => _PixelSplitViewState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<Axis>('axis', axis));
+  }
+}
+
+class _PixelSplitViewState extends State<PixelSplitView> {
+  late double _fraction = widget.initialFraction;
+
+  @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
-    final layers = [style, theme.splitViewStyle];
-    return RawSplitView(
-      first: first,
-      second: second,
-      axis: axis,
-      fraction: fraction,
-      initialFraction: initialFraction,
-      onChanged: onChanged,
-      minFirst: minFirst,
-      minSecond: minSecond,
-      semanticLabel: semanticLabel,
-      dividerThickness: grid.art(5),
+    final layers = [widget.style, theme.splitViewStyle];
+    final thick = grid.art(5);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The first pane takes a whole number of art pixels.
+        final room =
+            (widget.axis == Axis.horizontal ? box.maxWidth : box.maxHeight) -
+            thick;
+        final share = widget.fraction ?? _fraction;
+        final snapped = room.isFinite && room > 0
+            ? (grid.art(grid.round(room * share)) / room).clamp(0.0, 1.0)
+            : share;
+        return RawSplitView(
+      first: widget.first,
+      second: widget.second,
+      axis: widget.axis,
+      fraction: snapped,
+      onChanged: (value) {
+        if (widget.fraction == null) setState(() => _fraction = value);
+        widget.onChanged?.call(value);
+      },
+      minFirst: widget.minFirst,
+      minSecond: widget.minSecond,
+      semanticLabel: widget.semanticLabel,
+      dividerThickness: thick,
       hitExtent: grid.art(12),
       dividerBuilder: (context, states, axis) {
         final look = PixelStyleOf(layers, states);
@@ -266,14 +292,11 @@ class PixelSplitView extends StatelessWidget {
           ),
         );
       },
+        );
+      },
     );
   }
 
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(EnumProperty<Axis>('axis', axis));
-  }
 }
 
 /// Turns a [PixelCarousel] from outside.

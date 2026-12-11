@@ -111,7 +111,7 @@ class _ContainersSheetState extends State<ContainersSheet> {
               width: 100,
               PixelDisclosure(
                 title: Text('Shipping'),
-                child: Text('Two to four days.'),
+                child: PixelText('Two to four days.'),
               ),
             ),
             const Spec(
@@ -119,9 +119,9 @@ class _ContainersSheetState extends State<ContainersSheet> {
               width: 100,
               PixelDisclosure(
                 title: Text('Returns'),
-                trailing: Text('2'),
+                trailing: PixelText('2'),
                 initiallyExpanded: true,
-                child: Text('Within thirty days, in the box it came in.'),
+                child: PixelText('Within thirty days, in the box it came in.'),
               ),
             ),
             const Spec(
@@ -130,7 +130,7 @@ class _ContainersSheetState extends State<ContainersSheet> {
               PixelDisclosure(
                 title: Text('Archive'),
                 enabled: false,
-                child: Text('Nothing here.'),
+                child: PixelText('Nothing here.'),
               ),
             ),
             const Spec(
@@ -143,18 +143,18 @@ class _ContainersSheetState extends State<ContainersSheet> {
                   PixelDisclosure(
                     value: 'ship',
                     title: Text('Shipping'),
-                    child: Text('Two to four days.'),
+                    child: PixelText('Two to four days.'),
                   ),
                   PixelDisclosure(
                     value: 'pay',
                     leading: PixelIcon(PixelIcons.lock),
                     title: Text('Payment'),
-                    child: Text('Card or invoice. Nothing is kept.'),
+                    child: PixelText('Card or invoice. Nothing is kept.'),
                   ),
                   PixelDisclosure(
                     value: 'back',
                     title: Text('Returns'),
-                    child: Text('Within thirty days.'),
+                    child: PixelText('Within thirty days.'),
                   ),
                 ],
               ),

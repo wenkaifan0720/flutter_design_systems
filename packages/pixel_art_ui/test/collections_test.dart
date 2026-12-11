@@ -74,7 +74,7 @@ void main() {
             const PixelDisclosure(
               title: Text('Shipping'),
               initiallyExpanded: true,
-              child: Text('Two to four days.'),
+              child: PixelText('Two to four days.'),
             ),
           ),
         ),
@@ -98,7 +98,7 @@ void main() {
             const PixelDisclosure(
               title: Text('Archive'),
               enabled: false,
-              child: Text('Nothing here.'),
+              child: PixelText('Nothing here.'),
             ),
           ),
         ),
@@ -115,7 +115,7 @@ void main() {
           _wide(
             const PixelDisclosure(
               title: Text('Shipping'),
-              child: Text('Two to four days.'),
+              child: PixelText('Two to four days.'),
             ),
           ),
         ),
@@ -135,7 +135,7 @@ void main() {
             _wide(
               const PixelDisclosure(
                 title: Text('Shipping'),
-                child: Text('Body'),
+                child: PixelText('Body'),
               ),
             ),
           ),
@@ -160,12 +160,12 @@ void main() {
               PixelDisclosure(
                 value: 'a',
                 title: Text('First'),
-                child: Text('Body one'),
+                child: PixelText('Body one'),
               ),
               PixelDisclosure(
                 value: 'b',
                 title: Text('Second'),
-                child: Text('Body two'),
+                child: PixelText('Body two'),
               ),
             ],
           ),
@@ -442,7 +442,7 @@ void main() {
                 physics: const AlwaysScrollableScrollPhysics(
                   parent: BouncingScrollPhysics(),
                 ),
-                children: const [SizedBox(height: 60, child: Text('Row'))],
+                children: const [SizedBox(height: 60, child: PixelText('Row'))],
               ),
             ),
           ),
@@ -485,12 +485,12 @@ void main() {
                         PixelDisclosure(
                           value: 'a',
                           title: Text('First'),
-                          child: Text('Body one'),
+                          child: PixelText('Body one'),
                         ),
                         PixelDisclosure(
                           value: 'b',
                           title: Text('Second'),
-                          child: Text('Body two'),
+                          child: PixelText('Body two'),
                         ),
                       ],
                     ),

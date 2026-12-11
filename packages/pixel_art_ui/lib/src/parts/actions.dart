@@ -476,12 +476,12 @@ class PixelSegmented<T> extends StatelessWidget {
             canvas.well(colors: c, effects: effects, disabled: change == null),
         child: Padding(
           padding: EdgeInsets.all(2 * u),
-          child: Row(
-            mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
-            children: [
-              for (final item in items) expanded ? Expanded(child: item) : item,
-            ],
-          ),
+          child: expanded
+              ? PixelFlexRow(
+                  flexes: [for (final _ in items) 1],
+                  children: items,
+                )
+              : Row(mainAxisSize: MainAxisSize.min, children: items),
         ),
       ),
       itemBuilder: (context, v, states) {
