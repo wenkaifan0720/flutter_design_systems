@@ -119,6 +119,10 @@ enum RawChartInteraction {
   /// x scrubs. Both stay with the chart: a card holding it hears neither.
   tapAndDrag,
 
+  /// A tap picks and holds its pick; a drag goes on to what holds the chart
+  /// (a list that scrolls, a page that swipes).
+  tapOnly,
+
   /// A drag along x scrubs; a tap or a click goes on to what holds the
   /// chart (a card that opens on a tap).
   dragOnly,
@@ -175,6 +179,7 @@ class RawChartDetails {
     required this.activeBy,
     required this.states,
     this.textDirection = TextDirection.ltr,
+    this.direction = Axis.horizontal,
   });
 
   /// The chart's whole size.
@@ -184,6 +189,10 @@ class RawChartDetails {
   /// reading start, [RawChart.yLabelGutter]'s room for the y labels.
   final Rect plotArea;
 
+  /// The way the x values run ([RawChart.direction]): across, or down (bars
+  /// as rows, the values then running across from the reading start).
+  final Axis direction;
+
   /// The reader's direction, which the chart is laid out in: the x scale
   /// runs from the right and the y labels' room is at the right when it is
   /// [TextDirection.rtl]. A builder sets its text and the y labels' side by
@@ -191,11 +200,13 @@ class RawChartDetails {
   final TextDirection textDirection;
 
   /// The x scale, ranged to [plotArea]'s width: right to left when the
-  /// reader's direction is.
+  /// reader's direction is. Down [direction]: ranged to its height, top to
+  /// bottom.
   final RawScale x;
 
   /// The y scale, ranged to [plotArea]'s height, its least value at the
-  /// bottom.
+  /// bottom. Down [direction]: ranged to its width, its least value at the
+  /// reading start.
   final RawLinearScale y;
 
   /// The x axis's ticks, labelled.
@@ -225,7 +236,11 @@ class RawChartDetails {
   /// Where [point] stands, as drawn (a gap at the y scale's least value).
   Offset positionOf(RawChartPointRef point) {
     final p = series[point.series].points[point.index];
-    return Offset(x.map(p.x), y.map(p.y ?? y.min));
+    final along = x.map(p.x);
+    final across = y.map(p.y ?? y.min);
+    return direction == Axis.horizontal
+        ? Offset(along, across)
+        : Offset(across, along);
   }
 }
 
@@ -299,6 +314,12 @@ String _xText(
 /// right to left), Up and Down the series above and below at that x, Home and
 /// End the first and last, Escape lets go; leaving the chart lets go too.
 ///
+/// Bars as rows ([direction] [Axis.vertical]): x runs down, the values across
+/// from the reading start. Picking goes by the pointer's height, a vertical
+/// drag scrubs (in a list that scrolls, [RawChartInteraction.tapOnly] leaves
+/// it the drag), Up and Down step the points, and Left and Right the series
+/// greater and less at that x (mirrored right to left).
+///
 /// A screen reader hears [semanticLabel], then the data in a sentence ("2
 /// series, 12 points, Jan 2026 to Dec 2026, lowest 820, highest 1,640";
 /// [semanticSummary] overrides it), or the picked point ("Mar 2026,
@@ -337,6 +358,7 @@ class RawChart extends StatefulWidget {
     this.tickCount = 5,
     this.picking = RawChartPicking.alongX,
     this.interaction = RawChartInteraction.tapAndDrag,
+    this.direction = Axis.horizontal,
     this.formatX,
     this.formatY,
     this.valueFormat,
@@ -388,6 +410,14 @@ class RawChart extends StatefulWidget {
   /// [RawChartPicking.nearest] for a scatter, whose series hold points in
   /// order along x but share no x values.
   final RawChartPicking picking;
+
+  /// The way the x values run: [Axis.horizontal] (the default), along the
+  /// width, from the reading start; or [Axis.vertical], down the height, top
+  /// to bottom, the y values then running across from the reading start
+  /// (bars as rows). Then Up and Down step the points and Left and Right
+  /// the series, a vertical drag scrubs, and [yLabelGutter] is not taken:
+  /// [padding] keeps the labels' room.
+  final Axis direction;
 
   /// Which touches and clicks pick a point: a tap and a drag
   /// ([RawChartInteraction.tapAndDrag], the default), a drag alone, leaving
@@ -493,6 +523,13 @@ class RawChart extends StatefulWidget {
           'picking',
           picking,
           defaultValue: RawChartPicking.alongX,
+        ),
+      )
+      ..add(
+        EnumProperty<Axis>(
+          'direction',
+          direction,
+          defaultValue: Axis.horizontal,
         ),
       )
       ..add(
@@ -674,10 +711,25 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     required String? previousValue,
     required VoidCallback? onShowTable,
     required RawChartInteraction interaction,
+    Axis dragAxis = Axis.horizontal,
   }) {
     final l = RawWidgetsLocalizations.of(context);
-    final taps = interaction == RawChartInteraction.tapAndDrag;
-    final drags = interaction != RawChartInteraction.hoverOnly;
+    final taps =
+        interaction == RawChartInteraction.tapAndDrag ||
+        interaction == RawChartInteraction.tapOnly;
+    final drags =
+        interaction == RawChartInteraction.tapAndDrag ||
+        interaction == RawChartInteraction.dragOnly;
+    final across = drags && dragAxis == Axis.horizontal;
+    final down = drags && dragAxis == Axis.vertical;
+    void dragStart(DragStartDetails details) {
+      _held = false;
+      _dragging = true;
+      pick(details.localPosition, details.kind ?? PointerDeviceKind.touch);
+    }
+
+    void dragUpdate(DragUpdateDetails details) =>
+        pick(details.localPosition, _activeBy ?? PointerDeviceKind.touch);
     // A drag ends: a finger's pick goes with it, a mouse's stays as a hover.
     void letGo() {
       if (!_dragging) return;
@@ -729,24 +781,14 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
                       pick(details.localPosition, details.kind);
                       _held = hasPick;
                     },
-              onHorizontalDragStart: !drags
-                  ? null
-                  : (details) {
-                      _held = false;
-                      _dragging = true;
-                      pick(
-                        details.localPosition,
-                        details.kind ?? PointerDeviceKind.touch,
-                      );
-                    },
-              onHorizontalDragUpdate: !drags
-                  ? null
-                  : (details) => pick(
-                      details.localPosition,
-                      _activeBy ?? PointerDeviceKind.touch,
-                    ),
-              onHorizontalDragEnd: !drags ? null : (_) => letGo(),
-              onHorizontalDragCancel: !drags ? null : letGo,
+              onHorizontalDragStart: across ? dragStart : null,
+              onHorizontalDragUpdate: across ? dragUpdate : null,
+              onHorizontalDragEnd: across ? (_) => letGo() : null,
+              onHorizontalDragCancel: across ? letGo : null,
+              onVerticalDragStart: down ? dragStart : null,
+              onVerticalDragUpdate: down ? dragUpdate : null,
+              onVerticalDragEnd: down ? (_) => letGo() : null,
+              onVerticalDragCancel: down ? letGo : null,
               child: ExcludeSemantics(child: child),
             ),
           ),
@@ -993,8 +1035,12 @@ class _RawChartState extends State<RawChart>
     final d = _details;
     if (d == null) return null;
     if (widget.picking == RawChartPicking.nearest) return _closest(d, at);
+    // Along x and across it, as the chart runs.
+    final vertical = d.direction == Axis.vertical;
+    final along = vertical ? at.dy : at.dx;
+    final across = vertical ? at.dx : at.dy;
     final x = d.x;
-    final band = x is RawBandScale ? x.indexAt(at.dx) : null;
+    final band = x is RawBandScale ? x.indexAt(along) : null;
     if (x is RawBandScale && band == null) return null;
     RawChartPointRef? best;
     var bestDx = double.infinity;
@@ -1005,8 +1051,8 @@ class _RawChartState extends State<RawChart>
         final y = points[j].y;
         if (y == null) continue;
         if (band != null && points[j].x.round() != band) continue;
-        final dx = (x.map(points[j].x) - at.dx).abs();
-        final dy = (d.y.map(y) - at.dy).abs();
+        final dx = (x.map(points[j].x) - along).abs();
+        final dy = (d.y.map(y) - across).abs();
         if (dx < bestDx - 0.5 || (dx <= bestDx + 0.5 && dy < bestDy)) {
           best = RawChartPointRef(i, j);
           bestDx = math.min(dx, bestDx);
@@ -1027,7 +1073,7 @@ class _RawChartState extends State<RawChart>
         final y = points[j].y;
         if (y == null) continue;
         final distance =
-            (Offset(d.x.map(points[j].x), d.y.map(y)) - at).distanceSquared;
+            (d.positionOf(RawChartPointRef(i, j)) - at).distanceSquared;
         if (distance < bestDistance) {
           best = RawChartPointRef(i, j);
           bestDistance = distance;
@@ -1127,19 +1173,32 @@ class _RawChartState extends State<RawChart>
 
   KeyEventResult _onKey(LogicalKeyboardKey key) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final vertical = widget.direction == Axis.vertical;
     final a = _active;
+    // Right (Left right to left) and Up go on, to the next point or the
+    // greater series; down the chart, Up and Down step the points (Down
+    // on) and Left and Right the series.
+    final sideways =
+        key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowLeft;
+    final upDown =
+        key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowDown;
+    final on =
+        key == LogicalKeyboardKey.arrowUp ||
+        (sideways && (key == LogicalKeyboardKey.arrowRight) != rtl);
     RawChartPointRef? to;
     if (key == LogicalKeyboardKey.escape) {
       if (a == null) return KeyEventResult.ignored;
       clearPick();
       return KeyEventResult.handled;
-    } else if (key == LogicalKeyboardKey.arrowRight ||
-        key == LogicalKeyboardKey.arrowLeft) {
-      final way = (key == LogicalKeyboardKey.arrowRight) != rtl ? 1 : -1;
+    } else if (vertical ? upDown : sideways) {
+      final way = vertical
+          ? (key == LogicalKeyboardKey.arrowDown ? 1 : -1)
+          : (on ? 1 : -1);
       to = a == null ? _end(0, last: way < 0) : _along(a, way) ?? a;
-    } else if (key == LogicalKeyboardKey.arrowUp ||
-        key == LogicalKeyboardKey.arrowDown) {
-      final way = key == LogicalKeyboardKey.arrowUp ? 1 : -1;
+    } else if (vertical ? sideways : upDown) {
+      final way = on ? 1 : -1;
       to = a == null
           ? _end(0, last: false)
           : (widget.picking == RawChartPicking.nearest
@@ -1161,15 +1220,24 @@ class _RawChartState extends State<RawChart>
     final domain = _drawnDomain(t, widget);
     final direction = Directionality.of(context);
     final rtl = direction == TextDirection.rtl;
+    final vertical = widget.direction == Axis.vertical;
     var plot = widget.padding
         .resolve(direction)
         .deflateRect(Offset.zero & size);
-    final y = RawLinearScale(
-      min: domain.yMin,
-      max: domain.yMax,
-      start: plot.bottom,
-      end: plot.top,
-    );
+    // Up the height; down the chart, across from the reading start.
+    final y = vertical
+        ? RawLinearScale(
+            min: domain.yMin,
+            max: domain.yMax,
+            start: rtl ? plot.right : plot.left,
+            end: rtl ? plot.left : plot.right,
+          )
+        : RawLinearScale(
+            min: domain.yMin,
+            max: domain.yMax,
+            start: plot.bottom,
+            end: plot.top,
+          );
     List<RawScaleTick> labelled(
       List<RawScaleTick> ticks,
       RawChartFormat? format,
@@ -1193,7 +1261,7 @@ class _RawChartState extends State<RawChart>
       plot.width,
       math.max(0.0, widget.yLabelGutter?.call(yTicks) ?? 0),
     );
-    if (gutter > 0) {
+    if (gutter > 0 && !vertical) {
       plot = rtl
           ? Rect.fromLTRB(plot.left, plot.top, plot.right - gutter, plot.bottom)
           : Rect.fromLTRB(
@@ -1203,8 +1271,8 @@ class _RawChartState extends State<RawChart>
               plot.bottom,
             );
     }
-    final xStart = rtl ? plot.right : plot.left;
-    final xEnd = rtl ? plot.left : plot.right;
+    final xStart = vertical ? plot.top : (rtl ? plot.right : plot.left);
+    final xEnd = vertical ? plot.bottom : (rtl ? plot.left : plot.right);
     final RawScale x = switch (widget.xAxis) {
       RawChartXAxis.linear => RawLinearScale(
         min: domain.xMin,
@@ -1237,10 +1305,15 @@ class _RawChartState extends State<RawChart>
       yTicks: yTicks,
       series: series,
       active: a,
-      activePosition: p == null ? null : Offset(x.map(p.x), y.map(p.y!)),
+      activePosition: p == null
+          ? null
+          : vertical
+          ? Offset(y.map(p.y!), x.map(p.x))
+          : Offset(x.map(p.x), y.map(p.y!)),
       activeBy: _activeBy,
       states: pickingStates,
       textDirection: direction,
+      direction: widget.direction,
     );
   }
 
@@ -1255,6 +1328,7 @@ class _RawChartState extends State<RawChart>
       value: a == null ? _summary(l) : _pointLabel(a, l),
       autofocus: widget.autofocus,
       pick: (at, kind) => _setActive(_nearest(at), kind),
+      dragAxis: widget.direction,
       onKey: _onKey,
       onNext: next == null ? null : () => _setActive(next, null, say: true),
       onPrevious: previous == null

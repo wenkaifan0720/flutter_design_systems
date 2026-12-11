@@ -1,4 +1,5 @@
 // RawStat: a figure, its move and its sentiment, said as one sentence.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -312,5 +313,161 @@ void main() {
     expect(_last!.history, [3, 5, 4, 7, 9]);
     expect(_last!.footnote, 'Updated 5 min ago');
     handle.dispose();
+  });
+
+  group('RawStatValue fit', () {
+    // A single line of the test font: its baseline three quarters down, as
+    // drawn (shrunk or not).
+    double drawnBaseline(WidgetTester tester, Finder text) {
+      final r = tester.getRect(text);
+      return r.top + r.height * 0.75;
+    }
+
+    // Two tiles side by side, 160 wide each, lined up on their figures; the
+    // second figure is far too long for its tile.
+    Widget row({double textScale = 1}) => harness(
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 320,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              for (final (label, value) in const [
+                ('Users', '1,204'),
+                ('Revenue', r'$12,400,000'),
+              ])
+                Expanded(
+                  child: RawStat(
+                    label: label,
+                    value: value,
+                    builder: (context, d) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(d.label, style: const TextStyle(fontSize: 12)),
+                        RawStatValue(
+                          fit: true,
+                          child: Text(
+                            d.value,
+                            style: const TextStyle(fontSize: 40),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      textScale: textScale,
+    );
+
+    for (final scale in const [1.0, 2.0]) {
+      testWidgets('a figure shrunk to fit its tile keeps the row on the '
+          "figures' baseline (text at ${scale * 100}%)", (tester) async {
+        await tester.pumpWidget(row(textScale: scale));
+        final short = find.text('1,204');
+        final long = find.text(r'$12,400,000');
+        final drawn = tester.getRect(long);
+        // Shrunk into its tile, from the reading start.
+        expect(drawn.width, lessThanOrEqualTo(160.01));
+        expect(drawn.left, closeTo(160, 0.01));
+        expect(drawn.height, lessThan(40 * scale));
+        expect(
+          drawnBaseline(tester, long),
+          closeTo(drawnBaseline(tester, short), 0.01),
+        );
+      });
+    }
+
+    testWidgets('a figure that fits is drawn as it is', (tester) async {
+      await tester.pumpWidget(row());
+      expect(tester.getSize(find.text('1,204')), const Size(200, 40));
+      expect(tester.getRect(find.text('1,204')).left, 0);
+    });
+
+    testWidgets('in a wider room the figure sits at the reading start, the '
+        'right when right to left', (tester) async {
+      for (final (dir, left) in const [
+        (TextDirection.ltr, 0.0),
+        (TextDirection.rtl, 120.0),
+      ]) {
+        await tester.pumpWidget(
+          harness(
+            const Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 200,
+                child: RawStatValue(
+                  fit: true,
+                  child: Text('42', style: TextStyle(fontSize: 40)),
+                ),
+              ),
+            ),
+            textDirection: dir,
+          ),
+        );
+        expect(tester.getRect(find.text('42')).left, left, reason: '$dir');
+      }
+    });
+
+    testWidgets('a tap lands on the shrunk figure where it is drawn', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 100,
+              child: RawStatValue(
+                fit: true,
+                child: GestureDetector(
+                  onTap: () => taps++,
+                  child: const Text(
+                    '1234567890',
+                    style: TextStyle(fontSize: 40),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final drawn = tester.getRect(find.text('1234567890'));
+      expect(drawn.width, closeTo(100, 0.01));
+      await tester.tapAt(drawn.center);
+      expect(taps, 1);
+      await tester.tapAt(drawn.bottomRight + const Offset(0, 20));
+      expect(taps, 1);
+    });
+
+    testWidgets('dry layout and dry baseline match the layout', (tester) async {
+      await tester.pumpWidget(row());
+      final box = tester.renderObject<RenderBox>(
+        find.byType(RawStatValue).last,
+      );
+      expect(box.getDryLayout(box.constraints), box.size);
+      expect(
+        box.getDryBaseline(box.constraints, TextBaseline.alphabetic),
+        closeTo(box.size.height * 0.75, 0.01),
+      );
+    });
+
+    test('debugFillProperties says when it shrinks to fit', () {
+      final builder = DiagnosticPropertiesBuilder();
+      const RawStatValue(
+        fit: true,
+        child: Text('42'),
+      ).debugFillProperties(builder);
+      expect(
+        builder.properties.where((p) => p.name == 'fit').single.toString(),
+        'shrinks to fit',
+      );
+    });
   });
 }
