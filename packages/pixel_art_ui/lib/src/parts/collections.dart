@@ -227,9 +227,8 @@ class PixelDisclosure extends StatelessWidget {
         return AnimatedBuilder(
           animation: details.animation,
           builder: (context, body) => PixelReveal(
-            fraction: const PixelSteps(
-              3,
-            ).transform(details.animation.value.clamp(0.0, 1.0)),
+            fraction: const PixelSteps(3)
+                .transform(details.animation.value.clamp(0.0, 1.0)),
             child: body,
           ),
           child: Padding(
@@ -677,7 +676,10 @@ class PixelDataTable<R> extends StatelessWidget {
               children: [
                 if (selectable)
                   Padding(
-                    padding: EdgeInsetsDirectional.only(start: 3 * u, end: 2 * u),
+                    padding: EdgeInsetsDirectional.only(
+                      start: 3 * u,
+                      end: 2 * u,
+                    ),
                     child: RawButton(
                       onPressed: controller.togglePage,
                       semanticLabel: 'Select all',
@@ -695,7 +697,9 @@ class PixelDataTable<R> extends StatelessWidget {
                   ),
                 Expanded(
                   child: PixelFlexRow(
-                    flexes: [for (final column in controller.columns) flex(column)],
+                    flexes: [
+                      for (final column in controller.columns) flex(column),
+                    ],
                     children: cells,
                   ),
                 ),
@@ -813,7 +817,10 @@ class PixelDataTable<R> extends StatelessWidget {
                         ),
                       Expanded(
                         child: PixelFlexRow(
-                          flexes: [for (final column in controller.columns) flex(column)],
+                          flexes: [
+                            for (final column in controller.columns)
+                              flex(column),
+                          ],
                           children: cells,
                         ),
                       ),

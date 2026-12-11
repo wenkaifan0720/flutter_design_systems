@@ -190,9 +190,7 @@ class PixelBanner extends StatelessWidget {
                     ),
                   ),
                   const PixelGapX(4),
-                  Expanded(
-                    child: words,
-                  ),
+                  Expanded(child: words),
                   if (!narrow && actions.isNotEmpty) ...[
                     const PixelGapX(4),
                     ConstrainedBox(
@@ -206,9 +204,8 @@ class PixelBanner extends StatelessWidget {
                     const PixelGapX(3),
                     PixelIconButton(
                       icon: const PixelIcon(PixelIcons.close),
-                      semanticLabel: RawWidgetsLocalizations.of(
-                        context,
-                      ).closeButtonLabel,
+                      semanticLabel: RawWidgetsLocalizations.of(context)
+                          .closeButtonLabel,
                       onPressed: dismiss,
                     ),
                   ],

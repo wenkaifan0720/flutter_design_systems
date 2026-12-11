@@ -224,42 +224,44 @@ class PixelButtonGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, PixelTheme.of(context).buttonGroupStyle];
     return Semantics(
-    container: true,
-    explicitChildNodes: true,
-    label: semanticLabel,
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (i, item) in items.indexed)
-            RawButton(
-              onPressed: item.onPressed,
-              statesController: item.statesController,
-              semanticLabel: iconsOnly && item.icon != null ? item.label : null,
-              excludeSemantics: iconsOnly && item.icon != null,
-              mouseCursor: _cursor(layers),
-              builder: (context, states, _) => _Segment(
-                index: i,
-                count: items.length,
-                states: states,
-                layers: layers,
-                minWidth: iconsOnly ? 18 : 20,
-                pad: iconsOnly ? 3 : 6,
-                child: (context, ink, look) => _segmentWords(
-                  context,
-                  ink,
-                  look,
-                  label: item.label,
-                  icon: item.icon,
-                  iconOnly: iconsOnly,
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, item) in items.indexed)
+              RawButton(
+                onPressed: item.onPressed,
+                statesController: item.statesController,
+                semanticLabel: iconsOnly && item.icon != null
+                    ? item.label
+                    : null,
+                excludeSemantics: iconsOnly && item.icon != null,
+                mouseCursor: _cursor(layers),
+                builder: (context, states, _) => _Segment(
+                  index: i,
+                  count: items.length,
+                  states: states,
+                  layers: layers,
+                  minWidth: iconsOnly ? 18 : 20,
+                  pad: iconsOnly ? 3 : 6,
+                  child: (context, ink, look) => _segmentWords(
+                    context,
+                    ink,
+                    look,
+                    label: item.label,
+                    icon: item.icon,
+                    iconOnly: iconsOnly,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 
   @override
@@ -505,9 +507,7 @@ class PixelSegmented<T> extends StatelessWidget {
         final ramp = on ? look.ramp(c.fill) : c.fill;
         final ink = off
             ? c.textFaint
-            : look.words(
-                on ? ramp.onFace : (hovered ? c.text : c.textMuted),
-              );
+            : look.words(on ? ramp.onFace : (hovered ? c.text : c.textMuted));
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           gap: on ? -3 : -2,
@@ -865,7 +865,6 @@ class PixelKbd extends StatelessWidget {
   /// `corners`, `padding`, `minimumSize`, `textStyle`, `depth` and `slots`.
   final PixelStyle? style;
 
-
   /// What is printed on the cap.
   final String label;
 
@@ -1013,7 +1012,6 @@ class PixelToolbar extends StatelessWidget {
   /// and `slots`.
   final PixelStyle? style;
 
-
   /// The controls, in order.
   final List<Widget> children;
 
@@ -1078,7 +1076,9 @@ class PixelToolbar extends StatelessWidget {
                   grid.art(room.top),
                   grid.art(room.right),
                   grid.art(room.bottom),
-                ), child: line),
+                ),
+                child: line,
+              ),
             )
           : line,
     );

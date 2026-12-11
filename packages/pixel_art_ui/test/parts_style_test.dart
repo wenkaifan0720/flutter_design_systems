@@ -126,9 +126,9 @@ void main() {
           ),
         );
         await tester.pump();
-        return DefaultTextStyle.of(
-          tester.element(find.text('Studio')),
-        ).style.color;
+        return DefaultTextStyle.of(tester.element(find.text('Studio')))
+            .style
+            .color;
       }
 
       expect(await ink(null), _slot);

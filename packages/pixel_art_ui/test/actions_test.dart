@@ -412,24 +412,20 @@ void main() {
       expect(find.bySemanticsLabel('Escape'), findsOneWidget);
     });
 
-    testWidgets(
-      'writes a shortcut as the platform does',
-      (tester) async {
-        await tester.pumpWidget(
-          host(
-            Builder(
-              builder: (context) => PixelKbd.shortcut(
-                context,
-                const SingleActivator(LogicalKeyboardKey.keyK, control: true),
-              ),
+    testWidgets('writes a shortcut as the platform does', (tester) async {
+      await tester.pumpWidget(
+        host(
+          Builder(
+            builder: (context) => PixelKbd.shortcut(
+              context,
+              const SingleActivator(LogicalKeyboardKey.keyK, control: true),
             ),
           ),
-        );
-        expect(find.byType(PixelKbd), findsNWidgets(2));
-        expect(find.text('K'), findsOneWidget);
-      },
-      variant: TargetPlatformVariant.only(TargetPlatform.windows),
-    );
+        ),
+      );
+      expect(find.byType(PixelKbd), findsNWidgets(2));
+      expect(find.text('K'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
     testWidgets('caps are whole art pixels at every density', (tester) async {
       for (final dpr in dprs) {

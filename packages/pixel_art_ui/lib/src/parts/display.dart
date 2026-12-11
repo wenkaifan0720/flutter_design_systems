@@ -235,70 +235,69 @@ class _PixelSplitViewState extends State<PixelSplitView> {
             ? (grid.art(grid.round(room * share)) / room).clamp(0.0, 1.0)
             : share;
         return RawSplitView(
-      first: widget.first,
-      second: widget.second,
-      axis: widget.axis,
-      fraction: snapped,
-      onChanged: (value) {
-        if (widget.fraction == null) setState(() => _fraction = value);
-        widget.onChanged?.call(value);
-      },
-      minFirst: widget.minFirst,
-      minSecond: widget.minSecond,
-      semanticLabel: widget.semanticLabel,
-      dividerThickness: thick,
-      hitExtent: grid.art(12),
-      dividerBuilder: (context, states, axis) {
-        final look = PixelStyleOf(layers, states);
-        final lit =
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.pressed) ||
-            states.contains(WidgetState.dragged);
-        final rule = look.outline(lit ? c.linkText : c.textFaint);
-        final grip = look.words(lit ? c.linkText : c.textMuted);
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused),
-          gap: 0,
-          child: PixelPaint(
-            painter: (canvas) {
-              final w = canvas.width, h = canvas.height;
-              if (axis == Axis.horizontal) {
-                final y = h ~/ 2 - 5;
-                canvas
-                  ..dotsDown(w ~/ 2, 0, y - 1, rule)
-                  ..dotsDown(
-                    w ~/ 2,
-                    y + 12 + (y.isEven ? 0 : 1),
-                    h - y - 12 - (y.isEven ? 0 : 1),
-                    rule,
-                  );
-                for (var i = 0; i < 3; i++) {
-                  canvas.rect(w ~/ 2 - 1, y + 1 + i * 4, 3, 1, grip);
-                }
-              } else {
-                final x = w ~/ 2 - 5;
-                canvas
-                  ..dots(0, h ~/ 2, x - 1, rule)
-                  ..dots(
-                    x + 12 + (x.isEven ? 0 : 1),
-                    h ~/ 2,
-                    w - x - 12 - (x.isEven ? 0 : 1),
-                    rule,
-                  );
-                for (var i = 0; i < 3; i++) {
-                  canvas.rect(x + 1 + i * 4, h ~/ 2 - 1, 1, 3, grip);
-                }
-              }
-            },
-            child: const SizedBox.expand(),
-          ),
-        );
-      },
+          first: widget.first,
+          second: widget.second,
+          axis: widget.axis,
+          fraction: snapped,
+          onChanged: (value) {
+            if (widget.fraction == null) setState(() => _fraction = value);
+            widget.onChanged?.call(value);
+          },
+          minFirst: widget.minFirst,
+          minSecond: widget.minSecond,
+          semanticLabel: widget.semanticLabel,
+          dividerThickness: thick,
+          hitExtent: grid.art(12),
+          dividerBuilder: (context, states, axis) {
+            final look = PixelStyleOf(layers, states);
+            final lit =
+                states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.dragged);
+            final rule = look.outline(lit ? c.linkText : c.textFaint);
+            final grip = look.words(lit ? c.linkText : c.textMuted);
+            return PixelFocusMark(
+              shown: states.contains(WidgetState.focused),
+              gap: 0,
+              child: PixelPaint(
+                painter: (canvas) {
+                  final w = canvas.width, h = canvas.height;
+                  if (axis == Axis.horizontal) {
+                    final y = h ~/ 2 - 5;
+                    canvas
+                      ..dotsDown(w ~/ 2, 0, y - 1, rule)
+                      ..dotsDown(
+                        w ~/ 2,
+                        y + 12 + (y.isEven ? 0 : 1),
+                        h - y - 12 - (y.isEven ? 0 : 1),
+                        rule,
+                      );
+                    for (var i = 0; i < 3; i++) {
+                      canvas.rect(w ~/ 2 - 1, y + 1 + i * 4, 3, 1, grip);
+                    }
+                  } else {
+                    final x = w ~/ 2 - 5;
+                    canvas
+                      ..dots(0, h ~/ 2, x - 1, rule)
+                      ..dots(
+                        x + 12 + (x.isEven ? 0 : 1),
+                        h ~/ 2,
+                        w - x - 12 - (x.isEven ? 0 : 1),
+                        rule,
+                      );
+                    for (var i = 0; i < 3; i++) {
+                      canvas.rect(x + 1 + i * 4, h ~/ 2 - 1, 1, 3, grip);
+                    }
+                  }
+                },
+                child: const SizedBox.expand(),
+              ),
+            );
+          },
         );
       },
     );
   }
-
 }
 
 /// Turns a [PixelCarousel] from outside.

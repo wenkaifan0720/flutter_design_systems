@@ -83,7 +83,8 @@ class _ContainersSheetState extends State<ContainersSheet> {
           theme.colors.success,
           theme.colors.warning,
         ][i];
-        canvas.rect(0, 0, canvas.width, canvas.height, ramp.face);},
+        canvas.rect(0, 0, canvas.width, canvas.height, ramp.face);
+      },
       child: Center(
         child: PixelText(
           'Slide ${i + 1}',
