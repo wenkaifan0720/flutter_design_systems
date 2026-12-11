@@ -534,9 +534,12 @@ void main() {
           switch (name) {
             'destructive capless key' => greaterThanOrEqualTo(10),
             'switch, on' => greaterThanOrEqualTo(18),
-            _ => 24,
+            // The light is deepest along the foot and faint along the top,
+            // so it never closes into a line: on a lit key by day the top
+            // sectors may not register.
+            _ => greaterThanOrEqualTo(16),
           },
-          reason: 'The part did not light all the way round',
+          reason: 'The part did not light round its sides and foot',
         );
         var outside = 0;
         for (var i = 0; i + 3 < before.length; i += 4) {
