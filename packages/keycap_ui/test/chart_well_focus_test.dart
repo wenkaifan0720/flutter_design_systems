@@ -61,7 +61,9 @@ void main() {
       expect(
         tester.renderObject(_under()),
         paints
-          ..path(color: light.withValues(alpha: light.a * 0.6))
+          // The look's one foot light (KeycapFootLight): a soft spill, then the
+          // deeper light along the front.
+          ..path(color: light.withValues(alpha: light.a * 0.4))
           ..path(color: light),
       );
       // The well keeps its own edge: no band lights inside it.

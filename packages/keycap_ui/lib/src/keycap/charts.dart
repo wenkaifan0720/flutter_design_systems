@@ -17,6 +17,7 @@ import 'package:ui_core/ui_core.dart';
 import 'cap.dart';
 import 'containers.dart' show KeycapDisclosure;
 import 'feedback.dart';
+import 'parts/backlight.dart';
 import 'theme.dart';
 
 /// One series of a chart: its [label] and a value per label of the chart.
@@ -198,9 +199,9 @@ class _WellState extends State<_Well> {
         height: keycapControlSize(layered, Size(0, widget.height)).height,
         child: CustomPaint(
           painter: _lit
-              ? _FootLight(
-                  color: _focusLight(theme.colors),
-                  outline: _wellOutline(theme, wellStyle, direction),
+              ? KeycapFootLight(
+                  _focusLight(theme.colors),
+                  shape: _wellOutline(theme, wellStyle, direction),
                   direction: direction,
                 )
               : null,
@@ -223,16 +224,9 @@ class _WellState extends State<_Well> {
   }
 }
 
-/// Keyboard focus on a chart: Keycap's backlight, in the lighter of the
-/// focus and accent colours so it shows by day as well (the backlight
-/// itself is dark then).
-Color _focusLight(KeycapColors c) {
-  final accent = c.accent.top;
-  final light = accent.computeLuminance() > c.focus.computeLuminance()
-      ? accent
-      : c.focus;
-  return light.withValues(alpha: 0.75);
-}
+/// Keyboard focus on a chart: Keycap's backlight ([keycapFocusLight]).
+Color _focusLight(KeycapColors c) =>
+    keycapFocusLight(c).withValues(alpha: 0.75);
 
 /// The well's outline as [KeycapWell] draws it with [style].
 OutlinedBorder _wellOutline(
@@ -254,47 +248,6 @@ OutlinedBorder _wellOutline(
           ? theme.shapeOf(RawCorner.medium)
           : theme.shapeFor(radii)) ??
       RoundedRectangleBorder(borderRadius: radii);
-}
-
-/// The light spilling from under a focused chart's well, deepest along the
-/// front, with no line round it.
-class _FootLight extends CustomPainter {
-  _FootLight({
-    required this.color,
-    required this.outline,
-    required this.direction,
-  });
-
-  final Color color;
-  final OutlinedBorder outline;
-  final TextDirection direction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final foot = Offset.zero & size;
-    canvas
-      ..drawPath(
-        outline.getOuterPath(foot.inflate(1.5), textDirection: direction),
-        Paint()
-          ..color = color.withValues(alpha: color.a * 0.6)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-      )
-      ..drawPath(
-        outline.getOuterPath(
-          foot.shift(const Offset(0, 2.5)).inflate(1),
-          textDirection: direction,
-        ),
-        Paint()
-          ..color = color
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      );
-  }
-
-  @override
-  bool shouldRepaint(_FootLight old) =>
-      old.color != color ||
-      old.outline != outline ||
-      old.direction != direction;
 }
 
 /// What a well says while its chart loads or has nothing to show.
