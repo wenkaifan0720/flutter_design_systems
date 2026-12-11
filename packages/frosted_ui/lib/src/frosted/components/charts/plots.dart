@@ -3,8 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../../localizations.dart';
+import '../hold/hold.dart' show FrostedDisclosure;
 import '../../parts/chart_parts.dart';
 import '../../theme.dart';
 import '../../parts/styled.dart';
@@ -106,6 +108,8 @@ class FrostedLineChart extends StatelessWidget {
     this.height = 200,
     this.style,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// {@template frosted.chartLabel}
@@ -139,6 +143,15 @@ class FrostedLineChart extends StatelessWidget {
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the [labels] are: "Month");
+  /// none when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => FrostedStyled(
     layers: [style, FrostedTheme.of(context).components.charts],
@@ -154,6 +167,8 @@ class FrostedLineChart extends StatelessWidget {
     current: current,
     curved: curved,
     height: height,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -177,7 +192,15 @@ class FrostedLineChart extends StatelessWidget {
       )
       ..add(IntProperty('current', current, defaultValue: null))
       ..add(FlagProperty('curved', value: curved, ifFalse: 'curved: false'))
-      ..add(DoubleProperty('height', height, defaultValue: 200));
+      ..add(DoubleProperty('height', height, defaultValue: 200))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -201,6 +224,8 @@ class FrostedAreaChart extends StatelessWidget {
     this.height = 200,
     this.style,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// {@macro frosted.chartLabel}
@@ -232,6 +257,15 @@ class FrostedAreaChart extends StatelessWidget {
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the [labels] are: "Month");
+  /// none when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => FrostedStyled(
     layers: [style, FrostedTheme.of(context).components.charts],
@@ -247,6 +281,8 @@ class FrostedAreaChart extends StatelessWidget {
     current: current,
     curved: curved,
     height: height,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -270,7 +306,15 @@ class FrostedAreaChart extends StatelessWidget {
       )
       ..add(IntProperty('current', current, defaultValue: null))
       ..add(FlagProperty('curved', value: curved, ifFalse: 'curved: false'))
-      ..add(DoubleProperty('height', height, defaultValue: 200));
+      ..add(DoubleProperty('height', height, defaultValue: 200))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -295,6 +339,8 @@ class FrostedBarChart extends StatelessWidget {
     this.height = 200,
     this.style,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// {@macro frosted.chartLabel}
@@ -323,6 +369,15 @@ class FrostedBarChart extends StatelessWidget {
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the [labels] are: "Month");
+  /// none when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => FrostedStyled(
     layers: [style, FrostedTheme.of(context).components.charts],
@@ -338,6 +393,8 @@ class FrostedBarChart extends StatelessWidget {
     current: current,
     curved: false,
     height: height,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -360,7 +417,15 @@ class FrostedBarChart extends StatelessWidget {
         ObjectFlagProperty<String Function(double value)>.has('format', format),
       )
       ..add(IntProperty('current', current, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 200));
+      ..add(DoubleProperty('height', height, defaultValue: 200))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -374,8 +439,12 @@ class _XYChart extends StatelessWidget {
     required this.current,
     required this.curved,
     required this.height,
+    required this.showTableToggle,
+    required this.labelHeader,
   });
 
+  final bool showTableToggle;
+  final String? labelHeader;
   final _Kind kind;
   final String label;
   final List<FrostedChartSeries> series;
@@ -403,47 +472,144 @@ class _XYChart extends StatelessWidget {
       for (final (i, s) in series.indexed)
         s.color ?? (lone && kind != _Kind.bar ? null : seriesInk(hues[i])),
     ];
-    final plot = LayoutBuilder(
-      builder: (context, box) => CustomPaint(
-        size: Size(box.maxWidth, height),
-        painter: _XYPainter(
-          kind: kind,
-          series: series,
-          labels: labels,
-          inks: inks,
-          hues: hues,
-          current: current,
-          curved: curved,
-          format: fmt,
-          chart: t.charts,
-          note: t.textTheme.bodySmall,
-          now: t.colorScheme.textPrimary,
-          well: t.glass.track,
-          wellRing: t.sheens.tubeRing,
-          sheen: t.sheens.tubeSheen,
+    final n = series.fold<int>(
+      labels.length,
+      (m, s) => math.max(m, s.values.length),
+    );
+    String name(double x) {
+      final i = x.round();
+      return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+    }
+
+    final names = [for (var i = 0; i < n; i++) name(i.toDouble())];
+    final data = [
+      for (final s in series)
+        RawChartSeries(
+          label: s.label,
+          points: [
+            for (final (i, v) in s.values.indexed)
+              RawChartPoint(i.toDouble(), v),
+          ],
+        ),
+    ];
+    // ui_core's chart picks the point under a pointer or a finger, steps it
+    // with the keys and reads the chart and each point to a screen reader.
+    // Its plot is the painter's, which runs left to right in either
+    // direction: the picks do too.
+    Widget plot(VoidCallback showTable) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        height: height,
+        child: RawChart(
+          series: data,
+          semanticLabel: label,
+          semanticSummary: series.isEmpty
+              ? words.noData
+              : _describe(words, series, fmt),
+          xAxis: kind == _Kind.bar ? RawChartXAxis.band : RawChartXAxis.linear,
+          categories: kind == _Kind.bar ? names : null,
+          formatX: name,
+          formatY: fmt,
+          onShowTable: showTable,
+          padding: EdgeInsets.fromLTRB(
+            0,
+            _XYPainter._top,
+            _XYPainter._gutter + _XYPainter._endRoom,
+            labels.isEmpty ? 0 : _XYPainter._foot,
+          ),
+          builder: (context, d) {
+            // Before their first arrow the keys stand on the first point.
+            final keys = d.states.contains(WidgetState.focused);
+            final at = d.active?.index ?? (keys && n > 0 ? 0 : null);
+            final inner =
+                d.size.width - _XYPainter._gutter - _XYPainter._endRoom;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                CustomPaint(
+                  size: d.size,
+                  painter: _XYPainter(
+                    kind: kind,
+                    series: series,
+                    labels: labels,
+                    inks: inks,
+                    hues: hues,
+                    current: at ?? current,
+                    curved: curved,
+                    format: fmt,
+                    chart: t.charts,
+                    note: t.textTheme.bodySmall,
+                    now: t.colorScheme.textPrimary,
+                    well: t.glass.track,
+                    wellRing: t.sheens.tubeRing,
+                    sheen: t.sheens.tubeSheen,
+                    focus: keys
+                        ? (t.colorScheme.ringInner, t.colorScheme.ringOuter)
+                        : null,
+                  ),
+                ),
+                if (at != null)
+                  Positioned.fill(
+                    child: CustomSingleChildLayout(
+                      delegate: _Beside(
+                        kind == _Kind.bar
+                            ? frostedSlot(at, n, inner)
+                            : n <= 1
+                            ? inner / 2
+                            : at / (n - 1) * inner,
+                        kind == _Kind.bar ? inner / n * .35 + 6 : 12,
+                      ),
+                      child: _Readout(
+                        title: name(at.toDouble()),
+                        rows: [
+                          for (final (i, s) in series.indexed)
+                            if (at < s.values.length && s.values[at] != null)
+                              (
+                                inks[i] ??
+                                    (lone && kind != _Kind.bar
+                                        ? t.charts.endDot
+                                        : seriesInk(hues[i])),
+                                '${s.label} ${fmt(s.values[at]!)}',
+                              ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
-    return Semantics(
-      container: true,
-      label: label,
-      value: series.isEmpty ? words.noData : _describe(words, series, fmt),
-      child: ExcludeSemantics(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: FrostedSpacing.s12,
-          children: [
-            plot,
-            if (!lone && series.isNotEmpty)
-              _Legend(
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        xAxis: RawChartXAxis.band,
+        categories: names,
+        formatX: name,
+        formatY: fmt,
+        xHeader: labelHeader ?? '',
+        semanticLabel: label,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: FrostedSpacing.s12,
+        children: [
+          plot(showTable),
+          if (!lone && series.isNotEmpty)
+            // The chart speaks for the whole; the key is not read again.
+            ExcludeSemantics(
+              child: _Legend(
                 entries: [
                   for (final (i, s) in series.indexed)
                     (s.label, inks[i] ?? seriesInk(hues[i]), null),
                 ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -507,7 +673,13 @@ class _XYPainter extends CustomPainter {
     required this.well,
     required this.wellRing,
     required this.sheen,
+    this.focus,
   });
+
+  /// The keys' focus ring round the mark they are on, its inner white and
+  /// its outer colour, as round a highlighted act; null while it doesn't
+  /// show.
+  final (Color, Color)? focus;
 
   /// A bar's glass tube: its frosted well, the ring round it, and the sheen
   /// down the middle of its fill.
@@ -692,8 +864,40 @@ class _XYPainter extends CustomPainter {
           color: ink,
           halo: series.length == 1,
         );
+        if (si == 0 && mark != null) {
+          _ring(
+            canvas,
+            RRect.fromRectXY(
+              Rect.fromCircle(center: Offset(x(index), y(v)), radius: 7),
+              7,
+              7,
+            ),
+          );
+        }
       }
     }
+  }
+
+  // The keys' focus ring round [outline]: its inner white, then its outer
+  // colour, as a highlighted act wears it.
+  void _ring(Canvas canvas, RRect outline) {
+    final ring = focus;
+    if (ring == null) return;
+    canvas
+      ..drawRRect(
+        outline.inflate(1),
+        Paint()
+          ..color = ring.$1
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      )
+      ..drawRRect(
+        outline.inflate(2.75),
+        Paint()
+          ..color = ring.$2
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
   }
 
   void _bars(
@@ -734,6 +938,7 @@ class _XYPainter extends CustomPainter {
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1,
           );
+        if (picked) _ring(canvas, tube);
         final v = s.values[i];
         if (v == null) continue;
         // Nought a 2 px stub at the foot, told from a value missing.
@@ -780,6 +985,7 @@ class _XYPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_XYPainter old) =>
+      old.focus != focus ||
       old.kind != kind ||
       !listEquals(old.series, series) ||
       !listEquals(old.labels, labels) ||
@@ -848,6 +1054,8 @@ class FrostedPieChart extends StatelessWidget {
     this.showLegend = true,
     this.style,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// {@macro frosted.chartLabel}
@@ -876,6 +1084,15 @@ class FrostedPieChart extends StatelessWidget {
   /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
+  /// Whether a "Show data table" disclosure under the ring opens its slices
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the slices are: "Category");
+  /// none when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => FrostedStyled(
     layers: [style, FrostedTheme.of(context).components.charts],
@@ -892,44 +1109,119 @@ class FrostedPieChart extends StatelessWidget {
         ? words.noData
         : [for (final s in slices) words.sliceShare(s.label, pct(s.value))]
               .join('; ');
-    final ring = SizedBox.square(
-      dimension: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: Size.square(size),
-            painter: _PiePainter(
-              values: [for (final s in slices) s.value],
-              inks: inks,
-              donut: donut,
-              empty: t.charts.grid,
-            ),
-          ),
-          if (center case final center? when donut)
-            DefaultTextStyle.merge(
-              style: t.textTheme.titleLarge.tabular,
-              textAlign: TextAlign.center,
-              child: center,
-            ),
-        ],
+    final raw = [
+      for (final s in slices) RawPieSlice(label: s.label, value: s.value),
+    ];
+    // ui_core's pie picks the slice under a pointer or a finger, steps it
+    // with the keys and reads each to a screen reader. Its ring is the
+    // painter's, which runs clockwise in either direction: the picks do too.
+    Widget ring(VoidCallback showTable) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox.square(
+        dimension: size,
+        child: RawPieChart(
+          slices: raw,
+          semanticLabel: label,
+          semanticSummary: summary,
+          holeRadius: donut ? 1 - _PiePainter.band : 0,
+          onShowTable: showTable,
+          builder: (context, d) {
+            // Before their first arrow the keys stand on the first slice.
+            final keys = d.states.contains(WidgetState.focused);
+            final at = d.active ?? (keys && slices.isNotEmpty ? 0 : null);
+            final picked = at == null ? null : slices[at];
+            return Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                CustomPaint(
+                  size: Size.square(size),
+                  painter: _PiePainter(
+                    values: [for (final s in slices) s.value],
+                    inks: inks,
+                    donut: donut,
+                    empty: t.charts.grid,
+                    at: at,
+                    focus: keys
+                        ? (t.colorScheme.ringInner, t.colorScheme.ringOuter)
+                        : null,
+                  ),
+                ),
+                if (donut && picked != null)
+                  // The pick reads in the hole: its share over its name.
+                  ExcludeSemantics(
+                    child: SizedBox(
+                      width: size * (1 - _PiePainter.band) * .8,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${pct(picked.value)}%',
+                            style: t.textTheme.titleLarge.tabular,
+                          ),
+                          Text(
+                            picked.label,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.textTheme.labelMedium.c(
+                              t.colorScheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else if (picked != null && at! < d.slices.length)
+                  Positioned.fill(
+                    child: CustomSingleChildLayout(
+                      delegate: _CentredAt(
+                        d.centre +
+                            Offset(
+                                  math.cos(d.slices[at].midAngle),
+                                  math.sin(d.slices[at].midAngle),
+                                ) *
+                                d.radius *
+                                .55,
+                      ),
+                      child: _Readout(
+                        title: picked.label,
+                        rows: [(inks[at], '${pct(picked.value)}%')],
+                      ),
+                    ),
+                  )
+                else if (center case final center? when donut)
+                  DefaultTextStyle.merge(
+                    style: t.textTheme.titleLarge.tabular,
+                    textAlign: TextAlign.center,
+                    child: center,
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
-    return Semantics(
-      container: true,
-      label: label,
-      value: summary,
-      child: ExcludeSemantics(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: FrostedSpacing.s16,
-          children: [
-            ring,
-            if (showLegend && slices.isNotEmpty)
-              // Under the ring and no wider: in a row beside another chart
-              // an unbounded key ran on into the next one's.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: size),
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: raw,
+        xHeader: labelHeader ?? '',
+        semanticLabel: label,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: FrostedSpacing.s16,
+        children: [
+          ring(showTable),
+          if (showLegend && slices.isNotEmpty)
+            // Under the ring and no wider: in a row beside another chart
+            // an unbounded key ran on into the next one's.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: size),
+              // The ring speaks for the whole; the key is not read again.
+              child: ExcludeSemantics(
                 child: _Legend(
                   entries: [
                     for (final (i, s) in slices.indexed)
@@ -937,8 +1229,8 @@ class FrostedPieChart extends StatelessWidget {
                   ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -960,7 +1252,15 @@ class FrostedPieChart extends StatelessWidget {
           value: showLegend,
           ifFalse: 'showLegend: false',
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -970,18 +1270,30 @@ class _PiePainter extends CustomPainter {
     required this.inks,
     required this.donut,
     required this.empty,
+    this.at,
+    this.focus,
   });
+
+  /// A donut's ring, as a share of the radius.
+  static const double band = .28;
 
   final List<double> values;
   final List<Color> inks;
   final bool donut;
   final Color empty;
 
+  /// The slice picked, or the keys' place: it stands wider, lit.
+  final int? at;
+
+  /// The keys' focus ring round [at]'s slice, its inner white and its outer
+  /// colour; null while it doesn't show.
+  final (Color, Color)? focus;
+
   @override
   void paint(Canvas canvas, Size size) {
     final r = math.min(size.width, size.height) / 2;
     final c = size.center(Offset.zero);
-    final thick = donut ? r * .28 : r;
+    final thick = donut ? r * band : r;
     final mid = r - thick / 2;
     final rect = Rect.fromCircle(center: c, radius: mid);
     final total = values.fold<double>(0, (a, v) => a + v);
@@ -996,14 +1308,30 @@ class _PiePainter extends CustomPainter {
     // cut through to whatever lies under (law 5: a gap is never painted in
     // the ground's colour; by night the painted surface read as black
     // strokes).
-    canvas.saveLayer(Rect.fromCircle(center: c, radius: r + 1), Paint());
+    canvas.saveLayer(Rect.fromCircle(center: c, radius: r + 8), Paint());
     var start = -math.pi / 2;
     final starts = <double>[];
+    (double, double)? picked;
     for (final (i, v) in values.indexed) {
       final sweep = v / total * 2 * math.pi;
       if (sweep <= 0) continue;
       starts.add(start);
-      canvas.drawArc(rect, start, sweep, false, arc..color = inks[i]);
+      if (i == at) {
+        // The pick stands 4 wider at its rim, its light full.
+        picked = (start, sweep);
+        canvas.drawArc(
+          Rect.fromCircle(center: c, radius: mid + 2),
+          start,
+          sweep,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = thick + 4
+            ..color = inks[i],
+        );
+      } else {
+        canvas.drawArc(rect, start, sweep, false, arc..color = inks[i]);
+      }
       start += sweep;
     }
     // A 2 px cut between each two slices.
@@ -1014,10 +1342,48 @@ class _PiePainter extends CustomPainter {
       final inner = r - thick;
       for (final a in starts) {
         final dir = Offset(math.cos(a), math.sin(a));
-        canvas.drawLine(c + dir * inner, c + dir * (r + 1), cut);
+        canvas.drawLine(c + dir * inner, c + dir * (r + 5), cut);
       }
     }
     canvas.restore();
+    final ring = focus;
+    if (ring != null && picked != null) {
+      // The keys' focus ring round the slice: its inner white, then its
+      // outer colour, as a highlighted act wears it.
+      final (start, sweep) = picked;
+      Path wedge(double grow) {
+        final outer = Rect.fromCircle(center: c, radius: r + 4 + grow);
+        final inner = math.max(0.0, r - thick - grow);
+        final path = Path()..arcTo(outer, start, sweep, true);
+        if (inner > 0) {
+          path.arcTo(
+            Rect.fromCircle(center: c, radius: inner),
+            start + sweep,
+            -sweep,
+            false,
+          );
+        } else {
+          path.lineTo(c.dx, c.dy);
+        }
+        return path..close();
+      }
+
+      canvas
+        ..drawPath(
+          wedge(2),
+          Paint()
+            ..color = ring.$1
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        )
+        ..drawPath(
+          wedge(3.75),
+          Paint()
+            ..color = ring.$2
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
+    }
   }
 
   @override
@@ -1025,6 +1391,8 @@ class _PiePainter extends CustomPainter {
       !listEquals(old.values, values) ||
       !listEquals(old.inks, inks) ||
       old.donut != donut ||
+      old.at != at ||
+      old.focus != focus ||
       old.empty != empty;
 }
 
@@ -1222,4 +1590,181 @@ class _SparkPainter extends CustomPainter {
       old.ink != ink ||
       old.area != area ||
       old.chart != chart;
+}
+
+/// A pick's reading: its name over each value by a dot of its colour, on
+/// the inverse slab a tooltip stands on.
+class _Readout extends StatelessWidget {
+  const _Readout({required this.title, required this.rows});
+
+  final String title;
+  final List<(Color, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
+    final words = t.textTheme.labelMedium.c(t.colorScheme.textInverse);
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.colorScheme.surfaceInverse,
+          borderRadius: BorderRadius.circular(FrostedCorners.r10),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: FrostedSpacing.s12,
+            vertical: FrostedSpacing.s6,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: words.copyWith(fontWeight: FontWeight.w600)),
+              for (final (ink, value) in rows)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: FrostedSpacing.s6,
+                  children: [
+                    SizedBox.square(
+                      dimension: 8,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: ink,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                    Text(value, style: words.tabular),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lays a reading at the top beside x [at]: [gap] past it, or before it
+/// where there is no room after.
+class _Beside extends SingleChildLayoutDelegate {
+  const _Beside(this.at, this.gap);
+
+  final double at, gap;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final after = at + gap;
+    final x = after + child.width <= size.width
+        ? after
+        : at - gap - child.width;
+    return Offset(
+      x.clamp(0.0, math.max(0.0, size.width - child.width)).toDouble(),
+      0,
+    );
+  }
+
+  @override
+  bool shouldRelayout(_Beside old) => old.at != at || old.gap != gap;
+}
+
+/// Lays a reading centred on [at], kept inside the box.
+class _CentredAt extends SingleChildLayoutDelegate {
+  const _CentredAt(this.at);
+
+  final Offset at;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) => Offset(
+    (at.dx - child.width / 2)
+        .clamp(0.0, math.max(0.0, size.width - child.width))
+        .toDouble(),
+    (at.dy - child.height / 2)
+        .clamp(0.0, math.max(0.0, size.height - child.height))
+        .toDouble(),
+  );
+
+  @override
+  bool shouldRelayout(_CentredAt old) => old.at != at;
+}
+
+/// A chart and, on request, its readings as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure under
+/// the chart opens and closes it for anyone.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final chart = widget.chart(() => setState(() => _open = true));
+    if (!widget.toggle && !_open) return chart;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: FrostedSpacing.s12,
+      children: [
+        chart,
+        FrostedDisclosure(
+          expanded: _open,
+          onExpansionChanged: (open) => setState(() => _open = open),
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A cell of a chart's table as [FrostedTable] sets its cells: headings in
+/// the quiet label face, the rest in the title face (figures in even
+/// widths, at the end), a hairline under each row.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final t = FrostedTheme.pageOf(context);
+  final numeric = cell.column > 0;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: t.colorScheme.border)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: FrostedSpacing.s12,
+        vertical: FrostedSpacing.s8,
+      ),
+      child: Text(
+        cell.text,
+        textAlign: numeric ? TextAlign.end : TextAlign.start,
+        style: cell.isHeader
+            ? t.textTheme.labelMedium.c(t.colorScheme.textSecondary)
+            : numeric
+            ? t.textTheme.titleMedium.tabular
+            : t.textTheme.titleMedium,
+      ),
+    ),
+  );
 }
