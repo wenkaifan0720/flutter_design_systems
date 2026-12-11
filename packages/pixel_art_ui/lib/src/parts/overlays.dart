@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -695,28 +697,46 @@ class _PanelHeading extends StatelessWidget {
     final c = theme.colors;
     final heading = title;
     final close = onClose;
+    final titleStyle = look.text(theme.textTheme.title);
+    // The close key's middle on the title's first line: whichever is the
+    // shorter stands down by half the difference.
+    final key = math.max(18, pixelLineArt(context, theme.textTheme.label) + 6);
+    final line = pixelLineArt(context, titleStyle);
+    final grid = PixelGrid.of(context);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: heading == null
               ? const SizedBox.shrink()
-              : Semantics(
-                  header: true,
-                  child: pixelLabel(
-                    heading,
-                    style: look.text(theme.textTheme.title),
-                    color: look.words(c.text),
-                    maxLines: null,
+              : Padding(
+                  padding: EdgeInsets.only(
+                    top: grid.art(math.max(0, (key - line) ~/ 2)),
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: pixelLabel(
+                      heading,
+                      style: titleStyle,
+                      color: look.words(c.text),
+                      maxLines: null,
+                    ),
                   ),
                 ),
         ),
         if (close != null) ...[
           const PixelGapX(4),
-          PixelIconButton(
-            icon: PixelIcon(PixelIcons.close, color: c.textMuted),
-            semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
-            onPressed: close,
-            flat: true,
+          Padding(
+            padding: EdgeInsets.only(
+              top: grid.art(math.max(0, (line - key) ~/ 2)),
+            ),
+            child: PixelIconButton(
+              icon: PixelIcon(PixelIcons.close, color: c.textMuted),
+              semanticLabel: RawWidgetsLocalizations.of(context)
+                  .closeButtonLabel,
+              onPressed: close,
+              flat: true,
+            ),
           ),
         ],
       ],
@@ -1286,7 +1306,8 @@ class PixelTour extends StatelessWidget {
             semanticLabel: s.semanticLabel,
             placement: RawPopoverPlacement(
               side: s.side,
-              align: RawPopoverAlign.center,
+              // Its start at the target's, as a popover's is.
+              align: RawPopoverAlign.start,
               gap: grid.art(6),
               margin: grid.art(4),
               matchAnchorWidth: false,
@@ -1347,7 +1368,7 @@ class _TourCard extends StatelessWidget {
             pixelLabel(
               Text(details.stepLabel),
               style: theme.textTheme.caption,
-              color: c.textFaint,
+              color: c.textMuted,
             ),
             const PixelGapY(2),
             Semantics(
@@ -1431,17 +1452,13 @@ class _TourScrim extends StatelessWidget {
           ..dither(0, b, w, h - b, c.shadow, 8)
           ..dither(0, t, l, b - t, c.shadow, 8)
           ..dither(r, t, w - r, b - t, c.shadow, 8);
-        const arm = 5;
-        final x0 = l - 2, x1 = r + 1, y0 = t - 2, y1 = b + 1;
+        // A line in the ink round the hole: a frame, not focus's brackets,
+        // which the card's own key may show at the same time.
         canvas
-          ..rect(x0, y0, arm, 1, c.focus)
-          ..rect(x0, y0, 1, arm, c.focus)
-          ..rect(x1 - arm + 1, y0, arm, 1, c.focus)
-          ..rect(x1, y0, 1, arm, c.focus)
-          ..rect(x0, y1, arm, 1, c.focus)
-          ..rect(x0, y1 - arm + 1, 1, arm, c.focus)
-          ..rect(x1 - arm + 1, y1, arm, 1, c.focus)
-          ..rect(x1, y1 - arm + 1, 1, arm, c.focus);
+          ..rect(l - 1, t - 1, r - l + 2, 1, c.edge)
+          ..rect(l - 1, b, r - l + 2, 1, c.edge)
+          ..rect(l - 1, t, 1, b - t, c.edge)
+          ..rect(r, t, 1, b - t, c.edge);
       },
       child: const SizedBox.expand(),
     );

@@ -129,7 +129,9 @@ extension PixelMaterials on PixelCanvas {
   /// A window (a card, a dialog, a menu, a toast) of [ramp] (the surface's
   /// by default): an outline, an inner rim, the light falling from its top
   /// in three dither steps, and a drop under it, at [PixelEffects.full]. A
-  /// [double] frame adds a second outline two pixels in.
+  /// [double] frame adds a second outline two pixels in. [lightDepth]
+  /// keeps the light within that many rows of the top (a menu's, over its
+  /// first row only); null spreads it over the window's height.
   void window({
     required PixelColors colors,
     required PixelEffects effects,
@@ -139,6 +141,7 @@ extension PixelMaterials on PixelCanvas {
     bool double = false,
     bool raised = true,
     Color? edge,
+    int? lightDepth,
     int x = 0,
     int y = 0,
     int? w,
@@ -164,7 +167,9 @@ extension PixelMaterials on PixelCanvas {
       // The light from the top. By night it is a near step of the face, so
       // the dither reads as a tone, not as grain, on a small screen.
       final ink = colors.isDark ? Color.lerp(r.face, r.light, 0.4)! : r.light;
-      final rows = s.height;
+      final rows = lightDepth == null || lightDepth > s.height
+          ? s.height
+          : lightDepth;
       for (final (a, b, level) in const [
         (0.0, 0.12, 10),
         (0.12, 0.26, 6),

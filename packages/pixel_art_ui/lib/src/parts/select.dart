@@ -286,6 +286,9 @@ class PixelMenuWindow extends StatelessWidget {
         ramp: look.ramp(c.surface),
         edge: look.sideColor,
         corner: PixelCorners.medium,
+        // The light only over the menu's top: across its rows it would read
+        // as a highlighted row.
+        lightDepth: 12,
       ),
       child: Padding(
         padding: EdgeInsets.only(bottom: grid.art(theme.effects.light ? 2 : 0)),

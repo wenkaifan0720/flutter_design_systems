@@ -283,7 +283,7 @@ class PixelColors with Diagnosticable {
       ),
       fill: PixelRamp.shaded(fill, onFace: onFillColor, edge: deep),
       danger: status(
-        danger ?? (night ? const Color(0xFFF0524A) : const Color(0xFFD83A36)),
+        danger ?? (night ? const Color(0xFFFF7A85) : const Color(0xFFC2302C)),
       ),
       success: status(
         success ?? (night ? const Color(0xFF4CC35E) : const Color(0xFF2E9A4A)),

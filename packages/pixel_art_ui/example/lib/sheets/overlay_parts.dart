@@ -16,6 +16,7 @@ class OverlayPartsSheet extends StatefulWidget {
 }
 
 class _OverlayPartsSheetState extends State<OverlayPartsSheet> {
+  String _sortBy = 'Title';
   final _sort = GlobalKey();
   final _add = GlobalKey();
   final _book = GlobalKey();
@@ -190,22 +191,26 @@ class _OverlayPartsSheetState extends State<OverlayPartsSheet> {
                     ),
                     content: (context, close) => Column(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('Sort the shelf by'),
-                        const PixelGapY(4),
                         for (final (by, said) in const [
                           ('Title', 'Sorted by title'),
                           ('Author', 'Sorted by author'),
                           ('Day added', 'Sorted by the day added'),
-                        ])
-                          PixelButton.text(
-                            onPressed: () {
+                        ]) ...[
+                          const PixelGapY(3),
+                          PixelRadio<String>(
+                            value: by,
+                            groupValue: _sortBy,
+                            label: Text(by),
+                            onChanged: (value) {
+                              setState(() => _sortBy = by);
                               _say(said);
                               close();
                             },
-                            child: Text(by),
                           ),
+                        ],
                       ],
                     ),
                   ),
