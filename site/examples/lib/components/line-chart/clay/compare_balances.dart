@@ -24,7 +24,8 @@ class _CompareBalancesState extends State<CompareBalances> {
           Text('$period · daily balance'),
           const SizedBox(height: 12),
           ClayLineChart(
-            categories: const ['1', '2', '3', '4'],
+            // The days, 1 to 4 (the x values count from 0).
+            formatX: (x) => x == x.roundToDouble() ? '${x.toInt() + 1}' : '',
             series: [
               ClayChartSeries(
                 label: 'Balance',
