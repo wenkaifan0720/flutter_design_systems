@@ -332,6 +332,7 @@ final List<LivePage> livePages = [
       kitSection('Bars', children: [kitSpecimenBarChart()]),
       kitSection('A donut', children: [kitSpecimenPie()]),
       kitSection('A sparkline', children: [kitSpecimenSparkline()]),
+      kitSection('Figures', children: [kitSpecimenStats()]),
       kitSection('A gap in the data', children: [kitGapChart()]),
       kitSection(
         'A chart in a panel',
@@ -433,6 +434,7 @@ final List<LivePage> livePages = [
     summary: "Comic's own: speech, thought, the burst, a pop and a stamp.",
     sections: () => [
       kitSection('A balloon', children: [kitSpecimenBalloon()]),
+      kitSection('A conversation', children: [kitSpecimenMessages()]),
       kitSection('A thought', children: [kitSpecimenThought()]),
       kitSection('Something said', children: [kitSpecimenSay()]),
       kitSection('A reply', children: [kitSpecimenReply()]),

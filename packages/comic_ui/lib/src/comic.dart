@@ -85,6 +85,9 @@ export 'comic/glyphs.dart';
 export 'comic/chrome_metrics.dart';
 
 export 'comic/chart.dart';
+export 'comic/chat.dart';
+export 'comic/context_menu.dart';
+export 'comic/stat.dart';
 
 export 'comic/action_rows.dart' hide comicRaisedSurface;
 export 'comic/inputs.dart' hide ComicBareEditor;

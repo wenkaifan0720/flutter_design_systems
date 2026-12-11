@@ -1772,6 +1772,30 @@ final Map<String, DocExample> _examples = {
       const ComicDotsScope(child: Text('On the tinted panel')),
   'ComicLetteringScope': (context) =>
       const ComicLetteringScope(Color(0xFFFFFFFF), child: Text('On the lamp')),
+  'ComicStat': (context) => const ComicStat(
+    label: 'Revenue',
+    value: '\$12,400',
+    change: '12%',
+    trend: RawStatTrend.up,
+    comparison: 'vs last month',
+  ),
+  'ComicMessageBubble': (context) {
+    final sentAt = DateTime(2026, 12, 10, 18);
+    return ComicMessageBubble(
+      side: RawChatSide.outgoing,
+      text: 'See you at six',
+      time: sentAt,
+      status: RawChatStatus.read,
+    );
+  },
+  'ComicContextMenu': (context) {
+    void copy() {}
+    const bubble = Text('See you at six');
+    return ComicContextMenu(
+      entries: [RawMenuEntry(label: 'Copy', onPressed: copy)],
+      child: bubble,
+    );
+  },
 };
 
 void main() {

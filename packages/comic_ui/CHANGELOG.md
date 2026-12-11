@@ -17,6 +17,17 @@
   keyline of the panel's own words; it hung flush in the corner.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `ComicStat`: one figure in a panel, its label in a narrator's caption box, the figure lettered large, the
+  change an arrow and the signed change in the success or danger tone (whichever way a rise counts), a sparkline of
+  its history; a figure too long for its panel shrinks with its baseline, so stats in a baseline row line up, and a
+  caption too narrow for its widest word at large text sets its box smaller rather than break the word. One sentence
+  to a screen reader; with `onPressed` the panel is a button. On ui_core 3.5.0's `RawStat`.
+- New `ComicMessageBubble`: a message in a speech balloon, paper for theirs and your own colour for yours, lettered
+  in caps; a run stands close and only its last balloon has a tail, down to the speaker's side; the sender over a run,
+  the time and status (glyph and words) under it; a message that failed is rimmed in the danger tone, says so and
+  offers Try again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `ComicContextMenu`: `RawMenuEntry` rows on the raised panel Comic's menus open on, at the pointer, on a long
+  press, a right click, Shift+F10 or the Menu key; on ui_core's `RawContextMenu`.
 
 ## 5.1.0
 

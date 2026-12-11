@@ -308,6 +308,18 @@ final _parts = <String, _Part>{
       child: const Text('Issue'),
     ),
   ),
+  'ComicStat': _Part(
+    (hit) => ComicStat(label: 'Issues sold', value: '1,204', onPressed: hit),
+  ),
+  // Its press is the Try again button under a message that was not sent.
+  'ComicMessageBubble': _Part(
+    (hit) => ComicMessageBubble(
+      side: RawChatSide.outgoing,
+      text: 'Issue',
+      status: RawChatStatus.failed,
+      onRetry: hit,
+    ),
+  ),
   'ComicListTile': _Part(
     (hit) => ComicListTile(title: const Text('Issue'), onTap: hit),
   ),
