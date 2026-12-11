@@ -1967,7 +1967,9 @@ class PixelStat extends StatelessWidget {
         final toneInk = tone == null
             ? c.textMuted
             : _markInk(tone, ramp.face, c.text);
-        final moved = d.signedChange ?? d.change;
+        // The face has no minus sign of its own (U+2212): the hyphen-minus
+        // stands for it, drawn on the grid like the plus.
+        final moved = (d.signedChange ?? d.change)?.replaceAll('\u2212', '-');
         final versus = d.comparison;
         final note = d.footnote;
         return PixelPaint(

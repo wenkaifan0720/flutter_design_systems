@@ -562,4 +562,23 @@ void main() {
       }
     }
   });
+
+  testWidgets('a fall is written with a sign the face draws', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const PixelStat(
+          label: 'Refunds',
+          value: r'$310',
+          change: '25%',
+          trend: PixelStatTrend.down,
+        ),
+      ),
+    );
+    final texts = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((text) => text.text.toPlainText())
+        .join(' ');
+    expect(texts, contains('-25%'));
+    expect(texts, isNot(contains('\u2212')));
+  });
 }
