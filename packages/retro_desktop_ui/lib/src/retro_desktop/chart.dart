@@ -7,9 +7,12 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 import 'component_themes.dart';
+import 'controls.dart' show RetroDesktopDisclosure;
+import 'frames.dart' show RetroDesktopWell;
 import 'parts/face.dart';
 import 'localizations.dart';
 import 'parts/layout.dart';
+import 'behavior.dart' show RetroDesktopFocusRing;
 import 'press.dart';
 import 'tokens.dart';
 import 'raised.dart' show RetroDesktopTooltipSurface;
@@ -77,6 +80,8 @@ class RetroDesktopChart extends StatefulWidget {
     this.bandHigh,
     this.loading = false,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(height > 0),
        assert((bandLow == null) == (bandHigh == null));
 
@@ -119,6 +124,15 @@ class RetroDesktopChart extends StatefulWidget {
   /// Holds the well, quietly hatched, while the data is on its way.
   final bool loading;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   State<RetroDesktopChart> createState() => _ChartState();
 
@@ -148,7 +162,15 @@ class RetroDesktopChart extends StatefulWidget {
       ..add(StringProperty('summary', summary, defaultValue: null))
       ..add(DoubleProperty('bandLow', bandLow, defaultValue: null))
       ..add(DoubleProperty('bandHigh', bandHigh, defaultValue: null))
-      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'));
+      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -161,10 +183,78 @@ class _ChartState extends State<RetroDesktopChart> {
   // (an Arabic or a CJK fallback on the web, fetched after the first frame)
   // its values relay out, so the gutter is measured again with them.
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _build(context),
-  );
+  Widget build(BuildContext context) {
+    final chart = ListenableBuilder(
+      listenable: PaintingBinding.instance.systemFonts,
+      builder: (context, _) => _build(context),
+    );
+    if (!widget.showTableToggle && !_open) return chart;
+    final labels = widget.labels;
+    String name(int i) => i < labels.length ? labels[i] : '${i + 1}';
+    final donut = widget.kind == RetroDesktopChartType.donut;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        chart,
+        const SizedBox(height: RetroDesktopSpacing.s8),
+        RetroDesktopDisclosure(
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          expanded: _open,
+          onExpansionChanged: (open) => setState(() => _open = open),
+          // The values in a well, as RetroDesktopTable sets its rows.
+          child: RetroDesktopWell(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: donut
+                  ? RawChartTable.slices(
+                      slices: [
+                        for (final (i, v)
+                            in (widget.series.isEmpty
+                                    ? const <double?>[]
+                                    : widget.series.first.values)
+                                .indexed)
+                          RawPieSlice(
+                            label: name(i),
+                            value: v != null && v.isFinite && v > 0 ? v : 0,
+                          ),
+                      ],
+                      formatValue: widget.format,
+                      xHeader: widget.labelHeader ?? '',
+                      semanticLabel: widget.semanticLabel,
+                      cellBuilder: _tableCell,
+                    )
+                  : RawChartTable(
+                      series: _data,
+                      xAxis: RawChartXAxis.band,
+                      categories: [for (var i = 0; i < _count; i++) name(i)],
+                      formatY: widget.format,
+                      xHeader: widget.labelHeader ?? '',
+                      semanticLabel: widget.semanticLabel,
+                      cellBuilder: _tableCell,
+                    ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // The table's open; a screen reader's "Show data table" opens it.
+  var _open = false;
+
+  void _showTable() => setState(() => _open = true);
+
+  List<RawChartSeries> get _data => [
+    for (final s in widget.series)
+      RawChartSeries(
+        label: s.label,
+        points: [
+          for (final (i, v) in s.values.indexed)
+            RawChartPoint(i.toDouble(), v != null && v.isFinite ? v : null),
+        ],
+      ),
+  ];
 
   Widget _build(BuildContext context) {
     final kind = widget.kind;
@@ -260,7 +350,10 @@ class _ChartState extends State<RetroDesktopChart> {
 
     // The plate of paper and what is drawn on it, the reading [at] marked and
     // read in a tooltip over the plot.
-    Widget plate(int? at, {RawPieChartDetails? pie}) => Stack(
+    // While the keys' focus shows, [focusAt] is the reading they are on (the
+    // picked one, or before the first arrow the first): marked as picked and
+    // ringed in the look's own focus (Platinum's ring, Chisel's dots).
+    Widget plate(int? at, {RawPieChartDetails? pie, int? focusAt}) => Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
@@ -298,30 +391,71 @@ class _ChartState extends State<RetroDesktopChart> {
                       ),
                     ),
                   )
-                : CustomPaint(
-                    painter: pie != null
-                        ? _DonutPainter(
-                            pie: pie,
-                            inks: plotInks,
-                            colors: plotColors,
-                            rtl: rtl,
-                          )
-                        : _ChartPainter(
-                            series: series,
-                            kind: kind,
-                            low: low,
-                            high: high,
-                            bandLow: widget.bandLow,
-                            bandHigh: widget.bandHigh,
-                            ticks: ticks,
-                            colors: plotColors,
-                            inks: plotInks,
-                            guideWidth: theme.strokes.hairline,
-                            seriesWidth: theme.strokes.heavy,
-                            rtl: rtl,
-                            at: at,
-                            pad: pad,
-                          ),
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CustomPaint(
+                        painter: pie != null
+                            ? _DonutPainter(
+                                pie: pie,
+                                inks: plotInks,
+                                colors: plotColors,
+                                rtl: rtl,
+                                focus: focusAt == null ? null : theme.focus,
+                              )
+                            : _ChartPainter(
+                                series: series,
+                                kind: kind,
+                                low: low,
+                                high: high,
+                                bandLow: widget.bandLow,
+                                bandHigh: widget.bandHigh,
+                                ticks: ticks,
+                                colors: plotColors,
+                                inks: plotInks,
+                                guideWidth: theme.strokes.hairline,
+                                seriesWidth: theme.strokes.heavy,
+                                rtl: rtl,
+                                at: at ?? focusAt,
+                                pad: pad,
+                              ),
+                      ),
+                      if (pie == null && focusAt != null && _count > 0)
+                        LayoutBuilder(
+                          builder: (context, box) {
+                            // The reading's band, as the painter lays it out.
+                            final bounds = (Offset.zero & box.biggest).deflate(
+                              1,
+                            );
+                            final slot = bounds.width / _count;
+                            final share = (focusAt + .5) / _count;
+                            final centre = Offset(
+                              bounds.left +
+                                  (rtl ? 1 - share : share) * bounds.width,
+                              bounds.center.dy,
+                            );
+                            return Stack(
+                              children: [
+                                Positioned.fromRect(
+                                  rect: Rect.fromCenter(
+                                    center: centre,
+                                    width: slot,
+                                    height: bounds.height,
+                                  ).deflate(1),
+                                  child: IgnorePointer(
+                                    child: RetroDesktopHighlight(
+                                      shape: theme.shapes.small,
+                                      focused: true,
+                                      inside: true,
+                                      child: const SizedBox.expand(),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                    ],
                   ),
           ),
         ),
@@ -352,7 +486,7 @@ class _ChartState extends State<RetroDesktopChart> {
     // ui_core's chart picks the reading: a pointer over a value's band (or a
     // donut's segment), a finger's scrub, a tap, or the arrow keys once it has
     // focus; a screen reader hears the name, the summary and each reading. Its
-    // focus shows only after a key, in the plate's highlight.
+    // focus shows only after a key, on the reading the keys are on.
     final Widget plot;
     if (quiet) {
       plot = RetroDesktopHighlight(
@@ -362,6 +496,7 @@ class _ChartState extends State<RetroDesktopChart> {
       );
     } else if (donut) {
       plot = RawPieChart(
+        onShowTable: _showTable,
         semanticLabel: widget.semanticLabel,
         semanticSummary: widget.summary,
         slices: [
@@ -375,29 +510,20 @@ class _ChartState extends State<RetroDesktopChart> {
         padding: const EdgeInsets.all(8),
         holeRadius: .58,
         formatValue: widget.format,
-        builder: (context, pie) => RetroDesktopHighlight(
-          shape: theme.shapes.medium,
-          focused: pie.states.contains(WidgetState.focused),
-          child: plate(pie.active, pie: pie),
+        builder: (context, pie) => plate(
+          pie.active,
+          pie: pie,
+          focusAt: pie.states.contains(WidgetState.focused)
+              ? pie.active ?? 0
+              : null,
         ),
       );
     } else {
       plot = RawChart(
+        onShowTable: _showTable,
         semanticLabel: widget.semanticLabel,
         semanticSummary: widget.summary,
-        series: [
-          for (final s in series)
-            RawChartSeries(
-              label: s.label,
-              points: [
-                for (final (i, v) in s.values.indexed)
-                  RawChartPoint(
-                    i.toDouble(),
-                    v != null && v.isFinite ? v : null,
-                  ),
-              ],
-            ),
-        ],
+        series: _data,
         // Every kind stands each value in the middle of its band (as the
         // painter draws it), so a band picks it.
         xAxis: RawChartXAxis.band,
@@ -409,10 +535,11 @@ class _ChartState extends State<RetroDesktopChart> {
         // its own); from zero, an all-zero line names no value below it.
         yIncludesZero: true,
         formatY: widget.format,
-        builder: (context, chart) => RetroDesktopHighlight(
-          shape: theme.shapes.medium,
-          focused: chart.states.contains(WidgetState.focused),
-          child: plate(chart.active?.index),
+        builder: (context, chart) => plate(
+          chart.active?.index,
+          focusAt: chart.states.contains(WidgetState.focused)
+              ? chart.active?.index ?? 0
+              : null,
         ),
       );
     }
@@ -850,13 +977,50 @@ class _QuietPainter extends CustomPainter {
 
 // A ring in segments, one per value, each in its tone and hatch; the one read
 // stands out a little from the ring.
+/// A cell of a chart's table, as [RetroDesktopTable] sets one: heads in the
+/// system typeface over a rule, the first column heavier, figures in the
+/// mono face at the column's end, rows on dotted-grey dividers.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final t = RetroDesktopTheme.of(context);
+  final c = t.colors;
+  final figures = cell.column > 0;
+  final style = cell.isHeader
+      ? t.textTheme.chrome
+      : figures
+      ? t.textTheme.mono(12, 18)
+      : t.textTheme.text(12, 18, weight: FontWeight.w700);
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: cell.isHeader ? c.outline : c.divider),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: RetroDesktopSpacing.s8,
+        vertical: RetroDesktopSpacing.s4,
+      ),
+      child: Text(
+        cell.text,
+        textAlign: figures ? TextAlign.end : TextAlign.start,
+        style: style.copyWith(color: c.text),
+      ),
+    ),
+  );
+}
+
 class _DonutPainter extends CustomPainter {
   const _DonutPainter({
     required this.pie,
     required this.inks,
     required this.colors,
     required this.rtl,
+    this.focus,
   });
+
+  // The look's focus ring while the keys are on the ring: the segment they
+  // are on (before the first arrow, the first) stands out and is ringed.
+  final RetroDesktopFocusRing? focus;
 
   /// The ring as ui_core lays it out: each segment's angles, the picked one.
   final RawPieChartDetails pie;
@@ -872,9 +1036,12 @@ class _DonutPainter extends CustomPainter {
       ..color = colors.outline
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
+    final lit =
+        pie.active ?? (focus != null && pie.slices.isNotEmpty ? 0 : null);
+    Path? ringed;
     for (final (i, s) in pie.slices.indexed) {
       if (s.sweepAngle.abs() < 1e-3) continue;
-      final grow = i == pie.active ? 4.0 : 0.0;
+      final grow = i == lit ? 4.0 : 0.0;
       final path = Path()
         ..arcTo(
           Rect.fromCircle(center: centre, radius: outer + grow),
@@ -902,15 +1069,33 @@ class _DonutPainter extends CustomPainter {
       // Each segment drawn round in a 1 px line: the lines part neighbours
       // without colour, as the system's own pie charts did.
       canvas.drawPath(path, edge);
+      if (i == lit) ringed = path;
+    }
+    final ring = focus;
+    if (ring != null && ringed != null && ring.width > 0) {
+      final pen = Paint()
+        ..color = ring.color ?? colors.text
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ring.width;
+      if (!ring.dotted) {
+        canvas.drawPath(ringed, pen);
+      } else {
+        // Chisel's dots: a pixel on, a pixel off, round the segment.
+        for (final m in ringed.computeMetrics()) {
+          for (var d = 0.0; d < m.length; d += 2) {
+            canvas.drawPath(m.extractPath(d, math.min(d + 1, m.length)), pen);
+          }
+        }
+      }
     }
     // The ring's bevel: its outer rim lit at the top start, shaded at the
     // bottom end (the light mirrored right to left).
     final rim = Rect.fromCircle(center: centre, radius: outer + 2);
-    final lit = rtl ? -math.pi / 4 : -3 * math.pi / 4;
+    final light = rtl ? -math.pi / 4 : -3 * math.pi / 4;
     canvas
       ..drawArc(
         rim,
-        lit - math.pi / 2,
+        light - math.pi / 2,
         math.pi,
         false,
         Paint()
@@ -920,7 +1105,7 @@ class _DonutPainter extends CustomPainter {
       )
       ..drawArc(
         rim,
-        lit + math.pi / 2,
+        light + math.pi / 2,
         math.pi,
         false,
         Paint()
@@ -935,7 +1120,8 @@ class _DonutPainter extends CustomPainter {
       pie != old.pie ||
       !listEquals(inks, old.inks) ||
       colors != old.colors ||
-      rtl != old.rtl;
+      rtl != old.rtl ||
+      focus != old.focus;
 }
 
 class _ChartPainter extends CustomPainter {
