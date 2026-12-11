@@ -51,9 +51,9 @@ Rect _letter(RenderParagraph paragraph, int offset) => paragraph
 
 void main() {
   setUpAll(() async {
-    final manifest =
-        jsonDecode(await rootBundle.loadString('FontManifest.json'))
-            as List<dynamic>;
+    final manifest = jsonDecode(
+      await rootBundle.loadString('FontManifest.json'),
+    ) as List<dynamic>;
     for (final entry in manifest.cast<Map<String, dynamic>>()) {
       final family = entry['family'] as String;
       final loader = FontLoader(
