@@ -765,8 +765,12 @@ class NeumorphicTwoWayBars extends StatelessWidget {
   }
 }
 
-/// The column bars' plot: 280 by 150 units, the base at 146 and [_columnTop] at the top gridline.
+/// The column bars' plot: 280 by 150 units, the base at 146 and [_columnTop] at the top gridline. A plot taller than
+/// 150 units (a stretched card) keeps both margins and stretches the scale between them ([_columnFoot]).
 const double _columnBase = 146, _columnTop = 10;
+
+/// The base in a plot [height] units tall, 280 wide: as far over its foot as at 150 units.
+double _columnFoot(double height) => height - (150 - _columnBase);
 
 class _ColumnPainter extends CustomPainter {
   _ColumnPainter(
@@ -807,8 +811,12 @@ class _ColumnPainter extends CustomPainter {
   final bool flat;
   @override
   void paint(Canvas canvas, Size s) {
+    if (s.width <= 0) return;
     canvas.save();
-    canvas.scale(s.width / 280, s.height / 150);
+    // Units of the plot's width either way, so a stretched plot's columns keep their round ends.
+    final unit = s.width / 280;
+    canvas.scale(unit, unit);
+    final base = _columnFoot(s.height / unit);
     if (rtl) {
       canvas
         ..translate(280, 0)
@@ -816,8 +824,7 @@ class _ColumnPainter extends CustomPainter {
     }
     // One engraved gridline a step, under the columns; the gutter beside the plot labels each.
     for (final v in ticks) {
-      final y =
-          _columnBase - (high <= 0 ? 0 : v / high) * (_columnBase - _columnTop);
+      final y = base - (high <= 0 ? 0 : v / high) * (base - _columnTop);
       canvas.drawLine(
         Offset(0, y),
         Offset(280, y),
@@ -825,8 +832,7 @@ class _ColumnPainter extends CustomPainter {
       );
     }
     if (values.isNotEmpty) {
-      final k = high > 0 ? (_columnBase - _columnTop) / high : 0.0;
-      const base = _columnBase;
+      final k = high > 0 ? (base - _columnTop) / high : 0.0;
       final unit = 280 / values.length;
       final w = math.min(12.0, unit * .6);
       // Each column pressed into the well as a groove the plot's height; its value raised out of it in the ink, the
@@ -930,7 +936,7 @@ class _ColumnPainter extends CustomPainter {
 
 /// A few periods side by side, in a well, each in the text colour; the one that's [now] goes to the pigment, with a dashed open cap for where it's heading.
 /// Gridlines stand on round steps from zero, each labelled beside the plot, and a key under it says what the pigment
-/// column is ([nowLabel]) and what its dashed cap is ([forecastLabel]). In a stretched card it stands at the well's foot.
+/// column is ([nowLabel]) and what its dashed cap is ([forecastLabel]). In a stretched card the plot fills the well.
 ///
 /// ```dart
 /// NeumorphicColumnBars(values: const [23.9, 22.1, 17.8], labels: const ['Mon', 'Tue', 'Wed'], now: 2, nowLabel: 'Today', forecast: 20.6)
@@ -1101,13 +1107,20 @@ class NeumorphicColumnBars extends StatelessWidget {
                   child: LayoutBuilder(
                     builder: (context, box) {
                       final width = math.max(0.0, box.maxWidth - gutter - gap);
-                      final height = width * 150 / 280;
+                      final fit = width * 150 / 280;
+                      // A well stretched taller (a tall card) is filled: the scale stretches, the columns grow.
+                      final height = box.hasBoundedHeight
+                          ? math.max(fit, box.maxHeight)
+                          : fit;
+                      final unit = width / 280;
+                      final base = unit > 0
+                          ? _columnFoot(height / unit)
+                          : _columnBase;
                       double y(double v) =>
-                          (_columnBase -
+                          (base -
                               (high <= 0 ? 0 : v / high) *
-                                  (_columnBase - _columnTop)) *
-                          height /
-                          150;
+                                  (base - _columnTop)) *
+                          unit;
                       return SizedBox(
                         height: height,
                         child: Row(

@@ -248,4 +248,38 @@ void main() {
       semantics.dispose();
     });
   });
+
+  testWidgets('in a tall box the columns fill the well, with no empty band '
+      'over the top gridline', (tester) async {
+    Future<(Rect, Rect, Rect)> plotIn(double height) async {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            height: height,
+            child: const NeumorphicColumnBars(
+              values: [6.5, 8, 7.25, 3, 0, 0, 1.5],
+              labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+              semanticLabel: 'Hours',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (
+        tester.getRect(find.byType(NeumorphicColumnBars)),
+        tester.getRect(find.byType(RawChart)),
+        tester.getRect(find.text('8')),
+      );
+    }
+
+    final (_, short, shortTop) = await plotIn(300);
+    final (box, tall, tallTop) = await plotIn(760);
+    expect(tall.height, greaterThan(short.height + 400));
+    expect(tall.top - box.top, lessThan(40));
+    // The top gridline stands as far under the plot's top either way.
+    expect(
+      tallTop.top - tall.top,
+      moreOrLessEquals(shortTop.top - short.top, epsilon: 0.5),
+    );
+  });
 }
