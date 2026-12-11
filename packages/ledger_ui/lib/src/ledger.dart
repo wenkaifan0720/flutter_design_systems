@@ -90,6 +90,7 @@ export 'ledger/components/toggle-group/toggle_group.dart';
 export 'ledger/components/toolbar/toolbar.dart';
 export 'ledger/components/tooltip/tooltip.dart';
 export 'ledger/components/top_bar.dart';
+export 'ledger/components/tour/tour.dart';
 export 'ledger/components/week-strip/week_strip.dart';
 export 'ledger/book_marks.dart';
 export 'ledger/density.dart';

@@ -54,7 +54,18 @@
 - New `NeumorphicDateTimePicker`: a day and a time typed in a field's groove, the figure the keys are on lifted in the
   quiet tint; the calendar key at the groove's end raises the month and the time in a sheet, where the filled OK sets
   both. Each figure is a stop the arrows step and digits type; OK sets the day and the time at once, Cancel or Escape
-  leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`.
+  leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`. Where the day and the
+  time do not fit on one line (large text, a narrow phone), the time goes under the day.
+- New `NeumorphicTour` and `NeumorphicTourStep`: a short look round a screen, one part at a time. The page dims but
+  for the part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last
+  step) and Skip; it goes above a part at the foot of the screen. The card is a raised panel on the veiled page, Next
+  the filled button. Next takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was
+  when the tour ends; a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3")
+  and nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is
+  exported with the parts.
+- `NeumorphicContextMenu` takes `mergeSemantics`: what it holds and its Show menu are heard as one node, for a child
+  that is one thing (a message, a file's tile); a `NeumorphicMessageBubble` in one reads as one sentence with Show
+  menu as its action. `regionLabel` names the region a child of several parts stands in.
 
 ## 5.1.0
 

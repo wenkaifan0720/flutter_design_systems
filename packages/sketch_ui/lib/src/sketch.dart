@@ -34,4 +34,5 @@ export 'sketch/sliders.dart';
 export 'sketch/text_field.dart';
 export 'sketch/theme.dart';
 export 'sketch/toolbar.dart';
+export 'sketch/tour.dart';
 export 'sketch/wayfinding.dart';

@@ -76,6 +76,7 @@ export 'neumorphism/actions.dart';
 export 'neumorphism/toolbar.dart';
 export 'neumorphism/records.dart';
 export 'neumorphism/sheets.dart';
+export 'neumorphism/tour.dart';
 export 'neumorphism/wheel_picker.dart';
 export 'neumorphism/fields.dart';
 export 'neumorphism/form_fields.dart';

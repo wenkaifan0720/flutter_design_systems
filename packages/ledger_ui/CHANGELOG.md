@@ -53,12 +53,19 @@
   value stands in the scale's open foot, a double rule under it while the keyboard's focus is on it. It grows with the
   text. A press or a drag points it at the pointer; the arrows, Page Up, Page Down, Home and End step it, and a screen
   reader hears a slider. Built on ui_core's `RawDialPicker`.
-- New `LedgerDateTimePicker`: a day and a time written on one ruled line, the figure the keys are on struck on the text
-  colour, the rule doubling while the keys are in it; the calendar act at the line's end raises the month and the time
-  in a sheet, where Done sets both. Each figure is a stop the arrows step and digits type; Done sets the day and the
-  time at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and
-  `RawDateTimePicker`.
-
+- New `LedgerDateTimePicker`: a day and a time written on one ruled line, the figure the keys are on struck on the
+  text colour, the rule doubling while the keys are in it; the calendar act at the line's end raises the month and the
+  time in a sheet, where Done sets both. Each figure is a stop the arrows step and digits type; Done sets the day and
+  the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and
+  `RawDateTimePicker`. Where the day and the time do not fit on one line (large text, a narrow phone), the time goes
+  under the day.
+- New `LedgerTour` and `LedgerTourStep`: a short look round a screen, one part at a time. The page dims but for the
+  part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step)
+  and Skip; it goes above a part at the foot of the screen. The card is a slip of the ledger's paper, Next the filled
+  button. Next takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was when the
+  tour ends; a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3") and
+  nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is
+  exported with the parts.
 ## 5.1.0
 
 - A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe

@@ -55,8 +55,15 @@
 - New `StudioDateTimePicker`: a day and a time typed in one glass window, the figure the keys are on glowing as a
   readout's digit; a calendar key at its end opens the month and the time under it. Each figure is a stop the arrows
   step and digits type; OK sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on
-  ui_core's `RawDateTimeField` and `RawDateTimePicker`.
-
+  ui_core's `RawDateTimeField` and `RawDateTimePicker`. Where the day and the time do not fit on one line (large text,
+  a narrow phone), the time goes under the day.
+- New `StudioTour` and `StudioTourStep`: a short look round a screen, one part at a time. The page dims but for the
+  part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step)
+  and Skip; it goes above a part at the foot of the screen. The card is a brushed panel lifted off the chassis, Next
+  the lit key. Next takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was when
+  the tour ends; a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3") and
+  nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is
+  exported with the parts.
 ## 5.1.0
 
 - By night a field's well, a checkbox and a sheet's handle stand 3:1 off the dark panel round them, as by day: a

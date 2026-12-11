@@ -39,4 +39,5 @@ export 'lacquer/text_field.dart'
         LacquerWell;
 export 'lacquer/theme.dart';
 export 'lacquer/toolbar.dart';
+export 'lacquer/tour.dart';
 export 'lacquer/wayfinding.dart';

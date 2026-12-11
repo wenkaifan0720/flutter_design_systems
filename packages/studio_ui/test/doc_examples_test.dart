@@ -1397,6 +1397,40 @@ final Map<String, DocExample> _examples = {
       ),
     ],
   ),
+  'StudioTour': (context) {
+    final searchKey = GlobalKey();
+    final screen = Center(
+      child: SizedBox(key: searchKey, width: 80, height: 40),
+    );
+    int? step = 0;
+    return StudioTour(
+      steps: [
+        StudioTourStep(
+          target: searchKey,
+          title: 'Search',
+          description: const Text('Find any note.'),
+        ),
+      ],
+      step: step,
+      onStepChanged: (s) => setState(() => step = s),
+      child: screen,
+    );
+  },
+  'StudioTourStep': (context) {
+    final searchKey = GlobalKey();
+    return StudioTour(
+      steps: [
+        StudioTourStep(
+          target: searchKey,
+          title: 'Search',
+          description: const Text('Find any note by its words.'),
+        ),
+      ],
+      step: 0,
+      onStepChanged: (_) {},
+      child: Center(child: SizedBox(key: searchKey, width: 80, height: 40)),
+    );
+  },
 };
 
 /// The bare app each example runs in: the look's host above the navigator,

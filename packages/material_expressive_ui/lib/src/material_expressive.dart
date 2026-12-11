@@ -85,6 +85,7 @@ export 'material_expressive/components/text_editing.dart';
 export 'material_expressive/components/text_fields.dart';
 export 'material_expressive/components/toast.dart';
 export 'material_expressive/components/toolbar.dart';
+export 'material_expressive/components/tour.dart';
 export 'material_expressive/components/wayfinding.dart';
 export 'material_expressive/contrast.dart';
 export 'material_expressive/elevation.dart';

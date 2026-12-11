@@ -342,7 +342,8 @@ void main() {
         await tester.pumpWidget(
           host(MinimalHeatmap(levels: List.filled(28, 1))),
         );
-        expect(tester.getSize(find.byType(RawHeatmap)), const Size(56, 98));
+        // Four weeks of 11 px squares and the 3 px gaps between them.
+        expect(tester.getSize(find.byType(RawHeatmap)), const Size(53, 95));
         await tester.pumpWidget(
           host(MinimalHeatmap(levels: List.filled(364, 1)), width: 300),
         );

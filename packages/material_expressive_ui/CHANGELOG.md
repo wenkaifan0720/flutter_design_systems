@@ -51,8 +51,15 @@
 - New `ExpressiveDateTimePicker`: a day and a time typed in one outlined field (M3's date input and time input in one
   frame), the figure the keys are on in `primaryContainer`; the calendar button docks the month and the time under the
   field. Each figure is a stop the arrows step and digits type; OK sets the day and the time at once, Cancel or Escape
-  leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`.
-
+  leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`. Where the day and the
+  time do not fit on one line (large text, a narrow phone), the time goes under the day.
+- New `ExpressiveTour` and `ExpressiveTourStep`: a short look round a screen, one part at a time. The page dims but
+  for the part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last
+  step) and Skip; it goes above a part at the foot of the screen. The card is Material 3's popover surface, Next a
+  filled button and Back and Skip text buttons. Next takes the focus, Tab stays in the card, Escape skips, and the
+  focus goes back where it was when the tour ends; a screen reader hears the card as a dialog named by its title and
+  step ("Search, Step 1 of 3") and nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's
+  `RawTour`; `RawPopoverSide` is exported with the parts.
 ## 5.1.0
 
 - A control inside an `ExpressiveFormField` in error shows it: a checkbox's box and a radio's ring take the error

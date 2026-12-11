@@ -45,6 +45,7 @@ export 'studio/surface.dart'
     hide StudioDecorationPainter, paintStudioDecoration, paintStudioFocusLight;
 export 'studio/text_field.dart' hide StudioFieldLabel, StudioFieldMessage;
 export 'studio/theme.dart';
+export 'studio/tour.dart';
 export 'studio/transitions.dart';
 export 'studio/wayfinding.dart';
 export 'studio/words.dart';

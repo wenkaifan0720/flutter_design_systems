@@ -70,6 +70,7 @@ export 'retro_desktop/fieldset.dart';
 export 'retro_desktop/holds_more.dart';
 export 'retro_desktop/pickers_more.dart';
 export 'retro_desktop/raised_more.dart';
+export 'retro_desktop/tour.dart';
 
 // ui_core's values the new parts take, so a page needs only this import.
 export 'package:ui_core/ui_core.dart'

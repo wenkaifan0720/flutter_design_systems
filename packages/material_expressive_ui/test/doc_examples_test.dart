@@ -1326,6 +1326,54 @@ final Map<String, DocExample> _examples = {
       ),
     ],
   ),
+  'ExpressiveTour': (context) {
+    final searchKey = GlobalKey();
+    final screen = Center(
+      child: SizedBox(key: searchKey, width: 80, height: 40),
+    );
+    int? step = 0;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveTour(
+        steps: [
+          ExpressiveTourStep(
+            target: searchKey,
+            title: 'Search',
+            description: const Text('Find any note.'),
+          ),
+        ],
+        step: step,
+        onStepChanged: (s) => setState(() => step = s),
+        child: screen,
+      ),
+    );
+  },
+  'ExpressiveTourStep': (context) {
+    final searchKey = GlobalKey();
+    return ExpressiveTour(
+      steps: [
+        ExpressiveTourStep(
+          target: searchKey,
+          title: 'Search',
+          description: const Text('Find any note by its words.'),
+        ),
+      ],
+      step: 0,
+      onStepChanged: (_) {},
+      child: Center(child: SizedBox(key: searchKey, width: 80, height: 40)),
+    );
+  },
+  'ExpressiveDateTimePicker': (context) {
+    DateTime? callAt;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveDateTimePicker(
+        label: 'Call at',
+        value: callAt,
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027),
+        onChanged: (next) => setState(() => callAt = next),
+      ),
+    );
+  },
 };
 
 // The examples that make an app, not a part: compiled, never run here.

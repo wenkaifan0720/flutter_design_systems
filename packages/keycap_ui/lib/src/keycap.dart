@@ -46,4 +46,5 @@ export 'keycap/sheets.dart';
 export 'keycap/sliders.dart';
 export 'keycap/text_field.dart';
 export 'keycap/theme.dart' hide keycapGivenBack;
+export 'keycap/tour.dart';
 export 'keycap/wayfinding.dart';

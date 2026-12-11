@@ -19,6 +19,7 @@ import 'demos/pickers.dart'
     show kitPickerToday, kitSpecimenCalendar, kitSpecimenDateRangePicker;
 import 'demos/records.dart';
 import 'demos/rows.dart' show kitSpecimenMessages, kitSpecimenStatTile;
+import 'demos/tour.dart';
 import 'demos/values.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
@@ -1952,6 +1953,7 @@ class _LiveExampleState extends State<LiveExample> {
       kitSpecimenHeatmap(),
       kitSpecimenScatterChart(),
     ]),
+    _part('Tour', [kitSpecimenTour()]),
     _part('Donut and sparkline', [
       const NeumorphicPieChart(
         semanticLabel: 'Energy today',

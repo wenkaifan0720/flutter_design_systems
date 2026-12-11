@@ -51,10 +51,22 @@
 - New `MinimalDialPicker`: a value picked round the gauge's hairline arc, as `MinimalGauge` reads one, the arc heavier
   up to the value and a slider's thumb at the value. A press or a drag points it at the pointer; the arrows, Page Up,
   Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's `RawDialPicker`.
-- New `MinimalDateTimePicker`: a day and a time typed in one box, as a text field stands beside it; its calendar button
-  opens the month and the time in a popover (in a sheet on a phone's width). Each figure is a stop the arrows step and
-  digits type; OK sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's
-  `RawDateTimeField` and `RawDateTimePicker`.
+- New `MinimalDateTimePicker`: a day and a time typed in one box, as a text field stands beside it; its calendar
+  button opens the month and the time in a popover (in a sheet on a phone's width). Each figure is a stop the arrows
+  step and digits type; OK sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on
+  ui_core's `RawDateTimeField` and `RawDateTimePicker`. Where the day and the time do not fit on one line (large text,
+  a narrow phone), the time goes under the day.
+- New `MinimalTour` and `MinimalTourStep`: a short look round a screen, one part at a time. The page dims but for the
+  part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step)
+  and Skip; it goes above a part at the foot of the screen. The card is the kit's panel, Next the primary button. Next
+  takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was when the tour ends; a
+  screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3") and nothing under it.
+  With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is exported with the
+  parts.
+- `MinimalMenu` with `MinimalMenuTrigger.longPress` (a context menu) takes `mergeSemantics`: what it holds and its
+  Show menu are heard as one node, for a child that is one thing (a message, a file's tile); a `MinimalMessageBubble`
+  in one reads as one sentence with Show menu as its action. `regionLabel` names the region a child of several parts
+  stands in.
 
 ## 5.1.0
 

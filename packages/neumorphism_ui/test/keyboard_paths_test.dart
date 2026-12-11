@@ -44,6 +44,17 @@ final _parts = <String, _Build>{
     semanticLabel: 'Volume',
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'NeumorphicTour': (hit) => NeumorphicTour(
+    steps: const [
+      NeumorphicTourStep(
+        title: 'Welcome',
+        description: Text('A short look round.'),
+      ),
+    ],
+    step: 0,
+    onStepChanged: (_) => hit?.call(),
+    child: const SizedBox(width: 240, height: 160),
+  ),
   'NeumorphicDateTimePicker': (hit) => NeumorphicDateTimePicker(
     labelText: 'Call at',
     value: DateTime(2026, 12, 14, 9, 30),
@@ -634,6 +645,12 @@ final _drives = <String, _Drive>{
     await _key(tester, LogicalKeyboardKey.enter);
     expect(count(), 1);
   },
+  // A tour's card takes the focus on its own button; Escape leaves the tour.
+  'NeumorphicTour': (tester, count) async {
+    await tester.pumpAndSettle();
+    await _key(tester, LogicalKeyboardKey.escape);
+    expect(count(), 1);
+  },
   // A row: Enter opens it (Space chooses it).
   'NeumorphicDataTable': _tabUntil(LogicalKeyboardKey.enter),
   'NeumorphicTreeView': _tabUntil(LogicalKeyboardKey.enter),
@@ -652,6 +669,8 @@ const _noPressable = {
   'NeumorphicKnob',
   'NeumorphicHeatmap',
   'NeumorphicScatterChart',
+  // Its card's buttons are the look's buttons, held to the floor as they are.
+  'NeumorphicTour',
 };
 
 Set<String> _interactive() {

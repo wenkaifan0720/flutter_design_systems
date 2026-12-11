@@ -574,6 +574,25 @@ final _parts = <String, _Part>{
         "square glyphs; date_time_wrap_test lays it out at 280 in the look's "
         'own fonts',
   ),
+  // An overlay over its child: its card's buttons are Expressive's buttons,
+  // held here as they are; tour_test walks it by the keys.
+  'ExpressiveTour': _Part(
+    (hit) => ExpressiveTour(
+      steps: const [
+        ExpressiveTourStep(
+          title: 'Welcome',
+          description: Text('A short look round.'),
+        ),
+      ],
+      step: null,
+      onStepChanged: (_) => hit?.call(),
+      child: const SizedBox(width: 200, height: 40),
+    ),
+    keys: false,
+    focus: false,
+    pressable: false,
+    disables: false,
+  ),
   // A failed message offers its retry as a text button.
   'ExpressiveMessageBubble': _Part(
     (hit) => ExpressiveMessageBubble(

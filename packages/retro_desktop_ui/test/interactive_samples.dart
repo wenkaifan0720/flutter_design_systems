@@ -547,6 +547,17 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     lastDate: DateTime(2027),
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'RetroDesktopTour': (hit) => RetroDesktopTour(
+    steps: const [
+      RetroDesktopTourStep(
+        title: 'Welcome',
+        description: Text('A short look round.'),
+      ),
+    ],
+    step: null,
+    onStepChanged: (_) => hit?.call(),
+    child: RetroDesktopButton(const Text('Take the tour'), onPressed: hit),
+  ),
   'RetroDesktopHeatmap': (hit) => RetroDesktopHeatmap(
     semanticLabel: 'Commits',
     values: const [

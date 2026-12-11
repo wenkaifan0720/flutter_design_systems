@@ -49,3 +49,4 @@ export 'terminal/palette.dart';
 export 'terminal/progress_glyphs.dart';
 export 'terminal/style.dart';
 export 'terminal/theme.dart';
+export 'terminal/tour.dart';

@@ -18,6 +18,7 @@ import 'kit_gallery/demos/papers.dart';
 import 'kit_gallery/demos/raised.dart';
 import 'kit_gallery/demos/rows.dart';
 import 'kit_gallery/demos/values.dart';
+import 'kit_gallery/demos/tour.dart';
 import 'kit_gallery/kit.dart';
 
 void main() => runApp(const GalleryApp());
@@ -251,6 +252,7 @@ final List<ExamplePage> examplePages = [
       ('A donut', () => [kitSpecimenDonutChart()]),
       ('A heatmap', () => [kitSpecimenHeatmap()]),
       ('A scatter chart', () => [kitSpecimenScatterChart()]),
+      ('A tour', () => [kitSpecimenTour()]),
       ('A sparkline', () => [kitSpecimenSparkline()]),
       (
         'Empty and loading',
