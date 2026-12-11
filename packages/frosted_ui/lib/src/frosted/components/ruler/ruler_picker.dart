@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/dim.dart';
-import '../../parts/face.dart';
+import '../../parts/cap.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
 
@@ -17,9 +17,10 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
 /// A number set by sliding a scale under a fixed mark: a weight, a length,
 /// a long range where each step counts. The scale runs in a field's
-/// recessed glass, hairline ticks hanging from its top edge and a figure
-/// under each long one, under a mark in the slider's accent; the value
-/// stands over the glass in the stat figures.
+/// recessed glass, marked as a rule is along both its edges with hairline
+/// ticks, a figure between each two long ones, under a notch of the
+/// slider's accent at each edge; the value stands over the glass in the
+/// stat figures.
 ///
 /// Drag the scale, or fling it and let it settle on a step. With the
 /// picker focused the arrow keys move a step, Page Up and Page Down
@@ -28,7 +29,7 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 /// pointer. A screen reader hears a slider named [semanticLabel] with the
 /// value as [format] writes it ("68 kg"). Right to left the values grow to
 /// the left. Inside a field in error the glass takes the danger's tint and
-/// the mark and the value the over text colour.
+/// the notches and the value the over text colour.
 ///
 /// It fills its width; its height follows the text size.
 ///
@@ -109,10 +110,10 @@ class FrostedRulerPicker extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final live = onChanged != null;
-    // The glass holds the ticks and, under the long ones, their figures: it
-    // grows with the figures' line, as a field grows round its words.
-    final scaleHeight =
-        _tickZone + _lineOf(context, small, scaler, sample) + _inset;
+    // The glass holds the ticks along both its edges and, between the long
+    // ones, their figures: it grows with the figures' line, as a field grows
+    // round its words.
+    final scaleHeight = 2 * _tickZone + _lineOf(context, small, scaler, sample);
     // Off, the ruler is drawn off once, as one thing.
     return FrostedDim(
       off: !live,
@@ -136,40 +137,56 @@ class FrostedRulerPicker extends StatelessWidget {
           onChangeEnd: onChangeEnd,
           focusNode: focusNode,
           autofocus: autofocus,
-          tickBuilder: (context, tick) => SizedBox(
-            height: scaleHeight,
-            child: Column(
-              children: [
-                // A hairline each step from the glass's top edge, a longer
-                // one at each figure.
-                SizedBox(
-                  height: _tickZone,
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      width: tick.isMajor ? 1.5 : 1,
-                      height: tick.isMajor ? 14 : 7,
-                      child: ColoredBox(
-                        color: tick.isMajor
-                            ? t.colorScheme.textSecondary
-                            : t.colorScheme.textTertiary,
-                      ),
+          tickBuilder: (context, tick) {
+            // A hairline each step from each edge of the glass, a longer one
+            // at each figure, as a rule is marked along both its edges.
+            final hairline = SizedBox(
+              width: tick.isMajor ? 1.5 : 1,
+              height: tick.isMajor ? 12 : 6,
+              child: ColoredBox(
+                color: tick.isMajor
+                    ? t.colorScheme.textSecondary
+                    : t.colorScheme.textTertiary,
+              ),
+            );
+            return SizedBox(
+              height: scaleHeight,
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: _tickZone,
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: hairline,
                     ),
                   ),
-                ),
-                if (tick.isMajor)
-                  Flexible(
-                    child: Text(
-                      tick.label,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.visible,
-                      style: small,
+                  // The figure on the glass's middle, by its capitals.
+                  Expanded(
+                    child: tick.isMajor
+                        ? Center(
+                            child: frostedCapCentred(
+                              Text(
+                                tick.label,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.visible,
+                                style: small,
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  SizedBox(
+                    height: _tickZone,
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: hairline,
                     ),
                   ),
-              ],
-            ),
-          ),
+                ],
+              ),
+            );
+          },
           builder: (context, ruler, scale) {
             final states = ruler.states;
             final error = states.contains(WidgetState.error);
@@ -203,24 +220,34 @@ class FrostedRulerPicker extends StatelessWidget {
                       child: Stack(
                         children: [
                           Positioned.fill(child: scale),
-                          // The mark: a bar of the slider's accent, as long
-                          // as the long ticks.
-                          Align(
-                            alignment: Alignment.topCenter,
-                            child: SizedBox(
-                              width: 3,
-                              height: _tickZone - 2,
-                              child: FrostedGlass(
-                                material: FrostedMaterial.paint,
-                                radius: const BorderRadius.vertical(
-                                  bottom: Radius.circular(1.5),
+                          // The mark: a notch of the slider's accent at each
+                          // edge, as a slide rule's cursor, the figures free
+                          // between them.
+                          for (final top in [true, false])
+                            Align(
+                              alignment: top
+                                  ? Alignment.topCenter
+                                  : Alignment.bottomCenter,
+                              child: SizedBox(
+                                width: 3,
+                                height: _tickZone - 2,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: error
+                                        ? t.colorScheme.over
+                                        : t.colorScheme.accentText,
+                                    borderRadius: BorderRadius.vertical(
+                                      top: top
+                                          ? Radius.zero
+                                          : const Radius.circular(1.5),
+                                      bottom: top
+                                          ? const Radius.circular(1.5)
+                                          : Radius.zero,
+                                    ),
+                                  ),
                                 ),
-                                color: error
-                                    ? t.colorScheme.over
-                                    : t.colorScheme.accentText,
                               ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -278,11 +305,8 @@ class FrostedRulerPicker extends StatelessWidget {
 // The room between two steps along the scale.
 const double _spacing = 10;
 
-// The long tick's length and the room under it before its figure.
-const double _tickZone = 20;
-
-// The room under the figures, inside the glass.
-const double _inset = 4;
+// The long tick's length and the room past it before the figures.
+const double _tickZone = 18;
 
 // The glass's rim, inside which the scale runs.
 const double _rim = 1;

@@ -6,8 +6,8 @@
   each is a heading to a screen reader.
 - New `FrostedRulerPicker`, `FrostedDialPicker` and `FrostedDateTimePicker` on ui_core's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along a field's recessed glass
-  under a mark in the slider's accent, hairline ticks hanging from its top edge and a figure under each long one, the
-  value over it in the stat figures; a fling settles on a step. The dial is the gauge's glass tube bent to an open arc,
+  marked as a rule is along both its edges, a figure between each two long ticks, under a notch of the slider's accent
+  at each edge, the value over it in the stat figures; a fling settles on a step. The dial is the gauge's glass tube bent to an open arc,
   filled to the value with the iris hue, the slider's white knob riding it. Held by the keys the ruler's frost clears
   and the dial's knob clears its frost and grows, as the slider's does; in error the glass takes the danger's tint, the
   hue turns coral and the value takes the over text colour. The date-time picker types a day and a time in a field's

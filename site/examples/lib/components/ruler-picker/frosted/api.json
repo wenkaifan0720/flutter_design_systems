@@ -6,6 +6,6 @@
     "majorEvery": "How many steps from one labelled tick to the next: 10.",
     "format": "How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.",
     "semanticLabel": "What a screen reader calls the slider: Weight.",
-    "(look)": "The scale runs in a field's recessed glass, hairline ticks hanging from its top edge and a figure under each long one, under a mark in the slider's accent; the value stands over the glass in the stat figures. Held by the keys the glass's frost clears, as a field's does, and a little under a resting pointer; in error the glass takes the danger's tint and the mark and the value the over text colour."
+    "(look)": "The scale runs in a field's recessed glass, marked as a rule is along both its edges with hairline ticks and a figure between each two long ones, under a notch of the slider's accent at each edge; the value stands over the glass in the stat figures. Held by the keys the glass's frost clears, as a field's does, and a little under a resting pointer; in error the glass takes the danger's tint and the notches and the value the over text colour."
   }
 }
