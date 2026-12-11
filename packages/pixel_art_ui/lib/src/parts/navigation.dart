@@ -89,7 +89,14 @@ class PixelAppBar extends StatelessWidget {
           grid.art(4),
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: grid.art(15)),
+          // As tall as a bar with keys, so a root page's bar and a pushed
+          // page's are one height.
+          constraints: BoxConstraints(
+            minHeight: grid.art(
+              math.max(18, pixelLineArt(context, theme.textTheme.label) + 6) +
+                  theme.effects.band,
+            ),
+          ),
           child: Row(
             children: [
               if (back != null) ...[back, const PixelGapX(3)],
@@ -429,8 +436,8 @@ class PixelNavigationRail extends StatelessWidget {
     this.action,
     this.footer,
     this.style,
-  }) : destinations = const [],
-       selectedIndex = 0,
+    this.destinations = const [],
+  }) : selectedIndex = 0,
        onDestinationSelected = _ignore;
 
   final List<Widget>? _items;
@@ -462,6 +469,28 @@ class PixelNavigationRail extends StatelessWidget {
   /// The rail's width in art pixels: stacked, and [extended].
   static const (int, int) artWidths = (34, 96);
 
+  // The art pixels of the longest place's name: a rail is never narrower
+  // than its words.
+  int _widestName(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final grid = PixelGrid.of(context);
+    final look = PixelStyleOf([style, theme.navigationStyle], const {});
+    var widest = 0;
+    for (final place in destinations) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: place.label,
+          style: look.text(theme.textTheme.caption),
+        ),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, grid.ceil(painter.width));
+      painter.dispose();
+    }
+    return widest;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
@@ -476,7 +505,10 @@ class PixelNavigationRail extends StatelessWidget {
     final em = theme.textTheme.caption.fontSize ?? 0;
     final width = extended
         ? math.max(artWidths.$2, grid.ceil(12 * em))
-        : math.max(artWidths.$1, grid.ceil(4.5 * em));
+        : math.max(
+            artWidths.$1,
+            math.max(grid.ceil(4.5 * em), _widestName(context) + 9),
+          );
     final items =
         _items ??
         _ownPlaces(
@@ -711,11 +743,13 @@ class PixelScaffold extends StatelessWidget {
       RawNavigationMode.rail ||
       RawNavigationMode.top => PixelNavigationRail._shell(
         details.destinations,
+        destinations: destinations,
         action: action,
         style: own,
       ),
       RawNavigationMode.sidebar => PixelNavigationRail._shell(
         details.destinations,
+        destinations: destinations,
         extended: true,
         header: header,
         action: wideAction ?? action,
@@ -860,7 +894,11 @@ class PixelBreadcrumb extends StatelessWidget {
                 Flexible(
                   child: i < crumbs.length - 1 && crumb.onPressed != null
                       ? PixelLink(
-                          Text(crumb.label),
+                          Text(
+                            crumb.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           onPressed: crumb.onPressed,
                           style: PixelStyle(
                             textStyle: WidgetStatePropertyAll(words),
@@ -874,6 +912,8 @@ class PixelBreadcrumb extends StatelessWidget {
                             padding: EdgeInsets.only(bottom: grid.unit),
                             child: PixelText(
                               crumb.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: words.copyWith(
                                 color: look.words(
                                   i == crumbs.length - 1 ? c.text : c.textMuted,
@@ -904,9 +944,13 @@ class _PageKey extends StatelessWidget {
     required this.states,
     required this.layers,
     required this.child,
+    required this.line,
     this.current = false,
   });
 
+  // The art pixels of a line of the keys' figures: a chevron's key stands
+  // as tall as a figure's.
+  final int line;
   final Set<WidgetState> states;
   final List<PixelStyle?> layers;
   final bool current;
@@ -938,7 +982,7 @@ class _PageKey extends StatelessWidget {
     return PixelFocusMark(
       shown: states.contains(WidgetState.focused),
       child: PixelPaint(
-        minSize: (13, 12 + band),
+        minSize: (13, math.max(8, line) + 4 + band),
         painter: (canvas) => canvas.keyShape(
           PixelShape.box(
             canvas.width,
@@ -1040,6 +1084,7 @@ class PixelPagination extends StatelessWidget {
             : _PageKey(
                 states: d.states,
                 layers: layers,
+                line: pixelLineArt(context, words),
                 current: d.current,
                 child: (ink) => PixelText(
                   l.formatDecimal(d.item.page! + 1),
@@ -1050,6 +1095,7 @@ class PixelPagination extends StatelessWidget {
         stepBuilder: (context, d) => _PageKey(
           states: d.states,
           layers: layers,
+          line: pixelLineArt(context, words),
           child: (ink) => PixelIcon(
             d.step == RawPageStep.previous
                 ? PixelIcons.chevronStart

@@ -200,7 +200,7 @@ class PixelChatBubble extends StatelessWidget {
                     Wrap(
                       alignment: out ? WrapAlignment.end : WrapAlignment.start,
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: grid.art(2),
+                      spacing: grid.art(4),
                       children: [
                         if (d.isFailed)
                           PixelIcon(PixelIcons.error, color: alarm),
