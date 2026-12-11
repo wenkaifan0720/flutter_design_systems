@@ -463,6 +463,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
     this.slots = 24,
     this.now,
     this.labels = const {},
+    this.names,
     this.nowLabel,
     this.peak,
     this.keys = const [],
@@ -487,6 +488,11 @@ class NeumorphicTwoWayBars extends StatelessWidget {
 
   /// An axis word per slot.
   final Map<int, String> labels;
+
+  /// Each slot's whole name ("01:00"), as its readout shows it, a screen
+  /// reader says it and the table lists it; null, or short: its label, and a
+  /// slot with none is named by its number.
+  final List<String>? names;
 
   /// The label attached to the current-position marker.
   final String? nowLabel;
@@ -536,7 +542,11 @@ class NeumorphicTwoWayBars extends StatelessWidget {
     const plain = RawChartValueFormat();
     String fmt(double v) => plain.format(v, words);
     final categories = [
-      for (var h = 0; h < count; h++) labels[h] ?? words.formatDecimal(h),
+      for (var h = 0; h < count; h++)
+        if (names case final names? when h < names.length)
+          names[h]
+        else
+          labels[h] ?? words.formatDecimal(h),
     ];
     final data = [
       RawChartSeries(
@@ -739,6 +749,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
           defaultValue: const <NeumorphicLegendItem>[],
         ),
       )
+      ..add(IterableProperty<String>('names', names, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         StringProperty('semanticSummary', semanticSummary, defaultValue: null),
@@ -1459,6 +1470,7 @@ class NeumorphicStepLine extends StatelessWidget {
     this.yTicks = const [],
     this.yLabel = '',
     this.xLabels = const [],
+    this.formatX,
     this.keys = const [],
     this.note,
     this.semanticLabel,
@@ -1497,6 +1509,10 @@ class NeumorphicStepLine extends StatelessWidget {
 
   /// Horizontal positions paired with their displayed labels.
   final List<(double, String)> xLabels;
+
+  /// A reading's time as its readout shows it, a screen reader says it and
+  /// the table lists it ("04:00"); null: its x label, or the number.
+  final String Function(double x)? formatX;
 
   /// The legend entries for the plotted series.
   final List<NeumorphicLegendItem> keys;
@@ -1552,6 +1568,7 @@ class NeumorphicStepLine extends StatelessWidget {
     String fmtY(double v) =>
         '${words.formatNumber(v, maximumFractionDigits: 2)}$yLabel';
     String xName(double x) {
+      if (formatX case final format?) return format(x);
       for (final (at, text) in xLabels) {
         if ((at - x).abs() < 1e-9) return text;
       }
@@ -1781,6 +1798,7 @@ class NeumorphicStepLine extends StatelessWidget {
         ),
       )
       ..add(StringProperty('note', note, defaultValue: null))
+      ..add(ObjectFlagProperty<String Function(double)>.has('formatX', formatX))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         StringProperty('semanticSummary', semanticSummary, defaultValue: null),

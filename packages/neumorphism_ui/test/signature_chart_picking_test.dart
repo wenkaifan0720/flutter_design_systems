@@ -70,6 +70,7 @@ const _twoWay = NeumorphicTwoWayBars(
   slots: 12,
   now: 8.5,
   labels: {0: '00', 4: '04', 8: '08'},
+  names: ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00'],
   nowLabel: '08:30',
   peak: '1.2',
   keys: [
@@ -78,6 +79,8 @@ const _twoWay = NeumorphicTwoWayBars(
   ],
   semanticLabel: 'Energy today',
 );
+
+String _hh(double x) => '${x.round().toString().padLeft(2, '0')}:00';
 
 const _stepLine = NeumorphicStepLine(
   readings: [(0, 18.6), (4, 18.0), (8, 19.4), (12, 17.6), (16, 19.8), (20, 21)],
@@ -89,6 +92,7 @@ const _stepLine = NeumorphicStepLine(
   yTicks: [17, 19, 21],
   yLabel: '°',
   xLabels: [(0, '00'), (12, '12'), (24, '24')],
+  formatX: _hh,
   keys: [
     NeumorphicLegendItem('Reading', kind: NeumorphicLegendSwatch.line),
     NeumorphicLegendItem('Set', kind: NeumorphicLegendSwatch.live),
@@ -160,10 +164,10 @@ void main() {
       await tester.pumpWidget(_app(_twoWay));
       await tester.pumpAndSettle();
       await _keys(tester, LogicalKeyboardKey.arrowRight, 2);
-      expect(_said(tester, 'Energy today'), '1, Used: 0.5');
+      expect(_said(tester, 'Energy today'), '01:00, Used: 0.5');
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
-      expect(_said(tester, 'Energy today'), '1, Made: 0.3');
+      expect(_said(tester, 'Energy today'), '01:00, Made: 0.3');
       semantics.dispose();
     });
 
@@ -174,9 +178,12 @@ void main() {
       await tester.pumpWidget(_app(_twoWay));
       await tester.pumpAndSettle();
       await _tapUnder(tester, '04');
-      expect(_said(tester, 'Energy today'), startsWith('04'));
+      expect(_said(tester, 'Energy today'), startsWith('04:00'));
       await _showTable(tester, 'Energy today');
       expect(find.byType(RawChartTable), findsOneWidget);
+      // Past the names, a slot keeps its label, or its number.
+      expect(find.text('08'), findsWidgets);
+      expect(find.text('9'), findsOneWidget);
       semantics.dispose();
     });
   });
@@ -190,10 +197,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(_said(tester, 'Temperature'), 'Holding 20.5°');
       await _keys(tester, LogicalKeyboardKey.arrowRight, 3);
-      expect(_said(tester, 'Temperature'), '8, Reading: 19.4°');
+      expect(_said(tester, 'Temperature'), '08:00, Reading: 19.4°');
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
-      expect(_said(tester, 'Temperature'), '8, Set: 20.5°');
+      expect(_said(tester, 'Temperature'), '08:00, Set: 20.5°');
       semantics.dispose();
     });
 
