@@ -1643,11 +1643,11 @@ class PixelListGroup extends StatelessWidget {
         if (footer != null) ...[
           const PixelGapY(2),
           // A note may run to several lines.
-          DefaultTextStyle.merge(
-            style: look
-                .text(theme.textTheme.caption)
-                .copyWith(color: look.words(c.textMuted)),
-            child: footer!,
+          pixelLabel(
+            footer!,
+            style: look.text(theme.textTheme.caption),
+            color: look.words(c.textMuted),
+            maxLines: null,
           ),
         ],
       ],
