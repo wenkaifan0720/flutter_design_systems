@@ -37,7 +37,10 @@ class Fluent2ChartTableFrame extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(FlagProperty('toggle', value: toggle, ifTrue: 'toggle'));
+    properties
+      ..add(ObjectFlagProperty<Object>.has('chart', chart))
+      ..add(ObjectFlagProperty<Object>.has('table', table))
+      ..add(FlagProperty('toggle', value: toggle, ifTrue: 'toggle'));
   }
 }
 

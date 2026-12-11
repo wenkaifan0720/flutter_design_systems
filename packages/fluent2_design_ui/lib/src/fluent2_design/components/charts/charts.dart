@@ -389,10 +389,6 @@ class Fluent2BarChart extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final line = scaler.scale(t.caption1.fontSize!) * t.caption1.height!;
     final pick = onHighlight;
-    final spoken = [
-      ?semanticLabel,
-      for (final b in bars) '${b.label} ${_text(context, b)}',
-    ].join(', ');
     final direction = Directionality.of(context);
     int valueLines(double width) {
       for (final b in bars) {
@@ -542,7 +538,10 @@ class Fluent2BarChart extends StatelessWidget {
             ? RawChart(
                 onShowTable: showTable,
                 semanticLabel: semanticLabel ?? '',
-                semanticSummary: spoken,
+                // Every bar and its value, after the chart's name.
+                semanticSummary: [
+                  for (final b in bars) '${b.label} ${_text(context, b)}',
+                ].join(', '),
                 series: data,
                 xAxis: RawChartXAxis.band,
                 categories: labels,
