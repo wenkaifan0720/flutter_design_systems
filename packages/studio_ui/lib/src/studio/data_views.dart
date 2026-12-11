@@ -233,7 +233,8 @@ class _StudioGaugePainter extends CustomPainter {
 /// A grid of values as lamps on the readout glass: each cell a square lamp lit
 /// by its value in four steps, values below zero (on a scale that crosses it)
 /// in the danger light, zero the unlit lamp; the picked cell, and the app's
-/// own ([highlight]), ringed in the readout's ink, its value on a readout.
+/// own ([highlight]), in the focus's amber edge light, its value on a
+/// readout.
 /// Keyboard focus lights the glass's edge amber, as it lights every control's.
 ///
 /// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
@@ -1228,17 +1229,18 @@ class _StudioDataInk {
     canvas.drawPath(lamp, Paint()..color = light);
   }
 
-  // The picked cell: ringed in the readout's ink, as the look's meters mark
-  // a held peak.
+  // The picked cell in the focus's amber edge light, soft, with no line
+  // round it.
   void paintCellMark(Canvas canvas, Rect cell) => canvas.drawRRect(
     RRect.fromRectAndRadius(
       cell.inflate(2),
       Radius.circular(math.min(theme.radiusCap, cell.shortestSide / 4) + 2),
     ),
     Paint()
-      ..color = c.onReadout
+      ..color = c.focusRing
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5,
+      ..strokeWidth = 3
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
   );
 
   Widget readout(

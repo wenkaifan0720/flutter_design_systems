@@ -236,8 +236,8 @@ class _KeycapGaugePainter extends CustomPainter {
 /// accent, a zero an unlit key in the well's shade, values below zero (on a
 /// scale that crosses it) in steps toward the danger ink; the picked cell,
 /// and the app's own ([highlight]), lit from under by the backlight, with
-/// the value on a flat panel over the well. The well's border lights while
-/// its focus shows.
+/// the value on a flat panel over the well. While the keys are on it, light
+/// spills from under the well's foot, with no line round it.
 ///
 /// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
 /// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
@@ -639,8 +639,9 @@ class _KeycapRampPainter extends CustomPainter {
 /// Points against two scales in the chart's well, as Keycap draws a chart: a
 /// square key per point in its series' cap (the accent's for the first),
 /// the next series round keys, then each with a legend dot; the picked one
-/// lit from under by the backlight with its values on a flat panel. The
-/// well's border lights while its focus shows.
+/// lit from under by the backlight with its values on a flat panel. While
+/// the keys are on it, light spills from under the well's foot, with no line
+/// round it.
 ///
 /// The chart is ui_core's [RawChart] picking the nearest point: a mouse
 /// shows the point nearest it, a tap holds one, a finger scrubs; it is one
@@ -1188,15 +1189,27 @@ class _KeycapDataInk {
         Paint()..color = c.wellShade,
       );
 
-  /// The theme's backlight round [rect]: the key read out lit from under.
-  void _glow(Canvas canvas, Rect rect, {bool round = false}) {
+  /// Keyboard focus in a chart or picker: Keycap's backlight, in the lighter
+  /// of the focus and accent colours so it shows by day as well (the
+  /// backlight itself is dark then).
+  Color get focusLight {
+    final accent = c.accent.top;
+    final light = accent.computeLuminance() > c.focus.computeLuminance()
+        ? accent
+        : c.focus;
+    return light.withValues(alpha: 0.75);
+  }
+
+  /// The theme's backlight round [rect] ([color] when given): the key read
+  /// out lit from under.
+  void _glow(Canvas canvas, Rect rect, {bool round = false, Color? color}) {
     final radius = round
         ? rect.shortestSide / 2 + 3
         : theme.radius(RawCorner.extraSmall) + 3;
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect.inflate(3), Radius.circular(radius)),
       Paint()
-        ..color = c.backlight
+        ..color = color ?? c.backlight
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
   }
@@ -1266,28 +1279,19 @@ class _KeycapDataInk {
     );
   }
 
-  void paintCellMark(Canvas canvas, Rect cell) {
-    final rr = RRect.fromRectAndRadius(
-      cell.inflate(1.5),
-      Radius.circular(theme.radius(RawCorner.extraSmall) + 1.5),
-    );
-    canvas
-      ..drawRRect(
-        rr,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = c.backlight
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
-      )
-      ..drawRRect(
-        rr,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = c.focus,
-      );
-  }
+  // The picked cell lit from under: the light in the gap round its foot,
+  // with no line round it.
+  void paintCellMark(Canvas canvas, Rect cell) => canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      cell.inflate(2.5),
+      Radius.circular(theme.radius(RawCorner.extraSmall) + 2.5),
+    ),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5
+      ..color = focusLight.withValues(alpha: 1)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+  );
 
   Widget readout(
     BuildContext context,
@@ -1328,8 +1332,8 @@ class _KeycapDataInk {
     ),
   );
 
-  // The chart sits in a well whose border lights while its focus shows, as
-  // the look's charts do.
+  // The chart sits in a well; while its focus shows, light spills from under
+  // the well's foot (Keycap's backlight), with no line round it.
   Widget focusFrame(
     BuildContext context, {
     required bool focused,
@@ -1339,9 +1343,19 @@ class _KeycapDataInk {
   }) => Stack(
     clipBehavior: Clip.none,
     children: [
+      if (focused)
+        Positioned.fromRect(
+          rect: frame.inflate(_margin),
+          child: CustomPaint(
+            painter: _KeycapFootLight(
+              focusLight,
+              theme.radius(RawCorner.medium),
+            ),
+          ),
+        ),
       Positioned.fromRect(
         rect: frame.inflate(_margin),
-        child: KeycapWell(borderColor: focused ? c.focus : null),
+        child: const KeycapWell(),
       ),
       child,
     ],
@@ -1417,7 +1431,8 @@ class _KeycapDataInk {
   }
 
   // The indicator: a slim key in the accent's cap standing over the middle,
-  // lit from under by the backlight; the danger cap in error.
+  // lit from under by the backlight (by the focus light while the keys are
+  // on it); the danger cap in error.
   void paintIndicator(
     Canvas canvas,
     Rect scale, {
@@ -1429,7 +1444,7 @@ class _KeycapDataInk {
       width: 8,
       height: 26,
     );
-    _glow(canvas, rect);
+    _glow(canvas, rect, color: focused ? focusLight : null);
     _cap(canvas, rect, error ? _zone(RawMeterZone.critical) : c.accent);
   }
 
@@ -1442,7 +1457,8 @@ class _KeycapDataInk {
       );
 
   // The knob: a round key in the accent's cap on the ring at the value,
-  // lit from under while it is held.
+  // lit from under while it is held, and by the focus light while the keys
+  // are on it.
   void paintKnob(
     Canvas canvas,
     Offset centre,
@@ -1454,7 +1470,9 @@ class _KeycapDataInk {
       center: centre + RawGaugeDetails.offsetOf(angle, radius),
       radius: 10,
     );
-    if (states.contains(WidgetState.dragged) ||
+    if (states.contains(WidgetState.focused)) {
+      _glow(canvas, rect, round: true, color: focusLight);
+    } else if (states.contains(WidgetState.dragged) ||
         states.contains(WidgetState.pressed)) {
       _glow(canvas, rect, round: true);
     }
@@ -1467,4 +1485,38 @@ class _KeycapDataInk {
       round: true,
     );
   }
+}
+
+// Keyboard focus on a chart's or a picker's well: the light spilling from
+// under its foot, deepest along the front, with no line round it.
+class _KeycapFootLight extends CustomPainter {
+  _KeycapFootLight(this.color, this.radius);
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final foot = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    canvas
+      ..drawRRect(
+        foot.inflate(1.5),
+        Paint()
+          ..color = color.withValues(alpha: color.a * 0.6)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      )
+      ..drawRRect(
+        foot.shift(const Offset(0, 2.5)).inflate(1),
+        Paint()
+          ..color = color
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_KeycapFootLight old) =>
+      old.color != color || old.radius != radius;
 }

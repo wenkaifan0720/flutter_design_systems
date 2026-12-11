@@ -51,6 +51,9 @@
 - New `KeycapDialPicker`: a value picked round a ring of small keys, as `KeycapGauge` reads one, the keys lit in the
   accent's cap up to the value and a round key at the value. A press or a drag points it at the pointer; the arrows,
   Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's `RawDialPicker`.
+- Keyboard focus on a heatmap, scatter chart, ruler picker or dial picker is Keycap's backlight: light spills from
+  under the well's foot, and the ruler's key or the dial's round key is lit in it, with no line round the well. A
+  heatmap's picked cell is lit from under in the gap round it, with no ring.
 - New `KeycapDateTimePicker`: a day and a time typed in one well, a small calendar key at its end that lays the month
   and the time over the keyboard (in a sheet on a phone). Each figure is a stop the arrows step and digits type; OK
   sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's

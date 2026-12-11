@@ -3,7 +3,8 @@ part of 'data_views.dart';
 /// A value picked on a ruler in the chart's well: ticks in the legend ink, a
 /// numbered one every [majorEvery] steps, the value written over the scale and
 /// a slim key in the accent's cap standing over the middle, lit from under.
-/// The well's border lights while its focus shows.
+/// While the keys are on it, light spills from under the well's foot and the
+/// key is lit in it, with no line round either.
 ///
 /// The picker is ui_core's [RawRulerPicker]. A drag moves the scale, a fling
 /// coasts on and settles on a step, a mouse wheel or a trackpad scrolls it,
@@ -378,8 +379,9 @@ class _KeycapRulerFade extends StatelessWidget {
 
 /// A value picked round a ring of small keys, as [KeycapGauge] reads one: the
 /// keys lit in the accent's cap up to the value, a round key at the value
-/// (lit from under while it is held) and the value in the middle. The well's
-/// border lights while its focus shows.
+/// (lit from under while it is held) and the value in the middle. While the
+/// keys are on it, light spills from under the well's foot and the round key
+/// is lit in it, with no line round either.
 ///
 /// The dial is ui_core's [RawDialPicker]: a press or a drag anywhere on it
 /// points the value at the pointer's angle (past the arc's ends, the nearer

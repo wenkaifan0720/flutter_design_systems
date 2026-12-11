@@ -34,8 +34,8 @@
   `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the scale). A
   screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
 - New `StudioHeatmap`: a grid of values as square lamps on the readout glass, lit by value in four steps; the picked
-  cell ringed in the readout's ink. A mouse shows the cell under it, a tap holds one, a finger scrubs along a row; it
-  is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with Control or Command, the
+  cell in the focus's amber edge light. A mouse shows the cell under it, a tap holds one, a finger scrubs along a row;
+  it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with Control or Command, the
   grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the data, or the picked cell,
   and Show data table when `onShowTable` is given; `highlight` marks the app's own cell. Built on ui_core's
   `RawHeatmap`.

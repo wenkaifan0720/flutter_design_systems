@@ -31,8 +31,8 @@ part 'value_pickers.dart';
 /// A grid of values pressed into the surface: each cell a dimple, a raised
 /// chip in it as large as its value in four steps, values below zero (on a
 /// scale that crosses it) in the danger ink, zero the dimple alone; the
-/// picked cell, and the app's own ([highlight]), ringed in the words' ink, its
-/// value on a raised readout. The grid lies in the look's well, and keyboard
+/// picked cell, and the app's own ([highlight]), lifted out of the grid as a
+/// focused surface lifts, its value on a raised readout. The grid lies in the look's well, and keyboard
 /// focus lifts it, as it lifts every surface of the look.
 ///
 /// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
@@ -1049,14 +1049,15 @@ class _NeumorphicDataInk {
     );
   }
 
-  // The picked cell: its dimple ringed in the words' ink.
-  void paintCellMark(Canvas canvas, Rect cell) {
-    final ring = cell.inflate(1.5);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(ring, Radius.circular(_corner(cell) + 1.5)),
-      neumorphicStrokePaint(c.text, 1.5),
-    );
-  }
+  // The picked cell lifts out of the grid as a focused surface lifts, with
+  // no line round it.
+  void paintCellMark(Canvas canvas, Rect cell) => neumorphicPaintFocusLift(
+    canvas,
+    Path()
+      ..addRRect(RRect.fromRectAndRadius(cell, Radius.circular(_corner(cell)))),
+    c,
+    elevation: elevation,
+  );
 
   Widget readout(
     BuildContext context,
