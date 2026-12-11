@@ -9,9 +9,15 @@
   follow it. `Axis.horizontal` stays the default.
 - `RawChartInteraction.tapOnly`: a tap picks and holds; a drag goes on to what holds the chart (a list that scrolls
   past a chart of rows, a page that swipes).
+- `RawContextMenu.mergeSemantics`: the region and its child are heard as one node, the child's words with the menu's
+  "Show menu" and long press (a message, a file's tile). `RawContextMenu.regionLabel` names the region for a child of
+  several controls. Without either, a child with its own node (a chat bubble) left "Show menu" on an unnamed node.
+- `RawDateTimeField.runSpacing`: the room between the day and the time when the time has moved under it.
 
 ### Fixed
 
+- `RawDateTimeField` overflowed where the day and the time did not fit side by side (a narrow screen, 200% text); the
+  time now moves under the day.
 - `RawCapCenter` (and so `RawLabel`) reported its child's baseline where the label was laid out, not where it is drawn
   (moved to centre its capitals), so in a `Row` aligned by `CrossAxisAlignment.baseline` a cap-centred label sat off its
   neighbours by the move (18 px for a 14 px label in a 48 px box), and a cap-centred figure in `RawStatValue(fit: true)`
