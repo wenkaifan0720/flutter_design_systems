@@ -4,6 +4,8 @@
 - The ink edge and yellow focus ring go round the group, point or slice the keys are on (the first before an arrow),
   with its readout, instead of round the whole chart. A screen reader's "Show data table" still opens the chart's own
   fold.
+- New `civicChartFocusRing` in `civic_parts.dart`: a custom chart's painter edges the focused mark in ink with the
+  yellow ring outside it, as the look's charts do.
 
 ## 5.1.0
 
