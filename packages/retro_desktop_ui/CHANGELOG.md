@@ -67,6 +67,9 @@
   back where it was when the tour ends; a screen reader hears the card as a dialog named by its title and step
   ("Search, Step 1 of 3") and nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's
   `RawTour`; `RawPopoverSide` is exported with the parts.
+- The calendar's month head keeps its words whole at large text: "December" over "2026", never a word broken across
+  two lines.
+
 ## 5.1.0
 
 - A control inside a `RetroDesktopFormField` in error shows it: a text field's, date field's, select's, code

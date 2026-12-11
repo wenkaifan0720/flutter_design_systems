@@ -22,7 +22,7 @@ import 'glyphs.dart';
 import 'parts/caps.dart';
 import 'parts/face.dart' show retroDesktopEdgeWidth;
 import 'parts/common.dart' show retroDesktopHeldWell, retroDesktopSunkenBox;
-import 'parts/layout.dart' show RetroDesktopReach;
+import 'parts/layout.dart' show RetroDesktopReach, retroDesktopWholeWords;
 import 'localizations.dart';
 import 'press.dart';
 import 'raised.dart';
@@ -416,11 +416,19 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
                   child: Semantics(
                     liveRegion: true,
                     // The calendar's month head and weekday names, one style
-                    // for both pickers.
-                    child: Text(
+                    // for both pickers. Its month never breaks inside the
+                    // word at large text: "December" over "2026", not
+                    // "Decembe" over "r 2026".
+                    child: retroDesktopWholeWords(
                       title,
-                      textAlign: TextAlign.center,
-                      style: t.textTheme.chrome.copyWith(color: t.colors.text),
+                      t.textTheme.chrome,
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: t.textTheme.chrome.copyWith(
+                          color: t.colors.text,
+                        ),
+                      ),
                     ),
                   ),
                 ),
