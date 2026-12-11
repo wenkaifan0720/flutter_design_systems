@@ -761,13 +761,16 @@ class _Card extends StatelessWidget {
           decoration: face.copyWith(
             foreground: layered.foregroundColor ?? c.text,
           ),
-          child: Padding(
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                const EdgeInsets.all(GlossSpacing.regular),
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.body.merge(layered.textStyle),
-              child: child,
+          child: GlossGroundScope(
+            ground: GlossGround.glaze,
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(GlossSpacing.regular),
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body.merge(layered.textStyle),
+                child: child,
+              ),
             ),
           ),
         ),

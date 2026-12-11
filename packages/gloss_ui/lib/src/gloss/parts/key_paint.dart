@@ -195,21 +195,25 @@ Widget glossKeyPaint(
       child: AnimatedGlossSurface(
         motion: layered.motion,
         // An app's corners for the key (its style's `corners`, or a `shape`
-        // as given), else the pill.
-        decoration: face.copyWith(
-          shape: glossMould(layered, theme),
-          side:
-              layered.side ??
-              (glossShapeStyle(layered).shape?.side == BorderSide.none
-                  ? null
-                  : glossShapeStyle(layered).shape?.side),
-          depth: layered.depth,
-          shadows: layered.shadows,
-          corners: glossCornersOf(
-            theme,
-            layered,
-            RawCorner.full,
-            Directionality.of(context),
+        // as given), else the pill. Off the page (on a card, a sheet, in a
+        // well) it is a dome in its host's glaze, casting no shadow.
+        decoration: glossSeated(
+          context,
+          face.copyWith(
+            shape: glossMould(layered, theme),
+            side:
+                layered.side ??
+                (glossShapeStyle(layered).shape?.side == BorderSide.none
+                    ? null
+                    : glossShapeStyle(layered).shape?.side),
+            depth: layered.depth,
+            shadows: layered.shadows,
+            corners: glossCornersOf(
+              theme,
+              layered,
+              RawCorner.full,
+              Directionality.of(context),
+            ),
           ),
         ),
         child: Padding(

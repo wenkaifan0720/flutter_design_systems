@@ -35,6 +35,7 @@ export 'gloss/surface.dart'
         glossFocusOf,
         glossGlazeOf,
         glossOutline,
+        glossSeated,
         paintGlossHalo;
 export 'gloss/text_field.dart';
 export 'gloss/text_selection.dart';

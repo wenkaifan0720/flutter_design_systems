@@ -1,5 +1,13 @@
 ## 5.2.0
 
+- A row's focus lights no edge: the list's, the table's, the tree's, the disclosure head's, the sidebar's and a link's
+  take the row's even pale glaze, the gel's jade light glowing up from their foot. The chosen row in a list, a table or
+  a tree and the sidebar's current place are the well's own floor lit, a jade gel level with it, no longer a pearl plate
+  raised on it with its own shadow.
+- New `GlossGround` and `GlossGroundScope`: what a part stands on (the page, a raised glazed tile or sheet, a well).
+  Gloss's cards, dialogs, sheets, action sheets, popovers, hover cards and toasts set `glaze` and its list groups
+  `well`; there a key is a dome in the same glaze and casts no second shadow on a sheet that already floats. With no
+  scope above, a part stands on the page, as before; an app's own `shadows` are kept.
 - New `GlossGauge`, `GlossHeatmap` and `GlossScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
   picking). The gauge sets a capsule of gel in a groove pressed into the porcelain, lit from inside, jade or (with
   `low`, `high`, `optimum`) amber a step from the good zone and ruby two steps from it, the reading in the middle and

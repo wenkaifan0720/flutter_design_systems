@@ -26,6 +26,8 @@ import 'parts/content.dart';
 import 'parts/glyph.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
+import 'parts/menu_parts.dart'
+    show glossKeyedGlow, glossLitFloor, glossRowGlaze;
 
 /// A Gloss top bar: the grained chrome along a page's top, its [title]
 /// letterpressed at the start, a pearl back bead before it when [onBack]
@@ -728,9 +730,9 @@ class _PocketFace extends StatelessWidget {
   }
 }
 
-/// A place's row in a sidebar, painted from its pressable [states]: the
-/// current one ([WidgetState.selected]) stands on a pearl plate raised from
-/// the panel, its glyph jade; a press shades a row a breath.
+/// A place's row in a sidebar, painted from its pressable [states]: under
+/// the current one ([WidgetState.selected]) the panel's floor is lit, a jade
+/// gel level with it, its glyph jade; a press shades a row a breath.
 class _SideFace extends StatelessWidget {
   const _SideFace({
     required this.destination,
@@ -752,24 +754,36 @@ class _SideFace extends StatelessWidget {
       {...states, if (chosen) WidgetState.selected},
     );
     final pressed = states.contains(WidgetState.pressed);
-    final clear = c.pearlTop.withValues(alpha: 0);
+    final keyed = states.contains(WidgetState.focused) ? 1.0 : 0.0;
     final light = c.brightness == Brightness.light;
     final shade = light ? const Color(0x0F183048) : const Color(0x14FFFFFF);
-    final GlossSurfaceDecoration face;
+    final radius = glossCorner(theme, RawCorner.small);
+    GlossSurfaceDecoration face;
     if (chosen) {
-      face = GlossSurfaceDecoration.pearl(
+      // The panel's own floor lit under the current place, a jade gel level
+      // with it, not a plate set on it; with the keys on it the gel's light
+      // glows up from its foot.
+      final glow = glossKeyedGlow(c);
+      face = glossLitFloor(
         c,
-        radius: glossCorner(theme, RawCorner.small),
-      ).copyWith(lens: light ? 0.55 : 0.25, lift: 0.6, travel: pressed ? 1 : 0);
+        radius: radius,
+      ).copyWith(glow: glow.withValues(alpha: glow.a * keyed));
     } else {
-      final tint = pressed ? shade : clear;
-      face = GlossSurfaceDecoration(
-        top: tint,
-        middle: tint,
-        bottom: tint,
-        foreground: c.text,
-        radius: glossCorner(theme, RawCorner.small),
-        shade: c.shadow,
+      // Under the pointer or the keys the row takes the even pale glaze, the
+      // keys' the gel's light glowing up from its foot; no edge lights.
+      face = glossRowGlaze(
+        c,
+        highlight: states.contains(WidgetState.hovered) ? 1 : 0,
+        keyed: keyed,
+        radius: radius,
+      );
+    }
+    // A press shades it a breath.
+    if (pressed) {
+      face = face.copyWith(
+        top: Color.alphaBlend(shade, face.top),
+        middle: Color.alphaBlend(shade, face.middle),
+        bottom: Color.alphaBlend(shade, face.bottom),
       );
     }
     final words = layered.foregroundColor ?? c.text;
@@ -779,7 +793,6 @@ class _SideFace extends StatelessWidget {
         child: AnimatedGlossSurface(
           decoration: face.copyWith(
             foreground: words,
-            focus: glossGlazeOf(c, states),
             corners: glossCornersOf(
               theme,
               layered,
@@ -1173,8 +1186,8 @@ class GlossNavigationRail extends StatelessWidget {
 }
 
 /// A Gloss sidebar: a grained panel down a desktop's start side, the places
-/// as rows; the current one stands on a pearl plate raised from the panel,
-/// its glyph jade. A pointer over a row shades it a breath.
+/// as rows; under the current one the panel's floor is lit, a jade gel
+/// level with it, its glyph jade. A pointer over a row shades it a breath.
 ///
 /// ```dart
 /// GlossSidebar(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes'))], selectedIndex: 0, onDestinationSelected: (index) {})
@@ -1285,7 +1298,7 @@ class GlossSidebar extends StatelessWidget {
 /// the sidebar from 1024, each place keeping its own stack of pages (as
 /// Material's `NavigationBar`, `NavigationRail` and `NavigationDrawer`
 /// round a `Scaffold`). The current place sits in a pocket pressed into the
-/// bar or the rail, on a pearl plate in the sidebar. The app's one act
+/// bar or the rail, on the sidebar's floor lit. The app's one act
 /// ([action], a [GlossActKey]) is a jade gel key in the chrome, never over
 /// the page: the bar's last cell on a phone, under [header] (the app's
 /// [GlossBrand]) atop the rail and the sidebar. [footer] stands at the

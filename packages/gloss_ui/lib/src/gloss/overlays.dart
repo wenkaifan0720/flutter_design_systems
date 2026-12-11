@@ -164,11 +164,14 @@ class GlossDialog extends StatelessWidget {
             direction,
           ),
         ),
-        child: Padding(
-          padding:
-              layered.padding(direction) ??
-              const EdgeInsets.all(GlossSpacing.large),
-          child: child,
+        child: GlossGroundScope(
+          ground: GlossGround.glaze,
+          child: Padding(
+            padding:
+                layered.padding(direction) ??
+                const EdgeInsets.all(GlossSpacing.large),
+            child: child,
+          ),
         ),
       ),
       // A stacked key takes the panel's width.
@@ -830,7 +833,7 @@ class _Sheet extends StatelessWidget {
                 top: Radius.circular(glossCorner(theme, RawCorner.extraLarge)),
               ),
             ),
-      child: panel,
+      child: GlossGroundScope(ground: GlossGround.glaze, child: panel),
     );
     // The route names it for a screen reader (its title).
     return ConstrainedBox(
@@ -991,7 +994,7 @@ class _PageSheet extends StatelessWidget {
                 top: Radius.circular(glossCorner(theme, RawCorner.extraLarge)),
               ),
             ),
-      child: panel,
+      child: GlossGroundScope(ground: GlossGround.glaze, child: panel),
     );
     final body = ConstrainedBox(
       constraints: BoxConstraints(
@@ -1098,75 +1101,78 @@ class _SidePanel extends StatelessWidget {
     final face = _panel(theme).copyWith(corners: BorderRadius.zero);
     return GlossSurface(
       decoration: face,
-      child: Padding(
-        padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 64,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: GlossSpacing.large,
-                      ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Semantics(
-                          header: true,
-                          child: glossContent(
-                            title ?? const Text(''),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.title,
+      child: GlossGroundScope(
+        ground: GlossGround.glaze,
+        child: Padding(
+          padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 64,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: GlossSpacing.large,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Semantics(
+                            header: true,
+                            child: glossContent(
+                              title ?? const Text(''),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.title,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: GlossSpacing.regular,
-                    ),
-                    child: GlossIconButton(
-                      onPressed: info.close,
-                      tooltip: words.closeButtonLabel,
-                      icon: const GlossRoleIcon(LucideIcons.x, size: 18),
-                      style: const GlossStyle(
-                        fixedSize: WidgetStatePropertyAll(Size(32, 32)),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: GlossSpacing.regular,
+                      ),
+                      child: GlossIconButton(
+                        onPressed: info.close,
+                        tooltip: words.closeButtonLabel,
+                        icon: const GlossRoleIcon(LucideIcons.x, size: 18),
+                        style: const GlossStyle(
+                          fixedSize: WidgetStatePropertyAll(Size(32, 32)),
+                        ),
                       ),
                     ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    GlossSpacing.large,
+                    GlossSpacing.tight,
+                    GlossSpacing.large,
+                    GlossSpacing.large,
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  GlossSpacing.large,
-                  GlossSpacing.tight,
-                  GlossSpacing.large,
-                  GlossSpacing.large,
-                ),
-                child: DefaultTextStyle.merge(
-                  style: theme.textTheme.body,
-                  child: Builder(builder: builder),
+                  child: DefaultTextStyle.merge(
+                    style: theme.textTheme.body,
+                    child: Builder(builder: builder),
+                  ),
                 ),
               ),
-            ),
-            if (footer != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  GlossSpacing.large,
-                  GlossSpacing.small,
-                  GlossSpacing.large,
-                  GlossSpacing.large,
+              if (footer != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    GlossSpacing.large,
+                    GlossSpacing.small,
+                    GlossSpacing.large,
+                    GlossSpacing.large,
+                  ),
+                  child: Builder(builder: footer!),
                 ),
-                child: Builder(builder: footer!),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1289,56 +1295,62 @@ class _ActionSheet<T> extends StatelessWidget {
             children: [
               GlossSurface(
                 decoration: _panel(theme),
-                child: Padding(
-                  padding: const EdgeInsets.all(GlossSpacing.regular),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (title != null)
-                        Semantics(
-                          header: true,
-                          child: glossContent(
-                            title!,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.label.copyWith(
-                              color: c.textSecondary,
+                child: GlossGroundScope(
+                  ground: GlossGround.glaze,
+                  child: Padding(
+                    padding: const EdgeInsets.all(GlossSpacing.regular),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (title != null)
+                          Semantics(
+                            header: true,
+                            child: glossContent(
+                              title!,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.label.copyWith(
+                                color: c.textSecondary,
+                              ),
                             ),
                           ),
-                        ),
-                      if (message != null) ...[
-                        const SizedBox(height: GlossSpacing.tight),
-                        glossContent(
-                          message!,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.secondary,
-                        ),
+                        if (message != null) ...[
+                          const SizedBox(height: GlossSpacing.tight),
+                          glossContent(
+                            message!,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.secondary,
+                          ),
+                        ],
+                        if (title != null || message != null)
+                          const SizedBox(height: GlossSpacing.regular),
+                        for (final (i, a) in actions.indexed) ...[
+                          if (i > 0) const SizedBox(height: GlossSpacing.small),
+                          GlossButton(
+                            icon: a.icon,
+                            isDestructiveAction: a.isDestructiveAction,
+                            onPressed: a.enabled
+                                ? () => navigator.pop<T>(a.value)
+                                : null,
+                            child: a.label,
+                          ),
+                        ],
                       ],
-                      if (title != null || message != null)
-                        const SizedBox(height: GlossSpacing.regular),
-                      for (final (i, a) in actions.indexed) ...[
-                        if (i > 0) const SizedBox(height: GlossSpacing.small),
-                        GlossButton(
-                          icon: a.icon,
-                          isDestructiveAction: a.isDestructiveAction,
-                          onPressed: a.enabled
-                              ? () => navigator.pop<T>(a.value)
-                              : null,
-                          child: a.label,
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: GlossSpacing.small),
               GlossSurface(
                 decoration: _panel(theme),
-                child: Padding(
-                  padding: const EdgeInsets.all(GlossSpacing.small),
-                  child: GlossButton.text(
-                    child: cancelLabel,
-                    onPressed: () => navigator.pop(),
+                child: GlossGroundScope(
+                  ground: GlossGround.glaze,
+                  child: Padding(
+                    padding: const EdgeInsets.all(GlossSpacing.small),
+                    child: GlossButton.text(
+                      child: cancelLabel,
+                      onPressed: () => navigator.pop(),
+                    ),
                   ),
                 ),
               ),
@@ -1429,63 +1441,67 @@ class _Toast extends StatelessWidget {
           child: GlossGlazePointerSurface(
             enabled: true,
             decoration: face,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
-              child: Padding(
-                padding:
-                    layered.padding(Directionality.of(context)) ??
-                    const EdgeInsetsDirectional.only(
-                      start: GlossSpacing.large - 4,
-                      end: GlossSpacing.small - 2,
-                    ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: GlossSpacing.medium,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (t.title != null)
-                              glossContent(
-                                t.titleWidget ?? Text(t.title!),
-                                style: theme.textTheme.label,
-                              ),
-                            Text(
-                              t.message,
-                              style: theme.textTheme.body.copyWith(
-                                fontSize: 15,
-                                height: 20 / 15,
-                              ),
-                            ),
-                          ],
-                        ),
+            child: GlossGroundScope(
+              ground: GlossGround.glaze,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsetsDirectional.only(
+                        start: GlossSpacing.large - 4,
+                        end: GlossSpacing.small - 2,
                       ),
-                    ),
-                    if (t.actionLabel != null && details.runAction != null) ...[
-                      const SizedBox(width: GlossSpacing.small),
-                      GlossButton.text(
-                        onPressed: details.runAction,
-                        // Jade on the pearl, as light as it must be by
-                        // night to read there.
-                        style: GlossStyle(
-                          foregroundColor: WidgetStatePropertyAll(
-                            _readableOn(face, c.jadeText),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: GlossSpacing.medium,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (t.title != null)
+                                glossContent(
+                                  t.titleWidget ?? Text(t.title!),
+                                  style: theme.textTheme.label,
+                                ),
+                              Text(
+                                t.message,
+                                style: theme.textTheme.body.copyWith(
+                                  fontSize: 15,
+                                  height: 20 / 15,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        child: t.actionWidget ?? Text(t.actionLabel!),
                       ),
-                      const SizedBox(width: GlossSpacing.tight),
+                      if (t.actionLabel != null &&
+                          details.runAction != null) ...[
+                        const SizedBox(width: GlossSpacing.small),
+                        GlossButton.text(
+                          onPressed: details.runAction,
+                          // Jade on the pearl, as light as it must be by
+                          // night to read there.
+                          style: GlossStyle(
+                            foregroundColor: WidgetStatePropertyAll(
+                              _readableOn(face, c.jadeText),
+                            ),
+                          ),
+                          child: t.actionWidget ?? Text(t.actionLabel!),
+                        ),
+                        const SizedBox(width: GlossSpacing.tight),
+                      ],
+                      GlossIconButton.plain(
+                        onPressed: details.dismiss,
+                        tooltip: words.closeButtonLabel,
+                        icon: const GlossRoleIcon(LucideIcons.x, size: 18),
+                      ),
                     ],
-                    GlossIconButton.plain(
-                      onPressed: details.dismiss,
-                      tooltip: words.closeButtonLabel,
-                      icon: const GlossRoleIcon(LucideIcons.x, size: 18),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
