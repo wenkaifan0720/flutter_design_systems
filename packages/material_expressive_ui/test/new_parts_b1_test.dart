@@ -1,9 +1,7 @@
 // Round B1 parts in Expressive: the stat tile and the chat bubble on ui_core's
 // RawStat and RawChatMessage. Keyboard, semantics, right to left, 200% text.
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -71,12 +69,12 @@ void main() {
         await tester.pumpWidget(
           host(
             ExpressiveStat(
-              label: Text('Revenue'),
+              label: const Text('Revenue'),
               value: 0,
               format: (_) => r'$12,400',
               change: '12%',
               trend: ExpressiveTrend.up,
-              supporting: Text('vs last month'),
+              supporting: const Text('vs last month'),
               footnote: 'Updated 5 min ago',
               history: const [3, 5, 4, 8],
               historySummary: 'rising for 4 weeks',
@@ -99,14 +97,14 @@ void main() {
           Column(
             children: [
               ExpressiveStat(
-                label: Text('Visits'),
+                label: const Text('Visits'),
                 value: 0,
                 format: (_) => '812',
                 change: '3%',
                 trend: ExpressiveTrend.down,
               ),
               ExpressiveStat(
-                label: Text('Errors'),
+                label: const Text('Errors'),
                 value: 0,
                 format: (_) => '4',
                 change: '2',
@@ -114,7 +112,7 @@ void main() {
                 increaseIsPositive: false,
               ),
               ExpressiveStat(
-                label: Text('Seats'),
+                label: const Text('Seats'),
                 value: 0,
                 format: (_) => '40',
               ),
@@ -137,8 +135,8 @@ void main() {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
           host(
-            ExpressiveStat(
-              label: const Text('Sleep'),
+            const ExpressiveStat(
+              label: Text('Sleep'),
               value: 7.5,
               fractionDigits: 1,
               unit: ' h',
@@ -170,7 +168,7 @@ void main() {
             children: [
               Expanded(
                 child: ExpressiveStat(
-                  label: Text(
+                  label: const Text(
                     'Active customers this quarter across every region',
                   ),
                   value: 0,
@@ -180,7 +178,7 @@ void main() {
               const SizedBox(width: 8),
               Expanded(
                 child: ExpressiveStat(
-                  label: Text('Churn'),
+                  label: const Text('Churn'),
                   value: 0,
                   format: (_) => '2%',
                 ),
@@ -205,12 +203,12 @@ void main() {
         host(
           direction: TextDirection.rtl,
           ExpressiveStat(
-            label: Text('Revenue'),
+            label: const Text('Revenue'),
             value: 0,
             format: (_) => '12,400',
             change: '12%',
             trend: ExpressiveTrend.up,
-            supporting: Text('vs last month'),
+            supporting: const Text('vs last month'),
           ),
         ),
       );
@@ -237,12 +235,12 @@ void main() {
             scale: 2,
             width: 320,
             ExpressiveStat(
-              label: Text('Revenue this month'),
+              label: const Text('Revenue this month'),
               value: 0,
               format: (_) => r'$12,400',
               change: '12%',
               trend: ExpressiveTrend.up,
-              supporting: Text('vs last month'),
+              supporting: const Text('vs last month'),
               footnote: 'Updated 5 min ago',
               history: const [3, 5, 4, 8],
             ),
@@ -262,7 +260,7 @@ void main() {
               locale: const Locale('de'),
               delegates: const [RawWidgetsLocalizations.delegate],
               child: ExpressiveStat(
-                label: Text('Umsatz'),
+                label: const Text('Umsatz'),
                 value: 0,
                 format: (_) => '4,2k',
                 change: '12 %',
@@ -291,10 +289,10 @@ void main() {
             Column(
               children: [
                 ExpressiveMessageBubble(
-                  text: Text('On my way'),
+                  text: const Text('On my way'),
                   semanticText: 'On my way',
                   side: ExpressiveMessageSide.incoming,
-                  author: Text('Ana'),
+                  author: const Text('Ana'),
                   time: at,
                 ),
                 for (final status in RawChatStatus.values.where(
@@ -343,7 +341,7 @@ void main() {
         await tester.pumpWidget(
           host(
             ExpressiveMessageBubble(
-              text: Text('See you at six'),
+              text: const Text('See you at six'),
               semanticText: 'See you at six',
               side: ExpressiveMessageSide.outgoing,
               time: at,
@@ -356,7 +354,7 @@ void main() {
           find.bySemanticsLabel(RegExp('See you at six')),
         );
         final action = node.getSemanticsData().customSemanticsActionIds!.single;
-        tester.binding.pipelineOwner.semanticsOwner!.performAction(
+        node.owner!.performAction(
           node.id,
           SemanticsAction.customAction,
           action,
@@ -421,7 +419,7 @@ void main() {
         await tester.pumpWidget(
           host(
             direction: direction,
-            Column(
+            const Column(
               children: [
                 ExpressiveMessageBubble(
                   text: Text('Hi'),
@@ -459,16 +457,16 @@ void main() {
             Column(
               children: [
                 ExpressiveMessageBubble(
-                  text: Text(
+                  text: const Text(
                     'A longer message that wraps over several lines at this size',
                   ),
                   semanticText: 'A longer message that wraps over several lines at this size',
                   side: ExpressiveMessageSide.incoming,
-                  author: Text('Ana'),
+                  author: const Text('Ana'),
                   time: at,
                 ),
                 ExpressiveMessageBubble(
-                  text: Text('Fine by me'),
+                  text: const Text('Fine by me'),
                   semanticText: 'Fine by me',
                   side: ExpressiveMessageSide.outgoing,
                   time: at,

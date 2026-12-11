@@ -1,9 +1,7 @@
 // Round B1 parts in Ledger: the stat tile and the chat bubble on ui_core's
 // RawStat and RawChatMessage. Keyboard, semantics, right to left, 200% text.
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -56,7 +54,7 @@ void main() {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
           host(
-            LedgerStat(
+            const LedgerStat(
               label: 'Revenue',
               value: r'$12,400',
               delta: '12%',
@@ -80,7 +78,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         host(
-          Column(
+          const Column(
             children: [
               LedgerStat(
                 label: 'Visits',
@@ -115,10 +113,10 @@ void main() {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
           host(
-            LedgerStat(
+            const LedgerStat(
               label: 'Sleep',
               value: '7h 45m',
-              valueParts: const [
+              valueParts: [
                 RawStatValuePart('7'),
                 RawStatValuePart.unit('h'),
                 RawStatValuePart(' 45'),
@@ -133,8 +131,9 @@ void main() {
         double? sizeOf(String part) {
           double? found;
           rich.text.visitChildren((span) {
-            if (span is TextSpan && span.text == part)
+            if (span is TextSpan && span.text == part) {
               found = span.style?.fontSize;
+            }
             return found == null;
           });
           return found;
@@ -154,7 +153,7 @@ void main() {
       await tester.pumpWidget(
         host(
           width: 420,
-          Row(
+          const Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
@@ -164,7 +163,7 @@ void main() {
                   value: '1,204',
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: LedgerStat(label: 'Churn', value: '2%'),
               ),
@@ -187,7 +186,7 @@ void main() {
       await tester.pumpWidget(
         host(
           direction: TextDirection.rtl,
-          LedgerStat(
+          const LedgerStat(
             label: 'Revenue',
             value: '12,400',
             delta: '12%',
@@ -217,7 +216,7 @@ void main() {
             brightness: b,
             scale: 2,
             width: 320,
-            LedgerStat(
+            const LedgerStat(
               label: 'Revenue this month',
               value: r'$12,400',
               delta: '12%',
@@ -240,7 +239,11 @@ void main() {
               context: context,
               locale: const Locale('de'),
               delegates: const [RawWidgetsLocalizations.delegate],
-              child: LedgerStat(label: 'Umsatz', value: '4,2k', delta: '12 %'),
+              child: const LedgerStat(
+                label: 'Umsatz',
+                value: '4,2k',
+                delta: '12 %',
+              ),
             ),
           ),
         ),
@@ -325,7 +328,7 @@ void main() {
           find.bySemanticsLabel(RegExp('See you at six')),
         );
         final action = node.getSemanticsData().customSemanticsActionIds!.single;
-        tester.binding.pipelineOwner.semanticsOwner!.performAction(
+        node.owner!.performAction(
           node.id,
           SemanticsAction.customAction,
           action,
@@ -387,7 +390,7 @@ void main() {
         await tester.pumpWidget(
           host(
             direction: direction,
-            Column(
+            const Column(
               children: [
                 LedgerMessageBubble(text: 'Hi', sender: 'Ana'),
                 LedgerMessageBubble(text: 'Hello', outgoing: true),
@@ -446,14 +449,14 @@ void main() {
       ) async {
         await tester.pumpWidget(
           host(
-            Row(
+            const Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
                   child: LedgerStat(label: 'Revenue', value: r'$12,400'),
                 ),
-                const SizedBox(width: 16),
+                SizedBox(width: 16),
                 Expanded(
                   child: LedgerStat(
                     label: 'Revenue',

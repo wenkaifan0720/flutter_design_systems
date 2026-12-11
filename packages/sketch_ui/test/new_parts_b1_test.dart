@@ -1,9 +1,7 @@
 // Round B1 parts in Sketch: the stat tile and the chat bubble on ui_core's
 // RawStat and RawChatMessage. Keyboard, semantics, right to left, 200% text.
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
@@ -54,14 +52,14 @@ void main() {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
           host(
-            SketchStat(
+            const SketchStat(
               label: Text('Revenue'),
               value: Text(r'$12,400'),
               change: '12%',
               trend: RawStatTrend.up,
               note: Text('vs last month'),
               footnote: 'Updated 5 min ago',
-              history: const [3, 5, 4, 8],
+              history: [3, 5, 4, 8],
               historySummary: 'rising for 4 weeks',
             ),
           ),
@@ -79,7 +77,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         host(
-          Column(
+          const Column(
             children: [
               SketchStat(
                 label: Text('Visits'),
@@ -150,7 +148,7 @@ void main() {
       await tester.pumpWidget(
         host(
           width: 420,
-          Row(
+          const Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
@@ -162,7 +160,7 @@ void main() {
                   value: Text('1,204'),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: SketchStat(label: Text('Churn'), value: Text('2%')),
               ),
@@ -185,7 +183,7 @@ void main() {
       await tester.pumpWidget(
         host(
           direction: TextDirection.rtl,
-          SketchStat(
+          const SketchStat(
             label: Text('Revenue'),
             value: Text('12,400'),
             change: '12%',
@@ -216,14 +214,14 @@ void main() {
             brightness: b,
             scale: 2,
             width: 320,
-            SketchStat(
+            const SketchStat(
               label: Text('Revenue this month'),
               value: Text(r'$12,400'),
               change: '12%',
               trend: RawStatTrend.up,
               note: Text('vs last month'),
               footnote: 'Updated 5 min ago',
-              history: const [3, 5, 4, 8],
+              history: [3, 5, 4, 8],
             ),
           ),
         );
@@ -240,7 +238,7 @@ void main() {
               context: context,
               locale: const Locale('de'),
               delegates: const [RawWidgetsLocalizations.delegate],
-              child: SketchStat(
+              child: const SketchStat(
                 label: Text('Umsatz'),
                 value: Text('4,2k'),
                 change: '12 %',
@@ -330,7 +328,7 @@ void main() {
           find.bySemanticsLabel(RegExp('See you at six')),
         );
         final action = node.getSemanticsData().customSemanticsActionIds!.single;
-        tester.binding.pipelineOwner.semanticsOwner!.performAction(
+        node.owner!.performAction(
           node.id,
           SemanticsAction.customAction,
           action,
@@ -392,7 +390,7 @@ void main() {
         await tester.pumpWidget(
           host(
             direction: direction,
-            Column(
+            const Column(
               children: [
                 SketchMessageBubble(text: 'Hi', sender: 'Ana'),
                 SketchMessageBubble(text: 'Hello', outgoing: true),
@@ -451,23 +449,23 @@ void main() {
       ) async {
         await tester.pumpWidget(
           host(
-            Row(
+            const Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
                   child: SketchStat(
-                    label: const Text('Revenue'),
-                    value: const Text(r'$12,400'),
+                    label: Text('Revenue'),
+                    value: Text(r'$12,400'),
                     change: '12%',
                     trend: RawStatTrend.up,
                   ),
                 ),
-                const SizedBox(width: 16),
+                SizedBox(width: 16),
                 Expanded(
                   child: SketchStat(
-                    label: const Text('Revenue'),
-                    value: const Text(r'$1,234,567,890,123'),
+                    label: Text('Revenue'),
+                    value: Text(r'$1,234,567,890,123'),
                     change: '12%',
                     trend: RawStatTrend.up,
                   ),
