@@ -78,7 +78,7 @@ class Fluent2DateTimePicker extends StatefulWidget {
   /// What a screen reader calls the field; null: its form field's label.
   final String? semanticLabel;
 
-  /// The input's appearance, as [Fluent2Input]'s.
+  /// The input's appearance, as [Fluent2TextField]'s.
   final Fluent2InputAppearance appearance;
 
   /// Whether the value is wrong, drawn as the input's error.
