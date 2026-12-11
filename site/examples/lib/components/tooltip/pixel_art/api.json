@@ -1,0 +1,8 @@
+{
+  "widget": "PixelTooltip",
+  "parameters": {
+    "message": "Its text; a screen reader hears it with what it names.",
+    "child": "What it names.",
+    "richMessage": "What the plate shows instead of `message`: a `Text.rich`, say."
+  }
+}

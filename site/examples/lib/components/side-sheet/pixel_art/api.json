@@ -1,0 +1,10 @@
+{
+  "widget": "showPixelSideSheet",
+  "parameters": {
+    "title": "Heading at the top of the panel, beside its close key.",
+    "builder": "Builds the content inside the sheet.",
+    "footer": "Keys along the panel's foot, the main one last.",
+    "width": "Requested width of the open panel, in art pixels.",
+    "edge": "Places the panel at the reading start or end (`PixelSheetEdge`)."
+  }
+}

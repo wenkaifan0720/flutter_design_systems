@@ -1,0 +1,11 @@
+{
+  "widget": "PixelScatterChart",
+  "parameters": {
+    "series": "The series (PixelScatterSeries), each a name and a list of (x, y) points.",
+    "semanticLabel": "What a screen reader calls the chart.",
+    "valueFormat": "Writes the y values with their unit (\" kg\").",
+    "height": "The chart's height, in art pixels.",
+    "interaction": "What a tap or a drag does; tapOnly leaves drags to a list that scrolls.",
+    "onActivePointChanged": "Called with the point picked, or null."
+  }
+}

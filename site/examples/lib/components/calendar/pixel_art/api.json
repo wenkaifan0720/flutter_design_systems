@@ -1,0 +1,11 @@
+{
+  "widget": "PixelCalendar",
+  "parameters": {
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "selectedDate": "The chosen day.",
+    "onDateChanged": "Called with the day chosen; null turns it off.",
+    "currentDate": "Today; the clock's when null.",
+    "selectableDayPredicate": "Whether a day may be chosen; every day between the bounds when null."
+  }
+}

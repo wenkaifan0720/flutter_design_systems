@@ -1712,6 +1712,111 @@
       "moonstone": "neumorphic_presets.dart#moonstoneStyle"
     }
   },
+  "pixel_art": {
+    "name": "Pixel",
+    "package": "pixel_art_ui",
+    "swatch": "#4660e6",
+    "fontLoader": "pixelLoadFonts",
+    "theme": "PixelThemeData",
+    "sheetOnBar": true,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "quiet": "Quiet",
+      "plain": "Plain"
+    },
+    "paletteOptions": [
+      {
+        "id": "twilight",
+        "name": "Twilight",
+        "day": [
+          "#4660e6",
+          "#fbf6e8",
+          "#efe6cf"
+        ],
+        "night": [
+          "#ffcc3d",
+          "#262f78",
+          "#0e1030"
+        ]
+      },
+      {
+        "id": "meadow",
+        "name": "Meadow",
+        "day": [
+          "#2f8a4c",
+          "#f8fbee",
+          "#e9f0d8"
+        ],
+        "night": [
+          "#8ed66a",
+          "#1f3b29",
+          "#0e1d14"
+        ]
+      },
+      {
+        "id": "ember",
+        "name": "Ember",
+        "day": [
+          "#c2462a",
+          "#fff5e8",
+          "#f3e4cf"
+        ],
+        "night": [
+          "#ff9a4a",
+          "#3a2520",
+          "#1c1210"
+        ]
+      },
+      {
+        "id": "dusk",
+        "name": "Dusk",
+        "day": [
+          "#6e48c0",
+          "#faf7ff",
+          "#eae3f4"
+        ],
+        "night": [
+          "#c6a4ff",
+          "#2d2350",
+          "#140f28"
+        ]
+      },
+      {
+        "id": "lagoon",
+        "name": "Lagoon",
+        "day": [
+          "#16808c",
+          "#f4fbfa",
+          "#ddefee"
+        ],
+        "night": [
+          "#5ed3cc",
+          "#163843",
+          "#0a1b21"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#465570",
+          "#f8f9fa",
+          "#e6e8ec"
+        ],
+        "night": [
+          "#c3cde0",
+          "#2a2f38",
+          "#121418"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {
+      "quiet": "pixel_presets.dart",
+      "plain": "pixel_presets.dart"
+    }
+  },
   "retro_desktop": {
     "name": "Retro Desktop",
     "package": "retro_desktop_ui",

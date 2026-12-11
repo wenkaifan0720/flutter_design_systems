@@ -1,0 +1,8 @@
+{
+  "widget": "PixelRefreshIndicator",
+  "parameters": {
+    "onRefresh": "Refreshes; the pips step until it completes.",
+    "child": "The scroll view.",
+    "refreshLabel": "What a screen reader calls the refresh action."
+  }
+}

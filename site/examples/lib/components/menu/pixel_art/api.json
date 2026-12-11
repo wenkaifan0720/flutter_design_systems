@@ -1,0 +1,10 @@
+{
+  "widget": "PixelMenu",
+  "parameters": {
+    "builder": "Draws the key that opens it; the key calls the anchor's `toggle`.",
+    "entries": "The rows, `PixelMenuEntry`s: a label and what a press runs (with none, the row is off), with a shortcut, a leading glyph, a check or the danger colour; `PixelMenuEntry.divider()` between groups.",
+    "semanticLabel": "What a screen reader calls the menu.",
+    "style": "Overrides for the window and its rows, over the theme's `menuStyle`."
+  },
+  "keyboardNote": "Arrow to Date and press Enter to choose it."
+}

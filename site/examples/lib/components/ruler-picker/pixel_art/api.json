@@ -1,0 +1,12 @@
+{
+  "widget": "PixelRulerPicker",
+  "parameters": {
+    "value": "The weight: 68.",
+    "onChanged": "Called as the scale moves, with each step it reaches; null turns it off.",
+    "min, max": "The scale's ends: 30 and 150 kg.",
+    "step": "The step between ticks: 1 kg.",
+    "majorEvery": "How many steps between numbered ticks: 10.",
+    "format": "How the value is written over the scale and under its numbered ticks: '68 kg'.",
+    "semanticLabel": "Its name, for a screen reader: Weight."
+  }
+}

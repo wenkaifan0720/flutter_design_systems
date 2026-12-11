@@ -1,0 +1,10 @@
+{
+  "widget": "PixelMedia",
+  "parameters": {
+    "semanticLabel": "What the picture shows, for a screen reader.",
+    "aspectRatio": "Its width over its height.",
+    "child": "The picture; the placeholder shows when there is none.",
+    "caption": "A line under the picture.",
+    "placeholderIcon": "The glyph on the placeholder."
+  }
+}

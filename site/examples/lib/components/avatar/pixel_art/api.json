@@ -1,0 +1,11 @@
+{
+  "widget": "PixelAvatar",
+  "parameters": {
+    "initials": "The person's initials, printed on the tile.",
+    "child": "A picture in place of the initials.",
+    "semanticLabel": "The person's name, for a screen reader.",
+    "size": "Its side, in art pixels.",
+    "tone": "Which of the look's tile colours it takes.",
+    "style": "Overrides, over PixelThemeData.avatarStyle: backgroundColor the tile, foregroundColor the initials."
+  }
+}

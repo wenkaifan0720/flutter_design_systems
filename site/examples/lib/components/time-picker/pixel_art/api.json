@@ -1,0 +1,11 @@
+{
+  "widget": "PixelTimeField",
+  "parameters": {
+    "value": "The time; null is empty.",
+    "onChanged": "Called with the new time; null turns it off.",
+    "labelText": "What it asks for, over it.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it, in place of the help.",
+    "alwaysUse24HourFormat": "Whether the clock runs to 24; as the platform says when null."
+  }
+}

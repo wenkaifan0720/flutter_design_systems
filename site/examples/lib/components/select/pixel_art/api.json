@@ -1,0 +1,10 @@
+{
+  "widget": "PixelSelect",
+  "parameters": {
+    "labelText": "The words over the well.",
+    "items": "The choices.",
+    "value": "The chosen value; null shows hintText.",
+    "onChanged": "Called with a new choice; null turns the select off.",
+    "hintText": "The words in the well when nothing is chosen."
+  }
+}

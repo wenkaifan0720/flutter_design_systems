@@ -1,0 +1,13 @@
+{
+  "widget": "PixelListTile",
+  "parameters": {
+    "title": "The row's text.",
+    "subtitle": "A supporting line.",
+    "leading": "A glyph at its start.",
+    "trailing": "A control or a value at its end (a switch, a count, a time).",
+    "onTap": "Called when the row is pressed; null for a row that is only read.",
+    "selected": "Whether the row is the chosen one (the note open beside the list).",
+    "enabled": "Whether the row is on.",
+    "style": "Overrides, over PixelThemeData.listTileStyle."
+  }
+}

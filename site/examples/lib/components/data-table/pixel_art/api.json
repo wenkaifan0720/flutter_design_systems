@@ -1,0 +1,10 @@
+{
+  "widget": "PixelDataTable",
+  "parameters": {
+    "controller": "The columns, rows, sort and selection.",
+    "cellBuilder": "Builds a cell.",
+    "selectable": "Whether rows can be chosen.",
+    "onActivate": "Opens a row.",
+    "style": "Overrides, over PixelThemeData.dataTableStyle."
+  }
+}

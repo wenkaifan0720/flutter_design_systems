@@ -1,0 +1,10 @@
+{
+  "widget": "PixelPopover",
+  "parameters": {
+    "builder": "Draws the key that opens it.",
+    "content": "What it holds; `close` puts it away.",
+    "semanticLabel": "Its name, for a screen reader.",
+    "width": "Its width, in art pixels; a narrow screen takes it in.",
+    "style": "Overrides for the window, over the theme's `popoverStyle`."
+  }
+}

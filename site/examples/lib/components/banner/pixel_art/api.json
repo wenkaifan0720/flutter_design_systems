@@ -1,0 +1,11 @@
+{
+  "widget": "PixelBanner",
+  "parameters": {
+    "title": "Its headline.",
+    "message": "The text under it.",
+    "tone": "What kind of news it is: info, success, warning or danger.",
+    "icon": "A glyph in place of the tone's own.",
+    "actions": "Keys under the message.",
+    "onDismiss": "Shows a close key and is called on its press."
+  }
+}

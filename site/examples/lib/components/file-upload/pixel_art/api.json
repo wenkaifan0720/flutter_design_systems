@@ -1,0 +1,11 @@
+{
+  "widget": "PixelFileUpload",
+  "parameters": {
+    "labelText": "The words over it.",
+    "buttonLabel": "The box's words: what the app's chooser does.",
+    "onPressed": "Opens the app's file chooser; null turns the box off.",
+    "files": "The files chosen, by name, each in a well under the box.",
+    "onRemoved": "Called with the index of a file to take away; null shows no keys.",
+    "message": "What to attach, and how big, over the box."
+  }
+}

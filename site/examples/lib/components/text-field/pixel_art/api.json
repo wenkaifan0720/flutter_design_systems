@@ -1,0 +1,7 @@
+{
+  "widget": "PixelTextField",
+  "parameters": {
+    "labelText": "The words over the well.",
+    "onChanged": "Called as the text changes."
+  }
+}

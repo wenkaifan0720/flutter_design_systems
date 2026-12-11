@@ -1,0 +1,9 @@
+{
+  "widget": "PixelPagination",
+  "parameters": {
+    "pageCount": "How many pages.",
+    "page": "The current page, from 0.",
+    "onPageChanged": "Called with the page to go to; null turns it off.",
+    "semanticLabel": "The row's name, for a screen reader."
+  }
+}

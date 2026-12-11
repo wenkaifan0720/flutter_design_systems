@@ -1,0 +1,11 @@
+{
+  "widget": "PixelCheckbox",
+  "parameters": {
+    "semanticLabel": "What it checks, for a screen reader.",
+    "value": "Checked, unchecked, or (with tristate) null for mixed.",
+    "onChanged": "Called with the next value; null turns the checkbox off.",
+    "tristate": "Whether a press passes through mixed.",
+    "isError": "Whether it is in error: its edge, or its key, turns the danger colour.",
+    "label": "Its words beside the box; the row is then the target, and the words its name."
+  }
+}

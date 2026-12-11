@@ -1,0 +1,14 @@
+## 0.1.0
+
+- First release: Pixel, controls drawn as pixel art on one grid snapped to the device's pixels, at every density.
+- `PixelApp` on `WidgetsApp`, `PixelTheme` with Pixel's palette by day and by night, `PixelEffects` (full, quiet,
+  plain) and a text ladder in pixel faces that follows the reader's text size in whole pixels.
+- Pixel text, editable and not, set in device pixels: the caret, selection, an input method's composing range, copy
+  and paste and right to left as Flutter's own; type too large for a glyph atlas is set smaller and shown in whole
+  blocks. `PixelText(fit: true)` keeps a figure to one line by stepping down whole pixels.
+- Buttons, a text field, checkbox, radio, switch, chip, slider, select, tabs, card, list row, avatar, divider, dialog,
+  toast, progress bar and spinner, on ui_core's behaviours; focus drawn as corner brackets; Reduce Motion lands every
+  step at once.
+- Pixel Art 10 and 12 (from Fusion Pixel) for Latin, Greek, Cyrillic and Vietnamese, and Pixel Art Unifont 10 and 12
+  (from GNU Unifont) for combining marks, Hebrew, Arabic and Thai, on the same grid; Pixelarticons' icons as 12 x 12
+  bitmaps.

@@ -1,0 +1,49 @@
+name: pixel_art_ui
+description: >-
+  Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels, dithered light, pixel fonts and icons, in its palette or yours.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/pixel_art/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/pixel_art_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - pixel-art
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.5.0-dev.13
+
+dev_dependencies:
+  cupertino_ui: ^1.0.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  material_ui: ^1.9.0
+  ui_core_test: ^2.2.0
+
+flutter:
+  fonts:
+    - family: Pixel Art 10
+      fonts:
+        - asset: assets/fonts/PixelArt10.ttf
+    - family: Pixel Art 12
+      fonts:
+        - asset: assets/fonts/PixelArt12.ttf
+    - family: Pixel Art Unifont 10
+      fonts:
+        - asset: assets/fonts/PixelArtUnifont10.ttf
+    - family: Pixel Art Unifont 12
+      fonts:
+        - asset: assets/fonts/PixelArtUnifont12.ttf

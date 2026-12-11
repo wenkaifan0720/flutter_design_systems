@@ -1,0 +1,10 @@
+{
+  "widget": "PixelWheelPicker",
+  "parameters": {
+    "columns": "The columns for a selection.",
+    "selection": "The row chosen in each column.",
+    "onChanged": "Called with the whole selection; null turns it off.",
+    "semanticLabel": "Its name, for a screen reader.",
+    "visibleItemCount": "How many rows show."
+  }
+}

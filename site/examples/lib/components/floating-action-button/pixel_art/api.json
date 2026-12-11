@@ -1,0 +1,3 @@
+{
+  "gap": "Pixel floats nothing over its page: like a game screen, every key stands on the grid, and a screen's one main action is the fill-colour key (PixelButton.primary) in its top bar, at its foot or at the head of the rail (PixelScaffold.action)."
+}

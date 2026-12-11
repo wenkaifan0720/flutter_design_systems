@@ -1,0 +1,11 @@
+{
+  "widget": "PixelNumberField",
+  "parameters": {
+    "semanticLabel": "Its name, for a screen reader, when there is no labelText.",
+    "min": "The least it may be.",
+    "max": "The most it may be.",
+    "value": "The number; null when empty.",
+    "onChanged": "Called with the new number, or null when cleared; null turns the field off.",
+    "step": "What the minus and plus keys move it by."
+  }
+}

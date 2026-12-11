@@ -1,0 +1,12 @@
+{
+  "widget": "PixelDateRangePicker",
+  "parameters": {
+    "value": "The days chosen; null shows hintText.",
+    "onChanged": "Called with a whole span, or null when it is cleared; null turns the field off.",
+    "firstDate": "The first day that can be chosen.",
+    "lastDate": "The last.",
+    "labelText": "What it asks for, over it.",
+    "currentDate": "Today; the clock's when null.",
+    "clearable": "Whether a Clear key stands under the calendar while a span is chosen."
+  }
+}

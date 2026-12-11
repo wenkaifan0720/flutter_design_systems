@@ -1,0 +1,8 @@
+{
+  "widget": "PixelButtonGroup",
+  "parameters": {
+    "semanticLabel": "The cluster's name, for a screen reader.",
+    "items": "The keys, joined edge to edge.",
+    "iconsOnly": "Shows each key's glyph alone; its label is still read out."
+  }
+}

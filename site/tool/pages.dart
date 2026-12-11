@@ -85,8 +85,16 @@ String external(String href, String text) =>
 Iterable<MapEntry<String, Json>> looksIn({required bool reference}) =>
     looks.entries.where((e) => isReference(e.key) == reference);
 
-String numberWord(int n) => 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty'
-    .split(' ')[n];
+/// [n], below a hundred, in words that start a sentence: Nine, Twenty-one.
+String numberWord(int n) {
+  const ones =
+      'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen '
+      'Seventeen Eighteen Nineteen';
+  const tens = 'Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety';
+  if (n < 20) return ones.split(' ')[n];
+  final ten = tens.split(' ')[n ~/ 10 - 2];
+  return n % 10 == 0 ? ten : '$ten-${ones.split(' ')[n % 10].toLowerCase()}';
+}
 
 void pageFile(
   String file, {

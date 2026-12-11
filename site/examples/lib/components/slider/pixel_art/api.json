@@ -1,0 +1,12 @@
+{
+  "widget": "PixelSlider",
+  "parameters": {
+    "value": "Where the thumb is.",
+    "min": "The least value.",
+    "max": "The most.",
+    "divisions": "How many steps; smooth when null.",
+    "label": "The value's words, in a small window over the held thumb.",
+    "semanticLabel": "Its name, for a screen reader.",
+    "onChanged": "Called as it moves; null turns the slider off."
+  }
+}

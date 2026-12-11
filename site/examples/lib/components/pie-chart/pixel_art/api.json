@@ -1,0 +1,12 @@
+{
+  "widget": "PixelDonutChart",
+  "parameters": {
+    "slices": "The shares: a label and a value each.",
+    "semanticLabel": "What it shows, for a screen reader.",
+    "size": "The ring's size, in art pixels.",
+    "centerLabel": "A word under the total in the ring.",
+    "legend": "Whether the shares are named under the ring.",
+    "valueFormat": "Writes the values with their unit."
+  },
+  "keyboardNote": "Read each category’s amount in the legend under the ring."
+}
