@@ -1,5 +1,12 @@
 ## 5.2.0
 
+- In dark mode the brass main key is inlaid flush: a flat polished field level with the lacquer inside the frames'
+  brass hairline, in place of a raised plate with a lit top and a shaded foot. New `LacquerPlate.flush`.
+- Inside a frame the ornament steps down: a `LacquerCard` in a card, a dialog or a sheet takes the quiet frame, and a
+  button there keeps its border and filet and leaves the corner hardware to the frame. New `LacquerGroundScope` and
+  `LacquerGround` say what the parts under them stand on; the card, the dialog and the sheet set it, and an app's own
+  frame can. With no scope a part is on the page, as before.
+- In light mode a menu's and a suggestion list's shadow lies closer to the page (blur 10, 4 down; was 18 and 8).
 - New `LacquerAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
   Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
   `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.

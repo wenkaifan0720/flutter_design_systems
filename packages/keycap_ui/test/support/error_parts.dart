@@ -95,22 +95,6 @@ bool _shows((Uint8List, int) rest, (Uint8List, int) now, Rect box) {
   return s >= 0.3 || (a >= 15 && most >= 10);
 }
 
-int _near((Uint8List, int) shot, Rect box, List<Color> inks) {
-  int level(double c) => (c * 255).round();
-  var count = 0;
-  for (final ink in inks) {
-    final (r, g, b) = (level(ink.r), level(ink.g), level(ink.b));
-    for (final i in _at(shot, box)) {
-      if ((shot.$1[i] - r).abs() <= 40 &&
-          (shot.$1[i + 1] - g).abs() <= 40 &&
-          (shot.$1[i + 2] - b).abs() <= 40) {
-        count++;
-      }
-    }
-  }
-  return count;
-}
-
 int _invalid(WidgetTester tester) {
   var count = 0;
   bool visit(SemanticsNode node) {
@@ -129,13 +113,19 @@ int _invalid(WidgetTester tester) {
   return count;
 }
 
-List<Color> _danger(BuildContext context) => [
-  KeycapTheme.of(context).colors.dangerText,
-];
+// Where a part says its error: the whole field (its message, icon and lamp
+// with it) when it stands in one, else the part itself.
+Finder _whole(ErrorCase c) {
+  final field = find.ancestor(
+    of: c.part.first,
+    matching: find.byType(KeycapField),
+  );
+  return field.evaluate().isEmpty ? c.part.first : field.first;
+}
 
-/// A case: [make] builds the part, in error or not; [control] finds where
-/// its error is drawn (the control, not the message under it); [part] what
-/// Tab must reach.
+/// A case: [make] builds the part, in error or not; [control] finds the
+/// control (a key in error is in danger-tinted plastic; a well stays a well
+/// and its message, icon and lamp say it); [part] what Tab must reach.
 typedef ErrorCase = ({
   Widget Function(bool wrong) make,
   Finder control,
@@ -143,9 +133,9 @@ typedef ErrorCase = ({
 });
 
 /// For each case, by day and night, left to right and right to left: nothing
-/// heard as invalid at rest; in error the control changes as the state audit
+/// heard as invalid at rest; in error the part changes as the state audit
 /// reads a state and is heard as invalid; Tab reaches the part and the error
-/// colour stays drawn round it while focused.
+/// still shows while it is focused. No ring or rim is drawn for either.
 void errorCases(Map<String, ErrorCase> cases) {
   for (final MapEntry(key: name, value: c) in cases.entries) {
     for (final brightness in Brightness.values) {
@@ -167,11 +157,12 @@ void errorCases(Map<String, ErrorCase> cases) {
           );
           await tester.pumpWidget(_host(c.make(true), brightness, direction));
           await _settle(tester);
-          final box = _box(tester, c.control.first);
+          expect(c.control, findsWidgets);
+          final box = _box(tester, _whole(c), 6);
           expect(
             _shows(rest, await _pixels(tester), box),
             isTrue,
-            reason: 'the error drawn on the control',
+            reason: 'the error drawn on the part',
           );
           expect(
             _invalid(tester),
@@ -189,14 +180,15 @@ void errorCases(Map<String, ErrorCase> cases) {
             findsOneWidget,
             reason: 'Tab reached the part',
           );
+          // Focused in error against focused at rest: the error still shows.
+          final wrong = await _pixels(tester);
+          final wrongBox = _box(tester, _whole(c), 6);
+          await tester.pumpWidget(_host(c.make(false), brightness, direction));
+          await _settle(tester);
           expect(
-            _near(
-              await _pixels(tester),
-              _box(tester, c.control.first, 6),
-              _danger(tester.element(c.control.first)),
-            ),
-            greaterThan(0),
-            reason: 'focused, the error colour stays drawn',
+            _shows(await _pixels(tester), wrong, wrongBox),
+            isTrue,
+            reason: 'focused, the error still shows',
           );
           semantics.dispose();
         });

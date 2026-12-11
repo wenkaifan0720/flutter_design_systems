@@ -1,12 +1,13 @@
-// Keyboard focus lights the light each Studio part already has, inside its
-// own housing: a key's legend or lamp, a fader's index slit, a tab's light,
-// a field's or a display's inner lip. The lit pixels stay within the part, by
-// day and by night. A part whose lamp is already lit lights its edge all the
-// way round when focused (by day a latched key's lit rim glows at full
-// strength), and so does a key whose legend is already lit red. A chip lights
-// its rim, selected or not, and leaves its lamp to mean selected. A text field
-// lights its edge however it took the focus, and a menu command sinks only
-// while a press is held.
+// Keyboard focus in Studio is light, with no line: it spills softly from the
+// gap round a key, glows from inside a recess (a field, a display, a slot)
+// and pools behind a legend that has no key of its own; a key's legend or
+// lamp, a fader's index slit and a tab's light come on as before. The light
+// stays close to the part (within [_spill] of it), by day and by night. A
+// part whose lamp is already lit is lit all the way round when focused, and
+// so is a key whose legend is already lit red. A chip is lit round its key,
+// selected or not, and leaves its lamp to mean selected. A text field glows
+// however it took the focus, and a menu command sinks only while a press is
+// held.
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -18,6 +19,10 @@ import 'package:studio_ui/studio_parts.dart';
 import 'support/plain_page.dart';
 
 final _frame = GlobalKey();
+
+// How far a part's focus light may reach past it: the spill from the gap
+// round a key and its blur.
+const double _spill = 12;
 
 Future<void> _show(
   WidgetTester tester,
@@ -101,8 +106,8 @@ Map<Element, StudioDecoration> _faces() => {
     },
 };
 
-// How many of 24 sectors round [edge]'s centre hold a pixel of its rim (the
-// band 4 points inside its edge) that reads at 1.5:1 or more between [before]
+// How many of 24 sectors round [edge]'s centre hold a pixel by its edge (the
+// band 6 points either side of it) that reads at 1.5:1 or more between [before]
 // and [after]: 24 when the light runs all the way round.
 int _litSectors(
   Uint8List before,
@@ -113,13 +118,15 @@ int _litSectors(
 }) {
   // The band along the part's own outline, its corners rounded as the part's
   // are: a round key's edge is a circle.
+  // The light is either side of the edge: spilling from the gap outside a
+  // key, glowing inside a recess.
   final outer = RRect.fromRectAndRadius(
-    edge.inflate(1),
-    Radius.circular(radius + 1),
+    edge.inflate(6),
+    Radius.circular(radius + 6),
   );
   final inner = RRect.fromRectAndRadius(
-    edge.deflate(4),
-    Radius.circular(math.max(0, radius - 4)),
+    edge.deflate(6),
+    Radius.circular(math.max(0, radius - 6)),
   );
   final sectors = <int>{};
   for (var i = 0; i + 3 < before.length; i += 4) {
@@ -231,14 +238,14 @@ void _expectLight(
         origin +
         Offset(((i ~/ 4) % width + 0.5) / 2, ((i ~/ 4) ~/ width + 0.5) / 2);
     if (exclude?.contains(point) ?? false) continue;
-    if (bounds.any((rect) => rect.inflate(0.5).contains(point))) {
+    if (bounds.any((rect) => rect.inflate(_spill).contains(point))) {
       lit++;
     } else {
       outside++;
     }
   }
   expect(lit, greaterThan(0), reason: 'The fitted light remained dark');
-  expect(outside, 0, reason: 'The light escaped its housing');
+  expect(outside, 0, reason: 'The light reached far from its part');
 }
 
 void main() {
@@ -348,24 +355,21 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pumpAndSettle();
           final (after, _) = await _pixels(tester);
-          _expectLight(
-            before,
-            after,
-            _focusBounds(tester, part, name),
-            tester.getTopLeft(find.byKey(_frame)),
-          );
+          _expectLight(before, after, [
+            ..._focusBounds(tester, part, name),
+            // The spill round the part itself.
+            tester.getRect(find.byWidget(part)),
+          ], tester.getTopLeft(find.byKey(_frame)));
         },
       );
     }
   }
 
-  // A part whose lamp is already lit cannot show focus by brightening it.
-  // By day a latched key or chosen place is backlit, its rim glowing amber
-  // where its focus light would fall, so a focused one's rim glows at full
-  // strength; a chosen radio or chip, and an on switch's cap, light their
-  // rim the same way, by day and by night. All the way round, some of the
-  // edge's pixels read at 1.5:1 or more against the same pixels at rest, and
-  // nothing changes outside the part.
+  // A part whose lamp is already lit cannot show focus by brightening it:
+  // light spills from the gap round it (a latched key, a chosen place, a
+  // chosen radio or chip, an on switch's cap), by day and by night. All the
+  // way round, some of the pixels by its edge read at 1.5:1 or more against
+  // the same pixels at rest, and nothing changes far from the part.
   final lit = <String, Widget>{
     'latched key in a bank': StudioSegmentedButton<int>(
       segments: const [
@@ -524,8 +528,15 @@ void main() {
         final within = _sunk(whole).shift(-origin);
         expect(
           _litSectors(before, after, width, outline, radius: radius),
-          24,
-          reason: 'The edge did not light all the way round',
+          // A capless key is lit from behind its legend, a pool with no
+          // edge; a switch's cap stands against the end of its slot, where
+          // there is no gap for light.
+          switch (name) {
+            'destructive capless key' => greaterThanOrEqualTo(12),
+            'switch, on' => greaterThanOrEqualTo(18),
+            _ => 24,
+          },
+          reason: 'The part did not light all the way round',
         );
         var outside = 0;
         for (var i = 0; i + 3 < before.length; i += 4) {
@@ -537,9 +548,9 @@ void main() {
               (before[i] - after[i]).abs() >= 4 ||
               (before[i + 1] - after[i + 1]).abs() >= 4 ||
               (before[i + 2] - after[i + 2]).abs() >= 4;
-          if (moved && !within.inflate(1).contains(at)) outside++;
+          if (moved && !within.inflate(_spill).contains(at)) outside++;
         }
-        expect(outside, 0, reason: 'The light escaped the part');
+        expect(outside, 0, reason: 'The light reached far from the part');
       });
     }
   }
@@ -660,7 +671,8 @@ void main() {
         after,
         [rect],
         tester.getTopLeft(find.byKey(_frame)),
-        exclude: rect.deflate(StudioMetrics.focusWidth + 2),
+        // The glow reaches in from the walls; the caret is in the middle.
+        exclude: rect.deflate(16),
       );
     });
   }

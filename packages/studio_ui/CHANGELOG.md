@@ -1,5 +1,18 @@
 ## 5.2.0
 
+- Keyboard focus is light, with no line: it spills softly from the gap round a key, glows from inside a recess (a
+  field, a pane, a slot) and pools behind a legend that has no key of its own (a link, a disclosure's head, a text
+  key). A page dot and a colour thumb light themselves. Before, a 1.5 px amber line ran round the part.
+- Under a pointer a plain key's legend lifts and nothing is drawn round it; a lit or destructive key shows a faint
+  spill. `studioPointerLight` is 0.4 (was 0.5).
+- An error no longer draws a red rim. A field, a select, a date field, a code field and a stepper glow red from
+  inside their recess, with the red lamp by the message; a checkbox or a radio in error is warmed by the danger
+  light. New `StudioDecoration.recessGlow` is that light.
+- A key on a `StudioPanel`, a dialog or a sheet sits in a socket milled into the plate, as a bank's keys do. New
+  `StudioGroundScope` and `StudioGround` say what the parts under them stand on; the panel, the display, the dialog
+  and the sheet set it, and an app's own plate can. With no scope a part is on the chassis, as before.
+  `AnimatedStudioSurface` takes `seated` (false).
+- `StudioFocusLight` paints its light behind its child.
 - New `StudioAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
   Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
   `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.

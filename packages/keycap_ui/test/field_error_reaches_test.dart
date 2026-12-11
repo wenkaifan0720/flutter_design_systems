@@ -1,6 +1,6 @@
 // A KeycapField in error passes it to the part inside it (S2 of the round-2
-// state audit): the key's or well's edge in the danger text colour, its focus
-// ring too, heard as invalid.
+// state audit): a key in danger-tinted plastic, a well with its message, icon
+// and lamp, heard as invalid. No rim or ring is drawn.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_parts.dart';
 

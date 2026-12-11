@@ -633,6 +633,11 @@ void paintStudioDecoration(
   TextDirection? textDirection,
 }) => _paintFace(canvas, rect, decoration, light, ratio, false, textDirection);
 
+Color _deepened(Color light) {
+  final hsl = HSLColor.fromColor(light);
+  return hsl.withLightness(hsl.lightness * 0.6).toColor();
+}
+
 /// What a part stands on ([StudioGroundScope]).
 enum StudioGround {
   /// The chassis: the page itself. The default.
@@ -833,7 +838,7 @@ void _paintFace(
   if (seat && whole && !recess) _paintSocket(canvas, rest, light);
   // The keyboard's light spills from the gap round a key, under it.
   if (whole && !recess && face.focus.a > 0) {
-    _gapLight(canvas, rest, _focusColor(face.focus, light));
+    _gapLight(canvas, rest, _focusColor(face.focus, light), face.focus);
   }
   final layered = face.presence < 1;
   if (whole) {
@@ -850,7 +855,7 @@ void _paintFace(
     _paintRim(canvas, body, face.edge, light.stroke);
     // With no body of its own, the keyboard's light is behind its legend.
     if (face.focus.a > 0) {
-      _backLight(canvas, body, _focusColor(face.focus, light));
+      _backLight(canvas, body, face.focus);
     }
   }
   if (recess && whole) {
@@ -898,9 +903,11 @@ void _paintSocket(Canvas canvas, _Outline rest, StudioLight light) {
   );
 }
 
-// Light spilling from the gap round a key: brightest in the seam, falling
-// off softly on what the key stands in. Drawn under the key.
-void _gapLight(Canvas canvas, _Outline rest, Color color) {
+// Light spilling from the gap round a key: the seam itself lit in [seam]
+// (the theme's focus colour, which reads on the metal by day and by night),
+// and [color] falling off softly on what the key stands in. Drawn under the
+// key.
+void _gapLight(Canvas canvas, _Outline rest, Color color, Color seam) {
   rest
       .inflate(2.5)
       .draw(
@@ -910,12 +917,12 @@ void _gapLight(Canvas canvas, _Outline rest, Color color) {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
       );
   rest
-      .inflate(0.8)
+      .inflate(1.6)
       .draw(
         canvas,
         Paint()
-          ..color = color
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+          ..color = seam
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.1),
       );
 }
 
@@ -946,12 +953,12 @@ void _backLight(Canvas canvas, _Outline body, Color color) {
   canvas.save();
   body.clip(canvas);
   body
-      .deflate(math.min(4, body.height * 0.2))
+      .deflate(1)
       .draw(
         canvas,
         Paint()
-          ..color = color.withValues(alpha: color.a * 0.36)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+          ..color = color.withValues(alpha: color.a * 0.5)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
   canvas.restore();
 }
@@ -972,7 +979,7 @@ void paintStudioFocusLight(
   if (inside) {
     _recessLight(canvas, shape, lit, reach: 6);
   } else {
-    _gapLight(canvas, shape, lit);
+    _gapLight(canvas, shape, lit, focus);
   }
 }
 
@@ -1581,6 +1588,9 @@ extension StudioBacklight on StudioDecoration {
       fillLow: Color.lerp(c.key, c.indicator, 0.14),
       edge: c.indicator.withValues(alpha: 0.75),
       glow: c.indicator.withValues(alpha: 0.4),
+      // Its own glow is amber already: the keyboard's light is deepened to
+      // read in the seam round it.
+      focus: focused ? _deepened(c.focusRing) : null,
     );
   }
 }

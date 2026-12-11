@@ -410,11 +410,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
                         child: Padding(
                           padding: const EdgeInsets.all(StudioSpacing.hair),
                           child: StudioFocusLight(
-                            edge: focused
-                                ? c.focusRing
-                                : day.enabled
-                                ? studioEdgeLight(c, states)
-                                : c.focusRing.withValues(alpha: 0),
+                            edge: c.focusRing.withValues(alpha: 0),
                             radius: theme.radiusSmall,
                             child: AnimatedStudioSurface(
                               style: layered,
@@ -432,6 +428,13 @@ class _StudioCalendarState extends State<StudioCalendar> {
                                 edge: c.indicator.withValues(
                                   alpha: lit && !night && !focused ? 0.75 : 0,
                                 ),
+                                // The keyboard's day glows from inside its recess; under a
+                                // pointer its legend is lit from behind.
+                                focus: focused
+                                    ? c.focusRing
+                                    : day.enabled
+                                    ? studioEdgeLight(c, states)
+                                    : c.focusRing.withValues(alpha: 0),
                                 presence: end || pressed || focused ? 1 : 0,
                               ),
                               child: Column(

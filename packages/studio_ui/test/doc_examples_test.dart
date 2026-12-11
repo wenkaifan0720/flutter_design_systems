@@ -593,6 +593,13 @@ final Map<String, DocExample> _examples = {
     ),
   ),
   // panel.dart
+  'StudioGroundScope': (context) {
+    void mark() {}
+    return StudioGroundScope(
+      ground: StudioGround.plate,
+      child: StudioButton(const Text('Mark'), onPressed: mark),
+    );
+  },
   'StudioPanel': (context) {
     void mark() {}
     return StudioPanel(

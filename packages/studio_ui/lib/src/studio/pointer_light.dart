@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'theme.dart';
 
 /// How bright a part's keyboard light stands under a pointer: a lamp warming up, well short of lit.
-const double studioPointerLight = 0.3;
+const double studioPointerLight = 0.4;
 
 /// A part's keyboard light in [states]: whole while the keyboard is on it, warming under a pointer, out otherwise. A
 /// part that can't be pressed stays dark, and so does one held down: a key pressed home is in shadow.

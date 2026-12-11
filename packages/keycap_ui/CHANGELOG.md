@@ -1,5 +1,16 @@
 ## 5.2.0
 
+- Keyboard focus is the backlight on every part, with no ring or border: light spills from under a key's foot, deepest
+  along its front; a well is lit the same way; a row, a cell or a day with no cap of its own is lit through the floor;
+  a link, a text key or a crumb is lit under its words. The light is the lighter of the colourway's focus and accent
+  colours, so it shows in light and dark mode.
+- An error no longer draws a red rim. A field's well stays a well: its message, its icon and a lamp glowing behind the
+  icon say it. A key in error (a select, a checkbox, a radio, a date field's key) is in danger-tinted plastic.
+- A key on a `KeycapCard`, a dialog or a sheet sits in a socket cut into it instead of standing on top of it. New
+  `KeycapGroundScope` and `KeycapGround` say what the parts under them stand on; `KeycapWell` and `KeycapPanel` set
+  it, and an app's own surface can. With no scope a part is on the plate, as before. `KeycapCap` and
+  `AnimatedKeycapCap` take `seated` (true); false keeps a cap that rides a track (a thumb) out of a socket.
+- `KeycapWell.borderColor` is now the light under the well's foot, not a line inside its rim.
 - New `KeycapAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
   Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
   `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.

@@ -1,5 +1,7 @@
 ## 5.2.0
 
+- A focused `LedgerCarousel` takes the accountant's double rule beneath its slide, as every other part does. Before, a
+  1.5 px frame ran round the slide.
 - New `LedgerAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
   Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
   `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
