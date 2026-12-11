@@ -50,21 +50,15 @@ class _WeekSummary extends StatelessWidget {
               children: tiles,
             )
           else
+            // Both tiles as tall as the taller: either can be, as the
+            // localized duration wraps when fallback fonts arrive or its
+            // figure shrinks to fit.
             Table(
-              defaultVerticalAlignment: TableCellVerticalAlignment.fill,
+              defaultVerticalAlignment:
+                  TableCellVerticalAlignment.intrinsicHeight,
               columnWidths: const {1: FixedColumnWidth(8)},
               children: [
-                TableRow(
-                  children: [
-                    tiles.first,
-                    const SizedBox(),
-                    // The localized duration can wrap as fallback fonts arrive.
-                    TableCell(
-                      verticalAlignment: TableCellVerticalAlignment.top,
-                      child: tiles.last,
-                    ),
-                  ],
-                ),
+                TableRow(children: [tiles.first, const SizedBox(), tiles.last]),
               ],
             ),
           _WeekPlot(words: words, daily: daily, narrow: room < 340),
