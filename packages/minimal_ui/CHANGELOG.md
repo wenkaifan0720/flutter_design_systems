@@ -31,11 +31,14 @@
 - New `MinimalGauge`: a reading on a hairline arc, the reading a thin arc of ink over it, the figure in the middle; colour only in the zones called worse. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do,
   and `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the scale). A
   screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
-- New `MinimalHeatmap.grid`: a grid of values as squares in four steps from the muted grey to the foreground (below zero, the same steps as outlines); the picked cell ringed, its value in a card. `MinimalHeatmap` itself (the contribution grid) is unchanged. A mouse shows the cell under it, a tap holds one, a finger
-  scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with
-  Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the
-  data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell.
-  Built on ui_core's `RawHeatmap`.
+- New `MinimalHeatmap.grid`: a grid of values as squares in four steps from the muted grey to the foreground (below
+  zero, the same steps as outlines); the picked cell ringed, its value in a card. `MinimalHeatmap` itself (the
+  contribution grid) keeps its API and is read the same way: a picked day says its weekday, week and level ("Mon, Week
+  3: Kept") in `MinimalLocalizationsEn`'s `heatmapWeek`, `heatmapWeeks` and `heatmapLevel`, which an app's translation
+  overrides. A mouse shows the cell under it, a tap holds one, a finger scrubs along a row; it is one Tab stop, the
+  arrows move a cell at a time, Home and End go to a row's ends (with Control or Command, the grid's) and Escape lets
+  go. A screen reader hears `semanticLabel` and a sentence about the data, or the picked cell, and Show data table
+  when `onShowTable` is given; `highlight` marks the app's own cell. Built on ui_core's `RawHeatmap`.
 - New `MinimalScatterChart`: points against two scales as 4 px dots on hairline rules, a second series a square, a triangle, a diamond rather than a colour; the picked one larger with hairline guides. Each series has its own mark as well as its own ink. A mouse
   shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a
   series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the

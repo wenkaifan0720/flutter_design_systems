@@ -281,7 +281,10 @@ class MinimalHeatmap extends StatelessWidget {
             t.caption,
             so.foregroundColor ?? t.caption.color ?? t.foreground,
           );
-    final say = MinimalLocalizations.of(context);
+    final say = switch (MinimalLocalizations.of(context)) {
+      final MinimalLocalizationsEn words => words,
+      _ => const MinimalLocalizationsEn(),
+    };
     final raw = RawWidgetsLocalizations.of(context);
     final columns = weeks ?? (levels.length / 7).ceil();
     final kept = levels.where((l) => l > 0).length;
