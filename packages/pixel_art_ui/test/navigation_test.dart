@@ -108,7 +108,7 @@ void main() {
       const names = {
         'en': ['Today', 'Tasks', 'Time', 'Settings'],
         'de': ['Heute', 'Aufgaben', 'Stunden', 'Optionen'],
-        'ar': ['اليوم', 'المهام', 'الوقت', 'خيارات'],
+        'ar': ['اليوم', 'المهام', 'الوقت', 'الضبط'],
       };
       const icons = [
         PixelIcons.home,
@@ -116,12 +116,17 @@ void main() {
         PixelIcons.clock,
         PixelIcons.settings,
       ];
-      for (final scale in [1.0, 2.0]) {
+      for (final (width, scale) in [
+        (390.0, 1.0),
+        (390.0, 2.0),
+        (375.0, 1.0),
+        (375.0, 2.0),
+      ]) {
         for (final MapEntry(key: language, value: labels) in names.entries) {
           await tester.pumpWidget(
             host(
               SizedBox(
-                width: 390,
+                width: width,
                 child: PixelNavigationBar(
                   destinations: [
                     for (final (i, label) in labels.indexed)
@@ -135,7 +140,7 @@ void main() {
               rtl: language == 'ar',
             ),
           );
-          final at = '$language at ${scale * 100}%';
+          final at = '$language at ${scale * 100}%, $width wide';
           final sizes = {
             for (final label in labels)
               tester.widget<Text>(find.text(label)).style?.fontSize,

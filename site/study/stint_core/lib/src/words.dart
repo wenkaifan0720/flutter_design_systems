@@ -64,8 +64,8 @@ class StintWords {
   String get settings => _w('Settings', 'الإعدادات', '設定', 'Einstellungen');
 
   /// [settings] for a navigation slot too narrow for German's
-  /// 'Einstellungen' or Arabic's 'الإعدادات': Options, in both.
-  String get settingsShort => _w('Settings', 'خيارات', '設定', 'Optionen');
+  /// 'Einstellungen' or Arabic's 'الإعدادات'.
+  String get settingsShort => _w('Settings', 'الضبط', '設定', 'Optionen');
   String get teamName => _w(
     'Fieldwork Studio',
     'استوديو فيلدورك',
