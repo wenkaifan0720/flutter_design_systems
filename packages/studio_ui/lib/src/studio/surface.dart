@@ -873,7 +873,13 @@ void _paintFace(
       _recessLight(canvas, body, face.recessGlow, reach: 11);
     }
     if (face.focus.a > 0) {
-      _recessLight(canvas, body, _focusColor(face.focus, light), reach: 6);
+      _recessLight(
+        canvas,
+        body,
+        _focusColor(face.focus, light),
+        reach: 6,
+        foot: true,
+      );
     }
   }
 }
@@ -1018,23 +1024,38 @@ void _gapLight(
 }
 
 // Light from inside a recess: brightest against its walls, falling off
-// toward the middle of its floor.
+// toward the middle of its floor. With [foot] it is the keyboard's light.
 void _recessLight(
   Canvas canvas,
   _Outline body,
   Color color, {
   required double reach,
+  bool foot = false,
 }) {
+  final box = body.outerRect;
+  final paint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = reach
+    ..maskFilter = MaskFilter.blur(BlurStyle.normal, reach * 0.55);
+  if (foot) {
+    // The keyboard's light comes up along the recess's foot and is faint
+    // against its upper walls: light, not a frame inside the recess.
+    paint.shader = ui.Gradient.linear(
+      box.topCenter,
+      box.bottomCenter,
+      [
+        color.withValues(alpha: color.a * 0.1),
+        color.withValues(alpha: color.a * 0.3),
+        color.withValues(alpha: color.a * 0.9),
+      ],
+      const [0, 0.55, 1],
+    );
+  } else {
+    paint.color = color.withValues(alpha: color.a * 0.85);
+  }
   canvas.save();
   body.clip(canvas);
-  body.draw(
-    canvas,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = reach
-      ..color = color.withValues(alpha: color.a * 0.85)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, reach * 0.55),
-  );
+  body.draw(canvas, paint);
   canvas.restore();
 }
 
@@ -1085,7 +1106,7 @@ void paintStudioFocusLight(
   final lit = _focusColor(focus, light);
   final shape = _Outline.rrect(outline);
   if (inside) {
-    _recessLight(canvas, shape, lit, reach: 6);
+    _recessLight(canvas, shape, lit, reach: 6, foot: true);
   } else {
     _gapLight(canvas, shape, lit, _seamLight(focus, light));
   }
