@@ -19,6 +19,7 @@ import 'demos/pickers.dart'
     show kitPickerToday, kitSpecimenCalendar, kitSpecimenDateRangePicker;
 import 'demos/records.dart';
 import 'demos/rows.dart' show kitSpecimenMessages, kitSpecimenStatTile;
+import 'demos/values.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../demo_art.dart';
@@ -1122,6 +1123,8 @@ class _LiveExampleState extends State<LiveExample> {
     ]),
     _part('Calendar', [kitSpecimenCalendar()]),
     _part('Date range', [kitSpecimenDateRangePicker()]),
+    _part('Day and time', [kitSpecimenDateTimePicker()]),
+    _part('Ruler', [kitSpecimenRulerPicker()]),
     _part('File drop', [
       NeumorphicFileUpload(
         hint: Text('PDF or image, up to 10\u00a0MB'),
@@ -1944,6 +1947,10 @@ class _LiveExampleState extends State<LiveExample> {
         ),
       ]),
       _rainChart(),
+    ]),
+    _part('Heatmap and scatter', [
+      kitSpecimenHeatmap(),
+      kitSpecimenScatterChart(),
     ]),
     _part('Donut and sparkline', [
       const NeumorphicPieChart(

@@ -1643,9 +1643,8 @@ class NeumorphicKnob extends StatelessWidget {
       t.dialStyle,
     ], NeumorphicStatesScope.of(context));
     final knob = neumorphicSizeOf(look, const Size.square(76));
-    Widget face(double shown, Set<WidgetState> states) => neumorphicOwnSize(
-      width: knob.width,
-      height: knob.height,
+    Widget face(double shown, Set<WidgetState> states) => SizedBox.fromSize(
+      size: knob,
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: CustomPaint(
@@ -1666,26 +1665,31 @@ class NeumorphicKnob extends StatelessWidget {
         ),
       ),
     );
-    final onChanged = this.onChanged;
-    if (onChanged == null) return face(value, const {});
+    // Off, it is still heard as a slider at its value, without its steps.
+    // The knob keeps its own size: a stretching parent places it at its
+    // start rather than spreading the dial's hit area.
     final divisions = this.divisions;
-    return RawDialPicker(
-      value: value,
-      onChanged: onChanged,
-      // A stepped knob stops on its divisions; a free one on hundredths.
-      step: divisions == null ? .01 : 1 / divisions,
-      max: 1,
-      pageStep: divisions == null ? .1 : null,
-      // It turns clockwise either way round, as the ticks light.
-      matchTextDirection: false,
-      tickCount: 10,
-      format: (v, _) => semanticFormatter?.call(v) ?? '${(v * 100).round()}%',
-      semanticLabel: semanticLabel,
-      onChangeStart: onChangeStart,
-      onChangeEnd: onChangeEnd,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      builder: (context, dial) => face(dial.value, dial.states),
+    return neumorphicOwnSize(
+      width: knob.width,
+      height: knob.height,
+      child: RawDialPicker(
+        value: value,
+        onChanged: onChanged,
+        // A stepped knob stops on its divisions; a free one on hundredths.
+        step: divisions == null ? .01 : 1 / divisions,
+        max: 1,
+        pageStep: divisions == null ? .1 : null,
+        // It turns clockwise either way round, as the ticks light.
+        matchTextDirection: false,
+        tickCount: 10,
+        format: (v, _) => semanticFormatter?.call(v) ?? '${(v * 100).round()}%',
+        semanticLabel: semanticLabel,
+        onChangeStart: onChangeStart,
+        onChangeEnd: onChangeEnd,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        builder: (context, dial) => face(dial.value, dial.states),
+      ),
     );
   }
 

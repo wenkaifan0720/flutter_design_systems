@@ -311,8 +311,11 @@ class MinimalHeatmap extends StatelessWidget {
         return Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
+          // The grid is its squares and the gaps between them alone: no
+          // gap after the last column or under the last row.
           child: SizedBox(
-            width: math.max(1, columns) * (side + space),
+            width: math.max(0, math.max(1, columns) * (side + space) - space),
+            height: math.max(0, 7 * (side + space) - space),
             child: RawHeatmap(
               values: days,
               rowLabels: [
@@ -332,7 +335,9 @@ class MinimalHeatmap extends StatelessWidget {
               formatValue: (level) => say.heatmapLevel(level.round()),
               builder: (context, map) {
                 final active = map.active;
-                final rect = map.activeRect;
+                final rect = active == null
+                    ? null
+                    : _daySquare(map, active, side, space);
                 return ink.focusFrame(
                   context,
                   focused: map.states.contains(WidgetState.focused),
@@ -346,6 +351,7 @@ class MinimalHeatmap extends StatelessWidget {
                           map: map,
                           today: todayCell,
                           side: side,
+                          space: space,
                           colors: [for (var l = 0; l <= 2; l++) levelOf(l)],
                           ring: so.side?.color ?? t.foreground,
                           ink: ink,
@@ -417,7 +423,9 @@ class MinimalHeatmap extends StatelessWidget {
       ..add(IntProperty('today', today, defaultValue: null))
       ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(IntProperty('rows', values?.length, defaultValue: null))
+      ..add(
+        IterableProperty<List<double?>>('values', values, defaultValue: null),
+      )
       ..add(
         IterableProperty<String>('rowLabels', rowLabels, defaultValue: null),
       )
@@ -477,11 +485,33 @@ class MinimalHeatmap extends StatelessWidget {
   }
 }
 
+// A day's square: a square and a gap to a column and a row from the grid's
+// reading start. The grid holds no gap past its last square, so each square
+// stands inside the cell ui_core hit-tests for it.
+Rect _daySquare(
+  RawHeatmapDetails map,
+  RawHeatmapCell cell,
+  double side,
+  double space,
+) {
+  final pitch = side + space;
+  final grid = map.grid;
+  return Rect.fromLTWH(
+    map.textDirection == TextDirection.rtl
+        ? grid.right - cell.column * pitch - side
+        : grid.left + cell.column * pitch,
+    grid.top + cell.row * pitch,
+    side,
+    side,
+  );
+}
+
 class _HeatmapPainter extends CustomPainter {
   _HeatmapPainter({
     required this.map,
     required this.today,
     required this.side,
+    required this.space,
     required this.colors,
     required this.ring,
     required this.ink,
@@ -490,6 +520,7 @@ class _HeatmapPainter extends CustomPainter {
   final RawHeatmapDetails map;
   final RawHeatmapCell? today;
   final double side;
+  final double space;
   final List<Color> colors;
   final Color ring;
   final _MinimalDataInk ink;
@@ -538,21 +569,12 @@ class _HeatmapPainter extends CustomPainter {
     }
   }
 
-  // A day's square: its cell less the gap, at the cell's reading start.
-  Rect _square(RawHeatmapCell cell) {
-    final rect = map.cellRect(cell);
-    final rtl = map.textDirection == TextDirection.rtl;
-    return Rect.fromLTWH(
-      rtl ? rect.right - side : rect.left,
-      rect.top,
-      side,
-      side,
-    );
-  }
+  Rect _square(RawHeatmapCell cell) => _daySquare(map, cell, side, space);
 
   @override
   bool shouldRepaint(_HeatmapPainter old) =>
       old.map != map ||
+      old.space != space ||
       old.today != today ||
       old.side != side ||
       old.ring != ring ||

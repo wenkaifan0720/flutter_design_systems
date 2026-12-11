@@ -4,6 +4,7 @@ library;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
+import 'values.dart';
 
 Widget kitDialDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -16,6 +17,7 @@ Widget kitDialDemo(Brightness brightness) => kitScreen(
     kitSection('A gauge', children: [kitSpecimenGauge()]),
     kitSection('A knob', children: [kitSpecimenKnob()]),
     kitSection('A knob with its figure', children: [kitSpecimenKnobRow()]),
+    kitSection('A ruler', children: [kitSpecimenRulerPicker()]),
     kitSection('An object beside its words', children: [kitSpecimenHeroBand()]),
   ],
 );

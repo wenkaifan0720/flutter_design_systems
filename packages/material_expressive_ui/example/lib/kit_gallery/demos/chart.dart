@@ -10,6 +10,7 @@ library;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
+import 'values.dart';
 
 /// The chart group's demo, in [brightness].
 Widget kitChartDemo(Brightness brightness) => kitScreen(
@@ -25,6 +26,8 @@ Widget kitChartDemo(Brightness brightness) => kitScreen(
     _Sparkline(),
     SizedBox(height: kitGap * 3),
     _Donut(),
+    SizedBox(height: kitGap * 3),
+    KitFiguresSection(),
     SizedBox(height: kitGap * 3),
     _Pointed(),
     SizedBox(height: kitGap * 3),

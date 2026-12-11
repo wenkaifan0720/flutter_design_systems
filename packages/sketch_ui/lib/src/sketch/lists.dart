@@ -953,6 +953,10 @@ class SketchCard extends StatelessWidget {
 /// [semanticLabel] and [semanticValue]; without them the card's text is
 /// merged as before and the change is not drawn.
 ///
+/// [valueParts] splits the figure into its numbers and units ("15" "h"
+/// "45" "m"): the units are drawn smaller in the muted ink on the figure's
+/// baseline, and the figure is still heard as [value] says it.
+///
 /// ```dart
 /// const SketchStat(value: Text('14'), label: Text('Books this year'))
 /// ```
@@ -974,6 +978,7 @@ class SketchStat extends StatelessWidget {
     this.historySummary,
     this.semanticLabel,
     this.semanticValue,
+    this.valueParts,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
   /// The figure (a [Text] takes the figure hand, large).
@@ -1025,6 +1030,11 @@ class SketchStat extends StatelessWidget {
   /// The figure as a screen reader says it, when [value] is not a [Text].
   final String? semanticValue;
 
+  /// The figure in runs of numbers and units, drawn in place of [value]:
+  /// `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`. Null draws
+  /// [value].
+  final List<RawStatValuePart>? valueParts;
+
   @override
   Widget build(BuildContext context) {
     final name = semanticLabel ?? sketchStringOf(label);
@@ -1042,6 +1052,7 @@ class SketchStat extends StatelessWidget {
       footnote: footnote,
       history: history,
       historySummary: historySummary,
+      valueParts: valueParts,
       builder: _card,
     );
   }
@@ -1052,19 +1063,34 @@ class SketchStat extends StatelessWidget {
     final type = theme.textTheme;
     final own = style?.merge(theme.statStyle) ?? theme.statStyle;
     final layered = RawStyleOf([own], const {});
+    final figureStyle = type.figure
+        .copyWith(fontSize: 28, height: 36 / 28, fontWeight: FontWeight.w700)
+        .merge(layered.textStyle)
+        .copyWith(color: layered.foregroundColor);
+    final parts = valueParts;
     final Widget figure = RawCapCenter(
       capHeightFactor: type.textCapHeightFactor,
-      child: sketchSlotText(
-        value,
-        style: type.figure
-            .copyWith(
-              fontSize: 28,
-              height: 36 / 28,
-              fontWeight: FontWeight.w700,
-            )
-            .merge(layered.textStyle)
-            .copyWith(color: layered.foregroundColor),
-      ),
+      // Numbers and units: the units smaller, in the muted ink, on the
+      // figure's baseline.
+      child: parts == null
+          ? sketchSlotText(value, style: figureStyle)
+          : Text.rich(
+              TextSpan(
+                children: [
+                  for (final part in parts)
+                    TextSpan(
+                      text: part.text,
+                      style: part.isUnit
+                          ? TextStyle(
+                              fontSize: (figureStyle.fontSize ?? 28) * 0.6,
+                              color: c.textMuted,
+                            )
+                          : null,
+                    ),
+                ],
+              ),
+              style: figureStyle,
+            ),
     );
     final signed = d?.signedChange;
     final tone = switch (d?.sentiment) {
@@ -1157,7 +1183,14 @@ class SketchStat extends StatelessWidget {
         StringProperty('historySummary', historySummary, defaultValue: null),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null));
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(
+        IterableProperty<RawStatValuePart>(
+          'valueParts',
+          valueParts,
+          defaultValue: null,
+        ),
+      );
   }
 }
 

@@ -289,12 +289,15 @@ class _RetroDesktopRulerTick extends StatelessWidget {
     height: height,
     child: Column(
       children: [
-        CustomPaint(
-          size: Size(ink.tickSpacing, ink.tickLength(major: tick.isMajor)),
-          painter: _RetroDesktopTickPainter(
-            ink,
-            major: tick.isMajor,
-            distance: tick.distance,
+        retroDesktopOwnSize(
+          width: ink.tickSpacing,
+          height: ink.tickLength(major: tick.isMajor),
+          child: CustomPaint(
+            painter: _RetroDesktopTickPainter(
+              ink,
+              major: tick.isMajor,
+              distance: tick.distance,
+            ),
           ),
         ),
         if (tick.isMajor && _fits(context))
@@ -485,80 +488,89 @@ class RetroDesktopDialPicker extends StatelessWidget {
     final ends = format == null
         ? (words.formatDecimal(min), words.formatDecimal(max))
         : (format.format(min, words), format.format(max, words));
-    return RawDialPicker(
-      value: value,
-      onChanged: onChanged,
-      min: min,
-      max: max,
-      step: step,
-      pageStep: pageStep,
-      tickCount: tickCount,
-      format: format?.format,
-      semanticLabel: semanticLabel ?? label,
-      onChangeStart: onChangeStart,
-      onChangeEnd: onChangeEnd,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      builder: (context, dial) {
-        // The look's gauge draws the dial's track and its reading.
-        final gauge = RawGaugeDetails(
-          value: dial.value,
-          min: dial.min,
-          max: dial.max,
-          low: dial.min,
-          high: dial.max,
-          optimum: dial.min,
-          startAngle: dial.startAngle,
-          sweepAngle: dial.sweepAngle,
-          ticks: dial.ticks,
-          valueLabel: dial.label,
-        );
-        final error = dial.states.contains(WidgetState.error);
-        return Opacity(
-          opacity: dial.states.contains(WidgetState.disabled)
-              ? ink.offOpacity
-              : 1,
-          child: SizedBox.square(
-            dimension: size,
-            child: ink.focusFrame(
-              context,
-              focused: dial.states.contains(WidgetState.focused),
-              frame: Offset.zero & Size.square(size),
-              child: CustomPaint(
-                painter: _RetroDesktopDialPainter(
-                  gauge,
-                  dial.states,
-                  ink,
-                  scaler,
-                  ends,
+    // The dial keeps its own square: a stretching parent places it at its
+    // start.
+    return retroDesktopOwnSize(
+      width: size,
+      height: size,
+      child: RawDialPicker(
+        value: value,
+        onChanged: onChanged,
+        min: min,
+        max: max,
+        step: step,
+        pageStep: pageStep,
+        tickCount: tickCount,
+        format: format?.format,
+        semanticLabel: semanticLabel ?? label,
+        onChangeStart: onChangeStart,
+        onChangeEnd: onChangeEnd,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        builder: (context, dial) {
+          // The look's gauge draws the dial's track and its reading.
+          final gauge = RawGaugeDetails(
+            value: dial.value,
+            min: dial.min,
+            max: dial.max,
+            low: dial.min,
+            high: dial.max,
+            optimum: dial.min,
+            startAngle: dial.startAngle,
+            sweepAngle: dial.sweepAngle,
+            ticks: dial.ticks,
+            valueLabel: dial.label,
+          );
+          final error = dial.states.contains(WidgetState.error);
+          return Opacity(
+            opacity: dial.states.contains(WidgetState.disabled)
+                ? ink.offOpacity
+                : 1,
+            child: SizedBox.square(
+              dimension: size,
+              child: ink.focusFrame(
+                context,
+                focused: dial.states.contains(WidgetState.focused),
+                // The well stands inside the dial's own square.
+                frame: (Offset.zero & Size.square(size)).deflate(
+                  _RetroDesktopDataInk._margin,
                 ),
-                child: Padding(
-                  padding: ink.gaugeInner(size),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            dial.label,
-                            style: error
-                                ? ink.rulerReading(error: true)
-                                : ink.readingOf(gauge),
-                            maxLines: 1,
-                          ),
-                          if (label != null)
-                            Text(label, style: ink.caption, maxLines: 1),
-                        ],
+                child: CustomPaint(
+                  painter: _RetroDesktopDialPainter(
+                    gauge,
+                    dial.states,
+                    ink,
+                    scaler,
+                    ends,
+                  ),
+                  child: Padding(
+                    padding: ink.gaugeInner(size),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              dial.label,
+                              style: error
+                                  ? ink.rulerReading(error: true)
+                                  : ink.readingOf(gauge),
+                              maxLines: 1,
+                            ),
+                            if (label != null)
+                              Text(label, style: ink.caption, maxLines: 1),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 

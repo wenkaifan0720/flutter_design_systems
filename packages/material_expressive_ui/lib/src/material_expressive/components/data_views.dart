@@ -473,7 +473,7 @@ class ExpressiveHeatmap extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IntProperty('rows', values.length))
+      ..add(IterableProperty<List<double?>>('values', values))
       ..add(IterableProperty<String>('rowLabels', rowLabels))
       ..add(IterableProperty<String>('columnLabels', columnLabels))
       ..add(StringProperty('semanticLabel', semanticLabel))

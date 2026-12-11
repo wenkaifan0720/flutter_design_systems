@@ -289,12 +289,15 @@ class _NeumorphicRulerTick extends StatelessWidget {
     height: height,
     child: Column(
       children: [
-        CustomPaint(
-          size: Size(ink.tickSpacing, ink.tickLength(major: tick.isMajor)),
-          painter: _NeumorphicTickPainter(
-            ink,
-            major: tick.isMajor,
-            distance: tick.distance,
+        neumorphicOwnSize(
+          width: ink.tickSpacing,
+          height: ink.tickLength(major: tick.isMajor),
+          child: CustomPaint(
+            painter: _NeumorphicTickPainter(
+              ink,
+              major: tick.isMajor,
+              distance: tick.distance,
+            ),
           ),
         ),
         if (tick.isMajor && _fits(context))

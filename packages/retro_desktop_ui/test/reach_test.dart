@@ -40,6 +40,10 @@ const _byPointer = {
   'RetroDesktopResizable',
   'RetroDesktopTreeView',
   'RetroDesktopListTable',
+  'RetroDesktopRulerPicker',
+  'RetroDesktopDialPicker',
+  'RetroDesktopHeatmap',
+  'RetroDesktopScatterChart',
 };
 
 /// Public parts that take a callback, read from the library.
@@ -93,6 +97,7 @@ List<(String, Rect)> _reaches(
       GestureDetector() when gestures =>
         !held() &&
             (w.onTap != null ||
+                w.onPanDown != null ||
                 w.onPanStart != null ||
                 w.onHorizontalDragStart != null ||
                 w.onVerticalDragStart != null),

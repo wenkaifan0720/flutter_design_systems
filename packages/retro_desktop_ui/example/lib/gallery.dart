@@ -17,6 +17,7 @@ import 'kit_gallery/demos/ordinary.dart';
 import 'kit_gallery/demos/papers.dart';
 import 'kit_gallery/demos/raised.dart';
 import 'kit_gallery/demos/rows.dart';
+import 'kit_gallery/demos/values.dart';
 import 'kit_gallery/kit.dart';
 
 void main() => runApp(const GalleryApp());
@@ -107,6 +108,8 @@ final List<ExamplePage> examplePages = [
       ('A range', () => [kitSpecimenRangeSlider()]),
       ('A stepper', () => [kitSpecimenStepper()]),
       ('A rating', () => [kitSpecimenRating()]),
+      ('A ruler', () => [kitSpecimenRulerPicker()]),
+      ('A dial', () => [kitSpecimenDialPicker()]),
     ]),
   ),
   (
@@ -116,6 +119,7 @@ final List<ExamplePage> examplePages = [
       ('A select menu', () => [kitSpecimenSelect()]),
       ('A date', () => [kitSpecimenDatePicker()]),
       ('A time', () => [kitSpecimenTimePicker()]),
+      ('A day and its time', () => [kitSpecimenDateTimePicker()]),
       ('A file drop', () => [kitSpecimenFileDrop()]),
       ('A combo box', () => [kitSpecimenCombobox()]),
       ('A calendar', () => [kitSpecimenCalendar()]),
@@ -245,6 +249,8 @@ final List<ExamplePage> examplePages = [
       ('Lines', () => [kitSpecimenLineChart()]),
       ('An area', () => [kitSpecimenAreaChart()]),
       ('A donut', () => [kitSpecimenDonutChart()]),
+      ('A heatmap', () => [kitSpecimenHeatmap()]),
+      ('A scatter chart', () => [kitSpecimenScatterChart()]),
       ('A sparkline', () => [kitSpecimenSparkline()]),
       (
         'Empty and loading',
@@ -391,6 +397,7 @@ final List<ExamplePage> examplePages = [
       ('A scale', () => [kitSpecimenScaleBar()]),
       ('A span', () => [kitSpecimenSpanBar()]),
       ('A tree of shares', () => [kitSpecimenTreeBars()]),
+      ('A gauge', () => [kitSpecimenGauge()]),
     ]),
   ),
 ];

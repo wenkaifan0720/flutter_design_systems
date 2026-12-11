@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'controls.dart';
 import 'frames.dart';
 import 'helpers/geometry.dart';
+import 'helpers/part_layout.dart' show neumorphicOwnSize;
 import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 import 'theme.dart';
@@ -192,15 +193,18 @@ class NeumorphicHeatmap extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                CustomPaint(
-                  size: map.size,
-                  painter: _NeumorphicHeatmapPainter(
-                    map,
-                    ink,
-                    scaler,
-                    rowLabels: rowLabels,
-                    columnLabels: columnLabels,
-                    highlight: highlight,
+                neumorphicOwnSize(
+                  width: map.size.width,
+                  height: map.size.height,
+                  child: CustomPaint(
+                    painter: _NeumorphicHeatmapPainter(
+                      map,
+                      ink,
+                      scaler,
+                      rowLabels: rowLabels,
+                      columnLabels: columnLabels,
+                      highlight: highlight,
+                    ),
                   ),
                 ),
                 if (active != null && rect != null)
@@ -239,12 +243,15 @@ class NeumorphicHeatmap extends StatelessWidget {
               runSpacing: ink.gap / 2,
               children: [
                 Text(say(least), style: ink.label),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _NeumorphicRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+                neumorphicOwnSize(
+                  width: 5 * ink.swatch + 4 * ink.cellGap,
+                  height: ink.swatch,
+                  child: CustomPaint(
+                    painter: _NeumorphicRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
                 ),
                 Text(say(most), style: ink.label),
@@ -265,7 +272,7 @@ class NeumorphicHeatmap extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IntProperty('rows', values.length))
+      ..add(IterableProperty<List<double?>>('values', values))
       ..add(IterableProperty<String>('rowLabels', rowLabels))
       ..add(IterableProperty<String>('columnLabels', columnLabels))
       ..add(StringProperty('semanticLabel', semanticLabel))
@@ -592,13 +599,16 @@ class NeumorphicScatterChart extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  CustomPaint(
-                    size: chart.size,
-                    painter: _NeumorphicScatterPainter(
-                      chart,
-                      ink,
-                      scaler,
-                      many: many,
+                  neumorphicOwnSize(
+                    width: chart.size.width,
+                    height: chart.size.height,
+                    child: CustomPaint(
+                      painter: _NeumorphicScatterPainter(
+                        chart,
+                        ink,
+                        scaler,
+                        many: many,
+                      ),
                     ),
                   ),
                   if (active != null && at != null)
@@ -642,9 +652,12 @@ class NeumorphicScatterChart extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _NeumorphicKeyPainter(ink, s),
+                    neumorphicOwnSize(
+                      width: ink.markRadius * 2 + 4,
+                      height: ink.markRadius * 2 + 4,
+                      child: CustomPaint(
+                        painter: _NeumorphicKeyPainter(ink, s),
+                      ),
                     ),
                     SizedBox(width: ink.gap),
                     Text(ordered[s].label, style: ink.label),
@@ -1065,9 +1078,12 @@ class _NeumorphicDataInk {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (series != null) ...[
-                CustomPaint(
-                  size: Size.square(swatch),
-                  painter: _NeumorphicKeyPainter(this, series),
+                neumorphicOwnSize(
+                  width: swatch,
+                  height: swatch,
+                  child: CustomPaint(
+                    painter: _NeumorphicKeyPainter(this, series),
+                  ),
                 ),
                 const SizedBox(width: 6),
               ],

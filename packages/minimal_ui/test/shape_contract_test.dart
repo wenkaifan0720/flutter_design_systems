@@ -271,6 +271,16 @@ final Map<String, _Framed> _framed = {
     _hairInside,
     highlight: true,
   ),
+  'MinimalDateTimePicker': _f(
+    () => MinimalDateTimePicker(
+      labelText: 'Call at',
+      value: DateTime(2026, 11, 9, 9, 30),
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+      onChanged: (_) {},
+    ),
+    _small,
+  ),
   'MinimalButtonGroup': _f(
     () => const MinimalButtonGroup(
       items: [
@@ -532,6 +542,10 @@ const Map<String, String> _frameless = {
   'MinimalBarChart': 'a chart: data marks',
   'MinimalSparkline': 'a chart line',
   'MinimalHeatmap': 'a chart: data cells',
+  'MinimalGauge': 'a chart: a painted arc',
+  'MinimalScatterChart': 'a chart: its readout card is shapes.small',
+  'MinimalRulerPicker': 'a painted scale under a line indicator',
+  'MinimalDialPicker': 'a painted arc and a round knob',
   'MinimalLineChart': 'a chart: its readout card is shapes.small',
   'MinimalAreaChart': 'a chart: its readout card is shapes.small',
   'MinimalPieChart': 'a chart: a ring',

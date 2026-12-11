@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'frames.dart';
+import 'parts/layout.dart' show retroDesktopOwnSize;
 import 'pixels.dart';
 import 'press.dart';
 import 'raised.dart';
@@ -117,39 +118,45 @@ class RetroDesktopGauge extends StatelessWidget {
     final ends = format == null
         ? (words.formatPercent(0), words.formatPercent(1))
         : (format.format(min, words), format.format(max, words));
-    return RawGauge(
-      value: value,
-      min: min,
-      max: max,
-      low: low,
-      high: high,
-      optimum: optimum,
-      tickCount: tickCount,
-      valueFormat: valueFormat,
-      semanticLabel: semanticLabel ?? label,
-      semanticValue: semanticValue,
-      builder: (context, gauge) => SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: _RetroDesktopGaugePainter(gauge, ink, scaler, ends),
-          child: Padding(
-            padding: ink.gaugeInner(size),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      format == null
-                          ? words.formatPercent(gauge.fraction)
-                          : gauge.valueLabel,
-                      style: ink.readingOf(gauge),
-                      maxLines: 1,
-                    ),
-                    if (label != null)
-                      Text(label, style: ink.caption, maxLines: 1),
-                  ],
+    // The gauge keeps its own square: a stretching parent places it at its
+    // start.
+    return retroDesktopOwnSize(
+      width: size,
+      height: size,
+      child: RawGauge(
+        value: value,
+        min: min,
+        max: max,
+        low: low,
+        high: high,
+        optimum: optimum,
+        tickCount: tickCount,
+        valueFormat: valueFormat,
+        semanticLabel: semanticLabel ?? label,
+        semanticValue: semanticValue,
+        builder: (context, gauge) => SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _RetroDesktopGaugePainter(gauge, ink, scaler, ends),
+            child: Padding(
+              padding: ink.gaugeInner(size),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        format == null
+                            ? words.formatPercent(gauge.fraction)
+                            : gauge.valueLabel,
+                        style: ink.readingOf(gauge),
+                        maxLines: 1,
+                      ),
+                      if (label != null)
+                        Text(label, style: ink.caption, maxLines: 1),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -399,15 +406,18 @@ class RetroDesktopHeatmap extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                CustomPaint(
-                  size: map.size,
-                  painter: _RetroDesktopHeatmapPainter(
-                    map,
-                    ink,
-                    scaler,
-                    rowLabels: rowLabels,
-                    columnLabels: columnLabels,
-                    highlight: highlight,
+                retroDesktopOwnSize(
+                  width: map.size.width,
+                  height: map.size.height,
+                  child: CustomPaint(
+                    painter: _RetroDesktopHeatmapPainter(
+                      map,
+                      ink,
+                      scaler,
+                      rowLabels: rowLabels,
+                      columnLabels: columnLabels,
+                      highlight: highlight,
+                    ),
                   ),
                 ),
                 if (active != null && rect != null)
@@ -446,12 +456,15 @@ class RetroDesktopHeatmap extends StatelessWidget {
               runSpacing: ink.gap / 2,
               children: [
                 Text(say(least), style: ink.label),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _RetroDesktopRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+                retroDesktopOwnSize(
+                  width: 5 * ink.swatch + 4 * ink.cellGap,
+                  height: ink.swatch,
+                  child: CustomPaint(
+                    painter: _RetroDesktopRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
                 ),
                 Text(say(most), style: ink.label),
@@ -472,7 +485,7 @@ class RetroDesktopHeatmap extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IntProperty('rows', values.length))
+      ..add(IterableProperty<List<double?>>('values', values))
       ..add(IterableProperty<String>('rowLabels', rowLabels))
       ..add(IterableProperty<String>('columnLabels', columnLabels))
       ..add(StringProperty('semanticLabel', semanticLabel))
@@ -799,13 +812,16 @@ class RetroDesktopScatterChart extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  CustomPaint(
-                    size: chart.size,
-                    painter: _RetroDesktopScatterPainter(
-                      chart,
-                      ink,
-                      scaler,
-                      many: many,
+                  retroDesktopOwnSize(
+                    width: chart.size.width,
+                    height: chart.size.height,
+                    child: CustomPaint(
+                      painter: _RetroDesktopScatterPainter(
+                        chart,
+                        ink,
+                        scaler,
+                        many: many,
+                      ),
                     ),
                   ),
                   if (active != null && at != null)
@@ -849,9 +865,12 @@ class RetroDesktopScatterChart extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _RetroDesktopKeyPainter(ink, s),
+                    retroDesktopOwnSize(
+                      width: ink.markRadius * 2 + 4,
+                      height: ink.markRadius * 2 + 4,
+                      child: CustomPaint(
+                        painter: _RetroDesktopKeyPainter(ink, s),
+                      ),
                     ),
                     SizedBox(width: ink.gap),
                     Text(ordered[s].label, style: ink.label),
@@ -1218,9 +1237,12 @@ class _RetroDesktopDataInk {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (series != null) ...[
-                CustomPaint(
-                  size: Size.square(swatch),
-                  painter: _RetroDesktopKeyPainter(this, series),
+                retroDesktopOwnSize(
+                  width: swatch,
+                  height: swatch,
+                  child: CustomPaint(
+                    painter: _RetroDesktopKeyPainter(this, series),
+                  ),
                 ),
                 const SizedBox(width: 6),
               ],

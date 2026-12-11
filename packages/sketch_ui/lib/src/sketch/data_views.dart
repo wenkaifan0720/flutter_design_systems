@@ -47,6 +47,8 @@ part 'value_pickers.dart';
 ///   valueFormat: const RawChartValueFormat(suffix: ' km/h'),
 /// )
 /// ```
+///
+/// {@category Charts}
 class SketchGauge extends StatelessWidget {
   /// A gauge reading [value] on a scale from [min] to [max].
   const SketchGauge({
@@ -261,6 +263,8 @@ class _SketchGaugePainter extends CustomPainter {
 ///   columnLabels: const ['9 AM', '10 AM', '11 AM'],
 /// )
 /// ```
+///
+/// {@category Charts}
 class SketchHeatmap extends StatelessWidget {
   /// A heatmap of [values], a list per row.
   const SketchHeatmap({
@@ -665,6 +669,8 @@ class _SketchRampPainter extends CustomPainter {
 ///   ],
 /// )
 /// ```
+///
+/// {@category Charts}
 class SketchScatterChart extends StatelessWidget {
   /// A scatter chart of [series].
   const SketchScatterChart({

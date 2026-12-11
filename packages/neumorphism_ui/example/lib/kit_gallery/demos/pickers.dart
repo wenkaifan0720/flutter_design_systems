@@ -4,6 +4,7 @@ library;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
+import 'values.dart';
 
 final kitPickerToday = DateTime(2026, 11, 12);
 
@@ -13,6 +14,7 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
   sections: [
     kitSection('A day', children: [kitSpecimenDatePicker()]),
     kitSection('A time', children: [kitSpecimenTimePicker()]),
+    kitSection('A day and its time', children: [kitSpecimenDateTimePicker()]),
     kitSection('A month laid open', children: [kitSpecimenCalendar()]),
     kitSection('A span of days', children: [kitSpecimenDateRangePicker()]),
     kitSection(

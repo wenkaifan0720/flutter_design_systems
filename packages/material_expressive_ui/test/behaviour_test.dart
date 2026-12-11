@@ -528,6 +528,84 @@ final _parts = <String, _Part>{
     keys: false,
     pressable: false,
   ),
+  // The value pickers step by the arrows (ui_core's RawRulerPicker and
+  // RawDialPicker), as the slider does.
+  'ExpressiveRulerPicker': _Part(
+    (hit) => ExpressiveRulerPicker(
+      value: 72,
+      min: 40,
+      max: 120,
+      label: 'Weight',
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ExpressiveDialPicker': _Part(
+    (hit) => ExpressiveDialPicker(
+      value: 21,
+      min: 10,
+      max: 30,
+      label: 'Thermostat',
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  // Its first stop is the field's month, which the arrows step and figures
+  // type; the calendar opens from its button.
+  'ExpressiveDateTimePicker': _Part(
+    (hit) => ExpressiveDateTimePicker(
+      label: 'Call at',
+      value: DateTime(2026, 12, 14, 9, 30),
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  // A failed message offers its retry as a text button.
+  'ExpressiveMessageBubble': _Part(
+    (hit) => ExpressiveMessageBubble(
+      text: const Text('Not sent'),
+      side: ExpressiveMessageSide.outgoing,
+      status: ExpressiveMessageStatus.failed,
+      onRetry: hit,
+    ),
+  ),
+  // A chart is one stop whose arrows walk the data, with or without a
+  // listener for the picked cell or point.
+  'ExpressiveHeatmap': _Part(
+    (hit) => ExpressiveHeatmap(
+      semanticLabel: 'Commits',
+      values: const [
+        [1, 0, 4],
+        [2, 6, null],
+      ],
+      rowLabels: const ['Mon', 'Tue'],
+      columnLabels: const ['9 AM', '10 AM', '11 AM'],
+      onActiveCellChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  'ExpressiveScatterChart': _Part(
+    (hit) => ExpressiveScatterChart(
+      semanticLabel: 'Height and weight',
+      series: const [
+        RawChartSeries(
+          label: 'Cats',
+          points: [RawChartPoint(4.0, 4.1), RawChartPoint(2.1, 3.9)],
+        ),
+      ],
+      onActivePointChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'ExpressiveVerticalSlider': _Part(
     (hit) => SizedBox(
       height: 240,

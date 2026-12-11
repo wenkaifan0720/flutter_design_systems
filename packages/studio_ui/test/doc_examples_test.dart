@@ -802,6 +802,16 @@ final Map<String, DocExample> _examples = {
       onChanged: (r) => setState(() => span = r),
     );
   },
+  'StudioDateTimePicker': (context) {
+    DateTime? callAt;
+    return StudioDateTimePicker(
+      labelText: 'Call at',
+      value: callAt,
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+      onChanged: (next) => setState(() => callAt = next),
+    );
+  },
   'StudioWheelPicker': (context) {
     var takes = 2;
     return StudioWheelPicker<int>(

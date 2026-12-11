@@ -26,6 +26,8 @@ part of 'data_views.dart';
 ///   onChanged: (next) => setState(() => weight = next),
 /// )
 /// ```
+///
+/// {@category Forms}
 class SketchRulerPicker extends StatelessWidget {
   /// A ruler picking [value] from [min] to [max] in steps of [step].
   const SketchRulerPicker({
@@ -398,6 +400,8 @@ class _SketchRulerFade extends StatelessWidget {
 ///   onChanged: (next) => setState(() => celsius = next),
 /// )
 /// ```
+///
+/// {@category Forms}
 class SketchDialPicker extends StatelessWidget {
   /// A dial picking [value] from [min] to [max] in steps of [step].
   const SketchDialPicker({

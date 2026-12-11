@@ -25,6 +25,52 @@ T _own<T extends ChangeNotifier>(T value) {
 }
 
 final _parts = <String, _Build>{
+  // A failed message offers its retry, a button of its own.
+  'NeumorphicMessageBubble': (hit) => NeumorphicMessageBubble(
+    text: 'Not sent',
+    outgoing: true,
+    status: RawChatStatus.failed,
+    onRetry: hit,
+  ),
+  'NeumorphicRulerPicker': (hit) => NeumorphicRulerPicker(
+    value: 72,
+    min: 40,
+    max: 120,
+    label: 'Weight',
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
+  'NeumorphicKnob': (hit) => NeumorphicKnob(
+    value: .5,
+    semanticLabel: 'Volume',
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
+  'NeumorphicDateTimePicker': (hit) => NeumorphicDateTimePicker(
+    labelText: 'Call at',
+    value: DateTime(2026, 12, 14, 9, 30),
+    firstDate: DateTime(2026),
+    lastDate: DateTime(2027),
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
+  'NeumorphicHeatmap': (hit) => NeumorphicHeatmap(
+    semanticLabel: 'Commits',
+    values: const [
+      [1, 0, 4],
+      [2, 6, null],
+    ],
+    rowLabels: const ['Mon', 'Tue'],
+    columnLabels: const ['9 AM', '10 AM', '11 AM'],
+    onActiveCellChanged: hit == null ? null : (_) => hit(),
+  ),
+  'NeumorphicScatterChart': (hit) => NeumorphicScatterChart(
+    semanticLabel: 'Height and weight',
+    series: const [
+      RawChartSeries(
+        label: 'Cats',
+        points: [RawChartPoint(4.0, 4.1), RawChartPoint(2.1, 3.9)],
+      ),
+    ],
+    onActivePointChanged: hit == null ? null : (_) => hit(),
+  ),
   // A cluster with a press opens the people behind it: one button, as a lone avatar with a press is.
   'NeumorphicAvatarGroup': (hit) => NeumorphicAvatarGroup(
     const [
@@ -545,6 +591,13 @@ final _drives = <String, _Drive>{
   'NeumorphicColorPicker': _tabUntil(LogicalKeyboardKey.arrowRight),
   'NeumorphicWheelPicker': _tabUntil(LogicalKeyboardKey.arrowDown),
   'NeumorphicResizable': _tabUntil(LogicalKeyboardKey.arrowRight),
+  // The ruler and the knob step by the arrows; the field's figures do too;
+  // a chart's arrows walk its data, each step reported.
+  'NeumorphicRulerPicker': _tabUntil(LogicalKeyboardKey.arrowRight),
+  'NeumorphicKnob': _tabUntil(LogicalKeyboardKey.arrowRight),
+  'NeumorphicDateTimePicker': _tabUntil(LogicalKeyboardKey.arrowUp),
+  'NeumorphicHeatmap': _tabUntil(LogicalKeyboardKey.arrowRight),
+  'NeumorphicScatterChart': _tabUntil(LogicalKeyboardKey.arrowRight),
   // The keyboard's day: Enter picks it, and so does Space.
   'NeumorphicCalendar': (tester, count) async {
     await _tabUntil(LogicalKeyboardKey.enter)(tester, count);
@@ -595,6 +648,10 @@ const _noPressable = {
   'NeumorphicColorPicker',
   'NeumorphicWheelPicker',
   'NeumorphicResizable',
+  'NeumorphicRulerPicker',
+  'NeumorphicKnob',
+  'NeumorphicHeatmap',
+  'NeumorphicScatterChart',
 };
 
 Set<String> _interactive() {
