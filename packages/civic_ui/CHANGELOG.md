@@ -1,5 +1,15 @@
 ## 5.2.0
 
+- New `CivicGauge`, `CivicHeatmap` and `CivicScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
+  picking), set as plainly as Civic's meter and charts. The gauge is a band square at its ends on the action's tint in a
+  hairline, filled to the reading; with `low` or `high` a text-coloured mark stands across it at each and the fill takes
+  the zone's colour (action, text, error), so the colour is never alone; one screen-reader node, no focus. The heatmap
+  sets each amount as a square cell in a step of the action colour with its figure printed in it where there is room,
+  a legend of five steps under it; the arrows move a cell at a time past empty ones, Home and End to a row's ends (with
+  Control the grid's). The scatter marks each point in its series' look (`CivicSeriesLook`: a colour and a shape) on a
+  light grid over a 2-pixel rule. The picked cell takes a 4-pixel rule in the text colour, the picked mark a ring of it,
+  and Civic's card reads it; with the keys on it the chart stands in Civic's yellow focus. Both take `interaction`
+  (`dragOnly` leaves a tap to a card) and `onShowTable`.
 - `CivicAccordion`'s sections move between their headings with Down and Up, round the ends, and Home and End; Show all
   sections stays apart. New `headingLevel`.
 - New `CivicCheckboxGroup<T>`: GOV.UK checkboxes in a `CivicFieldset`, the legend over them and the error on the group
