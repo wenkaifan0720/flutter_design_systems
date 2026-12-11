@@ -279,6 +279,10 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
 /// read the factor it centres by ([effectiveCapHeightFactor]). A design
 /// system writes [RawCapCenter], never this.
 ///
+/// Its baseline is the label's as drawn, the child's moved with it, so a
+/// [Row] aligned by [CrossAxisAlignment.baseline] lines up the drawn label
+/// with its neighbours.
+///
 /// The move is worked out where it is used (paint, hit testing, transforms),
 /// after any layout of the label below it: a label whose text changes inside
 /// a box of fixed size lays out again without this one. The label's baseline
@@ -476,6 +480,63 @@ class RenderCapCenter extends RenderProxyBox
     ).dy;
     final shift = size.height / 2 - (top + base) / 2;
     return shift.isFinite ? shift : 0;
+  }
+
+  // [_shift] for a box [height] high, from what may be read while an
+  // ancestor lays out: Flutter's debug check then allows no box's size but
+  // this one's, so the label's lines are told from its constraints, not its
+  // size, as [isOneLine] and [laysOneLine] tell them. Not kept: an ancestor
+  // asks once for each layout.
+  double _laidShift(double height) {
+    final child = this.child;
+    if (child == null || !child.hasSize) return 0;
+    final p = labelLine(child);
+    if (p == null || !_oneLine(p)) return 0;
+    final caps = drawnCaps(p, _factorFor(_familyOf(p)));
+    if (caps == null) return 0;
+    final toChild = p.getTransformTo(child);
+    final top = MatrixUtils.transformPoint(toChild, Offset(0, caps.top)).dy;
+    final base = MatrixUtils.transformPoint(
+      toChild,
+      Offset(0, caps.baseline),
+    ).dy;
+    final shift = height / 2 - (top + base) / 2;
+    return shift.isFinite ? shift : 0;
+  }
+
+  // Whether [line] is one line, as [isOneLine] or [laysOneLine] says, read
+  // without its size: a paragraph that lays out more than one line is one
+  // line high only in a box less than one and a half lines high; an
+  // editable of one line, in such a box.
+  static bool _oneLine(RenderBox line) => switch (line) {
+    final RenderParagraph p when !holdsWidgets(p) =>
+      laysOneLine(p) ||
+          p.constraints.maxHeight <
+              p.getFullHeightForCaret(const TextPosition(offset: 0)) * 1.5,
+    final RenderEditable e when e.maxLines == 1 =>
+      e.preferredLineHeight > 0 &&
+          e.constraints.constrainHeight(e.preferredLineHeight) <
+              e.preferredLineHeight * 1.5,
+    _ => false,
+  };
+
+  // The child's baseline as drawn: moved by the shift.
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final own = super.computeDistanceToActualBaseline(baseline);
+    return own == null ? null : own + _laidShift(size.height);
+  }
+
+  @override
+  double? computeDryBaseline(
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final child = this.child;
+    if (child == null) return null;
+    final own = child.getDryBaseline(constraints, baseline);
+    if (own == null) return null;
+    return own + _laidShift(child.getDryLayout(constraints).height);
   }
 
   @override
