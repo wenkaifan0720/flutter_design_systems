@@ -3,6 +3,15 @@
 - New `BrutalAccordion<T>`: disclosures in one ruled slab, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
+- New `BrutalRulerPicker`, `BrutalDialPicker` and `BrutalDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides its ticks in a ruled field under a
+  block in the signal colour, the value in the headline's figures over it; a fling settles on a step. The dial bends
+  the slider round an arc: its ruled track on its hard shadow, inked to the value, and its square thumb, which sinks
+  while held. Both are sliders to a screen reader and step with the arrows, Page Up and Page Down, Home and End; inside
+  a field in error they take the danger colour. The date-time picker is the date picker's field with figures to type
+  (the one being typed turns over, ink for paper; the time moves under the day where both do not fit), and its calendar
+  cell opens the month, an Enter time field, Cancel and OK on one panel: OK, or Enter in the time, commits both at once;
+  Escape drops them.
 - New `BrutalCheckboxGroup<T>`: a box per option under one label, its help or error under them; `selectAllLabel` adds
   a box over the options, a bar while only some are checked. In error each box says it is invalid.
 - New `value` and `headingLevel` on `BrutalDisclosure`; `BrutalDisclosureGroup` keeps its look on the shared accordion

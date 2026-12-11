@@ -3,11 +3,11 @@ import 'package:brutal_ui/brutal_ui.dart';
 import '../kit.dart';
 
 /// Pickers: the month as a table, a date and a span in a field, wheels, a
-/// time and a colour.
+/// time and a colour; a day and a time in one field, a ruler and a dial.
 Widget kitPickersDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Pickers',
-  sections: const [_Pickers()],
+  sections: const [_Pickers(), _DateTime(), _Ruler(), _Dial()],
 );
 
 class _Pickers extends StatefulWidget {
@@ -213,3 +213,95 @@ Widget kitSpecimenColorPicker() => kitState(
   (context, colour, change) =>
       BrutalColorPicker(value: colour, onChanged: change),
 );
+
+class _DateTime extends StatefulWidget {
+  const _DateTime();
+
+  @override
+  State<_DateTime> createState() => _DateTimeState();
+}
+
+class _DateTimeState extends State<_DateTime> {
+  DateTime? _when = DateTime(2026, 11, 26, 9, 30);
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Date and time',
+    note: "The date picker's field with figures to type: its calendar cell opens the month, an Enter time field, Cancel and OK on one panel.",
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: BrutalDateTimePicker(
+          labelText: 'Call starts',
+          helperText: 'Calls last 30 minutes.',
+          errorText: _when == null ? 'Choose when the call starts.' : null,
+          value: _when,
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: DateTime(2026, 11, 19),
+          onChanged: (when) => setState(() => _when = when),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Ruler extends StatefulWidget {
+  const _Ruler();
+
+  @override
+  State<_Ruler> createState() => _RulerState();
+}
+
+class _RulerState extends State<_Ruler> {
+  double _kg = 68;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Ruler',
+    note: "A scale slid in a ruled field under a block in the signal colour, the value in the headline's figures over it.",
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: BrutalRulerPicker(
+          value: _kg,
+          min: 30,
+          max: 200,
+          semanticLabel: 'Weight',
+          format: (kg, words) => '${words.formatDecimal(kg)} kg',
+          onChanged: (kg) => setState(() => _kg = kg),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Dial extends StatefulWidget {
+  const _Dial();
+
+  @override
+  State<_Dial> createState() => _DialState();
+}
+
+class _DialState extends State<_Dial> {
+  double _degrees = 21;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Dial',
+    note: 'The slider bent round an arc: its ruled track on its hard shadow, inked to the value, and its square thumb.',
+    children: [
+      Center(
+        child: BrutalDialPicker(
+          value: _degrees,
+          min: 10,
+          max: 30,
+          step: 0.5,
+          label: 'Living room',
+          format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+          onChanged: (degrees) => setState(() => _degrees = degrees),
+        ),
+      ),
+    ],
+  );
+}
