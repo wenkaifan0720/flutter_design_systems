@@ -870,7 +870,9 @@ class _LinePainter extends _AxesPainter {
             p,
             9.5,
             Paint()
-              ..color = color.withValues(alpha: .4 * pick.light)
+              ..color = (pick.keys ? c.focus : color).withValues(
+                alpha: .4 * pick.light,
+              )
               ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
           );
         }
@@ -988,7 +990,8 @@ class _BarPainter extends _AxesPainter {
         // pointer's softer).
         final picked = pick != null && i == pick!.at;
         if (picked) {
-          // A lit gel glows round its edge.
+          // A lit gel glows round its edge: under the keys an Aqua-like halo
+          // in the focus colour, under a pointer softly in its own.
           canvas.drawRRect(
             RRect.fromLTRBR(
               x,
@@ -998,7 +1001,9 @@ class _BarPainter extends _AxesPainter {
               round,
             ).inflate(2),
             Paint()
-              ..color = gel.withValues(alpha: .4 * pick!.light)
+              ..color = (pick!.keys ? c.focus : gel).withValues(
+                alpha: .4 * pick!.light,
+              )
               ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
           );
         }
@@ -1636,7 +1641,9 @@ class _DonutPainter extends CustomPainter {
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = width + 6
-              ..color = color.withValues(alpha: .35 * pick!.light)
+              ..color = (pick!.keys ? c.focus : color).withValues(
+                alpha: .35 * pick!.light,
+              )
               ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
           );
         }

@@ -4,7 +4,8 @@
   well.
 - The line, area and bar charts and `GlossPieChart` now pick: a pointer, a finger or the arrow keys pick a point, a
   capsule or a slice, and a pearl tag beside it reads its figures. The picked gel catches the light as any Gloss part
-  does (the keyboard's in full, a pointer's softer) and glows at its edge; a bead and a slice swell, and the donut's
+  does (the keyboard's in full, a pointer's softer) and glows at its edge, under the keys an Aqua-like halo in the
+  focus colour; a bead and a slice swell, and the donut's
   middle reads the picked slice. A screen reader steps through the points.
 - New `showTableToggle` and `labelHeader` on `GlossLineChart`, `GlossAreaChart`, `GlossBarChart` and `GlossPieChart`:
   a "Show data table" `GlossDisclosure` under the chart opens its values as a table drawn in the look's table style,
