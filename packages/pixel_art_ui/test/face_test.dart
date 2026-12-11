@@ -40,6 +40,34 @@ void main() {
     return [for (var i = 3; i < rgba.length; i += 4) rgba[i] > 127];
   }
 
+  testWidgets('a narrow no-break space is a narrow space on the grid', (
+    tester,
+  ) async {
+    Future<double> width(String text) async {
+      await tester.pumpWidget(
+        PixelApp(
+          home: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: Builder(
+              builder: (context) =>
+                  PixelText(text, style: PixelTheme.of(context).textTheme.body),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(PixelText)).width;
+    }
+
+    // intl writes one before a time's AM or PM.
+    final bare = await width('9AM');
+    final narrow = await width('9\u202FAM') - bare;
+    final space = await width('9 AM') - bare;
+    final unit = PixelGrid(devicePixelRatio: tester.view.devicePixelRatio).unit;
+    // Half the body face's five-pixel space, in whole pixels: two.
+    expect(space, 5 * unit);
+    expect(narrow, 2 * unit);
+  });
+
   for (final (name, face) in [
     ('body', (PixelTextTheme type) => type.body),
     ('titles', (PixelTextTheme type) => type.title),

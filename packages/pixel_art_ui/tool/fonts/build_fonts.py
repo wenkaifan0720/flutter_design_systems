@@ -31,7 +31,8 @@
 #   device pixel. As one contour, the accent already clears its letter.
 # * The 10 px face: its slashed zero redrawn plain (see plain_zero).
 # * Fusion Pixel 10 and 12: a minus sign (U+2212) added, the plus sign's bar
-#   (see minus_sign).
+#   (see minus_sign), and a thin and a narrow no-break space (U+2009,
+#   U+202F), half a space in whole pixels (see narrow_spaces).
 #
 # --cjk LOCALE --fusion10 <locale ttf> --fusion12 <locale ttf> builds a
 # companion's faces instead: the locale's national character set (JIS X 0208,
@@ -393,6 +394,30 @@ def minus_sign(font, unit):
             table.cmap[0x2212] = name
 
 
+def narrow_spaces(font, unit):
+    # intl writes a narrow no-break space (U+202F) before a time's AM or PM,
+    # and a thin space (U+2009) is common between figures and units. Fusion
+    # Pixel has neither, so a fallback face set them at its own width, off
+    # the grid. Here each is half the space, in whole pixels (at least one).
+    cmap = font.getBestCmap()
+    space = cmap.get(0x20)
+    if space is None:
+        return
+    metrics = font['hmtx'].metrics
+    pixels = max(1, round(metrics[space][0] / unit / 2))
+    for code, name in ((0x2009, 'uni2009'), (0x202F, 'uni202F')):
+        if code in cmap:
+            continue
+        font.setGlyphOrder(font.getGlyphOrder() + [name])
+        font['glyf'][name] = TTGlyphPen(None).glyph()
+        metrics[name] = (pixels * unit, 0)
+        if 'vmtx' in font:
+            font['vmtx'].metrics[name] = font['vmtx'].metrics[space]
+        for table in font['cmap'].tables:
+            if table.isUnicode():
+                table.cmap[code] = name
+
+
 def fusion(source, out, family, unicodes):
     font = TTFont(source)
     cut(font, unicodes)
@@ -404,6 +429,7 @@ def fusion(source, out, family, unicodes):
         plain_zero(font, font['head'].unitsPerEm // grid)
     if 0x41 in unicodes:
         minus_sign(font, font['head'].unitsPerEm // grid)
+        narrow_spaces(font, font['head'].unitsPerEm // grid)
     font.save(out)
     return out
 
