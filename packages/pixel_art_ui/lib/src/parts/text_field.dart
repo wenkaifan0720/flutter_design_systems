@@ -225,6 +225,9 @@ class _PixelTextFieldState extends State<PixelTextField> {
       cursorHeight: 12 * fontPixel - (_appleCaret ? 2 : 0),
       cursorRadius: Radius.zero,
       cursorOpacityAnimates: false,
+      // Apple platforms move the caret two physical pixels to the left; a
+      // pixel caret sits on the glyph edge on every platform.
+      cursorOffset: Offset.zero,
       cursorColor: ink,
       scrollController: _scrollFor(grid),
       builder: (context, details) {
@@ -302,19 +305,6 @@ class _PixelTextFieldState extends State<PixelTextField> {
         );
       },
     );
-    // On Apple platforms RawTextField moves the caret two physical pixels
-    // to the left, dividing by the device pixel ratio it reads. The editable
-    // is laid out in device pixels here, so that is a fraction of one and
-    // the caret would blur. A pixel caret sits on the glyph edge on every
-    // platform: the ratio the field reads makes the shift nothing, and the
-    // grid and the device box keep the real one.
-    final field = PixelGridScope(
-      grid: grid,
-      child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(devicePixelRatio: 1e9),
-        child: raw,
-      ),
-    );
     final label = widget.labelText;
     final under = error ?? widget.helperText;
     return Semantics(
@@ -334,7 +324,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
             ),
             const PixelGapY(2),
           ],
-          field,
+          raw,
           if (under != null) ...[
             const PixelGapY(2),
             Row(
