@@ -1,3 +1,12 @@
+## 3.5.0-dev.8
+
+### Added
+
+- `RawStatValue` takes `fit`: a figure too long for its tile shrinks to fit (as `FittedBox` with `BoxFit.scaleDown`),
+  and the baseline the stat reports shrinks with it, so a row of stats lined up by baseline stays on the figures' line.
+  A `FittedBox` round the figure shrank the drawing but left the stat's baseline where the unshrunk figure's was (13 px
+  off in a 320-wide row of two tiles). `alignment` places a fitted figure in its room: at the reading start by default.
+
 ## 3.5.0-dev.7
 
 ### Added
