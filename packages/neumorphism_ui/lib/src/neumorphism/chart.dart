@@ -1504,21 +1504,24 @@ class _WithTableState extends State<_WithTable> {
 
   @override
   Widget build(BuildContext context) {
-    final chart = widget.chart(() => setState(() => _open = true));
-    if (!widget.toggle && !_open) return chart;
+    // The chart stays the column's first child, open or closed, so a screen
+    // reader's "Show data table" keeps its place on it.
     return NeumorphicColumn(
       gap: 8,
       children: [
-        chart,
-        NeumorphicDisclosure(
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          expanded: _open,
-          onExpansionChanged: (open) => setState(() => _open = open),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+        widget.chart(() => setState(() => _open = true)),
+        if (widget.toggle || _open)
+          NeumorphicDisclosure(
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            expanded: _open,
+            onExpansionChanged: (open) => setState(() => _open = open),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
           ),
-        ),
       ],
     );
   }
