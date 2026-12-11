@@ -9,16 +9,26 @@ import 'support/plain_page.dart';
 
 /// Presses each of [radios] (a group's RawRadios, saying [values] in turn)
 /// at its start, its middle, its end, its top and its bottom, each time from
-/// another choice, and expects the press to choose it.
+/// another choice, and expects the press to choose it. [bleed] is how far a
+/// row's hover reaches past the column it stands in on each side: a press
+/// out there, past the column's edge, reaches nothing, as before the row's
+/// surface reached it.
 Future<void> _pressEverywhere<V>(
   WidgetTester t,
   Finder radios,
   ValueNotifier<V> choice,
-  List<V> values,
-) async {
+  List<V> values, {
+  double bleed = 0,
+}) async {
   expect(radios, findsNWidgets(values.length));
   for (final (i, value) in values.indexed) {
-    final box = t.getRect(radios.at(i));
+    final whole = t.getRect(radios.at(i));
+    final box = Rect.fromLTRB(
+      whole.left + bleed,
+      whole.top,
+      whole.right - bleed,
+      whole.bottom,
+    );
     for (final at in [
       box.centerLeft + const Offset(2, 0),
       box.center,
@@ -110,6 +120,8 @@ void main() {
         _radiosOf(find.byKey(const ValueKey('radios'))),
         how,
         often,
+        // A labelled row's hover reaches 14 past its words on each side.
+        bleed: 14,
       );
       await _pressEverywhere(
         t,
