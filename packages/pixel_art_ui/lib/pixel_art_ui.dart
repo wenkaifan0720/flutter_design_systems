@@ -13,6 +13,7 @@ export 'package:flutter/widgets.dart';
 
 export 'pixel_art_parts.dart';
 export 'src/app.dart';
+export 'src/parts/actions.dart';
 export 'src/parts/button.dart';
 export 'src/parts/focus.dart';
 export 'src/parts/choices.dart' hide PixelSwitchFace;
