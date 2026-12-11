@@ -65,13 +65,7 @@ Widget pixelLabel(
 /// least one line tall, [child] centred in it, so a glyph or a box next to
 /// words that wrap stays with their first line.
 Widget pixelFirstLine(BuildContext context, TextStyle style, Widget child) {
-  final line = TextPainter(
-    text: TextSpan(text: 'X', style: style),
-    textDirection: TextDirection.ltr,
-    maxLines: 1,
-  )..layout();
-  final height = PixelGrid.of(context).ceilExtent(line.height);
-  line.dispose();
+  final height = PixelGrid.of(context).art(pixelLineArt(context, style));
   return ConstrainedBox(
     constraints: BoxConstraints(minHeight: height),
     child: Align(widthFactor: 1, heightFactor: 1, child: child),
@@ -118,4 +112,16 @@ Color pixelSelectionWash(PixelColors colors) {
     if (contrast(colors.text, wash) >= 4.5) return wash;
   }
   return colors.background;
+}
+
+/// The height of one line of [style], in whole art pixels.
+int pixelLineArt(BuildContext context, TextStyle style) {
+  final line = TextPainter(
+    text: TextSpan(text: 'X', style: style),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+  final height = PixelGrid.of(context).ceilExtent(line.height);
+  line.dispose();
+  return PixelGrid.of(context).floor(height);
 }

@@ -29,6 +29,7 @@
 #   letter until it clears the contour under it; a tilde or an acute drawn
 #   as separate pixel runs that meet at a corner had its top run lifted a
 #   device pixel. As one contour, the accent already clears its letter.
+# * The 10 px face: its slashed zero redrawn plain (see plain_zero).
 #
 # --cjk LOCALE --fusion10 <locale ttf> --fusion12 <locale ttf> builds a
 # companion's faces instead: the locale's national character set (JIS X 0208,
@@ -316,6 +317,37 @@ def keep_marks_in_place(font):
     return len(marks)
 
 
+def plain_zero(font, unit):
+    # The 10 px face's zero is four pixels wide, and its slash fills its
+    # middle: at size it reads as an 8. Drawn as a plain oval it is told from
+    # the 8 by its open middle and from the O by its width (four pixels to
+    # five).
+    glyf = font['glyf']
+    name = font.getBestCmap()[ord('0')]
+    coords, ends, _ = glyf[name].getCoordinates(glyf)
+    contours, start = [], 0
+    for end in ends:
+        contours.append([(x // unit, y // unit) for x, y in coords[start:end + 1]])
+        start = end + 1
+    filled = _pixels(contours)
+    x0, x1 = min(x for x, _ in filled), max(x for x, _ in filled)
+    y0, y1 = min(y for _, y in filled), max(y for _, y in filled)
+    oval = {(x, y) for x in (x0, x1) for y in range(y0 + 1, y1)}
+    oval |= {(x, y) for y in (y0, y1) for x in range(x0 + 1, x1)}
+    pen = TTGlyphPen(None)
+    for loop in _trace(oval):
+        loop = loop[::-1]
+        pen.moveTo((loop[0][0] * unit, loop[0][1] * unit))
+        for x, y in loop[1:]:
+            pen.lineTo((x * unit, y * unit))
+        pen.closePath()
+    redrawn = pen.glyph()
+    redrawn.recalcBounds(glyf)
+    glyf[name] = redrawn
+    metrics = font['hmtx'].metrics
+    metrics[name] = (metrics[name][0], redrawn.xMin)
+
+
 def fusion(source, out, family, unicodes):
     font = TTFont(source)
     cut(font, unicodes)
@@ -323,6 +355,8 @@ def fusion(source, out, family, unicodes):
     grid = 10 if '10px' in source else 12
     underline(font, font['head'].unitsPerEm // grid)
     print('joined', join_diagonals(font, font['head'].unitsPerEm // grid), 'glyphs in', os.path.basename(out))
+    if grid == 10:
+        plain_zero(font, font['head'].unitsPerEm // grid)
     font.save(out)
     return out
 

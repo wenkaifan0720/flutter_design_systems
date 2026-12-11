@@ -240,7 +240,7 @@ class PixelColors with Diagnosticable {
         ? _shift(face, light: -0.07)
         : _shift(face, light: 0.03);
     final warn =
-        warning ?? (night ? const Color(0xFFFFB238) : const Color(0xFFE59416));
+        warning ?? (night ? const Color(0xFFFF8A3D) : const Color(0xFFE59416));
     final onFillColor =
         onFill ??
         (fill.computeLuminance() > 0.4
