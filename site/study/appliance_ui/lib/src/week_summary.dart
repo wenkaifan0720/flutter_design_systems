@@ -165,10 +165,11 @@ class _DayChart extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final colors = theme.colors;
     final ink = colors.onDisplay;
-    // The bar's colour is the package chart's (Time's): on the day's pale
-    // LCD the signal's nearest tone that stands 3:1 there, the signal itself
-    // on the night's glass.
-    final trace = colors.display.computeLuminance() > 0.4
+    // The days stand in the display's ink, each in a slot sunk in the glass,
+    // as the package chart's (Time's) bars do. The signal lights today and the
+    // day picked: on the day's pale LCD the signal's nearest tone that stands
+    // 3:1 there, the signal itself on the night's glass.
+    final signal = colors.display.computeLuminance() > 0.4
         ? RawPalette.readableTone(colors.signal, on: [colors.display], ratio: 3)
         : colors.signal;
     final axis = theme.textTheme.legend.copyWith(
@@ -176,6 +177,12 @@ class _DayChart extends StatelessWidget {
     );
     final week = mondayOf(studyToday);
     final days = [for (var i = 0; i < daily.length; i++) addDays(week, i)];
+    final today = days.indexWhere(
+      (d) =>
+          d.year == studyToday.year &&
+          d.month == studyToday.month &&
+          d.day == studyToday.day,
+    );
     final labels = days.map(words.weekdayShort).toList();
     final widestLabel = labels
         .map((s) => _labelSize(context, s, axis).width)
@@ -288,6 +295,22 @@ class _DayChart extends StatelessWidget {
                 Positioned(
                   left: chart.x.map(point.x) - step * .34,
                   width: step * .68,
+                  top: plot.top,
+                  height: plot.height,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: ink.withValues(
+                        alpha: colors.display.computeLuminance() > 0.4
+                            ? .09
+                            : .1,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: chart.x.map(point.x) - step * .34,
+                  width: step * .68,
                   bottom: chart.size.height - plot.bottom,
                   height: daily[i] == 0
                       ? 2
@@ -298,16 +321,8 @@ class _DayChart extends StatelessWidget {
                   child: DecoratedBox(
                     key: ValueKey('today-day-slot-$i'),
                     decoration: BoxDecoration(
-                      color: daily[i] == 0
-                          ? ink.withValues(alpha: .32)
-                          : trace.withValues(
-                              alpha: selected == null || selected == i
-                                  ? 1
-                                  : .48,
-                            ),
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(2),
-                      ),
+                      color: selected == i || i == today ? signal : ink,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),

@@ -1,3 +1,24 @@
+## 3.5.0-dev.12
+
+### Added
+
+- `RawTextField.cursorOffset` (and `RawTextFormField`'s): where the caret is drawn from where the text puts it, passed to
+  `EditableText.cursorOffset`. Null keeps the platform's: two device pixels to the left on iOS and macOS, as Material's
+  and Cupertino's fields hard-code it, none elsewhere. A design system that keeps its caret on whole pixels gives
+  `Offset.zero`.
+
+## 3.5.0-dev.11
+
+### Added
+
+- `RawAdaptiveShell.extendBody` (both constructors): the body runs under the navigation (the bar, the header, the rail or
+  the sidebar) instead of beside it, for navigation that floats over the page, as Material's `Scaffold.extendBody` and
+  `extendBodyBehindAppBar` do. The body takes the whole shell and its `MediaQuery` padding on the navigation's side
+  is the navigation's extent (the bar's height as much as shows while it springs away, the header's height, the rail's
+  width on the reading start) or the safe inset when that is more, so a list scrolls its ends clear of the navigation.
+  The body keeps its state as the option changes; a screen reader meets the navigation and the body in the same order.
+  Defaults to false.
+
 ## 3.5.0-dev.10
 
 ### Fixed

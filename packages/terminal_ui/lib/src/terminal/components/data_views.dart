@@ -26,7 +26,7 @@ export 'package:ui_core/ui_core.dart'
 part 'value_pickers.dart';
 
 /// A reading as a bar of blocks on the screen's cells, as Terminal draws a
-/// meter: what it measures in the dim ink, the reading in brackets ([72 km/h])
+/// meter: what it measures in the dim ink, the reading in brackets (`[72 km/h]`)
 /// in the zone's ink, the bar filled to the eighth of a cell over a dim track,
 /// and the scale's ends under it. No dial: a terminal has none.
 ///

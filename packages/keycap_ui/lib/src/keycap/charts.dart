@@ -17,6 +17,7 @@ import 'package:ui_core/ui_core.dart';
 import 'cap.dart';
 import 'containers.dart' show KeycapDisclosure;
 import 'feedback.dart';
+import 'foot_light.dart';
 import 'parts/backlight.dart';
 import 'theme.dart';
 
@@ -200,8 +201,8 @@ class _WellState extends State<_Well> {
         child: CustomPaint(
           painter: _lit
               ? KeycapFootLight(
-                  _focusLight(theme.colors),
-                  shape: _wellOutline(theme, wellStyle, direction),
+                  color: _focusLight(theme.colors),
+                  outline: _wellOutline(theme, wellStyle, direction),
                   direction: direction,
                 )
               : null,
@@ -224,7 +225,8 @@ class _WellState extends State<_Well> {
   }
 }
 
-/// Keyboard focus on a chart: Keycap's backlight ([keycapFocusLight]).
+/// Keyboard focus on a chart: Keycap's backlight under the well's foot, in
+/// the colourway's focus colour.
 Color _focusLight(KeycapColors c) =>
     keycapFocusLight(c).withValues(alpha: 0.75);
 

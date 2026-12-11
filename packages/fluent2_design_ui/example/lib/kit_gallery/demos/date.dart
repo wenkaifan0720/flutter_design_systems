@@ -61,6 +61,7 @@ Widget kitDateDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    kitSection('Date and time picker', children: [kitSpecimenDateTime()]),
     kitSection('Calendar', children: [kitSpecimenCalendar()]),
     kitSection(
       'Calendar, from today to the month\'s end, report-only',
@@ -122,6 +123,23 @@ Widget kitSpecimenDatePicker() => Column(
       onChanged: null,
     ),
   ],
+);
+
+Widget kitSpecimenDateTime() => _Live<DateTime?>(
+  DateTime(2026, 11, 26, 9, 30),
+  (v, set) => Fluent2FormField(
+    labelText: 'Call starts',
+    required: true,
+    helperText: 'Calls last 30 minutes.',
+    validationMessage: v == null ? 'Choose when the call starts.' : null,
+    child: Fluent2DateTimePicker(
+      value: v,
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027, 12, 31),
+      today: _today,
+      onChanged: set,
+    ),
+  ),
 );
 
 Widget kitSpecimenCalendar() => _Live<DateTime?>(

@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'foot_light.dart';
 import 'parts/backlight.dart';
 import 'theme.dart';
 

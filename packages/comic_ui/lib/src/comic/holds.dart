@@ -18,6 +18,7 @@ import 'component_themes.dart';
 import 'press.dart';
 import 'rows.dart';
 import 'theme.dart';
+import 'overhang.dart';
 import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/content.dart';
@@ -276,6 +277,26 @@ class ComicDisclosure extends StatefulWidget {
 }
 
 class _ComicDisclosureState extends State<ComicDisclosure> {
+  _InAccordion? _place;
+  var _told = (lit: false, shut: true);
+
+  // Tells the accordion, after this frame, whether the heading is lit and
+  // shut, so the rules it meets stand aside.
+  void _tell({required bool lit, required bool shut}) {
+    final place = _place;
+    if (place == null || (lit: lit, shut: shut) == _told) return;
+    _told = (lit: lit, shut: shut);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => place.rules.report(place.index, lit: lit, shut: shut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _tell(lit: false, shut: true);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final duration = ComicMotion.of(context).state;
@@ -284,10 +305,21 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
       widget.style,
       t.components.disclosureStyle,
     ], const {});
+    final place = _place = _InAccordion.placeOf(context);
+    Widget ruled(Widget disclosure) => place == null
+        ? ComicRuled(child: disclosure)
+        : ListenableBuilder(
+            listenable: place.rules,
+            builder: (context, held) => ComicRuled(
+              style: place.rules.hides(place.index) ? _ruleAside(t) : null,
+              child: held!,
+            ),
+            child: disclosure,
+          );
     return comicSized(
       look,
-      ComicRuled(
-        child: RawDisclosure(
+      ruled(
+        RawDisclosure(
           value: widget.value,
           expanded: widget.expanded,
           initiallyExpanded: widget.initiallyExpanded,
@@ -305,32 +337,51 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [header, ?body],
           ),
-          headerBuilder: (context, details) => ComicPressable(
-            look: look,
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            semanticLabel: comicTextOf(widget.title),
-            onPressed: details.toggle,
-            child: Padding(
-              padding:
-                  look.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(vertical: ComicSpace.near),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: comicText(
-                      widget.title,
-                      comicTextStyle(t.type.title, look),
+          headerBuilder: (context, details) {
+            // The lit plate bleeds past the keyline by the row's padding,
+            // the title and the glyph padded back onto it: equal room round
+            // them on every side, the words on the page's line.
+            final pad =
+                look.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(ComicSpace.near);
+            final ltr = Directionality.of(context) == TextDirection.ltr;
+            return ComicOverhang(
+              start: ltr ? pad.left : pad.right,
+              end: ltr ? pad.right : pad.left,
+              child: ComicPressable(
+                look: look,
+                focusNode: widget.focusNode,
+                autofocus: widget.autofocus,
+                semanticLabel: comicTextOf(widget.title),
+                onPressed: details.toggle,
+                builder: (context, states) {
+                  _tell(
+                    lit: states.hovered || states.pressed || states.focused,
+                    shut: !details.isExpanded,
+                  );
+                  return Padding(
+                    padding: pad,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: comicText(
+                            widget.title,
+                            comicTextStyle(t.type.title, look),
+                          ),
+                        ),
+                        const SizedBox(width: ComicSpace.close),
+                        ComicGlyph(
+                          details.isExpanded
+                              ? RawGlyph.collapse
+                              : RawGlyph.expand,
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: ComicSpace.close),
-                  ComicGlyph(
-                    details.isExpanded ? RawGlyph.collapse : RawGlyph.expand,
-                  ),
-                ],
+                  );
+                },
               ),
-            ),
-          ),
+            );
+          },
           bodyBuilder: (context, details) => AnimatedBuilder(
             animation: details.animation,
             builder: (context, held) => ClipRect(
@@ -353,13 +404,99 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
 
 // Marks the disclosures of a ComicAccordion: their titles are headings.
 class _InAccordion extends InheritedWidget {
-  const _InAccordion({required super.child});
+  const _InAccordion({
+    super.key,
+    required this.rules,
+    required this.index,
+    required super.child,
+  });
 
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_InAccordion>() != null;
+  // The accordion's lit headings, and where this one stands among them.
+  final _RulesAside rules;
+  final int index;
+
+  static bool of(BuildContext context) => placeOf(context) != null;
+
+  static _InAccordion? placeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InAccordion>();
 
   @override
-  bool updateShouldNotify(_InAccordion old) => false;
+  bool updateShouldNotify(_InAccordion old) =>
+      rules != old.rules || index != old.index;
+}
+
+// Which of an accordion's headings are lit (under a pointer, the keyboard's
+// focus or a press). A lit plate reaches past the keyline, while a rule runs
+// only between the keylines: across the plate's edge it would print a
+// two-toned edge, so the rules a lit heading meets stand aside, clear.
+class _RulesAside extends ChangeNotifier {
+  final _lit = <int>{};
+  // Lit and shut: the heading meets the next one's rule as well.
+  final _over = <int>{};
+  bool _gone = false;
+
+  void report(int index, {required bool lit, required bool shut}) {
+    if (_gone) return;
+    final a = lit ? _lit.add(index) : _lit.remove(index);
+    final b = lit && shut ? _over.add(index) : _over.remove(index);
+    if (a || b) notifyListeners();
+  }
+
+  // Whether the rule over the heading at [index] stands aside.
+  bool hides(int index) => _lit.contains(index) || _over.contains(index - 1);
+
+  @override
+  void dispose() {
+    _gone = true;
+    super.dispose();
+  }
+}
+
+class _AccordionColumn extends StatefulWidget {
+  const _AccordionColumn({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  State<_AccordionColumn> createState() => _AccordionColumnState();
+}
+
+class _AccordionColumnState extends State<_AccordionColumn> {
+  final _rules = _RulesAside();
+
+  @override
+  void dispose() {
+    _rules.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, child) in widget.children.indexed)
+        _InAccordion(
+          key: child.key == null ? null : ValueKey<Key>(child.key!),
+          rules: _rules,
+          index: i,
+          child: child,
+        ),
+    ],
+  );
+}
+
+// A rule standing aside: clear, at its width, so nothing moves.
+ComicStyle _ruleAside(ComicThemeData t) {
+  final look = comicStyleOf([t.components.dividerStyle], const {});
+  return ComicStyle(
+    side: WidgetStatePropertyAll(
+      BorderSide(
+        color: const Color(0x00000000),
+        width: look.side?.width ?? t.rule(2),
+      ),
+    ),
+  );
 }
 
 /// An accordion: [children] ([ComicDisclosure]s, each with its own
@@ -416,13 +553,7 @@ class ComicAccordion<T> extends StatelessWidget {
     onExpansionChanged: onExpansionChanged,
     multiple: multiple,
     collapsible: collapsible,
-    child: _InAccordion(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    ),
+    child: _AccordionColumn(children: children),
   );
 
   @override

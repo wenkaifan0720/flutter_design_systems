@@ -12,6 +12,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'collections.dart' show CarbonDisclosure;
 import 'parts/menu.dart' show CarbonPanel;
 import 'parts/chart_inks.dart';
 import 'parts/styled.dart';
@@ -106,6 +107,25 @@ void _text(
   );
   painter.dispose();
 }
+
+/// The point the keys are on: the pick, or before their first arrow the
+/// first point; null when neither.
+RawChartPointRef? _keysAt(RawChartDetails d) =>
+    d.active ??
+    (d.states.contains(WidgetState.focused) &&
+            d.series.isNotEmpty &&
+            d.series.first.points.isNotEmpty
+        ? const RawChartPointRef(0, 0)
+        : null);
+
+/// Carbon's focus, a 2 px line of the focus colour inside [r].
+void _focusBox(Canvas canvas, Rect r, Color focus) => canvas.drawRect(
+  r.deflate(1),
+  Paint()
+    ..color = focus
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2,
+);
 
 abstract class _AxesPainter extends CustomPainter {
   _AxesPainter({
@@ -257,7 +277,7 @@ class _LinePainter extends _AxesPainter {
         }
       }
     }
-    final a = d.active;
+    final a = _keysAt(d);
     if (a != null) {
       final x = d.x.map(d.series[a.series].points[a.index].x);
       canvas.drawRect(
@@ -278,6 +298,14 @@ class _LinePainter extends _AxesPainter {
             Rect.fromCenter(center: at, width: 8, height: 8),
             Paint()..color = palette[i % palette.length],
           );
+        // The keys' focus round the marker they are on.
+        if (i == a.series && d.states.contains(WidgetState.focused)) {
+          _focusBox(
+            canvas,
+            Rect.fromCenter(center: at, width: 18, height: 18),
+            colors.focus,
+          );
+        }
       }
     }
   }
@@ -297,8 +325,9 @@ List<({int series, int index, Rect rect})> _bars(
   final band = d.x as RawBandScale;
   final n = math.max(1, d.series.length);
   final inner = n > 1 ? 4.0 : 0.0;
+  // Carbon Charts' bars stand at most 16 px wide, however wide their band.
   final w = math.min(
-    56.0,
+    16.0,
     math.max(2.0, (band.bandwidth - inner * (n - 1)) / n),
   );
   final group = w * n + inner * (n - 1);
@@ -345,18 +374,17 @@ class _BarPainter extends _AxesPainter {
     final d = details;
     final band = d.x as RawBandScale;
     final plot = d.plotArea;
-    final a = d.active;
+    final a = _keysAt(d);
+    Rect? picked;
     if (a != null) {
       final x = band.map(a.index.toDouble());
-      canvas.drawRect(
-        Rect.fromLTRB(
-          x - band.step.abs() / 2 + 2,
-          plot.top,
-          x + band.step.abs() / 2 - 2,
-          plot.bottom,
-        ),
-        Paint()..color = wash ?? colors.backgroundHover,
+      picked = Rect.fromLTRB(
+        x - band.step.abs() / 2 + 2,
+        plot.top,
+        x + band.step.abs() / 2 - 2,
+        plot.bottom,
       );
+      canvas.drawRect(picked, Paint()..color = wash ?? colors.backgroundHover);
     }
     paintAxes(canvas);
     // The bars stand on the axis; the axis is drawn again over their feet.
@@ -373,6 +401,10 @@ class _BarPainter extends _AxesPainter {
       ),
       Paint()..color = axis ?? colors.borderStrong01,
     );
+    // The keys' focus round the band they are on.
+    if (picked != null && d.states.contains(WidgetState.focused)) {
+      _focusBox(canvas, picked, colors.focus);
+    }
   }
 
   @override
@@ -541,11 +573,15 @@ class _Cartesian extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   final List<RawChartSeries> series;
   final String semanticLabel;
   final RawChartXAxis xAxis;
+  final bool showTableToggle;
+  final String? labelHeader;
   final List<String>? categories;
   final String Function(double)? formatX;
   final String Function(double)? formatY;
@@ -564,7 +600,22 @@ class _Cartesian extends StatelessWidget {
   final CarbonStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _WithTable(
+    toggle: showTableToggle,
+    table: () => RawChartTable(
+      series: series,
+      xAxis: xAxis,
+      categories: categories,
+      formatX: formatX,
+      formatY: formatY,
+      xHeader: labelHeader ?? '',
+      semanticLabel: semanticLabel,
+      cellBuilder: _tableCell,
+    ),
+    chart: (showTable) => _chart(context, showTable),
+  );
+
+  Widget _chart(BuildContext context, VoidCallback showTable) {
     final theme = CarbonTheme.of(context);
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
@@ -585,6 +636,7 @@ class _Cartesian extends StatelessWidget {
           dampingRatio: spring.dampingRatio,
           stiffness: spring.stiffness,
         ),
+        onShowTable: showTable,
         series: series,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -603,8 +655,8 @@ class _Cartesian extends StatelessWidget {
               10 + 18 * grow,
             ),
         builder: (context, d) {
-          final a = d.active;
-          final at = d.activePosition;
+          final a = _keysAt(d);
+          final at = a == null ? null : d.positionOf(a);
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -699,6 +751,8 @@ class CarbonLineChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The series.
@@ -748,6 +802,15 @@ class CarbonLineChart extends StatelessWidget {
 
   bool get _filled => false;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _Cartesian(
     series: series,
@@ -761,6 +824,8 @@ class CarbonLineChart extends StatelessWidget {
     semanticSummary: semanticSummary,
     onActivePointChanged: onActivePointChanged,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
     paint: (d, theme, palette, direction, rest) => _LinePainter(
       details: d,
       colors: theme.colors,
@@ -776,6 +841,15 @@ class CarbonLineChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('series', series.length));
@@ -804,6 +878,8 @@ class CarbonAreaChart extends CarbonLineChart {
     super.semanticSummary,
     super.onActivePointChanged,
     super.style,
+    super.showTableToggle,
+    super.labelHeader,
   }) : super(yIncludesZero: true);
 
   @override
@@ -830,6 +906,8 @@ class CarbonBarChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Overrides, over [CarbonThemeData.chartStyle]: the plane behind it
@@ -869,6 +947,15 @@ class CarbonBarChart extends StatelessWidget {
   /// Called as a category is picked (null when none is).
   final ValueChanged<CarbonChartPointRef?>? onActivePointChanged;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _Cartesian(
     series: series,
@@ -881,6 +968,8 @@ class CarbonBarChart extends StatelessWidget {
     semanticSummary: semanticSummary,
     onActivePointChanged: onActivePointChanged,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
     paint: (d, theme, palette, direction, rest) => _BarPainter(
       details: d,
       colors: theme.colors,
@@ -896,6 +985,15 @@ class CarbonBarChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties.add(StringProperty('semanticLabel', semanticLabel));
   }
 }
@@ -924,6 +1022,8 @@ class CarbonPieChart extends StatelessWidget {
     this.semanticSummary,
     this.onActiveSliceChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(holeRadius >= 0 && holeRadius < 1, 'a hole inside the pie');
 
   /// The slices.
@@ -967,6 +1067,15 @@ class CarbonPieChart extends StatelessWidget {
   /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
   final CarbonStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
@@ -980,9 +1089,10 @@ class CarbonPieChart extends StatelessWidget {
             : carbonSeriesColor(c, i),
     ];
     final spring = carbonSpring(rest) ?? CarbonMotion.of(context).panelSpring;
-    final pie = SizedBox.square(
+    Widget pieOf(VoidCallback showTable) => SizedBox.square(
       dimension: size,
       child: RawPieChart(
+        onShowTable: showTable,
         motion: RawMotion.spring(
           dampingRatio: spring.dampingRatio,
           stiffness: spring.stiffness,
@@ -996,7 +1106,9 @@ class CarbonPieChart extends StatelessWidget {
             rest.padding(Directionality.of(context)) ?? const EdgeInsets.all(8),
         onActiveSliceChanged: onActiveSliceChanged,
         builder: (context, d) {
-          final a = d.active;
+          // The keys' place before their first arrow is the first slice.
+          final keys = d.states.contains(WidgetState.focused);
+          final a = d.active ?? (keys && d.slices.isNotEmpty ? 0 : null);
           final picked = a == null ? null : d.slices[a];
           return Stack(
             alignment: Alignment.center,
@@ -1007,6 +1119,8 @@ class CarbonPieChart extends StatelessWidget {
                   details: d,
                   palette: palette,
                   surface: rest.backgroundColor ?? c.background,
+                  at: a,
+                  focus: keys ? c.focus : null,
                 ),
               ),
               if (holeRadius > 0)
@@ -1052,28 +1166,47 @@ class CarbonPieChart extends StatelessWidget {
       ),
     );
     final total = slices.fold<double>(0, (s, x) => s + x.value);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        carbonSized(rest, pie),
-        const SizedBox(height: CarbonSpacing.spacing04),
-        _Legend(
-          style: rest,
-          entries: [
-            for (final (i, s) in slices.indexed)
-              (
-                palette[i % palette.length],
-                '${s.label} · ${l.formatPercent(total == 0 ? 0 : s.value / total)}',
-              ),
-          ],
-        ),
-      ],
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: slices,
+        formatValue: formatValue,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          carbonSized(rest, pieOf(showTable)),
+          const SizedBox(height: CarbonSpacing.spacing04),
+          _Legend(
+            style: rest,
+            entries: [
+              for (final (i, s) in slices.indexed)
+                (
+                  palette[i % palette.length],
+                  '${s.label} · ${l.formatPercent(total == 0 ? 0 : s.value / total)}',
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('slices', slices.length));
@@ -1085,11 +1218,20 @@ class _PiePainter extends CustomPainter {
     required this.details,
     required this.palette,
     required this.surface,
+    required this.at,
+    required this.focus,
   });
 
   final RawPieChartDetails details;
   final List<Color> palette;
   final Color surface;
+
+  /// The slice picked, or the keys' place.
+  final int? at;
+
+  /// The keys' focus, a line round the slice they are on; null while it
+  /// doesn't show.
+  final Color? focus;
 
   // A slice: an arc of the rim (and of the hole, in a ring) and its two
   // straight sides.
@@ -1115,7 +1257,7 @@ class _PiePainter extends CustomPainter {
     final d = details;
     for (final (i, s) in d.slices.indexed) {
       if (s.sweepAngle <= 0) continue;
-      final out = d.active == i ? 6.0 : 0.0;
+      final out = at == i ? 6.0 : 0.0;
       final shift = Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * out;
       final centre = d.centre + shift;
       final outer = Rect.fromCircle(center: centre, radius: d.radius);
@@ -1137,11 +1279,30 @@ class _PiePainter extends CustomPainter {
             ..strokeJoin = StrokeJoin.miter
             ..strokeWidth = 2,
         );
+      final ring = focus;
+      if (ring != null && at == i) {
+        // Carbon's focus: a 2 px line of the focus colour round the slice,
+        // just inside its seam.
+        canvas
+          ..save()
+          ..clipPath(path)
+          ..drawPath(
+            path,
+            Paint()
+              ..color = ring
+              ..style = PaintingStyle.stroke
+              ..strokeJoin = StrokeJoin.miter
+              ..strokeWidth = 6,
+          )
+          ..restore();
+      }
     }
   }
 
   @override
   bool shouldRepaint(_PiePainter old) =>
+      old.at != at ||
+      old.focus != focus ||
       old.details != details ||
       old.palette != palette ||
       old.surface != surface;
@@ -1282,4 +1443,90 @@ class _SparkPainter extends CustomPainter {
       old.color != color ||
       old.rtl != rtl ||
       old.width != width;
+}
+
+/// A chart and, on request, its readings as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure
+/// under the chart opens and closes it for anyone. Once open, the disclosure
+/// stays to close it.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  // How often a screen reader has asked for the table: each ask builds the
+  // disclosure open again.
+  var _asked = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.chart(
+        () => setState(() {
+          _open = true;
+          _asked++;
+        }),
+      ),
+      if (widget.toggle || _open) ...[
+        const SizedBox(height: CarbonSpacing.spacing03),
+        CarbonDisclosure(
+          key: ValueKey(_asked),
+          initiallyOpen: _open,
+          onOpenChanged: (open) => _open = open,
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A cell of a chart's table as Carbon's data table sets its cells:
+/// headings in heading-compact-01 on the layer accent, rows on the subtle
+/// border, figures at the end in tabular widths.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = CarbonTheme.of(context);
+  final c = theme.colors;
+  final numeric = cell.column > 0;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      color: cell.isHeader ? c.layerAccent01 : null,
+      border: Border(bottom: BorderSide(color: c.borderSubtle01)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: CarbonSpacing.spacing05,
+        vertical: CarbonSpacing.spacing03,
+      ),
+      child: Text(
+        cell.text,
+        textAlign: numeric ? TextAlign.end : TextAlign.start,
+        style: cell.isHeader
+            ? theme.textTheme.headingCompact01.copyWith(color: c.textPrimary)
+            : numeric
+            ? theme.textTheme.bodyCompact01.tabular.copyWith(
+                color: c.textPrimary,
+              )
+            : theme.textTheme.bodyCompact01.copyWith(color: c.textPrimary),
+      ),
+    ),
+  );
 }

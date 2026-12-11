@@ -69,6 +69,32 @@ Widget kitPeopleDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    KitSection(
+      title: 'Messages',
+      children: [
+        CivicMessageBubble(
+          side: RawChatSide.incoming,
+          text: 'Is my visitor permit ready?',
+          sender: 'Permits team',
+          time: DateTime(2026, 12, 10, 9, 40),
+        ),
+        CivicMessageBubble(
+          side: RawChatSide.outgoing,
+          text: 'Thanks, I will collect it today.',
+          position: RawChatRunPosition.first,
+          time: DateTime(2026, 12, 10, 9, 44),
+          status: RawChatStatus.read,
+        ),
+        CivicMessageBubble(
+          side: RawChatSide.outgoing,
+          text: 'Is the office open until five?',
+          position: RawChatRunPosition.last,
+          time: DateTime(2026, 12, 10, 9, 45),
+          status: RawChatStatus.failed,
+          onRetry: () {},
+        ),
+      ],
+    ),
     const KitSection(
       title: 'Key figures and amounts',
       children: [
@@ -82,6 +108,10 @@ Widget kitPeopleDemo(Brightness brightness) => kitScreen(
             CivicKeyFigure(
               label: Text('Average time to decide'),
               value: Text('3 days'),
+              change: '1 day',
+              trend: RawStatTrend.down,
+              increaseIsPositive: false,
+              comparison: 'vs last year',
               detail: Text('Target: 5 working days'),
             ),
           ],

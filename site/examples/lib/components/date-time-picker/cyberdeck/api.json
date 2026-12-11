@@ -1,3 +1,11 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CyberdeckDateTimePicker",
+  "parameters": {
+    "value, onChanged": "The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null. The time picker's cut well with a calendar key at its end; the key opens a panel with the month, an Enter time well, Cancel and OK.",
+    "firstDate, lastDate": "The days it offers: November and December 2026. A day typed outside them puts the field in error.",
+    "labelText, helperText, errorText": "The field's label, its help, and what is wrong (here: no time chosen).",
+    "currentDate": "Today, marked in the calendar.",
+    "initialTime": "The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.",
+    "alwaysUse24HourFormat": "Whether the time is written in 24 hours; null: as the platform says."
+  }
 }

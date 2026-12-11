@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/label_stride.dart';
+import 'display.dart' show GlossDisclosure;
 import 'surface.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
@@ -46,20 +47,29 @@ class GlossSlice {
   final Color? color;
 }
 
-/// Gloss's set of gels for series, in light and dark mode.
-List<Color> _gels(GlossColors c) => c.brightness == Brightness.light
-    ? const [
-        Color(0xFF1FA77A),
-        Color(0xFF2F86C8),
-        Color(0xFFE09A22),
-        Color(0xFF9A5AB8),
-      ]
-    : const [
-        Color(0xFF3CC596),
-        Color(0xFF55A6E2),
-        Color(0xFFEDB04A),
-        Color(0xFFB57DD0),
-      ];
+/// Gloss's set of gels for series: the theme's jade first, then jade turned
+/// round the hue circle (toward blue, amber and violet) at its saturation
+/// and lightness, so a rebranded jade brings its own set.
+List<Color> _gels(GlossColors c) {
+  final jade = HSLColor.fromColor(c.jade);
+  // The turned gels as bright as a gel reads on the panel: mid-tone by day,
+  // lifted by night.
+  final light = c.brightness == Brightness.light ? .48 : .62;
+  // Each reads 3:1 on the well it stands in, as a chart's marks must.
+  return [
+    c.jade,
+    for (final turn in const [48.0, -120.0, 120.0])
+      RawPalette.readableTone(
+        jade
+            .withHue((jade.hue + turn) % 360)
+            .withSaturation(jade.saturation.clamp(.5, .75))
+            .withLightness(light)
+            .toColor(),
+        on: [c.well],
+        ratio: 3,
+      ),
+  ];
+}
 
 Color _gelAt(GlossColors c, Color? given, int i) =>
     given ?? _gels(c)[i % _gels(c).length];
@@ -140,13 +150,25 @@ class _Framed extends StatelessWidget {
     required this.painter,
     required this.fill,
     required this.corners,
+    required this.series,
+    required this.labels,
+    required this.bars,
+    required this.valueFormat,
+    required this.onShowTable,
   });
 
   final String semanticLabel;
   final String readOut;
   final List<(String, Color)> legend;
   final double height;
-  final CustomPainter painter;
+
+  /// The plot's painter, given the pick (null while none is).
+  final _AxesPainter Function(_GlossPick? pick) painter;
+  final List<GlossSeries> series;
+  final List<String> labels;
+  final bool bars;
+  final RawChartValueFormat valueFormat;
+  final VoidCallback onShowTable;
   final Color? fill;
   // The tray's corners an app gave (start on the left), or null.
   final BorderRadius? corners;
@@ -160,39 +182,332 @@ class _Framed extends StatelessWidget {
       radius: glossCorner(theme, RawCorner.medium),
     ).copyWith(lift: -0.55, corners: corners);
     if (fill != null) tray = tray.glazed(fill!);
-    return Semantics(
-      label: semanticLabel,
-      value: readOut,
-      excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: height,
-            child: GlossSurface(
-              decoration: tray,
-              child: Padding(
-                // The figures' side (the start) and the far side, mirrored
-                // on a right-to-left page.
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  GlossSpacing.small,
-                  GlossSpacing.regular - GlossMetrics.borderPadding,
-                  GlossSpacing.regular - GlossMetrics.borderPadding,
-                  GlossSpacing.small,
+    final words = RawWidgetsLocalizations.of(context);
+    final direction = Directionality.of(context);
+    final probe = painter(null);
+    final n = bars && labels.isNotEmpty
+        ? labels.length
+        : series.fold(0, (a, s) => math.max(a, s.values.length));
+    String name(double x) {
+      final i = x.round();
+      return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+    }
+
+    final names = [for (var i = 0; i < n; i++) name(i.toDouble())];
+    // ui_core's chart picks the point under a pointer or a finger, steps it
+    // with the keys and reads the chart and each point to a screen reader;
+    // its plot is the painter's.
+    final plot = RawChart(
+      series: [
+        for (final s in series)
+          RawChartSeries(
+            label: s.label,
+            points: [
+              for (final (i, v) in s.values.indexed)
+                RawChartPoint(i.toDouble(), v),
+            ],
+          ),
+      ],
+      semanticLabel: semanticLabel,
+      semanticSummary: readOut,
+      xAxis: bars ? RawChartXAxis.band : RawChartXAxis.linear,
+      categories: bars ? names : null,
+      formatX: name,
+      valueFormat: valueFormat,
+      padding: probe.plotPadding,
+      onShowTable: onShowTable,
+      builder: (context, d) {
+        // Before their first arrow the keys stand on the first point.
+        final keys = d.states.contains(WidgetState.focused);
+        final at = d.active?.index ?? (keys && n > 0 ? 0 : null);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            CustomPaint(
+              size: d.size,
+              painter: painter(at == null ? null : _GlossPick(at, keys: keys)),
+            ),
+            if (at != null)
+              Positioned.fill(
+                child: CustomSingleChildLayout(
+                  delegate: _Beside(
+                    probe.xAt(probe.plotIn(d.size), at, n),
+                    bars ? probe.plotIn(d.size).width / n * .35 + 6 : 12,
+                    direction,
+                  ),
+                  child: _Readout(
+                    title: name(at.toDouble()),
+                    rows: [
+                      for (final (i, s) in series.indexed)
+                        if (at < s.values.length)
+                          (
+                            _gelAt(probe.c, s.color, i),
+                            '${s.label} ${valueFormat.format(s.values[at], words)}',
+                          ),
+                    ],
+                  ),
                 ),
-                child: CustomPaint(painter: painter, size: Size.infinite),
               ),
+          ],
+        );
+      },
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: height,
+          child: GlossSurface(
+            decoration: tray,
+            child: Padding(
+              // The figures' side (the start) and the far side, mirrored
+              // on a right-to-left page.
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                GlossSpacing.small,
+                GlossSpacing.regular - GlossMetrics.borderPadding,
+                GlossSpacing.regular - GlossMetrics.borderPadding,
+                GlossSpacing.small,
+              ),
+              child: plot,
             ),
           ),
-          if (legend.length > 1) ...[
-            const SizedBox(height: GlossSpacing.small),
-            _Legend(legend),
-          ],
+        ),
+        if (legend.length > 1) ...[
+          const SizedBox(height: GlossSpacing.small),
+          _Legend(legend),
         ],
+      ],
+    );
+  }
+}
+
+/// What a painter draws of a pick: the point or group picked, or the keys'
+/// place, and whether the keys are on it.
+@immutable
+class _GlossPick {
+  const _GlossPick(this.at, {this.keys = false});
+
+  final int at;
+
+  /// Whether it is the keys' place, the light full; a pointer's is softer.
+  final bool keys;
+
+  /// The light a picked gel catches: the keyboard's in full, a pointer's
+  /// at less than half, as any Gloss part catches it.
+  double get light => keys ? 1 : .45;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _GlossPick && other.at == at && other.keys == keys;
+
+  @override
+  int get hashCode => Object.hash(at, keys);
+}
+
+/// A chart, and under it on request its values as a table: from a "Show
+/// data table" disclosure when [toggle] is on, or from a screen reader's
+/// "Show data table" action.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  /// The chart, given what opens the table.
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  // Whether a screen reader asked for the table.
+  bool _asked = false;
+
+  void _show() => setState(() => _asked = true);
+
+  @override
+  Widget build(BuildContext context) {
+    final chart = widget.chart(_show);
+    if (!widget.toggle && !_asked) return chart;
+    final table = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: widget.table(),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        chart,
+        const SizedBox(height: GlossSpacing.regular),
+        GlossDisclosure(
+          // A screen reader's ask opens it afresh.
+          key: ValueKey(_asked),
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          initiallyExpanded: _asked,
+          onExpansionChanged: (open) {
+            if (!open && _asked) setState(() => _asked = false);
+          },
+          child: table,
+        ),
+      ],
+    );
+  }
+}
+
+/// The axes charts' values as a table: a row per label, a column per series.
+Widget _table(
+  List<String> labels,
+  List<GlossSeries> series,
+  RawChartValueFormat format,
+  String? labelHeader,
+  String semanticLabel,
+) {
+  final n = labels.isNotEmpty
+      ? labels.length
+      : series.fold(0, (a, s) => math.max(a, s.values.length));
+  return RawChartTable(
+    series: [
+      for (final s in series)
+        RawChartSeries(
+          label: s.label,
+          points: [
+            for (final (i, v) in s.values.indexed)
+              RawChartPoint(i.toDouble(), v),
+          ],
+        ),
+    ],
+    xAxis: RawChartXAxis.band,
+    categories: [
+      for (var i = 0; i < n; i++) i < labels.length ? labels[i] : '${i + 1}',
+    ],
+    valueFormat: format,
+    xHeader: labelHeader ?? '',
+    semanticLabel: semanticLabel,
+    cellBuilder: _tableCell,
+  );
+}
+
+/// A table cell as [GlossTable] sets one: captions over engraved rules, the
+/// figures at the end.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = GlossTheme.of(context);
+  final c = theme.colors;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: c.hairline)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: GlossSpacing.regular,
+        vertical: GlossSpacing.small,
+      ),
+      child: Text(
+        cell.text,
+        textAlign: cell.column == 0 ? TextAlign.start : TextAlign.end,
+        style: cell.isHeader
+            ? theme.textTheme.caption.copyWith(color: c.textSecondary)
+            : theme.textTheme.body.copyWith(
+                color: c.text,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+      ),
+    ),
+  );
+}
+
+/// The reading of a pick: a pearl tag with the label and each series' figure
+/// by its gel.
+class _Readout extends StatelessWidget {
+  const _Readout({required this.title, required this.rows});
+
+  final String title;
+  final List<(Color, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    return ExcludeSemantics(
+      child: GlossSurface(
+        decoration: GlossSurfaceDecoration.pearl(
+          c,
+          radius: glossCorner(theme, RawCorner.small),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: GlossSpacing.regular,
+            vertical: GlossSpacing.small,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.caption.copyWith(color: c.textSecondary),
+              ),
+              for (final (gel, words) in rows)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox.square(
+                      dimension: 10,
+                      child: GlossSurface(decoration: _gelOf(gel)),
+                    ),
+                    const SizedBox(width: GlossSpacing.small),
+                    Text(
+                      words,
+                      style: theme.textTheme.body.copyWith(
+                        color: c.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
+}
+
+/// Lays the readout beside x [at], [gap] from it: after it in the reading
+/// direction, before it when there is no room; at the plot's top.
+class _Beside extends SingleChildLayoutDelegate {
+  _Beside(this.at, this.gap, this.direction);
+
+  final double at;
+  final double gap;
+  final TextDirection direction;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final after = direction == TextDirection.ltr
+        ? at + gap
+        : at - gap - child.width;
+    final before = direction == TextDirection.ltr
+        ? at - gap - child.width
+        : at + gap;
+    final fits = after >= 0 && after + child.width <= size.width;
+    final x = (fits ? after : before)
+        .clamp(0.0, math.max(0.0, size.width - child.width))
+        .toDouble();
+    return Offset(x, 0);
+  }
+
+  @override
+  bool shouldRelayout(_Beside old) =>
+      old.at != at || old.gap != gap || old.direction != direction;
 }
 
 String _readOut(
@@ -218,7 +533,11 @@ abstract class _AxesPainter extends CustomPainter {
     required this.t,
     required this.words,
     required this.valueFormat,
+    this.pick,
   });
+
+  /// The point or group picked, or the keys' place.
+  final _GlossPick? pick;
 
   final GlossColors c;
   final TextStyle text;
@@ -266,44 +585,65 @@ abstract class _AxesPainter extends CustomPainter {
         maxLines: 1,
       )..layout();
 
-  /// Paints the grid and the labels, and gives the plot's rectangle.
-  Rect paintAxes(Canvas canvas, Size size) {
-    // Nothing above 0: the axis counts 0 and 1, not tenths of a scale no
-    // value reaches.
-    final ticks = valueFormat.labelTicks(
-      _scale.ticks(words, count: _empty ? 1 : 5),
-      words,
-    );
+  // Nothing above 0: the axis counts 0 and 1, not tenths of a scale no
+  // value reaches.
+  List<RawScaleTick> get _ticks =>
+      valueFormat.labelTicks(_scale.ticks(words, count: _empty ? 1 : 5), words);
+
+  /// The plot's room in the painter's box: the figures' gutter at the start,
+  /// half a figure's line over it, the labels' line under it.
+  EdgeInsetsDirectional get room {
+    final ticks = _ticks;
     final figures = [for (final tick in ticks) _words(tick.label)];
-    // The figures' room at the start of the plot.
-    final gutter = math.min(
-      size.width,
-      RawScaleTick.widestLabel(
-            ticks,
-            style: text,
-            textScaler: textScaler,
-            textDirection: direction,
-          ) +
-          GlossSpacing.small,
-    );
+    final gutter =
+        RawScaleTick.widestLabel(
+          ticks,
+          style: text,
+          textScaler: textScaler,
+          textDirection: direction,
+        ) +
+        GlossSpacing.small;
     final lineHeight = figures.map((f) => f.height).fold(0.0, math.max);
+    for (final f in figures) {
+      f.dispose();
+    }
     // The tray already has room for a 16 px caption and its two half-lines
     // at the ends of the value axis.
-    final foot = 20 + math.max(0.0, lineHeight - 16);
-    final upper = math.min(
-      size.height,
+    return EdgeInsetsDirectional.fromSTEB(
+      gutter,
       math.max(
         0.0,
         lineHeight / 2 - (GlossSpacing.regular - GlossMetrics.borderPadding),
       ),
+      0,
+      20 + math.max(0.0, lineHeight - 16),
     );
+  }
+
+  /// Where the chart's points stand across the box, as [RawChart] picks
+  /// them.
+  EdgeInsetsDirectional get plotPadding => room;
+
+  /// The plot's rectangle in a box of [size].
+  Rect plotIn(Size size) {
+    final r = room;
+    final gutter = math.min(size.width, r.start);
+    final upper = math.min(size.height, r.top);
     final rtl = direction == TextDirection.rtl;
-    final plot = Rect.fromLTRB(
+    return Rect.fromLTRB(
       rtl ? 0 : gutter,
       upper,
       rtl ? size.width - gutter : size.width,
-      math.max(upper, size.height - foot),
+      math.max(upper, size.height - r.bottom),
     );
+  }
+
+  /// Paints the grid and the labels, and gives the plot's rectangle.
+  Rect paintAxes(Canvas canvas, Size size) {
+    final ticks = _ticks;
+    final figures = [for (final tick in ticks) _words(tick.label)];
+    final plot = plotIn(size);
+    final rtl = direction == TextDirection.rtl;
     double yAt(int i) => plot.bottom - plot.height * ticks[i].position;
     for (var i = 0; i < ticks.length; i++) {
       final y = yAt(i);
@@ -392,6 +732,7 @@ abstract class _AxesPainter extends CustomPainter {
       old.textScaler != textScaler ||
       old.words != words ||
       old.valueFormat != valueFormat ||
+      old.pick != pick ||
       !listEquals(old.labels, labels) ||
       !listEquals(
         [for (final s in old.series) ...s.values],
@@ -410,10 +751,17 @@ class _LinePainter extends _AxesPainter {
     required super.t,
     required super.words,
     required super.valueFormat,
+    super.pick,
     required this.area,
   });
 
   final bool area;
+
+  // The first and last points stand [_edge] in from the plot's ends.
+  @override
+  EdgeInsetsDirectional get plotPadding =>
+      room.add(const EdgeInsetsDirectional.symmetric(horizontal: _edge))
+          as EdgeInsetsDirectional;
 
   // The first and last points stand in from the plot's ends, so a day's
   // name centred under them stays inside the well.
@@ -434,6 +782,27 @@ class _LinePainter extends _AxesPainter {
     final plot = paintAxes(canvas, size);
     if (plot.isEmpty) return;
     final top = this.top;
+    final pick = this.pick;
+    final most = series.fold(0, (a, s) => math.max(a, s.values.length));
+    if (pick != null && pick.at < most) {
+      // An engraved line down the picked x: a dark cut, light on its edge.
+      final x = xAt(plot, pick.at, most);
+      canvas
+        ..drawLine(
+          Offset(x, plot.top),
+          Offset(x, plot.bottom),
+          Paint()
+            ..color = c.hairline
+            ..strokeWidth = 1,
+        )
+        ..drawLine(
+          Offset(x + 1, plot.top),
+          Offset(x + 1, plot.bottom),
+          Paint()
+            ..color = c.lip.withValues(alpha: c.lip.a * 0.6)
+            ..strokeWidth = 1,
+        );
+    }
     for (final (si, s) in series.indexed) {
       if (s.values.isEmpty) continue;
       final color = _gelAt(c, s.color, si);
@@ -493,14 +862,30 @@ class _LinePainter extends _AxesPainter {
             ..strokeWidth = 0.9
             ..color = const Color(0x8CFFFFFF),
         );
-      if (n <= 14) {
-        for (final p in points) {
-          paintGlossSurface(
-            canvas,
-            Rect.fromCircle(center: p, radius: 4.5),
-            _gelOf(color),
+      for (final (i, p) in points.indexed) {
+        final picked = pick != null && i == pick.at;
+        if (n > 14 && !picked) continue;
+        if (picked) {
+          canvas.drawCircle(
+            p,
+            9.5,
+            Paint()
+              ..color = (pick.keys ? c.focus : color).withValues(
+                alpha: .4 * pick.light,
+              )
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
           );
         }
+        // The picked bead swells and catches the light: the keyboard's in
+        // full, a pointer's softer.
+        paintGlossSurface(
+          canvas,
+          Rect.fromCircle(center: p, radius: picked ? 7.5 : 4.5),
+          picked
+              ? _gelOf(color)
+                    .copyWith(focus: c.focus.withValues(alpha: pick.light))
+              : _gelOf(color),
+        );
       }
     }
   }
@@ -517,6 +902,7 @@ class _BarPainter extends _AxesPainter {
     required super.t,
     required super.words,
     required super.valueFormat,
+    super.pick,
     required this.corner,
   });
 
@@ -544,27 +930,89 @@ class _BarPainter extends _AxesPainter {
         : labels.length;
     if (n == 0 || series.isEmpty) return;
     final slot = plot.width / n;
-    final group = math.min(slot * 0.68, 22.0 * series.length + 4);
-    final bar = (group - 3 * (series.length - 1)) / series.length;
+    final group = math.min(slot * 0.62, 28.0 * series.length + 4);
+    final bar = (group - 4 * (series.length - 1)) / series.length;
+    final round = Radius.circular(bar / 2);
     for (var i = 0; i < n; i++) {
       final centre = xAt(plot, i, n);
       for (final (si, s) in series.indexed) {
         if (i >= s.values.length) continue;
-        final h = plot.height * (s.values[i] / top) * t;
-        if (h <= 0.5) continue;
-        final offset = -group / 2 + si * (bar + 3);
+        final offset = -group / 2 + si * (bar + 4);
         final x = direction == TextDirection.rtl
             ? centre - offset - bar
             : centre + offset;
-        final rect = Rect.fromLTWH(x, plot.bottom - h, bar, h + 3);
+        // The well a gel stands in: sunk into the panel, the plot's height,
+        // round at both ends.
+        final well = RRect.fromLTRBR(x, plot.top, x + bar, plot.bottom, round);
+        final lit = pick != null && i == pick!.at;
+        if (lit) {
+          // The picked well lights from inside its foot, as a focused
+          // field does.
+          paintGlossSurface(
+            canvas,
+            well.outerRect,
+            GlossSurfaceDecoration.well(
+              c,
+              radius: bar / 2,
+            ).copyWith(focus: c.focus.withValues(alpha: pick!.light)),
+          );
+        } else {
+          canvas
+            ..drawRRect(well, Paint()..color = c.well)
+            ..drawRRect(
+              well.deflate(.5),
+              Paint()
+                ..color = c.wellShade
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1,
+            );
+        }
+        final h = plot.height * (s.values[i] / top) * t;
+        final gel = _gelAt(c, s.color, si);
+        if (h < bar) {
+          // Too short for a capsule: nought a 2 px stub in the gel's edge, a
+          // short value a lozenge of its height.
+          final stub = math.max(h, 2.0);
+          canvas.drawRRect(
+            RRect.fromLTRBR(
+              x,
+              plot.bottom - stub,
+              x + bar,
+              plot.bottom,
+              Radius.circular(stub / 2),
+            ),
+            Paint()..color = h < 2 ? _gelOf(gel).edge : gel,
+          );
+          continue;
+        }
+        // A gel capsule, round at both ends, the lens's sheen across its top;
+        // the picked one catches the light (the keyboard's in full, a
+        // pointer's softer).
+        final picked = pick != null && i == pick!.at;
+        if (picked) {
+          // A lit gel glows round its edge: under the keys an Aqua-like halo
+          // in the focus colour, under a pointer softly in its own.
+          canvas.drawRRect(
+            RRect.fromLTRBR(
+              x,
+              plot.bottom - h,
+              x + bar,
+              plot.bottom,
+              round,
+            ).inflate(2),
+            Paint()
+              ..color = (pick!.keys ? c.focus : gel).withValues(
+                alpha: .4 * pick!.light,
+              )
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+          );
+        }
         paintGlossSurface(
           canvas,
-          rect,
-          _gelOf(_gelAt(c, s.color, si)).copyWith(
-            corners: BorderRadius.vertical(
-              top: Radius.circular(math.min(bar / 2, corner * 8 / 7)),
-              bottom: Radius.circular(corner * 2 / 7),
-            ),
+          Rect.fromLTWH(x, plot.bottom - h, bar, h),
+          _gelOf(gel).copyWith(
+            corners: BorderRadius.all(round),
+            focus: picked ? c.focus.withValues(alpha: pick!.light) : null,
           ),
         );
       }
@@ -611,6 +1059,8 @@ class GlossLineChart extends StatelessWidget {
     this.height = 200,
     this.valueFormat,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The x labels.
@@ -639,6 +1089,15 @@ class GlossLineChart extends StatelessWidget {
   /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the [labels] are: "Month");
+  /// none when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => glossPartBody(
     context,
@@ -660,37 +1119,54 @@ class GlossLineChart extends StatelessWidget {
       theme.lineChartStyle,
       theme.chartStyle,
     ], const {});
-    return _Grow(
-      builder: (context, t) => _Framed(
-        semanticLabel: semanticLabel,
-        readOut: _readOut(
-          labels,
-          series,
-          RawWidgetsLocalizations.of(context),
-          _formatOf(valueFormat),
-        ),
-        legend: [
-          for (final (i, s) in series.indexed) (s.label, _gelAt(c, s.color, i)),
-        ],
-        height: height,
-        fill: layered.backgroundColor,
-        corners: glossCornersOf(
-          theme,
-          layered,
-          RawCorner.medium,
-          Directionality.of(context),
-        ),
-        painter: _LinePainter(
-          c: c,
-          text: theme.textTheme.caption.copyWith(color: c.textSecondary),
-          labels: labels,
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => _table(
+        labels,
+        series,
+        _formatOf(valueFormat),
+        labelHeader,
+        semanticLabel,
+      ),
+      chart: (showTable) => _Grow(
+        builder: (context, t) => _Framed(
+          semanticLabel: semanticLabel,
+          readOut: _readOut(
+            labels,
+            series,
+            RawWidgetsLocalizations.of(context),
+            _formatOf(valueFormat),
+          ),
+          legend: [
+            for (final (i, s) in series.indexed)
+              (s.label, _gelAt(c, s.color, i)),
+          ],
+          height: height,
+          fill: layered.backgroundColor,
+          corners: glossCornersOf(
+            theme,
+            layered,
+            RawCorner.medium,
+            Directionality.of(context),
+          ),
           series: series,
-          direction: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-          words: RawWidgetsLocalizations.of(context),
+          labels: labels,
+          bars: false,
           valueFormat: _formatOf(valueFormat),
-          t: t,
-          area: area,
+          onShowTable: showTable,
+          painter: (pick) => _LinePainter(
+            c: c,
+            text: theme.textTheme.caption.copyWith(color: c.textSecondary),
+            labels: labels,
+            series: series,
+            direction: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            words: RawWidgetsLocalizations.of(context),
+            valueFormat: _formatOf(valueFormat),
+            t: t,
+            area: area,
+            pick: pick,
+          ),
         ),
       ),
     );
@@ -701,7 +1177,15 @@ class GlossLineChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('labels', labels))
-      ..add(IntProperty('series', series.length));
+      ..add(IntProperty('series', series.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -720,6 +1204,8 @@ class GlossAreaChart extends GlossLineChart {
     super.height,
     super.valueFormat,
     super.style,
+    super.showTableToggle,
+    super.labelHeader,
   });
 
   @override
@@ -745,6 +1231,8 @@ class GlossBarChart extends StatelessWidget {
     this.height = 200,
     this.valueFormat,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The x labels.
@@ -773,6 +1261,15 @@ class GlossBarChart extends StatelessWidget {
   /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the [labels] are: "Month");
+  /// none when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => glossPartBody(
     context,
@@ -792,37 +1289,54 @@ class GlossBarChart extends StatelessWidget {
       theme.barChartStyle,
       theme.chartStyle,
     ], const {});
-    return _Grow(
-      builder: (context, t) => _Framed(
-        semanticLabel: semanticLabel,
-        readOut: _readOut(
-          labels,
-          series,
-          RawWidgetsLocalizations.of(context),
-          _formatOf(valueFormat),
-        ),
-        legend: [
-          for (final (i, s) in series.indexed) (s.label, _gelAt(c, s.color, i)),
-        ],
-        height: height,
-        fill: layered.backgroundColor,
-        corners: glossCornersOf(
-          theme,
-          layered,
-          RawCorner.medium,
-          Directionality.of(context),
-        ),
-        painter: _BarPainter(
-          c: c,
-          corner: glossCorner(theme, RawCorner.extraSmall),
-          text: theme.textTheme.caption.copyWith(color: c.textSecondary),
-          labels: labels,
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => _table(
+        labels,
+        series,
+        _formatOf(valueFormat),
+        labelHeader,
+        semanticLabel,
+      ),
+      chart: (showTable) => _Grow(
+        builder: (context, t) => _Framed(
+          semanticLabel: semanticLabel,
+          readOut: _readOut(
+            labels,
+            series,
+            RawWidgetsLocalizations.of(context),
+            _formatOf(valueFormat),
+          ),
+          legend: [
+            for (final (i, s) in series.indexed)
+              (s.label, _gelAt(c, s.color, i)),
+          ],
+          height: height,
+          fill: layered.backgroundColor,
+          corners: glossCornersOf(
+            theme,
+            layered,
+            RawCorner.medium,
+            Directionality.of(context),
+          ),
           series: series,
-          direction: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-          words: RawWidgetsLocalizations.of(context),
+          labels: labels,
+          bars: true,
           valueFormat: _formatOf(valueFormat),
-          t: t,
+          onShowTable: showTable,
+          painter: (pick) => _BarPainter(
+            pick: pick,
+            c: c,
+            corner: glossCorner(theme, RawCorner.extraSmall),
+            text: theme.textTheme.caption.copyWith(color: c.textSecondary),
+            labels: labels,
+            series: series,
+            direction: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            words: RawWidgetsLocalizations.of(context),
+            valueFormat: _formatOf(valueFormat),
+            t: t,
+          ),
         ),
       ),
     );
@@ -833,7 +1347,15 @@ class GlossBarChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<String>('labels', labels))
-      ..add(IntProperty('series', series.length));
+      ..add(IntProperty('series', series.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -864,6 +1386,8 @@ class GlossPieChart extends StatelessWidget {
     required this.semanticLabel,
     this.size = 168,
     this.centerLabel,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The slices.
@@ -878,6 +1402,15 @@ class GlossPieChart extends StatelessWidget {
   /// What its middle says under the total; null: nothing.
   final String? centerLabel;
 
+  /// Whether a "Show data table" disclosure under the ring opens its slices
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the slices are: "Category");
+  /// none when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => glossPartBody(
     context,
@@ -891,32 +1424,66 @@ class GlossPieChart extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final total = slices.fold(0.0, (a, s) => a + math.max(0, s.value));
     final colors = [for (final (i, s) in slices.indexed) _gelAt(c, s.color, i)];
-    final ring = SizedBox.square(
+    final raw = [
+      for (final s in slices)
+        RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
+    ];
+    String figure(double v) => _formatOf(null).format(v, words);
+    // ui_core's pie picks the slice under a pointer or a finger, steps it
+    // with the keys and reads each to a screen reader; its ring is the
+    // painter's (the groove's band, 0.17 of the side).
+    Widget ring(VoidCallback showTable) => SizedBox.square(
       dimension: size,
-      child: _Grow(
-        builder: (context, t) => CustomPaint(
-          painter: _DonutPainter(
-            c: c,
-            values: [for (final s in slices) math.max(0.0, s.value)],
-            colors: colors,
-            t: t,
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _formatOf(null).format(total, words),
-                  style: theme.textTheme.title.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+      child: RawPieChart(
+        slices: raw,
+        semanticLabel: semanticLabel,
+        semanticSummary: [
+          for (final s in slices) '${s.label} ${figure(s.value)}',
+        ].join(', '),
+        formatValue: figure,
+        holeRadius: (0.5 - _DonutPainter.band) / 0.5,
+        onShowTable: showTable,
+        builder: (context, d) {
+          // Before their first arrow the keys stand on the first slice.
+          final keys = d.states.contains(WidgetState.focused);
+          final at = d.active ?? (keys && slices.isNotEmpty ? 0 : null);
+          final picked = at == null ? null : slices[at];
+          return _Grow(
+            builder: (context, t) => CustomPaint(
+              painter: _DonutPainter(
+                c: c,
+                values: [for (final s in slices) math.max(0.0, s.value)],
+                colors: colors,
+                t: t,
+                angles: [
+                  for (final s in d.slices) (s.startAngle, s.sweepAngle),
+                ],
+                pick: at == null ? null : _GlossPick(at, keys: keys),
+              ),
+              // The middle reads the pick, else the total.
+              child: Center(
+                child: ExcludeSemantics(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        figure(picked?.value ?? total),
+                        style: theme.textTheme.title.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      if (picked != null || centerLabel != null)
+                        Text(
+                          picked?.label ?? centerLabel!,
+                          style: theme.textTheme.caption,
+                        ),
+                    ],
                   ),
                 ),
-                if (centerLabel != null)
-                  Text(centerLabel!, style: theme.textTheme.caption),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     final entries = [
@@ -941,19 +1508,22 @@ class GlossPieChart extends StatelessWidget {
       180.0,
       GlossSpacing.large + 12 + GlossSpacing.small + widest,
     );
-    return Semantics(
-      label: semanticLabel,
-      value: [
-        for (final s in slices)
-          '${s.label} ${_formatOf(null).format(s.value, words)}',
-      ].join(', '),
-      excludeSemantics: true,
-      child: LayoutBuilder(
+    // The ring speaks for the whole; the legend is not read again.
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: raw,
+        formatValue: figure,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => LayoutBuilder(
         builder: (context, box) => box.maxWidth >= size + legendRoom
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ring,
+                  ring(showTable),
                   const SizedBox(width: GlossSpacing.large),
                   Flexible(child: legend),
                 ],
@@ -961,7 +1531,7 @@ class GlossPieChart extends StatelessWidget {
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ring,
+                  ring(showTable),
                   const SizedBox(height: GlossSpacing.regular),
                   legend,
                 ],
@@ -973,7 +1543,16 @@ class GlossPieChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('slices', slices.length));
+    properties
+      ..add(IntProperty('slices', slices.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -983,20 +1562,31 @@ class _DonutPainter extends CustomPainter {
     required this.values,
     required this.colors,
     required this.t,
+    this.angles,
+    this.pick,
   });
+
+  /// The ring's band, as a share of the side.
+  static const double band = 0.17;
 
   final GlossColors c;
   final List<double> values;
   final List<Color> colors;
   final double t;
 
+  /// Each slice's start and sweep as the chart under it picks them; null:
+  /// clockwise from twelve.
+  final List<(double, double)>? angles;
+
+  /// The slice picked, or the keys' place: it swells and catches the light.
+  final _GlossPick? pick;
+
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
-    final band = s * 0.17;
+    final band = s * _DonutPainter.band;
     final centre = size.center(Offset.zero);
     final r = (s - band) / 2;
-    final ring = Rect.fromCircle(center: centre, radius: r);
     // The groove.
     canvas
       ..drawCircle(
@@ -1023,39 +1613,70 @@ class _DonutPainter extends CustomPainter {
     var start = -math.pi / 2;
     final whole = math.pi * 2 * t;
     for (final (i, v) in values.indexed) {
-      final sweep = whole * v / total;
-      if (sweep > gap) {
-        final color = colors[i];
+      final given = angles != null && i < angles!.length ? angles![i] : null;
+      // Grown in from twelve, as the ring first shows.
+      if (given != null) start = -math.pi / 2 + (given.$1 + math.pi / 2) * t;
+      final sweep = given != null ? given.$2 * t : whole * v / total;
+      final picked = pick != null && pick!.at == i;
+      // The picked gel swells 2 px each way.
+      final rr = picked ? r + 2 : r;
+      final arc = Rect.fromCircle(center: centre, radius: rr);
+      final width = picked ? band + 4 : band;
+      if (sweep.abs() > gap) {
+        final dir = sweep.sign;
+        var color = colors[i];
+        if (picked) {
+          // The picked gel catches the light: the keyboard's in full, a
+          // pointer's softer.
+          color = Color.lerp(
+            color,
+            const Color(0xFFFFFFFF),
+            .18 * pick!.light,
+          )!;
+          canvas.drawArc(
+            arc,
+            start + dir * gap / 2,
+            sweep - dir * gap,
+            false,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = width + 6
+              ..color = (pick!.keys ? c.focus : color).withValues(
+                alpha: .35 * pick!.light,
+              )
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          );
+        }
         final hsl = HSLColor.fromColor(color);
         final deep = hsl
             .withLightness((hsl.lightness - 0.08).clamp(0.0, 1.0))
             .toColor();
         canvas
           ..drawArc(
-            ring,
-            start + gap / 2,
-            sweep - gap,
+            arc,
+            start + dir * gap / 2,
+            sweep - dir * gap,
             false,
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = band
+              ..strokeWidth = width
               ..shader =
                   RadialGradient(
                     colors: [deep, color, deep],
                     stops: const [0.72, 0.86, 1],
                   ).createShader(
-                    Rect.fromCircle(center: centre, radius: r + band / 2),
+                    Rect.fromCircle(center: centre, radius: rr + width / 2),
                   ),
           )
           // The sheen: a thin bright arc along the gel's outer top.
           ..drawArc(
-            Rect.fromCircle(center: centre, radius: r + band * 0.22),
-            start + gap,
-            math.max(0, sweep - gap * 2),
+            Rect.fromCircle(center: centre, radius: rr + width * 0.22),
+            start + dir * gap,
+            dir * math.max(0, sweep.abs() - gap * 2),
             false,
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = band * 0.18
+              ..strokeWidth = width * 0.18
               ..strokeCap = StrokeCap.round
               ..color = const Color(0x52FFFFFF),
           );
@@ -1068,6 +1689,8 @@ class _DonutPainter extends CustomPainter {
   bool shouldRepaint(_DonutPainter old) =>
       old.t != t ||
       old.c != c ||
+      old.pick != pick ||
+      !listEquals(old.angles, angles) ||
       !listEquals(old.values, values) ||
       !listEquals(old.colors, colors);
 }

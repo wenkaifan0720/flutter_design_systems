@@ -1,3 +1,14 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "GlossStat",
+  "parameters": {
+    "label": "What the figure is: Revenue, Refunds, Focus time this week.",
+    "value": "The figure, written: $12,400.",
+    "change": "How much it moved, without a sign: 12%. The tile draws the sign and an arrow on an enamel tag.",
+    "trend": "Which way it moved: up, down or flat.",
+    "increaseIsPositive": "Whether a rise is good; false for Refunds, so its fall shows as good.",
+    "comparison": "The period it is compared with: vs last month.",
+    "valueParts": "The figure as runs, its units set smaller on the same baseline: 15h 45m.",
+    "history": "Recent values, drawn small under the figure; the tile says the figure, not the history.",
+    "historySummary": "The history's gist for a screen reader: Rising over six months."
+  }
 }

@@ -1,5 +1,30 @@
 ## 5.2.0
 
+- New `GlossGauge`, `GlossHeatmap` and `GlossScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
+  picking). The gauge sets a capsule of gel in a groove pressed into the porcelain, lit from inside, jade or (with
+  `low`, `high`, `optimum`) amber a step from the good zone and ruby two steps from it, the reading in the middle and
+  the scale's ends under the arc; one screen-reader node, no focus. The heatmap sets each value as a tile of gel in a
+  step of jade (from lagoon blue through pale when the scale runs either side of zero) in a shallow well, an empty cell
+  as a socket, a legend of five steps; the arrows move a cell at a time past empty ones, Home and End to a row's ends
+  (with Control the grid's), and the picked tile swells, lit by the jade glow, under the tooltip's smoke capsule. The
+  scatter sets each point as a bead of gel, each series its own shape so colour is not the only channel; the nearest
+  point is picked, Up and Down go between series; its series are ui_core's `RawChartSeries` (exported). While the
+  keyboard is on the heatmap or the scatter its well is edged in the focus jade and lit from its foot. Both take
+  `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `GlossTour` and `GlossTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the scrim
+  in a spotlight with the panel's corners and the popover's porcelain panel beside it (flipping when its side lacks
+  room, mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next or Done as a
+  text, pearl and jade key. Next takes the first focus, Tab stays in the card, Escape skips and the focus returns;
+  each step is announced with its place.
+- New `GlossRulerPicker`, `GlossDialPicker` and `GlossDateTimePicker` on ui_core's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along the slider's pressed
+  well under a mark of its jade gel, fine ticks cut into the floor and a figure under each long one, the value over it in
+  the headline's figures; a fling settles on a step. The dial is the slider's groove bent into the gauge's open arc, its
+  gel filling to the value and its pearl bead riding the groove. Held by the keys the ruler's well lights jade from
+  inside and the dial's bead takes the jade reflection; in error the gel turns ruby and the value takes the danger ink.
+  The date-time picker types a day and a time in the date picker's well, the figure the keys hold on a jade bead, its
+  pearl calendar bead opening the month, the time and Cancel and OK on a porcelain panel (a sheet on a phone); a draft
+  is committed once.
 - New `GlossAccordion<T>`: disclosures in one glazed well, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
@@ -12,6 +37,26 @@
   toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `GlossStat`: one figure on a porcelain card, the change an enamel tag with its arrow in success or danger
+  (whichever way a rise counts), a jade sparkline of its history; a figure too long for its card shrinks with its
+  baseline, so stats in a baseline row line up. One sentence to a screen reader; with `onPressed` the card is a button
+  that settles into the page. On ui_core 3.5.0's `RawStat`.
+- New `GlossMessageBubble`: a message on a glazed bead, theirs white pearl, yours the jade gel, close together within
+  a run; the sender over a run, the time and status (glyph and words) under it; a message that failed is rimmed in
+  the danger colour, says so and offers Try again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `GlossContextMenu`: `RawMenuEntry` rows on Gloss's porcelain menu panel, opened at the pointer on a long press,
+  a right click, Shift+F10 or the Menu key.
+- Bars are gel capsules in wells; the series gels come from the theme's jade turned round the wheel, each 3:1 on its
+  well.
+- The line, area and bar charts and `GlossPieChart` now pick: a pointer, a finger or the arrow keys pick a point, a
+  capsule or a slice, and a pearl tag beside it reads its figures. The picked gel catches the light as any Gloss part
+  does (the keyboard's in full, a pointer's softer) and glows at its edge, under the keys an Aqua-like halo in the
+  focus colour; a bead and a slice swell, and the donut's
+  middle reads the picked slice. A screen reader steps through the points.
+- New `showTableToggle` and `labelHeader` on `GlossLineChart`, `GlossAreaChart`, `GlossBarChart` and `GlossPieChart`:
+  a "Show data table" `GlossDisclosure` under the chart opens its values as a table drawn in the look's table style,
+  with `labelHeader` over the first column. A screen reader's "Show data table" action opens the same table whether or
+  not the toggle is on.
 
 ## 5.1.0
 

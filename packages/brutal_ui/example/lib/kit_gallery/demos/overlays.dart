@@ -9,7 +9,15 @@ import '../kit.dart';
 Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Dialogs and sheets',
-  sections: const [_Overlays(), _Anchored()],
+  sections: const [
+    _Overlays(),
+    _Anchored(),
+    KitSection(
+      title: 'Tour',
+      note: 'A step at a time: each part cut out of the dim, ruled round, beside a raised box.',
+      children: [_Tour()],
+    ),
+  ],
 );
 
 class _Overlays extends StatelessWidget {
@@ -396,3 +404,51 @@ Widget kitSpecimenMenu() => const Align(
     ],
   ),
 );
+
+// A tour of two keys and a last word: Take the tour starts it.
+class _Tour extends StatefulWidget {
+  const _Tour();
+
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  final _search = GlobalKey();
+  final _newTask = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => BrutalTour(
+    steps: [
+      BrutalTourStep(
+        target: _search,
+        title: 'Search',
+        body: 'Find any task by the words in it.',
+      ),
+      BrutalTourStep(
+        target: _newTask,
+        title: 'New task',
+        body: 'Add a task to today; it lands at the top of the list.',
+      ),
+      const BrutalTourStep(
+        title: 'All set',
+        body: 'Take the tour again from Help at any time.',
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        BrutalButton(key: _search, onPressed: () {}, child: Text('Search')),
+        BrutalButton(key: _newTask, onPressed: () {}, child: Text('New task')),
+        BrutalButton.filled(
+          onPressed: () => setState(() => _step = 0),
+          child: Text('Take the tour'),
+        ),
+      ],
+    ),
+  );
+}

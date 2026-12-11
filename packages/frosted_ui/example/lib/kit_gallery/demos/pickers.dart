@@ -1,5 +1,6 @@
-/// [FrostedSelect], [FrostedDatePicker], [FrostedTimePicker] and
-/// [FrostedWheelPicker], and their show functions.
+/// [FrostedSelect], [FrostedDatePicker], [FrostedTimePicker],
+/// [FrostedDateTimePicker] and [FrostedWheelPicker], and their show
+/// functions.
 library;
 
 import 'package:frosted_ui/frosted_ui.dart';
@@ -74,6 +75,36 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
           const FrostedTime(hour: 9, minute: 30),
           (v, set) =>
               FrostedTimePicker(value: v, minuteInterval: 5, onChanged: set),
+        ),
+      ],
+    ),
+    kitSection(
+      'Date and time',
+      children: [
+        // Typed in the field, or picked on the card the button raises.
+        KitHeld<DateTime?>(
+          DateTime(2026, 11, 12, 9),
+          (v, set) => FrostedDateTimePicker(
+            labelText: 'Call starts',
+            helperText: 'Calls last 30 minutes.',
+            value: v,
+            currentDate: kitToday,
+            firstDate: DateTime(2026, 11, 3),
+            lastDate: DateTime(2027, 6, 30),
+            onChanged: set,
+          ),
+        ),
+        KitHeld<DateTime?>(
+          null,
+          (v, set) => FrostedDateTimePicker(
+            labelText: 'Follow-up',
+            errorText: v == null ? 'Choose when to follow up' : null,
+            value: v,
+            currentDate: kitToday,
+            firstDate: DateTime(2026, 11, 3),
+            lastDate: DateTime(2027, 6, 30),
+            onChanged: set,
+          ),
         ),
       ],
     ),

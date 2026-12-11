@@ -1,5 +1,28 @@
 ## 5.2.0
 
+- New `ComicGauge`, `ComicHeatmap` and `ComicScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
+  picking), inked as Comic's bars and line marks. The gauge is a band round at both ends, the part up to the reading in
+  the bar's fill and halftone dots with an ink line where it ends (with `low`, `high`, `optimum`: the status tones,
+  flat); one screen-reader node, no focus; its own width, through `comicOwnSize`. The heatmap prints each value as
+  Ben-Day dots of the first series' colour in five steps, the greatest solid, each cell outlined in ink, a legend of the
+  five steps; the arrows move a cell at a time past empty ones, Home and End to a row's ends (with Control the grid's).
+  The scatter sets each point as the line chart's mark, a square, a diamond or a dot per series, over dashed guides and
+  a 2-pixel ink baseline. The picked cell or mark pops off its print, flat in the primary colour, and a plate reads it;
+  with the keys on it the whole chart pops, as Comic's focus does. Both take `interaction` (`dragOnly` leaves a tap to a
+  card) and `onShowTable`.
+- New `ComicTour` and `ComicTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the screen in
+  a spotlight inked round as a panel is and the popover's raised panel beside it (flipping when its side lacks room,
+  mirrored right to left), holding the step's place, its title lettered, its words, and Skip, Back and Next or Done as
+  a text button, a button and the filled button. Next takes the first focus, Tab stays in the panel, Escape skips and
+  the focus returns; each step is announced with its place.
+- New `ComicRulerPicker`, `ComicDialPicker` and `ComicDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides an inked strip of ticks under the slider's
+  pointer, their numbers lettered under it as a printed ruler's are and the value over it as the stat's is; a fling settles on a step. The dial is the slider's rail bent
+  round to its round knob, which pops off a print of itself under the keyboard. Both are sliders to a screen reader and
+  step with the arrows, Page Up and Page Down, Home and End; inside a field in error they take the danger tone. The
+  date-time picker types a day and a time in the text field's slot (the time moves under the day where both do not
+  fit); its calendar button opens a dialog, as the date field's does, with the month, an Enter time field, Cancel and
+  Choose: Choose, or Enter in the time, commits both at once; Escape drops them.
 - New `ComicAccordion<T>`: disclosures in one ruled panel, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
@@ -7,12 +30,36 @@
   box over the options, mixed while only some are checked. In error each box says it is invalid; the group says the
   error in its hint, as Comic's other field groups do.
 - New `value` and `headingLevel` on `ComicDisclosure`.
+- A disclosure's heading and a checkbox group's row light a plate that stands past the keyline by the row's padding,
+  the words, the box and the chevron on the keyline with equal room round them; the lit plate started at the words.
+  The rules a lit heading meets stand aside (clear, at their width), so the plate's edges are even: a rule ran across
+  them only between the keylines.
 - New `selected` on `ComicButtonGroupItem`: a latched act takes the toggle group's chosen fill. `ComicButtonGroup` is
   a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends.
 - A panel's caption stands a margin in from the panel's corner, boxed on all four sides, its glyph or words still on the
   keyline of the panel's own words; it hung flush in the corner.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `ComicStat`: one figure in a panel, its label in a narrator's caption box, the figure lettered large, the
+  change an arrow and the signed change in the success or danger tone (whichever way a rise counts), a sparkline of
+  its history; a figure too long for its panel shrinks with its baseline, so stats in a baseline row line up, and a
+  caption too narrow for its widest word at large text sets its box smaller rather than break the word. One sentence
+  to a screen reader; with `onPressed` the panel is a button. On ui_core 3.5.0's `RawStat`.
+- New `ComicMessageBubble`: a message in a speech balloon, paper for theirs and your own colour for yours, lettered
+  in caps; a run stands close and only its last balloon has a tail, down to the speaker's side; the sender over a run,
+  the time and status (glyph and words) under it; a message that failed is rimmed in the danger tone, says so and
+  offers Try again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `ComicContextMenu`: `RawMenuEntry` rows on the raised panel Comic's menus open on, at the pointer, on a long
+  press, a right click, Shift+F10 or the Menu key; on ui_core's `RawContextMenu`.
+- Chart bars are inked: a 2.5 contour in the outline colour on a 3 hard shadow, mirrored right to left, at most 44
+  wide; a lone series' picked bar fills in the primary; nought draws a stub.
+- A chart no longer pops whole under the keys: the point, bar or slice they are on (the first before an arrow) pops
+  off its print, or is ringed where the theme rings its stops, and its plate reads it.
+- `ComicPieChart` now picks: a pointer, a finger or the arrow keys pick a slice, which pulls out and reads in the
+  middle. New `semanticLabel` names it for a screen reader (by default its centre words and unit).
+- New `showTableToggle` and `labelHeader` on the charts and `ComicPieChart`: a "Show data table" `ComicDisclosure`
+  under the chart opens its values as a table drawn in the look's table style, with `labelHeader` over the first
+  column. A screen reader's "Show data table" action opens the same table whether or not the toggle is on.
 
 ## 5.1.0
 

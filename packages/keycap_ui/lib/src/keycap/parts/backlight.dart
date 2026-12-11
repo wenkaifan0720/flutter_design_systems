@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../foot_light.dart';
 import '../theme.dart';
 import 'spring_value.dart';
 
@@ -13,96 +14,6 @@ import 'spring_value.dart';
 /// The light is the colourway's [KeycapColors.focus]: deep by day, where a
 /// pale light would not show on the plate, and bright by night.
 Color keycapFocusLight(KeycapColors c) => c.focus.withValues(alpha: 1);
-
-/// How far the foot light shows all round the foot.
-const double keycapFootSpill = 2.4;
-
-/// The spill's strength beside the light along the front.
-const double keycapFootSpillAlpha = 0.85;
-
-/// How far below the foot the light along the front reaches.
-const double keycapFootFront = 5;
-
-/// Paints the backlight spilling from under [foot] in [color]: a soft spill
-/// all round, deepest along the front where the cap stands off the plate.
-/// [draw] draws a rounded rectangle in the part's own outline (a shaped cap's
-/// path); the canvas's own when null. What stands on the foot is painted
-/// after it.
-void paintKeycapFootLight(
-  Canvas canvas,
-  RRect foot,
-  Color color, {
-  void Function(RRect rect, Paint paint)? draw,
-}) {
-  if (color.a == 0) return;
-  final put = draw ?? canvas.drawRRect;
-  put(
-    foot.inflate(keycapFootSpill),
-    Paint()
-      ..color = color.withValues(alpha: color.a * keycapFootSpillAlpha)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
-  );
-  put(
-    foot.shift(const Offset(0, keycapFootFront)).inflate(1),
-    Paint()
-      ..color = color
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
-  );
-}
-
-/// The backlight under a part that fills its box ([paintKeycapFootLight]):
-/// a well's focus, a tile's, a bar's. Painted behind the part.
-class KeycapFootLight extends CustomPainter {
-  /// Light in [color] under a foot of [radius] ([shape] when the part is
-  /// shaped), [inset] inside the box.
-  const KeycapFootLight(
-    this.color, {
-    this.radius = BorderRadius.zero,
-    this.shape,
-    this.direction = TextDirection.ltr,
-    this.inset = EdgeInsets.zero,
-  });
-
-  /// The light; clear paints nothing.
-  final Color color;
-
-  /// The foot's corners.
-  final BorderRadius radius;
-
-  /// The foot's outline when the part is shaped.
-  final OutlinedBorder? shape;
-
-  /// The reading direction [shape] resolves in.
-  final TextDirection direction;
-
-  /// How far inside the box the foot lies.
-  final EdgeInsets inset;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (color.a == 0 || size.isEmpty) return;
-    final outline = shape;
-    paintKeycapFootLight(
-      canvas,
-      radius.toRRect(inset.deflateRect(Offset.zero & size)),
-      color,
-      draw: outline == null
-          ? null
-          : (rect, paint) => canvas.drawPath(
-              outline.getOuterPath(rect.outerRect, textDirection: direction),
-              paint,
-            ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(KeycapFootLight old) =>
-      old.color != color ||
-      old.radius != radius ||
-      old.shape != shape ||
-      old.direction != direction ||
-      old.inset != inset;
-}
 
 /// The backlight coming up through a well's floor under a row, a cell or a
 /// day that has no cap of its own: the floor lit, deepest along the part's
@@ -220,7 +131,7 @@ class KeycapLegendLight extends CustomPainter {
 
 /// How a part with no cap of its own shows the backlight ([KeycapLit]).
 enum KeycapLight {
-  /// From under the part's foot, on what it stands on ([KeycapFootLight]).
+  /// From under the part's foot, on what it stands on.
   foot,
 
   /// Up through the floor the part lies in ([KeycapFloorLight]).
@@ -286,9 +197,8 @@ class KeycapLit extends StatelessWidget {
         return CustomPaint(
           painter: switch (light) {
             KeycapLight.foot => KeycapFootLight(
-              now,
-              radius: radius,
-              shape: shape,
+              color: now,
+              outline: shape ?? RoundedRectangleBorder(borderRadius: radius),
               direction: direction,
               inset: inset,
             ),

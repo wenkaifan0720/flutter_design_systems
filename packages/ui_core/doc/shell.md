@@ -9,6 +9,8 @@ stack of pages; a page pushed on one keeps the rail, sidebar or header beside it
 (`hideBarOnPush`, or keep the bar under it as Cupertino's tab scaffold does), and back pops it. Only a page route
 counts: a popup over the page (a menu, a select's list, a date picker, a dialog, a sheet) leaves the bar and the
 page's footer where they are. Toasts keep clear of the bar, and centre on the page beside a rail or a sidebar.
+Navigation that floats over the page (a glass bar) takes `extendBody`: the page runs under the bar, header, rail or
+sidebar, and its padding on that side is the navigation's extent, so a list scrolls under it with its ends clear.
 
 ```dart
 import 'package:flutter/widgets.dart';

@@ -1292,6 +1292,11 @@ TextStyle _dayFigure(
 
 /// A day's width in a calendar under [context] (each of seven at least, where they fit) and the narrowest a day may
 /// grow, for the calendar and for the dialog that holds one.
+/// The month's natural width: seven days at the reader's text size, as the
+/// date field's dialog is wide.
+double comicMonthWidthOf(BuildContext context, [ComicStyle? style]) =>
+    7 * _dayWidths(context, style).$1;
+
 (double, double) _dayWidths(BuildContext context, ComicStyle? style) {
   // Reserve the measured day label and its actual outline insets. An
   // arbitrary text allowance made even an ordinary phone scroll sideways.

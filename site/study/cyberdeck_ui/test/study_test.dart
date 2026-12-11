@@ -532,20 +532,25 @@ void main() {
           tester,
           StintLaunch(accent: accent, appearance: appearance),
         );
-        // Monday has hours: its risen plastic against the slot it rises in.
+        // Monday has hours: its column against the slot it rises in. The
+        // column is the fill text colour edged in the colour that holds it,
+        // as the deck's bar chart draws it; its body or its edge stands 3:1
+        // there (by day the yellow reads by its edge on paper).
         final slot = find.byKey(const ValueKey('today-day-slot-0'));
-        final groove = tester.widget<DecoratedBox>(
-          find.descendant(of: slot, matching: find.byType(DecoratedBox)).first,
-        );
-        final floor = (groove.decoration as BoxDecoration).color!;
-        final risen = tester
-            .widgetList<ColoredBox>(
-              find.descendant(of: slot, matching: find.byType(ColoredBox)),
+        final boxes = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(of: slot, matching: find.byType(DecoratedBox)),
             )
-            .first
-            .color;
+            .map((b) => b.decoration as BoxDecoration)
+            .toList();
+        final floor = boxes.first.color!;
+        final risen = boxes[1];
+        final edge = (risen.border! as Border).top.color;
         expect(
-          RawPalette.contrastRatio(risen, floor),
+          [
+            RawPalette.contrastRatio(risen.color!, floor),
+            RawPalette.contrastRatio(edge, floor),
+          ].reduce((a, b) => a > b ? a : b),
           greaterThanOrEqualTo(3),
           reason: '$accent, ${appearance.name}',
         );

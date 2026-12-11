@@ -1,5 +1,5 @@
 /// Clay's pickers: the calendar, date and range fields, the wheels, the time
-/// field and the colour well.
+/// field, the colour well, the date-time field, the ruler and the dial.
 library;
 
 import 'package:clay_ui/clay_ui.dart';
@@ -42,6 +42,23 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
       note: 'A swatch well and a hue groove, the pick a clay ball.',
       maxWidth: 420,
       children: [_Colour()],
+    ),
+    KitSection(
+      title: 'Date and time',
+      note: 'The day and the time typed in one well, or picked on one slab of clay: OK commits both.',
+      maxWidth: 420,
+      children: [_DateTimes()],
+    ),
+    KitSection(
+      title: 'Ruler',
+      note: 'A scale slid along a well under a coral peg; a fling settles on a step.',
+      maxWidth: 420,
+      children: [_Ruler()],
+    ),
+    KitSection(
+      title: 'Dial',
+      note: "The coral coil turned round a groove by the slider's ball.",
+      children: [_Dial()],
     ),
   ],
 );
@@ -192,6 +209,60 @@ class _Colour extends StatelessWidget {
     const Color(0xFFF08A6B),
     (context, colour, set) => ClayCard(
       child: ClayColorPicker(value: colour, onChanged: set),
+    ),
+  );
+}
+
+class _DateTimes extends StatelessWidget {
+  const _DateTimes();
+
+  @override
+  Widget build(BuildContext context) => KitLive<DateTime?>(
+    DateTime(2026, 11, 26, 9, 30),
+    (context, when, set) => ClayDateTimePicker(
+      labelText: 'Call starts',
+      helperText: 'Calls last 30 minutes.',
+      errorText: when == null ? 'Choose when the call starts.' : null,
+      value: when,
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027, 12, 31),
+      currentDate: DateTime(2026, 11, 19),
+      onChanged: set,
+    ),
+  );
+}
+
+class _Ruler extends StatelessWidget {
+  const _Ruler();
+
+  @override
+  Widget build(BuildContext context) => KitLive<double>(
+    68,
+    (context, kg, set) => ClayRulerPicker(
+      value: kg,
+      min: 30,
+      max: 200,
+      semanticLabel: 'Weight',
+      format: (kg, words) => '${words.formatDecimal(kg)} kg',
+      onChanged: set,
+    ),
+  );
+}
+
+class _Dial extends StatelessWidget {
+  const _Dial();
+
+  @override
+  Widget build(BuildContext context) => KitLive<double>(
+    21,
+    (context, degrees, set) => ClayDialPicker(
+      value: degrees,
+      min: 10,
+      max: 30,
+      step: 0.5,
+      label: 'Living room',
+      format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+      onChanged: set,
     ),
   );
 }

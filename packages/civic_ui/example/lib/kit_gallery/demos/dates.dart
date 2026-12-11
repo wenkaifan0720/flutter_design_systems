@@ -1,5 +1,5 @@
 // Calendar, dates and times: a date typed or chosen from a calendar, a
-// range of days, a time typed, a month's calendar on its own, and a time
+// range of days, a time typed, a day and a time as one answer, a month's calendar on its own, and a time
 // chosen from a flat wheel.
 import 'package:ui_core/ui_core.dart';
 import 'package:civic_ui/civic_ui.dart';
@@ -12,7 +12,7 @@ Widget kitDatesDemo(Brightness brightness) => kitScreen(
   intro:
       'Typing comes first: a date someone knows is quickest typed. The '
       'calendar helps with one they need to see.',
-  sections: const [_Pickers(), _Calendar(), _Wheel()],
+  sections: const [_Pickers(), _DateTime(), _Calendar(), _Wheel()],
 );
 
 class _Pickers extends StatefulWidget {
@@ -139,4 +139,36 @@ class _WheelState extends State<_Wheel> {
       ],
     );
   }
+}
+
+class _DateTime extends StatefulWidget {
+  const _DateTime();
+
+  @override
+  State<_DateTime> createState() => _DateTimeState();
+}
+
+class _DateTimeState extends State<_DateTime> {
+  DateTime? _when = DateTime(2026, 11, 26, 9, 30);
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Date and time',
+    caption: "GOV.UK's date picker and time input on one surface: the day and the time typed in one well, or chosen and committed once with OK.",
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: CivicDateTimePicker(
+          labelText: 'When does the call start?',
+          helperText: 'Calls last 30 minutes.',
+          errorText: _when == null ? 'Choose when the call starts.' : null,
+          value: _when,
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: DateTime(2026, 11, 19),
+          onChanged: (when) => setState(() => _when = when),
+        ),
+      ),
+    ],
+  );
 }

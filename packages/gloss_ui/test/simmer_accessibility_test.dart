@@ -93,7 +93,8 @@ void main() {
     (tester) async {
       await _show(tester, part: (title: 'Charts', build: kitChartsDemo));
       final value = tester.getRect(find.text('18'));
-      final line = tester.getRect(find.byType(GlossSparkline));
+      // The first sparkline: the row's (the figures under it draw their own).
+      final line = tester.getRect(find.byType(GlossSparkline).first);
       expect(value.right, lessThanOrEqualTo(390 - GlossSpacing.regular));
       expect(value.left, greaterThanOrEqualTo(line.right));
       expect(line.center.dy, closeTo(value.center.dy, 1));

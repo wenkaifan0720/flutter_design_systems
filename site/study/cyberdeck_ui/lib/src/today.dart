@@ -712,8 +712,21 @@ class _DeckWeek extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final colors = theme.colors, week = mondayOf(studyToday);
-    final maximum = daily.fold(480, (a, b) => a > b ? a : b);
-    final scale = ((maximum + 479) ~/ 480) * 480;
+    // The scale the week's own: whole steps over its longest day, not a
+    // fixed working day a light week sits low under.
+    final maximum = daily.fold(0, (a, b) => a > b ? a : b);
+    final scale = maximum <= 0
+        ? 60
+        : (RawLinearScale.nice(
+                    min: 0,
+                    max: maximum / 60,
+                    start: 0,
+                    end: 1,
+                    tickCount: 2,
+                    includeZero: true,
+                  ).max *
+                  60)
+              .round();
     return CyberdeckCard(
       key: const ValueKey('today-chart'),
       child: Column(
@@ -783,13 +796,12 @@ class _DaySlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = CyberdeckTheme.of(context).colors;
-    // The hours read as data on the well's floor (3:1, a chart's marks):
-    // each ink keeps its hue at a tone that reads.
-    final ink = RawPalette.readableTone(
-      today ? colors.fill : colors.mark,
-      on: [colors.well],
-      ratio: 3,
-    );
+    // The hours a column of the fill text colour edged in the colour that
+    // holds it, as the deck's bar chart draws its first series; today in the
+    // focus block's colour, at a tone that reads 3:1 on the well's floor.
+    final ink = today
+        ? RawPalette.readableTone(colors.focus, on: [colors.well], ratio: 3.1)
+        : colors.fill;
     return Center(
       child: SizedBox(
         width: _width,
@@ -809,7 +821,14 @@ class _DaySlot extends StatelessWidget {
                         _width,
                         box.maxHeight,
                       ),
-                      child: ColoredBox(color: ink),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: ink,
+                          border: today
+                              ? null
+                              : Border.all(color: colors.fillEdge, width: 1.5),
+                        ),
+                      ),
                     ),
             ),
           ),

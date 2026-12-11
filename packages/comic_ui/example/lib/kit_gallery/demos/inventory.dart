@@ -831,6 +831,9 @@ Widget kitPopover() => Builder(
   ),
 );
 
+/// A tour of two buttons and a last word: Take the tour starts it.
+Widget kitTour() => const _Tour();
+
 Widget kitHoverCard() => Builder(
   builder: (context) => Align(
     alignment: AlignmentDirectional.centerStart,
@@ -865,3 +868,51 @@ Widget kitToastStack() => Builder(
     ),
   ),
 );
+
+// A tour of two keys and a last word: Take the tour starts it.
+class _Tour extends StatefulWidget {
+  const _Tour();
+
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  final _search = GlobalKey();
+  final _newTask = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => ComicTour(
+    steps: [
+      ComicTourStep(
+        target: _search,
+        title: 'Search',
+        body: 'Find any task by the words in it.',
+      ),
+      ComicTourStep(
+        target: _newTask,
+        title: 'New task',
+        body: 'Add a task to today; it lands at the top of the list.',
+      ),
+      const ComicTourStep(
+        title: 'All set',
+        body: 'Take the tour again from Help at any time.',
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        ComicButton(key: _search, onPressed: () {}, child: Text('Search')),
+        ComicButton(key: _newTask, onPressed: () {}, child: Text('New task')),
+        ComicButton.filled(
+          onPressed: () => setState(() => _step = 0),
+          child: Text('Take the tour'),
+        ),
+      ],
+    ),
+  );
+}

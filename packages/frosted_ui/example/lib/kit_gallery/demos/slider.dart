@@ -58,6 +58,44 @@ Widget kitSliderDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection(
+      'Ruler',
+      children: [
+        // A weight slid under the mark, a half kilo a step.
+        KitHeld<double>(
+          68,
+          (v, set) => ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: FrostedRulerPicker(
+              value: v,
+              min: 30,
+              max: 200,
+              step: 0.5,
+              semanticLabel: 'Weight',
+              format: (v, words) => '${words.formatDecimal(v)} kg',
+              onChanged: set,
+            ),
+          ),
+        ),
+      ],
+    ),
+    kitSection(
+      'Dial',
+      children: [
+        KitHeld<double>(
+          21,
+          (v, set) => FrostedDialPicker(
+            value: v,
+            min: 10,
+            max: 30,
+            step: 0.5,
+            label: 'Living room',
+            format: (v, words) => '${words.formatDecimal(v)} °C',
+            onChanged: set,
+          ),
+        ),
+      ],
+    ),
+    kitSection(
       'Inert',
       children: [
         const FrostedSlider(

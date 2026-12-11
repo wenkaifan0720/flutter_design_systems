@@ -148,7 +148,8 @@ void main() {
         for (final call in canvas.invocations) {
           if (call.invocation.memberName != #drawRect) continue;
           final rect = call.invocation.positionalArguments.first as Rect;
-          if (rect.width > 28) continue;
+          // A bar stands at most 40 px wide (28 before 5.2's columns).
+          if (rect.width > 40) continue;
           if (tallest == null || rect.height > tallest.height) {
             tallest = rect;
             width = box.size.width;

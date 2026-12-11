@@ -565,7 +565,14 @@ class _FrostedDisclosureState extends State<FrostedDisclosure> {
         onPressed: details.toggle,
         semanticLabel: frostedPlainText(widget.title),
         value: frostedPlainText(widget.meta),
-        radius: t.corner(RawCorner.medium, FrostedCorners.r12),
+        radius: t.corner(RawCorner.medium, FrostedChromeMetrics.rowMarkRadius),
+        // The heading lights as a list row does: its plate bleeds past the
+        // words on both sides, so they keep the card's keyline and stand
+        // clear of the plate's edges.
+        ringInsets: const EdgeInsets.symmetric(
+          horizontal: -FrostedChromeMetrics.rowMarkBleed,
+        ),
+        ringInside: true,
         child: head(details.isExpanded),
       ),
       bodyBuilder: (context, details) => AnimatedBuilder(

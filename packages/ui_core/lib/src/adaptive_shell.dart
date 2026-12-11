@@ -7,6 +7,8 @@
 /// own stack, and back pops the selected one.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -477,6 +479,8 @@ enum RawBranchBackBehavior {
 /// * The bar keeps toasts above it, a header below it, and a rail or a
 ///   sidebar beside it, so they centre on the page ([RawToasterKeepClear]);
 ///   a popover prefers the side of its anchor clear of the bar.
+/// * [extendBody] runs the body under the navigation, for a bar or a header
+///   that floats over the page; the body's padding keeps its content clear.
 /// * [navigatorKeys] push onto a branch from outside (a notification
 ///   opening a detail); a page pushed on the app's own navigator covers the
 ///   whole shell (a full-screen editor).
@@ -522,6 +526,7 @@ class RawAdaptiveShell extends StatefulWidget {
     )
     this.stiffness = 700,
     this.mouseCursor,
+    this.extendBody = false,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination,
@@ -592,6 +597,7 @@ class RawAdaptiveShell extends StatefulWidget {
     )
     this.stiffness = 700,
     this.mouseCursor,
+    this.extendBody = false,
   }) : body = null,
        assert(dampingRatio > 0 && stiffness > 0);
 
@@ -705,6 +711,22 @@ class RawAdaptiveShell extends StatefulWidget {
   )
   final double stiffness;
 
+  /// Whether the body runs under the navigation (the bar, the header, the
+  /// rail or the sidebar) instead of beside it, for navigation that floats
+  /// over the page (a glass bar), as Material's `Scaffold.extendBody` and
+  /// `extendBodyBehindAppBar` let a page run under a bar.
+  ///
+  /// The body then takes the whole shell, the navigation painted over it,
+  /// and its [MediaQueryData.padding] on the navigation's side is the
+  /// navigation's extent there: the bar's height (as much of it as shows
+  /// while it springs away), the header's height, the rail's or the
+  /// sidebar's width on the reading start; or the safe inset there when that
+  /// is more. A list (which takes that padding) or a [SafeArea] keeps the
+  /// content clear of the navigation at its ends and scrolls under it. The
+  /// other sides keep their safe insets. Defaults to false: the body beside
+  /// the navigation, the navigation taking the safe inset on its side.
+  final bool extendBody;
+
   RawMotion get _token =>
       navigationMotion ??
       RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
@@ -805,7 +827,15 @@ class RawAdaptiveShell extends StatefulWidget {
         ),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
-      ..add(DoubleProperty('stiffness', stiffness, defaultValue: 700));
+      ..add(DoubleProperty('stiffness', stiffness, defaultValue: 700))
+      ..add(
+        FlagProperty(
+          'extendBody',
+          value: extendBody,
+          ifTrue: 'body under the navigation',
+          defaultValue: false,
+        ),
+      );
   }
 }
 
@@ -1276,19 +1306,48 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     // before it in its container (the pages under it), and the navigation,
     // painted before it beside it or above it, is in another.
     body = Semantics(container: true, explicitChildNodes: true, child: body);
+    final under = widget.extendBody;
+    final content = body;
     body = Pane(
       key: _body,
       debugLabel: 'RawAdaptiveShell body',
-      child: MediaQuery.removePadding(
-        context: context,
-        // The navigation takes the safe inset on its side.
-        removeBottom: bar && _barShown,
-        removeTop: top,
-        removeLeft: side && !rtl,
-        removeRight: side && rtl,
-        child: body,
+      // Its own context: under the navigation, the padding round it is the
+      // navigation's extent (_UnderNavigation).
+      child: Builder(
+        builder: (context) => MediaQuery.removePadding(
+          context: context,
+          // The navigation takes the safe inset on its side; a body under
+          // it keeps the inset, or the navigation's extent when that is
+          // more.
+          removeBottom: !under && bar && _barShown,
+          removeTop: !under && top,
+          removeLeft: !under && side && !rtl,
+          removeRight: !under && side && rtl,
+          child: content,
+        ),
       ),
     );
+    // Under the navigation, the body takes the whole shell and the
+    // navigation is painted over it. The keyed body moves between the two
+    // frames and keeps its state.
+    if (under) {
+      return PaneCycle(
+        child: CustomMultiChildLayout(
+          delegate: _UnderLayout(
+            mode,
+            rtl ? TextDirection.rtl : TextDirection.ltr,
+            _visibility,
+          ),
+          children: [
+            LayoutId(
+              id: _BarSlot.body,
+              child: _UnderNavigation(child: body),
+            ),
+            LayoutId(id: _BarSlot.bar, child: navigation),
+          ],
+        ),
+      );
+    }
     final Widget frame = switch (mode) {
       RawNavigationMode.bar => CustomMultiChildLayout(
         delegate: _BarLayout(_visibility),
@@ -1348,6 +1407,115 @@ class _BarLayout extends MultiChildLayoutDelegate {
   @override
   bool shouldRelayout(_BarLayout oldDelegate) =>
       visibility != oldDelegate.visibility;
+}
+
+// The navigation over the body, laid out as beside it (a bar along the
+// bottom at its own height, a header across the top, a rail or a sidebar
+// along the reading start at its own width); the body takes the whole shell,
+// told the navigation's extent on its side.
+class _UnderLayout extends MultiChildLayoutDelegate {
+  _UnderLayout(this.mode, this.textDirection, this.visibility)
+    : super(relayout: visibility);
+
+  final RawNavigationMode mode;
+  final TextDirection textDirection;
+  final Animation<double> visibility;
+
+  @override
+  void performLayout(Size size) {
+    final EdgeInsets inset;
+    switch (mode) {
+      case RawNavigationMode.bar:
+        final bar = layoutChild(
+          _BarSlot.bar,
+          BoxConstraints(
+            minWidth: size.width,
+            maxWidth: size.width,
+            maxHeight: size.height,
+          ),
+        );
+        final shown = visibility.value;
+        positionChild(
+          _BarSlot.bar,
+          Offset(0, size.height - bar.height * shown),
+        );
+        inset = EdgeInsets.only(bottom: bar.height * shown.clamp(0.0, 1.0));
+      case RawNavigationMode.top:
+        final header = layoutChild(
+          _BarSlot.bar,
+          BoxConstraints.tightFor(width: size.width),
+        );
+        positionChild(_BarSlot.bar, Offset.zero);
+        inset = EdgeInsets.only(top: header.height);
+      case RawNavigationMode.rail || RawNavigationMode.sidebar:
+        final rail = layoutChild(
+          _BarSlot.bar,
+          BoxConstraints.tightFor(height: size.height),
+        );
+        final ltr = textDirection == TextDirection.ltr;
+        positionChild(
+          _BarSlot.bar,
+          Offset(ltr ? 0 : size.width - rail.width, 0),
+        );
+        inset = ltr
+            ? EdgeInsets.only(left: rail.width)
+            : EdgeInsets.only(right: rail.width);
+    }
+    layoutChild(_BarSlot.body, _UnderConstraints(size, inset));
+    positionChild(_BarSlot.body, Offset.zero);
+  }
+
+  @override
+  bool shouldRelayout(_UnderLayout oldDelegate) =>
+      mode != oldDelegate.mode ||
+      textDirection != oldDelegate.textDirection ||
+      visibility != oldDelegate.visibility;
+}
+
+// The body's tight size, and the navigation's extent over it. Equal only
+// with the same extent, so the body lays out again (and its padding
+// follows) as the bar springs away, as Material's Scaffold does it.
+class _UnderConstraints extends BoxConstraints {
+  _UnderConstraints(super.size, this.inset) : super.tight();
+
+  final EdgeInsets inset;
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is _UnderConstraints && other.inset == inset;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, inset);
+}
+
+// The body under the navigation: its padding is the safe inset, or the
+// navigation's extent where that is more.
+class _UnderNavigation extends StatelessWidget {
+  const _UnderNavigation({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final inset = constraints is _UnderConstraints
+          ? constraints.inset
+          : EdgeInsets.zero;
+      final metrics = MediaQuery.of(context);
+      final safe = metrics.padding;
+      return MediaQuery(
+        data: metrics.copyWith(
+          padding: EdgeInsets.fromLTRB(
+            math.max(safe.left, inset.left),
+            math.max(safe.top, inset.top),
+            math.max(safe.right, inset.right),
+            math.max(safe.bottom, inset.bottom),
+          ),
+        ),
+        child: child,
+      );
+    },
+  );
 }
 
 // The branches' traversal, the policy round the shell's otherwise: a page

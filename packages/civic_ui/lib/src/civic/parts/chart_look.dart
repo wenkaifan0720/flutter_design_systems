@@ -634,6 +634,28 @@ class CivicChartFocus extends StatelessWidget {
   }
 }
 
+/// The keys' focus on a chart's mark: [shape] edged in ink (2 px, inside)
+/// with the yellow ring (3 px) outside it, as every focused Civic part.
+void civicChartFocusRing(Canvas canvas, CivicThemeData t, Path shape) {
+  canvas
+    ..drawPath(
+      shape,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = CivicMetrics.focusRing + CivicMetrics.edge * 2
+        ..strokeJoin = StrokeJoin.miter
+        ..color = t.focus,
+    )
+    ..drawPath(
+      shape,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = CivicMetrics.edge * 2
+        ..strokeJoin = StrokeJoin.miter
+        ..color = t.focusBar,
+    );
+}
+
 /// Lays out [words] in [style] at [scaler] for painting.
 TextPainter civicChartTextPainter(
   String words,

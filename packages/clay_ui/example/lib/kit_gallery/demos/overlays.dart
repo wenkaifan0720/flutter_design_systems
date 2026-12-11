@@ -1,5 +1,5 @@
 /// Clay's surfaces over a page: dialogs, sheets, toasts, menus, popovers,
-/// hover cards and tips.
+/// hover cards, tips and the tour.
 library;
 
 import 'package:clay_ui/clay_ui.dart';
@@ -101,6 +101,13 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
           'Floating slabs over the page, near what opened them: a menu of '
           'rows, a right-click menu, a popover, a card on hover, a tip.',
       children: [_Popovers()],
+    ),
+    const KitSection(
+      title: 'Tour',
+      note:
+          'A step at a time: each part lifted out of the dim beside a '
+          'floating slab.',
+      children: [_Tour()],
     ),
   ],
 );
@@ -255,3 +262,51 @@ class _Popovers extends StatelessWidget {
 
 // The dialog at rest is a picture of one: its keys look live and do nothing.
 void _atRest() {}
+
+// A tour of two keys and a last word: Take the tour starts it.
+class _Tour extends StatefulWidget {
+  const _Tour();
+
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  final _search = GlobalKey();
+  final _newTask = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => ClayTour(
+    steps: [
+      ClayTourStep(
+        target: _search,
+        title: 'Search',
+        body: 'Find any task by the words in it.',
+      ),
+      ClayTourStep(
+        target: _newTask,
+        title: 'New task',
+        body: 'Add a task to today; it lands at the top of the list.',
+      ),
+      const ClayTourStep(
+        title: 'All set',
+        body: 'Take the tour again from Help at any time.',
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        ClayButton(key: _search, onPressed: () {}, child: Text('Search')),
+        ClayButton(key: _newTask, onPressed: () {}, child: Text('New task')),
+        ClayButton.filled(
+          onPressed: () => setState(() => _step = 0),
+          child: Text('Take the tour'),
+        ),
+      ],
+    ),
+  );
+}

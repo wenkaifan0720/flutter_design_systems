@@ -1,3 +1,12 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "FrostedDialPicker",
+  "parameters": {
+    "value, onChanged": "The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.",
+    "min, max, step": "The scale round the arc: 10 to 30 °C by half degrees.",
+    "pageStep": "Page Up and Page Down's change; null: a tenth of the range.",
+    "format": "How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.",
+    "label": "What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.",
+    "size": "The dial's width and height.",
+    "(look)": "The gauge's glass tube bent to an open arc, filled to the value with the iris hue under the tube's sheen, and the slider's white knob riding it; the value inside the arc in the stat figures, the label under it. Held by the keys the frost round the knob clears and the knob grows, as the slider's does; in error the hue turns coral and the value takes the over text colour."
+  }
 }

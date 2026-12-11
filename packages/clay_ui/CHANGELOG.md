@@ -1,5 +1,26 @@
 ## 5.2.0
 
+- New `ClayGauge`, `ClayHeatmap` and `ClayScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
+  picking). The gauge rolls a coil of clay along a groove pressed into the clay, the accent's or (with `low`, `high`,
+  `optimum`) the zone's colour, the reading in the middle and the scale's ends under the arc; one screen-reader node,
+  no focus. The heatmap sets each value as a raised pillow in a step of the accent (from a second hue through pale clay
+  when the scale runs either side of zero), an empty cell as a dimple, rows and columns named, a legend of five steps;
+  the arrows move a cell at a time past empty ones, Home and End to a row's ends (with Control the grid's), and the
+  picked pillow rises under a slab that reads it. The scatter draws each point as a small ball of clay, each series its
+  own shape so colour is not the only channel; the nearest point is picked, Up and Down go between series. The heatmap
+  and the scatter take `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `ClayTour` and `ClayTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the dim in a
+  spotlight with a slab's round corners and the popover's slab of clay beside it (flipping when its side lacks room,
+  mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next or Done as a text
+  button, a button and the filled button. Next takes the first focus, Tab stays in the slab, Escape skips and the
+  focus returns; each step is announced with its place.
+- New `ClayRulerPicker`, `ClayDialPicker` and `ClayDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides a scale along a well under a coral peg,
+  the value in large figures over it; a fling settles on a step. The dial turns the slider's ball round a groove, the
+  coral coil following it, the value in the middle. Both are sliders to a screen reader and step with the arrows, Page
+  Up and Page Down, Home and End; inside a field in error the value takes the danger colour. The date-time picker
+  types a day and a time in one well (the time moves under the day where both do not fit) and opens the month and a
+  time well on one slab with Cancel and OK: OK, or Enter in the time, commits both at once; Escape drops them.
 - New `ClayAccordion<T>`: disclosures in one clay card, one or several open (`multiple`, `collapsible`), held by the
   caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the headings,
   round the ends, Home and End to the first and the last; each is a heading to a screen reader.
@@ -14,6 +35,22 @@
   list draws it at the start; it drew a second tick at its end.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `ClayStat`: one figure on a raised clay card, the change a success or danger tag with its arrow
+  (whichever way a rise counts), a sparkline of its history; a figure too long for its card shrinks with its
+  baseline, so stats in a baseline row line up. One sentence to a screen reader; with `onPressed` the card is a
+  button that squashes in. On ui_core 3.5.0's `RawStat`.
+- New `ClayMessageBubble`: a message on a raised slab of clay, theirs white, yours in the accent, close together
+  within a run; the sender over a run, the time and status (glyph and words) under it; a message that failed is
+  rimmed in the danger colour, says so and offers Try again. One sentence to a screen reader. On ui_core's
+  `RawChatMessage`.
+- `ClaySparkline.interaction`: on a card that opens on a tap, `RawChartInteraction.hoverOnly` leaves the tap to the
+  card (ui_core 3.5.0).
+- The chart's well no longer takes the focus band, and no band is drawn round the mark: the bar, the piece or the ball
+  the keys are on (the first before an arrow) rises and puffs fuller than a pointer's pick.
+- New `showTableToggle` and `labelHeader` on `ClayLineChart`, `ClayAreaChart`, `ClayBarChart` and `ClayPieChart`: a
+  "Show data table" `ClayDisclosure` under the chart opens its values as a table drawn in the look's table style, with
+  `labelHeader` over the first column. A screen reader's "Show data table" action opens the same table whether or not
+  the toggle is on.
 
 ## 5.1.0
 
