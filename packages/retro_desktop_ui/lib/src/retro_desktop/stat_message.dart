@@ -141,6 +141,7 @@ class RetroDesktopStat extends StatelessWidget {
           Text(d.label, style: type.caption.copyWith(color: c.textTertiary)),
           const SizedBox(height: 4.0),
           RawStatValue(
+            fit: true,
             child: Text.rich(
               TextSpan(
                 children: [

@@ -433,4 +433,73 @@ void main() {
       }
     });
   });
+
+  // ui_core 3.5.0-dev.8: a figure too long for its tile shrinks with
+  // RawStatValue(fit: true), its baseline with it, so a row of tiles lined up
+  // by baseline stays on one line.
+  group('stat figure fit', () {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('a long figure shrinks on the row baseline at ${scale}x', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          host(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: KeycapStat(label: 'Revenue', value: r'$12,400'),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: KeycapStat(
+                    label: 'Revenue',
+                    value: r'$1,234,567,890,123',
+                    delta: '12%',
+                  ),
+                ),
+              ],
+            ),
+            width: 320,
+            scale: scale,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        // The drawn figure: its height (shrunk) and its baseline on screen.
+        RenderBox figure(int i) => tester.renderObject<RenderBox>(
+          find
+              .descendant(
+                of: find.byType(RawStatValue).at(i),
+                matching: find.byType(RichText),
+              )
+              .first,
+        );
+        double height(RenderBox box) =>
+            box.localToGlobal(Offset(0, box.size.height)).dy -
+            box.localToGlobal(Offset.zero).dy;
+        double baseline(RenderBox box) {
+          final text = box as RenderParagraph;
+          final painter = TextPainter(
+            text: text.text,
+            textDirection: text.textDirection,
+            textScaler: text.textScaler,
+            maxLines: text.maxLines,
+            strutStyle: text.strutStyle,
+            textHeightBehavior: text.textHeightBehavior,
+          )..layout(maxWidth: text.size.width);
+          final distance = painter.computeDistanceToActualBaseline(
+            TextBaseline.alphabetic,
+          );
+          painter.dispose();
+          return box.localToGlobal(Offset(0, distance)).dy;
+        }
+
+        final short = figure(0), long = figure(1);
+        expect(height(long), lessThan(height(short) - 1));
+        expect(baseline(long), moreOrLessEquals(baseline(short), epsilon: 0.5));
+      });
+    }
+  });
 }

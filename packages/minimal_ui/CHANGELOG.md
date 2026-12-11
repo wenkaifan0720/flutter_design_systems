@@ -21,6 +21,8 @@
   `historySummary`; its `spark` is the stat's history. A screen reader now hears the label as the node's name and
   the figure, the change in ui_core's words and the detail as its value (before, one merged label).
   `MinimalLocalizations.trend` is deprecated: the change is said through ui_core's `RawWidgetsLocalizations`.
+- `MinimalStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
 - New `MinimalMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
   the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
   sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was

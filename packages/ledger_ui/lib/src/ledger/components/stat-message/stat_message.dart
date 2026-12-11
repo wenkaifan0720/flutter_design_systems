@@ -148,6 +148,7 @@ class LedgerStat extends StatelessWidget {
             ),
             const SizedBox(height: 4.0),
             RawStatValue(
+              fit: true,
               child: Text.rich(
                 TextSpan(
                   children: [

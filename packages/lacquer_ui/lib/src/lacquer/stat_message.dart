@@ -141,6 +141,7 @@ class LacquerStat extends StatelessWidget {
           Text(d.label, style: type.label.copyWith(color: c.textMuted)),
           const SizedBox(height: 4.0),
           RawStatValue(
+            fit: true,
             child: Text.rich(
               TextSpan(
                 children: [

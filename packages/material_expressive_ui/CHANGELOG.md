@@ -19,6 +19,8 @@
 - `ExpressiveStat` is built on ui_core's `RawStat` and takes `unit`, `change`, `increaseIsPositive`,
   `footnote`, `history` and `historySummary`. A screen reader now hears the label as the node's name and the
   figure with its change and supporting line as its value (before, one merged label).
+- `ExpressiveStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
 - `ExpressiveMessageBubble` takes `semanticText`, `time` and `onRetry`. With `semanticText` it is built on
   ui_core's `RawChatMessage`: one sentence per message (who, the words, the time, what became of it) and Try again
   as an action when it was not sent. Without it, it reads as before.

@@ -21,6 +21,8 @@
   sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
   change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
   (`NeumorphicStat` stays the figure of a `NeumorphicStats` row.)
+- `NeumorphicStatTile`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
 - New `NeumorphicMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
   the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
   sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was

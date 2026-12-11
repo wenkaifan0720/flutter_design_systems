@@ -133,6 +133,7 @@ class TermStat extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           RawStatValue(
+            fit: true,
             child: Text.rich(
               TextSpan(
                 children: [

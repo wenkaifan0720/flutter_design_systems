@@ -139,10 +139,11 @@ class StudioStat extends StatelessWidget {
         children: [
           StudioLegend(Text(d.label)),
           const SizedBox(height: 6.0),
-          RawStatValue(
-            child: StudioDisplay(
-              readout: true,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          StudioDisplay(
+            readout: true,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: RawStatValue(
+              fit: true,
               child: Text.rich(
                 TextSpan(
                   children: [

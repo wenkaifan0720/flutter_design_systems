@@ -21,6 +21,8 @@
   When its label and value are `Text`s (or `semanticLabel` and `semanticValue` give their words) it is built on
   ui_core's `RawStat`, and a screen reader hears the label as the node's name and the figure, the change and the
   note as its value; otherwise its words merge as before.
+- `SketchStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line. At large text the change's note goes under the change rather than past the tile's edge.
 - New `SketchMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
   the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
   sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was

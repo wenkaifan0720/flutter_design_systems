@@ -1082,26 +1082,36 @@ class SketchStat extends StatelessWidget {
         children: [
           sketchSlotText(label, style: type.label.copyWith(color: c.textMuted)),
           const SizedBox(height: SketchSpacing.tight),
-          if (d == null) figure else RawStatValue(child: figure),
+          if (d == null) figure else RawStatValue(fit: true, child: figure),
           if (signed != null) ...[
             const SizedBox(height: SketchSpacing.tight),
-            Row(
+            // The change, then the note; at large text the note goes under it.
+            Wrap(
+              spacing: SketchSpacing.small,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (d!.trend != RawStatTrend.flat) ...[
-                  SketchIcon(
-                    d.trend == RawStatTrend.up
-                        ? SketchIcons.arrowUp
-                        : SketchIcons.arrowDown,
-                    size: 16,
-                    color: tone,
-                  ),
-                  const SizedBox(width: SketchSpacing.tight),
-                ],
-                Text(signed, style: type.strong.copyWith(color: tone)),
-                if (note != null) ...[
-                  const SizedBox(width: SketchSpacing.small),
-                  Flexible(child: sketchSlotText(note!, style: type.bodySmall)),
-                ],
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (d!.trend != RawStatTrend.flat) ...[
+                      SketchIcon(
+                        d.trend == RawStatTrend.up
+                            ? SketchIcons.arrowUp
+                            : SketchIcons.arrowDown,
+                        size: 16,
+                        color: tone,
+                      ),
+                      const SizedBox(width: SketchSpacing.tight),
+                    ],
+                    Flexible(
+                      child: Text(
+                        signed,
+                        style: type.strong.copyWith(color: tone),
+                      ),
+                    ),
+                  ],
+                ),
+                if (note != null) sketchSlotText(note!, style: type.bodySmall),
               ],
             ),
           ] else if (note != null) ...[

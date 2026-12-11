@@ -622,6 +622,7 @@ class ExpressiveStat extends StatelessWidget {
                 children: <Widget>[
                   Flexible(
                     child: RawStatValue(
+                      fit: true,
                       child: ExpressiveCounter(
                         value,
                         style: numberStyle,

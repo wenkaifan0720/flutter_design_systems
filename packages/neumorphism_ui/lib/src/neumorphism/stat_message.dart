@@ -148,6 +148,7 @@ class NeumorphicStatTile extends StatelessWidget {
           Text(d.label, style: type.micro),
           const SizedBox(height: 4.0),
           RawStatValue(
+            fit: true,
             child: Text.rich(
               TextSpan(
                 children: [

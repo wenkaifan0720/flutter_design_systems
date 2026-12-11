@@ -21,8 +21,10 @@ class StateBleed extends SingleChildRenderObjectWidget {
       RenderStateBleed(by);
 
   @override
-  void updateRenderObject(BuildContext context, RenderStateBleed renderObject) =>
-      renderObject.by = by;
+  void updateRenderObject(
+    BuildContext context,
+    RenderStateBleed renderObject,
+  ) => renderObject.by = by;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -82,8 +84,10 @@ class RenderStateBleed extends RenderProxyBox {
   }
 
   @override
-  double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline) =>
-      child?.getDryBaseline(_wider(constraints), baseline);
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => child?.getDryBaseline(_wider(constraints), baseline);
 
   @override
   void performLayout() {

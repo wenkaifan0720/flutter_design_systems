@@ -289,6 +289,7 @@ class MinimalStat extends StatelessWidget {
     TextStyle style,
     RawStatDetails d,
   ) => RawStatValue(
+    fit: true,
     child: Text.rich(
       TextSpan(
         children: [
