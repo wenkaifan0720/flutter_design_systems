@@ -1,3 +1,12 @@
+## 3.5.0-dev.13
+
+### Added
+
+- `RawTextMagnifier.filterQuality`: how the lens samples the text it enlarges. Flutter's `RawMagnifier` hard-codes
+  `FilterQuality.high`, which smooths; `FilterQuality.none` keeps each pixel a sharp square, for a pixel-art lens. At
+  any other quality the lens is ui_core's own, built as `RawMagnifier` is (the same spot, scale, shape, border and
+  shadows). Defaults to `FilterQuality.high`, where the lens stays Flutter's `RawMagnifier`.
+
 ## 3.5.0-dev.12
 
 ### Added
