@@ -12,6 +12,17 @@
   a toolbar.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `BrutalStat`: one figure in a block, its name in capitals over it, the change a tag with an arrow and its
+  sign (signal yellow when good, danger when bad, plain when flat, whichever way a rise counts: `increaseIsPositive`),
+  the comparison quiet beside it, units set smaller on the figure's baseline (`valueParts`) and a square-barred
+  history under it. One sentence to a screen reader ("Revenue, $12,400, up 12%, vs last month"); `onPressed` makes it
+  one button saying the same. On ui_core 3.5.0's `RawStat`.
+- New `BrutalMessageBubble`: a square slab per message, yours in lead ink at the end, theirs on the surface at the
+  start, close together within a run (`RawChatMessage.runPositionsOf`), the sender over a run and its time and status
+  in words under it; a message that failed says so in danger and offers Try again, as a button and as an action. One
+  sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `BrutalContextMenu`: a menu of `BrutalMenuItem`s on a long press, a right click, Shift+F10 or the Menu key, on
+  ui_core's `RawContextMenu`.
 
 ## 5.1.0
 
