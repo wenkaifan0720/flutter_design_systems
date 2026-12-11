@@ -440,8 +440,7 @@ class PixelTable extends StatelessWidget {
         look.artPadding(grid, Directionality.of(context)) ??
         (left: 3, top: 2, right: 3, bottom: 2);
     final rule = look.outline(c.edge);
-    Widget cell(int i, Widget child, {required bool header}) => Expanded(
-      flex: columns[i].flex,
+    Widget cell(int i, Widget child, {required bool header}) => KeyedSubtree(
       child: Semantics(
         role: header ? SemanticsRole.columnHeader : SemanticsRole.cell,
         child: Padding(
@@ -481,7 +480,8 @@ class PixelTable extends StatelessWidget {
                   canvas.rect(0, canvas.height - 1, canvas.width, 1, rule),
               child: Padding(
                 padding: EdgeInsets.only(bottom: u),
-                child: Row(
+                child: PixelFlexRow(
+                  flexes: [for (final column in columns) column.flex],
                   children: [
                     for (final (i, column) in columns.indexed)
                       cell(i, Text(column.label), header: true),
@@ -519,7 +519,8 @@ class PixelTable extends StatelessWidget {
                 },
                 child: Padding(
                   padding: EdgeInsets.only(bottom: u),
-                  child: Row(
+                  child: PixelFlexRow(
+                    flexes: [for (final column in columns) column.flex],
                     children: [
                       for (final (i, child) in row.indexed)
                         cell(i, child, header: false),
@@ -668,7 +669,7 @@ class PixelDataTable<R> extends StatelessWidget {
               children: [
                 if (selectable)
                   Padding(
-                    padding: EdgeInsetsDirectional.only(start: 3 * u),
+                    padding: EdgeInsetsDirectional.only(start: 3 * u, end: 2 * u),
                     child: RawButton(
                       onPressed: controller.togglePage,
                       semanticLabel: 'Select all',
@@ -684,8 +685,12 @@ class PixelDataTable<R> extends StatelessWidget {
                       ),
                     ),
                   ),
-                for (final (i, cell) in cells.indexed)
-                  Expanded(flex: flex(controller.columns[i]), child: cell),
+                Expanded(
+                  child: PixelFlexRow(
+                    flexes: [for (final column in controller.columns) flex(column)],
+                    children: cells,
+                  ),
+                ),
               ],
             ),
           ),
@@ -785,7 +790,10 @@ class PixelDataTable<R> extends StatelessWidget {
                     children: [
                       if (selectable)
                         Padding(
-                          padding: EdgeInsetsDirectional.only(start: 3 * u),
+                          padding: EdgeInsetsDirectional.only(
+                            start: 3 * u,
+                            end: 2 * u,
+                          ),
                           child: ExcludeSemantics(
                             child: box(
                               row.selected
@@ -794,11 +802,12 @@ class PixelDataTable<R> extends StatelessWidget {
                             ),
                           ),
                         ),
-                      for (final (i, cell) in cells.indexed)
-                        Expanded(
-                          flex: flex(controller.columns[i]),
-                          child: cell,
+                      Expanded(
+                        child: PixelFlexRow(
+                          flexes: [for (final column in controller.columns) flex(column)],
+                          children: cells,
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -1125,6 +1134,11 @@ class PixelReorderableList<T extends Object> extends StatelessWidget {
 /// {@category Containers}
 typedef PixelSwipeAction = RawSwipeAction;
 
+/// Opens and closes a [PixelSwipeActions] from outside.
+///
+/// {@category Containers}
+typedef PixelSwipeActionsController = RawSwipeActionsController;
+
 /// A row that slides aside to show actions behind it: keys in the fill
 /// colour, the danger colour for one that destroys. A full swipe runs the
 /// outer action; a screen reader gets each as an action of the row.
@@ -1163,7 +1177,7 @@ class PixelSwipeActions extends StatelessWidget {
   final bool fullSwipe;
 
   /// Opens and closes it from outside.
-  final RawSwipeActionsController? controller;
+  final PixelSwipeActionsController? controller;
 
   /// Called when it opens or closes.
   final ValueChanged<bool>? onOpenChanged;

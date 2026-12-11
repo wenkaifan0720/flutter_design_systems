@@ -227,3 +227,52 @@ Widget pixelErrorLine(BuildContext context, String message) {
     ],
   );
 }
+
+/// [children] side by side, each [flexes]' share of the width in whole
+/// art pixels; what is left over goes to the last.
+class PixelFlexRow extends StatelessWidget {
+  /// A row of [children] sharing the width by [flexes].
+  const PixelFlexRow({
+    super.key,
+    required this.flexes,
+    required this.children,
+    this.crossAxisAlignment = CrossAxisAlignment.center,
+  }) : assert(flexes.length == children.length);
+
+  /// Each child's share.
+  final List<int> flexes;
+
+  /// The cells.
+  final List<Widget> children;
+
+  /// How the cells sit across the row.
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final grid = PixelGrid.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final room = grid.floor(constraints.maxWidth);
+        final shares = flexes.fold<int>(0, (sum, flex) => sum + flex);
+        var left = room;
+        return Row(
+          crossAxisAlignment: crossAxisAlignment,
+          children: [
+            for (final (i, child) in children.indexed)
+              SizedBox(
+                width: grid.art(() {
+                  final cells = i == children.length - 1
+                      ? left
+                      : room * flexes[i] ~/ shares;
+                  left -= cells;
+                  return cells;
+                }()),
+                child: child,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

@@ -5,6 +5,7 @@
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 import 'sheets/actions.dart';
+import 'sheets/containers.dart';
 import 'sheets/langs.dart';
 import 'sheets/overlays.dart';
 import 'sheets/reading.dart';
@@ -72,6 +73,7 @@ class _Page extends StatelessWidget {
     return switch (sheet) {
       'today' => TodayScreen(desktop: desktop),
       'actions' => scroll(const ActionsSheet()),
+      'containers' => scroll(const ContainersSheet()),
       'reading' => scroll(const ReadingSheet()),
       'langs' => scroll(const LangsSheet()),
       'toast' || 'dialog' || 'menu' || 'field' => OverlaySheet(kind: sheet),
