@@ -11,7 +11,7 @@ import '../material.dart';
 import '../theme.dart';
 
 /// How far a focused key's light leaks past its foot onto the housing.
-const double applianceLeakReach = 5;
+const double applianceLeakReach = 8;
 
 /// How soft that leak is.
 const double applianceLeakBlur = 3;
@@ -48,7 +48,7 @@ void paintApplianceLeak(Canvas canvas, RRect r, Color light) {
     r.left + r.blRadiusX * 0.5,
     r.bottom - 2,
     r.right - r.brRadiusX * 0.5,
-    r.bottom + 4.5,
+    r.bottom + 6,
   );
   canvas
     ..drawRRect(
@@ -61,10 +61,10 @@ void paintApplianceLeak(Canvas canvas, RRect r, Color light) {
         ),
     )
     ..drawRRect(
-      RRect.fromRectAndRadius(slit, const Radius.circular(2)),
+      RRect.fromRectAndRadius(slit, const Radius.circular(2.5)),
       Paint()
         ..color = light
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8),
     );
 }
 

@@ -1,7 +1,7 @@
 ## 5.2.0
 
 - Focus draws no line round a part. A key's lamp light leaks softly from under it onto the housing, deepest along its
-  foot; a window (a field, a display, a well, a scroll area) lights its backlight along its foot; a printed part (a
+  foot (by day a shade deeper than the focus colour, so it reads on the housing); a window (a field, a display, a well, a scroll area) lights its backlight along its foot; a printed part (a
   text key, a link, a crumb, a list row, a table cell, a rating) lights a lamp beside it; a page dot's light blooms
   round it. `ApplianceMoulding.focusWidth` and `ApplianceSurfaceDecoration.focusReach` are deprecated: they have
   no effect.

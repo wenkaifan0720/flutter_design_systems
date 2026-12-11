@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 import 'corners.dart';
+import 'menu_parts.dart';
 
 /// Gloss's gels for series in turn (jade, lagoon, amber, plum), by day and
 /// by night: the line, bar and pie charts' set.
@@ -45,8 +46,9 @@ GlossSurfaceDecoration glossGelOf(Color color, {double? radius}) {
   );
 }
 
-/// The shallow well a chart lies in; while the keyboard is on the chart it
-/// is edged in the focus jade and lit from its foot, as a focused field is.
+/// The shallow well a chart lies in; while the keyboard is on the chart the
+/// jade light glows up from its foot, as the keys' row does, and no edge
+/// lights.
 GlossSurfaceDecoration glossChartTray(
   GlossThemeData theme,
   Set<WidgetState> states,
@@ -57,7 +59,7 @@ GlossSurfaceDecoration glossChartTray(
     radius: glossCorner(theme, RawCorner.medium),
   ).copyWith(lift: -0.55);
   return states.contains(WidgetState.focused)
-      ? tray.copyWith(edge: c.focus, glow: glossFocusGlow(c))
+      ? tray.copyWith(glow: glossKeyedGlow(c))
       : tray;
 }
 

@@ -762,7 +762,8 @@ void paintApplianceSurface(
   final leak = decoration.focus.a > 0 && raised > 0;
   final window = decoration.lift < -0.4;
   // By night the light is warm and bright; by day, on pale plastic, it is
-  // the theme's deep focus colour, full, so it still reads.
+  // the theme's deep focus colour, full and a shade deeper, so it still
+  // reads on the mid-tone housing.
   final focusLight = decoration.focus.a <= 0
       ? null
       : colors.brightness == Brightness.dark
@@ -772,7 +773,11 @@ void paintApplianceSurface(
           bottom: decoration.bottom,
           color: decoration.foreground,
         )
-      : colors.focus.withValues(alpha: math.min(1, decoration.focus.a * 1.3));
+      : Color.lerp(
+          colors.focus,
+          const Color(0xFF000000),
+          _dayLeakDepth,
+        )!.withValues(alpha: math.min(1, decoration.focus.a * 1.3));
   if (leak) {
     paintApplianceLeak(canvas, r, focusLight!);
   }
@@ -1068,6 +1073,9 @@ ApplianceSurfaceDecoration applianceCornerStyled(
     ),
   );
 }
+
+// How much deeper than the focus colour a key's light leaks by day.
+const double _dayLeakDepth = 0.22;
 
 /// The emitted light over a surface running from [fill] to [bottom].
 /// When the surface or its legend [color] is already bright, the emitter catches

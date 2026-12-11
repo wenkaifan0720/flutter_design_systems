@@ -808,8 +808,29 @@ void paintGlossSurface(
           const [0, 0.58, 1],
         ),
     );
+    // A glow as strong as the keys' (glossKeyedGlow: a row, a link, a
+    // place in a sidebar under the keyboard) pools along the foot.
+    _paintFootLight(
+      canvas,
+      inner,
+      decoration.glow.withValues(alpha: 1),
+      ((decoration.glow.a - _jadeGlowMost) / 0.1).clamp(0.0, 1.0),
+      day: brightness == Brightness.light,
+    );
   }
   if (light > 0 && !highContrast) {
+    // Under the keyboard the light pools at the glaze's foot, deep enough to
+    // read on any ground: the focus colour in a pale glaze, its own colour
+    // lightened in a coloured one.
+    _paintFootLight(
+      canvas,
+      inner,
+      _hasPigment(decoration.middle)
+          ? Color.lerp(decoration.middle, const Color(0xFFFFFFFF), 0.97)!
+          : decoration.focus.withValues(alpha: 1),
+      _keyed(light),
+      day: day,
+    );
     if (_lamped(decoration)) {
       _paintLamp(canvas, inner, decoration.focus, day: day);
     } else if (_hasPigment(decoration.middle)) {
@@ -1045,6 +1066,62 @@ bool _lamped(GlossSurfaceDecoration decoration) =>
 // How far the keyboard's light has come on, of a part's light (1 for the
 // keyboard, less for a pointer or a press): nothing until past a pointer's.
 double _keyed(double light) => ((light - 0.45) / 0.55).clamp(0.0, 1.0);
+
+// The keyboard's light pooled in the glaze's foot: clear above the band,
+// [light] at nearly its whole strength along the foot, at [keyed]'s share.
+void _paintFootLight(
+  Canvas canvas,
+  RRect face,
+  Color light,
+  double keyed, {
+  required bool day,
+}) {
+  final box = face.outerRect;
+  if (keyed <= 0 || box.isEmpty) return;
+  // By night a short part's own glow already reads on the dark; a band
+  // there would wash its words.
+  if (!day && box.height < _footTall) return;
+  // A short part (a link, a chip) keeps its band under its words.
+  final share = box.height < _footTall ? _footShareShort : _footShare;
+  final band = (box.height * share).clamp(_footLeast, _footMost);
+  double at(double y) => ((y - box.top) / box.height).clamp(0.0, 1.0);
+  // A soft rise above the band, so its top never reads as an edge.
+  final rise = math.min(band * 0.5, box.height * 0.12);
+  canvas.drawRRect(
+    face,
+    Paint()
+      ..shader = ui.Gradient.linear(
+        box.topCenter,
+        box.bottomCenter,
+        [
+          light.withValues(alpha: 0),
+          light.withValues(alpha: 0),
+          light.withValues(alpha: 0.3 * keyed),
+          light.withValues(alpha: 0.9 * keyed),
+          light.withValues(alpha: 0.96 * keyed),
+        ],
+        [
+          0,
+          at(box.bottom - band - rise),
+          at(box.bottom - band),
+          at(box.bottom - band * 0.45),
+          1,
+        ],
+      ),
+  );
+}
+
+// The foot light's band: under a third of the face (a seventh of a short
+// one), 3 to 12 px.
+const double _footShare = 0.3;
+const double _footShareShort = 0.15;
+const double _footTall = 40;
+const double _footLeast = 3;
+const double _footMost = 12;
+
+// The strongest glow that is a part's own light rather than the keys' (the
+// jade gel's, GlossColors.jadeGlow): a stronger one pools along the foot.
+const double _jadeGlowMost = 0.5;
 
 // The light a glaze holds, glowing up from inside its foot in [light]'s
 // colour, at the strength of [light]'s alpha: a focused field's glow. Soft
@@ -1332,6 +1409,14 @@ class _GlazePainter extends CustomPainter {
     // A flat part has no rim to light: the surface it stands on lights
     // under it, from the foot of its outline.
     _paintLamp(canvas, face, color.withValues(alpha: light), day: day);
+    // Under the keyboard the light pools along its foot.
+    _paintFootLight(
+      canvas,
+      face,
+      color.withValues(alpha: 1),
+      _keyed(light),
+      day: day,
+    );
     // Held down, it sinks into that surface, shaded along its top as a
     // pocket is.
     if (value.dy > 0.01) {
