@@ -261,7 +261,8 @@ Widget _rowPlace(
               effects: theme.effects,
               corner: PixelCorners.small,
             )
-            ..startRect(3, 4, 1, canvas.height - 8, lamp.face);
+            // A marker down the row's start, inside the frame.
+            ..startRect(1, 2, 2, canvas.height - 4, lamp.face);
         } else if (!off && (pressed || hovered)) {
           canvas.dither(
             0,
