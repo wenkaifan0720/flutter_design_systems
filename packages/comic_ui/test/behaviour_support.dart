@@ -643,6 +643,19 @@ final _parts = <String, _Part>{
       child: const Text('Only unread'),
     ),
   ),
+  // Next takes the first focus; on the one step it is Done, which ends the
+  // tour.
+  'ComicTour': _Part(
+    (hit) => ComicTour(
+      steps: const [
+        ComicTourStep(title: 'All set', body: 'Take the tour from Help.'),
+      ],
+      step: 0,
+      onStepChanged: (_) => hit?.call(),
+      child: const SizedBox(),
+    ),
+    disables: false,
+  ),
   'ComicPopover': _Part(
     (hit) => ComicPopover(
       semanticLabel: 'Filters',

@@ -1814,6 +1814,24 @@ final Map<String, DocExample> _examples = {
       onChanged: (v) => setState(() => kg = v),
     );
   },
+  'ComicTour': (context) {
+    final searchKey = GlobalKey();
+    int? step;
+    void setState(VoidCallback change) => change();
+    const page = SizedBox();
+    return ComicTour(
+      steps: [
+        ComicTourStep(
+          target: searchKey,
+          title: 'Search',
+          body: 'Find any task by its words.',
+        ),
+      ],
+      step: step,
+      onStepChanged: (s) => setState(() => step = s),
+      child: page,
+    );
+  },
   'ComicDialPicker': (context) {
     var degrees = 21.0;
     void setState(VoidCallback change) => change();

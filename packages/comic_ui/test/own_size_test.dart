@@ -150,6 +150,7 @@ const _flows = <String, String>{
   'ComicPlated':
       'paints the hard print under the part it wraps, at that part\'s size',
   'ComicScreenScrim': 'the backdrop, painted to the page it covers',
+  'ComicTour': 'the screen it walks, at that screen\'s size; the dim and its inked spotlight paint over it',
   'ComicSkeleton': 'the placeholder fills available width when none is given',
   'ComicStars':
       'a row of small drawings, each its own size, standing at the start',

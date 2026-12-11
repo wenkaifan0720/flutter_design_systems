@@ -156,6 +156,14 @@ Widget _extras(ComicThemeData theme) => ComicApp(
             const ComicToneMark(ComicTone.success),
             ComicPaletteSwatch(printRunPalettes.first),
             const ComicPanelSwitcher(child: Text('A pane')),
+            ComicTour(
+              steps: const [
+                ComicTourStep(title: 'All set', body: 'A last word.'),
+              ],
+              step: 0,
+              onStepChanged: (_) {},
+              child: const Text('A screen'),
+            ),
             SizedBox(
               height: 200,
               child: ComicTextContextMenu(
