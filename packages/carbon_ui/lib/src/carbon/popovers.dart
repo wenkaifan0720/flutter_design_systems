@@ -916,6 +916,8 @@ class _TipCaret extends CustomPainter {
 // ---------------------------------------------------------------------------
 
 /// One step of a [CarbonTour]: the part it points at and what its card says.
+///
+/// {@category Overlays}
 @immutable
 class CarbonTourStep {
   /// A step pointing at [target]; with none its card stands in the middle of
@@ -969,6 +971,8 @@ class CarbonTourStep {
 /// ```dart
 /// CarbonTour(steps: [CarbonTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
 /// ```
+///
+/// {@category Overlays}
 class CarbonTour extends StatelessWidget {
   /// A tour of [child] through [steps], at [step].
   const CarbonTour({
