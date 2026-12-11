@@ -281,7 +281,8 @@ class _RawDateTimePickerState extends State<RawDateTimePicker> {
 ///
 /// Where both parts do not fit the width the field is given (a narrow
 /// screen, large text), the time moves under the day, [runSpacing] below
-/// it, rather than overflow.
+/// it, rather than overflow; a day wider than the width breaks after one of
+/// its separators, as a [RawDateField] does.
 ///
 /// [frameBuilder] frames both parts as one field: its states are focused
 /// while a segment of either has the focus, hovered, disabled without
@@ -521,7 +522,8 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
         WidgetState.error,
     };
     // The time moves under the day where both do not fit; the separator
-    // stays with the day.
+    // stays with the day. A day wider than the line breaks after one of its
+    // separators ("4 /", "3 /", "2026"): it takes what the line leaves.
     final parts = Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       runSpacing: widget.runSpacing,
@@ -529,21 +531,23 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            RawDateField(
-              value: _day,
-              onChanged: enabled
-                  ? (day) {
-                      setState(() => _day = day);
-                      _send();
-                    }
-                  : null,
-              segmentBuilder: widget.segmentBuilder,
-              literalBuilder: widget.literalBuilder,
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              autofocus: widget.autofocus,
-              onEditingComplete: widget.onEditingComplete,
-              mouseCursor: widget.mouseCursor,
+            Flexible(
+              child: RawDateField(
+                value: _day,
+                onChanged: enabled
+                    ? (day) {
+                        setState(() => _day = day);
+                        _send();
+                      }
+                    : null,
+                segmentBuilder: widget.segmentBuilder,
+                literalBuilder: widget.literalBuilder,
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                autofocus: widget.autofocus,
+                onEditingComplete: widget.onEditingComplete,
+                mouseCursor: widget.mouseCursor,
+              ),
             ),
             widget.separatorBuilder?.call(context) ?? const Text(' '),
           ],
