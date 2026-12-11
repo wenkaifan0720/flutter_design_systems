@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/corners.dart';
 import '../../parts/face.dart';
+import '../../parts/state_bleed.dart';
 import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
@@ -87,7 +88,10 @@ class _Choice extends StatelessWidget {
         child: Padding(
           padding:
               so?.padding(Directionality.of(context)) ??
-              const EdgeInsets.symmetric(vertical: LedgerSpacing.s4),
+              const EdgeInsets.symmetric(
+                vertical: LedgerSpacing.s4,
+                horizontal: _bleed,
+              ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: _gap,
@@ -131,12 +135,16 @@ class _Choice extends StatelessWidget {
     final drawn = Opacity(opacity: live ? 1 : _off, child: control);
     // A bare mark stands on its column's start keyline, its target growing
     // toward the end.
+    // A labelled line's box and words stay on the column's keyline; its
+    // hover reaches the line's padding past them on each side.
     return words == null
         ? RawTapTargetPadding(
             alignment: AlignmentDirectional.centerStart,
             minSize: so?.tapTargetSize,
             child: drawn,
           )
+        : so?.padding(Directionality.of(context)) == null
+        ? StateBleed(by: _bleed, child: drawn)
         : drawn;
   }
 
@@ -145,6 +153,9 @@ class _Choice extends StatelessWidget {
 
   static const double _line = 48;
   static const double _gap = 12;
+
+  // A labelled line's padding round its box: (48 - 20) / 2.
+  static const double _bleed = 14;
   static const double _off = .45;
 }
 

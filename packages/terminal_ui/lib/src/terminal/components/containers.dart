@@ -212,8 +212,13 @@ class _TermDisclosureState extends State<TermDisclosure> {
                     Flexible(
                       child: TermCursorSpan(
                         focus: focus,
-                        child: ColoredBox(
-                          color: pressed ? ink : _clear,
+                        // A press: the title in inverse video, the block
+                        // as wide as the cursor's, half a cell past it each
+                        // side.
+                        child: CustomPaint(
+                          painter: pressed
+                              ? _TermPressBlock(ink, grid.cellWidth * .5)
+                              : null,
                           child: termLabel(
                             context,
                             widget.title,
@@ -2409,4 +2414,23 @@ class TermDescriptionList extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The inverse-video block behind a pressed title: [reach] past its words on
+/// each side, as the keyboard's cursor stands.
+class _TermPressBlock extends CustomPainter {
+  const _TermPressBlock(this.color, this.reach);
+
+  final Color color;
+  final double reach;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Rect.fromLTRB(-reach, 0, size.width + reach, size.height),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_TermPressBlock old) =>
+      old.color != color || old.reach != reach;
 }

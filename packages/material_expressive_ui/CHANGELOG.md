@@ -13,6 +13,9 @@
   lands on the control used last and the next Tab leaves, Left and Right (mirrored right to left) move between the
   controls, Home and End go to the ends. Before, Tab stopped on every control.
 - An open `ExpressiveDisclosure`'s answer container spans the heading's width. Before, it shrank to its words.
+- The lines of an `ExpressiveCheckboxGroup` take a list item's 16 dp padding: the state layer and the focus ring reach
+  16 past the box and the words on each side, the box staying on the column's keyline. The box touched the state layer's
+  start.
 - `ExpressiveStat` is built on ui_core's `RawStat` and takes `unit`, `change`, `increaseIsPositive`,
   `footnote`, `history` and `historySummary`. A screen reader now hears the label as the node's name and the
   figure with its change and supporting line as its value (before, one merged label).

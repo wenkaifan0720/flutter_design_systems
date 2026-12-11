@@ -17,6 +17,7 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
+import '../../parts/state_bleed.dart';
 
 /// Detail folded under a line (a fee's breakdown, the terms of a transfer):
 /// the [title] in the medium on a line 48 tall with a hairline under it and
@@ -161,82 +162,106 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
   ) {
     final t = context.ledgerTheme;
     final open = details.isExpanded;
-    return LedgerPressable(
-      onTap: details.toggle,
-      semanticLabel: words,
-      value: ledgerTextOf(widget.note),
-      // The ring stops above the row's hairline, never over it.
-      ringInsets: const EdgeInsets.only(bottom: LedgerLayout.hairline),
-      child: Builder(
-        builder: (context) {
-          final hot = LedgerPressStates.isHot(context);
-          final so = LedgerStyleOf(
-            [widget.style, t.components.disclosure],
-            {...LedgerPressStates.of(context), if (open) WidgetState.selected},
-          );
-          // The hairline drawn over the line's foot, not under it, so the
-          // words and the chevron stand on the line's middle.
-          return Container(
-            constraints: so.sized(
-              BoxConstraints(
-                minHeight: t.density.height(_lineHeight, least: 24),
+    return StateBleed(
+      by: _bleed,
+      child: LedgerPressable(
+        onTap: details.toggle,
+        semanticLabel: words,
+        value: ledgerTextOf(widget.note),
+        // The ring stops above the row's hairline, never over it.
+        ringInsets: const EdgeInsets.only(bottom: LedgerLayout.hairline),
+        child: Builder(
+          builder: (context) {
+            final hot = LedgerPressStates.isHot(context);
+            final so = LedgerStyleOf(
+              [widget.style, t.components.disclosure],
+              {
+                ...LedgerPressStates.of(context),
+                if (open) WidgetState.selected,
+              },
+            );
+            // The hairline drawn over the line's foot, not under it, so the
+            // words and the chevron stand on the line's middle.
+            return Container(
+              constraints: so.sized(
+                BoxConstraints(
+                  minHeight: t.density.height(_lineHeight, least: 24),
+                ),
               ),
-            ),
-            decoration: so.backgroundColor == null && so.shadows == null
-                ? null
-                : BoxDecoration(
-                    color: so.backgroundColor,
-                    borderRadius: ledgerRadius(t, so, RawCorner.none),
-                    boxShadow: so.lift(null),
-                  ),
-            foregroundDecoration: BoxDecoration(
-              border: Border(
-                bottom:
-                    so.side ?? BorderSide(color: so.sideColor ?? t.hairline),
-              ),
-            ),
-            child: Row(
-              spacing: LedgerSpacing.s12,
-              children: [
-                Expanded(
-                  child: LedgerSurface(
-                    style: LedgerSurfaceStyle(
-                      foregroundColor:
-                          so.foregroundColor ??
-                          (hot || open ? t.textPrimary : t.textSecondary),
+              decoration: so.backgroundColor == null && so.shadows == null
+                  ? null
+                  : BoxDecoration(
+                      color: so.backgroundColor,
+                      borderRadius: ledgerRadius(t, so, RawCorner.none),
+                      boxShadow: so.lift(null),
                     ),
-                    builder: (context, s, _) => ledgerCapCenter(
-                      t.rowTitle,
-                      ledgerText(
-                        widget.title,
-                        style: so.textStyleIn(t.rowTitle, s.foregroundColor),
+              // The words and the chevron stay on the column's keylines and
+              // the line's hairline with them; the hover's fill reaches the
+              // line's own padding past them on each side.
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _bleed),
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom:
+                          so.side ??
+                          BorderSide(color: so.sideColor ?? t.hairline),
+                    ),
+                  ),
+                  child: Row(
+                    spacing: LedgerSpacing.s12,
+                    children: [
+                      Expanded(
+                        child: LedgerSurface(
+                          style: LedgerSurfaceStyle(
+                            foregroundColor:
+                                so.foregroundColor ??
+                                (hot || open ? t.textPrimary : t.textSecondary),
+                          ),
+                          builder: (context, s, _) => ledgerCapCenter(
+                            t.rowTitle,
+                            ledgerText(
+                              widget.title,
+                              style: so.textStyleIn(
+                                t.rowTitle,
+                                s.foregroundColor,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      if (widget.note case final n?)
+                        ledgerCapCenter(
+                          t.amount,
+                          ledgerText(n, style: t.amount.colored(t.textPrimary)),
+                        ),
+                      LedgerRoleGlyph(
+                        open ? RawGlyph.expand : RawGlyph.chevronEnd,
+                        // A right chevron turns to the reading end in a
+                        // right-to-left page.
+                        open
+                            ? LucideIcons.chevronDown
+                            : LucideIcons.chevronRight,
+                        size: so.iconSize ?? _glyph,
+                        color: so.foregroundColor ?? t.textSecondary,
+                      ),
+                    ],
                   ),
                 ),
-                if (widget.note case final n?)
-                  ledgerCapCenter(
-                    t.amount,
-                    ledgerText(n, style: t.amount.colored(t.textPrimary)),
-                  ),
-                LedgerRoleGlyph(
-                  open ? RawGlyph.expand : RawGlyph.chevronEnd,
-                  // A right chevron turns to the reading end in a
-                  // right-to-left page.
-                  open ? LucideIcons.chevronDown : LucideIcons.chevronRight,
-                  size: so.iconSize ?? _glyph,
-                  color: so.foregroundColor ?? t.textSecondary,
-                ),
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
   static const double _lineHeight = 48;
   static const double _glyph = 18;
+
+  // The line's padding round its words: (48 - 20) / 2.
+  static const double _bleed = LedgerSpacing.s14;
 }
 
 /// Disclosures one under another, each line ruled off from the next: a fee

@@ -15,6 +15,9 @@
   `RawToolbar`.
 - `LedgerIconButton` takes `selected`: on, a toggle is filled in the text colour with its glyph in the paper, as a
   chosen filter pill, and a screen reader hears it pressed. A letter for a glyph ("B") takes the glyph's ink too.
+- A `LedgerDisclosure` line's hover and a labelled `LedgerCheckbox` line's hover and press stand 14 past the words and
+  the box on each side, as far as above and below them; the words, the box and the line's hairline stay on the column's
+  keylines. The words and the box touched the fill's start.
 - New `LedgerStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
   (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
   sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the

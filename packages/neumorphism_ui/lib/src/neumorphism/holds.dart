@@ -18,6 +18,7 @@ import 'rows.dart';
 import 'theme.dart';
 import 'helpers/out_of_use.dart';
 import 'helpers/slot.dart';
+import 'helpers/state_bleed.dart';
 import 'helpers/moulded.dart';
 import 'styled.dart';
 import 'helpers/icon_slot.dart';
@@ -309,6 +310,17 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
       t.disclosureStyle,
     ], const {}).side;
     final words = neumorphicStringOf(widget.title);
+    // Unstyled, the title and the chevron stay on the column's keylines and
+    // the head's raised slab (hover, focus, press) reaches the head's padding
+    // past them on each side.
+    final bleed =
+        neumorphicStyleOf([
+              widget.style,
+              t.disclosureStyle,
+            ], const {}).padding(Directionality.of(context)) ==
+            null
+        ? 14.0
+        : 0.0;
     return NeumorphicRuled(
       rule: !NeumorphicListPosition.isFirst(context, widget.isFirst),
       style: rule == null
@@ -331,71 +343,74 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
           mainAxisSize: MainAxisSize.min,
           children: [header, ?body],
         ),
-        headerBuilder: (context, details) => NeumorphicTap(
-          autofocus: widget.autofocus,
-          semanticLabel: [
-            ?words,
-            ?neumorphicStringOf(widget.subtitle),
-          ].join(', '),
-          focusNode: _headFocus,
-          onPressed: details.toggle,
-          style: widget.style,
-          themeStyle: t.disclosureStyle,
-          child: NeumorphicOutOfUse(
-            off: !enabled,
-            // On the column's keyline, as every ruled row's words are: 6 in, its title would stand off the rows
-            // beside it.
-            child: Builder(
-              builder: (context) {
-                final look = neumorphicStyleOf(
-                  [widget.style, t.disclosureStyle],
-                  {
-                    ...NeumorphicStatesScope.of(context),
-                    if (details.isExpanded) WidgetState.selected,
-                  },
-                );
-                return Padding(
-                  padding:
-                      look.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(vertical: 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            neumorphicText(
-                              widget.title,
-                              style: t.textTheme.title
-                                  .merge(look.textStyle)
-                                  .copyWith(color: look.foregroundColor),
-                            ),
-                            if (widget.subtitle != null)
+        headerBuilder: (context, details) => StateBleed(
+          by: bleed,
+          child: NeumorphicTap(
+            autofocus: widget.autofocus,
+            semanticLabel: [
+              ?words,
+              ?neumorphicStringOf(widget.subtitle),
+            ].join(', '),
+            focusNode: _headFocus,
+            onPressed: details.toggle,
+            style: widget.style,
+            themeStyle: t.disclosureStyle,
+            child: NeumorphicOutOfUse(
+              off: !enabled,
+              // On the column's keyline, as every ruled row's words are: 6 in, its title would stand off the rows
+              // beside it.
+              child: Builder(
+                builder: (context) {
+                  final look = neumorphicStyleOf(
+                    [widget.style, t.disclosureStyle],
+                    {
+                      ...NeumorphicStatesScope.of(context),
+                      if (details.isExpanded) WidgetState.selected,
+                    },
+                  );
+                  return Padding(
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               neumorphicText(
-                                widget.subtitle!,
-                                style: t.textTheme.caption
+                                widget.title,
+                                style: t.textTheme.title
                                     .merge(look.textStyle)
                                     .copyWith(color: look.foregroundColor),
                               ),
-                          ],
+                              if (widget.subtitle != null)
+                                neumorphicText(
+                                  widget.subtitle!,
+                                  style: t.textTheme.caption
+                                      .merge(look.textStyle)
+                                      .copyWith(color: look.foregroundColor),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      AnimatedRotation(
-                        turns: details.isExpanded ? .5 : 0,
-                        duration: motion.move,
-                        child: neumorphicGlyph(
-                          context,
-                          RawGlyph.expand,
-                          color: look.foregroundColor ?? t.colors.text,
-                          size: look.iconSize ?? 20,
+                        const SizedBox(width: 12),
+                        AnimatedRotation(
+                          turns: details.isExpanded ? .5 : 0,
+                          duration: motion.move,
+                          child: neumorphicGlyph(
+                            context,
+                            RawGlyph.expand,
+                            color: look.foregroundColor ?? t.colors.text,
+                            size: look.iconSize ?? 20,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

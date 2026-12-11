@@ -13,6 +13,8 @@
   left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
   keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
   `RawToolbar`.
+- A pressed `TermDisclosure` title's inverse-video block reaches half a cell past the words on each side, as the
+  keyboard's cursor does; it hugged the words.
 - New `TermStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
   (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
   sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the

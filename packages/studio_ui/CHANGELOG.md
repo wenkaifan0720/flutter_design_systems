@@ -16,6 +16,8 @@
 - `StudioCheckbox`, `StudioCheckRow` and `StudioKeyRow` take `mixed`: the key latched in with a lit dash, heard as
   mixed.
 - A `StudioDisclosure` keeps what is inside it (a field's text, a scroll position) while it is shut.
+- A `StudioDisclosure` head's recess and edge light stand 12 past the title and the wedge on each side, as far as above
+  and below them, reaching 4 past the column's edges; the title stays 8 in, as the body is.
 - New `StudioStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
   (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
   sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the

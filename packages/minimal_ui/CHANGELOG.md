@@ -14,6 +14,9 @@
   field keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
   `RawToolbar`.
 - `MinimalCheckbox` and `MinimalPressable` take `mixed`: the box shows a dash and a screen reader hears it mixed.
+- A `MinimalDisclosure`'s hover, press and focus ring stand 12 past its title and chevron on each side, as far as above
+  and below them; the words and the chevron stay on the column's keylines and the row's rule keeps its length. They
+  touched the row's edges.
 - `MinimalStat` is built on ui_core's `RawStat` and takes `valueParts` (units set apart), `footnote` and
   `historySummary`; its `spark` is the stat's history. A screen reader now hears the label as the node's name and
   the figure, the change in ui_core's words and the detail as its value (before, one merged label).

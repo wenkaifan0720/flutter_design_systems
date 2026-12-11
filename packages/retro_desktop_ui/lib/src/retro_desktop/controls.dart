@@ -34,6 +34,7 @@ import 'parts/glyph.dart';
 import 'parts/words.dart';
 import 'parts/face_bounds.dart';
 import 'parts/common.dart';
+import 'state_bleed.dart';
 
 /// A button with one icon, or a [triangle], in the family's control shape, and a [semanticLabel] for a screen reader.
 ///
@@ -119,21 +120,24 @@ class RetroDesktopIconButton extends StatelessWidget {
         builder: (context, states) => retroDesktopSurface(
           states: states,
           scale: RetroDesktopSurfaceScale.button,
-          // Beside a button it shows a button's height, square.
-          component: size == RetroDesktopButtonSize.small
-              ? t.iconButtonTheme
-              : t.iconButtonTheme.over(
-                  RetroDesktopStyle(
-                    // A button's height, square, unless an app's sizes say otherwise.
-                    minimumSize: WidgetStatePropertyAll(
+          // Beside a button it shows a button's height, square, its glyph
+          // on the face's middle (a letter or a small icon sat in the face's
+          // top corner).
+          component: t.iconButtonTheme.over(
+            RetroDesktopStyle(
+              alignment: Alignment.center,
+              // A button's height, square, unless an app's sizes say otherwise.
+              minimumSize: size == RetroDesktopButtonSize.small
+                  ? null
+                  : WidgetStatePropertyAll(
                       retroDesktopStyleBox(
                         [style, t.iconButtonTheme],
                         states,
                         Size.square(retroDesktopButtonSurfaceHeight(context)),
                       ),
                     ),
-                  ),
-                ),
+            ),
+          ),
           style: style,
           padding: EdgeInsets.all(
             size == RetroDesktopButtonSize.small
@@ -2156,6 +2160,8 @@ class RetroDesktopDisclosure extends StatefulWidget {
 }
 
 class _DisclosureState extends State<RetroDesktopDisclosure> {
+  static const double _headBleed = 3;
+
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
@@ -2177,77 +2183,88 @@ class _DisclosureState extends State<RetroDesktopDisclosure> {
           RetroDesktopColumn(gap: 10, children: [head, ?body]),
       headerBuilder: (context, details) {
         final open = details.isExpanded;
-        return RetroDesktopPressable(
-          onPressed: details.toggle,
-          label: words,
-          builder: (context, states) => retroDesktopSurface(
-            states: states,
-            style: widget.style,
-            component: t.disclosureTheme.over(
-              RetroDesktopStyle(
-                backgroundColor: const WidgetStatePropertyAll(
-                  Color(0x00000000),
-                ),
-                side: const WidgetStatePropertyAll(BorderSide.none),
-                textStyle: WidgetStatePropertyAll(
-                  t.textTheme.pixel(
-                    18,
-                    18,
-                    color: open ? t.colors.text : t.colors.textSecondary,
+        // The triangle stays on the column's keyline; the focus rectangle
+        // stands as far off it as off the capitals above and below (the
+        // line's 3 px over its capitals).
+        return StateBleed(
+          by: _headBleed,
+          child: RetroDesktopPressable(
+            onPressed: details.toggle,
+            label: words,
+            builder: (context, states) => retroDesktopSurface(
+              states: states,
+              style: widget.style,
+              component: t.disclosureTheme.over(
+                RetroDesktopStyle(
+                  backgroundColor: const WidgetStatePropertyAll(
+                    Color(0x00000000),
                   ),
-                ),
-              ),
-            ),
-            bevel: false,
-            padding: EdgeInsets.zero,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // The triangle's ink, not its 12 px box, stands on the keyline:
-                // drawn closed it is 3 in from its box's start, open 1. Its words
-                // stay put as it turns. It stands on their first line's capitals
-                // at any text size (3 from the top floated it above them at twice
-                // the size).
-                RetroDesktopOnCaps(
-                  style: t.textTheme.pixel(18, 18),
-                  child: SizedBox(
-                    width: 9,
-                    height: 12,
-                    child: OverflowBox(
-                      alignment: AlignmentDirectional.centerStart,
-                      minWidth: 12,
-                      maxWidth: 12,
-                      child: Transform.translate(
-                        offset: Offset((rtl ? 1 : -1) * (open ? 1 : 3), 0),
-                        child: RetroDesktopTriangleMark(
-                          open
-                              ? AxisDirection.down
-                              : (rtl
-                                    ? AxisDirection.left
-                                    : AxisDirection.right),
-                        ),
-                      ),
+                  side: const WidgetStatePropertyAll(BorderSide.none),
+                  textStyle: WidgetStatePropertyAll(
+                    t.textTheme.pixel(
+                      18,
+                      18,
+                      color: open ? t.colors.text : t.colors.textSecondary,
                     ),
                   ),
                 ),
-                const SizedBox(width: RetroDesktopSpacing.s8),
-                Flexible(
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: RetroDesktopSpacing.s12,
-                    children: [
-                      RetroDesktopSlotText(widget.title),
-                      if (widget.subtitle != null)
-                        RetroDesktopSlotText(
-                          widget.subtitle!,
-                          style: t.textTheme.caption.copyWith(
-                            color: t.colors.textTertiary,
+              ),
+              bevel: false,
+              padding: EdgeInsets.zero,
+              // The room the surface bleeds by, kept off the theme's density:
+              // the triangle stays on the keyline at every density.
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _headBleed),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The triangle's ink, not its 12 px box, stands on the keyline:
+                    // drawn closed it is 3 in from its box's start, open 1. Its words
+                    // stay put as it turns. It stands on their first line's capitals
+                    // at any text size (3 from the top floated it above them at twice
+                    // the size).
+                    RetroDesktopOnCaps(
+                      style: t.textTheme.pixel(18, 18),
+                      child: SizedBox(
+                        width: 9,
+                        height: 12,
+                        child: OverflowBox(
+                          alignment: AlignmentDirectional.centerStart,
+                          minWidth: 12,
+                          maxWidth: 12,
+                          child: Transform.translate(
+                            offset: Offset((rtl ? 1 : -1) * (open ? 1 : 3), 0),
+                            child: RetroDesktopTriangleMark(
+                              open
+                                  ? AxisDirection.down
+                                  : (rtl
+                                        ? AxisDirection.left
+                                        : AxisDirection.right),
+                            ),
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                    ),
+                    const SizedBox(width: RetroDesktopSpacing.s8),
+                    Flexible(
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: RetroDesktopSpacing.s12,
+                        children: [
+                          RetroDesktopSlotText(widget.title),
+                          if (widget.subtitle != null)
+                            RetroDesktopSlotText(
+                              widget.subtitle!,
+                              style: t.textTheme.caption.copyWith(
+                                color: t.colors.textTertiary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );

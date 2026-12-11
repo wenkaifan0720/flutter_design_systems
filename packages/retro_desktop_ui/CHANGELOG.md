@@ -14,6 +14,10 @@
   Before, Tab stopped on every control.
 - `RetroDesktopToolbar` takes `semanticLabel`, the name a screen reader hears for its group.
 - `RetroDesktopCheckRow` takes `mixed`: the grey mark, heard as mixed.
+- A `RetroDesktopDisclosure`'s focus rectangle stands as far off the triangle as off the capitals above and below it (6
+  px), reaching 3 past the column's keyline; the triangle stays on it.
+- A `RetroDesktopIconButton` holds its glyph on the middle of its face: a letter, or an icon smaller than the face,
+  stood in its top corner.
 - New `RetroDesktopStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
   (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
   sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the

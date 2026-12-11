@@ -13,6 +13,7 @@ import '../glyphs.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
+import 'state_bleed.dart';
 
 /// A row that opens to show what is under it — an FAQ's answer, advanced
 /// settings, a group of details: the [title] (and a quiet [subtitle]) with
@@ -219,10 +220,17 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
     final lift = so.lift(t, null);
     final glyph = so.iconSize ?? MinimalIconSize.i16;
     final ink = so.iconColor;
+    // Unstyled, the words and the chevron stay on the column's keylines and
+    // the row's hover, press and focus reach its padding past them on each
+    // side.
+    final bleed = so.paddingIn(context) == null ? MinimalSpacing.s12 : 0.0;
     Widget row = Padding(
       padding:
           so.paddingIn(context) ??
-          const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
+          const EdgeInsets.symmetric(
+            vertical: MinimalSpacing.s8,
+            horizontal: MinimalSpacing.s12,
+          ),
       child: Row(
         children: [
           if (leading != null) ...[
@@ -293,13 +301,16 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
       ),
     );
     // Turned off, the row dims as every turned-off Minimal control does.
-    return enabled
-        ? press
-        : AnimatedOpacity(
-            opacity: t.disabledOpacity,
-            duration: motion.fast,
-            child: press,
-          );
+    return StateBleed(
+      by: bleed,
+      child: enabled
+          ? press
+          : AnimatedOpacity(
+              opacity: t.disabledOpacity,
+              duration: motion.fast,
+              child: press,
+            ),
+    );
   }
 }
 
