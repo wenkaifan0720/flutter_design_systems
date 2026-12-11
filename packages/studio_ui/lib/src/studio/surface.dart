@@ -940,15 +940,29 @@ void _gapLight(
             ..color = seam
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
         );
+    // Faint along the top lip, full along the foot: light, not a line.
+    final cut = rest.outerRect.inflate(_socketGap + 1.4);
     rest
         .inflate(_socketGap + 1.4)
         .draw(
           canvas,
           Paint()
-            ..color = seam.withValues(alpha: seam.a * 0.85)
+            ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
+              seam.withValues(alpha: seam.a * 0.2),
+              seam.withValues(alpha: seam.a * 0.9),
+            ])
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
         );
-    rest.inflate(_socketGap).draw(canvas, Paint()..color = color);
+    rest
+        .inflate(_socketGap)
+        .draw(
+          canvas,
+          Paint()
+            ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
+              color.withValues(alpha: color.a * 0.45),
+              color,
+            ]),
+        );
     return;
   }
   rest
@@ -959,18 +973,25 @@ void _gapLight(
           ..color = color.withValues(alpha: color.a * 0.5)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
       );
+  // The seam itself: faint along the top, where the part hides it, and
+  // full along the foot, so the light never closes into a line round the
+  // part.
+  final box = rest.outerRect.inflate(2.3);
   rest
       .inflate(2.3)
       .draw(
         canvas,
         Paint()
-          ..color = seam.withValues(alpha: seam.a * 0.85)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+          ..shader = ui.Gradient.linear(box.topCenter, box.bottomCenter, [
+            seam.withValues(alpha: seam.a * 0.3),
+            seam.withValues(alpha: seam.a * 0.95),
+          ])
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
       );
   // The most along the foot, where the part stands off what it is set in.
   rest
-      .shift(const Offset(0, 4.6))
-      .inflate(1.3)
+      .shift(const Offset(0, 5.2))
+      .inflate(1.6)
       .draw(
         canvas,
         Paint()

@@ -787,7 +787,44 @@ class _CapPainter extends CustomPainter {
 
     // Keyboard focus: the backlight comes on under the cap, spilling from
     // under its foot, deepest along the front. In a socket it fills the cut.
-    if (f.focus.a > 0) {
+    if (f.focus.a > 0 && f.top.a == 0 && f.wall.a == 0) {
+      // A key with no cap of its own (a place not chosen) has nothing to
+      // hide the light under: it comes up through the floor the legend lies
+      // on, the most along the front.
+      final floor = foot.outerRect;
+      final reach = math.min(18.0, floor.height * 0.5);
+      final front = Rect.fromLTRB(
+        floor.left,
+        floor.bottom - reach,
+        floor.right,
+        floor.bottom,
+      );
+      canvas.save();
+      if (shape == null) {
+        canvas.clipRRect(foot);
+      } else {
+        canvas.clipPath(outline(foot));
+      }
+      canvas.drawRect(
+        floor,
+        Paint()..color = f.focus.withValues(alpha: f.focus.a * 0.12),
+      );
+      canvas.drawRect(
+        front,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              f.focus.withValues(alpha: 0),
+              f.focus.withValues(alpha: f.focus.a * 0.45),
+              f.focus.withValues(alpha: f.focus.a * 0.9),
+            ],
+            stops: const [0, 0.62, 1],
+          ).createShader(front),
+      );
+      canvas.restore();
+    } else if (f.focus.a > 0) {
       if (seat != null) {
         canvas.drawPaint(
           Paint()..color = f.focus.withValues(alpha: f.focus.a * 0.95),

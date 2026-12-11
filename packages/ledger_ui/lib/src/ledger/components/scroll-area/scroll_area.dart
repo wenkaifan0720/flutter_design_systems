@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../chrome_metrics.dart';
+import '../pressable/pressable.dart';
 import '../../parts/corners.dart';
 import '../../theme.dart';
 import '../../style.dart';
@@ -109,17 +109,12 @@ class LedgerScrollArea extends StatelessWidget {
         final focused = states.contains(WidgetState.focused);
         final so = LedgerStyleOf([style, t.components.scrollbar], states);
         final room = so.padding(Directionality.of(context));
-        return DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: ledgerRadius(t, so, RawCorner.small),
-            border: focused
-                ? Border.all(
-                    color: so.sideColor ?? t.textPrimary,
-                    width: LedgerChromeMetrics.focusRing,
-                  )
-                : null,
-          ),
+        // The keyboard's focus: the double rule beneath the view, as under
+        // every other part. No frame.
+        return LedgerFocusRing(
+          borderRadius: BorderRadius.zero,
+          color: so.sideColor ?? t.textPrimary,
+          shown: focused,
           child: room == null ? area : Padding(padding: room, child: area),
         );
       },

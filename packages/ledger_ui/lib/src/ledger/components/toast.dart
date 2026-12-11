@@ -161,16 +161,12 @@ class _LedgerToasterState extends State<LedgerToaster> {
     final t = context.ledgerTheme;
     final still = LedgerMotion.isReduced(context);
     final icon = d.toast.data;
-    final card = Container(
-      foregroundDecoration: d.focused
-          ? BoxDecoration(
-              borderRadius: ledgerStep(t, RawCorner.medium),
-              border: Border.all(
-                color: t.onToast,
-                width: LedgerChromeMetrics.focusRing,
-              ),
-            )
-          : null,
+    // The keyboard's focus: the double rule beneath the slip, as under every
+    // other part. No frame.
+    final card = LedgerFocusRing(
+      borderRadius: BorderRadius.zero,
+      color: t.textPrimary,
+      shown: d.focused,
       child: LedgerToastCard(
         Text(d.toast.message),
         icon: icon is Widget ? icon : const Icon(LucideIcons.check),
