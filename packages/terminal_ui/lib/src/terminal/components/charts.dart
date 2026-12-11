@@ -6,7 +6,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -191,6 +190,7 @@ class TermBarChart extends StatelessWidget {
     this.style,
     this.showTableToggle = false,
     this.labelHeader,
+    this.interaction = RawChartInteraction.tapOnly,
   });
 
   /// Each bar's label and value.
@@ -220,6 +220,13 @@ class TermBarChart extends StatelessWidget {
   /// (`service`); blank when null.
   final String? labelHeader;
 
+  /// Which touches and clicks pick a bar. Defaults to
+  /// [RawChartInteraction.tapOnly]: a tap picks and holds one, and a drag goes
+  /// on to the page, which scrolls through the bars as through any lines;
+  /// [RawChartInteraction.tapAndDrag] scrubs them with a vertical drag. A
+  /// mouse's hover, the keys and a screen reader pick in every mode.
+  final RawChartInteraction interaction;
+
   // The names and the values grow with the reader's text to 1.3 times its
   // size, as Material's slider's value label does, so a phone's width
   // keeps both and the bars between them.
@@ -235,7 +242,7 @@ class TermBarChart extends StatelessWidget {
       table: () => RawChartTable(
         series: [
           RawChartSeries(
-            label: semanticLabel ?? unit ?? l.chartValueHeader,
+            label: semanticLabel ?? l.chartValueHeader,
             points: [
               for (final (i, (_, v)) in bars.indexed)
                 RawChartPoint(i.toDouble(), v),
@@ -256,7 +263,6 @@ class TermBarChart extends StatelessWidget {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.chart], const {});
-    final top = max ?? _range(bars.map((b) => b.$2), min: 0).max;
     final l = RawWidgetsLocalizations.of(context);
     String figure(double v) =>
         unit == null ? _num(l, v) : '${_num(l, v)} $unit';
@@ -266,66 +272,120 @@ class TermBarChart extends StatelessWidget {
       labelCols = math.max(labelCols, label.characters.length);
       valueCols = math.max(valueCols, grid.colsIn(grid.widthOf(figure(v))));
     }
+    final labelStyle = theme.dimStyle.merge(own.textStyle);
+    // ui_core's chart picks a bar: the line under a pointer, a tap, the arrow
+    // keys (Up and Down) once it has focus; a screen reader hears the name,
+    // the summary and each bar. Each bar is one line, so its band is its line.
     return termSized(
       own,
-      Semantics(
-        container: true,
-        label: semanticLabel,
-        explicitChildNodes: true,
-        customSemanticsActions: {
-          CustomSemanticsAction(label: l.chartShowTableLabel): showTable,
-        },
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (label, v) in bars)
-              Semantics(
-                label: '$label, ${figure(v)}',
-                excludeSemantics: true,
-                child: SizedBox(
-                  height: grid.lineHeight,
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: grid.cols(labelCols + 2),
-                        child: Text(
-                          label,
-                          style: theme.dimStyle.merge(own.textStyle),
-                        ),
-                      ),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, c) => CustomPaint(
-                            size: Size(
-                              grid.cols(grid.colsIn(c.maxWidth)),
-                              grid.lineHeight,
-                            ),
-                            painter: TermBlocksPainter(
-                              glyphs: theme.bars,
-                              glyphStyle: theme.textStyle,
-                              grid: grid,
-                              value: top == 0 ? 0 : v / top,
-                              color: own.foregroundColor ?? theme.accent,
-                              track: own.sideColor ?? theme.rule,
-                              textDirection: Directionality.of(context),
+      SizedBox(
+        height: grid.lines(bars.length),
+        child: RawChart(
+          onShowTable: showTable,
+          semanticLabel: semanticLabel ?? '',
+          series: [
+            RawChartSeries(
+              label: semanticLabel ?? l.chartValueHeader,
+              points: [
+                for (final (i, (_, v)) in bars.indexed)
+                  RawChartPoint(i.toDouble(), v),
+              ],
+            ),
+          ],
+          xAxis: RawChartXAxis.band,
+          categories: [for (final (label, _) in bars) label],
+          direction: Axis.vertical,
+          interaction: interaction,
+          formatY: figure,
+          builder: (context, chart) {
+            final drawn = chart.series.isEmpty
+                ? const <double>[]
+                : [for (final p in chart.series.first.points) p.y ?? 0];
+            final top = max ?? _range(drawn, min: 0).max;
+            final focused = chart.states.contains(WidgetState.focused);
+            // The bar picked, or while the keys are on the chart the one they
+            // are on (before the first arrow, the first): its line shaded as
+            // the plot shades a picked column, and with the keys on it the
+            // cursor on its name.
+            final lit =
+                chart.active?.index ?? (focused && bars.isNotEmpty ? 0 : null);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, (label, v)) in bars.indexed)
+                  SizedBox(
+                    height: grid.lineHeight,
+                    child: ColoredBox(
+                      color: i == lit
+                          ? theme.rule.withValues(alpha: 0.35)
+                          : const Color(0x00000000),
+                      child: Row(
+                        children: [
+                          // The cursor stops a cell short of the bar.
+                          SizedBox(
+                            width: grid.cols(labelCols + 2),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TermStateSprings(
+                                pressed: false,
+                                focused: focused && i == lit,
+                                builder: (context, _, f) => ColoredBox(
+                                  color: theme.accent.withValues(
+                                    alpha: theme.accent.a * f,
+                                  ),
+                                  child: SizedBox(
+                                    width: grid.cols(labelCols + 1),
+                                    child: Text(
+                                      label,
+                                      style: labelStyle.copyWith(
+                                        color: termCursorTextColor(
+                                          theme,
+                                          labelStyle.color ?? theme.dim,
+                                          f,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, c) => CustomPaint(
+                                size: Size(
+                                  grid.cols(grid.colsIn(c.maxWidth)),
+                                  grid.lineHeight,
+                                ),
+                                painter: TermBlocksPainter(
+                                  glyphs: theme.bars,
+                                  glyphStyle: theme.textStyle,
+                                  grid: grid,
+                                  value: top == 0 || i >= drawn.length
+                                      ? 0
+                                      : drawn[i] / top,
+                                  color: own.foregroundColor ?? theme.accent,
+                                  track: own.sideColor ?? theme.rule,
+                                  textDirection: Directionality.of(context),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: grid.cols(valueCols + 1),
+                            child: Text(
+                              figure(v),
+                              textAlign: TextAlign.end,
+                              style: theme.textStyle.merge(own.textStyle),
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(
-                        width: grid.cols(valueCols + 1),
-                        child: Text(
-                          figure(v),
-                          textAlign: TextAlign.end,
-                          style: theme.textStyle.merge(own.textStyle),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
