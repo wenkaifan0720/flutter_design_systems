@@ -48,6 +48,12 @@
   ui_core's `RawChatMessage`.
 - New `CivicContextMenu`: `RawMenuEntry` rows on the menu's panel at the pointer, on a long press, a right click,
   Shift+F10 or the Menu key; on ui_core's `RawContextMenu`.
+- Charts stand on a 2 base line; nought draws a 2 stub; the picked bar carries a 4 ink cap.
+- The ink edge and yellow focus ring go round the group, point or slice the keys are on (the first before an arrow),
+  with its readout, instead of round the whole chart. A screen reader's "Show data table" still opens the chart's own
+  fold.
+- New `civicChartFocusRing` in `civic_parts.dart`: a custom chart's painter edges the focused mark in ink with the
+  yellow ring outside it, as the look's charts do.
 
 ## 5.1.0
 

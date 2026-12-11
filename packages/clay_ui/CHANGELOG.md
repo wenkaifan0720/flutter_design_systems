@@ -45,6 +45,12 @@
   `RawChatMessage`.
 - `ClaySparkline.interaction`: on a card that opens on a tap, `RawChartInteraction.hoverOnly` leaves the tap to the
   card (ui_core 3.5.0).
+- The chart's well no longer takes the focus band, and no band is drawn round the mark: the bar, the piece or the ball
+  the keys are on (the first before an arrow) rises and puffs fuller than a pointer's pick.
+- New `showTableToggle` and `labelHeader` on `ClayLineChart`, `ClayAreaChart`, `ClayBarChart` and `ClayPieChart`: a
+  "Show data table" `ClayDisclosure` under the chart opens its values as a table drawn in the look's table style, with
+  `labelHeader` over the first column. A screen reader's "Show data table" action opens the same table whether or not
+  the toggle is on.
 
 ## 5.1.0
 

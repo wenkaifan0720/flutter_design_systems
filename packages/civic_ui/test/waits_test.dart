@@ -10,6 +10,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawChart;
 
 Widget _app(Widget child, {bool still = false, double width = 600}) => CivicApp(
   debugShowCheckedModeBanner: false,
@@ -472,15 +473,25 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('takes the keys as one stop, ringed in the focus yellow', (
-      tester,
-    ) async {
+    testWidgets('takes the keys as one stop, the focus yellow round the '
+        'label they are on', (tester) async {
       await tester.pumpWidget(_app(chart));
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
       final t = CivicThemeData.light();
-      final ring = tester
+      // The yellow ring on the mark, none round the whole chart.
+      expect(
+        tester.renderObject(find.byType(RawChart)),
+        paints..something((method, arguments) {
+          final paint = arguments.isEmpty ? null : arguments.last;
+          return method == #drawPath &&
+              paint is Paint &&
+              paint.style == PaintingStyle.stroke &&
+              paint.color.toARGB32() == t.focus.toARGB32();
+        }),
+      );
+      final frame = tester
           .widgetList<DecoratedBox>(find.byType(DecoratedBox))
           .where(
             (d) =>
@@ -490,7 +501,7 @@ void main() {
                         .color ==
                     t.focus,
           );
-      expect(ring, isNotEmpty);
+      expect(frame, isEmpty);
     });
 
     testWidgets('a pie names each slice with its value and share', (

@@ -20,6 +20,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'display.dart' show BrutalDisclosure;
+import 'options.dart' show BrutalFocusForm, BrutalFocusStyle;
 import 'surface.dart';
 import 'theme.dart';
 
@@ -35,16 +37,18 @@ class BrutalSeries {
   /// Its values, left to right.
   final List<double> values;
 
-  /// Its colour; null takes the next of text colour, blue, pink, the lead block's colour and violet.
+  /// Its colour; null takes the next of blue, pink, the lead block's colour,
+  /// violet and the signal: the look's block colours, each edged in text
+  /// colour and set on its hard shadow.
   final Color? color;
 }
 
 List<Color> _palette(BrutalColors c) => [
-  c.foreground,
   c.blue,
   c.pink,
   c.lead,
   c.violet,
+  c.signal,
 ];
 
 Color _colorOf(BrutalColors c, List<BrutalSeries> series, int i) =>
@@ -63,35 +67,30 @@ String _readOut(
 /// The chart and its legend under it.
 class _Framed extends StatelessWidget {
   const _Framed({
-    required this.semanticLabel,
-    required this.readOut,
     required this.legend,
     required this.chart,
     required this.layered,
   });
 
-  final String semanticLabel;
-  final String readOut;
   final List<(String, Color)> legend;
   final Widget chart;
   final RawStyleOf layered;
 
+  // The chart under it speaks for the whole: its name, its values, a step
+  // per point. The legend is not read again.
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: semanticLabel,
-    value: readOut,
-    excludeSemantics: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        chart,
-        if (legend.length > 1) ...[
-          const SizedBox(height: BrutalSpacing.medium),
-          _Legend(entries: legend, layered: layered),
-        ],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      chart,
+      if (legend.length > 1) ...[
+        const SizedBox(height: BrutalSpacing.medium),
+        ExcludeSemantics(
+          child: _Legend(entries: legend, layered: layered),
+        ),
       ],
-    ),
+    ],
   );
 }
 
@@ -139,6 +138,75 @@ class _Legend extends StatelessWidget {
   }
 }
 
+/// What a painter draws of a pick: the point or slice picked, or the keys'
+/// place, and the keys' focus mark while it shows.
+@immutable
+class _Pick {
+  const _Pick(this.at, {this.focus, this.style = const BrutalFocusStyle()});
+
+  /// The point's index, or the slice's.
+  final int at;
+
+  /// The focus mark's colour while the keys' focus shows; null otherwise.
+  final Color? focus;
+
+  /// The theme's focus mark: its form, width and gap.
+  final BrutalFocusStyle style;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Pick &&
+      other.at == at &&
+      other.focus == focus &&
+      other.style == style;
+
+  @override
+  int get hashCode => Object.hash(at, focus, style);
+}
+
+/// The keys' focus on a mark, as a Brutal surface draws it, made to the
+/// mark's size: its hard shadow cast in the focus colour (the bar form; a bar
+/// inside the face's lower edge when it casts none), or a rule
+/// [BrutalFocusStyle.gap] round it. [_castBy] colours the shadow.
+void _paintFocus(
+  Canvas canvas,
+  Rect face,
+  Offset shadow,
+  double rule,
+  _Pick pick,
+) {
+  final focus = pick.focus;
+  if (focus == null) return;
+  final w = pick.style.width;
+  switch (pick.style.form) {
+    case BrutalFocusForm.bar:
+      if (shadow != Offset.zero) return;
+      final under = face.deflate(rule);
+      final t = math.min(w, under.height);
+      canvas.drawRect(
+        Rect.fromLTRB(under.left, under.bottom - t, under.right, under.bottom),
+        Paint()..color = focus,
+      );
+    case BrutalFocusForm.outline:
+      canvas.drawRect(
+        face.inflate(pick.style.gap + w / 2),
+        Paint()
+          ..color = focus
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w,
+      );
+    case BrutalFocusForm.none:
+      break;
+  }
+}
+
+/// The colour a mark's hard shadow is cast in: the focus colour while the
+/// keys are on it and the theme's focus is a bar, else [shadow].
+Color _castBy(_Pick? pick, Color shadow) =>
+    pick?.focus != null && pick!.style.form == BrutalFocusForm.bar
+    ? pick.focus!
+    : shadow;
+
 /// What the axes painter shares between the line, area and bar charts.
 abstract class _AxesPainter extends CustomPainter {
   _AxesPainter({
@@ -153,7 +221,20 @@ abstract class _AxesPainter extends CustomPainter {
     required this.numbers,
     required this.textScaler,
     required this.valueFormat,
+    this.shadow = Offset.zero,
+    this.shadowColor,
   }) : super(repaint: PaintingBinding.instance.systemFonts);
+
+  /// Where a block's hard shadow stands from it, as drawn (toward the end
+  /// side); zero for none.
+  final Offset shadow;
+
+  /// The hard shadow's colour; null takes [edge].
+  final Color? shadowColor;
+
+  /// The point picked, or the keys' place; set by the chart over the
+  /// painter, null while none is.
+  _Pick? pick;
 
   final BrutalColors colors;
   final TextStyle text;
@@ -226,20 +307,17 @@ abstract class _AxesPainter extends CustomPainter {
     textScaler: textScaler,
   )..layout();
 
-  /// Paints the grid and the axes and returns the plot's rectangle, left to
-  /// right (draw it through [flip]).
-  Rect paintAxes(Canvas canvas, Size size) {
-    _width = size.width;
-    // Nothing above 0: the axis counts 0 and 1, whole, not tenths of a
-    // scale no value reaches.
-    final scaled = valueFormat.labelTicks(
-      scale.ticks(numbers, count: _empty ? 1 : 4),
-      numbers,
-    );
-    final ticks = [for (final t in scaled) t.value];
-    final tickLabels = [for (final t in scaled) _label(t.label)];
-    // The numbers' room beside the plot, at the reading start (flipped
-    // right to left with the rest).
+  // The value axis's ticks as written. Nothing above 0: the axis counts 0
+  // and 1, whole, not tenths of a scale no value reaches.
+  List<RawScaleTick> get _ticks => valueFormat.labelTicks(
+    scale.ticks(numbers, count: _empty ? 1 : 4),
+    numbers,
+  );
+
+  /// The plot's room in the chart: the numbers' gutter at the reading start,
+  /// half the top number over it, 4 at the end and the labels' row under it.
+  EdgeInsetsDirectional get room {
+    final scaled = _ticks;
     final gutter =
         RawScaleTick.widestLabel(
           scaled,
@@ -248,14 +326,39 @@ abstract class _AxesPainter extends CustomPainter {
           textDirection: direction,
         ) +
         8;
+    final top = _label(scaled.last.label);
     final zero = _label('0');
-    final xHeight = labels.isEmpty ? 0.0 : zero.height + 8;
+    final insets = EdgeInsetsDirectional.fromSTEB(
+      gutter,
+      top.height / 2,
+      4,
+      labels.isEmpty ? 0.0 : zero.height + 8,
+    );
+    top.dispose();
     zero.dispose();
+    return insets;
+  }
+
+  /// Where the chart's points stand across the plot, as [RawChart] picks
+  /// them: inside [room].
+  EdgeInsetsDirectional get plotPadding => room;
+
+  /// Paints the grid and the axes and returns the plot's rectangle, left to
+  /// right (draw it through [flip]).
+  Rect paintAxes(Canvas canvas, Size size) {
+    _width = size.width;
+    final scaled = _ticks;
+    final ticks = [for (final t in scaled) t.value];
+    final tickLabels = [for (final t in scaled) _label(t.label)];
+    // The numbers' room beside the plot, at the reading start (flipped
+    // right to left with the rest).
+    final insets = room;
+    final gutter = insets.start;
     final plot = Rect.fromLTRB(
       gutter,
-      tickLabels.last.height / 2,
-      size.width - 4,
-      size.height - xHeight,
+      insets.top,
+      size.width - insets.end,
+      size.height - insets.bottom,
     );
     final grid = Paint()
       ..color = colors.textMuted.withValues(alpha: 0.35)
@@ -263,11 +366,14 @@ abstract class _AxesPainter extends CustomPainter {
     for (final (i, t) in ticks.indexed) {
       final y = plot.bottom - plot.height * t / top;
       if (i > 0) {
-        canvas.drawLine(
-          Offset(flip(plot.left), y),
-          Offset(flip(plot.right), y),
-          grid,
-        );
+        // The grid dashed, under the solid axes: guides, not rules.
+        for (var x = plot.left; x < plot.right; x += 8) {
+          canvas.drawLine(
+            Offset(flip(x), y),
+            Offset(flip(math.min(x + 4, plot.right)), y),
+            grid,
+          );
+        }
       }
       // The numbers end 8 px before the value axis: flush to it.
       final p = tickLabels[i];
@@ -335,6 +441,9 @@ abstract class _AxesPainter extends CustomPainter {
       old.direction != direction ||
       old.textScaler != textScaler ||
       old.valueFormat != valueFormat ||
+      old.shadow != shadow ||
+      old.shadowColor != shadowColor ||
+      old.pick != pick ||
       old.text != text;
 }
 
@@ -351,10 +460,18 @@ class _LinePainter extends _AxesPainter {
     required super.numbers,
     required super.textScaler,
     required super.valueFormat,
+    super.shadow,
+    super.shadowColor,
     required this.area,
   });
 
   final bool area;
+
+  // The first and last points stand 8 in from the plot's ends.
+  @override
+  EdgeInsetsDirectional get plotPadding =>
+      room.add(const EdgeInsetsDirectional.symmetric(horizontal: 8))
+          as EdgeInsetsDirectional;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -367,6 +484,18 @@ class _LinePainter extends _AxesPainter {
     double x(int i) => flip(ltr(i));
     double y(double v) => plot.bottom - plot.height * v / top;
     paintXLabels(canvas, plot, n, ltr);
+    final pick = this.pick;
+    if (pick != null && pick.at < n) {
+      // A rule down the picked x, under the lines.
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(x(pick.at), plot.center.dy),
+          width: width,
+          height: plot.height,
+        ),
+        Paint()..color = edge,
+      );
+    }
     for (final (si, s) in series.indexed) {
       final color = _colorOf(colors, series, si);
       final line = Path();
@@ -380,8 +509,7 @@ class _LinePainter extends _AxesPainter {
           ..close();
         canvas.drawPath(
           fill,
-          Paint()
-            ..color = color.withValues(alpha: series.length > 1 ? 0.45 : 0.8),
+          Paint()..color = color.withValues(alpha: series.length > 1 ? 0.6 : 1),
         );
       }
       canvas.drawPath(
@@ -396,19 +524,51 @@ class _LinePainter extends _AxesPainter {
         for (final (i, v) in s.values.indexed) {
           final r = Rect.fromCenter(
             center: Offset(x(i), y(v)),
-            width: 9,
-            height: 9,
+            width: 10,
+            height: 10,
           );
+          // A block of the series' colour, edged as the bars are.
           canvas
-            ..drawRect(r, Paint()..color = colors.surface)
+            ..drawRect(r, Paint()..color = color)
             ..drawRect(
               r,
               Paint()
-                ..color = color
+                ..color = edge
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = width,
             );
         }
+      }
+    }
+    if (pick != null && pick.at < n) {
+      // The picked points stand up as blocks on their hard shadows; the keys'
+      // focus marks the first series' as a Brutal surface's.
+      for (final (si, s) in series.indexed) {
+        if (pick.at >= s.values.length) continue;
+        final r = Rect.fromCenter(
+          center: Offset(x(pick.at), y(s.values[pick.at])),
+          width: 16,
+          height: 16,
+        );
+        if (shadow != Offset.zero) {
+          canvas.drawRect(
+            r.shift(shadow),
+            Paint()
+              ..color = si == 0
+                  ? _castBy(pick, shadowColor ?? edge)
+                  : shadowColor ?? edge,
+          );
+        }
+        canvas
+          ..drawRect(r, Paint()..color = _colorOf(colors, series, si))
+          ..drawRect(
+            r.deflate(width / 2),
+            Paint()
+              ..color = edge
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = width,
+          );
+        if (si == 0) _paintFocus(canvas, r, shadow, width, pick);
       }
     }
   }
@@ -427,6 +587,8 @@ class _BarPainter extends _AxesPainter {
     required super.numbers,
     required super.textScaler,
     required super.valueFormat,
+    super.shadow,
+    super.shadowColor,
   });
 
   @override
@@ -441,18 +603,52 @@ class _BarPainter extends _AxesPainter {
       ..color = edge
       ..style = PaintingStyle.stroke
       ..strokeWidth = width;
-    for (var i = 0; i < n; i++) {
-      final start = plot.left + slot * i + (slot - group) / 2;
-      for (final (si, s) in series.indexed) {
-        if (i >= s.values.length) continue;
-        final h = plot.height * s.values[i] / top;
-        final r = flipRect(
-          Rect.fromLTWH(start + bar * si, plot.bottom - h, bar, h),
+    // Each block's rectangle: nought a stub on the axis, told from a value
+    // that is missing.
+    final blocks = <(Rect, Color, int, int)>[
+      for (var i = 0; i < n; i++)
+        for (final (si, s) in series.indexed)
+          if (i < s.values.length)
+            (
+              flipRect(
+                Rect.fromLTWH(
+                  plot.left + slot * i + (slot - group) / 2 + bar * si,
+                  plot.bottom - math.max(plot.height * s.values[i] / top, 2),
+                  bar,
+                  math.max(plot.height * s.values[i] / top, 2),
+                ),
+              ),
+              _colorOf(colors, series, si),
+              i,
+              si,
+            ),
+    ];
+    // The hard shadows first, so a group's next block stands on its
+    // neighbour's shadow as the look's cards do; then the blocks.
+    final pick = this.pick;
+    final keys = pick?.focus != null;
+    if (shadow != Offset.zero) {
+      for (final (r, _, i, _) in blocks) {
+        if (r.height <= 2) continue;
+        final keyed = keys && i == pick!.at;
+        canvas.drawRect(
+          r.shift(shadow),
+          Paint()
+            ..color = keyed
+                ? _castBy(pick, shadowColor ?? edge)
+                : shadowColor ?? edge,
         );
-        canvas
-          ..drawRect(r, Paint()..color = _colorOf(colors, series, si))
-          ..drawRect(r.deflate(width / 2), rule);
       }
+    }
+    for (final (r, color, i, _) in blocks) {
+      // A pointer's pick sits down on its shadows, as a pressed block does;
+      // the keys' stands up on a shadow of the focus colour.
+      final picked = pick != null && i == pick.at;
+      final face = picked && !keys && r.height > 2 ? r.shift(shadow) : r;
+      canvas
+        ..drawRect(face, Paint()..color = color)
+        ..drawRect(face.deflate(width / 2), rule);
+      if (picked) _paintFocus(canvas, face, shadow, width, pick);
     }
     paintXLabels(canvas, plot, n, (i) => plot.left + slot * (i + 0.5));
   }
@@ -472,6 +668,8 @@ abstract class BrutalAxesChart extends StatelessWidget {
     required this.height,
     this.valueFormat = const RawChartValueFormat(),
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The names along the category axis, one a value of each series.
@@ -498,6 +696,15 @@ abstract class BrutalAxesChart extends StatelessWidget {
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the labels are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   /// What draws the plot: its axes, rules and marks, in [theme]'s colours
   /// and [layered]'s style, laid out for [direction], its figures written
   /// in [numbers]' digits at [textScaler].
@@ -513,33 +720,131 @@ abstract class BrutalAxesChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
+    final c = theme.colors;
     final layered = RawStyleOf([style, theme.chartStyle], const {});
-    return _Framed(
-      layered: layered,
-      semanticLabel: semanticLabel,
-      readOut: _readOut(
-        labels,
-        series,
-        RawWidgetsLocalizations.of(context),
-        valueFormat,
+    final numbers = RawWidgetsLocalizations.of(context);
+    final direction = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    CustomPainter paint([_Pick? pick]) {
+      final p = painter(theme, layered, direction, numbers, textScaler);
+      if (p is _AxesPainter) p.pick = pick;
+      return p;
+    }
+
+    // ui_core's chart picks the point under a pointer or a finger, steps it
+    // with the keys, and reads the chart and each point to a screen reader;
+    // its plot is the painter's. A painter of your own draws no pick.
+    final probe = paint();
+    final bars = probe is _BarPainter;
+    final padding = probe is _AxesPainter
+        ? probe.plotPadding
+        : EdgeInsetsDirectional.zero;
+    final n = series.fold<int>(0, (a, s) => math.max(a, s.values.length));
+    String name(double x) {
+      final i = x.round();
+      return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+    }
+
+    final data = [
+      for (final s in series)
+        RawChartSeries(
+          label: s.label,
+          points: [
+            for (final (i, v) in s.values.indexed)
+              RawChartPoint(i.toDouble(), v),
+          ],
+        ),
+    ];
+    final names = [for (var i = 0; i < n; i++) name(i.toDouble())];
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        xAxis: RawChartXAxis.band,
+        categories: names,
+        formatX: name,
+        valueFormat: valueFormat,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
       ),
-      legend: [
-        for (final (i, s) in series.indexed)
-          (s.label, _colorOf(theme.colors, series, i)),
-      ],
-      // Its sizes hold the plot.
-      chart: layered.constrain(
-        SizedBox(
-          height: height,
-          child: CustomPaint(
-            painter: painter(
-              theme,
-              layered,
-              Directionality.of(context),
-              RawWidgetsLocalizations.of(context),
-              MediaQuery.textScalerOf(context),
+      chart: (showTable) => _Framed(
+        layered: layered,
+        legend: [
+          for (final (i, s) in series.indexed)
+            (s.label, _colorOf(theme.colors, series, i)),
+        ],
+        // Its sizes hold the plot.
+        chart: layered.constrain(
+          SizedBox(
+            height: height,
+            child: RawChart(
+              series: data,
+              semanticLabel: semanticLabel,
+              semanticSummary: _readOut(labels, series, numbers, valueFormat),
+              xAxis: bars ? RawChartXAxis.band : RawChartXAxis.linear,
+              categories: bars ? names : null,
+              formatX: name,
+              valueFormat: valueFormat,
+              padding: padding,
+              onShowTable: showTable,
+              builder: (context, d) {
+                // Before their first arrow the keys stand on the first point.
+                final keys = d.states.contains(WidgetState.focused);
+                final at = d.active?.index ?? (keys && n > 0 ? 0 : null);
+                final focus =
+                    keys && theme.focusStyle.form != BrutalFocusForm.none
+                    ? theme.focusColorOn(c.paper)
+                    : null;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    CustomPaint(
+                      size: d.size,
+                      painter: paint(
+                        at == null
+                            ? null
+                            : _Pick(at, focus: focus, style: theme.focusStyle),
+                      ),
+                    ),
+                    if (at != null)
+                      // The reading stands at the top, beside the pick.
+                      Positioned.fill(
+                        child: CustomSingleChildLayout(
+                          delegate: _Beside(
+                            _across(
+                              at,
+                              n,
+                              bars,
+                              padding,
+                              d.size.width,
+                              direction,
+                            ),
+                            bars
+                                ? (d.size.width - padding.horizontal) /
+                                      math.max(1, n) *
+                                      0.35
+                                : 8,
+                            direction,
+                          ),
+                          child: _Readout(
+                            title: name(at.toDouble()),
+                            focus: focus,
+                            rows: [
+                              for (final (i, s) in series.indexed)
+                                if (at < s.values.length)
+                                  (
+                                    _colorOf(c, series, i),
+                                    '${s.label} ${valueFormat.format(s.values[at], numbers)}',
+                                  ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
-            size: Size.infinite,
           ),
         ),
       ),
@@ -551,7 +856,15 @@ abstract class BrutalAxesChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('series', series.length))
-      ..add(IntProperty('labels', labels.length));
+      ..add(IntProperty('labels', labels.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -570,6 +883,8 @@ class BrutalLineChart extends BrutalAxesChart {
     super.height = 220,
     super.valueFormat,
     super.style,
+    super.showTableToggle,
+    super.labelHeader,
   });
 
   @override
@@ -591,6 +906,8 @@ class BrutalLineChart extends BrutalAxesChart {
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
+    shadow: theme.shadow.shiftIn(direction),
+    shadowColor: theme.shadow.color,
     area: false,
   );
 }
@@ -610,6 +927,8 @@ class BrutalAreaChart extends BrutalAxesChart {
     super.height = 220,
     super.valueFormat,
     super.style,
+    super.showTableToggle,
+    super.labelHeader,
   });
 
   @override
@@ -631,6 +950,8 @@ class BrutalAreaChart extends BrutalAxesChart {
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
+    shadow: theme.shadow.shiftIn(direction),
+    shadowColor: theme.shadow.color,
     area: true,
   );
 }
@@ -650,6 +971,8 @@ class BrutalBarChart extends BrutalAxesChart {
     super.height = 220,
     super.valueFormat,
     super.style,
+    super.showTableToggle,
+    super.labelHeader,
   });
 
   @override
@@ -671,6 +994,8 @@ class BrutalBarChart extends BrutalAxesChart {
     numbers: numbers,
     textScaler: textScaler,
     valueFormat: valueFormat,
+    shadow: theme.shadow.shiftIn(direction),
+    shadowColor: theme.shadow.color,
   );
 }
 
@@ -705,6 +1030,8 @@ class BrutalPieChart extends StatelessWidget {
     this.donut = false,
     this.size = 180,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The wedges, clockwise from the top.
@@ -726,8 +1053,37 @@ class BrutalPieChart extends StatelessWidget {
   /// `textStyle`.
   final BrutalStyle? style;
 
+  /// Whether a "Show data table" disclosure under the pie opens its slices
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the slices are: "Category");
+  /// none when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
+    final raw = [
+      for (final s in slices) RawPieSlice(label: s.label, value: s.value),
+    ];
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: raw,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => _pie(context, raw, showTable),
+    );
+  }
+
+  Widget _pie(
+    BuildContext context,
+    List<RawPieSlice> raw,
+    VoidCallback showTable,
+  ) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.chartStyle], const {});
@@ -739,17 +1095,80 @@ class BrutalPieChart extends StatelessWidget {
     final colors = [
       for (final (i, s) in slices.indexed) s.color ?? blocks[i % blocks.length],
     ];
+    final shadow = theme.shadow.offset;
+    // ui_core's pie picks the slice under a pointer or a finger, steps it with
+    // the keys and reads each to a screen reader. Its disc is the painter's:
+    // the square less the shadow, inside the rule.
     final pie = SizedBox.square(
       dimension: layered.squareOf(size),
-      child: CustomPaint(
-        painter: _PiePainter(
-          direction: Directionality.of(context),
-          values: [for (final s in slices) s.value],
-          colors: colors,
-          ink: rule,
-          width: theme.borderWidth,
-          hole: donut ? c.surface : null,
+      child: RawPieChart(
+        slices: raw,
+        semanticLabel: semanticLabel,
+        semanticSummary: [for (final s in slices) '${s.label} ${share(s)}']
+            .join(', '),
+        holeRadius: 0,
+        onShowTable: showTable,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          (shadow.dx < 0 ? -shadow.dx : 0) + theme.borderWidth / 2,
+          (shadow.dy < 0 ? -shadow.dy : 0) + theme.borderWidth / 2,
+          (shadow.dx > 0 ? shadow.dx : 0) + theme.borderWidth / 2,
+          (shadow.dy > 0 ? shadow.dy : 0) + theme.borderWidth / 2,
         ),
+        builder: (context, d) {
+          // Before their first arrow the keys stand on the first slice.
+          final keys = d.states.contains(WidgetState.focused);
+          final at = d.active ?? (keys && slices.isNotEmpty ? 0 : null);
+          final focus = keys && theme.focusStyle.form != BrutalFocusForm.none
+              ? theme.focusColorOn(c.paper)
+              : null;
+          return Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              CustomPaint(
+                size: d.size,
+                painter: _PiePainter(
+                  direction: Directionality.of(context),
+                  values: [for (final s in slices) s.value],
+                  colors: colors,
+                  ink: rule,
+                  width: theme.borderWidth,
+                  hole: donut ? c.surface : null,
+                  paper: c.paper,
+                  // The painter mirrors itself right to left: its shadow
+                  // stands toward the end side as drawn.
+                  shadow: shadow,
+                  shadowColor: theme.shadow.color ?? rule,
+                  pick: at == null
+                      ? null
+                      : _Pick(at, focus: focus, style: theme.focusStyle),
+                ),
+              ),
+              if (at != null && at < d.slices.length)
+                // The reading stands on the slice (in a donut's hole).
+                Positioned.fill(
+                  child: CustomSingleChildLayout(
+                    delegate: _CentredAt(
+                      donut
+                          ? d.centre
+                          : d.centre +
+                                Offset(
+                                      math.cos(d.slices[at].midAngle),
+                                      math.sin(d.slices[at].midAngle),
+                                    ) *
+                                    d.radius *
+                                    0.5,
+                    ),
+                    child: _Readout(
+                      title: slices[at].label,
+                      focus: focus,
+                      rows: [(colors[at], share(slices[at]))],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
     final legend = Column(
@@ -798,16 +1217,15 @@ class BrutalPieChart extends StatelessWidget {
           ),
       ],
     );
-    return Semantics(
-      label: semanticLabel,
-      value: [for (final s in slices) '${s.label} ${share(s)}'].join(', '),
-      excludeSemantics: true,
-      child: Wrap(
-        spacing: BrutalSpacing.large,
-        runSpacing: BrutalSpacing.regular,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [pie, legend],
-      ),
+    // The pie speaks for the whole; the legend is not read again.
+    return Wrap(
+      spacing: BrutalSpacing.large,
+      runSpacing: BrutalSpacing.regular,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        pie,
+        ExcludeSemantics(child: legend),
+      ],
     );
   }
 
@@ -821,7 +1239,15 @@ class BrutalPieChart extends StatelessWidget {
       ..add(DoubleProperty('size', size))
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -833,7 +1259,22 @@ class _PiePainter extends CustomPainter {
     required this.ink,
     required this.width,
     required this.hole,
+    required this.paper,
+    this.shadow = Offset.zero,
+    this.shadowColor,
+    this.pick,
   });
+
+  /// The page, for the gap round a focus rule.
+  final Color paper;
+
+  /// The slice picked, or the keys' place: it stands out of the pie.
+  final _Pick? pick;
+
+  /// The whole pie's hard shadow, left to right (the painter mirrors it);
+  /// zero for none.
+  final Offset shadow;
+  final Color? shadowColor;
 
   final List<double> values;
   final List<Color> colors;
@@ -852,7 +1293,18 @@ class _PiePainter extends CustomPainter {
         ..scale(-1, 1);
     }
     final total = values.fold<double>(0, (a, v) => a + v);
-    final rect = (Offset.zero & size).deflate(width / 2);
+    // The pie keeps its shadow inside its square.
+    final side = math.max(
+      0.0,
+      math.min(size.width - shadow.dx.abs(), size.height - shadow.dy.abs()),
+    );
+    final rect =
+        (Offset(
+                  shadow.dx < 0 ? -shadow.dx : 0,
+                  shadow.dy < 0 ? -shadow.dy : 0,
+                ) &
+                Size.square(side))
+            .deflate(width / 2);
     final rule = Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
@@ -862,22 +1314,91 @@ class _PiePainter extends CustomPainter {
       canvas.drawOval(rect, rule);
       return;
     }
+    final inner = Rect.fromCenter(
+      center: rect.center,
+      width: rect.width * 0.5,
+      height: rect.height * 0.5,
+    );
+    if (shadow != Offset.zero && shadowColor != null) {
+      // The disc's hard shadow; a donut's has its hole, cut by the even-odd
+      // rule (Path.combine draws wrong on the web).
+      final cast = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(rect.inflate(width / 2));
+      if (hole != null) cast.addOval(inner.deflate(width / 2));
+      canvas.drawPath(cast.shift(shadow), Paint()..color = shadowColor!);
+    }
+    final arcs = <(double, double)>[];
     var start = -math.pi / 2;
-    for (final (i, v) in values.indexed) {
+    for (final v in values) {
       final sweep = 2 * math.pi * v / total;
-      canvas.drawArc(rect, start, sweep, true, Paint()..color = colors[i]);
-      canvas.drawArc(rect, start, sweep, true, rule);
+      arcs.add((start, sweep));
       start += sweep;
     }
+    final pick = this.pick;
+    final picked = pick != null && pick.at < values.length ? pick.at : null;
+    for (final (i, (start, sweep)) in arcs.indexed) {
+      if (i == picked) continue;
+      canvas
+        ..drawArc(rect, start, sweep, true, Paint()..color = colors[i])
+        ..drawArc(rect, start, sweep, true, rule);
+    }
     if (hole != null) {
-      final inner = Rect.fromCenter(
-        center: rect.center,
-        width: rect.width * 0.5,
-        height: rect.height * 0.5,
-      );
       canvas
         ..drawOval(inner, Paint()..color = hole!)
         ..drawOval(inner, rule);
+    }
+    if (picked != null) {
+      // The picked slice stands out of the pie, on its own hard shadow.
+      final (start, sweep) = arcs[picked];
+      final mid = start + sweep / 2;
+      final out = Offset(math.cos(mid), math.sin(mid)) * 8;
+      final at = rect.shift(out);
+      final wedge = Path();
+      if (sweep >= 2 * math.pi - 1e-6) {
+        wedge.addOval(at);
+      } else {
+        wedge
+          ..moveTo(at.center.dx, at.center.dy)
+          ..arcTo(at, start, sweep, false)
+          ..close();
+      }
+      if (hole != null) {
+        wedge
+          ..fillType = PathFillType.evenOdd
+          ..addOval(inner.shift(out));
+      }
+      final focus = pick!.focus;
+      if (focus != null && pick.style.form == BrutalFocusForm.outline) {
+        // A rule round the slice, its gap of the page between.
+        final w = pick.style.width, gap = pick.style.gap;
+        canvas
+          ..drawPath(
+            wedge,
+            Paint()
+              ..color = focus
+              ..style = PaintingStyle.stroke
+              ..strokeJoin = StrokeJoin.miter
+              ..strokeWidth = width + 2 * (gap + w),
+          )
+          ..drawPath(
+            wedge,
+            Paint()
+              ..color = paper
+              ..style = PaintingStyle.stroke
+              ..strokeJoin = StrokeJoin.miter
+              ..strokeWidth = width + 2 * gap,
+          );
+      }
+      if (shadow != Offset.zero && shadowColor != null) {
+        canvas.drawPath(
+          wedge.shift(shadow),
+          Paint()..color = _castBy(pick, shadowColor!),
+        );
+      }
+      canvas
+        ..drawPath(wedge, Paint()..color = colors[picked])
+        ..drawPath(wedge, rule);
     }
   }
 
@@ -888,6 +1409,10 @@ class _PiePainter extends CustomPainter {
       old.ink != ink ||
       old.width != width ||
       old.direction != direction ||
+      old.shadow != shadow ||
+      old.shadowColor != shadowColor ||
+      old.paper != paper ||
+      old.pick != pick ||
       old.hole != hole;
 }
 
@@ -1032,4 +1557,223 @@ class _SparkPainter extends CustomPainter {
       old.color != color ||
       old.direction != direction ||
       old.width != width;
+}
+
+/// The reading of a pick: its name over each value, by a swatch of its
+/// colour, on a Brutal surface standing on its hard shadow; while the keys
+/// are on it, their focus marks it as it marks any surface.
+class _Readout extends StatelessWidget {
+  const _Readout({required this.title, required this.rows, this.focus});
+
+  final String title;
+  final List<(Color, String)> rows;
+  final Color? focus;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    final t = theme.textTheme;
+    return ExcludeSemantics(
+      child: BrutalSurface(
+        decoration: BrutalSurfaceDecoration(
+          fill: c.surface,
+          border: theme.ruleColor,
+          foreground: c.foreground,
+          shadow: theme.shadow.color ?? theme.ruleColor,
+          focus: focus ?? const Color(0x00000000),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: BrutalSpacing.small,
+            vertical: BrutalSpacing.tight,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                theme.letters(title),
+                style: t.caption.copyWith(color: c.foreground),
+              ),
+              for (final (color, words) in rows)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox.square(
+                      dimension: 10,
+                      child: DecoratedBox(
+                        decoration: brutalFrame(
+                          theme,
+                          theme.ruleColor,
+                          theme.borderWidth,
+                          fill: color,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: BrutalSpacing.tight),
+                    Text(
+                      words,
+                      style: t.secondary.copyWith(
+                        color: c.foreground,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A chart and, on request, its readings as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure
+/// under the chart opens and closes it for anyone.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final chart = widget.chart(() => setState(() => _open = true));
+    if (!widget.toggle && !_open) return chart;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        chart,
+        const SizedBox(height: BrutalSpacing.medium),
+        BrutalDisclosure(
+          expanded: _open,
+          onExpansionChanged: (open) => setState(() => _open = open),
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A cell of a chart's table as [BrutalTable] sets its cells: the headings
+/// in the caption face on a text colour band, the rest in the body face,
+/// ruled at the theme's width, figures at the end in even widths.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = BrutalTheme.of(context);
+  final c = theme.colors;
+  final t = theme.textTheme;
+  final numeric = cell.column > 0;
+  final style = cell.isHeader
+      ? t.caption.copyWith(color: c.paper)
+      : t.body.copyWith(color: c.foreground);
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      color: cell.isHeader ? c.foreground : null,
+      border: Border(
+        bottom: BorderSide(color: theme.ruleColor, width: theme.borderWidth),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(BrutalSpacing.medium),
+      child: Text(
+        cell.isHeader ? theme.letters(cell.text) : cell.text,
+        textAlign: numeric ? TextAlign.end : TextAlign.start,
+        style: numeric
+            ? style.copyWith(fontFeatures: const [FontFeature.tabularFigures()])
+            : style,
+      ),
+    ),
+  );
+}
+
+// Where point or group [i] of [n] stands across a chart [width] wide, its
+// plot inside [padding]: as the painters place them, mirrored right to left.
+double _across(
+  int i,
+  int n,
+  bool bars,
+  EdgeInsetsDirectional padding,
+  double width,
+  TextDirection direction,
+) {
+  final inner = width - padding.start - padding.end;
+  final ltr = bars
+      ? padding.start + inner / math.max(1, n) * (i + 0.5)
+      : n == 1
+      ? padding.start + inner / 2
+      : padding.start + inner * i / (n - 1);
+  return direction == TextDirection.rtl ? width - ltr : ltr;
+}
+
+/// Lays a reading at the top beside x [at]: [gap] past it toward the end,
+/// or before it where there is no room after.
+class _Beside extends SingleChildLayoutDelegate {
+  const _Beside(this.at, this.gap, this.direction);
+
+  final double at, gap;
+  final TextDirection direction;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final rtl = direction == TextDirection.rtl;
+    final after = rtl ? at - gap - child.width : at + gap;
+    final before = rtl ? at + gap : at - gap - child.width;
+    final fits = rtl ? after >= 0 : after + child.width <= size.width;
+    final x = (fits ? after : before).clamp(
+      0.0,
+      math.max(0.0, size.width - child.width),
+    );
+    return Offset(x.toDouble(), 0);
+  }
+
+  @override
+  bool shouldRelayout(_Beside old) =>
+      old.at != at || old.gap != gap || old.direction != direction;
+}
+
+/// Lays a reading centred on [at], kept inside the box.
+class _CentredAt extends SingleChildLayoutDelegate {
+  const _CentredAt(this.at);
+
+  final Offset at;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) => Offset(
+    (at.dx - child.width / 2)
+        .clamp(0.0, math.max(0.0, size.width - child.width))
+        .toDouble(),
+    (at.dy - child.height / 2)
+        .clamp(0.0, math.max(0.0, size.height - child.height))
+        .toDouble(),
+  );
+
+  @override
+  bool shouldRelayout(_CentredAt old) => old.at != at;
 }

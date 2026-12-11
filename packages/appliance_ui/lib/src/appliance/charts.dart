@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'containers.dart';
 import 'feedback.dart';
 import 'localizations.dart';
 import 'material.dart';
@@ -42,24 +43,21 @@ class ApplianceChartSeries {
 // Whether the display is a pale LCD (by day) rather than smoked glass.
 bool _lcd(ApplianceColors c) => c.display.computeLuminance() > 0.4;
 
-/// The display's traces, in order: the signal on the glass
-/// ([ApplianceColors.displaySignal]), then colours that stay apart from it
-/// and from each other: text colours on the day's LCD, lights on the night's glass.
-List<Color> _traces(ApplianceColors c) => _lcd(c)
-    ? [
-        c.displaySignal,
-        const Color(0xFF1D6A7A),
-        c.onDisplay,
-        c.ready,
-        const Color(0xFF7B3F8F),
-      ]
-    : [
-        c.displaySignal,
-        const Color(0xFF7FC8D8),
-        c.onDisplay,
-        c.ready,
-        const Color(0xFFD9A6E8),
-      ];
+/// The display's inks, in order: its own ink ([ApplianceColors.onDisplay])
+/// first, the ready lamp's colour ([ApplianceColors.ready]) second, then the
+/// ink and the lamp a step softer. The signal ([ApplianceColors.displaySignal])
+/// is no series' colour: it lights only the reading picked (and an app's
+/// today), as a monitor lights the one figure it shows.
+List<Color> _traces(ApplianceColors c) {
+  final soft = _lcd(c) ? 0.34 : 0.3;
+  // A softer ink still reads 3:1 on the glass, as a chart's marks must.
+  Color softer(Color ink) => RawPalette.readableTone(
+    Color.lerp(ink, c.display, soft)!,
+    on: [c.display],
+    ratio: 3,
+  );
+  return [c.onDisplay, c.ready, softer(c.onDisplay), softer(c.ready)];
+}
 
 // The display's faint words (the scale, a caption): [night]'s strength on
 // the glass, stronger on the LCD, where dark ink fades faster.
@@ -220,6 +218,8 @@ class _SeriesChart extends StatefulWidget {
     required this.loading,
     required this.emptyLabel,
     required this.style,
+    required this.showTableToggle,
+    required this.labelHeader,
   });
 
   final _Mark mark;
@@ -231,34 +231,20 @@ class _SeriesChart extends StatefulWidget {
   final bool loading;
   final String? emptyLabel;
   final ApplianceStyle? style;
+  final bool showTableToggle;
+  final String? labelHeader;
 
   @override
   State<_SeriesChart> createState() => _SeriesChartState();
 }
 
 class _SeriesChartState extends State<_SeriesChart> {
+  // The keys' focus shows on the reading they are on (ui_core's focused
+  // state, the keyboard's only), never round the window.
   final FocusNode _focus = FocusNode(debugLabel: 'ApplianceChart');
-  // The focus shows for the keyboard only: a tap or a click that focuses it
-  // lights nothing.
-  bool _ring = false;
-  // Made with the part, not at its first focus: it hears which input came
-  // last from then on, the key that brings the focus too.
-  late final RawFocusShown _shown;
-
-  void _focusChanged() => _shown.onFocusChange(_focus.hasFocus);
-
-  @override
-  void initState() {
-    super.initState();
-    _shown = RawFocusShown((on) {
-      if (mounted && on != _ring) setState(() => _ring = on);
-    });
-    _focus.addListener(_focusChanged);
-  }
 
   @override
   void dispose() {
-    _shown.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -320,26 +306,31 @@ class _SeriesChartState extends State<_SeriesChart> {
         applianceLabelSize(context, label, axisStyle).width + 8,
       ),
     );
-    final chart = RawChart(
+    final data = [
+      for (final s in widget.series)
+        RawChartSeries(
+          label: s.label,
+          points: [
+            for (final (i, v) in s.values.take(_count).indexed)
+              RawChartPoint(i.toDouble(), v),
+          ],
+        ),
+    ];
+    final xAxis = widget.mark == _Mark.bar
+        ? RawChartXAxis.band
+        : RawChartXAxis.linear;
+    String label(double x) {
+      final i = x.round();
+      return i >= 0 && i < _count ? widget.labels[i] : '';
+    }
+
+    Widget chartOf(VoidCallback showTable) => RawChart(
+      onShowTable: showTable,
       semanticLabel: widget.semanticLabel,
-      series: [
-        for (final s in widget.series)
-          RawChartSeries(
-            label: s.label,
-            points: [
-              for (final (i, v) in s.values.take(_count).indexed)
-                RawChartPoint(i.toDouble(), v),
-            ],
-          ),
-      ],
-      xAxis: widget.mark == _Mark.bar
-          ? RawChartXAxis.band
-          : RawChartXAxis.linear,
+      series: data,
+      xAxis: xAxis,
       categories: widget.labels,
-      formatX: (x) {
-        final i = x.round();
-        return i >= 0 && i < _count ? widget.labels[i] : '';
-      },
+      formatX: label,
       formatY: widget.valueText,
       valueFormat: _values,
       tickCount: 4,
@@ -361,7 +352,9 @@ class _SeriesChartState extends State<_SeriesChart> {
       ),
       focusNode: _focus,
       builder: (context, chart) {
-        final at = chart.active?.index;
+        // The keys' place before their first arrow is the first reading.
+        final keys = chart.states.contains(WidgetState.focused);
+        final at = chart.active?.index ?? (keys ? 0 : null);
         return Stack(
           children: [
             Positioned.fill(
@@ -378,6 +371,9 @@ class _SeriesChartState extends State<_SeriesChart> {
                   labels: widget.labels,
                   foot: foot,
                   glass: c.display,
+                  slot: c.onDisplay.withValues(alpha: _lcd(c) ? 0.09 : 0.1),
+                  signal: c.displaySignal,
+                  focus: keys ? c.focus : null,
                 ),
               ),
             ),
@@ -400,31 +396,124 @@ class _SeriesChartState extends State<_SeriesChart> {
         );
       },
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Window(
-          height: widget.height,
-          focused: _ring,
-          style: widget.style,
-          child: chart,
-        ),
-        if (widget.series.length > 1) ...[
-          const SizedBox(height: ApplianceSpacing.small),
-          ExcludeSemantics(
-            child: _Legend(
-              textStyle: words.textStyle,
-              entries: [
-                for (final (i, s) in widget.series.indexed)
-                  (s.label, colours[i]),
-              ],
-            ),
+    return _WithTable(
+      toggle: widget.showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        xAxis: xAxis,
+        categories: widget.labels,
+        formatX: label,
+        formatY: widget.valueText,
+        valueFormat: _values,
+        xHeader: widget.labelHeader ?? '',
+        semanticLabel: widget.semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Window(
+            height: widget.height,
+            focused: false,
+            style: widget.style,
+            child: chartOf(showTable),
           ),
+          if (widget.series.length > 1) ...[
+            const SizedBox(height: ApplianceSpacing.small),
+            ExcludeSemantics(
+              child: _Legend(
+                textStyle: words.textStyle,
+                entries: [
+                  for (final (i, s) in widget.series.indexed)
+                    (s.label, colours[i]),
+                ],
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
+}
+
+/// A chart and, on request, its readings as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure under
+/// the window opens and closes it for anyone. Once open, the disclosure stays
+/// to close it.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.chart(() => setState(() => _open = true)),
+      if (widget.toggle || _open) ...[
+        const SizedBox(height: ApplianceSpacing.small),
+        ApplianceDisclosure(
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          open: _open,
+          onChanged: (open) => setState(() => _open = open),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A cell of a chart's table, printed on the panel as the legend prints:
+/// the headings in the legend's small type, the rows on hairlines, figures
+/// at the end in tabular widths.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = ApplianceTheme.of(context);
+  final c = theme.colors;
+  final t = theme.textTheme;
+  final numeric = cell.column > 0;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: cell.isHeader ? c.textMuted : c.hairline),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ApplianceSpacing.small,
+        vertical: ApplianceSpacing.tight + 2,
+      ),
+      child: Text(
+        cell.text,
+        textAlign: numeric ? TextAlign.end : TextAlign.start,
+        style: cell.isHeader
+            ? t.legend.copyWith(color: c.textMuted)
+            : t.secondary.copyWith(
+                color: c.text,
+                fontFeatures: numeric
+                    ? const [FontFeature.tabularFigures()]
+                    : null,
+              ),
+      ),
+    ),
+  );
 }
 
 /// [child] (the readout) at the top of [chart]'s plot, on the far side from
@@ -510,6 +599,9 @@ class _SeriesPainter extends CustomPainter {
     required this.labels,
     required this.foot,
     required this.glass,
+    required this.slot,
+    required this.signal,
+    required this.focus,
   });
 
   final _Mark mark;
@@ -525,6 +617,12 @@ class _SeriesPainter extends CustomPainter {
   final List<String> labels;
   final double foot;
   final Color glass;
+  // A bar's slot in the glass, and the light of the reading picked.
+  final Color slot;
+  final Color signal;
+  // The keys' focus, the lamp lit behind the reading they are on; null
+  // while it doesn't show.
+  final Color? focus;
 
   // [within]: the start and the end the words keep between (a label at
   // either end of the plot stays on the glass, clear of the scale's figures,
@@ -575,6 +673,14 @@ class _SeriesPainter extends CustomPainter {
         align: rtl ? 0 : 1,
       );
     }
+    // The floor: the scale's nought in the display's ink.
+    canvas.drawLine(
+      Offset(plot.left, plot.bottom),
+      Offset(plot.right, plot.bottom),
+      Paint()
+        ..color = grid.withValues(alpha: math.min(1.0, grid.a * 3))
+        ..strokeWidth = 1,
+    );
     // The labels under it: every one that fits, within the glass's width, so
     // the first and last stand clear of the scale's figures at its side.
     final every = math.max(
@@ -590,14 +696,15 @@ class _SeriesPainter extends CustomPainter {
         within: (plot.left, plot.right),
       );
     }
-    // The cursor at the readout's point.
-    final cursor = chart.active?.index;
+    // The cursor at the readout's point; the keys' place before their first
+    // arrow is the first reading.
+    final cursor = chart.active?.index ?? (focus != null ? 0 : null);
     if (cursor != null && cursor < count) {
       canvas.drawLine(
         Offset(x(cursor), plot.top),
         Offset(x(cursor), plot.bottom),
         Paint()
-          ..color = grid.withValues(alpha: 0.5)
+          ..color = signal
           ..strokeWidth = 1,
       );
     }
@@ -606,26 +713,73 @@ class _SeriesPainter extends CustomPainter {
       final band = (chart.x as RawBandScale).step.abs();
       final gap = band * 0.24;
       final w = (band - gap) / n;
+      const corner = Radius.circular(2);
       for (final (si, values) in series.indexed) {
         for (var i = 0; i < math.min(count, values.length); i++) {
           final left = rtl
               ? x(i) + band / 2 - gap / 2 - w * (si + 1)
               : x(i) - band / 2 + gap / 2 + w * si;
-          final rect = Rect.fromLTRB(
-            left + 0.5,
-            y(values[i]),
-            left + w - 0.5,
+          final across = (left + 0.5, left + w - 0.5);
+          // The slot sunk in the glass, the plot's height: the reading's
+          // place, lit or not. Under the keys the slot of the reading they
+          // are on is backlit in the focus lamp's colour, as a lit segment
+          // glows behind the glass; nothing is drawn round it.
+          final slotBox = RRect.fromLTRBR(
+            across.$1,
+            plot.top,
+            across.$2,
             plot.bottom,
+            corner,
           );
-          final lit = cursor == null || cursor == i;
+          canvas.drawRRect(slotBox, Paint()..color = slot);
+          final lamp = focus;
+          if (lamp != null && cursor == i) {
+            canvas
+              ..save()
+              ..clipRRect(slotBox)
+              ..drawRRect(
+                slotBox,
+                Paint()
+                  ..shader = LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      lamp.withValues(alpha: 0.2),
+                      lamp.withValues(alpha: 0.55),
+                    ],
+                  ).createShader(slotBox.outerRect),
+              )
+              ..restore();
+          }
+          // The reading in the display's ink; nought a stub at the slot's
+          // floor, told from a missing one.
+          final top = math.min(y(values[i]), plot.bottom - 2);
+          final picked = cursor == i;
+          final bar = RRect.fromLTRBR(
+            across.$1,
+            top,
+            across.$2,
+            plot.bottom,
+            corner,
+          );
           canvas.drawRRect(
-            RRect.fromRectAndCorners(
-              rect,
-              topLeft: const Radius.circular(2),
-              topRight: const Radius.circular(2),
-            ),
-            Paint()..color = colours[si].withValues(alpha: lit ? 0.95 : 0.45),
+            bar,
+            Paint()..color = picked && n == 1 ? signal : colours[si],
           );
+          // Grouped, the picked group's bars keep their inks and take the
+          // signal's cap.
+          if (picked && n > 1) {
+            canvas.drawRRect(
+              RRect.fromLTRBR(
+                across.$1,
+                top,
+                across.$2,
+                math.min(plot.bottom, top + 3),
+                corner,
+              ),
+              Paint()..color = signal,
+            );
+          }
         }
       }
       return;
@@ -677,9 +831,22 @@ class _SeriesPainter extends CustomPainter {
         );
       if (cursor != null && cursor < n) {
         final p = Offset(x(cursor), y(values[cursor]));
+        // Under the keys the reading's lamp lights: it glows behind the
+        // glass in the focus lamp's colour. Nothing is drawn round it.
+        final lamp = focus;
+        if (lamp != null) {
+          canvas.drawCircle(
+            p,
+            9,
+            Paint()
+              ..color = lamp.withValues(alpha: 0.55)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          );
+        }
         canvas
-          ..drawCircle(p, 4.5, Paint()..color = glass)
-          ..drawCircle(p, 3.5, Paint()..color = colours[si]);
+          ..drawCircle(p, lamp != null ? 6 : 5, Paint()..color = signal)
+          ..drawCircle(p, 3, Paint()..color = glass)
+          ..drawCircle(p, 2, Paint()..color = colours[si]);
       }
     }
   }
@@ -706,6 +873,8 @@ class ApplianceLineChart extends StatelessWidget {
     this.loading = false,
     this.emptyLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The points' labels, in order.
@@ -737,6 +906,15 @@ class ApplianceLineChart extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _SeriesChart(
     mark: _Mark.line,
@@ -748,11 +926,22 @@ class ApplianceLineChart extends StatelessWidget {
     loading: loading,
     emptyLabel: emptyLabel,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties.add(IntProperty('series', series.length));
   }
 }
@@ -775,6 +964,8 @@ class ApplianceAreaChart extends StatelessWidget {
     this.loading = false,
     this.emptyLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The points' labels, in order.
@@ -806,6 +997,15 @@ class ApplianceAreaChart extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _SeriesChart(
     mark: _Mark.area,
@@ -817,7 +1017,23 @@ class ApplianceAreaChart extends StatelessWidget {
     loading: loading,
     emptyLabel: emptyLabel,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
+  }
 }
 
 /// A bar chart: a highlighted bar for each series at each label, grouped; the
@@ -838,6 +1054,8 @@ class ApplianceBarChart extends StatelessWidget {
     this.loading = false,
     this.emptyLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The groups' labels, in order.
@@ -869,6 +1087,15 @@ class ApplianceBarChart extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _SeriesChart(
     mark: _Mark.bar,
@@ -880,7 +1107,23 @@ class ApplianceBarChart extends StatelessWidget {
     loading: loading,
     emptyLabel: emptyLabel,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
+  }
 }
 
 /// A donut chart: a ring of lit arcs on the glass, a share for each slice;
@@ -901,6 +1144,8 @@ class ApplianceDonutChart extends StatefulWidget {
     this.loading = false,
     this.emptyLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Each slice's name and value.
@@ -929,42 +1174,44 @@ class ApplianceDonutChart extends StatefulWidget {
   /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   State<ApplianceDonutChart> createState() => _ApplianceDonutChartState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties.add(IntProperty('slices', slices.length));
   }
 }
 
 class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
+  // The keys' focus shows on the slice they are on (ui_core's focused
+  // state, the keyboard's only), never round the window.
   final FocusNode _focus = FocusNode(debugLabel: 'ApplianceDonutChart');
-  // The focus shows for the keyboard only: a tap or a click that focuses it
-  // lights nothing.
-  bool _ring = false;
-  // Made with the part, not at its first focus: it hears which input came
-  // last from then on, the key that brings the focus too.
-  late final RawFocusShown _shown;
-
-  void _focusChanged() => _shown.onFocusChange(_focus.hasFocus);
-
-  @override
-  void initState() {
-    super.initState();
-    _shown = RawFocusShown((on) {
-      if (mounted && on != _ring) setState(() => _ring = on);
-    });
-    _focus.addListener(_focusChanged);
-  }
 
   // The slice picked, for the legend.
   int? _at;
 
   @override
   void dispose() {
-    _shown.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -992,132 +1239,160 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
     final colours = [
       for (var i = 0; i < widget.slices.length; i++) traces[i % traces.length],
     ];
-    final Widget ring;
-    if (widget.loading || empty) {
-      final emptyLabel =
-          widget.emptyLabel ??
-          RawWidgetsLocalizations.of(context).emptyValueLabel;
-      // Nothing to pick: the window says why.
-      ring = Semantics(
-        container: true,
-        label: widget.loading
-            ? widget.semanticLabel
-            : '${widget.semanticLabel}, $emptyLabel',
-        child: ExcludeSemantics(
-          excluding: !widget.loading,
-          child: _Idle(loading: widget.loading, emptyLabel: emptyLabel),
-        ),
-      );
-    } else {
-      ring = RawPieChart(
-        semanticLabel: widget.semanticLabel,
-        slices: [
-          for (final (label, value) in widget.slices)
-            RawPieSlice(label: label, value: math.max(0.0, value)),
-        ],
-        holeRadius: 0.5,
-        formatValue: _text,
-        focusNode: _focus,
-        onActiveSliceChanged: (i) => setState(() => _at = i),
-        builder: (context, pie) {
-          final a = pie.active;
-          return CustomPaint(
-            painter: _DonutPainter(
-              pie: pie,
-              colours: colours,
-              slot: c.onDisplay.withValues(alpha: 0.08),
+    final slices = [
+      for (final (label, value) in widget.slices)
+        RawPieSlice(label: label, value: math.max(0.0, value)),
+    ];
+    Widget chartOf(VoidCallback showTable) {
+      final Widget ring;
+      if (widget.loading || empty) {
+        final emptyLabel =
+            widget.emptyLabel ??
+            RawWidgetsLocalizations.of(context).emptyValueLabel;
+        // Nothing to pick: the window says why.
+        ring = Semantics(
+          container: true,
+          label: widget.loading
+              ? widget.semanticLabel
+              : '${widget.semanticLabel}, $emptyLabel',
+          child: ExcludeSemantics(
+            excluding: !widget.loading,
+            child: _Idle(loading: widget.loading, emptyLabel: emptyLabel),
+          ),
+        );
+      } else {
+        ring = RawPieChart(
+          onShowTable: showTable,
+          semanticLabel: widget.semanticLabel,
+          slices: slices,
+          holeRadius: 0.5,
+          formatValue: _text,
+          focusNode: _focus,
+          onActiveSliceChanged: (i) => setState(() => _at = i),
+          builder: (context, pie) {
+            // The keys' place before their first arrow is the first slice.
+            final keys = pie.states.contains(WidgetState.focused);
+            final a = pie.active ?? (keys ? 0 : null);
+            return CustomPaint(
+              painter: _DonutPainter(
+                pie: pie,
+                colours: colours,
+                slot: c.onDisplay.withValues(alpha: 0.08),
+                focus: keys ? c.focus : null,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      a == null ? _text(_total) : _share(widget.slices[a].$2),
+                      style: look.text(t.figure.copyWith(color: c.onDisplay)),
+                    ),
+                    Text(
+                      a == null
+                          ? ApplianceLocalizations.of(context).totalLabel
+                          : widget.slices[a].$1,
+                      style: t.legend.copyWith(color: _faint(c, 0.65)),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      }
+      return Wrap(
+        spacing: ApplianceSpacing.large,
+        runSpacing: ApplianceSpacing.regular,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          SizedBox(
+            width: widget.size,
+            child: _Window(
+              height: widget.size,
+              focused: false,
+              style: widget.style,
+              child: ring,
             ),
-            child: Center(
+          ),
+          if (!empty)
+            ExcludeSemantics(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    a == null ? _text(_total) : _share(widget.slices[a].$2),
-                    style: look.text(t.figure.copyWith(color: c.onDisplay)),
-                  ),
-                  Text(
-                    a == null
-                        ? ApplianceLocalizations.of(context).totalLabel
-                        : widget.slices[a].$1,
-                    style: t.legend.copyWith(color: _faint(c, 0.65)),
-                  ),
+                  for (final (i, (label, value)) in widget.slices.indexed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: ApplianceSpacing.tight,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ApplianceLamp(lit: true, color: colours[i], size: 8),
+                          const SizedBox(width: ApplianceSpacing.small),
+                          Text(
+                            label,
+                            style: look.text(
+                              t.secondary.copyWith(
+                                color: c.text,
+                                fontWeight: at == i ? FontWeight.w600 : null,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: ApplianceSpacing.small),
+                          Text(
+                            '${_text(value)} · ${_share(value)}',
+                            style: look.text(
+                              t.secondary.copyWith(
+                                color: c.textMuted,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ),
-          );
-        },
+        ],
       );
     }
-    return Wrap(
-      spacing: ApplianceSpacing.large,
-      runSpacing: ApplianceSpacing.regular,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SizedBox(
-          width: widget.size,
-          child: _Window(
-            height: widget.size,
-            focused: _ring,
-            style: widget.style,
-            child: ring,
-          ),
-        ),
-        if (!empty)
-          ExcludeSemantics(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (i, (label, value)) in widget.slices.indexed)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: ApplianceSpacing.tight,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ApplianceLamp(lit: true, color: colours[i], size: 8),
-                        const SizedBox(width: ApplianceSpacing.small),
-                        Text(
-                          label,
-                          style: look.text(
-                            t.secondary.copyWith(
-                              color: c.text,
-                              fontWeight: at == i ? FontWeight.w600 : null,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: ApplianceSpacing.small),
-                        Text(
-                          '${_text(value)} · ${_share(value)}',
-                          style: look.text(
-                            t.secondary.copyWith(
-                              color: c.textMuted,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-      ],
+
+    return _WithTable(
+      toggle: widget.showTableToggle && !widget.loading && !empty,
+      table: () => RawChartTable.slices(
+        slices: slices,
+        formatValue: _text,
+        valueFormat: _values,
+        xHeader: widget.labelHeader ?? '',
+        semanticLabel: widget.semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: chartOf,
     );
   }
 }
 
 class _DonutPainter extends CustomPainter {
-  _DonutPainter({required this.pie, required this.colours, required this.slot});
+  _DonutPainter({
+    required this.pie,
+    required this.colours,
+    required this.slot,
+    required this.focus,
+  });
 
   // ui_core's centre, radius, angles (counter-clockwise right to left) and
   // the pick.
   final RawPieChartDetails pie;
   final List<Color> colours;
   final Color slot;
+  // The keys' focus, the lamp lit behind the slice they are on; null while
+  // it doesn't show.
+  final Color? focus;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1134,12 +1409,29 @@ class _DonutPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = width,
     );
-    final at = pie.active;
+    // The keys' place before their first arrow is the first slice.
+    final at = pie.active ?? (focus != null ? 0 : null);
     for (final (i, s) in pie.slices.indexed) {
       // A hair's gap at each end of a slice.
       final sign = s.sweepAngle.isNegative ? -1.0 : 1.0;
       final sweep = math.max(0.0, s.sweepAngle.abs() - 0.04);
       if (sweep == 0) continue;
+      final lamp = focus;
+      if (lamp != null && at == i) {
+        // Under the keys the slice is backlit: the focus lamp's colour
+        // glows behind it through the glass. Nothing is drawn round it.
+        canvas.drawArc(
+          rect.inflate(2),
+          s.startAngle + 0.02 * sign,
+          sweep * sign,
+          false,
+          Paint()
+            ..color = lamp.withValues(alpha: 0.6)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width + 10
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        );
+      }
       final lit = at == null || at == i;
       canvas.drawArc(
         at == i ? rect.inflate(2) : rect,

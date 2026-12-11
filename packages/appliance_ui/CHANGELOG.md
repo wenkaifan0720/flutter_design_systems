@@ -48,6 +48,15 @@
 - New `ApplianceScatter`: points lit behind the glass (the figure colour, the ready lamp's green, then rings), the scale
   printed faint with a solid baseline; the picked point ringed in the display's signal on its cursor rule. Nearest-point
   picking, Up and Down between series. On ui_core's `RawChart`.
+- Charts read in the display's ink: the series in the ink and the ready lamp (a softer step of each after them, still
+  3:1 on the glass), each bar in a slot the plot's height and a 2 stub for nought; the signal colour marks only the
+  picked bar, the cursor and the picked point.
+- Focus is on the mark, as a lamp: the keyboard backlights the slot, lights the point's lamp or glows behind the slice
+  the keys are on (the first before an arrow) in the focus colour, with no line round it and none round the window.
+- New `showTableToggle` and `labelHeader` on `ApplianceLineChart`, `ApplianceAreaChart`, `ApplianceBarChart` and
+  `ApplianceDonutChart`: a "Show data table" disclosure under the chart opens its values as a table drawn in the
+  look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
+  same table whether or not the toggle is on.
 
 ## 5.1.0
 

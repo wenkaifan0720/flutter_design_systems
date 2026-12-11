@@ -14,8 +14,8 @@ import 'package:flutter/widgets.dart';
 
 import 'layout.dart';
 import 'localizations.dart';
-import 'press.dart';
 import 'ink.dart' show ComicDots, ComicScreen;
+import 'parts/chart_table.dart';
 import 'theme.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
@@ -102,6 +102,8 @@ class ComicChart extends StatefulWidget {
     this.valueFormat,
     this.loading = false,
     this.empty,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// This chart's style, over [ComicComponentThemes.chartStyle]: fill, side or edge and shape (the reading's panel), foreground and textStyle (the axis words).
@@ -144,6 +146,15 @@ class ComicChart extends StatefulWidget {
   /// What a chart with no values says; null: the localized "Nothing to show yet".
   final String? empty;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   State<ComicChart> createState() => _ComicChartState();
 
@@ -182,7 +193,15 @@ class ComicChart extends StatefulWidget {
           defaultValue: false,
         ),
       )
-      ..add(StringProperty('empty', empty, defaultValue: null));
+      ..add(StringProperty('empty', empty, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -206,6 +225,8 @@ class ComicLineChart extends StatelessWidget {
     this.valueFormat,
     this.loading = false,
     this.empty,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// This line chart's style, over [ComicComponentThemes.chartStyle]: handed to its [ComicChart], which reads it over its part theme.
@@ -242,6 +263,12 @@ class ComicLineChart extends StatelessWidget {
   /// See [ComicChart.empty].
   final String? empty;
 
+  /// See [ComicChart.showTableToggle].
+  final bool showTableToggle;
+
+  /// See [ComicChart.labelHeader].
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ComicChart(
     style: style,
@@ -254,6 +281,8 @@ class ComicLineChart extends StatelessWidget {
     valueFormat: valueFormat,
     loading: loading,
     empty: empty,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -284,7 +313,15 @@ class ComicLineChart extends StatelessWidget {
           defaultValue: false,
         ),
       )
-      ..add(StringProperty('empty', empty, defaultValue: null));
+      ..add(StringProperty('empty', empty, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -306,6 +343,8 @@ class ComicAreaChart extends ComicLineChart {
     super.valueFormat,
     super.loading,
     super.empty,
+    super.showTableToggle,
+    super.labelHeader,
   });
 
   @override
@@ -320,6 +359,8 @@ class ComicAreaChart extends ComicLineChart {
     valueFormat: valueFormat,
     loading: loading,
     empty: empty,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 }
 
@@ -341,6 +382,8 @@ class ComicBarChart extends ComicLineChart {
     super.valueFormat,
     super.loading,
     super.empty,
+    super.showTableToggle,
+    super.labelHeader,
   });
 
   @override
@@ -355,18 +398,18 @@ class ComicBarChart extends ComicLineChart {
     valueFormat: valueFormat,
     loading: loading,
     empty: empty,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 }
 
 class _ComicChartState extends State<ComicChart> {
-  bool _focused = false;
-  // ui_core's chart takes the keys on this node; the whole chart (its labels and key too) pops while it has them.
-  late final FocusNode _focus = FocusNode(debugLabel: 'ComicChart')
-    ..addListener(() {
-      if (_focused != _focus.hasFocus) {
-        setState(() => _focused = _focus.hasFocus);
-      }
-    });
+  // ui_core's chart takes the keys on this node; the mark they are on pops.
+  final FocusNode _focus = FocusNode(debugLabel: 'ComicChart');
+
+  // The table under the chart: open, and how often a screen reader asked
+  // for it.
+  var _open = false;
 
   @override
   void dispose() {
@@ -458,6 +501,26 @@ class _ComicChartState extends State<ComicChart> {
     String slotName(int i) =>
         i >= 0 && i < widget.labels.length ? widget.labels[i] : '${i + 1}';
     _focus.canRequestFocus = !widget.loading && !nothing;
+    final data = widget.loading || nothing
+        ? const <RawChartSeries>[]
+        : [
+            for (final s in widget.series)
+              RawChartSeries(
+                label: s.label,
+                points: [
+                  for (var i = 0; i < slots; i++)
+                    RawChartPoint(
+                      i.toDouble(),
+                      i < s.values.length &&
+                              s.values[i] != null &&
+                              s.values[i]!.isFinite
+                          ? s.values[i]
+                          : null,
+                    ),
+                ],
+              ),
+          ];
+    final pop = ComicKeysMark.of(context);
     // ui_core's chart picks the point under a pointer or a finger, steps it with the keys and lets Escape drop it, and
     // tells a screen reader the chart and each point. Its plot is Comic's: the axis gutter and the last label's room
     // beside it, 4 of air inside each, so its points stand where the ink draws them.
@@ -474,27 +537,12 @@ class _ComicChartState extends State<ComicChart> {
         padding: EdgeInsetsDirectional.only(start: start + 4, end: end + 4),
         formatX: (x) => slotName(x.round()),
         valueFormat: valueFormat,
-        series: widget.loading || nothing
-            ? const []
-            : [
-                for (final s in widget.series)
-                  RawChartSeries(
-                    label: s.label,
-                    points: [
-                      for (var i = 0; i < slots; i++)
-                        RawChartPoint(
-                          i.toDouble(),
-                          i < s.values.length &&
-                                  s.values[i] != null &&
-                                  s.values[i]!.isFinite
-                              ? s.values[i]
-                              : null,
-                        ),
-                    ],
-                  ),
-              ],
+        onShowTable: () => setState(() => _open = true),
+        series: data,
         builder: (context, chart) {
-          final at = chart.active?.index;
+          // Before their first arrow the keys stand on the first point.
+          final keys = chart.states.contains(WidgetState.focused);
+          final at = chart.active?.index ?? (keys ? 0 : null);
           final shown = at == null || at >= _count ? null : at;
           final plate = shown == null
               ? null
@@ -531,6 +579,7 @@ class _ComicChartState extends State<ComicChart> {
                           : [for (final v in ticks) fmt(v)],
                       axis: axis,
                       at: shown,
+                      keys: keys ? pop : null,
                       loading: widget.loading,
                       textScaler: MediaQuery.textScalerOf(context),
                     ),
@@ -622,52 +671,66 @@ class _ComicChartState extends State<ComicChart> {
         Text(words, style: axis),
       ],
     );
-    // A chart is a stop in the tab order (the arrows read its points), so it pops as every stop does, the whole chart
-    // at the control step. Its words are its one node's, ui_core's chart's (its label, its summary, a step
+    // A chart is a stop in the tab order (the arrows read its points); the point or bar the keys are on pops. Its
+    // words are its one node's, ui_core's chart's (its label, its summary, a step
     // per point): the labels and the key under the plot are not read again.
     return comicSized(
       look,
-      ComicHighlight(
-        states: _focused ? const {WidgetState.focused} : const <WidgetState>{},
-        shape: t.shapes.small,
-        tint: false,
-        // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
-        child: LayoutBuilder(
-          builder: (context, room) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (room.maxHeight.isFinite) Flexible(child: plot) else plot,
-              if (labelled)
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(start: start, end: end),
-                    child: _XLabels(
-                      labels: widget.labels,
-                      bars: widget._bars,
-                      count: math.max(_count, widget.labels.length),
-                      style: xStyle,
-                    ),
+      // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
+      LayoutBuilder(
+        builder: (context, room) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (room.maxHeight.isFinite) Flexible(child: plot) else plot,
+            if (labelled)
+              ExcludeSemantics(
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: start, end: end),
+                  child: _XLabels(
+                    labels: widget.labels,
+                    bars: widget._bars,
+                    count: math.max(_count, widget.labels.length),
+                    style: xStyle,
                   ),
                 ),
-              if (!widget.loading && !nothing) ...[
-                const SizedBox(height: ComicSpace.close),
-                ExcludeSemantics(
-                  child: Wrap(
-                    spacing: ComicSpace.near,
-                    runSpacing: ComicSpace.close,
-                    children: [
-                      for (final (i, s) in widget.series.indexed)
-                        entry(c.series[i % c.series.length], s.label),
-                      // The band keys its own fill, as a series keys its ink.
-                      if (widget.band?.label != null)
-                        entry(c.currentUserBackground, widget.band!.label!),
-                    ],
-                  ),
+              ),
+            if (!widget.loading && !nothing) ...[
+              const SizedBox(height: ComicSpace.close),
+              ExcludeSemantics(
+                child: Wrap(
+                  spacing: ComicSpace.near,
+                  runSpacing: ComicSpace.close,
+                  children: [
+                    for (final (i, s) in widget.series.indexed)
+                      entry(c.series[i % c.series.length], s.label),
+                    // The band keys its own fill, as a series keys its ink.
+                    if (widget.band?.label != null)
+                      entry(c.currentUserBackground, widget.band!.label!),
+                  ],
                 ),
-              ],
+              ),
             ],
-          ),
+            if (!widget.loading &&
+                !nothing &&
+                (widget.showTableToggle || _open)) ...[
+              const SizedBox(height: ComicSpace.close),
+              ComicChartTableDisclosure(
+                open: _open,
+                onChanged: (open) => setState(() => _open = open),
+                table: RawChartTable(
+                  series: data,
+                  xAxis: RawChartXAxis.band,
+                  categories: [for (var i = 0; i < slots; i++) slotName(i)],
+                  formatX: (x) => slotName(x.round()),
+                  valueFormat: valueFormat,
+                  xHeader: widget.labelHeader ?? '',
+                  semanticLabel: widget.semanticLabel,
+                  cellBuilder: comicChartTableCell,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -812,6 +875,7 @@ class _ChartInk extends CustomPainter {
     this.ticks = const [],
     this.axis,
     this.at,
+    this.keys,
     this.loading = false,
     this.textScaler = TextScaler.noScaling,
     this.dpr = 1,
@@ -832,6 +896,9 @@ class _ChartInk extends CustomPainter {
   final List<String> ticks;
   final TextStyle? axis;
   final int? at;
+
+  /// How the mark the keys are on pops; null while their focus doesn't show.
+  final ComicKeysMark? keys;
   final int slots;
   final TextScaler textScaler;
 
@@ -966,25 +1033,46 @@ class _ChartInk extends CustomPainter {
         }
         final point = Offset(x(i), y(value));
         if (bars) {
+          // A drawn block, three fifths of its slot: inked round, cast on
+          // the page by a hard shadow toward the end side. Nought keeps a
+          // stub on the base line, told from a value that is missing.
           final width = math.min(
-            26.0,
-            plot.width / math.max(1, count) * .8 / math.max(1, series.length),
+            44.0,
+            plot.width / math.max(1, count) * .6 / math.max(1, series.length),
           );
           final dx = (si - (series.length - 1) / 2) * width * (rtl ? -1 : 1);
           final rect = Rect.fromLTRB(
             point.dx + dx - width / 2,
-            math.min(point.dy, y(0)),
+            math.min(math.min(point.dy, y(0)), y(0) - 2),
             point.dx + dx + width / 2,
             math.max(point.dy, y(0)),
           );
-          canvas.drawRect(rect, Paint()..color = color);
-          canvas.drawRect(
-            rect,
-            Paint()
-              ..color = i == at ? colors.outline : colors.text
-              ..strokeWidth = i == at ? 2.5 : 1
-              ..style = PaintingStyle.stroke,
-          );
+          final picked = i == at;
+          // Under the keys the picked bar pops: it lifts off its print, which
+          // shows wider, or a ring stands round it.
+          final pop = picked ? keys : null;
+          final face = rect.shift(pop?.lift ?? Offset.zero);
+          canvas
+            ..drawRect(
+              rect.shift(Offset(rtl ? -3 : 3, 3)),
+              Paint()..color = pop?.ink ?? colors.outline,
+            )
+            // The bar picked takes the fill to press, alone; in a group
+            // each keeps its colour and takes the heavier contour.
+            ..drawRect(
+              face,
+              Paint()
+                ..color = picked && series.length == 1 ? colors.primary : color,
+            )
+            ..drawRect(
+              face.deflate(1.25),
+              Paint()
+                ..color = colors.outline
+                ..strokeWidth = picked && series.length > 1 ? 3.5 : 2.5
+                ..style = PaintingStyle.stroke
+                ..strokeJoin = StrokeJoin.miter,
+            );
+          pop?.paintRing(canvas, rect.inflate(3));
         } else {
           if (connected) {
             path.lineTo(point.dx, point.dy);
@@ -1026,11 +1114,26 @@ class _ChartInk extends CustomPainter {
           if (value == null || !value.isFinite) continue;
           final point = Offset(x(i), y(value));
           final big = i == at;
-          final mark = Rect.fromCenter(
+          // Under the keys the picked point pops off a print of itself.
+          final pop = big ? keys : null;
+          final side = pop != null
+              ? 14.0
+              : big
+              ? 10.0
+              : 6.0;
+          final rest = Rect.fromCenter(
             center: point,
-            width: big ? 10 : 6,
-            height: big ? 10 : 6,
+            width: side,
+            height: side,
           );
+          if (pop != null && pop.ring == null) {
+            canvas.drawRect(
+              rest.inflate(1).shift(pop.print),
+              Paint()..color = pop.ink,
+            );
+          }
+          final mark = rest.shift(pop?.lift ?? Offset.zero);
+          pop?.paintRing(canvas, rest.inflate(4));
           if (faint && !big) {
             canvas.drawRect(mark.inflate(1.25), Paint()..color = colors.text);
           }
@@ -1068,6 +1171,7 @@ class _ChartInk extends CustomPainter {
       !listEquals(old.ticks, ticks) ||
       old.axis != axis ||
       old.at != at ||
+      old.keys != keys ||
       old.loading != loading ||
       old.textScaler != textScaler;
 }

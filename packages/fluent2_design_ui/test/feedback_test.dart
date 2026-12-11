@@ -695,8 +695,8 @@ void main() {
         ),
       );
       expect(
-        find.bySemanticsLabel('Hours, Mon 3 h, Tue 5 h, Wed 6.5 h'),
-        findsOneWidget,
+        tester.getSemantics(find.bySemanticsLabel('Hours')),
+        isSemantics(label: 'Hours', value: 'Mon 3 h, Tue 5 h, Wed 6.5 h'),
       );
       await tester.tap(find.text('Tue').last);
       expect(picked, 1);

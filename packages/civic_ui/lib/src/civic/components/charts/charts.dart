@@ -477,28 +477,25 @@ class _Cartesian extends StatelessWidget {
         top: kind == _Kind.bar ? line + CivicSpacing.s8 : CivicSpacing.s12,
         bottom: line + CivicSpacing.s12,
       ),
-      builder: (context, chart) => CivicChartFocus(
-        focused: chart.states.contains(WidgetState.focused),
-        child: _Readout(
+      builder: (context, chart) => _Readout(
+        chart: chart,
+        painter: (shown, along, index) => _CartesianPainter(
+          shown: shown,
+          along: along,
+          index: index,
+          kind: kind,
           chart: chart,
-          painter: (shown, along, index) => _CartesianPainter(
-            shown: shown,
-            along: along,
-            index: index,
-            kind: kind,
-            chart: chart,
-            looks: looks,
-            t: t,
-            small: small,
-            bold: text.label.copyWith(color: t.textPrimary),
-            plain: text.bodySmall.copyWith(color: t.textPrimary),
-            rule: so.sideColor ?? t.rule,
-            scaler: scaler,
-            direction: direction,
-            say: say,
-            missing: missing,
-            labels: labels,
-          ),
+          looks: looks,
+          t: t,
+          small: small,
+          bold: text.label.copyWith(color: t.textPrimary),
+          plain: text.bodySmall.copyWith(color: t.textPrimary),
+          rule: so.sideColor ?? t.rule,
+          scaler: scaler,
+          direction: direction,
+          say: say,
+          missing: missing,
+          labels: labels,
         ),
       ),
     );
@@ -566,7 +563,13 @@ class _ReadoutState extends State<_Readout> {
 
   @override
   Widget build(BuildContext context) {
-    final active = widget.chart.active;
+    // The keys' place before their first arrow is the first label.
+    final active =
+        widget.chart.active ??
+        (widget.chart.states.contains(WidgetState.focused) &&
+                widget.chart.series.isNotEmpty
+            ? const RawChartPointRef(0, 0)
+            : null);
     if (active != null) {
       if (!_was) _showing++;
       _last = active.index;
@@ -635,6 +638,9 @@ class _CartesianPainter extends CustomPainter {
 
   bool get _rtl => direction == TextDirection.rtl;
 
+  // Whether the keys are on the chart (their focus shows).
+  bool get focused => chart.states.contains(WidgetState.focused);
+
   @override
   void paint(Canvas canvas, Size size) {
     final plot = chart.plotArea;
@@ -689,7 +695,7 @@ class _CartesianPainter extends CustomPainter {
       Offset(plot.right, zero),
       Paint()
         ..color = t.textPrimary
-        ..strokeWidth = 1,
+        ..strokeWidth = 2,
     );
     _labelsAlong(canvas, plot);
     if (kind == _Kind.bar) {
@@ -870,7 +876,11 @@ class _CartesianPainter extends CustomPainter {
           _missing(canvas, _bar(s, i, 0, zero), zero);
           continue;
         }
-        final box = _bar(s, i, y, zero);
+        // Nought a 2 px stub on the base line, told from a value missing.
+        final bar = _bar(s, i, y, zero);
+        final box = bar.height >= 2
+            ? bar
+            : Rect.fromLTRB(bar.left, zero - 2, bar.right, zero);
         civicFillHatched(
           canvas,
           Path()..addRect(box),
@@ -973,13 +983,42 @@ class _CartesianPainter extends CustomPainter {
       final y = data.points[index].y;
       lines.add(('${data.label}: ${y == null ? missing : say(y)}', looks[s]));
       if (y == null) continue;
+      final bar = _bar(s, index, y, chart.y.map(0));
       final at = kind == _Kind.bar
-          ? _bar(s, index, y, chart.y.map(0)).topCenter
+          ? bar.topCenter
           : Offset(chart.x.map(index.toDouble()), chart.y.map(y));
+      // A picked bar's cap: a 4 px rule in ink across its top, as a
+      // printed chart marks the figure it reads out.
+      if (kind == _Kind.bar && y >= 0) {
+        canvas.drawRect(
+          Rect.fromLTRB(bar.left, bar.top - 4, bar.right, bar.top),
+          Paint()..color = t.textPrimary,
+        );
+      }
       anchorY = math.min(anchorY, at.dy);
       if (kind != _Kind.bar) {
         civicMark(canvas, at, 6, looks[s].mark, looks[s].color, t.background);
+        // The keys' focus on the point they are on: the ink edge and the
+        // yellow ring outside it.
+        if (focused && s == (chart.active?.series ?? 0)) {
+          civicChartFocusRing(
+            canvas,
+            t,
+            Path()..addOval(Rect.fromCircle(center: at, radius: 9)),
+          );
+        }
       }
+    }
+    // The keys' focus on the group they are on: the ink edge and the yellow
+    // ring outside it, round the group's tint.
+    if (focused && kind == _Kind.bar) {
+      final half = _band / 2 + CivicSpacing.s8;
+      civicChartFocusRing(
+        canvas,
+        t,
+        Path()
+          ..addRect(Rect.fromLTRB(x - half, plot.top, x + half, plot.bottom)),
+      );
     }
     civicPaintReadout(
       canvas,

@@ -82,7 +82,9 @@ void main() {
     },
   );
 
-  testWidgets('a chart with the focus wears the ring', (tester) async {
+  testWidgets('a chart with the focus pops the point the keys are on', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       comicApp(
         const Padding(
@@ -100,11 +102,15 @@ void main() {
     await tester.pump();
     final chart = find.byType(ComicLineChart);
     expect(_ringed(tester, chart), isEmpty);
+    expect(find.text('You: 12'), findsNothing);
     await _tab(tester);
+    // The keys stand on the first point: it pops and its plate reads it; the
+    // whole chart doesn't.
+    expect(find.text('You: 12'), findsOneWidget);
     expect(
       _ringed(tester, chart),
-      isNotEmpty,
-      reason: 'the focused chart shows no ring',
+      isEmpty,
+      reason: 'the whole chart pops, not the point',
     );
   });
 

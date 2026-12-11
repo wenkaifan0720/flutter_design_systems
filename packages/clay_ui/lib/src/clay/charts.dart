@@ -16,9 +16,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'display.dart' show ClayDisclosure;
 import 'fonts.dart';
+import 'lists.dart' show ClayGroove;
 import 'shared/slices.dart';
-import 'shared/sprites.dart' show clayAddShape, clayDrawShape;
+import 'shared/sprites.dart' show clayAddShape;
 import 'shared/volume.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -301,19 +303,20 @@ void _ball(Canvas canvas, ClayColors c, Offset at, Color ring, double r) {
     ..drawCircle(at, r * 0.55, Paint()..color = c.risen);
 }
 
-/// A focused chart's border: the 2 px band of the focus colour every focused
-/// Clay part takes, just inside its edge.
-void _focusRim(Canvas canvas, ClayColors c, Size size, double radius) {
-  clayDrawShape(
-    canvas,
-    (Offset.zero & size).deflate(1),
-    math.max(0, radius - 1),
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = c.focus,
-  );
-}
+/// How much fuller the mark the keys are on puffs than a pointer's pick:
+/// the keys' focus in clay is the piece rising and swelling, nothing drawn
+/// round it.
+const double _keysPuff = 1.3;
+
+/// The point the keys are on: the pick, or before their first arrow the
+/// first point; null when neither.
+RawChartPointRef? _keysAt(RawChartDetails d) =>
+    d.active ??
+    (d.states.contains(WidgetState.focused) &&
+            d.series.isNotEmpty &&
+            d.series.first.points.isNotEmpty
+        ? const RawChartPointRef(0, 0)
+        : null);
 
 TextPainter _label(String text, TextStyle style, TextDirection direction) =>
     TextPainter(
@@ -325,15 +328,11 @@ TextPainter _label(String text, TextStyle style, TextDirection direction) =>
 /// The grid as soft grooves pressed across the plot, and the axes' words.
 abstract class _AxesPainter extends CustomPainter {
   _AxesPainter({
-    required this.corner,
     required this.details,
     required this.colors,
     required this.labelStyle,
     required this.direction,
   });
-
-  // The corner of the chart's well, which its focus rim follows.
-  final double corner;
 
   final RawChartDetails details;
   final ClayColors colors;
@@ -400,7 +399,6 @@ abstract class _AxesPainter extends CustomPainter {
 
 class _LinePainter extends _AxesPainter {
   _LinePainter({
-    required super.corner,
     required super.details,
     required super.colors,
     required super.labelStyle,
@@ -426,9 +424,9 @@ class _LinePainter extends _AxesPainter {
     paintAxes(canvas);
     final plot = d.plotArea;
     final base = d.y.map(d.y.min <= 0 && d.y.max >= 0 ? 0 : d.y.min);
-    final a = d.active;
-    if (a != null && d.activePosition != null) {
-      final x = d.activePosition!.dx;
+    final a = _keysAt(d);
+    if (a != null) {
+      final x = d.positionOf(a).dx;
       canvas.drawLine(
         Offset(x, plot.top),
         Offset(x, plot.bottom),
@@ -506,11 +504,15 @@ class _LinePainter extends _AxesPainter {
           continue;
         }
         final at = d.positionOf(RawChartPointRef(i, a.index));
-        _ball(canvas, c, at, palette[i], i == a.series ? 7 : 5);
+        final keys = d.states.contains(WidgetState.focused);
+        _ball(
+          canvas,
+          c,
+          at,
+          palette[i],
+          i == a.series ? (keys ? 7 * _keysPuff : 7) : 5,
+        );
       }
-    }
-    if (d.states.contains(WidgetState.focused)) {
-      _focusRim(canvas, c, size, corner);
     }
   }
 
@@ -564,7 +566,6 @@ List<({int series, int index, Rect rect})> _bars(
 /// The bar chart's background: the picked band's dent, the grid and the text.
 class _BarPainter extends _AxesPainter {
   _BarPainter({
-    required super.corner,
     required super.details,
     required super.colors,
     required super.labelStyle,
@@ -577,7 +578,7 @@ class _BarPainter extends _AxesPainter {
     final c = colors;
     final band = d.x as RawBandScale;
     final plot = d.plotArea;
-    final a = d.active;
+    final a = _keysAt(d);
     if (a != null) {
       // The picked band: a soft dent pressed into the ground, the bars
       // standing in it.
@@ -600,9 +601,6 @@ class _BarPainter extends _AxesPainter {
       );
     }
     paintAxes(canvas);
-    if (d.states.contains(WidgetState.focused)) {
-      _focusRim(canvas, c, size, corner);
-    }
   }
 }
 
@@ -772,6 +770,85 @@ String _xWords(
   }
 }
 
+/// A chart and, on request, its readings as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure
+/// under the chart opens and closes it for anyone. Once open, the disclosure
+/// stays to close it.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.chart(() => setState(() => _open = true)),
+      if (widget.toggle || _open) ...[
+        const SizedBox(height: ClaySpacing.medium),
+        ClayDisclosure(
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          expanded: _open,
+          onExpansionChanged: (open) => setState(() => _open = open),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A cell of a chart's table, as Clay's data table sets its cells: headings
+/// in the small secondary type, rows parted by pressed grooves, figures at
+/// the end in tabular widths.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = ClayTheme.of(context);
+  final c = theme.colors;
+  final t = theme.textTheme;
+  final numeric = cell.column > 0;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: ClaySpacing.small,
+          vertical: ClaySpacing.small,
+        ),
+        child: Text(
+          cell.text,
+          textAlign: numeric ? TextAlign.end : TextAlign.start,
+          style: cell.isHeader
+              ? t.label.copyWith(color: c.textSecondary)
+              : t.body.copyWith(
+                  color: c.text,
+                  fontFeatures: numeric
+                      ? const [FontFeature.tabularFigures()]
+                      : null,
+                ),
+        ),
+      ),
+      const ClayGroove(),
+    ],
+  );
+}
+
 /// A cartesian chart in Clay: the plot, the readout over it, the legend
 /// under it.
 class _Cartesian extends StatelessWidget {
@@ -791,6 +868,8 @@ class _Cartesian extends StatelessWidget {
     this.yIncludesZero = true,
     this.semanticSummary,
     this.onActivePointChanged,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   final List<ClayChartSeries> series;
@@ -815,9 +894,26 @@ class _Cartesian extends StatelessWidget {
   final bool yIncludesZero;
   final String? semanticSummary;
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
+  final bool showTableToggle;
+  final String? labelHeader;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _WithTable(
+    toggle: showTableToggle,
+    table: () => RawChartTable(
+      series: series,
+      xAxis: xAxis,
+      categories: categories,
+      formatX: formatX,
+      formatY: formatY,
+      xHeader: labelHeader ?? '',
+      semanticLabel: semanticLabel,
+      cellBuilder: _tableCell,
+    ),
+    chart: (showTable) => _chart(context, showTable),
+  );
+
+  Widget _chart(BuildContext context, VoidCallback showTable) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
@@ -837,6 +933,7 @@ class _Cartesian extends StatelessWidget {
           dampingRatio: 1,
           stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         ),
+        onShowTable: showTable,
         series: series,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
@@ -855,8 +952,8 @@ class _Cartesian extends StatelessWidget {
               ClaySpacing.extraLarge,
             ),
         builder: (context, d) {
-          final a = d.active;
-          final at = d.activePosition;
+          final a = _keysAt(d);
+          final at = a == null ? null : d.positionOf(a);
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -934,6 +1031,8 @@ class ClayLineChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The data.
@@ -974,6 +1073,15 @@ class ClayLineChart extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _line(
     context,
@@ -1004,9 +1112,9 @@ class ClayLineChart extends StatelessWidget {
       labelColor: layered.foregroundColor,
       yIncludesZero: yIncludesZero,
       onActivePointChanged: onActivePointChanged,
+      showTableToggle: showTableToggle,
+      labelHeader: labelHeader,
       paint: (d, labels, direction) => _LinePainter(
-        // The focus rim keeps to the style's corners.
-        corner: clayCornerRadius(theme, layered, RawCorner.medium),
         details: d,
         colors: c,
         labelStyle: labels,
@@ -1022,6 +1130,15 @@ class ClayLineChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('series', series.length))
@@ -1050,6 +1167,8 @@ class ClayAreaChart extends ClayLineChart {
     super.semanticSummary,
     super.onActivePointChanged,
     super.style,
+    super.showTableToggle,
+    super.labelHeader,
   }) : super(yIncludesZero: true);
 
   @override
@@ -1080,6 +1199,8 @@ class ClayBarChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The data: each point's x its category's index.
@@ -1111,6 +1232,15 @@ class ClayBarChart extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
@@ -1130,8 +1260,9 @@ class ClayBarChart extends StatelessWidget {
       palette: palette,
       labelColor: layered.foregroundColor,
       onActivePointChanged: onActivePointChanged,
+      showTableToggle: showTableToggle,
+      labelHeader: labelHeader,
       paint: (d, labels, direction) => _BarPainter(
-        corner: clayCornerRadius(theme, layered, RawCorner.medium),
         details: d,
         colors: c,
         labelStyle: labels,
@@ -1143,7 +1274,18 @@ class ClayBarChart extends StatelessWidget {
         for (final bar in _bars(d, Directionality.of(context)))
           if (bar.rect.height >= 0.5)
             Positioned.fromRect(
-              rect: bar.rect,
+              // The bar the keys are on puffs: fuller by 2 each side and 3
+              // taller, its foot on the floor, as it rises.
+              rect:
+                  d.states.contains(WidgetState.focused) &&
+                      _keysAt(d)?.index == bar.index
+                  ? Rect.fromLTRB(
+                      bar.rect.left - 2,
+                      bar.rect.top - 3,
+                      bar.rect.right + 2,
+                      bar.rect.bottom,
+                    )
+                  : bar.rect,
               child: IgnorePointer(
                 // Each bar in the style's outline, line, depth and shadows.
                 child: AnimatedClaySurface(
@@ -1159,7 +1301,7 @@ class ClayBarChart extends StatelessWidget {
                     theme,
                     layered,
                     RawCorner.medium,
-                  ).copyWith(lift: d.active?.index == bar.index ? 1 : 0),
+                  ).copyWith(lift: _keysAt(d)?.index == bar.index ? 1 : 0),
                 ),
               ),
             ),
@@ -1170,6 +1312,15 @@ class ClayBarChart extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('series', series.length))
@@ -1186,7 +1337,6 @@ const double _donutPush = 5;
 /// pressed into the background. The picked piece eases out and rises by [lift].
 class _DonutPainter extends CustomPainter {
   _DonutPainter({
-    required this.corner,
     required this.details,
     required this.colors,
     required this.palette,
@@ -1202,9 +1352,6 @@ class _DonutPainter extends CustomPainter {
   final double relief;
   final List<BoxShadow>? shadows;
   final BorderSide? side;
-
-  // The corner of the chart's well, which its focus rim follows.
-  final double corner;
 
   final RawPieChartDetails details;
   final ClayColors colors;
@@ -1263,11 +1410,8 @@ class _DonutPainter extends CustomPainter {
       final at =
           d.centre +
           Offset(math.cos(shape.mid), math.sin(shape.mid)) * _donutPush * up;
-      pieces.add((
-        shape.path(at, outer, inner),
-        palette[i % palette.length],
-        up,
-      ));
+      final path = shape.path(at, outer, inner);
+      pieces.add((path, palette[i % palette.length], up));
     }
     // Every shadow first, so none lies over a neighbouring piece.
     for (final (path, color, up) in pieces) {
@@ -1297,9 +1441,6 @@ class _DonutPainter extends CustomPainter {
         canvas.drawPath(path, line.toPaint());
       }
     }
-    if (d.states.contains(WidgetState.focused)) {
-      _focusRim(canvas, c, size, corner);
-    }
   }
 
   @override
@@ -1321,16 +1462,12 @@ class _Donut extends StatefulWidget {
     required this.details,
     required this.colors,
     required this.palette,
-    required this.corner,
     required this.layered,
   });
 
   final RawPieChartDetails details;
   final ClayColors colors;
   final List<Color> palette;
-
-  // The corner of the chart's well, which its focus rim follows.
-  final double corner;
 
   // The chart's style: the pieces' depth, shadows and line.
   final RawStyleOf layered;
@@ -1342,11 +1479,17 @@ class _Donut extends StatefulWidget {
 class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
   late final AnimationController _t = AnimationController(vsync: this, value: 1)
     ..addListener(() => setState(() {}));
-  late int? _active = widget.details.active;
+  late int? _active = _picked(widget.details);
+
+  // The piece the keys are on lifts as a picked one does, and higher: the
+  // pick, or before their first arrow the first piece.
+  static int? _picked(RawPieChartDetails d) =>
+      d.active ?? (d.states.contains(WidgetState.focused) ? 0 : null);
   List<double> _from = const [];
 
   double _lift(int i) {
-    final to = i == _active ? 1.0 : 0.0;
+    final keys = widget.details.states.contains(WidgetState.focused);
+    final to = i == _active ? (keys ? _keysPuff : 1.0) : 0.0;
     if (_t.value >= 1) return to;
     final from = i < _from.length ? _from[i] : 0.0;
     return from + (to - from) * _t.value;
@@ -1355,7 +1498,7 @@ class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(_Donut old) {
     super.didUpdateWidget(old);
-    final a = widget.details.active;
+    final a = _picked(widget.details);
     if (a == _active) return;
     _from = [for (var i = 0; i < widget.details.slices.length; i++) _lift(i)];
     _active = a;
@@ -1390,7 +1533,6 @@ class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => CustomPaint(
     size: widget.details.size,
     painter: _DonutPainter(
-      corner: widget.corner,
       details: widget.details,
       colors: widget.colors,
       palette: widget.palette,
@@ -1433,6 +1575,8 @@ class ClayPieChart extends StatelessWidget {
     this.semanticSummary,
     this.onActiveSliceChanged,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The slices, clockwise from twelve o'clock.
@@ -1470,6 +1614,15 @@ class ClayPieChart extends StatelessWidget {
   /// `shadows`.
   final ClayStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
@@ -1481,93 +1634,118 @@ class ClayPieChart extends StatelessWidget {
     String value(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
     String share(double v) => total <= 0 ? '' : l.formatPercent(v / total);
     final side = layered.squareOf(size);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: SizedBox.square(
-            dimension: side,
-            child: RawPieChart(
-              motion: RawMotion.spring(
-                dampingRatio: 1,
-                stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
-              ),
-              slices: slices,
-              semanticLabel: semanticLabel,
-              semanticSummary: semanticSummary,
-              formatValue: formatValue,
-              holeRadius: holeRadius,
-              onActiveSliceChanged: onActiveSliceChanged,
-              builder: (context, d) {
-                final a = d.active;
-                final big = a == null ? centerLabel : share(slices[a].value);
-                final small = a == null ? centerCaption : slices[a].label;
-                final well = _DonutPainter.wellOf(d);
-                final bigStyle = theme.textTheme.headline
-                    .copyWith(
-                      color: c.text,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    )
-                    .merge(layered.textStyle);
-                final smallStyle = theme.textTheme.caption;
-                return Stack(
-                  children: [
-                    _Donut(
-                      details: d,
-                      colors: c,
-                      palette: palette,
-                      corner: clayCornerRadius(
-                        theme,
-                        layered,
-                        RawCorner.medium,
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: slices,
+        formatValue: formatValue,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: SizedBox.square(
+              dimension: side,
+              child: RawPieChart(
+                motion: RawMotion.spring(
+                  dampingRatio: 1,
+                  stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+                ),
+                slices: slices,
+                semanticLabel: semanticLabel,
+                semanticSummary: semanticSummary,
+                formatValue: formatValue,
+                holeRadius: holeRadius,
+                onActiveSliceChanged: onActiveSliceChanged,
+                onShowTable: showTable,
+                builder: (context, d) {
+                  // The keys' place before their first arrow is the first
+                  // slice.
+                  final a =
+                      d.active ??
+                      (d.states.contains(WidgetState.focused) &&
+                              slices.isNotEmpty
+                          ? 0
+                          : null);
+                  final big = a == null ? centerLabel : share(slices[a].value);
+                  final small = a == null ? centerCaption : slices[a].label;
+                  final well = _DonutPainter.wellOf(d);
+                  final bigStyle = theme.textTheme.headline
+                      .copyWith(
+                        color: c.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      )
+                      .merge(layered.textStyle);
+                  final smallStyle = theme.textTheme.caption;
+                  return Stack(
+                    children: [
+                      _Donut(
+                        details: d,
+                        colors: c,
+                        palette: palette,
+                        layered: layered,
                       ),
-                      layered: layered,
-                    ),
-                    if (holeRadius > 0.3 &&
-                        well != null &&
-                        (big != null || small != null))
-                      Positioned.fromRect(
-                        rect: _inCircle(
-                          context,
-                          [(big, bigStyle), (small, smallStyle)],
-                          center: d.centre,
-                          radius: well * 0.9,
-                        ),
-                        child: ExcludeSemantics(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (big != null) Text(big, style: bigStyle),
-                                if (small != null)
-                                  Text(small, style: smallStyle),
-                              ],
+                      if (holeRadius > 0.3 &&
+                          well != null &&
+                          (big != null || small != null))
+                        Positioned.fromRect(
+                          rect: _inCircle(
+                            context,
+                            [(big, bigStyle), (small, smallStyle)],
+                            center: d.centre,
+                            radius: well * 0.9,
+                          ),
+                          child: ExcludeSemantics(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (big != null) Text(big, style: bigStyle),
+                                  if (small != null)
+                                    Text(small, style: smallStyle),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: ClaySpacing.medium),
-        _Legend(
-          entries: [
-            for (final (i, s) in slices.indexed)
-              (palette[i], '${s.label}  ${value(s.value)} · ${share(s.value)}'),
-          ],
-        ),
-      ],
+          const SizedBox(height: ClaySpacing.medium),
+          _Legend(
+            entries: [
+              for (final (i, s) in slices.indexed)
+                (
+                  palette[i],
+                  '${s.label}  ${value(s.value)} · ${share(s.value)}',
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('slices', slices.length));
@@ -1611,14 +1789,10 @@ Rect _inCircle(
 
 class _SparkPainter extends CustomPainter {
   _SparkPainter({
-    required this.corner,
     required this.details,
     required this.colors,
     required this.color,
   });
-
-  // The corner of the chart's well, which its focus rim follows.
-  final double corner;
 
   final RawChartDetails details;
   final ClayColors colors;
@@ -1635,19 +1809,21 @@ class _SparkPainter extends CustomPainter {
       }
     }
     final points = d.series.first.points;
-    final a = d.active;
+    final a = _keysAt(d);
     final i = a?.index ?? points.lastIndexWhere((p) => p.y != null);
     if (i >= 0 && points[i].y != null) {
+      final at = d.positionOf(RawChartPointRef(0, i));
       _ball(
         canvas,
         c,
-        d.positionOf(RawChartPointRef(0, i)),
+        at,
         color,
-        a == null ? 3.5 : 5,
+        a == null
+            ? 3.5
+            : d.states.contains(WidgetState.focused)
+            ? 5 * _keysPuff
+            : 5,
       );
-    }
-    if (d.states.contains(WidgetState.focused)) {
-      _focusRim(canvas, c, size, corner);
     }
   }
 
@@ -1735,12 +1911,7 @@ class ClaySparkline extends StatelessWidget {
             const EdgeInsets.all(ClaySpacing.tight),
         builder: (context, d) => CustomPaint(
           size: d.size,
-          painter: _SparkPainter(
-            corner: clayCornerRadius(theme, layered, RawCorner.medium),
-            details: d,
-            colors: c,
-            color: color,
-          ),
+          painter: _SparkPainter(details: d, colors: c, color: color),
         ),
       ),
     );

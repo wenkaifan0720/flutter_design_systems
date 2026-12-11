@@ -24,7 +24,8 @@ class _TrackSpendingState extends State<TrackSpending> {
           Text('$period · cumulative spending'),
           const SizedBox(height: 12),
           ClayAreaChart(
-            categories: const ['1', '2', '3', '4'],
+            // The days, 1 to 4 (the x values count from 0).
+            formatX: (x) => x == x.roundToDouble() ? '${x.toInt() + 1}' : '',
             series: [
               ClayChartSeries(
                 label: 'Spent',

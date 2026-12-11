@@ -11,7 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/relief.dart';
 import '../../localizations.dart';
 import '../../parts/figure.dart';
-import '../../parts/key_focus.dart';
+import 'table_view.dart';
 import '../../parts/measure.dart';
 import '../../theme.dart';
 import 'charts.dart';
@@ -80,11 +80,15 @@ class _Plot extends StatelessWidget {
     required this.valueLabel,
     required this.ground,
     required this.style,
+    required this.showTableToggle,
+    required this.labelHeader,
   });
 
   final List<Fluent2ChartSeries> series;
   final List<String> labels;
   final bool area;
+  final bool showTableToggle;
+  final String? labelHeader;
   final double height;
   final String? label;
   final String Function(double value)? valueLabel;
@@ -141,91 +145,105 @@ class _Plot extends StatelessWidget {
         ) +
         t.spacing.s;
     final direct = series.length >= 2 && series.length <= 4;
+    final data = [
+      for (final s in series)
+        RawChartSeries(
+          label: s.name,
+          points: [
+            for (final (i, v) in s.values.indexed)
+              RawChartPoint(i.toDouble(), v),
+          ],
+        ),
+    ];
+    String formatX(double x) {
+      final i = x.round();
+      return i >= 0 && i < labels.length
+          ? labels[i]
+          : fluent2Figure(context, x);
+    }
+
     final summary = [
       for (final s in series)
         if (s.values.isNotEmpty)
           '${s.name}, from ${_say(context, s.values.first)} to '
               '${_say(context, s.values.last)}',
     ].join('. ');
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (series.length >= 2)
-          // The chart says its series' names itself.
-          ExcludeSemantics(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: t.spacing.s),
-              child: Wrap(
-                spacing: t.spacing.m,
-                runSpacing: t.spacing.xxs,
-                children: [
-                  for (final (i, s) in series.indexed)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: t.spacing.xs,
-                      children: [
-                        _Swatch(colors[i]),
-                        Text(s.name, style: t.caption1.c(t.textSecondary)),
-                      ],
-                    ),
-                ],
+    return Fluent2ChartTableFrame(
+      toggle: showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        formatX: formatX,
+        formatY: (v) => _say(context, v),
+        xHeader: labelHeader ?? '',
+        semanticLabel: label ?? [for (final s in series) s.name].join(', '),
+        cellBuilder: fluent2ChartTableCell,
+      ),
+      chart: (showTable) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (series.length >= 2)
+            // The chart says its series' names itself.
+            ExcludeSemantics(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: t.spacing.s),
+                child: Wrap(
+                  spacing: t.spacing.m,
+                  runSpacing: t.spacing.xxs,
+                  children: [
+                    for (final (i, s) in series.indexed)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: t.spacing.xs,
+                        children: [
+                          _Swatch(colors[i]),
+                          Text(s.name, style: t.caption1.c(t.textSecondary)),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-        SizedBox(
-          height: height,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final width = box.maxWidth;
-              final room = direct && width >= 360
-                  ? math.min(
-                      96.0,
-                      series
-                              .map((s) => widthOf(s.name, t.caption1))
-                              .reduce(math.max) +
-                          t.spacing.s,
-                    )
-                  : t.spacing.xs;
-              // ui_core's chart picks the point (a pointer along the run, a
-              // finger's scrub, a tap held, the keys) and says it; Fluent's
-              // painter draws the run, its value axis, the crosshair and
-              // the card.
-              return RawChart(
-                semanticLabel:
-                    label ?? [for (final s in series) s.name].join(', '),
-                semanticSummary: summary,
-                series: [
-                  for (final s in series)
-                    RawChartSeries(
-                      label: s.name,
-                      points: [
-                        for (final (i, v) in s.values.indexed)
-                          RawChartPoint(i.toDouble(), v),
-                      ],
-                    ),
-                ],
-                formatX: (x) {
-                  final i = x.round();
-                  return i >= 0 && i < labels.length
-                      ? labels[i]
-                      : fluent2Figure(context, x);
-                },
-                formatY: (v) => _say(context, v),
-                padding: EdgeInsetsDirectional.only(end: room),
-                yLabelGutter: (_) => left,
-                builder: (context, chart) {
-                  final at = chart.active?.index;
-                  final drawn = [
-                    for (final (i, s) in series.indexed)
-                      Fluent2ChartSeries(s.name, [
-                        for (final p in chart.series[i].points) p.y ?? 0,
-                      ], hue: s.hue),
-                  ];
-                  return Fluent2KeyRing(
-                    focused: chart.states.contains(WidgetState.focused),
-                    radius: t.radiusMedium,
-                    child: Stack(
+          SizedBox(
+            height: height,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final width = box.maxWidth;
+                final room = direct && width >= 360
+                    ? math.min(
+                        96.0,
+                        series
+                                .map((s) => widthOf(s.name, t.caption1))
+                                .reduce(math.max) +
+                            t.spacing.s,
+                      )
+                    : t.spacing.xs;
+                // ui_core's chart picks the point (a pointer along the run, a
+                // finger's scrub, a tap held, the keys) and says it; Fluent's
+                // painter draws the run, its value axis, the crosshair and
+                // the card.
+                return RawChart(
+                  onShowTable: showTable,
+                  semanticLabel:
+                      label ?? [for (final s in series) s.name].join(', '),
+                  semanticSummary: summary,
+                  series: data,
+                  formatX: formatX,
+                  formatY: (v) => _say(context, v),
+                  padding: EdgeInsetsDirectional.only(end: room),
+                  yLabelGutter: (_) => left,
+                  builder: (context, chart) {
+                    // The keys' place before their first arrow is the first
+                    // label; Fluent's focus ring stands round its point.
+                    final keys = chart.states.contains(WidgetState.focused);
+                    final at = chart.active?.index ?? (keys ? 0 : null);
+                    final drawn = [
+                      for (final (i, s) in series.indexed)
+                        Fluent2ChartSeries(s.name, [
+                          for (final p in chart.series[i].points) p.y ?? 0,
+                        ], hue: s.hue),
+                    ];
+                    return Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(
@@ -248,6 +266,12 @@ class _Plot extends StatelessWidget {
                               scaler: scaler,
                               direction: dir,
                               direct: room > t.spacing.xs,
+                              focus: keys
+                                  ? (
+                                      t.colors.strokeFocus2,
+                                      t.colors.strokeFocus1,
+                                    )
+                                  : null,
                             ),
                           ),
                         ),
@@ -268,14 +292,14 @@ class _Plot extends StatelessWidget {
                             ],
                           ),
                       ],
-                    ),
-                  );
-                },
-              );
-            },
+                    );
+                  },
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -406,11 +430,16 @@ class _PlotPainter extends CustomPainter {
     required this.scaler,
     required this.direction,
     required this.direct,
+    required this.focus,
   });
 
   final List<Fluent2ChartSeries> series;
   final List<String> labels;
   final List<Color> colors;
+
+  /// Fluent's focus ring (its outer and inner strokes) round the point the
+  /// keys are on; null while the focus doesn't show.
+  final (Color, Color)? focus;
   final double top;
   final List<String> ticks;
   final bool area;
@@ -542,6 +571,28 @@ class _PlotPainter extends CustomPainter {
       final point = Offset(x(mark), y(s.values[mark]));
       canvas.drawCircle(point, 6, Paint()..color = ground);
       canvas.drawCircle(point, 4, Paint()..color = colors[i]);
+      // Fluent's focus indicator on the first line's point: a 2 stroke of
+      // strokeFocus2 outside a 1 stroke of strokeFocus1.
+      final ring = focus;
+      if (ring != null && held != null && i == 0 && mark == held) {
+        canvas
+          ..drawCircle(
+            point,
+            6.5,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1
+              ..color = ring.$2,
+          )
+          ..drawCircle(
+            point,
+            8,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2
+              ..color = ring.$1,
+          );
+      }
       ends.add((y(s.values[last]), s.name));
     }
     if (direct) {
@@ -560,6 +611,7 @@ class _PlotPainter extends CustomPainter {
   @override
   bool shouldRepaint(_PlotPainter old) =>
       old.at != at ||
+      old.focus != focus ||
       old.area != area ||
       old.top != top ||
       old.left != left ||
@@ -605,6 +657,8 @@ class Fluent2LineChart extends StatelessWidget {
     this.height = 200,
     this.valueLabel,
     this.background,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The lines.
@@ -635,6 +689,15 @@ class Fluent2LineChart extends StatelessWidget {
   /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final Fluent2Style? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => Fluent2Styled(
     layers: [style, context.fluent2Theme.components.charts],
@@ -650,11 +713,22 @@ class Fluent2LineChart extends StatelessWidget {
     valueLabel: valueLabel,
     ground: background,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties.add(
       DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
     );
@@ -690,6 +764,8 @@ class Fluent2AreaChart extends StatelessWidget {
     this.height = 200,
     this.valueLabel,
     this.background,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The areas.
@@ -720,6 +796,15 @@ class Fluent2AreaChart extends StatelessWidget {
   /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final Fluent2Style? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => Fluent2Styled(
     layers: [style, context.fluent2Theme.components.charts],
@@ -735,11 +820,22 @@ class Fluent2AreaChart extends StatelessWidget {
     valueLabel: valueLabel,
     ground: background,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties.add(
       DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
     );
@@ -801,6 +897,8 @@ class Fluent2PieChart extends StatefulWidget {
     this.thickness = 24,
     this.center,
     this.background,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The parts, largest first reads best.
@@ -831,12 +929,30 @@ class Fluent2PieChart extends StatefulWidget {
   /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   State<Fluent2PieChart> createState() => _Fluent2PieChartState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties.add(
       DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
     );
@@ -880,72 +996,78 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
         .join(', ');
     // ui_core's pie picks the part (under a pointer or a finger, the keys)
     // and says it; Fluent's painter draws the ring and the words in its hole.
-    final donut = SizedBox.square(
+    final rawSlices = [
+      for (final s in parts)
+        RawPieSlice(label: s.label, value: math.max(0, s.value)),
+    ];
+    String formatValue(double v) {
+      for (final s in parts) {
+        if (s.value == v) return _text(s);
+      }
+      return fluent2Figure(context, v);
+    }
+
+    Widget donutOf(VoidCallback showTable) => SizedBox.square(
       dimension: widget.size,
       child: RawPieChart(
+        onShowTable: showTable,
         semanticLabel:
             widget.semanticLabel ?? [for (final s in parts) s.label].join(', '),
         semanticSummary: summary,
-        slices: [
-          for (final s in parts)
-            RawPieSlice(label: s.label, value: math.max(0, s.value)),
-        ],
+        slices: rawSlices,
         holeRadius:
             math.max(0, widget.size / 2 - widget.thickness) / (widget.size / 2),
-        formatValue: (v) {
-          for (final s in parts) {
-            if (s.value == v) return _text(s);
-          }
-          return fluent2Figure(context, v);
-        },
+        formatValue: formatValue,
         builder: (context, pie) {
-          final at = pie.active;
-          return Fluent2KeyRing(
-            focused: pie.states.contains(WidgetState.focused),
-            radius: widget.size / 2,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _DonutPainter(
-                      slices: pie.slices,
-                      colors: colors,
-                      thickness: widget.thickness,
-                      at: at,
-                    ),
+          // The keys' place before their first arrow is the first part;
+          // Fluent's focus ring stands round it.
+          final keys = pie.states.contains(WidgetState.focused);
+          final at = pie.active ?? (keys ? 0 : null);
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _DonutPainter(
+                    slices: pie.slices,
+                    colors: colors,
+                    thickness: widget.thickness,
+                    at: at,
+                    focus: keys
+                        ? (t.colors.strokeFocus2, t.colors.strokeFocus1)
+                        : null,
                   ),
                 ),
-                // The words in the hole stay inside it: drawn smaller, whole,
-                // where a large text size would carry them onto the ring.
-                SizedBox.square(
-                  dimension: math.max(
-                    0,
-                    (widget.size - 2 * (widget.thickness + t.spacing.xs)) /
-                        math.sqrt2,
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: at != null && at < parts.length
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _text(parts[at]),
-                                style: t.subtitle2.figuresIn(t),
-                              ),
-                              Text(
-                                parts[at].label,
-                                maxLines: 1,
-                                style: t.caption1.c(t.textSecondary),
-                              ),
-                            ],
-                          )
-                        : widget.center ?? const SizedBox.shrink(),
-                  ),
+              ),
+              // The words in the hole stay inside it: drawn smaller, whole,
+              // where a large text size would carry them onto the ring.
+              SizedBox.square(
+                dimension: math.max(
+                  0,
+                  (widget.size - 2 * (widget.thickness + t.spacing.xs)) /
+                      math.sqrt2,
                 ),
-              ],
-            ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: at != null && at < parts.length
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _text(parts[at]),
+                              style: t.subtitle2.figuresIn(t),
+                            ),
+                            Text(
+                              parts[at].label,
+                              maxLines: 1,
+                              style: t.caption1.c(t.textSecondary),
+                            ),
+                          ],
+                        )
+                      : widget.center ?? const SizedBox.shrink(),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -976,33 +1098,45 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
       ),
     );
 
-    return LayoutBuilder(
-      builder: (context, box) {
-        // The legend stands beside the donut while its words have their
-        // room at the reader's text size, else under it, never cut.
-        final beside =
-            !box.hasBoundedWidth ||
-            box.maxWidth >=
-                widget.size + MediaQuery.textScalerOf(context).scale(160);
-        if (!beside) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: t.spacing.m,
+    return Fluent2ChartTableFrame(
+      toggle: widget.showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: rawSlices,
+        formatValue: formatValue,
+        xHeader: widget.labelHeader ?? '',
+        semanticLabel:
+            widget.semanticLabel ?? [for (final s in parts) s.label].join(', '),
+        cellBuilder: fluent2ChartTableCell,
+      ),
+      chart: (showTable) => LayoutBuilder(
+        builder: (context, box) {
+          final donut = donutOf(showTable);
+          // The legend stands beside the donut while its words have their
+          // room at the reader's text size, else under it, never cut.
+          final beside =
+              !box.hasBoundedWidth ||
+              box.maxWidth >=
+                  widget.size + MediaQuery.textScalerOf(context).scale(160);
+          if (!beside) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: t.spacing.m,
+              children: [
+                Center(child: donut),
+                legend,
+              ],
+            );
+          }
+          return Row(
+            spacing: t.spacing.xl,
             children: [
-              Center(child: donut),
-              legend,
+              donut,
+              Expanded(child: legend),
             ],
           );
-        }
-        return Row(
-          spacing: t.spacing.xl,
-          children: [
-            donut,
-            Expanded(child: legend),
-          ],
-        );
-      },
+        },
+      ),
     );
   }
 }
@@ -1013,7 +1147,12 @@ class _DonutPainter extends CustomPainter {
     required this.colors,
     required this.thickness,
     required this.at,
+    required this.focus,
   });
+
+  /// Fluent's focus ring (its outer and inner strokes) round the part the
+  /// keys are on; null while the focus doesn't show.
+  final (Color, Color)? focus;
 
   /// ui_core's slices: each part's angles from the top, clockwise (the other
   /// way right to left).
@@ -1044,12 +1183,49 @@ class _DonutPainter extends CustomPainter {
               ? colors[i]
               : colors[i].withValues(alpha: .4),
       );
+      final ring = focus;
+      if (ring != null && at == i) {
+        // A 1 stroke of strokeFocus1 just off the part, a 2 stroke of
+        // strokeFocus2 outside it, all round.
+        for (final (off, width, color) in [
+          (1.5, 1.0, ring.$2),
+          (3.0, 2.0, ring.$1),
+        ]) {
+          final reach = off / r;
+          final out = r + thickness / 2 + off;
+          final inn = math.max(1.0, r - thickness / 2 - off);
+          final from = s.startAngle + g / 2 - reach * sweep.sign;
+          final through = sweep - g + 2 * reach * sweep.sign;
+          final c = rect.center;
+          canvas.drawPath(
+            Path()
+              ..arcTo(
+                Rect.fromCircle(center: c, radius: out),
+                from,
+                through,
+                true,
+              )
+              ..arcTo(
+                Rect.fromCircle(center: c, radius: inn),
+                from + through,
+                -through,
+                false,
+              )
+              ..close(),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = width
+              ..color = color,
+          );
+        }
+      }
     }
   }
 
   @override
   bool shouldRepaint(_DonutPainter old) =>
       old.at != at ||
+      old.focus != focus ||
       old.thickness != thickness ||
       !listEquals(old.slices, slices) ||
       !identical(old.colors, colors);

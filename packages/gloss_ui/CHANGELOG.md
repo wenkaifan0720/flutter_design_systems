@@ -46,6 +46,17 @@
   the danger colour, says so and offers Try again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
 - New `GlossContextMenu`: `RawMenuEntry` rows on Gloss's porcelain menu panel, opened at the pointer on a long press,
   a right click, Shift+F10 or the Menu key.
+- Bars are gel capsules in wells; the series gels come from the theme's jade turned round the wheel, each 3:1 on its
+  well.
+- The line, area and bar charts and `GlossPieChart` now pick: a pointer, a finger or the arrow keys pick a point, a
+  capsule or a slice, and a pearl tag beside it reads its figures. The picked gel catches the light as any Gloss part
+  does (the keyboard's in full, a pointer's softer) and glows at its edge, under the keys an Aqua-like halo in the
+  focus colour; a bead and a slice swell, and the donut's
+  middle reads the picked slice. A screen reader steps through the points.
+- New `showTableToggle` and `labelHeader` on `GlossLineChart`, `GlossAreaChart`, `GlossBarChart` and `GlossPieChart`:
+  a "Show data table" `GlossDisclosure` under the chart opens its values as a table drawn in the look's table style,
+  with `labelHeader` over the first column. A screen reader's "Show data table" action opens the same table whether or
+  not the toggle is on.
 
 ## 5.1.0
 
