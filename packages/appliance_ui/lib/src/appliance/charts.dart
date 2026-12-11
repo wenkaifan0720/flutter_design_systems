@@ -620,8 +620,8 @@ class _SeriesPainter extends CustomPainter {
   // A bar's slot in the glass, and the light of the reading picked.
   final Color slot;
   final Color signal;
-  // The keys' focus, drawn round the reading they are on; null while it
-  // doesn't show.
+  // The keys' focus, the lamp lit behind the reading they are on; null
+  // while it doesn't show.
   final Color? focus;
 
   // [within]: the start and the end the words keep between (a label at
@@ -721,17 +721,36 @@ class _SeriesPainter extends CustomPainter {
               : x(i) - band / 2 + gap / 2 + w * si;
           final across = (left + 0.5, left + w - 0.5);
           // The slot sunk in the glass, the plot's height: the reading's
-          // place, lit or not.
-          canvas.drawRRect(
-            RRect.fromLTRBR(
-              across.$1,
-              plot.top,
-              across.$2,
-              plot.bottom,
-              corner,
-            ),
-            Paint()..color = slot,
+          // place, lit or not. Under the keys the slot of the reading they
+          // are on is backlit in the focus lamp's colour, as a lit segment
+          // glows behind the glass; nothing is drawn round it.
+          final slotBox = RRect.fromLTRBR(
+            across.$1,
+            plot.top,
+            across.$2,
+            plot.bottom,
+            corner,
           );
+          canvas.drawRRect(slotBox, Paint()..color = slot);
+          final lamp = focus;
+          if (lamp != null && cursor == i) {
+            canvas
+              ..save()
+              ..clipRRect(slotBox)
+              ..drawRRect(
+                slotBox,
+                Paint()
+                  ..shader = LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      lamp.withValues(alpha: 0.2),
+                      lamp.withValues(alpha: 0.55),
+                    ],
+                  ).createShader(slotBox.outerRect),
+              )
+              ..restore();
+          }
           // The reading in the display's ink; nought a stub at the slot's
           // floor, told from a missing one.
           final top = math.min(y(values[i]), plot.bottom - 2);
@@ -762,25 +781,6 @@ class _SeriesPainter extends CustomPainter {
             );
           }
         }
-      }
-      // The keys' focus: a ring round the slots of the reading they are on,
-      // never round the window.
-      final ring = focus;
-      if (ring != null && cursor != null && cursor < count) {
-        final start = x(cursor) - band / 2 + gap / 2;
-        canvas.drawRRect(
-          RRect.fromLTRBR(
-            start - 2.5,
-            plot.top - 2.5,
-            start + band - gap + 2.5,
-            plot.bottom + 2.5,
-            const Radius.circular(4),
-          ),
-          Paint()
-            ..color = ring
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
       }
       return;
     }
@@ -831,22 +831,22 @@ class _SeriesPainter extends CustomPainter {
         );
       if (cursor != null && cursor < n) {
         final p = Offset(x(cursor), y(values[cursor]));
-        canvas
-          ..drawCircle(p, 5, Paint()..color = signal)
-          ..drawCircle(p, 3, Paint()..color = glass)
-          ..drawCircle(p, 2, Paint()..color = colours[si]);
-        // The keys' focus: a ring round the reading they are on.
-        final ring = focus;
-        if (ring != null) {
+        // Under the keys the reading's lamp lights: it glows behind the
+        // glass in the focus lamp's colour. Nothing is drawn round it.
+        final lamp = focus;
+        if (lamp != null) {
           canvas.drawCircle(
             p,
-            8.5,
+            9,
             Paint()
-              ..color = ring
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2,
+              ..color = lamp.withValues(alpha: 0.55)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
           );
         }
+        canvas
+          ..drawCircle(p, lamp != null ? 6 : 5, Paint()..color = signal)
+          ..drawCircle(p, 3, Paint()..color = glass)
+          ..drawCircle(p, 2, Paint()..color = colours[si]);
       }
     }
   }
@@ -1390,8 +1390,8 @@ class _DonutPainter extends CustomPainter {
   final RawPieChartDetails pie;
   final List<Color> colours;
   final Color slot;
-  // The keys' focus, round the slice they are on; null while it doesn't
-  // show.
+  // The keys' focus, the lamp lit behind the slice they are on; null while
+  // it doesn't show.
   final Color? focus;
 
   @override
@@ -1416,22 +1416,20 @@ class _DonutPainter extends CustomPainter {
       final sign = s.sweepAngle.isNegative ? -1.0 : 1.0;
       final sweep = math.max(0.0, s.sweepAngle.abs() - 0.04);
       if (sweep == 0) continue;
-      final ring = focus;
-      if (ring != null && at == i) {
-        // The keys' focus: a line round the slice, clear of it on every
-        // side.
-        canvas.drawPath(
-          _sectorOutline(
-            rect.center,
-            rect.width / 2 + 2,
-            width + 4 + 7,
-            s.startAngle + 0.02 * sign,
-            sweep * sign,
-          ),
+      final lamp = focus;
+      if (lamp != null && at == i) {
+        // Under the keys the slice is backlit: the focus lamp's colour
+        // glows behind it through the glass. Nothing is drawn round it.
+        canvas.drawArc(
+          rect.inflate(2),
+          s.startAngle + 0.02 * sign,
+          sweep * sign,
+          false,
           Paint()
-            ..color = ring
+            ..color = lamp.withValues(alpha: 0.6)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
+            ..strokeWidth = width + 10
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
         );
       }
       final lit = at == null || at == i;
@@ -1450,33 +1448,6 @@ class _DonutPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DonutPainter old) => true;
-}
-
-/// The outline of the ring's piece at [radius] (its middle), [band] across,
-/// from [start] through [sweep], reaching past each end by half the band's
-/// spare room so it stands clear of the piece's ends too.
-Path _sectorOutline(
-  Offset centre,
-  double radius,
-  double band,
-  double start,
-  double sweep,
-) {
-  final outer = radius + band / 2;
-  final inner = math.max(1.0, radius - band / 2);
-  final sign = sweep.isNegative ? -1.0 : 1.0;
-  final reach = 3.5 / radius;
-  final from = start - reach * sign;
-  final through = sweep + reach * 2 * sign;
-  return Path()
-    ..arcTo(Rect.fromCircle(center: centre, radius: outer), from, through, true)
-    ..arcTo(
-      Rect.fromCircle(center: centre, radius: inner),
-      from + through,
-      -through,
-      false,
-    )
-    ..close();
 }
 
 /// A sparkline: a small trace printed on the panel, its last reading a lit

@@ -1,6 +1,7 @@
-// Focus shows for the keyboard only: a rating or a chart reached by Tab
-// lights its ring (a chart's on the mark the keys are on), keeps the focus but drops the ring once the pointer is
-// taken up, and lights it again at the next key.
+// Focus shows for the keyboard only: a rating reached by Tab lights its
+// ring, a chart the lamp behind the mark the keys are on; each keeps the
+// focus but puts its light out once the pointer is taken up, and lights it
+// again at the next key.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,15 +119,25 @@ void main() {
       await _show(tester, chart);
       final found = find.byWidget(chart);
       final focus = ApplianceTheme.of(tester.element(found)).colors.focus;
-      // The keys' ring, round the reading or the slice they are on: a line
-      // of the focus colour.
+      // The keys' lamp, behind the reading or the slice they are on: a
+      // soft glow of the focus colour, nothing stroked round it.
       final ring = paints
         ..something((method, arguments) {
           final paint = arguments.isEmpty ? null : arguments.last;
-          return (method == #drawCircle || method == #drawPath) &&
+          return (method == #drawCircle || method == #drawArc) &&
               paint is Paint &&
-              paint.color.toARGB32() == focus.toARGB32() &&
-              paint.style == PaintingStyle.stroke;
+              paint.color.withValues(alpha: 1).toARGB32() ==
+                  focus.withValues(alpha: 1).toARGB32() &&
+              paint.maskFilter != null;
+        });
+      final outline = paints
+        ..something((method, arguments) {
+          final paint = arguments.isEmpty ? null : arguments.last;
+          return paint is Paint &&
+              paint.color.withValues(alpha: 1).toARGB32() ==
+                  focus.withValues(alpha: 1).toARGB32() &&
+              paint.style == PaintingStyle.stroke &&
+              paint.maskFilter == null;
         });
       RenderObject plot() => tester.renderObject(
         find.descendant(
@@ -138,6 +149,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_holdsFocus(tester, found), isTrue, reason: 'Tab reached it');
       expect(plot(), ring, reason: 'by Tab');
+      expect(plot(), isNot(outline), reason: 'no line round the mark');
       expect(_windowRing(tester, found).a, 0, reason: 'not round the window');
       // The pointer taken up: the focus stays, its ring goes.
       await tester.tapAt(const Offset(4, 4));
