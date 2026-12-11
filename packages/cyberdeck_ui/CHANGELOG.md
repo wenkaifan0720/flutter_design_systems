@@ -1,5 +1,14 @@
 ## 5.2.0
 
+- New `CyberdeckGauge`, `CyberdeckHeatmap` and `CyberdeckScatter` on ui_core's `RawGauge`, `RawHeatmap` and
+  `RawChart` (nearest picking), in the HUD's language. The gauge is a ring of flat, square-ended segments, those up to
+  the reading lit in the fill (with `low`, `high`, `optimum`: success, warning, danger by zone), the reading in the
+  figures and the label in the deck's lettering; one screen-reader node, no focus. The heatmap sets each value as a flat
+  cell in a step of the first series' ink on a HUD panel, an empty cell as an empty slot, a legend of five steps; the
+  arrows move a cell at a time past empty ones, Home and End to a row's ends (with Control the grid's). The scatter sets
+  each point as the line chart's node, a shape per series, over dashed rules with solid axes and bracketed corners. The
+  picked cell or node lights in the focus colour, bracketed, and a block of it reads the value; the deck's brackets mark
+  the keys' place. Both take `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
 - New `CyberdeckAccordion<T>`: disclosures in one cut panel with 1 px rules between, one or several open (`multiple`,
   `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up
   move between the headings, round the ends, Home and End to the first and the last; each is a heading to a screen
