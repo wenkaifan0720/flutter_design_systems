@@ -522,7 +522,7 @@ abstract final class PixelIcons {
     '.###........',
     '.#.#.######.',
     '.###........',
-  ]);
+  ], directional: true);
 
   /// Pixelarticons' `bulletlist`.
   static const PixelIconData list = PixelIconData('list', [
@@ -538,7 +538,7 @@ abstract final class PixelIcons {
     '............',
     '............',
     '............',
-  ]);
+  ], directional: true);
 
   /// Pixelarticons' `clock`.
   static const PixelIconData sliders = PixelIconData('sliders', [

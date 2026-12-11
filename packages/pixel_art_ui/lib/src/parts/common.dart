@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../grid/device_box.dart';
 import '../grid/grid.dart';
+import '../theme/colors.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
 
@@ -62,13 +65,7 @@ Widget pixelLabel(
 /// least one line tall, [child] centred in it, so a glyph or a box next to
 /// words that wrap stays with their first line.
 Widget pixelFirstLine(BuildContext context, TextStyle style, Widget child) {
-  final line = TextPainter(
-    text: TextSpan(text: 'X', style: style),
-    textDirection: TextDirection.ltr,
-    maxLines: 1,
-  )..layout();
-  final height = PixelGrid.of(context).ceilExtent(line.height);
-  line.dispose();
+  final height = PixelGrid.of(context).art(pixelLineArt(context, style));
   return ConstrainedBox(
     constraints: BoxConstraints(minHeight: height),
     child: Align(widthFactor: 1, heightFactor: 1, child: child),
@@ -99,4 +96,32 @@ class PixelGapY extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       SizedBox(height: PixelGrid.of(context).art(n));
+}
+
+/// The wash under chosen things that are not keys (a calendar's span, a
+/// wheel's band): the theme's selection colour, taken toward the background
+/// until the text on it reads at 4.5:1 at least.
+Color pixelSelectionWash(PixelColors colors) {
+  double contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+  }
+
+  for (var t = 0.0; t < 1; t += 0.1) {
+    final wash = Color.lerp(colors.selection, colors.background, t)!;
+    if (contrast(colors.text, wash) >= 4.5) return wash;
+  }
+  return colors.background;
+}
+
+/// The height of one line of [style], in whole art pixels.
+int pixelLineArt(BuildContext context, TextStyle style) {
+  final line = TextPainter(
+    text: TextSpan(text: 'X', style: style),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+  final height = PixelGrid.of(context).ceilExtent(line.height);
+  line.dispose();
+  return PixelGrid.of(context).floor(height);
 }

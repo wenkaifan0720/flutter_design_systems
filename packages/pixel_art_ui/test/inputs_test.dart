@@ -84,8 +84,10 @@ void main() {
       _host(const PixelTextField(prefixText: 'https://', suffixText: '.com')),
     );
     final well = tester.getRect(find.byType(PixelTextField));
-    final prefix = tester.getRect(find.text('https://'));
-    final suffix = tester.getRect(find.text('.com'));
+    // Each is isolated from the field's direction, so 'https://' keeps
+    // its order in a right-to-left field.
+    final prefix = tester.getRect(find.textContaining('https://'));
+    final suffix = tester.getRect(find.textContaining('.com'));
     final text = tester.getRect(find.byType(EditableText));
     expect(prefix.right, lessThanOrEqualTo(text.left));
     expect(suffix.left, greaterThanOrEqualTo(text.right));

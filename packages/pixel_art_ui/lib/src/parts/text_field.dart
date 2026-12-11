@@ -14,6 +14,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'editing.dart';
 import 'field.dart';
 import 'focus.dart';
 import 'select.dart';
@@ -63,6 +64,7 @@ class PixelTextField extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.contextMenuBuilder = PixelTextContextMenu.editable,
     this.statesController,
     this.style,
     this.validator,
@@ -102,6 +104,7 @@ class PixelTextField extends StatefulWidget {
        maxLines = 1,
        minLines = null,
        maxLength = null,
+       contextMenuBuilder = PixelTextContextMenu.editable,
        statesController = null,
        validator = null,
        onSaved = null,
@@ -188,6 +191,10 @@ class PixelTextField extends StatefulWidget {
   /// The most characters it takes.
   final int? maxLength;
 
+  /// The menu over a selection: Pixel's ([PixelTextContextMenu]) unless
+  /// given; null for none.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+
   /// States to hold on (as a state sheet does).
   final WidgetStatesController? statesController;
 
@@ -234,6 +241,19 @@ class _PixelTextFieldState extends State<PixelTextField> {
   PixelScrollController? _scroll;
   TextEditingController? _ownController;
   FocusNode? _ownFocus;
+  TextSelectionControls? _handles;
+  (TargetPlatform, double, double)? _handlesFor;
+
+  // The selection handles, kept while the platform and the text's scale
+  // hold.
+  TextSelectionControls _handlesOf(double unit, double scale) {
+    final key = (defaultTargetPlatform, unit, scale);
+    if (key != _handlesFor) {
+      _handlesFor = key;
+      _handles = pixelSelectionControls(key.$1, unit: unit, scale: scale);
+    }
+    return _handles!;
+  }
 
   TextEditingController get _controller =>
       widget.controller ?? (_ownController ??= TextEditingController());
@@ -328,6 +348,21 @@ class _PixelTextFieldState extends State<PixelTextField> {
       // pixel caret sits on the glyph edge on every platform.
       cursorOffset: Offset.zero,
       cursorColor: ink,
+      // The text is laid out in device pixels and scaled to the screen; the
+      // handles and the menu follow it, so they undo that scale.
+      selectionControls: _handlesOf(
+        u,
+        PixelDeviceBox.blockScale(style, grid.devicePixelRatio) /
+            grid.devicePixelRatio,
+      ),
+      contextMenuBuilder: switch (widget.contextMenuBuilder) {
+        final menu? => (context, state) => pixelUnscaledMenu(
+          state,
+          menu(context, state),
+        ),
+        null => null,
+      },
+      magnifierConfiguration: PixelTextMagnifier.configuration,
       scrollController: _scrollFor(grid),
       builder: (context, details) {
         final states = details.states;
@@ -349,7 +384,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
                       color: disabled ? c.textFaint : c.textMuted,
                     ),
                     maxLines: widget.maxLines == 1 ? 1 : null,
-                    overflow: TextOverflow.clip,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -395,13 +430,21 @@ class _PixelTextFieldState extends State<PixelTextField> {
                     const PixelGapX(3),
                   ],
                   if (widget.prefixText case final prefix?) ...[
-                    pixelLabel(Text(prefix), style: style, color: c.textMuted),
+                    pixelLabel(
+                      Text(_isolated(prefix)),
+                      style: style,
+                      color: c.textMuted,
+                    ),
                     const PixelGapX(2),
                   ],
                   Expanded(child: text),
                   if (widget.suffixText case final suffix?) ...[
                     const PixelGapX(2),
-                    pixelLabel(Text(suffix), style: style, color: c.textMuted),
+                    pixelLabel(
+                      Text(_isolated(suffix)),
+                      style: style,
+                      color: c.textMuted,
+                    ),
                   ],
                   if (end != null) ...[
                     const PixelGapX(2),
@@ -432,6 +475,10 @@ class _PixelTextFieldState extends State<PixelTextField> {
     );
   }
 }
+
+// [words] set in the direction of their own first letter, whatever the
+// field's: "https://" stays as written in a right-to-left field.
+String _isolated(String words) => '\u2068$words\u2069';
 
 bool get _appleCaret => switch (defaultTargetPlatform) {
   TargetPlatform.iOS || TargetPlatform.macOS => true,

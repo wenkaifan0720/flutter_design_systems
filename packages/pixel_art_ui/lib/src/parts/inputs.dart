@@ -1028,7 +1028,10 @@ class PixelFileUpload extends StatelessWidget {
                         PixelIcon(PixelIcons.upload, color: ink),
                         const PixelGapY(3),
                         pixelLabel(
-                          buttonLabel,
+                          DefaultTextStyle.merge(
+                            textAlign: TextAlign.center,
+                            child: buttonLabel,
+                          ),
                           style: theme.textTheme.label,
                           color: ink,
                           maxLines: null,

@@ -27,6 +27,9 @@ export 'src/parts/choices.dart';
 export 'src/parts/collections.dart';
 export 'src/parts/common.dart' show PixelGapX, PixelGapY;
 export 'src/parts/containers.dart';
+export 'src/parts/dates.dart';
+export 'src/parts/editing.dart'
+    show PixelTextContextMenu, PixelTextMagnifier, PixelTextSelectionControls;
 export 'src/parts/dialog.dart'
     show
         PixelDialog,
@@ -40,6 +43,8 @@ export 'src/parts/field.dart';
 export 'src/parts/focus.dart';
 export 'src/parts/inputs.dart';
 export 'src/parts/navigation.dart';
+export 'src/parts/overlays.dart';
+export 'src/parts/pickers.dart';
 export 'src/parts/progress.dart';
 export 'src/parts/select.dart';
 export 'src/parts/slider.dart';

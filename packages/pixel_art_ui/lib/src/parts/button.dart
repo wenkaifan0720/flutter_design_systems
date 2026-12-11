@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -257,7 +259,9 @@ class _ButtonFace extends StatelessWidget {
             room.right * u,
             (room.bottom + band - sink) * u,
           ),
-          child: content,
+          // A key stretched wider than its words (a sheet's Cancel) keeps
+          // them in its middle.
+          child: Center(widthFactor: 1, heightFactor: 1, child: content),
         ),
       ),
     );
@@ -348,7 +352,12 @@ class PixelIconButton extends StatelessWidget {
         final ink = state == PixelKeyState.disabled
             ? c.textFaint
             : look.glyph(selected ? c.fill.shade : c.text);
-        const face = 18;
+        // As tall as a text key beside it: a script whose lines stand taller
+        // (Arabic, Thai) or large text grows both alike.
+        final face = math.max(
+          18,
+          pixelLineArt(context, look.text(theme.textTheme.label)) + 6,
+        );
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           child: PixelPaint(
@@ -366,7 +375,7 @@ class PixelIconButton extends StatelessWidget {
             },
             child: Padding(
               padding: EdgeInsets.only(
-                top: PixelGrid.of(context).art(3 + sink),
+                top: PixelGrid.of(context).art((face - 12) ~/ 2 + sink),
               ),
               child: Align(
                 alignment: Alignment.topCenter,
