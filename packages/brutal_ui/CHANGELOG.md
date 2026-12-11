@@ -23,6 +23,17 @@
   sentence to a screen reader. On ui_core's `RawChatMessage`.
 - New `BrutalContextMenu`: a menu of `BrutalMenuItem`s on a long press, a right click, Shift+F10 or the Menu key, on
   ui_core's `RawContextMenu`.
+- New `BrutalGauge`: a reading on a heavy arc drawn as Brutal draws a bar: the surface ruled in the text colour at
+  the theme's rule width, on the hard shadow (mirrored right to left), filled to the reading in the blue block with a
+  rule where the fill ends; with an HTML meter's `low`/`high`/`optimum` the fill takes blue, the signal or the danger
+  block. One node to a screen reader. On ui_core's `RawGauge`.
+- New `BrutalHeatmap`: square cells sharing the text colour's rules, the grid on the hard shadow, five steps of the
+  blue block (pink under zero), a missing value crossed out on the paper; the picked cell turns to the signal and
+  lifts on its own shadow, and a ruled block reads it. One tab stop, the arrows between cells, the theme's focus mark
+  while the keys are on it. On ui_core's `RawHeatmap`.
+- New `BrutalScatter`: ruled square blocks in the series' colours over a dashed grid with heavy axes; the picked block
+  turns to the signal on its hard shadow over a dashed guide, and a ruled block reads it. Nearest-point picking, Up and
+  Down between series. On ui_core's `RawChart`.
 
 ## 5.1.0
 
