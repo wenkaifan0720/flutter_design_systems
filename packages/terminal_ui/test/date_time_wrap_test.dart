@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show TermFramePainter;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'new_parts_b3_test.dart' show host;
@@ -52,6 +53,24 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull, reason: '$width wide');
+      // The frame takes the lines: the day starts under the label on the
+      // top line, and the time ends above the bottom line.
+      final frame = tester.getRect(
+        find
+            .byWidgetPredicate(
+              (w) => w is CustomPaint && w.painter is TermFramePainter,
+            )
+            .first,
+      );
+      final label = tester.getRect(find.text('Call at'));
+      final month = tester.getRect(find.text('12').first);
+      final minute = tester.getRect(find.text('30').first);
+      expect(month.top, greaterThanOrEqualTo(label.bottom), reason: '$width');
+      expect(
+        minute.bottom,
+        lessThanOrEqualTo(frame.bottom - label.height),
+        reason: '$width',
+      );
     }
     final year = tester.getRect(find.text('2026').first);
     final hour = tester.getRect(

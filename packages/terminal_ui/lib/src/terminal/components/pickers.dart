@@ -1150,6 +1150,9 @@ class TermDateTimePicker extends StatelessWidget {
           return TermFieldFrame(
             parts: parts,
             active: states.contains(WidgetState.focused) || open,
+            // At large text or in a narrow field the time goes under the day
+            // and the day breaks: the frame takes the lines.
+            grows: true,
             // Under the pointer the frame's line takes the accent.
             edge:
                 own.sideColor ??
