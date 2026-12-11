@@ -1,5 +1,15 @@
 ## 5.2.0
 
+- New `ComicGauge`, `ComicHeatmap` and `ComicScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
+  picking), inked as Comic's bars and line marks. The gauge is a band round at both ends, the part up to the reading in
+  the bar's fill and halftone dots with an ink line where it ends (with `low`, `high`, `optimum`: the status tones,
+  flat); one screen-reader node, no focus; its own width, through `comicOwnSize`. The heatmap prints each value as
+  Ben-Day dots of the first series' colour in five steps, the greatest solid, each cell outlined in ink, a legend of the
+  five steps; the arrows move a cell at a time past empty ones, Home and End to a row's ends (with Control the grid's).
+  The scatter sets each point as the line chart's mark, a square, a diamond or a dot per series, over dashed guides and
+  a 2-pixel ink baseline. The picked cell or mark pops off its print, flat in the primary colour, and a plate reads it;
+  with the keys on it the whole chart pops, as Comic's focus does. Both take `interaction` (`dragOnly` leaves a tap to a
+  card) and `onShowTable`.
 - New `ComicAccordion<T>`: disclosures in one ruled panel, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.

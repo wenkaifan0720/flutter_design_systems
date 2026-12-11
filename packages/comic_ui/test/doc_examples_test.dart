@@ -1772,6 +1772,36 @@ final Map<String, DocExample> _examples = {
       const ComicDotsScope(child: Text('On the tinted panel')),
   'ComicLetteringScope': (context) =>
       const ComicLetteringScope(Color(0xFFFFFFFF), child: Text('On the lamp')),
+  'ComicGauge': (context) => const ComicGauge(
+    value: 72,
+    max: 120,
+    high: 100,
+    label: 'Speed',
+    valueFormat: RawChartValueFormat(suffix: ' km/h'),
+  ),
+  'ComicHeatmap': (context) => const ComicHeatmap(
+    semanticLabel: 'Glasses by hour',
+    rowLabels: ['Mon', 'Tue'],
+    columnLabels: ['8 AM', '12 PM', '4 PM'],
+    values: [
+      [1, 3, 2],
+      [0, 4, null],
+    ],
+  ),
+  'ComicScatter': (context) => ComicScatter(
+    semanticLabel: 'Steps by sleep',
+    formatX: (h) => '$h h',
+    series: const [
+      RawChartSeries(
+        label: 'Days',
+        points: [
+          RawChartPoint(6, 4200),
+          RawChartPoint(7.5, 8100),
+          RawChartPoint(8, 9600),
+        ],
+      ),
+    ],
+  ),
   'ComicStat': (context) => const ComicStat(
     label: 'Revenue',
     value: '\$12,400',

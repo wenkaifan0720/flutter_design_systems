@@ -325,13 +325,16 @@ final List<LivePage> livePages = [
     id: 'charts',
     title: 'Charts',
     icon: LucideIcons.chartColumn,
-    summary: 'Line, area, bar, donut and sparkline, with axes and readouts.',
+    summary: 'Line, area, bar, donut, sparkline, gauge, heatmap and scatter, with axes and readouts.',
     sections: () => [
       kitSection('A line', children: [kitSpecimenLineChart()]),
       kitSection('An area', children: [kitSpecimenAreaChart()]),
       kitSection('Bars', children: [kitSpecimenBarChart()]),
       kitSection('A donut', children: [kitSpecimenPie()]),
       kitSection('A sparkline', children: [kitSpecimenSparkline()]),
+      kitSection('A gauge', children: [kitSpecimenGauge()]),
+      kitSection('A heatmap', children: [kitSpecimenHeatmap()]),
+      kitSection('A scatter', children: [kitSpecimenScatter()]),
       kitSection('Figures', children: [kitSpecimenStats()]),
       kitSection('A gap in the data', children: [kitGapChart()]),
       kitSection(

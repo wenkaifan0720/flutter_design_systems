@@ -308,6 +308,37 @@ final _parts = <String, _Part>{
       child: const Text('Issue'),
     ),
   ),
+  // It reports the cell it picks; Tab reaches it, the arrows move in it.
+  'ComicHeatmap': _Part(
+    (hit) => ComicHeatmap(
+      semanticLabel: 'Sales',
+      rowLabels: const ['Mon'],
+      columnLabels: const ['9 AM', '11 AM'],
+      values: const [
+        [1, 2],
+      ],
+      onActiveCellChanged: (_) => hit?.call(),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  // It reports the point it picks; Tab reaches it, the arrows move in it.
+  'ComicScatter': _Part(
+    (hit) => ComicScatter(
+      semanticLabel: 'Issues by page count',
+      series: const [
+        RawChartSeries(
+          label: 'Issues',
+          points: [RawChartPoint(1, 3), RawChartPoint(2, 4)],
+        ),
+      ],
+      onActivePointChanged: (_) => hit?.call(),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'ComicStat': _Part(
     (hit) => ComicStat(label: 'Issues sold', value: '1,204', onPressed: hit),
   ),

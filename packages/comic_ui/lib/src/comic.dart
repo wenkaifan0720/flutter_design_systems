@@ -88,6 +88,9 @@ export 'comic/chart.dart';
 export 'comic/chat.dart';
 export 'comic/context_menu.dart';
 export 'comic/stat.dart';
+export 'comic/gauge.dart';
+export 'comic/heatmap.dart';
+export 'comic/scatter.dart';
 
 export 'comic/action_rows.dart' hide comicRaisedSurface;
 export 'comic/inputs.dart' hide ComicBareEditor;

@@ -68,6 +68,12 @@ final _fixed = <String, _Fixed>{
     () => const ComicSendButton(),
     faceWide: true,
   ),
+  // Its arc's box (168 wide, open at its foot) over the line of the scale's
+  // ends.
+  'ComicGauge': _Fixed(
+    const Size(168, 165.86),
+    () => const ComicGauge(value: .4),
+  ),
   'ComicSparkline': _Fixed(
     const Size(96, 28),
     () => const ComicSparkline(
@@ -132,6 +138,8 @@ final _fills = <String, _Fill>{
 /// pieces inside a row of their own. `support.dart`'s `check` holds these at both widths in the other tests.
 const _flows = <String, String>{
   'ComicChart': 'the plot fills width; axis labels and legend stand outside its own height',
+  'ComicHeatmap': 'the grid fills width, its cells square; the names and the legend stand outside it',
+  'ComicScatter': 'the plot fills width; axis labels and legend stand outside its own height',
   'ComicPageDots': 'a wrapping row of caption marks; with a callback, one control round them',
   'ComicPlated':
       'paints the hard print under the part it wraps, at that part\'s size',
