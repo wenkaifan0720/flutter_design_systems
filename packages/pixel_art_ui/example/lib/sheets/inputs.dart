@@ -21,6 +21,28 @@ class _InputsSheetState extends State<InputsSheet> {
   final _full = RawOtpController(length: 6, initialValue: '271828');
   double? _copies = 3;
   double? _shelf = 1;
+  String? _author;
+  List<String> _genres = ['Sci-fi', 'Classic'];
+  List<String> _files = ['cover.png', 'chapter-01.txt'];
+  bool _mail = true;
+  bool _push = false;
+
+  static const _authors = [
+    'Le Guin',
+    'Herbert',
+    'Butler',
+    'Asimov',
+    'Atwood',
+    'Calvino',
+  ];
+  static const _allGenres = [
+    'Sci-fi',
+    'Classic',
+    'Fantasy',
+    'Mystery',
+    'Poetry',
+    'Travel',
+  ];
 
   @override
   void dispose() {
@@ -157,6 +179,87 @@ class _InputsSheetState extends State<InputsSheet> {
               labelText: 'Pages',
               value: 320,
               onChanged: null,
+            ),
+          ),
+        ]),
+        row('Combobox and tags', [
+          cell(
+            'Combobox',
+            PixelCombobox<String>(
+              labelText: 'Author',
+              hintText: 'Type a name',
+              options: _authors,
+              value: _author,
+              onSelected: (a) => setState(() => _author = a),
+            ),
+          ),
+          cell(
+            'Tags',
+            PixelTagInput<String>(
+              labelText: 'Genres',
+              hintText: 'Add a genre',
+              values: _genres,
+              options: _allGenres,
+              onCreate: (w) => w.trim().isEmpty ? null : w.trim(),
+              onChanged: (v) => setState(() => _genres = v),
+            ),
+          ),
+          cell(
+            'Tags, off',
+            PixelTagInput<String>(
+              labelText: 'Genres',
+              values: const ['Poetry'],
+              enabled: false,
+              onChanged: (_) {},
+            ),
+          ),
+        ]),
+        row('Files and groups', [
+          cell(
+            'File box',
+            PixelFileUpload(
+              labelText: 'Attachments',
+              message: const Text('Images or text, 5 MB at most'),
+              buttonLabel: const Text('Choose files'),
+              files: _files,
+              onPressed: () => setState(
+                () => _files = [..._files, 'page-${_files.length + 1}.txt'],
+              ),
+              onRemoved: (i) =>
+                  setState(() => _files = [..._files]..removeAt(i)),
+            ),
+          ),
+          cell(
+            'File box, wrong',
+            PixelFileUpload(
+              labelText: 'Cover',
+              buttonLabel: const Text('Choose a cover'),
+              errorText: 'Too large',
+              onPressed: () {},
+            ),
+          ),
+          cell(
+            'Checkbox group',
+            PixelCheckboxGroup(
+              legendText: 'Remind me',
+              helperText: 'Change it any time',
+              children: [
+                PixelCheckbox(
+                  value: _mail,
+                  onChanged: (v) => setState(() => _mail = v!),
+                  label: const Text('By mail'),
+                ),
+                PixelCheckbox(
+                  value: _push,
+                  onChanged: (v) => setState(() => _push = v!),
+                  label: const Text('On this device'),
+                ),
+                PixelCheckbox(
+                  value: true,
+                  onChanged: null,
+                  label: const Text('Weekly digest'),
+                ),
+              ],
             ),
           ),
         ]),

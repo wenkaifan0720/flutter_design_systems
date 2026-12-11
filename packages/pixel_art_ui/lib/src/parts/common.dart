@@ -58,6 +58,23 @@ Widget pixelLabel(
   ),
 );
 
+/// [child] level with the first line of words in [style] beside it: at
+/// least one line tall, [child] centred in it, so a glyph or a box next to
+/// words that wrap stays with their first line.
+Widget pixelFirstLine(BuildContext context, TextStyle style, Widget child) {
+  final line = TextPainter(
+    text: TextSpan(text: 'X', style: style),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+  final height = PixelGrid.of(context).ceilExtent(line.height);
+  line.dispose();
+  return ConstrainedBox(
+    constraints: BoxConstraints(minHeight: height),
+    child: Align(widthFactor: 1, heightFactor: 1, child: child),
+  );
+}
+
 /// A gap of [n] art pixels across.
 class PixelGapX extends StatelessWidget {
   /// [n] art pixels.

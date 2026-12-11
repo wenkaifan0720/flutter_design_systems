@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +13,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'focus.dart';
+import 'select.dart';
 import 'text_field.dart';
 
 // The glyph keys inside a well are a line of words high, so the well keeps
@@ -504,15 +503,11 @@ class _OtpWell extends StatelessWidget {
     });
     final words = look.text(theme.textTheme.body);
     final ink = slot.enabled ? look.words(c.text) : c.textFaint;
-    final (w, h) = look.artMinimumSize(grid) ?? (14, 20);
-    // Large text widens the wells with the figures.
-    final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-    final width = math.max(w, (w * scale).ceil());
     final shown = slot.character;
     return PixelFocusMark(
       shown: here,
       child: PixelPaint(
-        minSize: (width, h),
+        minSize: look.artMinimumSize(grid) ?? (14, 20),
         painter: (canvas) {
           canvas.well(
             colors: c,
@@ -532,17 +527,32 @@ class _OtpWell extends StatelessWidget {
             canvas.rect(mx, my - 5, 1, 10, ink);
           }
         },
-        child: shown.isEmpty || slot.obscured
-            ? null
-            : Padding(
-                padding: EdgeInsets.symmetric(vertical: grid.art(3)),
-                child: pixelLabel(
-                  Text(shown),
-                  style: words,
-                  color: ink,
-                  alignment: AlignmentDirectional.center,
+        // Every well as large as a wide letter in its type (an unseen W
+        // under the figure), so empty and filled wells match at any size.
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: grid.art(3),
+            vertical: grid.art(3),
+          ),
+          child: pixelLabel(
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                const Visibility(
+                  visible: false,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: Text('W'),
                 ),
-              ),
+                if (shown.isNotEmpty && !slot.obscured) Text(shown),
+              ],
+            ),
+            style: words,
+            color: ink,
+            alignment: AlignmentDirectional.center,
+          ),
+        ),
       ),
     );
   }
@@ -683,9 +693,10 @@ class PixelNumberField extends StatelessWidget {
           children: [
             field,
             PositionedDirectional(
-              // The well's end room (4) and its top room (3), in art pixels.
+              // The well's end room, in art pixels; level with the figure.
               end: grid.art(4),
-              top: grid.art(3),
+              top: 0,
+              bottom: 0,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [decrement, const PixelGapX(3), increment],
@@ -704,5 +715,378 @@ class PixelNumberField extends StatelessWidget {
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: null))
       ..add(DoubleProperty('max', max, defaultValue: null));
+  }
+}
+
+/// A combobox: a well to type in, with a down arrow, that suggests the
+/// [options] matching what is typed in a menu window under it. Arrows move
+/// through the suggestions, Enter takes one, Escape closes them. With
+/// [requireSelection] the words go back to the chosen option when the
+/// field is left on words that match none.
+///
+/// ```dart
+/// PixelCombobox<String>(labelText: 'Author', options: authors, onSelected: (a) => setState(() => author = a))
+/// ```
+///
+/// {@category Forms}
+class PixelCombobox<T extends Object> extends StatefulWidget {
+  /// A combobox suggesting [options].
+  const PixelCombobox({
+    super.key,
+    required this.options,
+    this.onSelected,
+    this.value,
+    this.displayStringForOption = _words,
+    this.labelText,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.requireSelection = false,
+    this.enabled = true,
+    this.focusNode,
+    this.style,
+    this.menuStyle,
+  });
+
+  static String _words(Object option) => option.toString();
+
+  /// What it suggests.
+  final Iterable<T> options;
+
+  /// Called with the option taken.
+  final ValueChanged<T>? onSelected;
+
+  /// The chosen option; its words fill the well.
+  final T? value;
+
+  /// An option's words.
+  final String Function(T option) displayStringForOption;
+
+  /// The words over the well.
+  final String? labelText;
+
+  /// The words in an empty well.
+  final String? hintText;
+
+  /// Help under the well.
+  final String? helperText;
+
+  /// What is wrong, under the well.
+  final String? errorText;
+
+  /// Whether only an option may stand in the well.
+  final bool requireSelection;
+
+  /// Whether it takes input.
+  final bool enabled;
+
+  /// The well's focus node.
+  final FocusNode? focusNode;
+
+  /// Overrides, over [PixelThemeData.textFieldStyle], for the well, as
+  /// [PixelTextField.style] reads them; the arrow takes its `iconColor`.
+  final PixelStyle? style;
+
+  /// Overrides, over [PixelThemeData.menuStyle], for the suggestions'
+  /// window and rows, as [PixelMenuWindow.style] and [PixelMenuRow.style]
+  /// read them.
+  final PixelStyle? menuStyle;
+
+  @override
+  State<PixelCombobox<T>> createState() => _PixelComboboxState<T>();
+}
+
+class _PixelComboboxState<T extends Object> extends State<PixelCombobox<T>> {
+  FocusNode? _own;
+  FocusNode get _focus =>
+      widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'PixelCombobox'));
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final grid = PixelGrid.of(context);
+    return PixelField(
+      labelText: widget.labelText,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
+      enabled: widget.enabled,
+      focusNode: _focus,
+      child: RawCombobox<T>(
+        options: widget.options,
+        value: widget.value,
+        onSelected: widget.onSelected,
+        displayStringForOption: widget.displayStringForOption,
+        requireSelection: widget.requireSelection,
+        focusNode: _focus,
+        semanticLabel: widget.labelText,
+        fieldBuilder: (context, field) => PixelTextField(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          hintText: widget.hintText,
+          enabled: widget.enabled,
+          onEditingComplete: field.submit,
+          style: widget.style,
+          trailing: PixelIcon(
+            field.isOpen ? PixelIcons.collapse : PixelIcons.expand,
+          ),
+        ),
+        optionBuilder: (context, option, states) => PixelMenuRow(
+          label: Text(widget.displayStringForOption(option)),
+          states: states,
+          chosen: option == widget.value,
+          style: widget.menuStyle,
+        ),
+        // Two art pixels under the well, clear of its focus brackets.
+        surfaceBuilder: (context, list) => Padding(
+          padding: EdgeInsets.only(top: grid.art(2)),
+          child: PixelMenuWindow(
+            style: widget.menuStyle,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: grid.art(3)),
+              child: list,
+            ),
+          ),
+        ),
+        emptyBuilder: (context) => Padding(
+          padding: EdgeInsets.all(grid.art(5)),
+          child: pixelLabel(
+            Text(RawWidgetsLocalizations.of(context).noResultsLabel),
+            style: theme.textTheme.caption,
+            color: theme.colors.textMuted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A file box: a dotted box with the upload glyph and [buttonLabel], itself
+/// the key that opens the app's own file chooser ([onPressed]: the picking
+/// is the app's, through `file_selector` or the like). A pointer over it
+/// dithers it; the keyboard's focus puts the corner brackets round it. The
+/// chosen [files] sit under it by name, each in a small well with a key
+/// that takes it away.
+///
+/// ```dart
+/// PixelFileUpload(buttonLabel: const Text('Choose a cover'), files: names, onPressed: chooseFiles, onRemoved: removeFile)
+/// ```
+///
+/// {@category Forms}
+class PixelFileUpload extends StatelessWidget {
+  /// A file box holding [files].
+  const PixelFileUpload({
+    super.key,
+    required this.onPressed,
+    required this.buttonLabel,
+    this.files = const [],
+    this.onRemoved,
+    this.labelText,
+    this.message,
+    this.helperText,
+    this.errorText,
+    this.style,
+  });
+
+  /// Opens the app's file chooser; null turns the box off.
+  final VoidCallback? onPressed;
+
+  /// The box's words ("Choose a file", "Drop files here or choose
+  /// them"): what the app's chooser does.
+  final Widget buttonLabel;
+
+  /// The files chosen, by name.
+  final List<String> files;
+
+  /// Called with the index of a file to take away; null shows no keys.
+  final ValueChanged<int>? onRemoved;
+
+  /// The words over it.
+  final String? labelText;
+
+  /// What to attach, and how big, over the box; null for none.
+  final Widget? message;
+
+  /// Help under it.
+  final String? helperText;
+
+  /// What is wrong, under it.
+  final String? errorText;
+
+  /// Overrides, over [PixelThemeData.fileUploadStyle], for the box in each
+  /// state: its face (`backgroundColor`), its dotted line (`sideColor`; an
+  /// error keeps the danger colour), its words and glyph
+  /// (`foregroundColor`), its room (`padding`, 8 art pixels a side of its
+  /// own), its least size (`minimumSize`, 44 art pixels high of its own)
+  /// and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `padding`, `minimumSize` and `mouseCursor`.
+  final PixelStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final grid = PixelGrid.of(context);
+    final words = RawWidgetsLocalizations.of(context);
+    final enabled = onPressed != null;
+    final wrong = errorText != null;
+    final layers = [style, theme.fileUploadStyle];
+    final remove = onRemoved;
+    return PixelField(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      mergeSemantics: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (message case final message?) ...[
+            pixelLabel(
+              message,
+              style: theme.textTheme.body,
+              color: enabled ? c.textMuted : c.textFaint,
+              maxLines: null,
+            ),
+            const PixelGapY(4),
+          ],
+          RawButton(
+            onPressed: onPressed,
+            semanticLabel: switch (buttonLabel) {
+              final Text t => t.data ?? t.textSpan?.toPlainText(),
+              _ => null,
+            },
+            isError: wrong && enabled,
+            mouseCursor: pixelPressCursor(layers),
+            builder: (context, states, _) {
+              final look = PixelStyleOf(layers, {
+                ...states,
+                if (wrong) WidgetState.error,
+              });
+              final hovered = states.contains(WidgetState.hovered);
+              final pressed = states.contains(WidgetState.pressed);
+              final ink = !enabled
+                  ? c.textFaint
+                  : look.words(pressed ? c.text : c.linkText);
+              final line = !enabled
+                  ? c.textFaint
+                  : wrong
+                  ? c.danger.face
+                  : look.outline(c.well.edge);
+              final room =
+                  look.artPadding(grid, Directionality.of(context)) ??
+                  (left: 8, top: 8, right: 8, bottom: 8);
+              return PixelFocusMark(
+                shown: states.contains(WidgetState.focused),
+                child: PixelPaint(
+                  minSize: look.artMinimumSize(grid) ?? (0, 44),
+                  painter: (canvas) {
+                    final w = canvas.width;
+                    final h = canvas.height;
+                    final face = look.backgroundColor;
+                    if (face != null) canvas.rect(0, 0, w, h, face);
+                    if (enabled && (hovered || pressed)) {
+                      canvas.dither(
+                        1,
+                        1,
+                        w - 2,
+                        h - 2,
+                        pressed ? c.well.band : c.well.light,
+                        pressed ? 16 : 8,
+                      );
+                    }
+                    // The dotted line: every other art pixel round it.
+                    for (var x = 0; x < w; x += 2) {
+                      canvas
+                        ..rect(x, 0, 1, 1, line)
+                        ..rect(x, h - 1, 1, 1, line);
+                    }
+                    for (var y = 2; y < h - 1; y += 2) {
+                      canvas
+                        ..rect(0, y, 1, 1, line)
+                        ..rect(w - 1, y, 1, 1, line);
+                    }
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      grid.art(room.left),
+                      grid.art(room.top),
+                      grid.art(room.right),
+                      grid.art(room.bottom),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PixelIcon(PixelIcons.upload, color: ink),
+                        const PixelGapY(3),
+                        pixelLabel(
+                          buttonLabel,
+                          style: theme.textTheme.label,
+                          color: ink,
+                          maxLines: null,
+                          alignment: AlignmentDirectional.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          for (final (i, name) in files.indexed) ...[
+            const PixelGapY(3),
+            PixelPaint(
+              minSize: (0, 20),
+              painter: (canvas) => canvas.well(
+                colors: c,
+                effects: theme.effects,
+                corner: PixelCorners.small,
+              ),
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  grid.art(5),
+                  grid.art(3),
+                  grid.art(4),
+                  grid.art(3),
+                ),
+                child: Row(
+                  children: [
+                    PixelIcon(PixelIcons.file, color: c.textMuted),
+                    const PixelGapX(3),
+                    Expanded(
+                      child: pixelLabel(
+                        Text(name),
+                        style: theme.textTheme.body,
+                        color: c.text,
+                      ),
+                    ),
+                    if (remove != null)
+                      PixelFieldButton(
+                        icon: const PixelIcon(PixelIcons.close),
+                        semanticLabel: '${words.deleteButtonTooltip} $name',
+                        onPressed: () => remove(i),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IterableProperty<String>('files', files));
   }
 }

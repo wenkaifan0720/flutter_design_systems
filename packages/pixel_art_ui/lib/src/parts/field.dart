@@ -102,7 +102,11 @@ class PixelField extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  PixelIcon(PixelIcons.error, color: c.danger.face),
+                  pixelFirstLine(
+                    context,
+                    theme.textTheme.caption,
+                    PixelIcon(PixelIcons.error, color: c.danger.face),
+                  ),
                   const PixelGapX(2),
                   Expanded(
                     child: pixelLabel(

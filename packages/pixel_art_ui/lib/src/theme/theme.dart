@@ -56,7 +56,6 @@ class PixelThemeData with Diagnosticable {
     this.tagInputStyle,
     this.numberFieldStyle,
     this.otpFieldStyle,
-    this.inputGroupStyle,
     this.fileUploadStyle,
     this.calendarStyle,
     this.datePickerStyle,
@@ -142,7 +141,6 @@ class PixelThemeData with Diagnosticable {
       tagInputStyle = reference.tagInputStyle,
       numberFieldStyle = reference.numberFieldStyle,
       otpFieldStyle = reference.otpFieldStyle,
-      inputGroupStyle = reference.inputGroupStyle,
       fileUploadStyle = reference.fileUploadStyle,
       calendarStyle = reference.calendarStyle,
       datePickerStyle = reference.datePickerStyle,
@@ -323,9 +321,6 @@ class PixelThemeData with Diagnosticable {
 
   /// Styles a one-time code field, under each one's own `style`.
   final PixelStyle? otpFieldStyle;
-
-  /// Styles an input group, under each one's own `style`.
-  final PixelStyle? inputGroupStyle;
 
   /// Styles a file upload, under each one's own `style`.
   final PixelStyle? fileUploadStyle;
@@ -524,7 +519,6 @@ class PixelThemeData with Diagnosticable {
     PixelStyle? tagInputStyle,
     PixelStyle? numberFieldStyle,
     PixelStyle? otpFieldStyle,
-    PixelStyle? inputGroupStyle,
     PixelStyle? fileUploadStyle,
     PixelStyle? calendarStyle,
     PixelStyle? datePickerStyle,
@@ -606,7 +600,6 @@ class PixelThemeData with Diagnosticable {
     tagInputStyle: tagInputStyle ?? this.tagInputStyle,
     numberFieldStyle: numberFieldStyle ?? this.numberFieldStyle,
     otpFieldStyle: otpFieldStyle ?? this.otpFieldStyle,
-    inputGroupStyle: inputGroupStyle ?? this.inputGroupStyle,
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
     calendarStyle: calendarStyle ?? this.calendarStyle,
     datePickerStyle: datePickerStyle ?? this.datePickerStyle,
@@ -696,7 +689,6 @@ class PixelThemeData with Diagnosticable {
       other.tagInputStyle == tagInputStyle &&
       other.numberFieldStyle == numberFieldStyle &&
       other.otpFieldStyle == otpFieldStyle &&
-      other.inputGroupStyle == inputGroupStyle &&
       other.fileUploadStyle == fileUploadStyle &&
       other.calendarStyle == calendarStyle &&
       other.datePickerStyle == datePickerStyle &&
@@ -780,7 +772,6 @@ class PixelThemeData with Diagnosticable {
     tagInputStyle,
     numberFieldStyle,
     otpFieldStyle,
-    inputGroupStyle,
     fileUploadStyle,
     calendarStyle,
     datePickerStyle,
@@ -994,13 +985,6 @@ class PixelThemeData with Diagnosticable {
         DiagnosticsProperty<PixelStyle>(
           'otpFieldStyle',
           otpFieldStyle,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<PixelStyle>(
-          'inputGroupStyle',
-          inputGroupStyle,
           defaultValue: null,
         ),
       )

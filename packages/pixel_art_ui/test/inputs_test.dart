@@ -8,12 +8,13 @@ Widget _host(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
   double textScale = 1,
-}) => PixelApp(
-  home: Builder(
-    builder: (context) => MediaQuery(
-      data: MediaQuery.of(context)
-          .copyWith(textScaler: TextScaler.linear(textScale)),
-      child: Directionality(
+}) => Builder(
+  // The scale above the app, as a platform's text size setting gives it.
+  builder: (context) => MediaQuery(
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: TextScaler.linear(textScale)),
+    child: PixelApp(
+      home: Directionality(
         textDirection: direction,
         child: Align(
           alignment: Alignment.topCenter,
@@ -230,6 +231,222 @@ void main() {
           expect(plus.right, lessThan(minus.right));
         }
       }
+    });
+  });
+  group('large text', () {
+    testWidgets('one-line glyphs sit level with the words', (tester) async {
+      final words0 = TextEditingController(text: 'dune');
+      addTearDown(words0.dispose);
+      await tester.pumpWidget(
+        _host(PixelSearchField(controller: words0), textScale: 2),
+      );
+      final words = tester.getCenter(find.byType(EditableText)).dy;
+      final glass = tester
+          .getCenter(
+            find.byWidgetPredicate(
+              (w) => w is PixelIcon && w.icon == PixelIcons.search,
+            ),
+          )
+          .dy;
+      expect((glass - words).abs(), lessThanOrEqualTo(2));
+    });
+
+    testWidgets('empty and filled code wells match', (tester) async {
+      final code = RawOtpController(length: 4, initialValue: '31');
+      addTearDown(code.dispose);
+      await tester.pumpWidget(
+        _host(PixelOtpField(length: 4, controller: code), textScale: 2),
+      );
+      final wells = find.descendant(
+        of: find.byType(RawOtpField),
+        matching: find.byType(PixelFocusMark),
+      );
+      final sizes = {
+        for (final e in wells.evaluate())
+          tester.getSize(find.byWidget(e.widget)),
+      };
+      expect(sizes, hasLength(1));
+    });
+  });
+
+  group('combobox', () {
+    testWidgets('typing narrows the list and a tap chooses', (tester) async {
+      String? chosen;
+      await tester.pumpWidget(
+        _host(
+          PixelCombobox<String>(
+            labelText: 'Author',
+            options: const ['Le Guin', 'Herbert', 'Butler'],
+            onSelected: (a) => chosen = a,
+          ),
+        ),
+      );
+      await tester.tap(find.byType(EditableText));
+      await tester.enterText(find.byType(EditableText), 'her');
+      await tester.pumpAndSettle();
+      expect(find.text('Herbert'), findsOneWidget);
+      expect(find.text('Butler'), findsNothing);
+      await tester.tap(find.text('Herbert'));
+      await tester.pumpAndSettle();
+      expect(chosen, 'Herbert');
+    });
+
+    testWidgets('no match says so', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const PixelCombobox<String>(
+            labelText: 'Author',
+            options: ['Le Guin'],
+          ),
+        ),
+      );
+      await tester.tap(find.byType(EditableText));
+      await tester.enterText(find.byType(EditableText), 'zz');
+      await tester.pumpAndSettle();
+      expect(find.text('No results'), findsOneWidget);
+    });
+  });
+
+  group('tags', () {
+    testWidgets('Enter adds a tag; its cross takes it off', (tester) async {
+      var tags = <String>['Sci-fi'];
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) => _host(
+            PixelTagInput<String>(
+              labelText: 'Genres',
+              values: tags,
+              onCreate: (w) => w.trim().isEmpty ? null : w.trim(),
+              onChanged: (v) => setState(() => tags = v),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(EditableText));
+      await tester.enterText(find.byType(EditableText), 'Poetry');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(tags, ['Sci-fi', 'Poetry']);
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) => w is PixelIcon && w.icon == PixelIcons.close,
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(tags, ['Poetry']);
+    });
+
+    testWidgets('Backspace in an empty field steps onto the last tag', (
+      tester,
+    ) async {
+      var tags = <String>['Sci-fi', 'Classic'];
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) => _host(
+            PixelTagInput<String>(
+              labelText: 'Genres',
+              values: tags,
+              onChanged: (v) => setState(() => tags = v),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(EditableText));
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pumpAndSettle();
+      expect(tags, ['Sci-fi']);
+    });
+  });
+
+  group('file upload', () {
+    testWidgets('the box chooses; each file has a named remove key', (
+      tester,
+    ) async {
+      var pressed = 0;
+      int? removed;
+      await tester.pumpWidget(
+        _host(
+          PixelFileUpload(
+            labelText: 'Attachments',
+            buttonLabel: const Text('Choose files'),
+            files: const ['cover.png', 'notes.txt'],
+            onPressed: () => pressed++,
+            onRemoved: (i) => removed = i,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Choose files'));
+      expect(pressed, 1);
+      final handle = tester.ensureSemantics();
+      final remove = find.bySemanticsLabel(RegExp('notes.txt'));
+      expect(remove, findsWidgets);
+      handle.dispose();
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (w) => w is PixelIcon && w.icon == PixelIcons.close,
+            )
+            .last,
+      );
+      expect(removed, 1);
+    });
+  });
+
+  group('checkbox group', () {
+    testWidgets('a label is the target and the legend shows', (tester) async {
+      var mail = false;
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) => _host(
+            PixelCheckboxGroup(
+              legendText: 'Remind me',
+              helperText: 'Change it any time',
+              children: [
+                PixelCheckbox(
+                  value: mail,
+                  onChanged: (v) => setState(() => mail = v!),
+                  label: const Text('By mail'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Remind me'), findsOneWidget);
+      await tester.tap(find.text('By mail'));
+      await tester.pump();
+      expect(mail, isTrue);
+    });
+
+    testWidgets('a wrapped label keeps its box on the first line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 120,
+            child: PixelCheckbox(
+              value: true,
+              onChanged: (_) {},
+              label: const Text('Remind me on this device every week'),
+            ),
+          ),
+          textScale: 2,
+        ),
+      );
+      final box = tester.getRect(
+        find.byWidgetPredicate((w) => w is PixelPaint && w.size == (10, 10)),
+      );
+      final words = tester.getRect(
+        find.text('Remind me on this device every week'),
+      );
+      expect(words.height, greaterThan(box.height * 2));
+      expect(box.top - words.top, lessThan(words.height / 3));
     });
   });
 }

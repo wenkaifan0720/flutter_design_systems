@@ -7,6 +7,7 @@ import '../grid/canvas.dart';
 import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/scroll.dart';
+import '../grid/shape.dart';
 import '../icons/icons.dart';
 import '../theme/fonts.dart';
 import '../theme/materials.dart';
@@ -15,6 +16,9 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'focus.dart';
+import 'select.dart';
+
+part 'tag_input.dart';
 
 /// A text field: a sunken well with its words set in device pixels, so the
 /// glyphs, the caret (one art pixel wide), the selection and the composing
@@ -65,7 +69,46 @@ class PixelTextField extends StatefulWidget {
     this.onSaved,
     this.autovalidateMode,
     this.required = false,
-  });
+  }) : _bare = false;
+
+  // The editable alone, for a well drawn round more than its words (the tag
+  // input's): no well, no frame.
+  const PixelTextField._bare({
+    this.controller,
+    this.focusNode,
+    this.hintText,
+    this.onEditingComplete,
+    this.enabled = true,
+    this.style,
+  }) : _bare = true,
+       onChanged = null,
+       labelText = null,
+       helperText = null,
+       errorText = null,
+       semanticLabel = null,
+       leading = null,
+       trailing = null,
+       prefixText = null,
+       suffixText = null,
+       onSubmitted = null,
+       keyboardType = null,
+       textInputAction = null,
+       textCapitalization = TextCapitalization.none,
+       obscureText = false,
+       autofillHints = null,
+       inputFormatters = null,
+       readOnly = false,
+       autofocus = false,
+       maxLines = 1,
+       minLines = null,
+       maxLength = null,
+       statesController = null,
+       validator = null,
+       onSaved = null,
+       autovalidateMode = null,
+       required = false;
+
+  final bool _bare;
 
   /// The text; the field keeps its own when null.
   final TextEditingController? controller;
@@ -313,6 +356,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
             PixelDeviceBox(style: style, child: details.editableText),
           ],
         );
+        if (widget._bare) return text;
         final error = details.isError;
         final end = error
             ? PixelIcon(PixelIcons.error, color: c.danger.face)
@@ -337,8 +381,11 @@ class _PixelTextFieldState extends State<PixelTextField> {
                 room.right * u,
                 room.bottom * u,
               ),
+              // One line: its glyphs centred beside it; more: on the first.
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: widget.maxLines == 1
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
                 children: [
                   if (widget.leading case final lead?) ...[
                     IconTheme.merge(
@@ -370,6 +417,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
         );
       },
     );
+    if (widget._bare) return raw;
     final name = widget.semanticLabel;
     return PixelField(
       labelText: widget.labelText,
