@@ -101,11 +101,11 @@ class TermCalendar extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, box) {
-        // A day holds its two figures and a cell before the next: in a month
-        // narrower than that at the reader's text the calendar's text grows
-        // only as far as it fits, as Material's calendar's does.
+        // A day holds its two figures and half a cell between it and the
+        // next: in a month narrower than that at the reader's text the
+        // calendar's text grows only as far as it fits, as Material's does.
         final fit = box.hasBoundedWidth
-            ? math.max(1.0, box.maxWidth / months / 7 / theme.grid.cols(3))
+            ? math.max(1.0, box.maxWidth / months / 7 / theme.grid.cols(2.5))
             : double.infinity;
         final cap = math.min(_dayScaleCap, fit);
         return termSized(

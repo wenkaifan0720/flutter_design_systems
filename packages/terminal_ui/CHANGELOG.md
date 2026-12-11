@@ -72,10 +72,9 @@
 - `TermContextMenu` takes `mergeSemantics`: what it holds and its Show menu are heard as one node, for a child that is
   one thing (a message, a file's tile); a `TermMessageBubble` in one reads as one sentence with Show menu as its
   action. `regionLabel` names the region a child of several parts stands in.
-- `TermCalendar`'s text grows with the reader's only as far as a day's two figures and a cell fit a seventh of the
-  month, as Material's calendar's does: in a narrow month at large text no day is cut to one figure. Its head takes a
-  second line for the year rather than losing it.
-
+- `TermCalendar`'s text grows with the reader's only as far as a day's two figures and half a cell fit a seventh of
+  the month, as Material's calendar's does: in a narrow month at large text no day is cut to one figure. Its head
+  takes a second line for the year rather than losing it.
 ## 5.1.0
 
 - Every part that takes a value can now show an error. `TermNumberField`, `TermCombobox`, `TermTagInput`,
