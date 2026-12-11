@@ -5,6 +5,7 @@
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 import 'sheets/actions.dart';
+import 'sheets/charts.dart';
 import 'sheets/containers.dart';
 import 'sheets/feedback.dart';
 import 'sheets/inputs.dart';
@@ -79,6 +80,7 @@ class _Page extends StatelessWidget {
       'containers' => scroll(const ContainersSheet()),
       'feedback' => scroll(const FeedbackSheet()),
       'sliders' => scroll(const SlidersSheet()),
+      'charts' => scroll(const ChartsSheet()),
       'reading' => scroll(const ReadingSheet()),
       'langs' => scroll(const LangsSheet()),
       'inputs' => scroll(const InputsSheet()),

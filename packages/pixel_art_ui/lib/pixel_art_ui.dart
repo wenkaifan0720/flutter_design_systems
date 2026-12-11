@@ -21,6 +21,8 @@ export 'src/grid/shape.dart';
 export 'src/icons/icons.dart';
 export 'src/parts/actions.dart';
 export 'src/parts/button.dart';
+export 'src/parts/charts.dart';
+export 'src/parts/chat.dart';
 export 'src/parts/choices.dart';
 export 'src/parts/collections.dart';
 export 'src/parts/common.dart' show PixelGapX, PixelGapY;
