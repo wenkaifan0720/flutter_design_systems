@@ -4,6 +4,11 @@
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the rows, round the ends, Home and End to the first and the last;
   each row is a heading to a screen reader.
+- New `ApplianceTour` and `ApplianceTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the
+  housing's dim in a spotlight with a trough's corners and the popover's raised plate beside it (flipping when its
+  side lacks room, mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next or
+  Done as a text key, a key and the signal key. Next takes the first focus, Tab stays in the plate, Escape skips and
+  the focus returns; each step is announced with its place.
 - New `ApplianceRulerPicker`, `ApplianceDialPicker` and `ApplianceDateTimePicker` on ui_core 3.5.0's
   `RawRulerPicker`, `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler is a radio's tuning scale:
   ticks sliding in a moulded well under a signal-coloured needle, the value in the title's figures over it; a fling
