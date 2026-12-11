@@ -17,6 +17,19 @@
 - `FrostedButtonGroup` is a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to
   the ends. Acts too wide for their row (long words, large text) scroll along the capsule instead of spilling out of
   it.
+- New `FrostedStat`: one figure on a glass tile, its label as the tile's eyebrow, the figure at 40 in figures of one
+  width, the change on a tag (an arrow and the signed change, money in's green for good news and the danger red for bad,
+  whichever way a rise counts: `increaseIsPositive`), a comparison, a sparkline of its `history` in the look's spectrum
+  and a footnote. A figure too long for its tile shrinks with its baseline, so tiles in a baseline row line up. A screen
+  reader hears one node: the label as its name, the figure, the change in words and the comparison as its value; with
+  `onPressed` the tile is one link saying the same.
+- New `FrostedMessageBubble`: a chat message on the tile's frosted glass (theirs) or in the act's ink (yours), rounded
+  18, a run of one sender's messages close together, the sender over its first and the time and status under its last.
+  A message that could not be sent is edged in the danger red, says "Not sent" and offers Try again (`onRetry`). One
+  screen-reader node per message; wrap it in a `FrostedContextMenu` for Copy, Reply and Delete.
+- A `FrostedFigure` is read as one stat, as ui_core's `RawStat` reads one: its caption as the name, the amount (and
+  its note where it is drawn) as the value. It was one node of the caption and the amount run together. A caption, a
+  `value` or a note other than plain `Text` is read as before.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
 - New `FrostedButton.quiet`, Material's text button in glass: its word alone on the page at rest, the glass act's pane

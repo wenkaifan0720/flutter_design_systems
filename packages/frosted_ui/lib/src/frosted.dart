@@ -14,6 +14,7 @@ export 'frosted/components/button/button.dart';
 export 'frosted/components/calendar/calendar.dart';
 export 'frosted/components/card/card.dart';
 export 'frosted/components/charts/plots.dart';
+export 'frosted/components/chat/chat.dart';
 export 'frosted/components/choices/choices.dart';
 export 'frosted/components/color_picker/color_picker.dart';
 export 'frosted/components/combobox/combobox.dart';
@@ -54,6 +55,7 @@ export 'frosted/components/sheet_page.dart';
 export 'frosted/components/side_bar.dart';
 export 'frosted/components/slider/range_slider.dart';
 export 'frosted/components/slider/slider.dart';
+export 'frosted/components/stat/stat.dart';
 export 'frosted/components/states.dart';
 export 'frosted/components/structure/list_section.dart';
 export 'frosted/components/structure/structure.dart'
