@@ -6,6 +6,13 @@ name keeps working, deprecated, until the next major removes it, and `dart fix -
 its own libraries in its own fix data, as `dart fix` follows no re-export. The [release policy](release_policy.md)
 says what each kind of release may change.
 
+## Moving from 3.4 to 3.5
+
+Raise the constraint to `ui_core: ^3.5.0`. Nothing is renamed or deprecated. A cap-centred label (`RawCapCenter`,
+`RawLabel`) now reports its baseline where it is drawn, so a `Row` aligned by baseline puts it on its neighbours' line
+without a hand-made offset: take such an offset out. The disclosures under a `RawAccordion` now answer the arrow keys,
+Home and End; a design system that moved the focus between them itself gives `shortcuts: const {}` or drops its own.
+
 ## Moving from 3.3 to 3.4
 
 Raise the constraint to `ui_core: ^3.4.0`. Nothing is renamed or deprecated. A form field's error now reaches the

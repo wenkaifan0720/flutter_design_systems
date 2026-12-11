@@ -1,181 +1,8 @@
-## 3.5.0-dev.13
+## 3.5.0
 
-### Added
-
-- `RawTextMagnifier.filterQuality`: how the lens samples the text it enlarges. Flutter's `RawMagnifier` hard-codes
-  `FilterQuality.high`, which smooths; `FilterQuality.none` keeps each pixel a sharp square, for a pixel-art lens. At
-  any other quality the lens is ui_core's own, built as `RawMagnifier` is (the same spot, scale, shape, border and
-  shadows). Defaults to `FilterQuality.high`, where the lens stays Flutter's `RawMagnifier`.
-
-### Fixed
-
-- `RawStatDetails.signedChange` put its sign after the figures in a right-to-left line ("25%−" in Arabic), in every
-  design system that shows it. A signed change is now set in a left-to-right isolate (U+2066 … U+2069), so it reads
-  "−25%" in either direction; the marks are invisible and the words around it keep their own direction.
-
-## 3.5.0-dev.12
-
-### Added
-
-- `RawTextField.cursorOffset` (and `RawTextFormField`'s): where the caret is drawn from where the text puts it, passed to
-  `EditableText.cursorOffset`. Null keeps the platform's: two device pixels to the left on iOS and macOS, as Material's
-  and Cupertino's fields hard-code it, none elsewhere. A design system that keeps its caret on whole pixels gives
-  `Offset.zero`.
-
-## 3.5.0-dev.11
-
-### Added
-
-- `RawAdaptiveShell.extendBody` (both constructors): the body runs under the navigation (the bar, the header, the rail or
-  the sidebar) instead of beside it, for navigation that floats over the page, as Material's `Scaffold.extendBody` and
-  `extendBodyBehindAppBar` do. The body takes the whole shell and its `MediaQuery` padding on the navigation's side
-  is the navigation's extent (the bar's height as much as shows while it springs away, the header's height, the rail's
-  width on the reading start) or the safe inset when that is more, so a list scrolls its ends clear of the navigation.
-  The body keeps its state as the option changes; a screen reader meets the navigation and the body in the same order.
-  Defaults to false.
-
-## 3.5.0-dev.10
-
-### Fixed
-
-- `RawDateTimeField` gave its day an unbounded width, so a day wider than the field (200% text at 280–390 wide) kept
-  to one line and overflowed. The day now takes what the line leaves and breaks after one of its separators as a
-  `RawDateField` does ("12 /", "14 /", "2026"), in reading and focus order, right to left too.
-
-## 3.5.0-dev.9
-
-### Added
-
-- `RawChart.direction`: `Axis.vertical` runs x down the chart, top to bottom, and the values across from the reading
-  start (bars as rows; mirrored right to left). Picking goes by the pointer's height, a vertical drag scrubs, Up and Down
-  step the points (Home and End to the ends), Left and Right move to the series greater and less, and the readout and
-  what a screen reader hears are as across. `RawChartDetails.direction` tells a builder; `positionOf` and the scales
-  follow it. `Axis.horizontal` stays the default.
-- `RawChartInteraction.tapOnly`: a tap picks and holds; a drag goes on to what holds the chart (a list that scrolls
-  past a chart of rows, a page that swipes).
-- `RawContextMenu.mergeSemantics`: the region and its child are heard as one node, the child's words with the menu's
-  "Show menu" and long press (a message, a file's tile). `RawContextMenu.regionLabel` names the region for a child of
-  several controls. Without either, a child with its own node (a chat bubble) left "Show menu" on an unnamed node.
-- `RawDateTimeField.runSpacing`: the room between the day and the time when the time has moved under it.
-
-### Fixed
-
-- `RawDateTimeField` overflowed where the day and the time did not fit side by side (a narrow screen, 200% text); the
-  time now moves under the day.
-- `RawCapCenter` (and so `RawLabel`) reported its child's baseline where the label was laid out, not where it is drawn
-  (moved to centre its capitals), so in a `Row` aligned by `CrossAxisAlignment.baseline` a cap-centred label sat off its
-  neighbours by the move (18 px for a 14 px label in a 48 px box), and a cap-centred figure in `RawStatValue(fit: true)`
-  by the move's unshrunk part. Its baseline and dry baseline are now the label's as drawn. 3.4.0 has the same fault, as
-  has every release since 2.0.0.
-
-## 3.5.0-dev.8
-
-### Added
-
-- `RawStatValue` takes `fit`: a figure too long for its tile shrinks to fit (as `FittedBox` with `BoxFit.scaleDown`),
-  and the baseline the stat reports shrinks with it, so a row of stats lined up by baseline stays on the figures' line.
-  A `FittedBox` round the figure shrank the drawing but left the stat's baseline where the unshrunk figure's was (13 px
-  off in a 320-wide row of two tiles). `alignment` places a fitted figure in its room: at the reading start by default.
-
-## 3.5.0-dev.7
-
-### Added
-
-- `RawChart`, `RawPieChart` and `RawHeatmap` take `interaction` (`RawChartInteraction`, as `RawSliderInteraction`
-  for a slider): `tapAndDrag`, the default and the behaviour so far, keeps taps and drags with the chart;
-  `dragOnly` lets a tap or a click go on to what holds the chart (a card that opens on a tap) and keeps a drag's
-  scrub; `hoverOnly` lets both go on. A mouse's hover, the keyboard and a screen reader pick in each. `RawGauge` takes
-  no pointer, so a tap on it already reaches its card.
-
-## 3.5.0-dev.6
-
-### Fixed
-
-- `RawDisclosure(maintainState: true)` kept a shut body built but lost its state on every open and shut (a field's
-  typed text, a scroll offset): the body sat in a different set of widgets open and shut. It now sits in the same ones,
-  offstage and without tickers while shut. 3.4.0 has the same fault.
-
-## 3.5.0-dev.5
-
-### Added
-
-- `RawTour`: a guided walk over a screen. Each `RawTourStep` points at a widget's `GlobalKey` (or none, for a card in
-  the middle); the screen dims but for a spotlight round the target (`RawTourBarrier`, or `barrierBuilder`) and the
-  card goes beside it on the step's `RawPopoverPlacement` side, flipped when its side lacks room, held inside the
-  screen's margin, aligned from the reading start. `step` and `onStepChanged` drive it; `RawTourDetails` gives the
-  card "Step 2 of 5", `next` (finishes on the last step), `back`, `skip`, the target's rect and the side used. The
-  target is scrolled into view and followed through scrolls and resizes; steps glide, at once under Reduce Motion.
-  Focus moves into the card (its first control, or one marked `autofocus`; the control that moved the tour on keeps
-  it) and stays there, Escape skips, focus returns where it was; each step is announced and
-  the screen behind is hidden from a screen reader. The barrier holds pointers unless the step's target is
-  `targetInteractive`.
-
-## 3.5.0-dev.4
-
-### Added
-
-- `RawRulerPicker`: a value picked on a scale of ticks that scrolls under a fixed indicator (a weight, an age, a
-  tempo). A drag moves the scale, a fling coasts on and settles on a step, a mouse wheel or a trackpad moves it, each
-  step crossed plays `RawHaptics.selectionChanged`. The values grow towards the reading end (mirrored right to left)
-  or upwards. The keyboard and the screen reader work it as a slider (`RawValueHandle`): the arrows a step, Page Up and Page
-  Down a major step, Home and End the ends, the value written by `format`. A key's change glides the scale there,
-  without overshoot under Reduce Motion. `tickBuilder` draws each tick in view from `RawRulerTickDetails`
-  (`isMajor`, `label`, `distance` from the indicator); `builder` frames the scale.
-- `RawDialPicker`: the same picking round an arc (a thermostat, a volume knob). A press or a drag points the value at
-  the pointer's angle and holds the nearer end past the arc; `RawDialDetails` gives the angles, `angleOf`,
-  `valueAngle` and ticks as a `RawGauge`'s.
-- `RawDateTimePicker`: a day and a time in one surface with one commit, a popup's content. The builder lays out a
-  `RawCalendarDatePicker` over `RawDateTimePickerDetails.calendar` and a `RawTimeField` on its `time`; both change
-  a draft, `commit` sends it as one `DateTime` (null until complete; give it to the time field's
-  `onEditingComplete` so Enter commits), `cancel` and Escape drop it.
-- `RawDateTimeField`: a `RawDateField` and a `RawTimeField` in one frame and one value, sent once both are complete;
-  each part keeps what was typed while the other is empty. The frame is focused while either part has the focus and in
-  error out of range or inside a field in error.
-- `RawStat.valueParts` (`RawStatValuePart`, `.unit`): the figure as runs of figures and units ("15h 45m") so units
-  can be set smaller on its baseline; the screen reader still hears `value`. `RawStatValue` marks the drawn figure:
-  the stat's baseline becomes the figure's, so a `Row` of stats aligned by baseline lines up the figures where a name
-  wraps.
-- `RawStat.footnote`, `history` and `historySummary`: a footnote line and the values of a micro chart (now last). The
-  chart is a picture; a screen reader hears its one-phrase summary and the footnote after the comparison.
-
-## 3.5.0-dev.3
-
-### Added
-
-- `RawChart.picking`: `RawChartPicking.nearest` makes a scatter. A pointer picks the nearest point in both directions,
-  Up and Down go to the next and the previous series at its point nearest along x, and the x scale is rounded out so
-  no point sits on the plot's edge. `RawChartPicking.alongX`, the default, is how a chart picked before.
-- `RawHeatmap`: a grid of values shown as colour (hours by weekdays, a contribution calendar). The builder paints the
-  cells from `RawHeatmapDetails` (`cellRect` in reading order, `fractionOf` for the colour scale, `valueAt`, the
-  picked cell). A mouse shows the cell under it, a tap holds one, a finger scrubs a row; the arrows move a cell at a
-  time past cells with no value, Home and End go to the row's ends (with Control, the grid's), Escape lets go. A
-  screen reader hears the data in a sentence or the picked cell ("Mon, 9 AM: 4"), steps through the cells and is
-  offered the data table, which `RawHeatmap.seriesOf` feeds.
-- `RawGauge`: a `RawMeter` on an arc. `RawGaugeDetails` adds the arc's `startAngle` and `sweepAngle`, `angleOf`,
-  `valueAngle`, ticks at their angles and the reading written by `valueFormat`, which a screen reader hears. Right to
-  left the arc runs from the right (`matchTextDirection`).
-
-## 3.5.0-dev.2
-
-### Added
-
-- `RawStat`: a figure with its name and how it moved. The builder draws it from `RawStatDetails`: the change without
-  a sign and its `RawStatTrend`, `signedChange` ("+12%", "−3%"), and the `RawStatSentiment` its colour follows
-  (`increaseIsPositive: false` where less is better). A screen reader hears one node: the name, then the figure, the
-  move in words and what it is measured against ("Revenue, $12,400, up 12%, vs last month"). `RawStat.changeOf`
-  writes the change between two numbers, as a share or a difference, in the reader's digits.
-- `RawChatMessage`: one chat message, incoming at the reading start or outgoing at the end. The builder draws it from
-  `RawChatMessageDetails`: its `RawChatRunPosition` in a run of one sender's messages, its `RawChatStatus` (sending,
-  sent, delivered, read, failed) in words, its time on the reader's clock and a retry for a failed one. A screen
-  reader hears one sentence ("You, See you at six, 9:41 AM, Read") and finds "Try again" on a failed message.
-  `RawChatMessage.runPositionsOf` and `breaksOf` work out the runs and the time headings from a list of messages.
-- `RawPartWords`: a chat message's statuses and "You", a stat's "up 12%", "down 3%" and "no change", and a guided
-  tour's "Step 2 of 5", "Next" and "Skip", in the 30 languages. `DefaultRawWidgetsLocalizations` holds them, as it
-  holds `RawPickerWords`'.
-
-## 3.5.0-dev.1
-
-A pre-release of 3.5.0: an accordion answers the arrow keys, a checkbox group and a toolbar. Nothing breaks.
+New parts for a design system to build on: a checkbox group, a toolbar, a guided tour, a day and a time in one field
+and one picker, ruler and dial pickers, stats, chat messages, a heatmap and a gauge. Charts run down the page, scatter
+and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 
 ### Added
 
@@ -200,9 +27,109 @@ A pre-release of 3.5.0: an accordion answers the arrow keys, a checkbox group an
 - `RawToolbarOverflow`: lays a toolbar's controls in a line while they fit and folds the last into the control
   `overflowBuilder` builds (a "More" that opens a menu of them), as Fluent 2's toolbar does; measured, so labels
   fold as the text grows; a separator never ends the line; right to left the overflow control stands at the left.
+- `RawTour`: a guided walk over a screen. Each `RawTourStep` points at a widget's `GlobalKey` (or none, for a card in
+  the middle); the screen dims but for a spotlight round the target (`RawTourBarrier`, or `barrierBuilder`) and the
+  card goes beside it on the step's `RawPopoverPlacement` side, flipped when its side lacks room, held inside the
+  screen's margin, aligned from the reading start. `step` and `onStepChanged` drive it; `RawTourDetails` gives the
+  card "Step 2 of 5", `next` (finishes on the last step), `back`, `skip`, the target's rect and the side used. The
+  target is scrolled into view and followed through scrolls and resizes; steps glide, at once under Reduce Motion.
+  Focus moves into the card (its first control, or one marked `autofocus`; the control that moved the tour on keeps
+  it) and stays there, Escape skips, focus returns where it was; each step is announced and
+  the screen behind is hidden from a screen reader. The barrier holds pointers unless the step's target is
+  `targetInteractive`.
+- `RawDateTimeField`: a `RawDateField` and a `RawTimeField` in one frame and one value, sent once both are complete;
+  each part keeps what was typed while the other is empty. The frame is focused while either part has the focus and in
+  error out of range or inside a field in error. Where the two do not fit side by side (a narrow screen, 200% text) the
+  time moves under the day, `runSpacing` apart, and a day wider than the field breaks after one of its separators as a
+  `RawDateField` does ("12 /", "14 /", "2026"), in reading and focus order, right to left too.
+- `RawDateTimePicker`: a day and a time in one surface with one commit, a popup's content. The builder lays out a
+  `RawCalendarDatePicker` over `RawDateTimePickerDetails.calendar` and a `RawTimeField` on its `time`; both change
+  a draft, `commit` sends it as one `DateTime` (null until complete; give it to the time field's
+  `onEditingComplete` so Enter commits), `cancel` and Escape drop it.
+- `RawRulerPicker`: a value picked on a scale of ticks that scrolls under a fixed indicator (a weight, an age, a tempo).
+  A drag moves the scale, a fling coasts on and settles on a step, a mouse wheel or a trackpad moves it, each step
+  crossed plays `RawHaptics.selectionChanged`. The values grow towards the reading end (mirrored right to left) or
+  upwards. The keyboard and the screen reader work it as a slider (`RawValueHandle`): the arrows a step, Page Up and
+  Page Down a major step, Home and End the ends, the value written by `format`. A key's change glides the scale there,
+  without overshoot under Reduce Motion. `tickBuilder` draws each tick in view from `RawRulerTickDetails` (`isMajor`,
+  `label`, `distance` from the indicator); `builder` frames the scale.
+- `RawDialPicker`: the same picking round an arc (a thermostat, a volume knob). A press or a drag points the value at
+  the pointer's angle and holds the nearer end past the arc; `RawDialDetails` gives the angles, `angleOf`,
+  `valueAngle` and ticks as a `RawGauge`'s.
+- `RawStat`: a figure with its name and how it moved. The builder draws it from `RawStatDetails`: the change without
+  a sign and its `RawStatTrend`, `signedChange` ("+12%", "−3%", set in a left-to-right isolate so the sign leads in a
+  right-to-left line too), and the `RawStatSentiment` its colour follows (`increaseIsPositive: false` where less is
+  better). A screen reader hears one node: the name, then the figure, the move in words and what it is measured against
+  ("Revenue, $12,400, up 12%, vs last month"). `RawStat.changeOf` writes the change between two numbers, as a share or
+  a difference, in the reader's digits.
+- `RawStat.valueParts` (`RawStatValuePart`, `.unit`): the figure as runs of figures and units ("15h 45m") so units
+  can be set smaller on its baseline; the screen reader still hears `value`. `RawStat.footnote`, `history` and
+  `historySummary`: a footnote line and the values of a micro chart. The chart is a picture; a screen reader hears its
+  one-phrase summary and the footnote after the comparison.
+- `RawStatValue`: the drawn figure, whose baseline becomes the stat's, so a `Row` of stats aligned by baseline lines
+  up the figures where a name wraps. `fit` shrinks a figure too long for its tile (as `FittedBox` with
+  `BoxFit.scaleDown`) and the baseline the stat reports with it; `alignment` places a fitted figure in its room, at the
+  reading start by default.
+- `RawChatMessage`: one chat message, incoming at the reading start or outgoing at the end. The builder draws it from
+  `RawChatMessageDetails`: its `RawChatRunPosition` in a run of one sender's messages, its `RawChatStatus` (sending,
+  sent, delivered, read, failed) in words, its time on the reader's clock and a retry for a failed one. A screen
+  reader hears one sentence ("You, See you at six, 9:41 AM, Read") and finds "Try again" on a failed message.
+  `RawChatMessage.runPositionsOf` and `breaksOf` work out the runs and the time headings from a list of messages.
+- `RawPartWords`: a chat message's statuses and "You", a stat's "up 12%", "down 3%" and "no change", and a guided
+  tour's "Step 2 of 5", "Next" and "Skip", in the 30 languages. `DefaultRawWidgetsLocalizations` holds them, as it
+  holds `RawPickerWords`'.
+- `RawHeatmap`: a grid of values shown as colour (hours by weekdays, a contribution calendar). The builder paints the
+  cells from `RawHeatmapDetails` (`cellRect` in reading order, `fractionOf` for the colour scale, `valueAt`, the
+  picked cell). A mouse shows the cell under it, a tap holds one, a finger scrubs a row; the arrows move a cell at a
+  time past cells with no value, Home and End go to the row's ends (with Control, the grid's), Escape lets go. A
+  screen reader hears the data in a sentence or the picked cell ("Mon, 9 AM: 4"), steps through the cells and is
+  offered the data table, which `RawHeatmap.seriesOf` feeds.
+- `RawGauge`: a `RawMeter` on an arc. `RawGaugeDetails` adds the arc's `startAngle` and `sweepAngle`, `angleOf`,
+  `valueAngle`, ticks at their angles and the reading written by `valueFormat`, which a screen reader hears. Right to
+  left the arc runs from the right (`matchTextDirection`).
+- `RawChart.picking`: `RawChartPicking.nearest` makes a scatter. A pointer picks the nearest point in both directions,
+  Up and Down go to the next and the previous series at its point nearest along x, and the x scale is rounded out so
+  no point sits on the plot's edge. `RawChartPicking.alongX`, the default, is how a chart picked before.
+- `RawChart.direction`: `Axis.vertical` runs x down the chart, top to bottom, and the values across from the reading
+  start (bars as rows; mirrored right to left). Picking goes by the pointer's height, a vertical drag scrubs, Up and
+  Down step the points (Home and End to the ends), Left and Right move to the series greater and less, and the readout
+  and what a screen reader hears are as across. `RawChartDetails.direction` tells a builder; `positionOf` and the scales
+  follow it. `Axis.horizontal` stays the default.
+- `RawChart`, `RawPieChart` and `RawHeatmap` take `interaction` (`RawChartInteraction`, as `RawSliderInteraction`
+  for a slider): `tapAndDrag`, the default and the behaviour so far, keeps taps and drags with the chart; `dragOnly`
+  lets a tap or a click go on to what holds the chart (a card that opens on a tap) and keeps a drag's scrub;
+  `tapOnly` picks and holds on a tap and lets a drag go on (a list that scrolls past a chart of rows, a page that
+  swipes); `hoverOnly` lets both go on. A mouse's hover, the keyboard and a screen reader pick in each. `RawGauge`
+  takes no pointer, so a tap on it already reaches its card.
+- `RawContextMenu.mergeSemantics`: the region and its child are heard as one node, the child's words with the menu's
+  "Show menu" and long press (a message, a file's tile). `RawContextMenu.regionLabel` names the region for a child of
+  several controls. Without either, a child with its own node (a chat bubble) left "Show menu" on an unnamed node.
+- `RawAdaptiveShell.extendBody` (both constructors): the body runs under the navigation (the bar, the header, the rail
+  or the sidebar) instead of beside it, for navigation that floats over the page, as Material's `Scaffold.extendBody`
+  and `extendBodyBehindAppBar` do. The body takes the whole shell and its `MediaQuery` padding on the navigation's side
+  is the navigation's extent (the bar's height as much as shows while it springs away, the header's height, the rail's
+  width on the reading start) or the safe inset when that is more, so a list scrolls its ends clear of the navigation.
+  The body keeps its state as the option changes; a screen reader meets the navigation and the body in the same order.
+  Defaults to false.
+- `RawTextField.cursorOffset` (and `RawTextFormField`'s): where the caret is drawn from where the text puts it, passed
+  to `EditableText.cursorOffset`. Null keeps the platform's: two device pixels to the left on iOS and macOS, as
+  Material's and Cupertino's fields hard-code it, none elsewhere. A design system that keeps its caret on whole pixels
+  gives `Offset.zero`.
+- `RawTextMagnifier.filterQuality`: how the lens samples the text it enlarges. Flutter's `RawMagnifier` hard-codes
+  `FilterQuality.high`, which smooths; `FilterQuality.none` keeps each pixel a sharp square, for a pixel-art lens. At
+  any other quality the lens is ui_core's own, built as `RawMagnifier` is (the same spot, scale, shape, border and
+  shadows). Defaults to `FilterQuality.high`, where the lens stays Flutter's `RawMagnifier`.
 
 ### Fixed
 
+- `RawCapCenter` (and so `RawLabel`) reported its child's baseline where the label was laid out, not where it is drawn
+  (moved to centre its capitals), so in a `Row` aligned by `CrossAxisAlignment.baseline` a cap-centred label sat off its
+  neighbours by the move (18 px for a 14 px label in a 48 px box), and a cap-centred figure in `RawStatValue(fit: true)`
+  by the move's unshrunk part. Its baseline and dry baseline are now the label's as drawn. Every
+  release since 2.0.0 had this fault.
+- `RawDisclosure(maintainState: true)` kept a shut body built but lost its state on every open and shut (a field's
+  typed text, a scroll offset): the body sat in a different set of widgets open and shut. It now sits in the same ones,
+  offstage and without tickers while shut.
 - A one-open accordion that keeps its open section (`collapsible: false`) no longer offers a screen reader
   Collapse on that section's header, which a press would not do.
 

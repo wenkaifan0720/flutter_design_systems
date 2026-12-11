@@ -439,7 +439,7 @@ void main() {
     });
   });
 
-  // ui_core 3.5.0-dev.8: a figure too long for its tile shrinks with
+  // ui_core 3.5.0: a figure too long for its tile shrinks with
   // RawStatValue(fit: true), its baseline with it, so a row of tiles lined up
   // by baseline stays on one line.
   group('stat figure fit', () {

@@ -46,7 +46,7 @@ Most apps add a look, which brings `ui_core` with it. To build a design system o
 
 ```yaml
 dependencies:
-  ui_core: ^3.4.0
+  ui_core: ^3.5.0
 ```
 
 `ui_core`'s README shows a button of your own, the behaviours, and who disposes what. The
