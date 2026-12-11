@@ -1,3 +1,12 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CarbonScatter",
+  "parameters": {
+    "series": "The data, CarbonChartSeries of CarbonChartPoint, each series' points in order along x.",
+    "semanticLabel": "Its name, said first: Age and weight.",
+    "formatX, formatY, valueFormat": "How the axes and the readout write the values.",
+    "height": "The plot's height, its axes' words included.",
+    "interaction": "Which touches and clicks pick a point: dragOnly leaves a tap to a card.",
+    "onShowTable": "Shows the points as a table (\"Show data table\").",
+    "marks": "Filled dots in Carbon's categorical palette on the hairline grid; the picked dot grows on a ruler down to the x axis, the other series fade to 30% and Carbon's tooltip reads it."
+  }
 }

@@ -24,6 +24,17 @@
   `border-subtle-01`, yours on `layer-accent-01`, close together within a run; the sender in `label-01` over a run, the
   time and status (Carbon's glyph and words) under it; a message that failed is edged in `support-error`, says "Not
   sent" in `text-error` and offers a ghost Try again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `CarbonGauge`: Carbon Charts' semi gauge. A flat arc on `layer-accent-01`, square at its ends, filled to the
+  reading in the first categorical colour, the reading in `heading-05` tabular figures inside; with an HTML meter's
+  `low`/`high`/`optimum` the fill takes `support-success`, `support-warning` or `support-error`. One node to a
+  screen reader. On ui_core's `RawGauge`.
+- New `CarbonHeatmap`: Carbon Charts' heatmap. Square cells a hairline apart in steps of the first categorical colour
+  (toward the second under zero), an empty cell on `layer-accent-01`, a five-step legend; the picked cell takes a
+  2-pixel `text-primary` outline and Carbon's tooltip reads it. One tab stop, the arrows between cells, Carbon's focus
+  line round the chart while the keys are on it. On ui_core's `RawHeatmap`.
+- New `CarbonScatter`: Carbon Charts' scatter. Filled dots in the categorical palette on the `border-subtle-01`
+  grid with `border-strong-01` axes; the picked dot grows on a dashed ruler, the other series fade to 30%, and
+  Carbon's tooltip reads it. Nearest-point picking, Up and Down between series. On ui_core's `RawChart`.
 
 ## 5.1.0
 
