@@ -37,9 +37,9 @@ enum PixelKeyState {
 ///
 /// {@category Grid}
 extension PixelMaterials on PixelCanvas {
-  /// A raised key of [ramp]: a face on a front band [PixelEffects.band] deep,
-  /// its bevel lit from the top start, outlined in its edge (or [edge]). A
-  /// press sinks it into its band.
+  /// A raised key of [ramp]: a face on a front band [front] art pixels deep
+  /// ([PixelEffects.band] when null), its bevel lit from the top start,
+  /// outlined in its edge (or [edge]). A press sinks it into its band.
   void key(
     PixelRamp ramp, {
     required PixelColors colors,
@@ -47,13 +47,14 @@ extension PixelMaterials on PixelCanvas {
     List<int> corner = PixelCorners.medium,
     PixelKeyState state = PixelKeyState.rest,
     Color? edge,
+    int? front,
     int x = 0,
     int y = 0,
     int? w,
     int? h,
   }) {
     final ww = w ?? width, hh = h ?? height;
-    final band = effects.band;
+    final band = front ?? effects.band;
     final s = PixelShape.box(ww, hh - band, corner);
     if (state == PixelKeyState.disabled) {
       shape(s, colors.well.face, dx: x, dy: y + band);

@@ -7,8 +7,8 @@ import '../grid/canvas.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../icons/icons.dart';
-import '../theme/colors.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
@@ -40,6 +40,7 @@ class PixelButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.key;
 
   /// A key in the fill colour: the screen's main action. With
@@ -55,6 +56,7 @@ class PixelButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.primary;
 
   /// Words in the link colour with no key: the least of a screen's actions.
@@ -69,6 +71,7 @@ class PixelButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.text;
 
   final _Kind _kind;
@@ -100,9 +103,22 @@ class PixelButton extends StatelessWidget {
   /// Its states, to read them or hold one on (as a state sheet does).
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.buttonStyle], for each state: the face
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the label and
+  /// glyph (`foregroundColor`, `iconColor`, `textStyle`), the outline
+  /// (`sideColor`), the corners (`corners`), the room inside (`padding`,
+  /// 7 by 3 art pixels of its own), the least size (`minimumSize`), the
+  /// front band (`depth`) and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `depth`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
+    final layers = [style, theme.buttonStyle];
     return RawButton(
       onPressed: onPressed,
       onLongPress: onLongPress,
@@ -111,14 +127,17 @@ class PixelButton extends StatelessWidget {
       semanticLabel: semanticLabel,
       statesController: statesController,
       mouseCursor: WidgetStateMouseCursor.resolveWith(
-        (states) => states.contains(WidgetState.disabled)
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
+        (states) => PixelStyleOf(layers, states).cursor(
+          states.contains(WidgetState.disabled)
+              ? SystemMouseCursors.basic
+              : SystemMouseCursors.click,
+        ),
       ),
       builder: (context, states, _) => _ButtonFace(
         kind: _kind,
         states: states,
         theme: theme,
+        look: PixelStyleOf(layers, states),
         destructive: isDestructiveAction,
         icon: icon,
         child: child,
@@ -149,6 +168,7 @@ class _ButtonFace extends StatelessWidget {
     required this.kind,
     required this.states,
     required this.theme,
+    required this.look,
     required this.destructive,
     required this.icon,
     required this.child,
@@ -157,6 +177,7 @@ class _ButtonFace extends StatelessWidget {
   final _Kind kind;
   final Set<WidgetState> states;
   final PixelThemeData theme;
+  final PixelStyleOf look;
   final bool destructive;
   final Widget? icon;
   final Widget child;
@@ -169,19 +190,23 @@ class _ButtonFace extends StatelessWidget {
     final state = pixelKeyState(states);
     final disabled = state == PixelKeyState.disabled;
     final pressed = state == PixelKeyState.pressed;
-    final band = effects.band;
+    final band = kind == _Kind.text ? effects.band : look.band(effects.band);
     final sink = kind == _Kind.text ? 0 : (pressed ? band : 0);
-    final PixelRamp ramp = switch (kind) {
+    final ramp = look.ramp(switch (kind) {
       _Kind.primary => destructive ? c.danger : c.fill,
       _ => c.key,
-    };
+    });
     final ink = disabled
         ? c.textFaint
-        : switch (kind) {
+        : look.words(switch (kind) {
             _Kind.text => destructive ? c.dangerText : c.linkText,
             _Kind.key when destructive => c.dangerText,
             _ => ramp.onFace,
-          };
+          });
+    final glyphInk = disabled ? ink : look.glyph(ink);
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: 7, top: 3, right: 7, bottom: 3);
     final u = grid.unit;
     final glyph = icon;
     final content = Row(
@@ -189,40 +214,55 @@ class _ButtonFace extends StatelessWidget {
       children: [
         if (glyph != null) ...[
           IconTheme.merge(
-            data: IconThemeData(color: ink),
+            data: IconThemeData(color: glyphInk),
             child: glyph,
           ),
           const PixelGapX(3),
         ],
         Flexible(
-          child: pixelLabel(child, style: theme.textTheme.label, color: ink),
+          child: pixelLabel(
+            child,
+            style: look.text(theme.textTheme.label),
+            color: ink,
+          ),
         ),
       ],
     );
     return PixelFocusMark(
       shown: states.contains(WidgetState.focused),
       child: PixelPaint(
-        minSize: (24, 0),
+        minSize: look.artMinimumSize(grid) ?? (24, 0),
         painter: (canvas) {
+          final corner = look.cornerSteps(
+            PixelCorners.medium,
+            height: canvas.height - band,
+          );
           if (kind == _Kind.text) {
             if (state == PixelKeyState.hover || pressed) {
               final s = PixelShape.box(
                 canvas.width,
                 canvas.height - band,
-                PixelCorners.medium,
+                corner,
               );
-              canvas.ditherShape(s, c.key.shade, pressed ? 8 : 4);
+              canvas.ditherShape(s, ramp.shade, pressed ? 8 : 4);
             }
             return;
           }
-          canvas.key(ramp, colors: c, effects: effects, state: state);
+          canvas.key(
+            ramp,
+            colors: c,
+            effects: effects,
+            state: state,
+            corner: corner,
+            front: band,
+          );
         },
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            7 * u,
-            (3 + sink) * u,
-            7 * u,
-            (3 + band - sink) * u,
+          padding: EdgeInsets.fromLTRB(
+            room.left * u,
+            (room.top + sink) * u,
+            room.right * u,
+            (room.bottom + band - sink) * u,
           ),
           child: content,
         ),

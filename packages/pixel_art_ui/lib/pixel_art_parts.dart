@@ -6,6 +6,8 @@
 /// ```
 library;
 
+export 'package:ui_core/ui_core.dart';
+
 export 'src/grid/canvas.dart';
 export 'src/grid/device_box.dart' show PixelDeviceBox, PixelText;
 export 'src/grid/grid.dart';
