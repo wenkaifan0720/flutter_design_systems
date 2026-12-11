@@ -1,5 +1,6 @@
 // A day and a time at 200% text, in the look's own fonts: where both do not
-// fit, the time moves under the day.
+// fit, the time moves under the day, and a day wider than the field breaks
+// after a separator.
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -34,9 +35,7 @@ void main() {
   testWidgets('200% text: the time moves under the day, no overflow', (
     tester,
   ) async {
-    for (final width in const <double>[440.0, 360.0, 320.0]) {
-      // Narrower than 320 at 200% the day alone (its figures in one
-      // row in ui_core's RawDateTimeField) outgrows the field.
+    for (final width in const <double>[440.0, 280.0]) {
       await tester.pumpWidget(
         host(
           SketchDateTimePicker(

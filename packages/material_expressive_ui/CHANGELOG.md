@@ -52,7 +52,8 @@
   frame), the figure the keys are on in `primaryContainer`; the calendar button docks the month and the time under the
   field. Each figure is a stop the arrows step and digits type; OK sets the day and the time at once, Cancel or Escape
   leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`. Where the day and the
-  time do not fit on one line (large text, a narrow phone), the time goes under the day.
+  time do not fit on one line (large text, a narrow phone), the time goes under the day, and a day wider than the
+  field breaks after a separator.
 - New `ExpressiveTour` and `ExpressiveTourStep`: a short look round a screen, one part at a time. The page dims but
   for the part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last
   step) and Skip; it goes above a part at the foot of the screen. The card is Material 3's popover surface, Next a

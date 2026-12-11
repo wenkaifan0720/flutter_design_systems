@@ -58,7 +58,7 @@
   time in a sheet, where Done sets both. Each figure is a stop the arrows step and digits type; Done sets the day and
   the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and
   `RawDateTimePicker`. Where the day and the time do not fit on one line (large text, a narrow phone), the time goes
-  under the day.
+  under the day, and a day wider than the field breaks after a separator.
 - New `LedgerTour` and `LedgerTourStep`: a short look round a screen, one part at a time. The page dims but for the
   part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step)
   and Skip; it goes above a part at the foot of the screen. The card is a slip of the ledger's paper, Next the filled

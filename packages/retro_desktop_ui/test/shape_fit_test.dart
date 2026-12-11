@@ -274,14 +274,6 @@ void main() {
               var faces = 0;
               final failures = <String>[];
               for (final specimen in shapeSpecimens.entries) {
-                // A typed day (MM/DD/YYYY and its calendar button) is one run
-                // that never breaks: wider than 120 at any density, as any
-                // date field is. It is held from 240 up here, and
-                // date_time_wrap_test lays it out at 280 at 200% text.
-                if (width < 240 &&
-                    specimen.key == 'kitSpecimenDateTimePicker') {
-                  continue;
-                }
                 await tester.pumpWidget(
                   WidgetsApp(
                     color: const Color(0xFF000000),
