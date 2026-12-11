@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -126,13 +125,7 @@ class PixelButton extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel,
       statesController: statesController,
-      mouseCursor: WidgetStateMouseCursor.resolveWith(
-        (states) => PixelStyleOf(layers, states).cursor(
-          states.contains(WidgetState.disabled)
-              ? SystemMouseCursors.basic
-              : SystemMouseCursors.click,
-        ),
-      ),
+      mouseCursor: pixelPressCursor(layers),
       builder: (context, states, _) => _ButtonFace(
         kind: _kind,
         states: states,
@@ -291,6 +284,7 @@ class PixelIconButton extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.statesController,
+    this.style,
   });
 
   /// The glyph: usually a [PixelIcon].
@@ -317,10 +311,21 @@ class PixelIconButton extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.iconButtonStyle], for each state: the
+  /// key (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the glyph
+  /// (`iconColor`, `foregroundColor`), the outline (`sideColor`), the
+  /// corners (`corners`), the front band (`depth`) and the cursor
+  /// (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `corners`, `depth`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
+    final layers = [style, theme.iconButtonStyle];
     return RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
@@ -328,15 +333,13 @@ class PixelIconButton extends StatelessWidget {
       semanticLabel: semanticLabel,
       selected: isSelected ?? false,
       statesController: statesController,
-      mouseCursor: WidgetStateMouseCursor.resolveWith(
-        (states) => states.contains(WidgetState.disabled)
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.click,
-      ),
+      mouseCursor: pixelPressCursor(layers),
       builder: (context, states, _) {
         final selected = isSelected ?? false;
         final state = pixelKeyState(states, latched: selected);
-        final band = theme.effects.band;
+        final look = PixelStyleOf(layers, states);
+        final ramp = look.ramp(c.key);
+        final band = look.band(theme.effects.band);
         final sink = switch (state) {
           PixelKeyState.pressed => band,
           PixelKeyState.latched => band ~/ 2,
@@ -344,7 +347,7 @@ class PixelIconButton extends StatelessWidget {
         };
         final ink = state == PixelKeyState.disabled
             ? c.textFaint
-            : (selected ? c.fill.shade : c.text);
+            : look.glyph(selected ? c.fill.shade : c.text);
         const face = 18;
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
@@ -353,11 +356,12 @@ class PixelIconButton extends StatelessWidget {
             painter: (canvas) {
               if (flat && state == PixelKeyState.rest) return;
               canvas.key(
-                c.key,
+                ramp,
                 colors: c,
                 effects: theme.effects,
-                corner: PixelCorners.small,
+                corner: look.cornerSteps(PixelCorners.small, height: face),
                 state: state,
+                front: band,
               );
             },
             child: Padding(

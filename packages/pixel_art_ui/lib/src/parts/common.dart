@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 
 /// A key's state from a part's widget states.
 PixelKeyState pixelKeyState(Set<WidgetState> states, {bool latched = false}) {
@@ -14,6 +15,29 @@ PixelKeyState pixelKeyState(Set<WidgetState> states, {bool latched = false}) {
   if (states.contains(WidgetState.hovered)) return PixelKeyState.hover;
   return PixelKeyState.rest;
 }
+
+/// A pressable part's cursor: the click hand, the arrow when off, unless a
+/// layer of [layers] gives its own for the states.
+MouseCursor pixelPressCursor(List<PixelStyle?> layers) =>
+    WidgetStateMouseCursor.resolveWith(
+      (states) => PixelStyleOf(layers, states).cursor(
+        states.contains(WidgetState.disabled)
+            ? SystemMouseCursors.basic
+            : SystemMouseCursors.click,
+      ),
+    );
+
+/// [steps] (start, top, end, bottom, in art pixels) as left, top, right and
+/// bottom for [direction].
+PixelInsets pixelInsetsFor(
+  TextDirection direction,
+  int start,
+  int top,
+  int end,
+  int bottom,
+) => direction == TextDirection.rtl
+    ? (left: end, top: top, right: start, bottom: bottom)
+    : (left: start, top: top, right: end, bottom: bottom);
 
 /// A part's words: [child] set in [style] and [color] in device pixels, on
 /// one line unless [maxLines] says otherwise.

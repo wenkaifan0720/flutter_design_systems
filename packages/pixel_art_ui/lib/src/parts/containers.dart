@@ -11,14 +11,10 @@ import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../theme/colors.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
-
-MouseCursor _click(Set<WidgetState> states) =>
-    states.contains(WidgetState.disabled)
-    ? SystemMouseCursors.basic
-    : SystemMouseCursors.click;
 
 /// A card: a window with a stepped frame, its light falling from the top, on
 /// a drop. With [onTap] it is pressable: a hover lifts its face a step, a
@@ -40,6 +36,7 @@ class PixelCard extends StatelessWidget {
     this.padding = 6,
     this.semanticLabel,
     this.statesController,
+    this.style,
   });
 
   /// The content.
@@ -60,26 +57,48 @@ class PixelCard extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.cardStyle], for each state: the face
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the frame
+  /// (`sideColor`), the corners (`corners`), the room inside (`padding`,
+  /// over [padding]), the drop under it (`depth`) and the cursor
+  /// (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `sideColor`, `corners`, `padding`,
+  /// `depth`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
   Widget _face(BuildContext context, Set<WidgetState> states) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
-    final u = PixelGrid.of(context).unit;
-    final drop = theme.effects.light ? 2 : 0;
+    final grid = PixelGrid.of(context);
+    final u = grid.unit;
+    final look = PixelStyleOf([style, theme.cardStyle], states);
+    final ramp = look.ramp(c.surface);
+    final drop = look.band(theme.effects.light ? 2 : 0);
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: padding, top: padding, right: padding, bottom: padding);
     final state = pixelKeyState(states);
     final sink = state == PixelKeyState.pressed ? drop : 0;
     final disabled = state == PixelKeyState.disabled;
     return PixelPaint(
       painter: (canvas) {
+        final corner = look.cornerSteps(
+          PixelCorners.large,
+          height: canvas.height - drop,
+        );
         if (disabled) {
           canvas
             ..window(
               colors: c,
               effects: theme.effects,
+              ramp: ramp,
+              corner: corner,
               raised: false,
               edge: c.textFaint,
             )
             ..ditherShape(
-              PixelShape.box(canvas.width, canvas.height, PixelCorners.large),
+              PixelShape.box(canvas.width, canvas.height, corner),
               c.background,
               8,
             );
@@ -88,8 +107,11 @@ class PixelCard extends StatelessWidget {
         canvas.window(
           colors: c,
           effects: theme.effects,
+          ramp: ramp,
+          corner: corner,
+          raised: drop > 0,
           state: state == PixelKeyState.latched ? PixelKeyState.rest : state,
-          edge: selected ? c.linkText : null,
+          edge: selected ? c.linkText : look.sideColor,
           double: selected,
         );
         if (selected) {
@@ -103,10 +125,10 @@ class PixelCard extends StatelessWidget {
       },
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          padding * u,
-          (padding + sink) * u,
-          padding * u,
-          (padding + drop - sink) * u,
+          room.left * u,
+          (room.top + sink) * u,
+          room.right * u,
+          (room.bottom + drop - sink) * u,
         ),
         child: child,
       ),
@@ -124,7 +146,7 @@ class PixelCard extends StatelessWidget {
       selected: selected,
       semanticLabel: semanticLabel,
       statesController: statesController,
-      mouseCursor: const WidgetStateMouseCursor.resolveWith(_click),
+      mouseCursor: pixelPressCursor([style, PixelTheme.of(context).cardStyle]),
       builder: (context, states, _) => PixelFocusMark(
         shown: states.contains(WidgetState.focused),
         child: _face(context, states),
@@ -162,6 +184,7 @@ class PixelListTile extends StatelessWidget {
     this.selected = false,
     this.enabled = true,
     this.statesController,
+    this.style,
   });
 
   /// Its main words.
@@ -188,29 +211,48 @@ class PixelListTile extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.listTileStyle], for each state (chosen
+  /// is `WidgetState.selected`): the face when chosen (`backgroundColor`,
+  /// or a whole `PixelStyleSlots.ramp`), the title and the words under it
+  /// (`foregroundColor`, `iconColor`), the corners (`corners`), the room
+  /// inside (`padding`, 3 art pixels a side of its own), the least size
+  /// (`minimumSize`) and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `corners`, `padding`, `minimumSize`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
   Widget _face(BuildContext context, Set<WidgetState> states) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
-    final u = PixelGrid.of(context).unit;
+    final grid = PixelGrid.of(context);
+    final u = grid.unit;
+    final look = PixelStyleOf([style, theme.listTileStyle], states);
     final disabled = states.contains(WidgetState.disabled);
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
-    final ink = disabled ? c.textFaint : (selected ? c.fill.onFace : c.text);
+    final fill = look.ramp(c.fill);
+    final ink = disabled
+        ? c.textFaint
+        : look.words(selected ? fill.onFace : c.text);
     final sub = disabled
         ? c.textFaint
-        : (selected ? c.fill.onFace : c.textMuted);
+        : look.glyph(selected ? fill.onFace : c.textMuted);
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: 3, top: 3, right: 3, bottom: 3);
     final lead = leading;
     final end = trailing;
     return PixelPaint(
-      minSize: (0, 20),
+      minSize: look.artMinimumSize(grid) ?? (0, 20),
       painter: (canvas) {
         final s = PixelShape.box(
           canvas.width,
           canvas.height,
-          PixelCorners.small,
+          look.cornerSteps(PixelCorners.small, height: canvas.height),
         );
         if (selected) {
-          final r = c.fill;
+          final r = fill;
           canvas.shape(s, pressed ? r.shade : r.face);
           if (theme.effects.bevels) {
             final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
@@ -230,7 +272,12 @@ class PixelListTile extends StatelessWidget {
         }
       },
       child: Padding(
-        padding: EdgeInsets.all(3 * u),
+        padding: EdgeInsets.fromLTRB(
+          room.left * u,
+          room.top * u,
+          room.right * u,
+          room.bottom * u,
+        ),
         child: IconTheme.merge(
           data: IconThemeData(color: sub),
           child: Row(
@@ -284,7 +331,10 @@ class PixelListTile extends StatelessWidget {
       onPressed: enabled ? tap : null,
       selected: selected,
       statesController: statesController,
-      mouseCursor: const WidgetStateMouseCursor.resolveWith(_click),
+      mouseCursor: pixelPressCursor([
+        style,
+        PixelTheme.of(context).listTileStyle,
+      ]),
       builder: (context, states, _) => PixelFocusMark(
         shown: states.contains(WidgetState.focused),
         gap: -2,
@@ -321,6 +371,7 @@ class PixelAvatar extends StatelessWidget {
     this.size = 20,
     this.tone = 0,
     this.semanticLabel,
+    this.style,
   }) : assert(initials != null || child != null);
 
   /// One or two letters.
@@ -338,14 +389,24 @@ class PixelAvatar extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Overrides, over [PixelThemeData.avatarStyle]: the disc
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`, over [tone]),
+  /// its rim (`sideColor`) and the initials (`foregroundColor`,
+  /// `textStyle`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `textStyle` and `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final ramps = <PixelRamp>[c.fill, c.info, c.success, c.warning, c.danger];
-    final r = ramps[tone % ramps.length];
-    final style = theme.textTheme.label.copyWith(color: r.onFace);
+    final look = PixelStyleOf([this.style, theme.avatarStyle], const {});
+    final r = look.ramp(ramps[tone % ramps.length]);
+    final style = look.text(theme.textTheme.label).copyWith(color: r.onFace);
     var letters = initials ?? '';
     var n = size;
     if (letters.isNotEmpty) {
@@ -443,18 +504,27 @@ class _Disc extends CustomClipper<Path> {
 /// {@category Containers}
 class PixelDivider extends StatelessWidget {
   /// A rule [indent] pixels in.
-  const PixelDivider({super.key, this.indent = 0});
+  const PixelDivider({super.key, this.indent = 0, this.style});
 
   /// Art pixels in from the start.
   final int indent;
 
+  /// Overrides, over [PixelThemeData.dividerStyle]: the dots' colour
+  /// (`sideColor`).
+  ///
+  /// Reads only `sideColor`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
-    final c = PixelTheme.of(context).colors;
+    final theme = PixelTheme.of(context);
+    final ink = PixelStyleOf([
+      style,
+      theme.dividerStyle,
+    ], const {}).outline(theme.colors.textFaint);
     return PixelPaint(
       minSize: (0, 1),
-      painter: (canvas) =>
-          canvas.dots(indent, 0, canvas.width - indent, c.textFaint),
+      painter: (canvas) => canvas.dots(indent, 0, canvas.width - indent, ink),
     );
   }
 }
