@@ -1,3 +1,13 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "TermScatterChart",
+  "parameters": {
+    "series": "The series (RawChartSeries), each a list of RawChartPoint(x, y).",
+    "semanticLabel": "What a screen reader calls the chart.",
+    "formatX": "Writes an x value (\"4 y\").",
+    "formatY": "Writes a y value; or valueFormat.",
+    "valueFormat": "Writes the y values with their unit (\" kg\").",
+    "height": "The chart's height.",
+    "onShowTable": "Adds \"Show data table\" for a screen reader.",
+    "interaction": "What a tap or a drag does; hoverOnly lets a tap reach a card that holds it."
+  }
 }

@@ -1,3 +1,11 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "LedgerGauge",
+  "parameters": {
+    "ratio": "The share of the budget used; past 1 it runs on in vermilion.",
+    "budgetAt": "Where the budget stands along the gauge.",
+    "startLabel": "Under its start (\"0 GB\").",
+    "endLabel": "Under its end (\"100 GB\").",
+    "budgetLabel": "Under the budget's tick.",
+    "semanticLabel": "Its name for a screen reader, heard with the share used."
+  }
 }

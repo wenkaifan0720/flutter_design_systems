@@ -1,3 +1,15 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "ExpressiveStat",
+  "parameters": {
+    "label": "What the figure is, as a widget.",
+    "value": "The figure, as a number.",
+    "format": "Writes the figure (\"$12,400\"); null, the number in the reader's digits.",
+    "unit": "A unit set smaller after the figure (\" h\").",
+    "change": "How much it moved, without a sign (\"12%\").",
+    "trend": "Which way it moved: up, down or flat.",
+    "increaseIsPositive": "Whether a rise is good; false where lower is better (refunds, errors).",
+    "supporting": "What it is measured against (\"vs last month\").",
+    "footnote": "A line under it (\"Updated 5 min ago\").",
+    "history": "Earlier values, drawn as a sparkline and heard as historySummary."
+  }
 }

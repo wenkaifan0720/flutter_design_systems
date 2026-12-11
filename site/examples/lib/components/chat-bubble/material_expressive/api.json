@@ -1,3 +1,12 @@
 {
-  "gap": "Placeholder: W15 draws this part in this look (looks 5.2.0)."
+  "widget": "ExpressiveMessageBubble",
+  "parameters": {
+    "text": "The message, as a widget; semanticText is what a screen reader hears.",
+    "side": "Incoming (at the start) or outgoing (at the end).",
+    "position": "Its place in a run from one sender: single, first, middle or last.",
+    "author": "The sender's name, over the first incoming message of a run.",
+    "time": "When it was sent, under the last of a run.",
+    "status": "What became of an outgoing message: sending, sent, read or failed.",
+    "onRetry": "Adds Try again to a message that was not sent."
+  }
 }
