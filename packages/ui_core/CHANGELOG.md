@@ -1,3 +1,49 @@
+## 3.5.0-dev.11
+
+### Added
+
+- `RawAdaptiveShell.extendBody` (both constructors): the body runs under the navigation (the bar, the header, the rail or
+  the sidebar) instead of beside it, for navigation that floats over the page, as Material's `Scaffold.extendBody` and
+  `extendBodyBehindAppBar` do. The body takes the whole shell and its `MediaQuery` padding on the navigation's side
+  is the navigation's extent (the bar's height as much as shows while it springs away, the header's height, the rail's
+  width on the reading start) or the safe inset when that is more, so a list scrolls its ends clear of the navigation.
+  The body keeps its state as the option changes; a screen reader meets the navigation and the body in the same order.
+  Defaults to false.
+
+## 3.5.0-dev.10
+
+### Fixed
+
+- `RawDateTimeField` gave its day an unbounded width, so a day wider than the field (200% text at 280–390 wide) kept
+  to one line and overflowed. The day now takes what the line leaves and breaks after one of its separators as a
+  `RawDateField` does ("12 /", "14 /", "2026"), in reading and focus order, right to left too.
+
+## 3.5.0-dev.9
+
+### Added
+
+- `RawChart.direction`: `Axis.vertical` runs x down the chart, top to bottom, and the values across from the reading
+  start (bars as rows; mirrored right to left). Picking goes by the pointer's height, a vertical drag scrubs, Up and Down
+  step the points (Home and End to the ends), Left and Right move to the series greater and less, and the readout and
+  what a screen reader hears are as across. `RawChartDetails.direction` tells a builder; `positionOf` and the scales
+  follow it. `Axis.horizontal` stays the default.
+- `RawChartInteraction.tapOnly`: a tap picks and holds; a drag goes on to what holds the chart (a list that scrolls
+  past a chart of rows, a page that swipes).
+- `RawContextMenu.mergeSemantics`: the region and its child are heard as one node, the child's words with the menu's
+  "Show menu" and long press (a message, a file's tile). `RawContextMenu.regionLabel` names the region for a child of
+  several controls. Without either, a child with its own node (a chat bubble) left "Show menu" on an unnamed node.
+- `RawDateTimeField.runSpacing`: the room between the day and the time when the time has moved under it.
+
+### Fixed
+
+- `RawDateTimeField` overflowed where the day and the time did not fit side by side (a narrow screen, 200% text); the
+  time now moves under the day.
+- `RawCapCenter` (and so `RawLabel`) reported its child's baseline where the label was laid out, not where it is drawn
+  (moved to centre its capitals), so in a `Row` aligned by `CrossAxisAlignment.baseline` a cap-centred label sat off its
+  neighbours by the move (18 px for a 14 px label in a 48 px box), and a cap-centred figure in `RawStatValue(fit: true)`
+  by the move's unshrunk part. Its baseline and dry baseline are now the label's as drawn. 3.4.0 has the same fault, as
+  has every release since 2.0.0.
+
 ## 3.5.0-dev.8
 
 ### Added

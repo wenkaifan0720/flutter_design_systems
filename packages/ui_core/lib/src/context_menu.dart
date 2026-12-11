@@ -44,6 +44,11 @@ import 'open_request.dart';
 /// - A context menu inside another's region opens alone: the innermost
 ///   wins.
 ///
+/// The region is a node of its own, holding "Show menu"; name it with
+/// [regionLabel], or, around one thing (a message, a file's tile), give
+/// [mergeSemantics] so the child's node is the region's and carries the
+/// menu's actions.
+///
 /// Escape, a tap outside it or Android's back closes it, and the focus goes
 /// back to where it was. A command closes it, then runs.
 /// [onOpenChangeRequested] is asked first with what asked.
@@ -72,6 +77,8 @@ class RawContextMenu extends StatefulWidget {
     this.onOpenChanged,
     this.onOpenChangeRequested,
     this.semanticLabel,
+    this.regionLabel,
+    this.mergeSemantics = false,
     this.highlightFollowsPointer = true,
     this.enableFeedback = true,
     this.useRootOverlay = false,
@@ -126,6 +133,19 @@ class RawContextMenu extends StatefulWidget {
 
   /// What a screen reader calls the menu; null: none.
   final String? semanticLabel;
+
+  /// What a screen reader calls the region, the node holding "Show menu"
+  /// ("Files"), for a [child] of several parts, each heard inside it; null:
+  /// the words of the parts that merge into it. Not used with
+  /// [mergeSemantics].
+  final String? regionLabel;
+
+  /// Whether the region and everything in [child] are heard as one node:
+  /// the child's words and actions with the menu's "Show menu" and long
+  /// press. For a child that is one thing (a message, a file's tile, a
+  /// picture); a child of several controls keeps them apart without it.
+  /// False by default.
+  final bool mergeSemantics;
 
   /// Whether a pointer over a row moves keyboard focus there; true by default,
   /// as [RawMenuBar.highlightFollowsPointer].
@@ -215,6 +235,15 @@ class RawContextMenu extends StatefulWidget {
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'mergeSemantics',
+          value: mergeSemantics,
+          ifTrue: 'one node with its child',
+          defaultValue: false,
+        ),
+      )
       ..add(
         FlagProperty(
           'highlightFollowsPointer',
@@ -419,8 +448,10 @@ class _RawContextMenuState extends State<RawContextMenu> {
       child: region,
     );
     final words = RawWidgetsLocalizations.of(context);
-    return Semantics(
+    final merge = widget.mergeSemantics;
+    region = Semantics(
       container: true,
+      label: merge ? null : widget.regionLabel,
       onLongPress: enabled ? _fromReader : null,
       onLongPressHint: enabled ? words.showMenuTooltip : null,
       customSemanticsActions: enabled
@@ -428,6 +459,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
           : null,
       child: region,
     );
+    return merge ? MergeSemantics(child: region) : region;
   }
 
   @override
