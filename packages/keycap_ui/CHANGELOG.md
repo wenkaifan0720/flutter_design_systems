@@ -1,3 +1,75 @@
+## 5.2.0
+
+- New `KeycapAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
+  Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `KeycapDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader hears
+  its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `KeycapFieldset` and `KeycapCheckboxGroup<T>`: controls that answer one question share one legend, one note and
+  one error, and a screen reader hears the legend as the group's name and the group invalid while it has an error.
+  With `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are
+  checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- `KeycapToolbar` is one Tab stop, built on ui_core's `RawToolbar`: Tab lands on the control used last and the next
+  Tab leaves, Left and Right (mirrored right to left) move between the controls, Home and End go to the ends. Before,
+  Tab stopped on every control.
+- `KeycapToolbar` takes `overflowBuilder`, which folds the keys that do not fit into a More key. Without it, a narrow
+  toolbar's row of keys scrolls sideways instead of overflowing.
+- New `KeycapStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
+  (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
+  sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
+  change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
+- `KeycapStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
+- New `KeycapMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
+- New `KeycapGauge`: a reading on an arc of small keys, lit in the reading's cap up to the reading, the figure in the
+  middle. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do, and `valueFormat` writes the
+  reading and the scale's ends with their unit (else a whole percentage of the scale). A screen reader hears one node:
+  `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
+- New `KeycapHeatmap`: a grid of values as small keys in the chart's well, moulded in four steps from the well to the
+  accent; the picked cell lit from under by the backlight. A mouse shows the cell under it, a tap holds one, a finger
+  scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with
+  Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the
+  data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell.
+  Built on ui_core's `RawHeatmap`.
+- New `KeycapScatterChart`: points against two scales in the chart's well, a key per point; the picked one lit from
+  under by the backlight. Each series has its own mark as well as its own ink. A mouse shows the nearest point, a tap
+  holds one, a finger scrubs; it is one Tab stop, Left and Right step through a series' points and Up and Down move
+  between series. A screen reader hears `semanticLabel` and a sentence about the data, or the picked point, and Show
+  data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
+  a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
+  `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
+- Needs ui_core ^3.5.0.
+- New `KeycapRulerPicker`: a value picked on a ruler in the chart's well, ticks in the legend ink, the value over the
+  scale and a slim key in the accent's cap over the middle. A drag moves the scale and a fling coasts onto a step. It is
+  one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go
+  to the ends, and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `KeycapDialPicker`: a value picked round a ring of small keys, as `KeycapGauge` reads one, the keys lit in the
+  accent's cap up to the value and a round key at the value. A press or a drag points it at the pointer; the arrows,
+  Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's `RawDialPicker`.
+- Keyboard focus on a heatmap, scatter chart, ruler picker or dial picker is Keycap's backlight: light spills from
+  under the well's foot, and the ruler's key or the dial's round key is lit in it, with no line round the well. A
+  heatmap's picked cell is lit from under in the gap round it, with no ring.
+- New `KeycapDateTimePicker`: a day and a time typed in one well, a small calendar key at its end that lays the month
+  and the time over the keyboard (in a sheet on a phone). Each figure is a stop the arrows step and digits type; OK
+  sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's
+  `RawDateTimeField` and `RawDateTimePicker`. Where the day and the time do not fit on one line (large text, a narrow
+  phone), the time goes under the day, and a day wider than the field breaks after a separator.
+- New `KeycapTour` and `KeycapTourStep`: a short look round a screen, one part at a time. The page dims but for the
+  part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step)
+  and Skip; it goes above a part at the foot of the screen. The card is a keycap panel, its buttons keys (Next the
+  accent key). Next takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was when
+  the tour ends; a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3") and
+  nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is
+  exported with the parts.
+- `KeycapContextMenu` takes `mergeSemantics`: what it holds and its Show menu are heard as one node, for a child that
+  is one thing (a message, a file's tile); a `KeycapMessageBubble` in one reads as one sentence with Show menu as its
+  action. `regionLabel` names the region a child of several parts stands in.
+
 ## 5.1.0
 
 - By night an open list's highlighted row (a menu, a select, a combobox, an action sheet, the command palette) stands

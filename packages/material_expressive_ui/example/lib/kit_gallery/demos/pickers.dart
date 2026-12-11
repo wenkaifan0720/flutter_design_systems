@@ -10,6 +10,7 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
 import '../kit_format.dart';
+import 'values.dart';
 
 /// The pickers group's demo, in [brightness].
 Widget kitPickersDemo(Brightness brightness) => kitScreen(
@@ -19,6 +20,7 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
     _Dialogs(),
     _Calendar(),
     _Typed(),
+    KitDateTimeSection(),
     _Range(),
     _Docked(),
     _DialogSurface(),
@@ -32,6 +34,7 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
   sections: const <Widget>[
     _Calendar(),
     _Typed(),
+    KitDateTimeSection(),
     _Range(),
     _Docked(),
     _Dialogs(),

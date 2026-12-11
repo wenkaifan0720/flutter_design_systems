@@ -11,6 +11,10 @@ Widget kitDisclosureDemo(Brightness brightness) => kitScreen(
   title: 'Disclosure & divider',
   sections: [
     kitSection('Accordion', children: [kitSpecimenDisclosureFaq()]),
+    kitSection(
+      'Accordion · one open at a time',
+      children: [kitSpecimenAccordionOneOpen()],
+    ),
     kitSection('With a glyph and a line', children: [_disclosureSettings()]),
     kitSection(
       'Divider',
@@ -73,6 +77,36 @@ Widget kitSpecimenDisclosureFaq() => Builder(
         MinimalDisclosure(
           title: Text('Can I export my history?'),
           child: answer('Yes, as a CSV file from Settings, at any time.'),
+        ),
+      ],
+    );
+  },
+);
+
+/// Plans, one open at a time: opening one closes the one before; arrows,
+/// Home and End move between the titles.
+Widget kitSpecimenAccordionOneOpen() => Builder(
+  builder: (context) {
+    final t = context.minimalTheme;
+    Widget answer(String s) => Text(s, style: t.bodySmall.c(t.mutedForeground));
+    return MinimalAccordion<String>(
+      multiple: false,
+      initiallyExpanded: const {'Delivery'},
+      children: [
+        MinimalDisclosure(
+          value: 'Delivery',
+          title: Text('Delivery times'),
+          child: answer('Orders placed before 2 pm leave the same day.'),
+        ),
+        MinimalDisclosure(
+          value: 'Returns',
+          title: Text('Returns'),
+          child: answer('Send it back within 30 days, at no cost.'),
+        ),
+        MinimalDisclosure(
+          value: 'Payment',
+          title: Text('Payment'),
+          child: answer('Cards, bank transfer and gift codes.'),
         ),
       ],
     );

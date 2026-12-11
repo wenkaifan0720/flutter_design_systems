@@ -181,15 +181,10 @@ void main() {
               reason: '$label in $preset ${brightness.name}',
             );
           }
-          // A figure reads its caption then its amount (and its note).
-          expect(
-            find.bySemanticsLabel(RegExp(r'^Spent\s+\$3,214\.09$')),
-            findsOneWidget,
-          );
-          expect(
-            find.bySemanticsLabel(RegExp(r'^Due\s+\$1,326\.44\s+Nov 12$')),
-            findsOneWidget,
-          );
+          // A figure is one stat: its caption as the name, its amount (and
+          // its note) as the value.
+          expect(_heard(t, 'Spent'), r'$3,214.09');
+          expect(_heard(t, 'Due'), r'$1,326.44, Nov 12');
         }
       }
       // Narrow and large: nothing overflows.
@@ -457,13 +452,10 @@ void main() {
           FrostedChromeMetrics.figureLineGap,
         );
         expect(_style(t, 'Due').color, th.textTheme.labelMedium.color);
-        expect(
-          find.bySemanticsLabel(RegExp(r'^In\s+\+\$6,825\.00$')),
-          findsOneWidget,
-        );
+        expect(_heard(t, 'In'), r'+$6,825.00');
         expect(_span(t, FrostedAmount, 1).style!.color, th.colorScheme.moneyIn);
         expect(find.text('13'), findsOneWidget);
-        expect(find.bySemanticsLabel(RegExp(r'^Visits\s+13$')), findsOneWidget);
+        expect(_heard(t, 'Visits'), '13');
         expect(find.bySemanticsLabel(RegExp(r'\$0\.00')), findsNothing);
       },
     );
@@ -1095,3 +1087,7 @@ Icon _drawnIcon(WidgetTester t, Finder glyph) {
     size: icon.size ?? theme.size,
   );
 }
+
+// What a screen reader hears after the stat called [name]: its value.
+String _heard(WidgetTester t, String name) =>
+    t.getSemantics(find.bySemanticsLabel(name)).getSemanticsData().value;

@@ -662,11 +662,12 @@ class _FaderPainter extends CustomPainter {
       !listEquals(old.shadows, shadows);
 }
 
-/// A rotary slider, a dial.
 /// A knob: a knurled rotary with a lit pointer, ticks round it on the metal.
-/// Drag up or right to turn it up; the arrows step it. With [divisions] it
-/// clicks into detents and settles into the nearest with a small give, as a
-/// stepped knob does.
+/// A press or a drag points it at the pointer, clockwise in either reading
+/// direction as on the hardware; the arrows step it, Page Up and Page Down a
+/// tenth, Home and End to its ends, and a screen reader hears a slider. With
+/// [divisions] it clicks into detents and settles into the nearest with a
+/// small give, as a stepped knob does.
 ///
 /// [value] stands between 0 and 1 over its 270° sweep. A null [onChanged]
 /// disables it.
@@ -732,30 +733,25 @@ class _StudioKnobState extends State<StudioKnob>
     upperBound: 2,
     value: widget.value,
   );
-  bool _focused = false;
-  // Focus shows as ui_core's parts show it: after a key, not after a click
-  // or a drag, and for a Tab after a mouse that came before any other input
-  // (a trackpad on an iPad), which leaves the detector's highlight stale.
-  late final RawFocusShown _focusShown = RawFocusShown((on) {
-    if (mounted) setState(() => _focused = on);
-  });
-  double _raw = 0;
-  bool _dragging = false;
-  // A finger or the pointer's button on the knob.
+  // A finger or the pointer's button on the knob: it follows the hand
+  // directly; a key's change settles into place.
   bool _held = false;
-  FocusNode? _ownFocus;
-  // The node the knob takes focus on when a pointer goes down on it.
-  FocusNode get _focus =>
-      widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'StudioKnob'));
 
   void _hold(bool on) {
-    if (_held != on) setState(() => _held = on);
+    if (_held == on) return;
+    setState(() => _held = on);
+    if (!on) _settle();
   }
 
   @override
   void didUpdateWidget(StudioKnob old) {
     super.didUpdateWidget(old);
-    if (!_dragging && widget.value != _shown.value) _settle();
+    if (widget.value == _shown.value) return;
+    if (_held) {
+      _shown.value = widget.value;
+    } else {
+      _settle();
+    }
   }
 
   void _settle() {
@@ -770,27 +766,9 @@ class _StudioKnobState extends State<StudioKnob>
     );
   }
 
-  double _snap(double v) {
-    final d = widget.divisions;
-    final c = v.clamp(0.0, 1.0);
-    return d == null ? c : (c * d).round() / d;
-  }
-
-  double get _step => 1 / (widget.divisions ?? 20);
-
-  void _set(double v) {
-    final next = _snap(v);
-    if (next != widget.value) widget.onChanged?.call(next);
-  }
-
-  String _say(double v) =>
-      widget.semanticFormatter?.call(v) ?? '${(v * 100).round()}%';
-
   @override
   void dispose() {
     _shown.dispose();
-    _focusShown.dispose();
-    _ownFocus?.dispose();
     super.dispose();
   }
 
@@ -798,108 +776,70 @@ class _StudioKnobState extends State<StudioKnob>
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final enabled = widget.onChanged != null;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final layered = RawStyleOf(
-      [widget.style, theme.components.knob],
-      {if (!enabled) WidgetState.disabled, if (_focused) WidgetState.focused},
-    );
-    final size = layered.heightOf(StudioKnob.size);
-    final next = _snap(widget.value + _step);
-    final prev = _snap(widget.value - _step);
-    return Semantics(
-      slider: true,
-      enabled: enabled,
-      label: widget.semanticLabel,
-      value: _say(widget.value),
-      increasedValue: enabled ? _say(next) : null,
-      decreasedValue: enabled ? _say(prev) : null,
-      onIncrease: enabled ? () => _set(next) : null,
-      onDecrease: enabled ? () => _set(prev) : null,
-      child: FocusableActionDetector(
-        enabled: enabled,
-        focusNode: _focus,
+    final onChanged = widget.onChanged;
+    final enabled = onChanged != null;
+    final divisions = widget.divisions;
+    // ui_core's dial picker turns it: a press or drag points it at the
+    // pointer's angle, the arrows step it, a screen reader hears a slider.
+    return Listener(
+      onPointerDown: enabled ? (_) => _hold(true) : null,
+      onPointerUp: (_) => _hold(false),
+      onPointerCancel: (_) => _hold(false),
+      child: RawDialPicker(
+        value: widget.value,
+        onChanged: onChanged == null
+            ? null
+            : (v) {
+                if (v != widget.value) onChanged(v);
+              },
+        min: 0,
+        max: 1,
+        // A stepped knob settles on its detents; a free one on hundredths.
+        step: divisions == null ? 0.01 : 1 / divisions,
+        pageStep: divisions == null ? 0.1 : null,
+        startAngle: _KnobPainter._start,
+        sweepAngle: _KnobPainter._sweep,
+        // A knob turns clockwise in either direction, as on the hardware.
+        matchTextDirection: false,
+        format: (v, _) =>
+            widget.semanticFormatter?.call(v) ?? '${(v * 100).round()}%',
+        semanticLabel: widget.semanticLabel,
+        focusNode: widget.focusNode,
         autofocus: widget.autofocus,
-        mouseCursor: enabled
-            ? SystemMouseCursors.resizeUpDown
-            : SystemMouseCursors.basic,
-        onFocusChange: _focusShown.onFocusChange,
-        shortcuts: _stepKeys(rtl, Axis.vertical),
-        actions: {
-          _StepIntent: CallbackAction<_StepIntent>(
-            onInvoke: (i) {
-              _set(i.toEnd ? (i.by < 0 ? 0 : 1) : widget.value + i.by * _step);
-              return null;
-            },
-          ),
-        },
-        child: ExcludeSemantics(
-          // A pointer down on the knob takes the keyboard's focus, as
-          // Material's slider does; the ring waits for a key.
-          child: Listener(
-            onPointerDown: enabled
-                ? (_) {
-                    _hold(true);
-                    _focus.requestFocus();
-                  }
-                : null,
-            onPointerUp: (_) => _hold(false),
-            onPointerCancel: (_) => _hold(false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onPanStart: enabled
-                  ? (_) {
-                      _dragging = true;
-                      _raw = widget.value;
-                    }
-                  : null,
-              onPanUpdate: enabled
-                  ? (d) {
-                      // Up and toward the end turn it up: 160 px turns it all
-                      // the way.
-                      final along =
-                          (rtl ? -d.delta.dx : d.delta.dx) - d.delta.dy;
-                      _raw = (_raw + along / 160).clamp(0.0, 1.0);
-                      _shown.value = _raw;
-                      _set(_raw);
-                    }
-                  : null,
-              onPanEnd: enabled
-                  ? (_) {
-                      _dragging = false;
-                      _settle();
-                    }
-                  : null,
-              child: SizedBox.square(
-                dimension: size + 12,
-                // Gripped, the cap's sheen dims under the hand and the
-                // pointer burns brighter; let go, both ease back.
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: _held ? 1 : 0),
-                  duration:
-                      MediaQuery.maybeDisableAnimationsOf(context) ?? false
-                      ? Duration.zero
-                      : const Duration(milliseconds: 120),
-                  builder: (context, grip, _) => AnimatedBuilder(
-                    animation: _shown,
-                    builder: (context, _) => CustomPaint(
-                      painter: _KnobPainter(
-                        t: _shown.value,
-                        grip: grip,
-                        light: StudioLight.of(context),
-                        lit: layered.backgroundColor ?? c.lightInDark,
-                        enabled: enabled,
-                        ticks: widget.divisions ?? 10,
-                        focus: _focused ? c.focusRing : null,
-                        form: theme.knob,
-                      ),
-                    ),
+        builder: (context, dial) {
+          final layered = RawStyleOf([
+            widget.style,
+            theme.components.knob,
+          ], dial.states);
+          final size = layered.heightOf(StudioKnob.size);
+          final focused = dial.states.contains(WidgetState.focused);
+          return SizedBox.square(
+            dimension: size + 12,
+            // Gripped, the cap's sheen dims under the hand and the pointer
+            // burns brighter; let go, both ease back.
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: _held ? 1 : 0),
+              duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false
+                  ? Duration.zero
+                  : const Duration(milliseconds: 120),
+              builder: (context, grip, _) => AnimatedBuilder(
+                animation: _shown,
+                builder: (context, _) => CustomPaint(
+                  painter: _KnobPainter(
+                    t: _shown.value,
+                    grip: grip,
+                    light: StudioLight.of(context),
+                    lit: layered.backgroundColor ?? c.lightInDark,
+                    enabled: enabled,
+                    ticks: divisions ?? 10,
+                    focus: focused ? c.focusRing : null,
+                    form: theme.knob,
                   ),
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

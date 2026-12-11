@@ -79,6 +79,8 @@ class _Cards extends StatelessWidget {
         const SizedBox(height: CarbonSpacing.spacing04),
         // Shelf's own figures, as its Overview shows them.
         Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
             Expanded(
               child: CarbonStat(
@@ -91,9 +93,35 @@ class _Cards extends StatelessWidget {
               child: CarbonStat(
                 value: Text('158'),
                 label: Text('Pages this week'),
+                change: '12%',
+                trend: RawStatTrend.up,
+                comparison: 'vs last week',
               ),
             ),
           ],
+        ),
+        const SizedBox(height: CarbonSpacing.spacing07),
+        const CarbonSectionHeader(Text('Messages')),
+        CarbonMessageBubble(
+          side: RawChatSide.incoming,
+          text: 'Have you started the new Le Guin?',
+          sender: 'Ana',
+          time: DateTime(2026, 12, 10, 17, 58),
+        ),
+        CarbonMessageBubble(
+          side: RawChatSide.outgoing,
+          text: 'Two chapters in.',
+          position: RawChatRunPosition.first,
+          time: DateTime(2026, 12, 10, 18, 2),
+          status: RawChatStatus.read,
+        ),
+        CarbonMessageBubble(
+          side: RawChatSide.outgoing,
+          text: 'Lending it to you after.',
+          position: RawChatRunPosition.last,
+          time: DateTime(2026, 12, 10, 18, 3),
+          status: RawChatStatus.failed,
+          onRetry: () {},
         ),
       ],
     );

@@ -1,0 +1,11 @@
+{
+  "widget": "ClayDateTimePicker",
+  "parameters": {
+    "value, onChanged": "The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null. The figures are typed in a well pressed into the clay; the ball at its end opens the month and a time well on one slab.",
+    "firstDate, lastDate": "The days it offers: November and December 2026. A day typed outside them puts the field in error.",
+    "labelText, helperText, errorText": "The field's label, its help, and what is wrong (here: no time chosen).",
+    "currentDate": "Today, marked in the calendar.",
+    "initialTime": "The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.",
+    "alwaysUse24HourFormat": "Whether the time is written in 24 hours; null: as the platform says."
+  }
+}

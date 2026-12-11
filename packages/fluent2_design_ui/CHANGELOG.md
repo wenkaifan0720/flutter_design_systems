@@ -1,3 +1,59 @@
+## 5.2.0
+
+- New `Fluent2Gauge`, `Fluent2Heatmap` and `Fluent2Scatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart`
+  (nearest picking), drawn as Fluent's gauge, heatmap and scatter charts. The gauge lays the brand's fill (with `low`,
+  `high`, `optimum`: success, warning, danger by zone) over a flat neutral track, the reading in figures of one width,
+  the scale's ends under the arc; one screen-reader node, no focus. The heatmap sets each value as a cell with 2 corners
+  in a step of the brand (pumpkin through pale to the brand when the scale runs either side of zero), an empty cell as
+  the neutral background in a fine stroke, a legend of five steps; the arrows move a cell at a time past empty ones, Home
+  and End to a row's ends (with Control the grid's), the picked cell is outlined in the foreground and read on Fluent's
+  card. The scatter sets each point as a marker in its series' data hue ringed in the surface, each series its own shape
+  so colour is not the only channel; the nearest point is picked, Up and Down go between series; its series are ui_core's
+  `RawChartSeries` (exported). Both take Fluent's focus ring after a key, `interaction` (`dragOnly` leaves a tap to a
+  card) and `onShowTable`.
+- - New `Fluent2Tour` and `Fluent2TourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time in Fluent's
+  teaching popover on the brand fill, beside each part it points at, lit in a hole in the dialog's smoke (no arrow:
+  the spotlight points). The dismiss at the title's end skips, Back and Next or Done stand at the end, and the step's
+  place at the start; Next takes the first focus. `Fluent2TeachingPopover` keeps its look.
+- New `Fluent2RulerPicker`, `Fluent2DialPicker` and `Fluent2DateTimePicker` on ui_core's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along an outline input's
+  frame under the brand's selection pill: hairline ticks in the neutral strokes, a figure in Caption 1 under each long
+  one, the value over it in Title 3 figures; a fling settles on a step. The dial is the slider bent into the gauge's
+  open arc, its thumb on the rail, the value in the middle in Title 2 figures and the scale's ends under the arc's. Both
+  take Fluent's focus ring after a key (the ruler round its frame, the dial round its thumb) and, in a field in error,
+  the danger red. The date-time picker types a day and a time in one input, its calendar button opening the date
+  picker's popover (a sheet on a phone) with the month, the time and Cancel and OK; a draft is committed once, and in a
+  `Fluent2FormField` the field's label and error are its own.
+- `Fluent2Accordion`'s headers move with Down and Up, round the ends, and Home and End, as Fluent's accordion
+  navigates; they are headings (new `headingLevel`), and an open panel is a region named by its header.
+- New `Fluent2CheckboxGroup<T>`: a box per option in a `Fluent2FormField`, the label over them and the validation line
+  under; `selectAllLabel` adds Fluent's parent checkbox, mixed while only some are checked, the options 24 in.
+  `direction: Axis.horizontal` lays them along a row. In error the group and each box are invalid.
+- `Fluent2Toolbar` is one Tab stop: the arrows move within (mirrored right to left), Home and End go to the ends, and
+  commands that don't fit fold into More, measured at their own size.
+- New `Fluent2Icons.textBold`, `textItalic`, `textUnderline` and `textClearFormatting`, each with its filled form.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- `Fluent2Stat` stands on ui_core 3.5.0's `RawStat` where its label and value are `Text`s: a screen reader hears one
+  node, the label as its name and the figure, the change (up or down, in words) and the caption as its value; it read
+  one label of all of them. With `onPressed` the card is a button that says the same. Its figure shrinks to fit with
+  its baseline, so tiles in a baseline row line up. A label or value of another widget reads as before.
+- New `Fluent2MessageBubble`: a message as Fluent's chat sets it, theirs on the first layer, yours on the brand's
+  second background, 4 round, `shadow2` in light; the sender over a run, the time and status (glyph and words) under
+  it; a message that failed is edged in the danger stroke, says so and offers Try again. One sentence to a screen
+  reader. On ui_core's `RawChatMessage`.
+- New `Fluent2ContextMenu`: `RawMenuEntry` rows on Fluent's menu surface, opened at the pointer on a long press, a
+  right click, Shift+F10 or the Menu key.
+- Columns round all four corners (radiusSmall, at most half the height); nought draws a 2 stub.
+- Fluent's focus indicator moves from round the chart to round the point, slice or bar the keys are on (the first
+  before an arrow).
+- `Fluent2BarChart` without `onHighlight` now picks: a pointer, a finger or the arrow keys pick a bar, drawn full as a
+  highlighted one. A screen reader hears the chart's name, then each bar and its value.
+- New `showTableToggle` and `labelHeader` on `Fluent2LineChart`, `Fluent2AreaChart`, `Fluent2BarChart` and
+  `Fluent2PieChart`: a "Show data table" accordion under the chart opens its values as a table drawn in the look's
+  table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the same
+  table whether or not the toggle is on.
+
 ## 5.1.0
 
 - New `invalid` on `Fluent2Checkbox`, `Fluent2RadioGroup` and `Fluent2DateRangePicker`, as the other parts have: the

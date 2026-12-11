@@ -226,8 +226,11 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
               crossAxisAlignment: CrossAxisAlignment.end,
               spacing: FrostedSpacing.s12,
               children: [
+                // As tall as the hex field beside it.
                 SizedBox.square(
-                  dimension: FrostedChromeMetrics.field,
+                  dimension: context.frostedTheme.controlHeights
+                      .atDensity(context.frostedTheme.density)
+                      .medium,
                   child: ListenableBuilder(
                     listenable: _colour,
                     builder: (context, _) => FrostedGlass(

@@ -59,6 +59,7 @@ Widget kitComposerDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    kitSection('A conversation', children: [kitSpecimenMessages()]),
     kitSection('Messages', children: [kitSpecimenComposer()]),
     kitSection('Messages, a draft', children: [kitSpecimenComposerDraft()]),
     kitSection(
@@ -112,3 +113,60 @@ Widget kitSpecimenComposerAssistant() => Fluent2Composer(
   ],
   onSend: (_) {},
 );
+
+/// A short thread, each message under its context menu; the last could not
+/// be sent.
+Widget kitSpecimenMessages() {
+  final thread = [
+    (
+      side: RawChatSide.incoming,
+      text: kitW('Is the launch deck final?'),
+      status: null as RawChatStatus?,
+    ),
+    (
+      side: RawChatSide.outgoing,
+      text: kitW('Yes, it is in Files.'),
+      status: RawChatStatus.read as RawChatStatus?,
+    ),
+    (
+      side: RawChatSide.outgoing,
+      text: kitW('I added the budget slide.'),
+      status: RawChatStatus.failed as RawChatStatus?,
+    ),
+  ];
+  final positions = RawChatMessage.runPositionsOf(
+    thread,
+    senderOf: (m) => m.side == RawChatSide.incoming ? 'Kai' : null,
+    timeOf: (m) => DateTime(2026, 12, 10, 18),
+  );
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, m) in thread.indexed)
+        // The menu's long press and "Show menu" sit on the message's own node.
+        MergeSemantics(
+          child: Fluent2ContextMenu(
+            entries: [
+              RawMenuEntry(label: kitW('Copy'), onPressed: () {}),
+              RawMenuEntry(label: kitW('Reply'), onPressed: () {}),
+              RawMenuEntry.divider(),
+              RawMenuEntry(
+                label: kitW('Delete'),
+                onPressed: () {},
+                isDestructiveAction: true,
+              ),
+            ],
+            child: Fluent2MessageBubble(
+              side: m.side,
+              text: m.text,
+              position: positions[i],
+              sender: m.side == RawChatSide.incoming ? kitW('Kai') : null,
+              time: DateTime(2026, 12, 10, 18, i),
+              status: m.status,
+              onRetry: m.status == RawChatStatus.failed ? () {} : null,
+            ),
+          ),
+        ),
+    ],
+  );
+}

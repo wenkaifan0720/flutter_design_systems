@@ -1,0 +1,12 @@
+{
+  "widget": "GlossDateTimePicker",
+  "parameters": {
+    "value, onChanged": "The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null.",
+    "firstDate, lastDate": "The days it offers: November and December 2026. A day typed outside them puts the field in error.",
+    "labelText, helperText, errorText": "The field's label, its help, and what is wrong (here: no time chosen).",
+    "currentDate": "Today, marked in the calendar.",
+    "initialTime": "The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.",
+    "alwaysUse24HourFormat": "Whether the time is written in 24 hours; null: as the platform says.",
+    "(look)": "The date picker's pressed well holds the day's and the time's figures, each typed in its place, the one the keys hold on a bead of jade gel; the pearl calendar bead at its end opens the month, the time in a well of its own, and Cancel and OK on a porcelain panel (a sheet on a phone)."
+  }
+}

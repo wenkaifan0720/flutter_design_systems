@@ -15,10 +15,12 @@ import '../format.dart';
 import '../glyphs.dart';
 import '../helpers/cap_label.dart';
 import '../helpers/controls.dart';
+import '../helpers/face.dart';
 import '../helpers/field.dart';
 import '../helpers/kit_paint.dart';
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
+import '../helpers/text_entry.dart';
 import '../helpers/today_mark.dart';
 import '../localizations.dart';
 import '../shapes.dart';
@@ -1364,6 +1366,436 @@ class _TimeColumnState extends State<_TimeColumn> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A day and a time typed in one box, as a text field stands beside it:
+/// the date's figures, then the clock's, each a stop the arrow keys step;
+/// the box's calendar button opens the month and the time in a popover
+/// (in a sheet on a phone's width), where OK sets both at once and Cancel
+/// or Escape leaves the value as it was. For a form of rows, or a choice
+/// made with the pointer alone, [MinimalDatePicker] stays the picker.
+///
+/// [onChanged] gets the moment once every figure is set, and null when one
+/// is cleared. [initialTime] is the clock the panel offers before one is set
+/// (null leaves it to be typed). Minimal prints the 24-hour clock unless
+/// [use24HourFormat] is false.
+///
+/// ```dart
+/// MinimalDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class MinimalDateTimePicker extends StatefulWidget {
+  /// A date-time box showing [value].
+  const MinimalDateTimePicker({
+    super.key,
+    required this.labelText,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.helperText,
+    this.errorText,
+    this.currentDate,
+    this.selectable,
+    this.use24HourFormat = true,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// What it sets, over the box.
+  final String labelText;
+
+  /// The moment; null while a figure is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null when a figure is cleared.
+  /// Null disables it.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The clock the panel offers while [value] is null; null leaves it to be
+  /// typed.
+  final RawTimeOfDay? initialTime;
+
+  /// Help under the box.
+  final String? helperText;
+
+  /// What is wrong, under the box in the destructive colour; its rim turns
+  /// destructive too.
+  final String? errorText;
+
+  /// The day the calendar marks as today; none when null.
+  final DateTime? currentDate;
+
+  /// Which days can be chosen, beside the bounds; null for all.
+  final bool Function(DateTime day)? selectable;
+
+  /// Whether it prints the 24-hour clock.
+  final bool use24HourFormat;
+
+  /// Whether it takes the focus as it first shows, on its first figure.
+  final bool autofocus;
+
+  /// The box's style, over `components.textField`, for its state
+  /// (`focused`, `error`, `disabled`): `fill`, `side`, `shape`,
+  /// `borderRadius` and `corners` the box, `padding` its space,
+  /// `minimumSize` its height, `textStyle` the figures and `iconColor` the
+  /// clock's glyph. The calendar and its buttons keep the look's own.
+  final MinimalStyle? style;
+
+  @override
+  State<MinimalDateTimePicker> createState() => _MinimalDateTimePickerState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText))
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime)>.has(
+          'selectable',
+          selectable,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'use24HourFormat',
+          value: use24HourFormat,
+          ifFalse: 'use24HourFormat: false',
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
+  final _box = GlobalKey();
+  bool _open = false;
+
+  // The figures in a text field's box: its height, rim and corners, the
+  // focus edge over the rim; the figure the keys are on marked as selected
+  // text is. [trailing] at the box's end.
+  ({
+    RawDateFieldFrameBuilder frame,
+    RawDateLiteralBuilder literal,
+    RawDateSegmentBuilder segment,
+  })
+  _boxed(
+    BuildContext context, {
+    required bool enabled,
+    Key? key,
+    required Widget trailing,
+  }) {
+    final t = context.minimalTheme;
+    final rest = RawStyleOf([widget.style, t.components.textField], const {});
+    final figures = t.body
+        .merge(rest.textStyle)
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    return (
+      frame: (context, states, segments) {
+        final focused = enabled && states.contains(WidgetState.focused);
+        final wrong =
+            widget.errorText != null ||
+            states.contains(WidgetState.error) ||
+            MinimalFieldErrorScope.of(context);
+        final so = RawStyleOf([
+          widget.style,
+          t.components.textField,
+        ], minimalStates(enabled: enabled, focused: focused, error: wrong));
+        final shape = so.outline(t, RawCorner.small);
+        final height = minimalGrownHeight(
+          context,
+          t.density.height(MinimalChromeMetrics.control),
+        );
+        return MinimalAnimatedBox(
+          key: key,
+          constraints: so.boxConstraints(BoxConstraints(minHeight: height)),
+          padding:
+              so.paddingIn(context) ??
+              EdgeInsetsDirectional.only(
+                start: t.density
+                    .padding(
+                      const EdgeInsets.only(left: MinimalFieldMetrics.inset),
+                    )
+                    .left,
+                end: MinimalSpacing.s2,
+              ),
+          decoration: minimalFrame(
+            shape,
+            fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
+            side: so.borderSide(
+              wrong
+                  ? t.destructive
+                  : focused
+                  ? t.ring
+                  : t.border,
+              t.borderWidth,
+            ),
+            shadows: so.lift(t, null),
+          ),
+          foregroundDecoration: minimalFocusEdge(
+            t,
+            shown: focused,
+            invalid: wrong,
+            shape: shape,
+          ),
+          builder: (context, _) => Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: segments,
+                ),
+              ),
+              const SizedBox.square(dimension: MinimalSpacing.s4),
+              minimalInlineTargets(
+                context,
+                height: height - 2 * t.borderWidth,
+                trailing,
+              ),
+            ],
+          ),
+        );
+      },
+      literal: (context, literal) =>
+          Text(literal, style: figures.c(t.mutedForeground)),
+      segment: (context, segment) {
+        final on = enabled && segment.states.contains(WidgetState.focused);
+        return DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: t.shapes.mark,
+            color: on ? minimalSelectionColor(t) : null,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 1),
+            child: minimalCapLabel(
+              Text(
+                segment.text,
+                style: figures.c(
+                  !enabled || segment.isPlaceholder
+                      ? t.mutedForeground
+                      : t.foreground,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // The month, the clock, and Cancel and OK under them ([actions] false in
+  // a sheet, whose header holds them): one draft, set at once.
+  Widget _panel(
+    BuildContext context, {
+    required VoidCallback close,
+    bool actions = true,
+    ValueChanged<RawDateTimePickerDetails>? onBuilt,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    final t = context.minimalTheme;
+    return RawDateTimePicker(
+      initialValue: widget.value,
+      initialTime: widget.initialTime,
+      firstDate: widget.firstDate,
+      lastDate: widget.lastDate,
+      currentDate: widget.currentDate,
+      selectable: widget.selectable,
+      onCancel: close,
+      onCommit: (when) {
+        close();
+        widget.onChanged?.call(when);
+      },
+      builder: (context, picker) {
+        onBuilt?.call(picker);
+        final time = _boxed(
+          context,
+          enabled: true,
+          trailing: SizedBox.square(
+            dimension: MinimalChromeMetrics.controlSm,
+            child: MinimalGlyph(
+              RawGlyph.clock,
+              size: MinimalIconSize.i16,
+              color: t.mutedForeground,
+            ),
+          ),
+        );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MinimalDatePicker(
+              labelText: words.datePickerHelpText,
+              value: picker.calendar.selectedDate,
+              mode: MinimalDatePickerMode.date,
+              presentation: MinimalDatePickerPresentation.inline,
+              firstDate: widget.firstDate,
+              lastDate: widget.lastDate,
+              currentDate: widget.currentDate,
+              autofocus: true,
+              onChanged: picker.calendar.select,
+            ),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
+            Container(height: t.hairline, color: t.border),
+            const SizedBox.square(dimension: MinimalSpacing.s8),
+            RawTimeField(
+              value: picker.time,
+              onChanged: picker.onTimeChanged,
+              onEditingComplete: picker.commit,
+              alwaysUse24HourFormat: widget.use24HourFormat ? true : null,
+              semanticLabel: words.timePickerInputHelpText,
+              frameBuilder: time.frame,
+              literalBuilder: time.literal,
+              segmentBuilder: time.segment,
+            ),
+            if (actions) ...[
+              const SizedBox.square(dimension: MinimalSpacing.s12),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: MinimalSpacing.s8,
+                runSpacing: MinimalSpacing.s8,
+                children: [
+                  MinimalButton(
+                    variant: MinimalButtonVariant.secondary,
+                    size: MinimalButtonSize.small,
+                    onPressed: picker.cancel,
+                    child: Text(words.cancelButtonLabel),
+                  ),
+                  MinimalButton(
+                    size: MinimalButtonSize.small,
+                    onPressed: picker.commit,
+                    child: Text(words.okButtonLabel),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _toggle() async {
+    if (_open) return;
+    setState(() => _open = true);
+    if (!MinimalLayout.isCompact(context)) {
+      final box = _box.currentContext!.findRenderObject()! as RenderBox;
+      await MinimalMenu.popover<void>(
+        context,
+        anchor: box.localToGlobal(Offset.zero) & box.size,
+        semanticLabel: widget.labelText,
+        width: _DateMetrics.calendarWidthOf(context),
+        builder: (popoverContext) => Padding(
+          padding: const EdgeInsets.all(_DateMetrics.popoverPad),
+          child: _panel(
+            popoverContext,
+            close: () => Navigator.of(popoverContext).pop(),
+          ),
+        ),
+      );
+    } else {
+      // On a phone the month rises in the sheet, its header's Cancel and
+      // Done the panel's, as the date picker's sheet holds them.
+      RawDateTimePickerDetails? latest;
+      await showMinimalBottomSheet<void>(
+        context,
+        title: Text(widget.labelText),
+        leading: MinimalSheetAction.cancel(
+          Text(MinimalLocalizations.of(context).cancel),
+        ),
+        trailing: MinimalSheetAction(
+          Text(MinimalLocalizations.of(context).done),
+          isDefaultAction: true,
+          onPressed: () => latest?.commit?.call(),
+        ),
+        builder: (sheetContext) => _panel(
+          sheetContext,
+          actions: false,
+          close: () => Navigator.of(sheetContext, rootNavigator: true).pop(),
+          onBuilt: (picker) => latest = picker,
+        ),
+      );
+    }
+    if (mounted) setState(() => _open = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final t = context.minimalTheme;
+    final enabled = widget.onChanged != null;
+    final so = RawStyleOf([widget.style, t.components.textField], const {});
+    final line = _boxed(
+      context,
+      enabled: enabled,
+      key: _box,
+      trailing: MinimalIconButton(
+        MinimalGlyph(
+          RawGlyph.calendar,
+          size: MinimalIconSize.i16,
+          color: so.iconColor,
+        ),
+        variant: MinimalIconButtonVariant.ghost,
+        size: MinimalButtonSize.small,
+        semanticLabel: words.datePickerHelpText,
+        selected: enabled ? _open : null,
+        onPressed: enabled ? _toggle : null,
+      ),
+    );
+    return MinimalFormField(
+      labelText: widget.labelText,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
+      enabled: enabled,
+      group: true,
+      child: RawDateTimeField(
+        value: widget.value,
+        onChanged: widget.onChanged,
+        firstDate: widget.firstDate,
+        lastDate: widget.lastDate,
+        alwaysUse24HourFormat: widget.use24HourFormat ? true : null,
+        semanticLabel: widget.labelText,
+        autofocus: widget.autofocus,
+        frameBuilder: line.frame,
+        literalBuilder: line.literal,
+        segmentBuilder: line.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: MinimalSpacing.s4,
+        separatorBuilder: (context) =>
+            const SizedBox.square(dimension: MinimalSpacing.s12),
+      ),
     );
   }
 }

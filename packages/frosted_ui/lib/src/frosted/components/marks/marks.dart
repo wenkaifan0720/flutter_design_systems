@@ -791,6 +791,12 @@ class FrostedCheckbox extends StatelessWidget {
     // empty one a "!". The keyboard's focus lights the bead's rim, and by
     // day it rises (FrostedGlass, under the check's FrostedCleared).
     final mark = s.foreground ?? (wrong ? t.colorScheme.over : null);
+    // By day a checked one holds its value in ink: an ink disc (the main
+    // act's fill, without its lift) with the tick in the act's light word,
+    // easing in over the glass. A wrong one keeps its glass and its over
+    // ink; by night the glass reads as it is; an app's fill is its own.
+    final inked = on && !t.isDark && fill == null && !wrong;
+    final tick = mark ?? (inked ? t.colorScheme.onButton : null);
     // Under a finger an empty check takes the strong hairline's ink, and a
     // checked one loses its frost: the press shows on both.
     Widget disc(bool down) => SizedBox.fromSize(
@@ -809,34 +815,58 @@ class FrostedCheckbox extends StatelessWidget {
             : EdgeInsets.all(side.width),
         ring: side != null ? null : s.edge ?? frostedLitEdge(t, t.controlEdge),
         shadows: s.lift(const <BoxShadow>[]),
-        child: Center(
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              AnimatedScale(
-                scale: on ? 1 : 0,
-                duration: duration,
-                curve: motion.curve,
-                child: FrostedGlyph(
-                  value == null ? RawGlyph.indeterminate : RawGlyph.check,
-                  size:
-                      s.iconSize ??
-                      FrostedChromeMetrics.checkGlyph *
-                          extent /
-                          FrostedChromeMetrics.check,
-                  color: mark ?? t.colorScheme.textPrimary,
+        child: Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.none,
+          children: [
+            // The ink reaches the bead's edge, under its lit rim.
+            if (fill == null && !t.isDark)
+              Positioned.fill(
+                left: -FrostedChromeMetrics.outline,
+                top: -FrostedChromeMetrics.outline,
+                right: -FrostedChromeMetrics.outline,
+                bottom: -FrostedChromeMetrics.outline,
+                child: FrostedFade(
+                  opacity: inked ? 1 : 0,
+                  child: FrostedGlass(
+                    material: FrostedMaterial.paint,
+                    radius: BorderRadius.circular(round),
+                    shape: cut,
+                    gradients: [t.colorScheme.buttonFill],
+                    sheen: t.colorScheme.buttonSheen,
+                  ),
                 ),
               ),
-              if (wrong && !on)
-                Text(
-                  '!',
-                  textScaler: TextScaler.noScaling,
-                  style: t.textTheme.labelLarge.semibold
-                      .c(mark ?? t.colorScheme.over)
-                      .merge(s.textStyle),
-                ),
-            ],
-          ),
+            Center(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  AnimatedScale(
+                    scale: on ? 1 : 0,
+                    duration: duration,
+                    curve: motion.curve,
+                    child: FrostedGlyph(
+                      value == null ? RawGlyph.indeterminate : RawGlyph.check,
+                      size:
+                          s.iconSize ??
+                          FrostedChromeMetrics.checkGlyph *
+                              extent /
+                              FrostedChromeMetrics.check,
+                      color: tick ?? t.colorScheme.textPrimary,
+                    ),
+                  ),
+                  if (wrong && !on)
+                    Text(
+                      '!',
+                      textScaler: TextScaler.noScaling,
+                      style: t.textTheme.labelLarge.semibold
+                          .c(mark ?? t.colorScheme.over)
+                          .merge(s.textStyle),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

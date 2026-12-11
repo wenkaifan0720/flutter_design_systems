@@ -1,0 +1,9 @@
+{
+  "order": 101,
+  "group": "Overlays",
+  "title": "Tour",
+  "previewHeight": 560,
+  "examples": {
+    "take-tour": "Take a quick tour"
+  }
+}

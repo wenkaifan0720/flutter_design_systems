@@ -78,14 +78,21 @@ void main() {
         .firstWhere((r) => '${r.painter.runtimeType}' == '_SeriesPainter');
     final canvas = TestRecordingCanvas();
     paint.painter!.paint(canvas, paint.size);
-    final bars = [
+    // Each day draws its slot (the plot's height) and then its reading on
+    // the slot's floor: nought a 2 px stub, told from a day missing, never a
+    // bar risen over the scale.
+    final rects = [
       for (final call in canvas.invocations)
         if (call.invocation.memberName == #drawRRect)
           (call.invocation.positionalArguments.first as RRect).outerRect,
     ];
-    expect(bars, hasLength(_week.length));
-    for (final bar in bars) {
-      expect(bar.height, lessThan(1));
+    expect(rects, hasLength(_week.length * 2));
+    for (var i = 0; i < _week.length; i++) {
+      final slot = rects[i * 2], bar = rects[i * 2 + 1];
+      expect(bar.height, closeTo(2, 0.01));
+      expect(bar.bottom, slot.bottom);
+      expect(bar.left, slot.left);
+      expect(bar.right, slot.right);
     }
   });
 }

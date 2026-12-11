@@ -763,6 +763,435 @@ class KeycapDatePicker extends StatelessWidget {
   }
 }
 
+/// A day and a time typed in one well, as a text field is, a small
+/// calendar key at its end: the date's figures, then the time's. The key
+/// lays the month and the time over the keyboard (in a sheet on a phone);
+/// OK sets both at once, Cancel or Escape leaves the value as it was.
+///
+/// [onChanged] gets the moment once every figure is set, and null when one
+/// is cleared. [initialTime] is the time the panel offers before one is set
+/// (null makes it typed).
+///
+/// ```dart
+/// KeycapDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class KeycapDateTimePicker extends StatefulWidget {
+  /// A date-time field at [value].
+  const KeycapDateTimePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.currentDate,
+    this.selectable,
+    this.alwaysUse24HourFormat,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The moment; null while a part is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null turns it off.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day that can be chosen.
+  final DateTime firstDate;
+
+  /// The last.
+  final DateTime lastDate;
+
+  /// The time the panel offers while [value] is null; null leaves it to be
+  /// typed.
+  final RawTimeOfDay? initialTime;
+
+  /// The text over the well.
+  final String? labelText;
+
+  /// Help under it.
+  final String? helperText;
+
+  /// What is wrong, under it.
+  final String? errorText;
+
+  /// Its name, for a screen reader, when there is no [labelText].
+  final String? semanticLabel;
+
+  /// Today; the clock's when null.
+  final DateTime? currentDate;
+
+  /// Which days can be chosen; every day when null.
+  final bool Function(DateTime day)? selectable;
+
+  /// Whether the clock runs to 24; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// Whether it takes focus when it first appears.
+  final bool autofocus;
+
+  /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `textStyle`.
+  final KeycapStyle? style;
+
+  @override
+  State<KeycapDateTimePicker> createState() => _KeycapDateTimePickerState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime)>.has(
+          'selectable',
+          selectable,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24-hour',
+          ifFalse: '12-hour',
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<KeycapStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _KeycapDateTimePickerState extends State<KeycapDateTimePicker> {
+  bool _sheetOpen = false;
+
+  String? get _title => widget.labelText ?? widget.semanticLabel;
+
+  // The month, the time and Cancel and OK: one draft, set at once.
+  Widget _panel(
+    BuildContext context,
+    VoidCallback close, {
+    required bool sheet,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    final c = KeycapTheme.of(context).colors;
+    return RawDateTimePicker(
+      initialValue: widget.value,
+      initialTime: widget.initialTime,
+      firstDate: widget.firstDate,
+      lastDate: widget.lastDate,
+      currentDate: widget.currentDate,
+      selectable: widget.selectable,
+      onCancel: close,
+      onCommit: (when) {
+        close();
+        widget.onChanged?.call(when);
+      },
+      builder: (context, picker) {
+        final time = _segmentWell(
+          context,
+          style: widget.style,
+          enabled: true,
+          error: false,
+          trailing: keycapGlyph(
+            context,
+            RawGlyph.clock,
+            size: 18,
+            color: c.textMuted,
+          ),
+        );
+        final column = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            KeycapCalendar(controller: picker.calendar, autofocus: true),
+            const SizedBox(height: KeycapSpacing.small),
+            RawTimeField(
+              value: picker.time,
+              onChanged: picker.onTimeChanged,
+              onEditingComplete: picker.commit,
+              alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
+              semanticLabel: words.timePickerInputHelpText,
+              frameBuilder: time.frame,
+              literalBuilder: time.literal,
+              segmentBuilder: time.segment,
+            ),
+            const SizedBox(height: KeycapSpacing.medium),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: KeycapSpacing.small,
+              runSpacing: KeycapSpacing.small,
+              children: [
+                KeycapButton(
+                  onPressed: picker.cancel,
+                  child: Text(words.cancelButtonLabel),
+                ),
+                KeycapButton.accent(
+                  onPressed: picker.commit,
+                  child: Text(words.okButtonLabel),
+                ),
+              ],
+            ),
+          ],
+        );
+        // A popover's month is seven days at the floor; a phone's sheet gives
+        // it the sheet's width.
+        return sheet
+            ? column
+            : SizedBox(width: 7 * _dayExtent(context) + 40, child: column);
+      },
+    );
+  }
+
+  // Below 600 wide the month rises in a sheet, as Keycap's date picker does.
+  Future<void> _openSheet() async {
+    setState(() => _sheetOpen = true);
+    await showKeycapSheet<void>(
+      context: context,
+      semanticLabel: _title,
+      builder: (context) {
+        void close() => Navigator.of(context).pop();
+        return KeycapSheet(
+          title: _title == null ? null : Text(_title!),
+          onClose: close,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _sheetMonthWidth),
+              child: _panel(context, close, sheet: true),
+            ),
+          ),
+        );
+      },
+    );
+    if (mounted) setState(() => _sheetOpen = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final enabled = widget.onChanged != null;
+    final height = KeycapTheme.of(context).controlHeight;
+    Widget field({VoidCallback? toggle, bool open = false}) {
+      final well = _segmentWell(
+        context,
+        style: widget.style,
+        enabled: enabled,
+        error: widget.errorText != null,
+        trailingSide: (height - 32) / 2,
+        trailing: KeycapSmallKey(
+          icon: keycapGlyph(context, RawGlyph.calendar, size: 18),
+          semanticLabel: words.datePickerHelpText,
+          toggled: toggle == null ? null : open,
+          onPressed: toggle,
+        ),
+      );
+      return RawDateTimeField(
+        value: widget.value,
+        onChanged: widget.onChanged,
+        firstDate: widget.firstDate,
+        lastDate: widget.lastDate,
+        alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
+        semanticLabel: _title,
+        autofocus: widget.autofocus,
+        frameBuilder: well.frame,
+        literalBuilder: well.literal,
+        segmentBuilder: well.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: KeycapSpacing.tight,
+        separatorBuilder: (context) =>
+            const SizedBox(width: KeycapSpacing.small),
+      );
+    }
+
+    final Widget box = !enabled
+        ? field()
+        : MediaQuery.widthOf(context) < 600
+        ? field(toggle: _openSheet, open: _sheetOpen)
+        : RawPopover(
+            motion: RawMotion.spring(
+              dampingRatio: KeycapTheme.of(context)
+                  .motion
+                  .panelSpring
+                  .dampingRatio,
+              stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
+            ),
+            semanticLabel: _title,
+            placement: const RawPopoverPlacement(
+              gap: KeycapSpacing.tight + 2,
+              margin: KeycapSpacing.small,
+              fit: RawPopoverFit.whole,
+              matchAnchorWidth: false,
+              maxWidth: 360,
+            ),
+            anchorBuilder: (context, anchor) =>
+                field(toggle: anchor.toggle, open: anchor.isOpen),
+            overlayBuilder: (context, info) => KeycapMenuReveal(
+              animation: info.animation,
+              below: info.side != RawPopoverSide.above,
+              child: KeycapMenuPanel(
+                maxHeight: info.maxSize.height,
+                child: Padding(
+                  padding: const EdgeInsets.all(KeycapSpacing.small),
+                  child: _panel(context, info.close, sheet: false),
+                ),
+              ),
+            ),
+          );
+    return KeycapField(
+      labelText: widget.labelText,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
+      enabled: enabled,
+      child: box,
+    );
+  }
+}
+
+// The well a day and a time are typed in, as a text field's: cut into the
+// case, as tall as a key, a band lit inside its edge while the keys are in
+// it; the figure the keys are on is marked as selected text is. [trailing]
+// sits at its end with equal room round it (a small key; the clock's glyph).
+({
+  RawDateFieldFrameBuilder frame,
+  RawDateLiteralBuilder literal,
+  RawDateSegmentBuilder segment,
+})
+_segmentWell(
+  BuildContext context, {
+  required KeycapStyle? style,
+  required bool enabled,
+  required bool error,
+  required Widget trailing,
+  double trailingSide = KeycapSpacing.medium,
+}) {
+  final theme = KeycapTheme.of(context);
+  final c = theme.colors;
+  final height = theme.controlHeight;
+  final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
+  final figures = theme.textTheme.body.copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+  return (
+    frame: (context, states, segments) {
+      final focused = enabled && states.contains(WidgetState.focused);
+      // Its own error, a day out of range, or the error of a field round it.
+      final wrong =
+          error ||
+          states.contains(WidgetState.error) ||
+          RawInputDecorator.isErrorOf(context);
+      final layered = RawStyleOf(
+        [style, theme.textFieldStyle],
+        {...states, if (wrong) WidgetState.error},
+      );
+      return MouseRegion(
+        cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height),
+          child: KeycapWell(
+            outlineStyle: layered,
+            radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+            backgroundColor:
+                layered.backgroundColor ??
+                (enabled ? null : Color.lerp(c.well, c.background, 0.6)),
+            borderColor: focused
+                ? (wrong ? c.dangerText : c.focus)
+                : wrong
+                ? c.dangerText.withValues(alpha: 0.55)
+                : null,
+            borderWidth: focused ? KeycapMetrics.focusWidth : 1,
+            clip: false,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: pad - KeycapSpacing.tight,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: segments,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: trailingSide),
+                  child: trailing,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+    literal: (context, literal) =>
+        Text(literal, style: figures.copyWith(color: c.textMuted)),
+    segment: (context, segment) {
+      final on = enabled && segment.states.contains(WidgetState.focused);
+      return ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: Center(
+          widthFactor: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: on ? c.accent.top.withValues(alpha: 0.28) : null,
+              borderRadius: BorderRadius.circular(
+                theme.radius(RawCorner.extraSmall),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: KeycapSpacing.tight,
+                vertical: 2,
+              ),
+              child: Text(
+                segment.text,
+                style: figures.copyWith(
+                  color: !enabled
+                      ? c.textDisabled
+                      : segment.isPlaceholder
+                      ? c.textMuted
+                      : c.text,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 /// A stretch of days: a key that shows them and, pressed, lays a month over
 /// the keyboard; the first day chosen starts the range, the second ends it
 /// and closes the month.

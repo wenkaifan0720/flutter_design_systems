@@ -152,6 +152,90 @@ class _Media extends StatelessWidget {
           ],
         ),
         const SizedBox(height: BrutalSpacing.extraLarge),
+        const KitSection(
+          title: 'Accordion',
+          note:
+              'One open at a time: opening a row shuts the one open; the '
+              'arrows move between the rows.',
+          children: [
+            BrutalAccordion<String>(
+              multiple: false,
+              initiallyExpanded: {'doors'},
+              children: [
+                BrutalDisclosure(
+                  value: 'doors',
+                  title: Text('When do doors open?'),
+                  child: Text('An hour before the first act.'),
+                ),
+                BrutalDisclosure(
+                  value: 'bags',
+                  title: Text('Can I bring a bag?'),
+                  child: Text('Small bags only; the cloakroom takes the rest.'),
+                ),
+                BrutalDisclosure(
+                  value: 'late',
+                  title: Text('What if I am late?'),
+                  child: Text('Doors stay open until the last act starts.'),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: BrutalSpacing.extraLarge),
+        KitSection(
+          title: 'Figures and messages',
+          note: 'Stats on one baseline, a rise and a good fall; a thread of messages, the last one not sent.',
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: BrutalStat(
+                    label: 'Tickets sold',
+                    value: '1,204',
+                    change: '8%',
+                    trend: RawStatTrend.up,
+                    comparison: 'vs last week',
+                  ),
+                ),
+                const SizedBox(width: BrutalSpacing.medium),
+                Expanded(
+                  child: BrutalStat(
+                    label: 'Refunds',
+                    value: '6',
+                    change: '25%',
+                    trend: RawStatTrend.down,
+                    increaseIsPositive: false,
+                    comparison: 'vs last week',
+                  ),
+                ),
+              ],
+            ),
+            BrutalMessageBubble(
+              side: RawChatSide.incoming,
+              text: 'Are the doors still at seven?',
+              sender: 'Ana',
+              time: DateTime(2026, 12, 10, 17, 58),
+            ),
+            BrutalMessageBubble(
+              side: RawChatSide.outgoing,
+              text: 'Yes, see you there.',
+              position: RawChatRunPosition.first,
+              time: DateTime(2026, 12, 10, 18, 2),
+              status: RawChatStatus.read,
+            ),
+            BrutalMessageBubble(
+              side: RawChatSide.outgoing,
+              text: 'I have the tickets.',
+              position: RawChatRunPosition.last,
+              time: DateTime(2026, 12, 10, 18, 3),
+              status: RawChatStatus.failed,
+              onRetry: () {},
+            ),
+          ],
+        ),
+        const SizedBox(height: BrutalSpacing.extraLarge),
         KitSection(
           title: 'Avatars and counts',
           note:

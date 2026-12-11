@@ -194,6 +194,31 @@ class _Groups extends StatelessWidget {
         ],
       ),
       const SizedBox(height: ClaySpacing.regular),
+      // A toolbar: one Tab stop, arrows between the keys; a latched key
+      // stays pressed into the slab.
+      KitLive<Set<String>>(
+        const {'bold'},
+        (context, on, set) => ClayButtonGroup(
+          semanticLabel: 'Text formatting',
+          iconsOnly: true,
+          items: [
+            for (final (key, name, glyph) in const [
+              ('bold', 'Bold', LucideIcons.bold),
+              ('italic', 'Italic', LucideIcons.italic),
+              ('underline', 'Underline', LucideIcons.underline),
+            ])
+              ClayButtonGroupItem(
+                label: Text(name),
+                icon: Icon(glyph),
+                selected: on.contains(key),
+                onPressed: () => set(
+                  on.contains(key) ? ({...on}..remove(key)) : {...on, key},
+                ),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: ClaySpacing.regular),
       KitLive<Set<String>>(
         const {'morning'},
         (context, on, set) => ClayToggleGroup<String>(

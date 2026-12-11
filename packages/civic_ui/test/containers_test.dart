@@ -761,7 +761,8 @@ void main() {
       expect(CivicAmount.show(6250, localizations: ar), '€٦٢٫٥٠');
     });
 
-    testWidgets('a key figure is heard as one line', (tester) async {
+    testWidgets('a key figure is heard as one node: its name, then the '
+        'figure and its detail', (tester) async {
       final handle = tester.ensureSemantics();
       await _app(
         tester,
@@ -772,10 +773,9 @@ void main() {
           detail: Text('To 31 October'),
         ),
       );
-      expect(
-        find.bySemanticsLabel('Paid this year, 120 euros, To 31 October'),
-        findsOneWidget,
-      );
+      final node = tester.getSemantics(find.bySemanticsLabel('Paid this year'));
+      expect(node.value, '120 euros, To 31 October');
+      expect(find.bySemanticsLabel(RegExp('€120')), findsNothing);
       handle.dispose();
     });
   });

@@ -140,6 +140,8 @@ class MinimalMenu extends StatefulWidget {
     required Widget this.child,
     this.trigger = MinimalMenuTrigger.tap,
     this.semanticLabel,
+    this.regionLabel,
+    this.mergeSemantics = false,
     this.style,
   }) : icon = null,
        text = null,
@@ -161,10 +163,24 @@ class MinimalMenu extends StatefulWidget {
     this.small = false,
     this.style,
   }) : child = null,
-       trigger = MinimalMenuTrigger.tap;
+       trigger = MinimalMenuTrigger.tap,
+       regionLabel = null,
+       mergeSemantics = false;
 
   /// The items, top to bottom.
   final List<MinimalMenuItem> items;
+
+  /// With [MinimalMenuTrigger.longPress], what a screen reader calls the
+  /// region the menu opens over, for a [child] of several parts each heard
+  /// inside it; null: the words of the parts in it. Not used with
+  /// [mergeSemantics].
+  final String? regionLabel;
+
+  /// With [MinimalMenuTrigger.longPress], whether [child] and the menu's
+  /// "Show menu" are heard as one node, the child's words and actions with
+  /// the menu's: for a child that is one thing (a message, a file's tile).
+  /// False by default.
+  final bool mergeSemantics;
 
   /// What opens the menu. Draw it plainly (a glyph, a line of text): the
   /// menu supplies the press feedback and the control semantics. Null on a
@@ -243,6 +259,15 @@ class MinimalMenu extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'mergeSemantics',
+          value: mergeSemantics,
+          ifTrue: 'one node with its child',
+        ),
+      );
     properties
       ..add(IterableProperty<MinimalMenuItem>('items', items))
       ..add(
@@ -407,6 +432,8 @@ class _MinimalMenuState extends State<MinimalMenu> {
     }
     return _MinimalContextMenu(
       items: widget.items,
+      regionLabel: widget.regionLabel,
+      mergeSemantics: widget.mergeSemantics,
       label:
           widget.semanticLabel ?? MinimalLocalizations.of(context).moreActions,
       style: widget.style,
@@ -429,12 +456,16 @@ OutlinedBorder _pill(MinimalThemeData t) =>
 class _MinimalContextMenu extends StatefulWidget {
   const _MinimalContextMenu({
     required this.items,
+    required this.regionLabel,
+    required this.mergeSemantics,
     required this.label,
     required this.style,
     required this.child,
   });
 
   final List<MinimalMenuItem> items;
+  final String? regionLabel;
+  final bool mergeSemantics;
   final String label;
   final MinimalStyle? style;
   final Widget child;
@@ -510,6 +541,8 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
       mouseCursor: SystemMouseCursors.basic,
       menuChildren: enabled ? _entries(context) : const [],
       semanticLabel: widget.label,
+      regionLabel: widget.regionLabel,
+      mergeSemantics: widget.mergeSemantics,
       itemBuilder: (context, entry, level, states) {
         final item = entry.data! as MinimalMenuItem;
         final keys = item.shortcut;

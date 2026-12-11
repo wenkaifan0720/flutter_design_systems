@@ -7,8 +7,57 @@ import '../kit.dart';
 Widget kitButtonsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Buttons',
-  sections: const [_Keys(), _Glyphs()],
+  sections: const [_Keys(), _Glyphs(), _Bar()],
 );
+
+class _Bar extends StatefulWidget {
+  const _Bar();
+
+  @override
+  State<_Bar> createState() => _BarState();
+}
+
+class _BarState extends State<_Bar> {
+  bool _bold = true;
+  bool _italic = false;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'A toolbar',
+    note: 'One Tab stop; Left and Right move between the keys.',
+    children: [
+      SketchToolbar(
+        semanticLabel: 'Note formatting',
+        children: [
+          SketchIconButton(
+            icon: const Text(
+              'B',
+              style: TextStyle(fontWeight: FontWeight.w700),
+              textScaler: TextScaler.noScaling,
+            ),
+            semanticLabel: 'Bold',
+            selected: _bold,
+            onPressed: () => setState(() => _bold = !_bold),
+          ),
+          SketchIconButton(
+            icon: const Text(
+              'I',
+              style: TextStyle(fontStyle: FontStyle.italic),
+              textScaler: TextScaler.noScaling,
+            ),
+            semanticLabel: 'Italic',
+            selected: _italic,
+            onPressed: () => setState(() => _italic = !_italic),
+          ),
+          SketchButton.text(
+            onPressed: () => setState(() => _bold = _italic = false),
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+    ],
+  );
+}
 
 class _Keys extends StatelessWidget {
   const _Keys();

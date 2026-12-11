@@ -4,6 +4,7 @@ library;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
+import 'values.dart';
 
 Widget kitChartsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -14,6 +15,8 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
     kitSection('Values side by side', children: [kitSpecimenBarChart()]),
     kitSection('An amount over time', children: [kitSpecimenAreaChart()]),
     kitSection('Parts of a whole', children: [kitSpecimenDonut()]),
+    kitSection('Cells by row and column', children: [kitSpecimenHeatmap()]),
+    kitSection('Points on two scales', children: [kitSpecimenScatterChart()]),
     kitSection('A trend in a row', children: [kitSpecimenSparkline()]),
     kitSection('Still loading', children: [kitSpecimenChartLoading()]),
     kitSection('Two ways over an axis', children: [kitSpecimenTwoWayBars()]),

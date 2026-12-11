@@ -235,6 +235,21 @@ final Map<String, DocExample> _examples = {
       ],
     );
   },
+  'StudioToolbar': (context) {
+    var bold = false;
+    void toggleBold() => setState(() => bold = !bold);
+    return StudioToolbar(
+      semanticLabel: 'Text formatting',
+      children: [
+        StudioIconButton(
+          icon: const Icon(LucideIcons.bold),
+          tooltip: 'Bold',
+          selected: bold,
+          onPressed: toggleBold,
+        ),
+      ],
+    );
+  },
   'StudioToggleBank': (context) {
     var on = <String>{'Solo'};
     return StudioToggleBank<String>(
@@ -614,6 +629,46 @@ final Map<String, DocExample> _examples = {
       child: Text(notes),
     );
   },
+  'StudioAccordion': (context) => const StudioAccordion<String>(
+    multiple: false,
+    children: [
+      StudioDisclosure(
+        value: 'notes',
+        title: Text('Show notes'),
+        child: Text('Recorded live.'),
+      ),
+      StudioDisclosure(
+        value: 'credits',
+        title: Text('Credits'),
+        child: Text('Mixed by Ana.'),
+      ),
+    ],
+  ),
+  'StudioFieldset': (context) {
+    var talkback = false;
+    void setTalkback(bool value) => setState(() => talkback = value);
+    return StudioFieldset(
+      labelText: 'Monitor',
+      children: [
+        StudioSwitch(
+          value: talkback,
+          onChanged: setTalkback,
+          semanticLabel: 'Talkback',
+        ),
+      ],
+    );
+  },
+  'StudioCheckboxGroup': (context) {
+    var formats = <String>{'MP3'};
+    void setFormats(Set<String> next) => setState(() => formats = next);
+    return StudioCheckboxGroup<String>(
+      labelText: 'Export',
+      options: const ['MP3', 'WAV'],
+      labelOf: (o) => o,
+      value: formats,
+      onChanged: setFormats,
+    );
+  },
   'StudioTable': (context) => const StudioTable(
     columns: [
       StudioTableColumn(Text('Episode')),
@@ -745,6 +800,16 @@ final Map<String, DocExample> _examples = {
       firstDate: DateTime(2026),
       lastDate: DateTime(2027),
       onChanged: (r) => setState(() => span = r),
+    );
+  },
+  'StudioDateTimePicker': (context) {
+    DateTime? callAt;
+    return StudioDateTimePicker(
+      labelText: 'Call at',
+      value: callAt,
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+      onChanged: (next) => setState(() => callAt = next),
     );
   },
   'StudioWheelPicker': (context) {
@@ -1285,6 +1350,87 @@ final Map<String, DocExample> _examples = {
   ),
   'StudioTextMagnifier': (context) =>
       RawTextField(magnifierConfiguration: StudioTextMagnifier.configuration),
+  // Round B parts (5.2.0).
+  'StudioStat': (context) => const StudioStat(
+    label: 'Revenue',
+    value: r'$12,400',
+    delta: '12%',
+    detail: 'vs last month',
+  ),
+  'StudioMessageBubble': (context) {
+    final sentAt = DateTime(2026, 12, 10, 9, 41);
+    return StudioMessageBubble(text: 'On my way', sender: 'Ana', time: sentAt);
+  },
+  'StudioRulerPicker': (context) {
+    var weight = 72.0;
+    return StudioRulerPicker(
+      value: weight,
+      min: 30,
+      max: 200,
+      label: 'Weight',
+      valueFormat: const RawChartValueFormat(suffix: ' kg'),
+      onChanged: (next) => setState(() => weight = next),
+    );
+  },
+  'StudioGauge': (context) => const StudioGauge(
+    value: 72,
+    max: 120,
+    high: 100,
+    label: 'Speed',
+    valueFormat: RawChartValueFormat(suffix: ' km/h'),
+  ),
+  'StudioHeatmap': (context) => const StudioHeatmap(
+    semanticLabel: 'Commits',
+    values: [
+      [1, 0, 4],
+      [2, 6, null],
+    ],
+    rowLabels: ['Mon', 'Tue'],
+    columnLabels: ['9 AM', '10 AM', '11 AM'],
+  ),
+  'StudioScatterChart': (context) => const StudioScatterChart(
+    semanticLabel: 'Height and weight',
+    series: [
+      RawChartSeries(
+        label: 'Cats',
+        points: [RawChartPoint(2.1, 3.9), RawChartPoint(2.6, 4.4)],
+      ),
+    ],
+  ),
+  'StudioTour': (context) {
+    final searchKey = GlobalKey();
+    final screen = Center(
+      child: SizedBox(key: searchKey, width: 80, height: 40),
+    );
+    int? step = 0;
+    return StudioTour(
+      steps: [
+        StudioTourStep(
+          target: searchKey,
+          title: 'Search',
+          description: const Text('Find any note.'),
+        ),
+      ],
+      step: step,
+      onStepChanged: (s) => setState(() => step = s),
+      child: screen,
+    );
+  },
+  'StudioTourStep': (context) {
+    final searchKey = GlobalKey();
+    return StudioTour(
+      steps: [
+        StudioTourStep(
+          target: searchKey,
+          title: 'Search',
+          description: const Text('Find any note by its words.'),
+        ),
+      ],
+      step: 0,
+      onStepChanged: (_) {},
+      child: Center(child: SizedBox(key: searchKey, width: 80, height: 40)),
+    );
+  },
 };
 
 /// The bare app each example runs in: the look's host above the navigator,

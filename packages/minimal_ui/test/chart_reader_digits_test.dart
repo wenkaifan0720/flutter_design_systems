@@ -19,9 +19,6 @@ Widget _app(Locale locale, Widget child) => WidgetsApp(
   ),
 );
 
-String _heard(WidgetTester tester, Finder of) =>
-    tester.getSemantics(of).getSemanticsData().label;
-
 String _all(WidgetTester tester) {
   final labels = <String>[];
   void walk(SemanticsNode node) {
@@ -89,10 +86,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      _heard(tester, find.bySemanticsLabel(RegExp('^Mon'))),
-      'Mon: 2h 30m',
-    );
+    // The bars are read as one chart: each name and value in its summary.
+    expect(_all(tester), contains('Mon: 2h 30m'));
     semantics.dispose();
   });
 }

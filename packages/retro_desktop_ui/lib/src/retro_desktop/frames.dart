@@ -1467,6 +1467,11 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
 /// A bar of controls under the title bar: wrap each in nothing, and put `Expanded` round the one that takes the space,
 /// or a `Spacer` where it parts. With no `Expanded`, the controls before the `Spacer` wrap rather than overflow.
 ///
+/// The bar is one tab stop (ui_core's RawToolbar): Tab lands on the control used last (the first at first), the next
+/// Tab leaves; Left and Right (mirrored right to left) move between the controls and wrap, Home and End go to the
+/// ends, a turned-off control is passed over, and a text field keeps its own arrows. A screen reader hears a group
+/// named [semanticLabel].
+///
 /// ```dart
 /// RetroDesktopToolbar(children: [Expanded(child: RetroDesktopTextField(hintText: 'Search')), RetroDesktopButton(Text('New'), isDefaultAction: true, icon: Icon(RetroDesktopGlyphs.plus), onPressed: () {})])
 /// ```
@@ -1483,7 +1488,11 @@ class RetroDesktopToolbar extends StatelessWidget {
       RetroDesktopSpacing.s8,
       RetroDesktopSpacing.s6,
     ),
+    this.semanticLabel,
   });
+
+  /// What a screen reader calls the bar ("Formatting"); null: a group with no name.
+  final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
@@ -1556,7 +1565,7 @@ class RetroDesktopToolbar extends StatelessWidget {
       style: style,
       bevel: false,
       padding: padding,
-      child: body,
+      child: RawToolbar(semanticLabel: semanticLabel, child: body),
     );
   }
 
@@ -1571,6 +1580,7 @@ class RetroDesktopToolbar extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DoubleProperty('gap', gap, defaultValue: 8))
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(

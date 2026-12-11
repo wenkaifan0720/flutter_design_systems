@@ -1,3 +1,4 @@
+/// [FrostedMessageBubble]s in a short thread under their context menus, and
 /// [FrostedComposer]: a thread's reply line with its attach and voice seats,
 /// an assistant's prompt box, one busy with stop in the seat, and one
 /// disabled.
@@ -12,6 +13,7 @@ Widget kitComposerDemo(Brightness brightness) => kitScreen(
   measured: true,
   title: 'Composer',
   sections: [
+    kitSection('A conversation', children: [kitSpecimenMessages()]),
     kitSection('Messages', children: [kitSpecimenComposerMessages()]),
     kitSection('Assistant', children: [kitSpecimenComposerAssistant()]),
     kitSection('Busy', children: [kitSpecimenComposerBusy()]),
@@ -46,3 +48,60 @@ Widget kitSpecimenComposerBusy() => FrostedComposer(
   onSend: (_) {},
   onStop: () {},
 );
+
+/// A short thread, each message under its context menu; the last could not
+/// be sent.
+Widget kitSpecimenMessages() {
+  final thread = [
+    (
+      side: RawChatSide.incoming,
+      text: 'Did the rent go out?',
+      status: null as RawChatStatus?,
+    ),
+    (
+      side: RawChatSide.outgoing,
+      text: 'Yes, on the first.',
+      status: RawChatStatus.read as RawChatStatus?,
+    ),
+    (
+      side: RawChatSide.outgoing,
+      text: 'I moved \$200 to savings too.',
+      status: RawChatStatus.failed as RawChatStatus?,
+    ),
+  ];
+  final positions = RawChatMessage.runPositionsOf(
+    thread,
+    senderOf: (m) => m.side == RawChatSide.incoming ? 'Jonah' : null,
+    timeOf: (m) => DateTime(2026, 12, 10, 18),
+  );
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, m) in thread.indexed)
+        // The menu's long press and "Show menu" sit on the message's own node.
+        MergeSemantics(
+          child: FrostedContextMenu(
+            items: [
+              RawMenuEntry(label: 'Copy', onPressed: () {}),
+              RawMenuEntry(label: 'Reply', onPressed: () {}),
+              RawMenuEntry.divider(),
+              RawMenuEntry(
+                label: 'Delete',
+                onPressed: () {},
+                isDestructiveAction: true,
+              ),
+            ],
+            child: FrostedMessageBubble(
+              side: m.side,
+              text: m.text,
+              position: positions[i],
+              sender: m.side == RawChatSide.incoming ? 'Jonah' : null,
+              time: DateTime(2026, 12, 10, 18, i),
+              status: m.status,
+              onRetry: m.status == RawChatStatus.failed ? () {} : null,
+            ),
+          ),
+        ),
+    ],
+  );
+}

@@ -1,0 +1,8 @@
+{
+  "order": 98,
+  "group": "Inputs",
+  "title": "Ruler picker",
+  "examples": {
+    "set-weight": "Set your weight"
+  }
+}

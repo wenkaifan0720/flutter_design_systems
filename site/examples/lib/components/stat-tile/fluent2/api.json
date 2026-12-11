@@ -1,0 +1,13 @@
+{
+  "widget": "Fluent2Stat",
+  "parameters": {
+    "label": "What the figure is: Revenue, Refunds, Focus time this week; a Text is what a screen reader names it.",
+    "value": "The figure, written: $12,400. It shrinks to fit a narrow tile, its baseline with it.",
+    "unit": "A unit after the figure, set smaller in body1: h, GB.",
+    "delta": "The change: its words with their sign (+12%), up or down, and whether that is good (good: true for Refunds' fall). A tint badge in success's green or danger's red with its arrow; a screen reader hears up or down.",
+    "caption": "A quiet line under the figure: vs last month, Goal 20 h.",
+    "trend": "Recent values, drawn as a sparkline at the foot; the tile says the figure, not the trend.",
+    "size": "medium (title1) for a tile in a row, large (largeTitle) for the one lead figure of a view.",
+    "onPressed": "Opens what it counts: the card is a button that says the same sentence."
+  }
+}

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawChart;
 
 class _AxisCanvas extends TestRecordingCanvas {
   final labels = <Rect>[];
@@ -133,15 +134,15 @@ void main() {
           double? ordinary;
           for (final scale in [1.0, 2.0]) {
             await _show(tester, chart, scale: scale, direction: dir);
-            final findPlot = find.descendant(
-              of: find.byWidget(chart),
-              matching: find.byWidgetPredicate(
-                (w) =>
-                    w is CustomPaint &&
-                    w.painter != null &&
-                    w.size == Size.infinite,
-              ),
-            );
+            // The plot ui_core's chart paints through.
+            final findPlot = find
+                .descendant(
+                  of: find.byType(RawChart),
+                  matching: find.byWidgetPredicate(
+                    (w) => w is CustomPaint && w.painter != null,
+                  ),
+                )
+                .first;
             final plot = tester.renderObject<RenderCustomPaint>(findPlot);
             final canvas = _AxisCanvas();
             plot.painter!.paint(canvas, plot.size);

@@ -17,6 +17,9 @@ import 'button.dart';
 import 'cut.dart';
 import 'label.dart';
 import 'lists.dart' show CyberdeckHazard;
+
+export 'package:ui_core/ui_core.dart' show RawMenuEntry;
+
 import 'theme.dart';
 
 /// A dialog: a panel cut 18 on a line of the fill text colour, a 10 px band of
@@ -2058,4 +2061,307 @@ class CyberdeckContextMenu extends StatelessWidget {
       child: child,
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Tour
+// ---------------------------------------------------------------------------
+
+/// One step of a [CyberdeckTour]: the part it points at and what its card says.
+@immutable
+class CyberdeckTourStep {
+  /// A step pointing at [target]; with none its card stands in the middle of
+  /// the screen (a welcome, a last word).
+  const CyberdeckTourStep({
+    this.target,
+    required this.title,
+    required this.body,
+    this.media,
+    this.side = RawPopoverSide.below,
+    this.targetInteractive = false,
+  });
+
+  /// The key of the part the step points at; null: no part.
+  final GlobalKey? target;
+
+  /// What the step is about: its card's title, and the name a screen reader
+  /// hears with the step's place ("Search, Step 1 of 3").
+  final String title;
+
+  /// What the card says.
+  final String body;
+
+  /// A picture over the title; null: none.
+  final Widget? media;
+
+  /// The side of the target the card stands on; it flips to the other side
+  /// when that one lacks room.
+  final RawPopoverSide side;
+
+  /// Whether the target takes pointers through the spotlight.
+  final bool targetInteractive;
+}
+
+/// A tour: walks a person through a screen a step at a time, each part it points at cut out of the dim
+/// in a spotlight with a panel's cut corners, edged as a panel is, and the
+/// popover's cut panel beside it with the step's place, its title and words,
+/// and Skip, Back and Next as Cyberdeck's text button, button and primary
+/// button.
+///
+/// [step] is the step shown, null for none: the page holds it, as a tab
+/// bar's index. Next moves on and finishes on the last step ([onFinish]),
+/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
+/// calls [onStepChanged] with the step to show, null when it ends. The
+/// target is scrolled into view and followed through scrolls and resizes;
+/// the card stands beside it on [CyberdeckTourStep.side], flipping when that
+/// side lacks room, mirrored right to left. Focus moves into the card on
+/// Next, Tab stays inside it, and returns to where it was when the tour
+/// ends; each step is announced with its title and its place, and the
+/// screen behind is hidden from a screen reader.
+///
+/// ```dart
+/// CyberdeckTour(steps: [CyberdeckTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
+/// ```
+class CyberdeckTour extends StatelessWidget {
+  /// A tour of [child] through [steps], at [step].
+  const CyberdeckTour({
+    super.key,
+    required this.steps,
+    required this.step,
+    required this.onStepChanged,
+    required this.child,
+    this.onFinish,
+    this.onSkip,
+  });
+
+  /// The steps, in order.
+  final List<CyberdeckTourStep> steps;
+
+  /// The step shown; null: no tour.
+  final int? step;
+
+  /// Called with the step to show next; null when the tour ends.
+  final ValueChanged<int?> onStepChanged;
+
+  /// Called when Done ends the tour on its last step.
+  final VoidCallback? onFinish;
+
+  /// Called when Skip or Escape ends the tour early.
+  final VoidCallback? onSkip;
+
+  /// The screen the tour walks.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    return RawTour(
+      steps: [
+        for (final s in steps)
+          RawTourStep(
+            target: s.target,
+            semanticLabel: s.title,
+            placement: RawPopoverPlacement(
+              side: s.side,
+              gap: CyberdeckSpacing.small,
+              margin: CyberdeckSpacing.small,
+            ),
+            padding: const EdgeInsets.all(CyberdeckSpacing.small),
+            radius: 0,
+            targetInteractive: s.targetInteractive,
+          ),
+      ],
+      step: step,
+      onStepChanged: onStepChanged,
+      onFinish: onFinish,
+      onSkip: onSkip,
+      barrierBuilder: (context, hole, radius) => CustomPaint(
+        size: Size.infinite,
+        painter: _CutSpotlight(
+          hole: hole,
+          shape: cyberdeckBorder(theme, RawCorner.medium),
+          dim: c.scrim,
+          edge: c.edge,
+          width: theme.stroke * 1.5,
+          direction: Directionality.of(context),
+        ),
+      ),
+      cardBuilder: (context, tour) =>
+          _TourCard(step: steps[tour.step], tour: tour),
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<CyberdeckTourStep>('steps', steps))
+      ..add(IntProperty('step', step, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onStepChanged',
+          onStepChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onFinish', onFinish))
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onSkip', onSkip));
+  }
+}
+
+// The widest a tour's card stands.
+const double _tourWidth = 320;
+
+// A step's card: the popover's cut panel, raised on its edge, holding the
+// step's place, its title and words, and its buttons.
+class _TourCard extends StatelessWidget {
+  const _TourCard({required this.step, required this.tour});
+
+  final CyberdeckTourStep step;
+  final RawTourDetails tour;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final border = cyberdeckBorder(theme, RawCorner.medium);
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tour.stepLabel,
+          style: theme.textTheme.caption.copyWith(color: c.textMuted),
+        ),
+        const SizedBox(height: CyberdeckSpacing.tight),
+        if (step.media case final media?) ...[
+          media,
+          const SizedBox(height: CyberdeckSpacing.small),
+        ],
+        Semantics(
+          header: true,
+          child: Text(
+            step.title,
+            style: theme.textTheme.heading.copyWith(color: c.text),
+          ),
+        ),
+        const SizedBox(height: CyberdeckSpacing.tight),
+        Text(
+          step.body,
+          style: theme.textTheme.body.copyWith(color: c.textMuted),
+        ),
+        const SizedBox(height: CyberdeckSpacing.regular),
+        // Skip (not on the last step), Back (from the second), and Next or
+        // Done, which takes the first focus. Keyed, so the focus stays on
+        // Next as Back appears before it.
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: CyberdeckSpacing.small,
+          runSpacing: CyberdeckSpacing.small,
+          children: [
+            if (!tour.isLast)
+              CyberdeckButton.text(
+                key: const ValueKey('skip'),
+                onPressed: tour.skip,
+                child: Text(words.tourSkipButtonLabel),
+              ),
+            if (tour.back case final back?)
+              CyberdeckButton(
+                key: const ValueKey('back'),
+                onPressed: back,
+                child: Text(words.backButtonTooltip),
+              ),
+            CyberdeckButton.primary(
+              key: const ValueKey('next'),
+              autofocus: true,
+              onPressed: tour.next,
+              child: Text(
+                tour.isLast ? words.doneButtonLabel : words.tourNextButtonLabel,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth < _tourWidth ? box.maxWidth : _tourWidth;
+        return SizedBox(
+          width: width,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: c.raised,
+              shape: border.copyWith(
+                side: BorderSide(color: c.edge, width: theme.stroke * 1.5),
+              ),
+            ),
+            child: ClipPath(
+              clipper: ShapeBorderClipper(
+                shape: border,
+                textDirection: Directionality.of(context),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(CyberdeckSpacing.medium),
+                child: content,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// The dim over the screen with the spotlight cut to a panel's corners, the
+// cut edged as a panel is.
+class _CutSpotlight extends CustomPainter {
+  _CutSpotlight({
+    required this.hole,
+    required this.shape,
+    required this.dim,
+    required this.edge,
+    required this.width,
+    required this.direction,
+  });
+
+  final Rect? hole;
+  final ShapeBorder shape;
+  final Color dim;
+  final Color edge;
+  final double width;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final screen = Path()..addRect(Offset.zero & size);
+    final cut = hole;
+    if (cut == null) {
+      canvas.drawPath(screen, Paint()..color = dim);
+      return;
+    }
+    final outline = shape.getOuterPath(cut, textDirection: direction);
+    canvas
+      ..drawPath(
+        Path.combine(PathOperation.difference, screen, outline),
+        Paint()..color = dim,
+      )
+      ..drawPath(
+        outline,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..color = edge,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_CutSpotlight old) =>
+      old.hole != hole ||
+      old.shape != shape ||
+      old.dim != dim ||
+      old.edge != edge ||
+      old.width != width ||
+      old.direction != direction;
 }

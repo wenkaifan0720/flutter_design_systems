@@ -1,0 +1,16 @@
+{
+  "widget": "FrostedStat",
+  "parameters": {
+    "label": "What the figure is: Revenue, Refunds, Focus time this week. Set as the tile's eyebrow.",
+    "value": "The figure, written: $12,400.",
+    "change": "How much it moved, without a sign: 12%. The tile draws the sign and an arrow on a tag, green for good news and red for bad.",
+    "trend": "Which way it moved: up, down or flat.",
+    "increaseIsPositive": "Whether a rise is good; false for Refunds, so its fall shows as good.",
+    "comparison": "The period it is compared with: vs last month.",
+    "valueParts": "The figure as runs, its units set smaller on the same baseline: 15h 45m.",
+    "history": "Recent values, drawn as a sparkline in the look's spectrum under the figure; the tile says the figure, not the history.",
+    "historySummary": "The history's gist for a screen reader: Rising over six months.",
+    "onPressed": "Opens what the figure counts: the tile becomes one link that says the same sentence.",
+    "FrostedFigure": "A figure among others (a spending tile's lines, a card's cells) goes in a FrostedStats; each reads its caption, then its amount, as one stat."
+  }
+}

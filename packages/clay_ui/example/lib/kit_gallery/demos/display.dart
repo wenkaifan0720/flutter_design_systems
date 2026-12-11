@@ -11,7 +11,7 @@ import '../kit.dart';
 Widget kitDisplayDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Display',
-  sections: const [
+  sections: [
     KitSection(
       title: 'Disclosures',
       note:
@@ -38,6 +38,60 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
           'corner; a word pressed into a pill.',
       children: [_Faces()],
     ),
+    KitSection(
+      title: 'Figures and messages',
+      note: 'Stats on one baseline, a rise and a good fall; a thread of messages, the last one not sent.',
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: ClayStat(
+                label: 'Tickets sold',
+                value: '1,204',
+                change: '8%',
+                trend: RawStatTrend.up,
+                comparison: 'vs last week',
+              ),
+            ),
+            const SizedBox(width: ClaySpacing.medium),
+            Expanded(
+              child: ClayStat(
+                label: 'Refunds',
+                value: '6',
+                change: '25%',
+                trend: RawStatTrend.down,
+                increaseIsPositive: false,
+                comparison: 'vs last week',
+              ),
+            ),
+          ],
+        ),
+        ClayMessageBubble(
+          side: RawChatSide.incoming,
+          text: 'Are the doors still at seven?',
+          sender: 'Ana',
+          time: DateTime(2026, 12, 10, 17, 58),
+        ),
+        ClayMessageBubble(
+          side: RawChatSide.outgoing,
+          text: 'Yes, see you there.',
+          position: RawChatRunPosition.first,
+          time: DateTime(2026, 12, 10, 18, 2),
+          status: RawChatStatus.read,
+        ),
+        ClayMessageBubble(
+          side: RawChatSide.outgoing,
+          text: 'I have the tickets.',
+          position: RawChatRunPosition.last,
+          time: DateTime(2026, 12, 10, 18, 3),
+          status: RawChatStatus.failed,
+          onRetry: () {},
+        ),
+      ],
+    ),
+    const SizedBox(height: ClaySpacing.extraLarge),
     KitSection(
       title: 'Media and skeletons',
       note:
@@ -83,6 +137,29 @@ class _Disclosures extends StatelessWidget {
           ClayDisclosure(
             title: Text('Your data'),
             child: Text('Everything stays on this phone until you sync.'),
+          ),
+        ],
+      ),
+      SizedBox(height: ClaySpacing.regular),
+      // An accordion: one open at a time, the arrows between the rows.
+      ClayAccordion<String>(
+        multiple: false,
+        initiallyExpanded: {'water'},
+        children: [
+          ClayDisclosure(
+            value: 'water',
+            title: Text('Water'),
+            child: Text('A glass before coffee, another after lunch.'),
+          ),
+          ClayDisclosure(
+            value: 'walk',
+            title: Text('Walk'),
+            child: Text('Ten minutes after lunch, any pace.'),
+          ),
+          ClayDisclosure(
+            value: 'read',
+            title: Text('Read'),
+            child: Text('Ten pages before bed.'),
           ),
         ],
       ),

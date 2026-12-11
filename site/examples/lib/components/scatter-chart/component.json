@@ -1,0 +1,8 @@
+{
+  "order": 97,
+  "group": "Charts",
+  "title": "Scatter chart",
+  "examples": {
+    "compare-pets": "Compare pets' age and weight"
+  }
+}

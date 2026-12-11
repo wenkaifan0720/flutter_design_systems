@@ -94,7 +94,6 @@ class ApplianceCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
-    final c = theme.colors;
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged!(_next),
       focusNode: focusNode,
@@ -105,49 +104,11 @@ class ApplianceCheckbox extends StatelessWidget {
       mixed: value == null,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
-      builder: (context, states, _) {
-        final layered = RawStyleOf([style, theme.toggleStyle], states);
-        final disabled = states.contains(WidgetState.disabled);
-        final latched = value != false;
-        final down = latched || states.contains(WidgetState.pressed);
-        final radius = theme.radiusSmallKey;
-        var face = down
-            ? ApplianceSurfaceDecoration.keyDown(c, radius: radius)
-            : ApplianceSurfaceDecoration.key(c, radius: radius);
-        if (disabled) face = face.copyWith(lift: face.lift * 0.4);
-        face = layered.on(
-          face.copyWith(
-            foreground: disabled ? c.textDisabled : c.text,
-            edge: states.contains(WidgetState.error) ? c.danger : null,
-            focus: c.signal.withValues(alpha: applianceControlLight(states)),
-          ),
-          colors: c,
-        );
-        return applianceTapTarget(
-          context,
-          layered,
-          child: SizedBox.square(
-            dimension: layered.squareOf(size),
-            child: AnimatedApplianceSurface(
-              decoration: face,
-              child: ApplianceSpringValue(
-                value: latched ? 1 : 0,
-                spring: applianceSpringOf(
-                  ApplianceTheme.of(context).motion.lamp,
-                ),
-                spatial: false,
-                builder: (context, t, _) => CustomPaint(
-                  painter: _TickPainter(
-                    t.clamp(0.0, 1.0),
-                    face.foreground,
-                    mixed: value == null,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+      builder: (context, states, _) => applianceTapTarget(
+        context,
+        RawStyleOf([style, theme.toggleStyle], states),
+        child: _CheckKey(value: value, states: states, style: style),
+      ),
     );
   }
 
@@ -161,6 +122,312 @@ class ApplianceCheckbox extends StatelessWidget {
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
+  }
+}
+
+// A checkbox's key in its states: a small square key that latches down with
+// its tick printed on it (a dash, mixed), its rim the danger red in error,
+// its signal light lit under the keyboard's focus.
+class _CheckKey extends StatelessWidget {
+  const _CheckKey({
+    required this.value,
+    required this.states,
+    required this.style,
+  });
+
+  final bool? value;
+  final Set<WidgetState> states;
+  final ApplianceStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.toggleStyle], states);
+    final disabled = states.contains(WidgetState.disabled);
+    final latched = value != false;
+    final down = latched || states.contains(WidgetState.pressed);
+    final radius = theme.radiusSmallKey;
+    var face = down
+        ? ApplianceSurfaceDecoration.keyDown(c, radius: radius)
+        : ApplianceSurfaceDecoration.key(c, radius: radius);
+    if (disabled) face = face.copyWith(lift: face.lift * 0.4);
+    face = layered.on(
+      face.copyWith(
+        foreground: disabled ? c.textDisabled : c.text,
+        edge: states.contains(WidgetState.error) ? c.danger : null,
+        focus: c.signal.withValues(alpha: applianceControlLight(states)),
+      ),
+      colors: c,
+    );
+    return SizedBox.square(
+      dimension: layered.squareOf(ApplianceCheckbox.size),
+      child: AnimatedApplianceSurface(
+        decoration: face,
+        child: ApplianceSpringValue(
+          value: latched ? 1 : 0,
+          spring: applianceSpringOf(theme.motion.lamp),
+          spatial: false,
+          builder: (context, t, _) => CustomPaint(
+            painter: _TickPainter(
+              t.clamp(0.0, 1.0),
+              face.foreground,
+              mixed: value == null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Checkboxes for one question, under one label: its [labelText] over a
+/// latching key per one of [options], each beside its words with the whole
+/// row one target, and its help or error under them beside the fault lamp,
+/// as ApplianceField frames a control. The set's value is one [Set].
+/// [selectAllLabel] adds a key over the options, mixed (a dash) while only
+/// some are down, the options set in under it. [direction]
+/// [Axis.horizontal] lays them along a row, wrapping.
+///
+/// Each key is its own Tab stop and Space latches it. The label names the
+/// group to a screen reader and the error (else the help) is its hint; in
+/// error each key's rim turns the danger red and says it is invalid, as
+/// [ApplianceRadioGroup]'s do. A null [onChanged] disables them.
+///
+/// ```dart
+/// ApplianceCheckboxGroup<String>(labelText: 'Wash options', options: const ['Prewash', 'Extra rinse'], labelOf: (v) => v, value: extras, onChanged: (next) => setState(() => extras = next))
+/// ```
+class ApplianceCheckboxGroup<T> extends StatelessWidget {
+  /// A checkbox per one of [options], under one label.
+  const ApplianceCheckboxGroup({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    this.value,
+    this.initialValue = const {},
+    this.onChanged,
+    this.isEnabled,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.selectAllLabel,
+    this.direction = Axis.vertical,
+    this.style,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// Each option's words, beside its key, which a screen reader says too.
+  final String Function(T value) labelOf;
+
+  /// The checked options, the caller's; null: its own, from [initialValue].
+  final Set<T>? value;
+
+  /// The options checked at first while [value] is null.
+  final Set<T> initialValue;
+
+  /// Called with the checked options after a press; null disables the
+  /// group.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether one option can be changed; all can when null. One that can't
+  /// keeps its state, also under the select-all key's press.
+  final bool Function(T value)? isEnabled;
+
+  /// The question the keys answer, over them.
+  final String? labelText;
+
+  /// Help under the keys.
+  final String? helperText;
+
+  /// What is wrong, under the keys beside the fault lamp; null while the
+  /// answer is fine.
+  final String? errorText;
+
+  /// Whether an answer is required: said to a screen reader, and marked.
+  final bool required;
+
+  /// The words of a key over the options that checks or clears them all;
+  /// null: none.
+  final String? selectAllLabel;
+
+  /// Down the panel (the default) or along a row.
+  final Axis direction;
+
+  /// The keys' style, over [ApplianceThemeData.toggleStyle], as
+  /// [ApplianceCheckbox] reads it.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final ApplianceStyle? style;
+
+  @override
+  Widget build(BuildContext context) => applianceFieldFrame(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    required: required,
+    enabled: onChanged != null,
+    control: RawCheckboxGroup<T>(
+      options: options,
+      value: value,
+      initialValue: initialValue,
+      onChanged: onChanged,
+      isEnabled: isEnabled,
+      builder: (context, group) {
+        final rows = [
+          for (final item in group.items)
+            _CheckRow(
+              key: ObjectKey(item.value),
+              label: labelOf(item.value),
+              value: item.checked,
+              onChanged: item.onChanged,
+              direction: direction,
+              style: style,
+            ),
+        ];
+        final list = direction == Axis.vertical
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: rows,
+              )
+            : Wrap(spacing: ApplianceSpacing.large, children: rows);
+        final all = selectAllLabel;
+        if (all == null) return list;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _CheckRow(
+              label: all,
+              value: group.allChecked,
+              onChanged: group.onAllChanged,
+              direction: Axis.vertical,
+              style: style,
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: ApplianceCheckbox.size + ApplianceSpacing.medium,
+              ),
+              child: list,
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(
+        ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
+      )
+      ..add(IterableProperty<T>('value', value, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initialValue',
+          initialValue,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(T value)?>.has('isEnabled', isEnabled),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      )
+      ..add(
+        DiagnosticsProperty<ApplianceStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// One row of an ApplianceCheckboxGroup: the key beside its words, the whole
+// row one checkbox that takes the tap, the focus and Space.
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.direction,
+    required this.style,
+  });
+
+  final String label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final Axis direction;
+  final ApplianceStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ApplianceTheme.of(context);
+    final c = theme.colors;
+    final change = onChanged;
+    return RawButton(
+      // Mixed goes to checked.
+      onPressed: change == null ? null : () => change(value != true),
+      isError: RawInputDecorator.isErrorOf(context),
+      role: RawButtonRole.checkbox,
+      checked: value ?? false,
+      mixed: value == null,
+      semanticLabel: label,
+      excludeSemantics: true,
+      builder: (context, states, _) {
+        final layered = RawStyleOf([style, theme.toggleStyle], states);
+        final off = states.contains(WidgetState.disabled);
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(
+              theme.controlHeight,
+              layered.tapTargetSize?.height ?? 0,
+            ),
+          ),
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: ApplianceSpacing.small),
+            child: Row(
+              mainAxisSize: direction == Axis.vertical
+                  ? MainAxisSize.max
+                  : MainAxisSize.min,
+              children: [
+                _CheckKey(value: value, states: states, style: style),
+                const SizedBox(width: ApplianceSpacing.medium),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: layered.text(
+                      theme.textTheme.body.copyWith(
+                        color: off ? c.textDisabled : c.text,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 

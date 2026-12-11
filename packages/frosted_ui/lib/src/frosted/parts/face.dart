@@ -130,6 +130,35 @@ class _RimClaim {
   bool taken = false;
 }
 
+/// How far the frost of the glass under [child] has formed: 1 whole, 0 none.
+/// A panel opening (a menu, a select's list, a dialog, a sheet) forms its
+/// frost as it comes: the outermost [FrostedGlass] under it grows its
+/// backdrop's blur and colour from none to its own and lays its tint, rim
+/// and what stands on it at [value]'s share, never an Opacity over its blur
+/// (one there reads an empty layer); as the panel closes the frost melts
+/// back. The glass hands 1 to the surfaces it holds, so nothing fades
+/// twice. Without one, glass stands whole.
+class FrostedPresence extends InheritedWidget {
+  /// Forms the frost under [child] to [value].
+  const FrostedPresence({required this.value, required super.child, super.key});
+
+  /// How far the frost has formed: 0 to 1.
+  final double value;
+
+  /// The nearest presence's value, or null where none is set.
+  static double? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrostedPresence>()?.value;
+
+  @override
+  bool updateShouldNotify(FrostedPresence old) => old.value != value;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('value', value));
+  }
+}
+
 /// Marks a part that draws its own clearing (a menu's or a list's row, lit
 /// by its place in the menu as well as by focus): a [FrostedFocusRing] under
 /// it draws nothing, so the row never clears twice.
@@ -159,6 +188,7 @@ class FrostedCleared extends StatelessWidget {
     required this.outline,
     required this.child,
     this.lit = 0,
+    this.pressed = false,
     this.insets = EdgeInsets.zero,
     this.inside = false,
     super.key,
@@ -166,6 +196,10 @@ class FrostedCleared extends StatelessWidget {
 
   /// How far: 0 to 1.
   final double level;
+
+  /// Whether a finger holds the part down (a row, which doesn't sink): the
+  /// face steps further toward the middle than under a pointer.
+  final bool pressed;
 
   /// How far the rim catches the light: 0 to 1, 1 for the keyboard's focus.
   final double lit;
@@ -186,6 +220,7 @@ class FrostedCleared extends StatelessWidget {
   Widget build(BuildContext context) => _Cleared(
     level: level,
     lit: lit,
+    pressed: pressed,
     outline: outline,
     insets: insets.resolve(Directionality.maybeOf(context)),
     inside: inside,
@@ -198,6 +233,7 @@ class FrostedCleared extends StatelessWidget {
     properties
       ..add(DoubleProperty('level', level))
       ..add(DoubleProperty('lit', lit))
+      ..add(FlagProperty('pressed', value: pressed, ifTrue: 'pressed'))
       ..add(DiagnosticsProperty<ShapeBorder>('outline', outline))
       ..add(DiagnosticsProperty<EdgeInsetsGeometry>('insets', insets))
       ..add(DiagnosticsProperty<bool>('inside', inside));
@@ -208,6 +244,7 @@ class _Cleared extends StatefulWidget {
   const _Cleared({
     required this.level,
     required this.lit,
+    required this.pressed,
     required this.outline,
     required this.insets,
     required this.inside,
@@ -216,6 +253,7 @@ class _Cleared extends StatefulWidget {
 
   final double level;
   final double lit;
+  final bool pressed;
   final ShapeBorder outline;
   final EdgeInsets insets;
   final bool inside;
@@ -225,9 +263,18 @@ class _Cleared extends StatefulWidget {
   State<_Cleared> createState() => _ClearedState();
 }
 
-// How far a face under a pointer steps toward the middle: white to 94%,
-// black to 6%.
+// How far a face under a pointer steps toward the middle by night: white to
+// 94%, black to 6%.
 const double _pointerStep = .06;
+
+// By day the step is nearly twice as far: light glass shades to about
+// 1.25:1 against its face at rest (at .06 it stood at 1.15:1, too faint to
+// find). A dark face (the ink act) lightens by as much.
+const double _pointerStepDay = .11;
+
+// A row held down steps further than under a pointer, its words still over
+// 4.5:1 on the face.
+const double _pressedStep = 1.6;
 
 // Steps what is under [outline] toward the middle by [step]: light pixels
 // darken and dark pixels lighten by it, a mid grey stays. White laid by
@@ -273,7 +320,12 @@ class _ClearedState extends State<_Cleared> {
     // Under a pointer (the rim half lit) the face takes one step toward
     // the middle: white glass shades a little, dark glass and a solid dark
     // face lighten, so the step shows by day and by night.
-    final veil = widget.lit > 0 && widget.lit < 1 ? _pointerStep : 0.0;
+    final step = t.isDark ? _pointerStep : _pointerStepDay;
+    final veil = widget.pressed
+        ? step * _pressedStep
+        : widget.lit > 0 && widget.lit < 1
+        ? step
+        : 0.0;
     Widget placed(Widget child) => Positioned(
       left: at.left,
       top: at.top,
@@ -1034,6 +1086,13 @@ class FrostedGlass extends StatelessWidget {
     final clearing = FrostedClearing.of(context);
     final lit = FrostedClearing.litOf(context);
     if (inside != null) inside = FrostedClearing(level: 0, child: inside);
+    // A panel forming: this glass's frost at the presence's share, the
+    // surfaces it holds whole within it.
+    final presence = FrostedPresence.maybeOf(context);
+    final formed = (presence ?? 1).clamp(0.0, 1.0);
+    if (inside != null && presence != null) {
+      inside = FrostedPresence(value: 1, child: inside);
+    }
     if (inside != null && clipChild) inside = clip(inside);
     // Glass's own layers under the face's: the tint (raised on glass, opaque
     // without transparency), then the face's fill over it.
@@ -1122,6 +1181,10 @@ class FrostedGlass extends StatelessWidget {
       curve: motion.curve,
       child: inside ?? SizedBox(width: room.horizontal, height: room.vertical),
     );
+    // Forming, the face (its tint, fill, rim, shadows and what stands on
+    // it) lays at the presence's share: an Opacity over paint alone, the
+    // blur under it its own layer, never faded.
+    if (presence != null) face = Opacity(opacity: formed, child: face);
     // Always a stack, the face its last child: a face turning from glass to
     // paint (a chip chosen) keeps its paint's state and eases.
     final shares =
@@ -1140,11 +1203,11 @@ class FrostedGlass extends StatelessWidget {
                 curve: motion.curve,
                 builder: (context, cleared, _) => shares
                     ? BackdropFilter.grouped(
-                        filter: recipe.clearedFilter(cleared),
+                        filter: recipe.clearedFilter(cleared, presence: formed),
                         child: const SizedBox.expand(),
                       )
                     : BackdropFilter(
-                        filter: recipe.clearedFilter(cleared),
+                        filter: recipe.clearedFilter(cleared, presence: formed),
                         child: const SizedBox.expand(),
                       ),
               ),
@@ -1153,7 +1216,7 @@ class FrostedGlass extends StatelessWidget {
           // Light glass's floor, added over the filtered backdrop.
           if (recipe.floor > 0)
             Positioned.fill(
-              child: clip(CustomPaint(painter: _Lift(recipe.floor))),
+              child: clip(CustomPaint(painter: _Lift(recipe.floor * formed))),
             ),
           // The theme's grain over the blur.
           if (!t.grain.isNone)
@@ -1163,6 +1226,7 @@ class FrostedGlass extends StatelessWidget {
                   painter: _Grain(
                     t.grain,
                     MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+                    formed,
                   ),
                 ),
               ),
@@ -1173,8 +1237,8 @@ class FrostedGlass extends StatelessWidget {
             child: clip(
               BackdropFilter(
                 filter: ui.ImageFilter.blur(
-                  sigmaX: t.materials.sheer.blur,
-                  sigmaY: t.materials.sheer.blur,
+                  sigmaX: t.materials.sheer.blur * formed,
+                  sigmaY: t.materials.sheer.blur * formed,
                 ),
                 child: const SizedBox.expand(),
               ),
@@ -1213,11 +1277,14 @@ class _Lift extends CustomPainter {
 /// on a sharp screen as on a coarse one, and a larger speck is smoothed into
 /// a soft grain, as sandblasted glass's is, never a block.
 class _Grain extends CustomPainter {
-  const _Grain(this.grain, this.devicePixelRatio);
+  const _Grain(this.grain, this.devicePixelRatio, [this.formed = 1]);
 
   final FrostedGrain grain;
 
   final double devicePixelRatio;
+
+  // How far the frost has formed: the grain lies at that share.
+  final double formed;
 
   static ui.Image? _tile;
 
@@ -1254,7 +1321,12 @@ class _Grain extends CustomPainter {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
-        ..color = Color.fromRGBO(0, 0, 0, grain.amount.clamp(0.0, 1.0))
+        ..color = Color.fromRGBO(
+          0,
+          0,
+          0,
+          (grain.amount * formed).clamp(0.0, 1.0),
+        )
         ..filterQuality = speck > 1 ? FilterQuality.low : FilterQuality.none
         ..shader = ImageShader(
           tile,
@@ -1268,7 +1340,8 @@ class _Grain extends CustomPainter {
   @override
   bool shouldRepaint(_Grain oldDelegate) =>
       oldDelegate.grain != grain ||
-      oldDelegate.devicePixelRatio != devicePixelRatio;
+      oldDelegate.devicePixelRatio != devicePixelRatio ||
+      oldDelegate.formed != formed;
 }
 
 /// What a surface paints for its state: the part that eases when the state

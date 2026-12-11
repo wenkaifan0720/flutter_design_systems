@@ -15,6 +15,8 @@ Widget kitRowsDemo(Brightness brightness) => kitScreen(
     kitSection('A task', children: [kitSpecimenTaskRow()]),
     kitSection('Facts', children: [kitSpecimenFacts()]),
     kitSection('Stats', children: [kitSpecimenStats()]),
+    kitSection('A dashboard figure', children: [kitSpecimenStatTile()]),
+    kitSection('Messages', children: [kitSpecimenMessages()]),
     kitSection('Readings', children: [kitSpecimenReadings()]),
     kitSection('Measures', children: [kitSpecimenMeasures()]),
   ],
@@ -139,3 +141,38 @@ Widget kitSpecimenMeasures() => const RetroDesktopMeasures([
   ('NO₂', '17', 'µg/m³'),
   ('O₃', '52', 'µg/m³'),
 ]);
+
+/// A dashboard figure: its change against last month, and its week.
+Widget kitSpecimenStatTile() => const RetroDesktopStat(
+  label: 'Revenue',
+  value: r'$12,400',
+  delta: '12%',
+  detail: 'vs last month',
+  history: [3, 5, 4, 6, 5, 8],
+  historySummary: 'rising over the week',
+);
+
+/// A short conversation: a run from Ana, then yours, read.
+Widget kitSpecimenMessages() => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    RetroDesktopMessageBubble(
+      text: 'Are we still on for six?',
+      sender: 'Ana',
+      position: RawChatRunPosition.first,
+      time: DateTime(2026, 12, 10, 17, 2),
+    ),
+    RetroDesktopMessageBubble(
+      text: 'I can bring the maps',
+      sender: 'Ana',
+      position: RawChatRunPosition.last,
+      time: DateTime(2026, 12, 10, 17, 3),
+    ),
+    RetroDesktopMessageBubble(
+      text: 'Yes, see you there',
+      outgoing: true,
+      status: RawChatStatus.read,
+      time: DateTime(2026, 12, 10, 17, 5),
+    ),
+  ],
+);

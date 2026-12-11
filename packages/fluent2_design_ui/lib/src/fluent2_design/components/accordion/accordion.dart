@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
 import '../../theme.dart';
@@ -83,7 +84,11 @@ class Fluent2AccordionItem {
 /// state is the caller's ([expanded], told through [onExpansionChanged]) or the
 /// accordion's own from [initiallyExpanded]. Panels open with Fluent's collapse
 /// motion (`durationNormal`), at once under Reduce Motion.
-/// Read as headers that say whether they are expanded.
+/// Read as headings (at [headingLevel]) that say whether they are expanded;
+/// an open panel is a region named by its header. Each header is a Tab
+/// stop; while one has the focus, Down and Up move to the next and the
+/// previous header, round the ends, and Home and End to the first and the
+/// last, as Fluent's accordion navigates.
 ///
 /// ```dart
 /// Fluent2Accordion(items: [Fluent2AccordionItem(value: 'agenda', title: 'Agenda', child: Text('Roadmap review')), Fluent2AccordionItem(value: 'notes', title: 'Notes', child: Text('Shared after the call'))], initiallyExpanded: const {'agenda'})
@@ -99,9 +104,13 @@ class Fluent2Accordion extends StatefulWidget {
     this.onExpansionChanged,
     this.size = Fluent2AccordionSize.medium,
     this.expandIconPosition = Fluent2ExpandIconPosition.start,
+    this.headingLevel,
     this.style,
     super.key,
-  });
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// The sections, in order.
   final List<Fluent2AccordionItem> items;
@@ -127,6 +136,11 @@ class Fluent2Accordion extends StatefulWidget {
 
   /// Fluent's `expandIconPosition`: the chevron at the start or the end.
   final Fluent2ExpandIconPosition expandIconPosition;
+
+  /// Each header's level as a heading to a screen reader, 1 to 6, where the
+  /// page's outline places it (Fluent's `AccordionHeader` `as="h3"`: 3).
+  /// Null: a heading with no level.
+  final int? headingLevel;
 
   /// How it looks over its component theme
   /// ([Fluent2ComponentThemes.accordion]): a plate, border, outline, padding and
@@ -184,7 +198,8 @@ class Fluent2Accordion extends StatefulWidget {
           expandIconPosition,
           defaultValue: Fluent2ExpandIconPosition.start,
         ),
-      );
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
@@ -193,21 +208,19 @@ class _Fluent2AccordionState extends State<Fluent2Accordion> {
 
   Set<Object> get _current => widget.expanded ?? _open;
 
-  void _toggle(Object value) {
-    final open = _current.contains(value);
-    if (open && !widget.collapsible) {
-      final others = _current.where((v) => v != value);
-      if (!widget.multiple || others.isEmpty) return;
+  // The accordion's next open set: the section whose state turned is told.
+  void _changed(Set<Object> next) {
+    final before = _current;
+    final opened = next.difference(before);
+    final shut = before.difference(next);
+    if (widget.expanded == null) setState(() => _open = {...next});
+    final told = widget.onExpansionChanged;
+    if (told == null) return;
+    if (opened.isNotEmpty) {
+      told(opened.first, true);
+    } else if (shut.isNotEmpty) {
+      told(shut.first, false);
     }
-    final next = {..._current};
-    if (open) {
-      next.remove(value);
-    } else {
-      if (!widget.multiple) next.clear();
-      next.add(value);
-    }
-    if (widget.expanded == null) setState(() => _open = next);
-    widget.onExpansionChanged?.call(value, !open);
   }
 
   @override
@@ -216,39 +229,79 @@ class _Fluent2AccordionState extends State<Fluent2Accordion> {
     child: _buildPart(context),
   );
 
-  Widget _buildPart(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final item in widget.items)
-        _Section(
-          item: item,
-          open: _current.contains(item.value),
-          size: widget.size,
-          position: widget.expandIconPosition,
-          onTap: item.enabled ? () => _toggle(item.value) : null,
-        ),
-    ],
+  Widget _buildPart(BuildContext context) => RawAccordion<Object>(
+    expanded: _current,
+    onExpansionChanged: _changed,
+    multiple: widget.multiple,
+    collapsible: widget.collapsible,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final item in widget.items)
+          _Section(
+            item: item,
+            size: widget.size,
+            position: widget.expandIconPosition,
+            headingLevel: widget.headingLevel,
+          ),
+      ],
+    ),
   );
 }
 
 class _Section extends StatelessWidget {
   const _Section({
     required this.item,
-    required this.open,
     required this.size,
     required this.position,
-    required this.onTap,
+    required this.headingLevel,
   });
 
   final Fluent2AccordionItem item;
-  final bool open;
   final Fluent2AccordionSize size;
   final Fluent2ExpandIconPosition position;
-  final VoidCallback? onTap;
+  final int? headingLevel;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    final motion = Fluent2Motion.on(context)
+        ? RawMotion.timed(
+            duration: t.motion.normal,
+            curve: t.motion.decelerateMid,
+          )
+        : RawMotion.none;
+    return RawDisclosure(
+      value: item.value,
+      enabled: item.enabled,
+      heading: true,
+      headingLevel: headingLevel,
+      regionLabel: item.title,
+      motion: motion,
+      headerBuilder: (context, details) =>
+          _header(context, details.isExpanded, details.toggle),
+      bodyBuilder: (context, details) => ClipRect(
+        child: AnimatedBuilder(
+          animation: details.animation,
+          builder: (context, panel) => Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: details.animation.value.clamp(0.0, 1.0),
+            child: panel,
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: t.spacing.m),
+            child: DefaultTextStyle.merge(
+              style: t.body1.c(t.textPrimary),
+              child: item.child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, bool open, VoidCallback? onTap) {
     final t = context.fluent2Theme;
     final atEnd = position == Fluent2ExpandIconPosition.end;
     // Fluent's header: at least 44 tall, a small one 32, under a finger too
@@ -272,104 +325,70 @@ class _Section extends StatelessWidget {
     final duration = Fluent2Motion.on(context)
         ? t.motion.normal
         : Duration.zero;
-    final header = MergeSemantics(
-      child: Fluent2Pressable(
-        onPressed: onTap,
-        semanticLabel: item.title,
-        expanded: open,
-        builder: (context, states) {
-          final press = states.press;
-          final ink = press == Fluent2Press.disabled
-              ? t.textDisabled
-              : t.textPrimary;
-          final chevron = AnimatedRotation(
-            turns: turns,
-            duration: duration,
-            curve: t.motion.easyEaseMax,
-            child: Icon(
-              Fluent2Icons.chevronRight,
-              size: Fluent2IconSize.i20,
-              color: ink,
-            ),
-          );
-          return Container(
-            constraints: BoxConstraints(minHeight: height),
-            padding: EdgeInsetsDirectional.only(
-              start: atEnd && item.icon == null
-                  ? t.spacing.m
-                  : t.spacing.mNudge,
-              end: atEnd ? t.spacing.mNudge : t.spacing.m,
-            ),
-            decoration: BoxDecoration(
-              color: t.colors.transparentBackground,
-              borderRadius: BorderRadius.circular(t.radiusMedium),
-            ),
-            child: Row(
-              children: [
-                if (!atEnd)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(end: t.spacing.s),
-                    child: chevron,
-                  ),
-                if (item.icon != null)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(end: t.spacing.s),
-                    child: fluent2IconSlot(
-                      item.icon!,
-                      size: Fluent2IconSize.i20,
-                      color: ink,
-                    ),
-                  ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
-                    child: fluent2Text(
-                      item.titleWidget ?? Text(item.title),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.c(ink),
-                    ),
+    return Fluent2Pressable(
+      onPressed: onTap,
+      semanticLabel: item.title,
+      builder: (context, states) {
+        final press = states.press;
+        final ink = press == Fluent2Press.disabled
+            ? t.textDisabled
+            : t.textPrimary;
+        final chevron = AnimatedRotation(
+          turns: turns,
+          duration: duration,
+          curve: t.motion.easyEaseMax,
+          child: Icon(
+            Fluent2Icons.chevronRight,
+            size: Fluent2IconSize.i20,
+            color: ink,
+          ),
+        );
+        return Container(
+          constraints: BoxConstraints(minHeight: height),
+          padding: EdgeInsetsDirectional.only(
+            start: atEnd && item.icon == null ? t.spacing.m : t.spacing.mNudge,
+            end: atEnd ? t.spacing.mNudge : t.spacing.m,
+          ),
+          decoration: BoxDecoration(
+            color: t.colors.transparentBackground,
+            borderRadius: BorderRadius.circular(t.radiusMedium),
+          ),
+          child: Row(
+            children: [
+              if (!atEnd)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: t.spacing.s),
+                  child: chevron,
+                ),
+              if (item.icon != null)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: t.spacing.s),
+                  child: fluent2IconSlot(
+                    item.icon!,
+                    size: Fluent2IconSize.i20,
+                    color: ink,
                   ),
                 ),
-                if (atEnd)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(start: t.spacing.s),
-                    child: chevron,
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
+                  child: fluent2Text(
+                    item.titleWidget ?? Text(item.title),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.c(ink),
                   ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-    final Widget panel = open
-        ? Padding(
-            padding: EdgeInsets.symmetric(horizontal: t.spacing.m),
-            child: DefaultTextStyle.merge(
-              style: t.body1.c(t.textPrimary),
-              child: item.child,
-            ),
-          )
-        : const SizedBox(width: double.infinity);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        header,
-        // With motion off the panel settles at once: no AnimatedSize at
-        // all, since one of zero duration re-dirties itself in layout.
-        if (!Fluent2Motion.on(context))
-          panel
-        else
-          ClipRect(
-            child: AnimatedSize(
-              duration: duration,
-              curve: t.motion.decelerateMid,
-              alignment: Alignment.topCenter,
-              child: panel,
-            ),
+                ),
+              ),
+              if (atEnd)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(start: t.spacing.s),
+                  child: chevron,
+                ),
+            ],
           ),
-      ],
+        );
+      },
     );
   }
 }

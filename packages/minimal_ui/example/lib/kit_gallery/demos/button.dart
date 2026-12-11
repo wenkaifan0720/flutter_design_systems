@@ -103,6 +103,7 @@ Widget kitButtonDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection('Pressable', children: const [_PressableTile()]),
+    kitSection('Toolbar', children: const [_FormatBar()]),
   ],
 );
 
@@ -339,3 +340,43 @@ Widget kitSpecimenIconButtonGhost() => Row(
     ),
   ],
 );
+
+/// A note's formatting: one Tab stop, arrows between the controls, the ones
+/// that do not fit folded into More.
+class _FormatBar extends StatefulWidget {
+  const _FormatBar();
+
+  @override
+  State<_FormatBar> createState() => _FormatBarState();
+}
+
+class _FormatBarState extends State<_FormatBar> {
+  final Set<String> _on = {'Bold'};
+
+  @override
+  Widget build(BuildContext context) => MinimalToolbar(
+    semanticLabel: 'Text formatting',
+    children: [
+      for (final (style, glyph) in const [
+        ('Bold', LucideIcons.bold),
+        ('Italic', LucideIcons.italic),
+        ('Underline', LucideIcons.underline),
+      ])
+        MinimalIconButton(
+          Icon(glyph),
+          semanticLabel: style,
+          selected: _on.contains(style),
+          variant: MinimalIconButtonVariant.ghost,
+          onPressed: () => setState(
+            () => _on.contains(style) ? _on.remove(style) : _on.add(style),
+          ),
+        ),
+      MinimalButton(
+        variant: MinimalButtonVariant.ghost,
+        size: MinimalButtonSize.small,
+        onPressed: () => setState(_on.clear),
+        child: const Text('Clear formatting'),
+      ),
+    ],
+  );
+}

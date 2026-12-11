@@ -1,4 +1,5 @@
 /// Cyberdeck's container and data-display components: [CyberdeckDisclosure],
+/// [CyberdeckAccordion],
 /// [CyberdeckTable], [CyberdeckDataTable], [CyberdeckDivider],
 /// [CyberdeckScrollArea], [CyberdeckSplitView], [CyberdeckCarousel],
 /// [CyberdeckReorderableList], [CyberdeckSwipeActions],
@@ -7,6 +8,7 @@
 /// [CyberdeckMedia], and [CyberdeckDescriptionList].
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -20,8 +22,15 @@ import 'theme.dart';
 import 'touched.dart';
 import 'wayfinding.dart' show CyberdeckPageDots;
 
-/// An expandable cut accordion / collapsible panel with a crisp chevron and
-/// linear expand motion.
+/// A collapsible section on a cut panel, with a crisp chevron: a press on
+/// its header opens it at once (no motion: the deck switches, it does not
+/// slide). In a [CyberdeckAccordion] the accordion's panel holds it, a rule
+/// between each, and the arrows move between the headers; its [value] names
+/// it in the accordion's open set.
+///
+/// A screen reader hears the header as a button that says whether it is
+/// expanded, a heading too in an accordion or at a [headingLevel]; what it
+/// holds, open, is a region named by its title.
 ///
 /// ```dart
 /// const CyberdeckDisclosure(title: Text('Metadata'), child: Text('ISBN 978-0-441-47812-5'))
@@ -33,9 +42,16 @@ class CyberdeckDisclosure extends StatefulWidget {
     required this.title,
     required this.child,
     this.initiallyExpanded = false,
+    this.expanded,
+    this.onExpansionChanged,
+    this.value,
+    this.headingLevel,
     this.semanticLabel,
     this.style,
-  });
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// Header label: a [Text] is set in the label's capitals; any other widget
   /// is laid out as given.
@@ -47,8 +63,23 @@ class CyberdeckDisclosure extends StatefulWidget {
   /// Body revealed while expanded.
   final Widget child;
 
-  /// Whether the disclosure starts open.
+  /// Whether the disclosure starts open, when it keeps its own state.
   final bool initiallyExpanded;
+
+  /// Whether it is open, when the caller keeps it; null: it keeps its own.
+  final bool? expanded;
+
+  /// It opened (true) or closed.
+  final ValueChanged<bool>? onExpansionChanged;
+
+  /// Its name in a [CyberdeckAccordion]'s open set; null keeps its own
+  /// state.
+  final Object? value;
+
+  /// The header's level as a heading to a screen reader, 1 to 6, where the
+  /// page's outline places it. Null: a heading with no level in an
+  /// accordion, none alone.
+  final int? headingLevel;
 
   /// Overrides, over [CyberdeckThemeData.disclosureStyle] and
   /// [CyberdeckThemeData.cardStyle].
@@ -60,16 +91,42 @@ class CyberdeckDisclosure extends StatefulWidget {
 
   @override
   State<CyberdeckDisclosure> createState() => _CyberdeckDisclosureState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        FlagProperty(
+          'initiallyExpanded',
+          value: initiallyExpanded,
+          ifTrue: 'initially expanded',
+        ),
+      )
+      ..add(DiagnosticsProperty<bool>('expanded', expanded, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<bool>?>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<CyberdeckStyle>('style', style, defaultValue: null),
+      );
+  }
 }
 
 class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
-  late bool _open = widget.initiallyExpanded;
-
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
+    final grouped = _InAccordion.of(context);
     final layered = RawStyleOf([
       widget.style,
       theme.disclosureStyle,
@@ -82,7 +139,107 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
+    // In an accordion a header is a square row of the accordion's panel:
+    // its pips stand at the row's corners.
+    final rowBorder = grouped ? const RoundedRectangleBorder() : border;
     final fg = layered.foregroundColor;
+    final section = RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      heading: grouped || widget.headingLevel != null,
+      headingLevel: widget.headingLevel,
+      regionLabel:
+          widget.semanticLabel ?? cyberdeckSemanticLabelOf(widget.title),
+      motion: RawMotion.none,
+      layoutBuilder: (context, header, body) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [header, ?body],
+      ),
+      headerBuilder: (context, details) => RawButton(
+        mouseCursor: cyberdeckCursor([widget.style, theme.disclosureStyle]),
+        onPressed: details.toggle,
+        semanticLabel:
+            widget.semanticLabel ?? cyberdeckSemanticLabelOf(widget.title),
+        builder: (context, states, _) {
+          final focused = states.contains(WidgetState.focused);
+          final hovered = states.contains(WidgetState.hovered);
+          final pressed = states.contains(WidgetState.pressed);
+          return RawTapTargetPadding(
+            child: CyberdeckPips(
+              shown: focused,
+              color: c.focus,
+              border: rowBorder,
+              spec: const CyberdeckPipSpec.cut(10),
+              child: ColoredBox(
+                // Held, twice the pointer's wash: a finger draws no hover.
+                color: cyberdeckOverlay(
+                  layered,
+                  states,
+                  pressed
+                      ? c.text.withValues(alpha: 0.12)
+                      : hovered
+                      ? c.text.withValues(alpha: 0.06)
+                      : c.surface.withValues(alpha: 0),
+                ),
+                child: Padding(
+                  padding:
+                      layered.padding(dir) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: CyberdeckSpacing.regular,
+                        vertical: CyberdeckSpacing.medium,
+                      ),
+                  child: Row(
+                    children: [
+                      cyberdeckGlyph(
+                        context,
+                        details.isExpanded
+                            ? RawGlyph.expand
+                            : RawGlyph.chevronEnd,
+                        size: layered.iconSize ?? 16,
+                        color: fg ?? c.lineText,
+                      ),
+                      const SizedBox(width: CyberdeckSpacing.small),
+                      Expanded(
+                        child: cyberdeckText(
+                          context,
+                          widget.title,
+                          caps: true,
+                          inherit: false,
+                          style: cyberdeckTextOf(
+                            cyberdeckLabelStyle(
+                              context,
+                              fg == null
+                                  ? theme.textTheme.label
+                                  : theme.textTheme.label.copyWith(color: fg),
+                            ),
+                            layered.textStyle,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      bodyBuilder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: 1, child: ColoredBox(color: c.rule)),
+          Padding(
+            padding: const EdgeInsets.all(CyberdeckSpacing.regular),
+            child: widget.child,
+          ),
+        ],
+      ),
+    );
+    if (grouped) return section;
     return cyberdeckSized(
       layered,
       DecoratedBox(
@@ -95,96 +252,161 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
             width: theme.stroke,
           ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            RawButton(
-              mouseCursor: cyberdeckCursor([
-                widget.style,
-                theme.disclosureStyle,
-              ]),
-              onPressed: () => setState(() => _open = !_open),
-              semanticLabel:
-                  widget.semanticLabel ??
-                  cyberdeckSemanticLabelOf(widget.title),
-              semanticSelected: _open,
-              builder: (context, states, _) {
-                final focused = states.contains(WidgetState.focused);
-                final hovered = states.contains(WidgetState.hovered);
-                final pressed = states.contains(WidgetState.pressed);
-                return RawTapTargetPadding(
-                  child: CyberdeckPips(
-                    shown: focused,
-                    color: c.focus,
-                    border: border,
-                    spec: const CyberdeckPipSpec.cut(10),
-                    child: ColoredBox(
-                      // Held, twice the pointer's wash: a finger draws no
-                      // hover.
-                      color: cyberdeckOverlay(
-                        layered,
-                        states,
-                        pressed
-                            ? c.text.withValues(alpha: 0.12)
-                            : hovered
-                            ? c.text.withValues(alpha: 0.06)
-                            : c.surface.withValues(alpha: 0),
-                      ),
-                      child: Padding(
-                        padding:
-                            layered.padding(dir) ??
-                            const EdgeInsets.symmetric(
-                              horizontal: CyberdeckSpacing.regular,
-                              vertical: CyberdeckSpacing.medium,
-                            ),
-                        child: Row(
-                          children: [
-                            cyberdeckGlyph(
-                              context,
-                              _open ? RawGlyph.expand : RawGlyph.chevronEnd,
-                              size: layered.iconSize ?? 16,
-                              color: fg ?? c.lineText,
-                            ),
-                            const SizedBox(width: CyberdeckSpacing.small),
-                            Expanded(
-                              child: cyberdeckText(
-                                context,
-                                widget.title,
-                                caps: true,
-                                inherit: false,
-                                style: cyberdeckTextOf(
-                                  cyberdeckLabelStyle(
-                                    context,
-                                    fg == null
-                                        ? theme.textTheme.label
-                                        : theme.textTheme.label.copyWith(
-                                            color: fg,
-                                          ),
-                                  ),
-                                  layered.textStyle,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
+        child: section,
+      ),
+    );
+  }
+}
+
+// Marks the disclosures of a CyberdeckAccordion: the accordion's panel holds
+// them and their headers are headings.
+class _InAccordion extends InheritedWidget {
+  const _InAccordion({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_InAccordion>() != null;
+
+  @override
+  bool updateShouldNotify(_InAccordion old) => false;
+}
+
+/// An accordion: [children] ([CyberdeckDisclosure]s, each with its own
+/// [CyberdeckDisclosure.value]) on one cut panel, a rule between each. One
+/// or several open at once ([multiple]); the open one shuts again when
+/// [collapsible]. Which are open is the caller's ([expanded], told through
+/// [onExpansionChanged]) or the accordion's own from [initiallyExpanded].
+///
+/// Each header is a Tab stop; while one has the focus, Down and Up move to
+/// the next and the previous header, round the ends, and Home and End to the
+/// first and the last. Each is a heading to a screen reader.
+///
+/// ```dart
+/// CyberdeckAccordion<String>(multiple: false, initiallyExpanded: const {'meta'}, children: const [CyberdeckDisclosure(value: 'meta', title: Text('Metadata'), child: Text('ISBN 978-0-441-47812-5')), CyberdeckDisclosure(value: 'loans', title: Text('Loans'), child: Text('Two out, one due Friday.'))])
+/// ```
+class CyberdeckAccordion<T> extends StatelessWidget {
+  /// An accordion of [children].
+  const CyberdeckAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.style,
+  }) : assert(
+         collapsible || !multiple,
+         'every section of a multiple accordion can shut',
+       );
+
+  /// The disclosures, each with a value.
+  final List<Widget> children;
+
+  /// The open disclosures' values, the caller's; null: its own, from
+  /// [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The disclosures open at first, by value.
+  final Set<T> initiallyExpanded;
+
+  /// Called with the open disclosures' values after a press.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether more than one may stand open.
+  final bool multiple;
+
+  /// Whether the open one may be shut again (with none open after).
+  final bool collapsible;
+
+  /// The panel's overrides, over [CyberdeckThemeData.disclosureStyle] and
+  /// [CyberdeckThemeData.cardStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([
+      style,
+      theme.disclosureStyle,
+      theme.cardStyle,
+    ], const {});
+    final border = cyberdeckBorder(
+      theme,
+      RawCorner.medium,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+    );
+    return RawAccordion<T>(
+      expanded: expanded,
+      initiallyExpanded: initiallyExpanded,
+      onExpansionChanged: onExpansionChanged,
+      multiple: multiple,
+      collapsible: collapsible,
+      child: cyberdeckSized(
+        layered,
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: layered.backgroundColor ?? c.surface,
+            shape: cyberdeckEdged(
+              border,
+              layered.side,
+              color: layered.sideColor ?? c.rule,
+              width: theme.stroke,
             ),
-            if (_open) ...[
-              SizedBox(height: 1, child: ColoredBox(color: c.rule)),
-              Padding(
-                padding: const EdgeInsets.all(CyberdeckSpacing.regular),
-                child: widget.child,
-              ),
-            ],
-          ],
+          ),
+          child: _InAccordion(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, child) in children.indexed) ...[
+                  if (i > 0)
+                    SizedBox(height: 1, child: ColoredBox(color: c.rule)),
+                  child,
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('children', children.length))
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const {},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>?>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'collapsible: false',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<CyberdeckStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

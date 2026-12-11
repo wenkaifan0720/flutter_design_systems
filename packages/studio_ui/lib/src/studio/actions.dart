@@ -273,7 +273,13 @@ class StudioKeyRowItem {
 /// A toolbar: momentary keys side by side in one recessed bank, each inset
 /// from the recess so their corners are concentric with it. A key sinks
 /// while pressed and springs back; it never latches (that is
-/// [StudioToggleBank]).
+/// [StudioToggleBank]). For other controls in the bank (latching keys, a
+/// text key) use [StudioToolbar].
+///
+/// The bank is one tab stop: Tab lands on the key used last (the first at
+/// first), the next Tab leaves; Left and Right move along it (mirrored right
+/// to left) and wrap, Home and End go to the ends. Built on ui_core's
+/// RawToolbar.
 ///
 /// Reads [style]'s `fill`, `foreground`, `minimumSize` and `textStyle` for
 /// each key, then [StudioComponentThemes.keyRow].
@@ -329,10 +335,8 @@ class StudioKeyRow extends StatelessWidget {
       theme.radiusBank,
       Directionality.of(context),
     );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    return RawToolbar(
+      semanticLabel: semanticLabel,
       child: SizedBox(
         height: height,
         child: StudioSurface(
@@ -450,6 +454,101 @@ class StudioKeyRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(IntProperty('items', items.length));
+  }
+}
+
+/// The controls that act on one thing (an editor's formatting, a clip's
+/// edits) in one recessed bank, as [StudioKeyRow] sets its keys: put
+/// [StudioIconButton]s (latching with `selected`), [StudioButton]s and a
+/// [StudioToggleBank] in it, a small gap between them.
+///
+/// The bank is one tab stop: Tab lands on the control used last (the first
+/// at first), the next Tab leaves. Left and Right ([direction]'s arrows,
+/// mirrored right to left) move between the controls and wrap, Home and End
+/// go to the ends, turned-off controls are passed over and a text field
+/// keeps its own arrows. Each control lights its own edge amber when the
+/// keys reach it. A screen reader hears a group named [semanticLabel] round
+/// the controls' own nodes. Built on ui_core's RawToolbar.
+///
+/// ```dart
+/// StudioToolbar(semanticLabel: 'Text formatting', children: [StudioIconButton(icon: const Icon(LucideIcons.bold), tooltip: 'Bold', selected: bold, onPressed: toggleBold)])
+/// ```
+class StudioToolbar extends StatelessWidget {
+  /// A toolbar of [children].
+  const StudioToolbar({
+    super.key,
+    required this.children,
+    this.semanticLabel,
+    this.direction = Axis.horizontal,
+    this.overflowBuilder,
+  });
+
+  /// The controls, in order.
+  final List<Widget> children;
+
+  /// What a screen reader calls the bank ("Text formatting").
+  final String? semanticLabel;
+
+  /// Along (the default) or down.
+  final Axis direction;
+
+  /// Builds a "More" control for the controls that do not fit (a
+  /// [StudioMenu] of them, say), given the indexes of the hidden
+  /// [children]; null: the bank scrolls along instead.
+  final RawToolbarOverflowBuilder? overflowBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = StudioTheme.of(context);
+    final overflow = overflowBuilder;
+    return RawToolbar(
+      orientation: direction,
+      semanticLabel: semanticLabel,
+      child: StudioSurface(
+        decoration: theme.colors.recessDecoration.copyWith(
+          radius: theme.radiusBank,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(StudioMetrics.recessInset),
+          child: overflow == null
+              ? SingleChildScrollView(
+                  scrollDirection: direction,
+                  child: Flex(
+                    direction: direction,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: StudioSpacing.hair,
+                    children: children,
+                  ),
+                )
+              : RawToolbarOverflow(
+                  direction: direction,
+                  spacing: StudioSpacing.hair,
+                  overflowBuilder: overflow,
+                  children: children,
+                ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        EnumProperty<Axis>(
+          'direction',
+          direction,
+          defaultValue: Axis.horizontal,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawToolbarOverflowBuilder>.has(
+          'overflowBuilder',
+          overflowBuilder,
+        ),
+      );
   }
 }
 

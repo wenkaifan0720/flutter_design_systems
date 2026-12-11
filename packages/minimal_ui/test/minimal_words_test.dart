@@ -1,7 +1,7 @@
 // The words Minimal's parts say with no ui_core key are MinimalLocalizations'
-// (English built in): an app's own words reach a date picker's pill, a
-// table's sort action and a stat's change, where they were English in every
-// language.
+// (English built in): an app's own words reach a date picker's pill and a
+// table's sort action, where they were English in every language. A stat's
+// change is ui_core's (RawWidgetsLocalizations) since 5.2.0.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -18,10 +18,6 @@ class _Words extends MinimalLocalizationsEn {
 
   @override
   String get sort => 'sortieren';
-
-  @override
-  String trend(String change, {required bool up}) =>
-      '${up ? 'gestiegen' : 'gefallen'} $change';
 }
 
 Widget _app(Widget child) => WidgetsApp(
@@ -61,36 +57,38 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets("a table's sort action and a stat's change say the app's words", (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _app(
-        Column(
-          children: [
-            MinimalTable(
-              columns: const [
-                MinimalColumn(
-                  'Menge',
-                  width: 60,
-                  numeric: true,
-                  sortable: true,
-                ),
-                MinimalColumn('Name'),
-              ],
-              rows: const [
-                MinimalTableRow([MinimalCell('3'), MinimalCell('Hanna')]),
-              ],
-              onSort: (_, _) {},
-            ),
-            const MinimalStat(label: 'Umsatz', value: '4,2k', delta: '12%'),
-          ],
+  testWidgets(
+    "a table's sort action says the app's words, a stat's change ui_core's",
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              MinimalTable(
+                columns: const [
+                  MinimalColumn(
+                    'Menge',
+                    width: 60,
+                    numeric: true,
+                    sortable: true,
+                  ),
+                  MinimalColumn('Name'),
+                ],
+                rows: const [
+                  MinimalTableRow([MinimalCell('3'), MinimalCell('Hanna')]),
+                ],
+                onSort: (_, _) {},
+              ),
+              const MinimalStat(label: 'Umsatz', value: '4,2k', delta: '12%'),
+            ],
+          ),
         ),
-      ),
-    );
-    expect(find.bySemanticsLabel('Menge, sortieren'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('gestiegen 12%')), findsOneWidget);
-    semantics.dispose();
-  });
+      );
+      expect(find.bySemanticsLabel('Menge, sortieren'), findsOneWidget);
+      final stat = tester.getSemantics(find.bySemanticsLabel('Umsatz'));
+      expect(stat.getSemanticsData().value, '4,2k, up 12%');
+      semantics.dispose();
+    },
+  );
 }

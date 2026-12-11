@@ -42,9 +42,16 @@ class CivicAccordionSection {
 ///
 /// A pointer over a heading thickens the line under its "Show" and deepens
 /// its colour; a keyboard focus lays the whole heading on the yellow plate
-/// over the text colour bar. A screen reader hears each heading as a heading and a
-/// button with its state, shut or open. A shut section's content is gone
-/// to the keys and to a screen reader.
+/// over the text colour bar. A screen reader hears each heading as a heading
+/// (at [headingLevel]) and a button with its state, shut or open; an open
+/// section's content follows its heading, with no region of its own, as on
+/// GOV.UK. A shut section's content is gone to the keys and to a screen
+/// reader.
+///
+/// Each heading is a Tab stop. While one has the focus, Down and Up move to
+/// the next and the previous heading, round the ends, and Home and End to
+/// the first and the last (WAI-ARIA's accordion); "Show all sections" is not
+/// one of them.
 ///
 /// Use it where readers come for one part of a long page; where most need
 /// all of it, set it out in sight.
@@ -82,8 +89,12 @@ class CivicAccordion extends StatefulWidget {
     this.hideAllLabel,
     this.showLabel,
     this.hideLabel,
+    this.headingLevel,
     this.style,
-  });
+  }) : assert(
+         headingLevel == null || (headingLevel >= 1 && headingLevel <= 6),
+         'a heading level is 1 to 6',
+       );
 
   /// The sections, in order.
   final List<CivicAccordionSection> sections;
@@ -118,6 +129,11 @@ class CivicAccordion extends StatefulWidget {
   /// Null says "Hide" in English, ui_core's `expandedIconTapHint` (Collapse) in another language.
   final String? hideLabel;
 
+  /// Each section heading's level to a screen reader, 1 to 6, where the
+  /// page's outline places it (GOV.UK's sections are `<h2>`s under the
+  /// page's title: 2). Null: a heading with no level.
+  final int? headingLevel;
+
   /// Overrides for this accordion's look.
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its sections stand
@@ -144,6 +160,7 @@ class CivicAccordion extends StatefulWidget {
           onExpandedChanged,
         ),
       )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
@@ -158,11 +175,6 @@ class _CivicAccordionState extends State<CivicAccordion> {
   void _set(Set<int> next) {
     if (widget.expanded == null) setState(() => _own = next);
     widget.onExpandedChanged?.call(next);
-  }
-
-  void _toggle(int i) {
-    final open = _open;
-    _set(open.contains(i) ? ({...open}..remove(i)) : {...open, i});
   }
 
   @override
@@ -198,37 +210,49 @@ class _CivicAccordionState extends State<CivicAccordion> {
             ),
           ),
         ),
-        for (final (i, section) in widget.sections.indexed)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                top: rule,
-                bottom: i == widget.sections.length - 1
-                    ? rule
-                    : BorderSide.none,
-              ),
-            ),
-            child: _Section(
-              section: section,
-              open: _open.contains(i),
-              onToggle: () => _toggle(i),
-              showLabel:
-                  widget.showLabel ??
-                  civicLocalizedText(
-                    context,
-                    'Show',
-                    RawWidgetsLocalizations.of(context).collapsedIconTapHint,
+        RawAccordion<int>(
+          expanded: _open,
+          onExpansionChanged: _set,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, section) in widget.sections.indexed)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: rule,
+                      bottom: i == widget.sections.length - 1
+                          ? rule
+                          : BorderSide.none,
+                    ),
                   ),
-              hideLabel:
-                  widget.hideLabel ??
-                  civicLocalizedText(
-                    context,
-                    'Hide',
-                    RawWidgetsLocalizations.of(context).expandedIconTapHint,
+                  child: _Section(
+                    index: i,
+                    section: section,
+                    headingLevel: widget.headingLevel,
+                    showLabel:
+                        widget.showLabel ??
+                        civicLocalizedText(
+                          context,
+                          'Show',
+                          RawWidgetsLocalizations.of(context)
+                              .collapsedIconTapHint,
+                        ),
+                    hideLabel:
+                        widget.hideLabel ??
+                        civicLocalizedText(
+                          context,
+                          'Hide',
+                          RawWidgetsLocalizations.of(context)
+                              .expandedIconTapHint,
+                        ),
+                    style: widget.style,
                   ),
-              style: widget.style,
-            ),
+                ),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -276,20 +300,21 @@ class _ShowWords extends StatelessWidget {
   }
 }
 
-/// A section: its heading as a button, its content folding under it.
+/// A section: its heading as a button, its content folding under it, on
+/// ui_core's disclosure as the accordion's section [index].
 class _Section extends StatelessWidget {
   const _Section({
+    required this.index,
     required this.section,
-    required this.open,
-    required this.onToggle,
+    required this.headingLevel,
     required this.showLabel,
     required this.hideLabel,
     required this.style,
   });
 
+  final int index;
   final CivicAccordionSection section;
-  final bool open;
-  final VoidCallback onToggle;
+  final int? headingLevel;
   final String showLabel;
   final String hideLabel;
   final CivicStyle? style;
@@ -299,82 +324,84 @@ class _Section extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final summary = section.summary;
-    // The heading and its button are one node to a screen reader: a
-    // heading that opens, saying whether it is open.
-    // An app's size slots size the heading's button (its style, then the theme's); Civic's own is as tall as its words.
+    // An app's size slots size the heading's button (its style, then the
+    // theme's); Civic's own is as tall as its words.
     final sized = RawStyleOf([style, t.accordionStyle], const {});
-    final heading = MergeSemantics(
-      child: Semantics(
-        header: true,
-        child: _sizedTrigger(
-          context,
-          sized,
-          RawButton(
-            onPressed: onToggle,
-            expanded: open,
-            semanticLabel: summary == null
-                ? section.title
-                : '${section.title}, $summary',
-            excludeSemantics: true,
-            mouseCursor: SystemMouseCursors.click,
-            builder: (context, states, _) {
-              final so = RawStyleOf([style, t.accordionStyle], states);
-              return _Focusable(
-                states: states,
-                child: _centredWhenSized(
-                  sized,
-                  Padding(
-                    padding:
-                        so.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(vertical: CivicSpacing.s12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: CivicSpacing.s4,
-                      children: [
+    return RawDisclosure(
+      value: index,
+      heading: true,
+      headingLevel: headingLevel,
+      motion: sized.motion ?? t.motion.of(CivicMotionRole.panel),
+      // The heading and its button are one node to a screen reader: a
+      // heading that opens, saying whether it is open.
+      headerBuilder: (context, details) => _sizedTrigger(
+        context,
+        sized,
+        RawButton(
+          onPressed: details.toggle,
+          semanticLabel: summary == null
+              ? section.title
+              : '${section.title}, $summary',
+          excludeSemantics: true,
+          mouseCursor: SystemMouseCursors.click,
+          builder: (context, states, _) {
+            final so = RawStyleOf([style, t.accordionStyle], states);
+            return _Focusable(
+              states: states,
+              child: _centredWhenSized(
+                sized,
+                Padding(
+                  padding:
+                      so.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(vertical: CivicSpacing.s12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CivicSpacing.s4,
+                    children: [
+                      _Ink(
+                        states: states,
+                        rest: so.textStyle?.color ?? t.textPrimary,
+                        builder: (ink) => Text(
+                          section.title,
+                          style: text.headingS
+                              .merge(so.textStyle)
+                              .copyWith(color: ink),
+                        ),
+                      ),
+                      if (summary != null)
                         _Ink(
                           states: states,
-                          rest: so.textStyle?.color ?? t.textPrimary,
+                          rest: t.textSecondary,
                           builder: (ink) => Text(
-                            section.title,
-                            style: text.headingS
-                                .merge(so.textStyle)
-                                .copyWith(color: ink),
+                            summary,
+                            style: text.body.copyWith(color: ink),
                           ),
                         ),
-                        if (summary != null)
-                          _Ink(
-                            states: states,
-                            rest: t.textSecondary,
-                            builder: (ink) => Text(
-                              summary,
-                              style: text.body.copyWith(color: ink),
-                            ),
-                          ),
-                        _Toggle(
-                          words: open ? hideLabel : showLabel,
-                          open: open,
-                          states: states,
-                          style: style,
-                        ),
-                      ],
-                    ),
+                      _Toggle(
+                        words: details.isExpanded ? hideLabel : showLabel,
+                        open: details.isExpanded,
+                        states: states,
+                        style: style,
+                      ),
+                    ],
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        heading,
-        CivicSpringValue(
-          value: open ? 1 : 0,
-          role: CivicMotionRole.panel,
+      // Shutting, the content is gone to a screen reader and the keys at
+      // once (the disclosure's); only its picture folds away.
+      bodyBuilder: (context, details) => ClipRect(
+        child: AnimatedBuilder(
+          animation: details.animation,
+          builder: (context, content) => Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: details.animation.value.clamp(0.0, 1.0),
+            child: content,
+          ),
           child: Padding(
             padding: const EdgeInsets.only(bottom: CivicSpacing.s24),
             child: DefaultTextStyle.merge(
@@ -382,27 +409,8 @@ class _Section extends StatelessWidget {
               child: section.child,
             ),
           ),
-          builder: (context, reveal, content) {
-            final shown = reveal.clamp(0.0, 1.0);
-            if (!open && shown < 0.001) return const SizedBox.shrink();
-            // Shutting, the content is gone to a screen reader and the
-            // keys at once; only its picture folds away.
-            return ExcludeFocus(
-              excluding: !open,
-              child: ExcludeSemantics(
-                excluding: !open,
-                child: ClipRect(
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    heightFactor: shown,
-                    child: content,
-                  ),
-                ),
-              ),
-            );
-          },
         ),
-      ],
+      ),
     );
   }
 }

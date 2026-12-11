@@ -3,6 +3,7 @@
 // translation says them in its own plural forms (Arabic's six, below).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawHeatmap;
 
 import 'support/plain_page.dart';
 
@@ -32,7 +33,14 @@ Future<String> _heard(
   MinimalLocalizations? words,
 }) async {
   await tester.pumpWidget(_app(MinimalHeatmap(levels: levels), words: words));
-  return tester.getSemantics(find.byType(MinimalHeatmap)).label;
+  return tester
+      .getSemantics(
+        find.descendant(
+          of: find.byType(MinimalHeatmap),
+          matching: find.byType(RawHeatmap),
+        ),
+      )
+      .label;
 }
 
 /// Arabic counts as CLDR has it: one, two, three to ten, eleven to

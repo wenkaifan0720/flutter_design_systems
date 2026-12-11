@@ -39,6 +39,7 @@ class _AllState extends State<_All> {
   int _servings = 4;
   double _spice = 0.4;
   final Set<String> _diets = {'Vegetarian'};
+  Set<String> _allergies = {'Nuts'};
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +97,17 @@ class _AllState extends State<_All> {
               GlossCheckbox(value: false, isError: true, onChanged: (_) {}),
             ),
           ],
+        ),
+        const SizedBox(height: GlossSpacing.large),
+        GlossCheckboxGroup<String>(
+          labelText: 'Leave out',
+          helperText: 'We swap them in every recipe.',
+          errorText: _allergies.isEmpty ? 'Pick at least one.' : null,
+          options: const ['Nuts', 'Shellfish', 'Sesame'],
+          labelOf: (v) => v,
+          selectAllLabel: 'All three',
+          value: _allergies,
+          onChanged: (next) => setState(() => _allergies = next),
         ),
         const SizedBox(height: GlossSpacing.large),
         GlossRadioGroup<String>(

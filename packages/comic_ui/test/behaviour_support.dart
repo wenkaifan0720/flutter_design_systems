@@ -308,6 +308,84 @@ final _parts = <String, _Part>{
       child: const Text('Issue'),
     ),
   ),
+  // It reports the cell it picks; Tab reaches it, the arrows move in it.
+  'ComicHeatmap': _Part(
+    (hit) => ComicHeatmap(
+      semanticLabel: 'Sales',
+      rowLabels: const ['Mon'],
+      columnLabels: const ['9 AM', '11 AM'],
+      values: const [
+        [1, 2],
+      ],
+      onActiveCellChanged: (_) => hit?.call(),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  // It reports the point it picks; Tab reaches it, the arrows move in it.
+  'ComicScatter': _Part(
+    (hit) => ComicScatter(
+      semanticLabel: 'Issues by page count',
+      series: const [
+        RawChartSeries(
+          label: 'Issues',
+          points: [RawChartPoint(1, 3), RawChartPoint(2, 4)],
+        ),
+      ],
+      onActivePointChanged: (_) => hit?.call(),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  // Sliders: the arrows step them and a drag moves them; Enter, Space and a
+  // tap don't.
+  'ComicRulerPicker': _Part(
+    (hit) => ComicRulerPicker(
+      value: 50,
+      semanticLabel: 'Pages',
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ComicDialPicker': _Part(
+    (hit) => ComicDialPicker(
+      value: 21,
+      min: 10,
+      max: 30,
+      label: 'Studio',
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  // The arrows step the figure in focus; Enter and Space type nothing, the
+  // calendar button opens a dialog.
+  'ComicDateTimePicker': _Part(
+    (hit) => ComicDateTimePicker(
+      labelText: 'Signing starts',
+      value: DateTime(2026, 11, 12, 9),
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ComicStat': _Part(
+    (hit) => ComicStat(label: 'Issues sold', value: '1,204', onPressed: hit),
+  ),
+  // Its press is the Try again button under a message that was not sent.
+  'ComicMessageBubble': _Part(
+    (hit) => ComicMessageBubble(
+      side: RawChatSide.outgoing,
+      text: 'Issue',
+      status: RawChatStatus.failed,
+      onRetry: hit,
+    ),
+  ),
   'ComicListTile': _Part(
     (hit) => ComicListTile(title: const Text('Issue'), onTap: hit),
   ),
@@ -564,6 +642,19 @@ final _parts = <String, _Part>{
       onClose: hit,
       child: const Text('Only unread'),
     ),
+  ),
+  // Next takes the first focus; on the one step it is Done, which ends the
+  // tour.
+  'ComicTour': _Part(
+    (hit) => ComicTour(
+      steps: const [
+        ComicTourStep(title: 'All set', body: 'Take the tour from Help.'),
+      ],
+      step: 0,
+      onStepChanged: (_) => hit?.call(),
+      child: const SizedBox(),
+    ),
+    disables: false,
   ),
   'ComicPopover': _Part(
     (hit) => ComicPopover(

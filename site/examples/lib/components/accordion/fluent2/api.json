@@ -1,0 +1,12 @@
+{
+  "widget": "Fluent2Accordion",
+  "parameters": {
+    "items": "The sections, `Fluent2AccordionItem`s in reading order.",
+    "initiallyExpanded": "The values of the sections open at first.",
+    "multiple": "Whether more than one section may stand open.",
+    "collapsible": "Whether the open section may be shut again.",
+    "expanded": "The open sections' values, when the caller keeps them.",
+    "onExpansionChanged": "Called with the section pressed and whether it is now open.",
+    "headingLevel": "Each header's level to a screen reader."
+  }
+}

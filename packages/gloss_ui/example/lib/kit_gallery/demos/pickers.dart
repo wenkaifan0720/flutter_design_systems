@@ -1,5 +1,6 @@
 /// Gloss's pickers: date and range fields that open a porcelain calendar,
-/// the calendar itself, the time drums, a wheel and the colour well.
+/// a day and a time typed in one well, the ruler and the dial, the calendar
+/// itself, the time drums, a wheel and the colour well.
 library;
 
 import 'package:gloss_ui/gloss_ui.dart';
@@ -17,6 +18,9 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
       note: 'A well that opens the calendar on a porcelain panel.',
       children: [_DateFields()],
     ),
+    _DateTime(),
+    _Ruler(),
+    _Dial(),
     KitSection(title: 'The calendar', children: [_Calendars()]),
     KitSection(
       title: 'Drums',
@@ -189,5 +193,97 @@ class _ColourState extends State<_Colour> {
       value: _colour,
       onChanged: (c) => setState(() => _colour = c),
     ),
+  );
+}
+
+class _DateTime extends StatefulWidget {
+  const _DateTime();
+
+  @override
+  State<_DateTime> createState() => _DateTimeState();
+}
+
+class _DateTimeState extends State<_DateTime> {
+  DateTime? _when = DateTime(2026, 11, 26, 9, 30);
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Date and time',
+    note: 'The figures typed in the date well, the one the keys hold on a jade bead; the pearl opens the month and the time on a porcelain panel.',
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: GlossDateTimePicker(
+          labelText: 'Call starts',
+          helperText: 'Calls last 30 minutes.',
+          errorText: _when == null ? 'Choose when the call starts.' : null,
+          value: _when,
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: DateTime(2026, 11, 19),
+          onChanged: (when) => setState(() => _when = when),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Ruler extends StatefulWidget {
+  const _Ruler();
+
+  @override
+  State<_Ruler> createState() => _RulerState();
+}
+
+class _RulerState extends State<_Ruler> {
+  double _kg = 68;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Ruler',
+    note: "The slider's well under a gel mark: drag or fling the scale.",
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: GlossRulerPicker(
+          value: _kg,
+          min: 30,
+          max: 200,
+          semanticLabel: 'Weight',
+          format: (kg, words) => '${words.formatDecimal(kg)} kg',
+          onChanged: (kg) => setState(() => _kg = kg),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Dial extends StatefulWidget {
+  const _Dial();
+
+  @override
+  State<_Dial> createState() => _DialState();
+}
+
+class _DialState extends State<_Dial> {
+  double _degrees = 21;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Dial',
+    note: "The slider's groove bent round, its pearl bead riding the gel.",
+    children: [
+      Center(
+        child: GlossDialPicker(
+          value: _degrees,
+          min: 10,
+          max: 30,
+          step: 0.5,
+          label: 'Living room',
+          format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+          onChanged: (degrees) => setState(() => _degrees = degrees),
+        ),
+      ),
+    ],
   );
 }

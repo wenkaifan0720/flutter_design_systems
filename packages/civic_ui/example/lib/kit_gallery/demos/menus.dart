@@ -1,4 +1,4 @@
-// Menus, a split button, a popover and tooltips: what opens beside a
+// Menus, a split button, a popover, tooltips and a tour: what opens beside a
 // control on a press or the keys, never on a hover alone, each action also
 // in sight on the page.
 import 'package:flutter/foundation.dart';
@@ -13,7 +13,19 @@ Widget kitMenusDemo(Brightness brightness) => kitScreen(
   intro:
       'A menu gathers lesser actions that are also on the page. A pointer '
       'greys a row; the keys move the yellow plate.',
-  sections: const [_Menus(), _Split(), _Popover(), _Tips()],
+  sections: const [
+    _Menus(),
+    _Split(),
+    _Popover(),
+    _Tips(),
+    KitSection(
+      title: 'Tour',
+      caption:
+          'A step at a time: each part lifted out of the dim beside a '
+          'floating panel. Escape or Skip ends it.',
+      children: [_Tour()],
+    ),
+  ],
 );
 
 class _Menus extends StatefulWidget {
@@ -206,5 +218,61 @@ class _Tips extends StatelessWidget {
         ],
       ),
     ],
+  );
+}
+
+// A tour of two keys and a last word: Take the tour starts it.
+class _Tour extends StatefulWidget {
+  const _Tour();
+
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  final _search = GlobalKey();
+  final _newTask = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => CivicTour(
+    steps: [
+      CivicTourStep(
+        target: _search,
+        title: 'Search',
+        body: 'Find any task by the words in it.',
+      ),
+      CivicTourStep(
+        target: _newTask,
+        title: 'New task',
+        body: 'Add a task to today; it lands at the top of the list.',
+      ),
+      const CivicTourStep(
+        title: 'All set',
+        body: 'Take the tour again from Help at any time.',
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        CivicButton.secondary(
+          key: _search,
+          onPressed: () {},
+          child: Text('Search'),
+        ),
+        CivicButton.secondary(
+          key: _newTask,
+          onPressed: () {},
+          child: Text('New task'),
+        ),
+        CivicButton(
+          onPressed: () => setState(() => _step = 0),
+          child: Text('Take the tour'),
+        ),
+      ],
+    ),
   );
 }

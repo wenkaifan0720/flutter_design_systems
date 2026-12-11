@@ -9,30 +9,45 @@ import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 
-/// How large a [FrostedIconButton] stands: [regular] is the 40 point disc
-/// of a top bar (back, the bell, its glyph 18), [small] the 32 point one of
-/// a sheet's head (close, its glyph 16), a search's clear and a month's
-/// steps, [large] the 48 point one of a stepper.
+/// How large a [FrostedIconButton] stands, a step of the theme's
+/// [FrostedControlHeights] at its density: [regular] is the medium disc of a
+/// top bar (back, the bell, its glyph 18), [small] the small one of a sheet's
+/// head (close, its glyph 16), a search's clear and a month's steps, [large]
+/// the large one. [diameter] is the step at standard density in the look's
+/// own scale.
 enum FrostedIconButtonSize {
-  /// The 40 disc of a top bar, its glyph 18.
-  regular(FrostedChromeMetrics.roundButton, FrostedChromeMetrics.roundGlyph),
+  /// The medium disc of a top bar (44 at standard density), its glyph 18.
+  regular(44, FrostedChromeMetrics.roundGlyph),
 
-  /// The 32 disc of a sheet's head, its glyph 16.
+  /// The small disc of a sheet's head (32 at standard density), its glyph 16.
   small(
     FrostedChromeMetrics.roundButtonSmall,
     FrostedChromeMetrics.roundGlyphSmall,
   ),
 
-  /// The 48 disc of a stepper.
+  /// The large disc (48 at standard density).
   large(FrostedChromeMetrics.stepper, FrostedChromeMetrics.roundGlyph);
 
   const FrostedIconButtonSize(this.diameter, this.glyph);
 
-  /// How wide the disc is.
+  /// How wide the disc is at standard density in the look's own scale; the
+  /// disc stands at the theme's step ([FrostedControlHeights]) at its density.
   final double diameter;
 
   /// The glyph's size.
   final double glyph;
+
+  /// The disc's diameter at [context]: this step of the theme's
+  /// [FrostedControlHeights] at its density.
+  double of(BuildContext context) {
+    final t = FrostedTheme.of(context);
+    final steps = t.controlHeights.atDensity(t.density);
+    return switch (this) {
+      regular => steps.medium,
+      small => steps.small,
+      large => steps.large,
+    };
+  }
 }
 
 /// A round button of the brighter glass wearing one glyph in the text colour, its rim
@@ -122,8 +137,8 @@ class FrostedIconButton extends StatelessWidget {
       t,
     );
     final d =
-        (layers.sizeConstraints?.constrain(Size.square(size.diameter)) ??
-                Size.square(size.diameter))
+        (layers.sizeConstraints?.constrain(Size.square(size.of(context))) ??
+                Size.square(size.of(context)))
             .shortestSide;
     final cut = layers.cut(FrostedCorners.full);
     return FrostedPressable(
@@ -206,7 +221,7 @@ Widget frostedIconButtonSurface(
     t,
   );
   // The disc at the style's size, else the size's own (or the row's).
-  final look = Size.square(diameter ?? size.diameter);
+  final look = Size.square(diameter ?? size.of(context));
   final box = layers.sizeConstraints?.constrain(look) ?? look;
   final d = box.shortestSide;
   final s = layers.at(states);

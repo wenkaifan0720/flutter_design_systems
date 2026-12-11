@@ -1,3 +1,101 @@
+## 5.2.0
+
+- New `FrostedAccordion<T>`: disclosures on the glass they stand on, a hairline between each two, one or several open
+  (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
+  (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;
+  each is a heading to a screen reader.
+- - New `FrostedTour` and `FrostedTourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time, each part
+  it points at lit in a hole in the dialog's scrim, the look's floating glass panel beside it with the step's place,
+  its title and words, and Skip, Back and Next as the quiet, glass and ink acts; Next takes the first focus.
+- New `FrostedRulerPicker`, `FrostedDialPicker` and `FrostedDateTimePicker` on ui_core's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along a field's recessed glass
+  marked as a rule is along both its edges, a figure between each two long ticks, under a notch of the slider's accent
+  at each edge, the value over it in the stat figures; a fling settles on a step. The dial is the gauge's glass tube bent to an open arc,
+  filled to the value with the iris hue, the slider's white knob riding it. Held by the keys the ruler's frost clears
+  and the dial's knob clears its frost and grows, as the slider's does; in error the glass takes the danger's tint, the
+  hue turns coral and the value takes the over text colour. The date-time picker types a day and a time in a field's
+  glass, the figure the keys hold on the selection's tint, its round calendar button raising the date picker's card
+  with the month, the time and Cancel and OK; a draft is committed once.
+- New `FrostedCheckboxGroup<T>`: a check per option under one label, each row one target, its help or error under
+  them; `selectAllLabel` adds a check over the options, mixed while only some are checked. In error each check prints
+  its mark in the over ink and says it is invalid.
+- New `value` and `headingLevel` on `FrostedDisclosure`; an open disclosure is a region named by its title.
+- A disclosure's heading and a checkbox group's row light a plate that stands past the card's keyline by the row's
+  bleed (10), as a list row's does, so the words and the chevron or the check keep their keyline with equal room round
+  them; the lit surface touched them. A row (a part lit from inside its edge: a list tile, a menu row, a nav or
+  settings row, a heading) no longer sinks to 97% under a finger, which pulled its words about 10 in from their keyline:
+  it keeps its size and its face steps further toward the middle than under a pointer (new `pressed` on
+  `FrostedFocusRing` and `FrostedCleared`). Buttons and other faces still sink.
+- `FrostedButtonGroup` is a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to
+  the ends. Acts too wide for their row (long words, large text) scroll along the capsule instead of spilling out of
+  it.
+- New `FrostedStat`: one figure on a glass tile, its label as the tile's eyebrow, the figure at 40 in figures of one
+  width, the change on a tag (an arrow and the signed change, money in's green for good news and the danger red for bad,
+  whichever way a rise counts: `increaseIsPositive`), a comparison, a sparkline of its `history` in the look's spectrum
+  and a footnote. A figure too long for its tile shrinks with its baseline, so tiles in a baseline row line up. A screen
+  reader hears one node: the label as its name, the figure, the change in words and the comparison as its value; with
+  `onPressed` the tile is one link saying the same.
+- New `FrostedMessageBubble`: a chat message on the tile's frosted glass (theirs) or in the act's ink (yours), rounded
+  18, a run of one sender's messages close together, the sender over its first and the time and status under its last.
+  A message that could not be sent is edged in the danger red, says "Not sent" and offers Try again (`onRetry`). One
+  screen-reader node per message; wrap it in a `FrostedContextMenu` for Copy, Reply and Delete.
+- A `FrostedFigure` is read as one stat, as ui_core's `RawStat` reads one: its caption as the name, the amount (and
+  its note where it is drawn) as the value. It was one node of the caption and the amount run together. A caption, a
+  `value` or a note other than plain `Text` is read as before.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `FrostedButton.quiet`, Material's text button in glass: its word alone on the page at rest, the glass act's pane
+  forming under a pointer, the keyboard or a press and melting as they leave. It stands as tall as the other acts.
+- One height scale for the controls: new `FrostedControlHeights` (small 32, medium 44, large 48) on
+  `FrostedThemeData.controlHeights`, and the density moves all three together (4 a step). The buttons, the icon
+  buttons, the text, password, search and number fields, the select, the date and time fields, the combobox and the
+  segmented strip take the medium step; a small button, a small icon button and a chip the small one; a wide button and
+  a large icon button the large one. A menu's or a select list's row takes the medium step, never under the 40 touch
+  floor. A field now stands 44 tall at the standard density (it was 48 at every density).
+- At the compact density (a desktop's by default) a pointer's target is the part's face, never under 24, as Material's
+  desktop shrink-wraps its targets: it was 40, so a 36 button stood in a 40 band and a field could not line up with it.
+  A 36 text field and a 36 button now share a top and a foot. A finger's target stays 40 at every density
+  (`FrostedThemeData.tapTargetsAtDensity`); an app's own `tapTargets` are used as given. `FrostedChromeMetrics.segmentHeight` and `segmentFillHeight` are deprecated: the strip follows
+  the scale.
+- A menu, a select's list, a dialog, a sheet and a popover form their frost as they open and melt it as they close: the
+  blur, the tint and the words grow together from none, never an Opacity over the blur, and the grow stays. Under
+  `FrostedMotion.still` and Reduce Motion the frost stands whole at once. New `FrostedPresence` and the
+  `presence` of `FrostedMaterialRecipe.clearedFilter` let an app's own panel do the same.
+- A pointer over a part reads by day on glass: its face steps about 1.3:1 from rest (it was about 1.15:1). A switch's
+  knob clears with its track under a pointer. Night is unchanged.
+- By day a held value reads in ink: a checked box is an ink disc with a light tick, a switch that is on has an ink
+  track, and the chosen segment stands on a deeper strip as the tab bar's chosen tab does. Night keeps its own reading.
+- A field or a group out of use dims once as a whole, its label, words and options with it: a radio group, a labelled
+  segmented button, an icon picker, a one-time code and a picker row too. Before, the label stayed at full strength or
+  a part dimmed twice.
+- A press lands in about 60 ms and its release eases out over `FrostedMotion.base`; `FrostedMotion.still` stills
+  both.
+- The keyboard's plate round a link's words takes the theme's smallest corner (6 in Frosted's own shapes); it was
+  square.
+- New `FrostedGauge`: a reading on a glass tube bent to an arc, its track the glass's well in a hairline ring, filled
+  to the reading in iris under the tube's sheen; with an HTML meter's `low`/`high`/`optimum` the fill takes mint,
+  apricot or coral. One node to a screen reader. On ui_core's `RawGauge`.
+- New `FrostedHeatmap`: a rounded piece of glass to each cell, iris at one of five strengths (coral under zero), a
+  missing value the bare well; the picked cell fills in full with a glow and a ring of the page, and a pane of glass
+  reads it. One tab stop, the arrows between cells, Frosted's focus (the frost clears, the rim lights) while the keys
+  are on it. On ui_core's `RawHeatmap`.
+- New `FrostedScatter`: luminous dots in the category hues in a soft halo over a grid barely there; the picked point
+  takes the end dot of Frosted's lines over a dashed rule, and a pane of glass reads it. Nearest-point picking, Up and
+  Down between series. On ui_core's `RawChart`.
+- Bars are glass tubes: a track tube the plot's height with its ring and the fill a capsule in it with a sheen; the
+  picked bar's frost clears instead of dimming the rest.
+- The line, area and bar charts and `FrostedPieChart` now pick: a pointer, a finger or the arrow keys pick a point, a
+  tube or a slice, and a frosted slab beside it reads its figures. The keyboard's place clears as Frosted's focus does:
+  the tube's frost thins and its rim catches the light, a slice stands wider with a hairline of light inside its edge,
+  nothing drawn round them; a donut's hole reads the picked share. A screen reader steps through
+  the points.
+- New `showTableToggle` and `labelHeader` on `FrostedLineChart`, `FrostedAreaChart`, `FrostedBarChart` and
+  `FrostedPieChart`: a "Show data table" `FrostedDisclosure` under the chart opens its values as a table drawn in the
+  look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
+  same table whether or not the toggle is on.
+- The charts mirror on a right-to-left page: the first point stands at the right, the scale on the left, the arrow
+  keys step in reading order, the readout sits after the pick and a pie runs counter-clockwise from twelve.
+
 ## 5.1.0
 
 - New `errorText` on `FrostedNumberField`, `FrostedTimePicker`, `FrostedDatePicker` and `FrostedDateRangePicker`,

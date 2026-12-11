@@ -74,9 +74,12 @@ export 'comic/tones.dart';
 export 'comic/tell.dart';
 export 'comic/shows.dart';
 
+export 'comic/date_time_picker.dart';
+export 'comic/dial_picker.dart';
 export 'comic/palette_swatch.dart';
-export 'comic/pickers.dart';
+export 'comic/pickers.dart' hide comicMonthWidthOf;
 
+export 'comic/ruler_picker.dart';
 export 'comic/slider.dart';
 export 'comic/actions.dart';
 
@@ -85,6 +88,12 @@ export 'comic/glyphs.dart';
 export 'comic/chrome_metrics.dart';
 
 export 'comic/chart.dart';
+export 'comic/chat.dart';
+export 'comic/context_menu.dart';
+export 'comic/stat.dart';
+export 'comic/gauge.dart';
+export 'comic/heatmap.dart';
+export 'comic/scatter.dart';
 
 export 'comic/action_rows.dart' hide comicRaisedSurface;
 export 'comic/inputs.dart' hide ComicBareEditor;

@@ -1,3 +1,60 @@
+## 5.2.0
+
+- New `CivicGauge`, `CivicHeatmap` and `CivicScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
+  picking), set as plainly as Civic's meter and charts. The gauge is a band square at its ends on the action's tint in a
+  hairline, filled to the reading; with `low` or `high` a text-coloured mark stands across it at each and the fill takes
+  the zone's colour (action, text, error), so the colour is never alone; one screen-reader node, no focus. The heatmap
+  sets each amount as a square cell in a step of the action colour with its figure printed in it where there is room,
+  a legend of five steps under it; the arrows move a cell at a time past empty ones, Home and End to a row's ends (with
+  Control the grid's). The scatter marks each point in its series' look (`CivicSeriesLook`: a colour and a shape) on a
+  light grid over a 2-pixel rule. The picked cell takes a 4-pixel rule in the text colour, the picked mark a ring of it,
+  and Civic's card reads it; with the keys on it the chart stands in Civic's yellow focus. Both take `interaction`
+  (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `CivicTour` and `CivicTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the dialog's
+  scrim in a spotlight with a panel's corners and the popover's floating panel beside it (flipping when its side lacks
+  room, mirrored right to left), holding the step's place, its title and words, and Skip as a link, Back as a
+  secondary button and Next or Done as the button. Next takes the first focus, Tab stays in the panel, Escape skips
+  and the focus returns; each step is announced with its place.
+- New `CivicRulerPicker`, `CivicDialPicker` and `CivicDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`; GOV.UK has none of them, so each is drawn from its
+  text field and its slider. The ruler slides the scale in the text field's square well under a 4 px mark in the
+  action colour, the value written over it in words; a fling settles on a step. The dial bends the slider round an
+  arc: its well-edged track, the fill to the value and its thumb standing across the track, flooded yellow under the
+  keyboard's focus. Both are sliders to a screen reader and step with the arrows, Page Up and Page Down, Home and End;
+  inside a field in error they take the error colour. The date-time picker types a day and a time in one well beside a
+  Choose date and time button, which opens the calendar with an Enter time field, OK and Cancel: OK, or Enter in the
+  time, commits both at once; Escape drops them.
+- `CivicAccordion`'s sections move between their headings with Down and Up, round the ends, and Home and End; Show all
+  sections stays apart. New `headingLevel`.
+- New `CivicCheckboxGroup<T>`: GOV.UK checkboxes in a `CivicFieldset`, the legend over them and the error on the group
+  with its red bar, as GOV.UK keeps it; `selectAllLabel` adds a box over the options that shows the bar while only some
+  are ticked.
+- New `CivicToolbar`: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends, a
+  long row wraps. Each control keeps Civic's yellow focus.
+- On an app's option card (radios, checkboxes) the hairlines a lit row meets stand aside while a pointer or a finger is
+  on it, so the row's fill has even edges: a hairline ran across them from the words only.
+- On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
+  `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- `CivicKeyFigure` builds on ui_core 3.5.0's `RawStat`; its API stays and gains `change`, `trend`,
+  `increaseIsPositive`, `comparison`, `history` (a line under the change), `historySummary`, `onPressed` (the figure on a
+  card that is a button) and `semanticLabel`. The change is an arrow and the signed change in bold, in the success
+  colour for good news and the danger colour for bad (whichever way a rise counts); a figure too long for its column
+  shrinks with its baseline, so figures in a baseline row line up. Screen readers: a key figure whose label and value
+  are `Text`s is now one node named by its label, its value the figure, change, comparison and detail as one sentence,
+  where it was one label of all its words before.
+- New `CivicMessageBubble`: a message on a card's rounded plate, theirs on the white surface, yours in the action
+  blue, close together within a run; the sender over a run, the time and status (glyph and words) under it; a message
+  that failed is edged in the danger colour, says so and offers a Try again link. One sentence to a screen reader. On
+  ui_core's `RawChatMessage`.
+- New `CivicContextMenu`: `RawMenuEntry` rows on the menu's panel at the pointer, on a long press, a right click,
+  Shift+F10 or the Menu key; on ui_core's `RawContextMenu`.
+- Charts stand on a 2 base line; nought draws a 2 stub; the picked bar carries a 4 ink cap.
+- The ink edge and yellow focus ring go round the group, point or slice the keys are on (the first before an arrow),
+  with its readout, instead of round the whole chart. A screen reader's "Show data table" still opens the chart's own
+  fold.
+- New `civicChartFocusRing` in `civic_parts.dart`: a custom chart's painter edges the focused mark in ink with the
+  yellow ring outside it, as the look's charts do.
+
 ## 5.1.0
 
 - Every part that takes input shows an error: in a field an app builds on ui_core's `RawInputDecorator`, a part in

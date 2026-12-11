@@ -19,13 +19,15 @@ import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
-
-bool _still(BuildContext context) =>
-    MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+import 'state_bleed.dart';
 
 /// A row that opens to show more: its title, a wedge at its end that
 /// turns as it opens, and [child] sliding out under it. A press, Space or
-/// Enter opens and closes it; a screen reader hears it expanded or not.
+/// Enter opens and closes it; a screen reader hears it expanded or not, and
+/// the open body as a region named by the title. In a [StudioAccordion] its
+/// [value] makes it one of the accordion's sections.
+///
+/// Built on ui_core's RawDisclosure.
 ///
 /// ```dart
 /// StudioDisclosure(title: Text('Show notes'), child: Text(notes))
@@ -39,7 +41,19 @@ class StudioDisclosure extends StatefulWidget {
     this.initiallyExpanded = false,
     this.onExpansionChanged,
     this.style,
+    this.value,
+    this.headingLevel,
   });
+
+  /// Which section of a [StudioAccordion] it is: the accordion keeps its
+  /// open state by this value. Null: it keeps its own, and still joins the
+  /// accordion's arrow keys.
+  final Object? value;
+
+  /// The title's level as a heading (1 to 6), as the page's outline places
+  /// it; a [StudioAccordion]'s sections take the accordion's. Given, or in an
+  /// accordion, a screen reader hears the title as a heading too.
+  final int? headingLevel;
 
   /// Its style, over [StudioComponentThemes.disclosure].
   ///
@@ -64,120 +78,262 @@ class StudioDisclosure extends StatefulWidget {
   @override
   State<StudioDisclosure> createState() => _StudioDisclosureState();
 
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<Widget>('title', title, defaultValue: null),
-    );
-  }
-}
-
-class _StudioDisclosureState extends State<StudioDisclosure> {
-  late bool _open = widget.initiallyExpanded;
-
-  void _toggle() {
-    setState(() => _open = !_open);
-    widget.onExpansionChanged?.call(_open);
-  }
-
-  @override
-  Widget build(BuildContext context) => studioPartStyled(
+  Widget _styled(BuildContext context) => studioPartStyled(
     context,
-    style: widget.style,
+    style: style,
     component: StudioTheme.of(context).components.disclosure,
     child: _build(context),
   );
 
   Widget _build(BuildContext context) {
-    final theme = StudioTheme.of(context);
-    final c = theme.colors;
-    final time = _still(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        RawButton(
-          onPressed: _toggle,
-          expanded: _open,
-          semanticLabel: studioPlainText(widget.title),
-          excludeSemantics: true,
-          builder: (context, states, _) => AnimatedStudioSurface(
-            motion: StudioTheme.of(context).motion.lamp,
-            decoration:
-                RawStyleOf([
-                  widget.style,
-                  theme.components.disclosure,
-                ], states).reliefOn(
-                  c.recessDecoration.copyWith(
-                    radius: theme.radiusSmall,
-                    presence: states.contains(WidgetState.pressed) ? 1 : 0,
-                    focus: studioEdgeLight(c, states),
-                  ),
-                ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: theme.controlHeight),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: StudioSpacing.small,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: StudioSlotText(
-                        widget.title,
-                        style: theme.textTheme.body.copyWith(
-                          color: c.legend,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    AnimatedRotation(
-                      turns: _open ? 0.5 : 0,
-                      duration: time,
-                      child: StudioGlyph(
-                        RawGlyph.expand,
-                        size: StudioIconSizes.medium,
-                        color: _open ? c.litLegend : c.legendMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        ClipRect(
-          child: AnimatedAlign(
-            duration: time,
-            curve: Curves.easeOutCubic,
-            alignment: AlignmentDirectional.topStart,
-            heightFactor: _open ? 1 : 0,
-            child: Visibility(
-              visible: _open,
-              maintainState: true,
-              maintainAnimation: true,
-              maintainSize: true,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  StudioSpacing.small,
-                  StudioSpacing.small,
-                  StudioSpacing.small,
-                  StudioSpacing.medium,
-                ),
-                child: DefaultTextStyle.merge(
-                  style: theme.textTheme.body.copyWith(color: c.legend),
-                  child: widget.child,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    final section = _StudioAccordionScope.maybeOf(context);
+    final words = studioPlainText(title);
+    return RawDisclosure(
+      value: value,
+      initiallyExpanded: initiallyExpanded,
+      onExpansionChanged: onExpansionChanged,
+      heading: section != null || headingLevel != null,
+      headingLevel: headingLevel ?? section?.headingLevel,
+      regionLabel: words,
+      // The answer keeps its state while shut, as it always has.
+      maintainState: true,
+      // The body slides out on an ease-out over 200 ms.
+      motion: const RawMotion.timed(
+        duration: Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+      ),
+      headerBuilder: (context, details) => _header(context, details, words),
+      bodyBuilder: (context, details) => _body(context, details),
     );
   }
+
+  Widget _header(
+    BuildContext context,
+    RawDisclosureDetails details,
+    String? words,
+  ) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    final open = details.isExpanded;
+    // The title and the wedge stay 8 in from the column's edges, as the body
+    // is; the head's recess and edge light reach 12 round them, past the
+    // edges by 4, as far as the head is tall round its words.
+    return StateBleed(
+      by: _headBleed,
+      child: RawButton(
+        onPressed: details.toggle,
+        semanticLabel: words,
+        excludeSemantics: true,
+        builder: (context, states, _) => AnimatedStudioSurface(
+          motion: StudioTheme.of(context).motion.lamp,
+          decoration: RawStyleOf([style, theme.components.disclosure], states)
+              .reliefOn(
+                c.recessDecoration.copyWith(
+                  radius: theme.radiusSmall,
+                  presence: states.contains(WidgetState.pressed) ? 1 : 0,
+                  focus: studioEdgeLight(c, states),
+                ),
+              ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: theme.controlHeight),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: StudioSpacing.small + _headBleed,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: StudioSlotText(
+                      title,
+                      style: theme.textTheme.body.copyWith(
+                        color: c.legend,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  // The wedge turns with the body: open, it points up.
+                  AnimatedBuilder(
+                    animation: details.animation,
+                    builder: (context, wedge) => Transform.rotate(
+                      angle: details.animation.value.clamp(0.0, 1.0) * math.pi,
+                      child: wedge,
+                    ),
+                    child: StudioGlyph(
+                      RawGlyph.expand,
+                      size: StudioIconSizes.medium,
+                      color: open ? c.litLegend : c.legendMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const double _headBleed = StudioSpacing.tight;
+
+  Widget _body(BuildContext context, RawDisclosureDetails details) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    return AnimatedBuilder(
+      animation: details.animation,
+      builder: (context, body) => ClipRect(
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          heightFactor: details.animation.value.clamp(0.0, 1.0),
+          child: body,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          StudioSpacing.small,
+          StudioSpacing.small,
+          StudioSpacing.small,
+          StudioSpacing.medium,
+        ),
+        child: DefaultTextStyle.merge(
+          style: theme.textTheme.body.copyWith(color: c.legend),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
+  }
+}
+
+class _StudioDisclosureState extends State<StudioDisclosure> {
+  @override
+  Widget build(BuildContext context) => widget._styled(context);
+}
+
+/// Disclosures stacked under one set of headings, a small gap between their
+/// recessed rows. Several may be open at once ([multiple], the default) or
+/// one ([multiple] false), the open one shutting on its own press unless
+/// [collapsible] is false.
+///
+/// Give each [StudioDisclosure] a `value`: the accordion keeps which are
+/// open, from [initiallyExpanded], or the page does with [expanded] and
+/// [onExpansionChanged]. Each row is a tab stop; with one focused, Up and
+/// Down move to the previous and next row, Home and End to the first and
+/// last, wrapping at the ends. A screen reader hears each row as a heading
+/// (at [headingLevel]), expanded or collapsed. Built on ui_core's
+/// RawAccordion.
+///
+/// ```dart
+/// StudioAccordion<String>(multiple: false, children: const [StudioDisclosure(value: 'notes', title: Text('Show notes'), child: Text('Recorded live.')), StudioDisclosure(value: 'credits', title: Text('Credits'), child: Text('Mixed by Ana.'))])
+/// ```
+class StudioAccordion<T> extends StatelessWidget {
+  /// An accordion of [children], usually [StudioDisclosure]s.
+  const StudioAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.headingLevel,
+  });
+
+  /// The sections, top to bottom.
+  final List<Widget> children;
+
+  /// The values of the open sections, when the page holds them; null keeps
+  /// them here, from [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open on first build, when the page does not hold them.
+  final Set<T> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or shuts one.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true.
+  final bool multiple;
+
+  /// Whether the open section of a one-open accordion ([multiple] false)
+  /// shuts on its own press. Defaults to true.
+  final bool collapsible;
+
+  /// The sections' level as headings, 1 to 6; a disclosure's own
+  /// `headingLevel` wins.
+  final int? headingLevel;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _StudioAccordionScope(
+      headingLevel: headingLevel,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: StudioSpacing.tight,
+        children: children,
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'not collapsible',
+        ),
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
+  }
+}
+
+// Tells a StudioDisclosure it is a section of a StudioAccordion: a heading,
+// at the accordion's level.
+class _StudioAccordionScope extends InheritedWidget {
+  const _StudioAccordionScope({
+    required this.headingLevel,
+    required super.child,
+  });
+
+  final int? headingLevel;
+
+  static _StudioAccordionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_StudioAccordionScope>();
+
+  @override
+  bool updateShouldNotify(_StudioAccordionScope old) =>
+      headingLevel != old.headingLevel;
 }
 
 /// A column of a [StudioTable].

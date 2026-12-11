@@ -746,3 +746,80 @@ class CarbonKbd extends StatelessWidget {
     properties.add(StringProperty('label', carbonTextOf(label)));
   }
 }
+
+/// Carbon's toolbar (the `.cds--table-toolbar` strip): its [children],
+/// usually ghost [CarbonIconButton]s and a button or two, side by side on
+/// the next layer up (`layer-01` on the background), with no gaps between
+/// them; along a column with [direction] [Axis.vertical].
+///
+/// The strip is one Tab stop: Tab enters on the control last used, else the
+/// first, and the next Tab leaves. Left and Right (Up and Down down a
+/// column) move between the controls, round the ends, mirrored right to
+/// left; Home and End go to the first and the last. Controls that are off
+/// are passed over. A screen reader hears a group named [semanticLabel].
+///
+/// ```dart
+/// CarbonToolbar(semanticLabel: 'Table actions', children: [CarbonIconButton(icon: const CarbonIcon(CarbonIcons.download), semanticLabel: 'Download', onPressed: download)])
+/// ```
+///
+/// {@category Forms}
+class CarbonToolbar extends StatelessWidget {
+  /// A toolbar of [children].
+  const CarbonToolbar({
+    super.key,
+    required this.children,
+    this.semanticLabel,
+    this.direction = Axis.horizontal,
+    this.style,
+  });
+
+  /// Its controls, in order.
+  final List<Widget> children;
+
+  /// What a screen reader calls the toolbar.
+  final String? semanticLabel;
+
+  /// Along a row (the default) or down a column.
+  final Axis direction;
+
+  /// The strip's fill ([RawStyle.backgroundColor]) and its space
+  /// ([RawStyle.padding]).
+  ///
+  /// Reads only `fill` and `padding`.
+  final CarbonStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layered = RawStyleOf([style], const {});
+    final room = layered.padding(Directionality.of(context));
+    Widget strip = Flex(
+      direction: direction,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: children,
+    );
+    if (room != null) strip = Padding(padding: room, child: strip);
+    return RawToolbar(
+      orientation: direction,
+      semanticLabel: semanticLabel,
+      child: ColoredBox(
+        color: layered.backgroundColor ?? CarbonLayer.nextOf(context),
+        child: CarbonLayer.above(context, child: strip),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        EnumProperty<Axis>(
+          'direction',
+          direction,
+          defaultValue: Axis.horizontal,
+        ),
+      );
+  }
+}

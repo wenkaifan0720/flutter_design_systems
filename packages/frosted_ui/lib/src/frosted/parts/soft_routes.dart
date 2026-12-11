@@ -3,6 +3,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../theme.dart';
+import 'face.dart';
+
 /// The spring Frosted's dialog and sheets open and close on (ζ 1, k 700):
 /// ui_core's sheet spring, which settles in about a quarter second each way,
 /// near Frosted's former 320 ms rise and 220 ms fall.
@@ -45,6 +48,36 @@ RawBarrierBuilder frostedSoftBarrier({
 RawBarrierBuilder? _softBelow(Color color, double soften) =>
     soften > 0 ? frostedSoftBarrier(color: color, soften: soften) : null;
 
+/// [child]'s frost forming with [animation] ([FrostedPresence]): from none
+/// to whole as a panel opens and melting back as it closes, its blur, tint
+/// and words together, never an Opacity over a blur. [reach] is the share of
+/// the animation by which the frost is whole (a sheet's frost forms in the
+/// first half of its rise, so a sheet dragged part way down stays frosted);
+/// [curve] eases it.
+/// Under Reduce Motion ([FrostedMotion.still]) the frost stands whole from
+/// the first frame. Plumbing of the components.
+Widget frostedForming(
+  Animation<double> animation,
+  Widget child, {
+  double reach = 1,
+  Curve curve = Curves.linear,
+}) => Builder(
+  builder: (context) {
+    final still =
+        rawReduceMotionOf(context) ||
+        FrostedMotion.of(context).base == Duration.zero;
+    if (still) return FrostedPresence(value: 1, child: child);
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) => FrostedPresence(
+        value: curve.transform((animation.value / reach).clamp(0.0, 1.0)),
+        child: child!,
+      ),
+    );
+  },
+);
+
 /// Under Reduce Motion ui_core's routes fade their page in. Frosted's glass is
 /// a backdrop blur, which reads an empty layer under the fade's Opacity (the
 /// panel clear while it fades), so a Frosted panel cuts in instead, while its
@@ -82,16 +115,21 @@ class FrostedSoftDialogRoute<T> extends RawModalDialogRoute<T> {
              _Grow(presence: details.animation, child: builder(context)),
        );
 
+  // The card's frost forms as it grows in and melts as it goes.
   @override
   Widget buildTransitions(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _stillCuts(
-    context,
-    child,
-    () => super.buildTransitions(context, animation, secondaryAnimation, child),
+  ) => frostedForming(
+    animation,
+    _stillCuts(
+      context,
+      child,
+      () =>
+          super.buildTransitions(context, animation, secondaryAnimation, child),
+    ),
   );
 }
 
@@ -117,16 +155,23 @@ class FrostedSoftBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
          barrierBuilder: _softBelow(barrierColor, soften),
        );
 
+  // The sheet's frost forms in the first half of its rise and melts in the
+  // last half of its fall: dragged part way down, it stays frosted.
   @override
   Widget buildTransitions(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _stillCuts(
-    context,
-    child,
-    () => super.buildTransitions(context, animation, secondaryAnimation, child),
+  ) => frostedForming(
+    animation,
+    reach: .5,
+    _stillCuts(
+      context,
+      child,
+      () =>
+          super.buildTransitions(context, animation, secondaryAnimation, child),
+    ),
   );
 }
 
@@ -151,16 +196,23 @@ class FrostedSoftSideSheetRoute<T> extends RawSideSheetRoute<T> {
          barrierBuilder: _softBelow(barrierColor, soften),
        );
 
+  // The sheet's frost forms in the first half of its slide and melts in the
+  // last half of its way out.
   @override
   Widget buildTransitions(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _stillCuts(
-    context,
-    child,
-    () => super.buildTransitions(context, animation, secondaryAnimation, child),
+  ) => frostedForming(
+    animation,
+    reach: .5,
+    _stillCuts(
+      context,
+      child,
+      () =>
+          super.buildTransitions(context, animation, secondaryAnimation, child),
+    ),
   );
 }
 

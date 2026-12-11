@@ -8,6 +8,7 @@ library;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
+import 'values.dart';
 
 /// The sliders group's demo, in [brightness].
 Widget kitSlidersDemo(Brightness brightness) => kitScreen(
@@ -21,6 +22,8 @@ Widget kitSlidersDemo(Brightness brightness) => kitScreen(
     _Mixer(),
     _Disabled(),
     _Cart(),
+    KitRulerSection(),
+    KitDialSection(),
   ],
 );
 

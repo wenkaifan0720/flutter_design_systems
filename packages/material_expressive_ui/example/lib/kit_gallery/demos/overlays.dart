@@ -8,6 +8,7 @@ library;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';
+import 'tour.dart';
 
 /// The overlays group's demo, in [brightness].
 Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
@@ -19,6 +20,7 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
     _Tooltips(),
     _LiveTooltips(),
     _CoachMark(),
+    KitTourDemo(),
   ],
 );
 

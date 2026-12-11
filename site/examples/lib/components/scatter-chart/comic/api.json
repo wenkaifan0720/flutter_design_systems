@@ -1,0 +1,12 @@
+{
+  "widget": "ComicScatter",
+  "parameters": {
+    "series": "The data, ui_core's RawChartSeries of RawChartPoint (comic_ui exports both), each series' points in order along x.",
+    "semanticLabel": "Its name, said first: Age and weight.",
+    "formatX, formatY, valueFormat": "How the axes and the readout write the values.",
+    "height": "The plot's height, its axes' words included.",
+    "interaction": "Which touches and clicks pick a point: dragOnly leaves a tap to a card.",
+    "onShowTable": "Shows the points as a table (\"Show data table\").",
+    "marks": "Each point a small mark in its series' colour, as the line chart marks its points, a square, a diamond or a dot per series, rimmed in ink where the colour is faint on the page; dashed guides over a 2-pixel ink baseline. The picked mark pops off its print, flat in the primary colour, and a plate reads it."
+  }
+}

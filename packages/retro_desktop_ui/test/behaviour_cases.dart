@@ -68,6 +68,11 @@ const _onCore = {
   'RetroDesktopDataTable',
   'RetroDesktopResizable',
   'RetroDesktopTreeView',
+  'RetroDesktopRulerPicker',
+  'RetroDesktopDialPicker',
+  'RetroDesktopDateTimePicker',
+  'RetroDesktopHeatmap',
+  'RetroDesktopScatterChart',
 };
 
 /// Parts that are one focus stop with the period's keys, not a press per row: Tab reaches the part, an arrow chooses

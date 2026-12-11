@@ -1,5 +1,6 @@
 /// Fluent 2's selection controls by its spec: the checkbox (checked,
-/// mixed, circular, large, label placements, disabled) and the completion
+/// mixed, circular, large, label placements, disabled), the checkbox group
+/// under one label with its parent box, and the completion
 /// check, the radio group (vertical, horizontal, stacked labels, a
 /// disabled choice), the switch (both sizes, label placements, disabled),
 /// and the segmented control (a joined filled-circular TabList), each live.
@@ -57,39 +58,21 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
   sections: [
     kitSection('Checkbox', children: [kitSpecimenCheckboxStates()]),
     kitSection(
-      'Checkbox, live',
+      'Checkbox group',
       children: [
-        _Live<Set<String>>(const {'Design'}, (picked, setPicked) {
-          const teams = ['Design', 'Engineering', 'Marketing'];
-          final bool? all = picked.isEmpty
-              ? false
-              : picked.length == teams.length
-              ? true
-              : null;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Fluent2Checkbox(
-                value: all,
-                label: Text('Share with every team'),
-                onChanged: (v) => setPicked(v ? teams.toSet() : <String>{}),
-              ),
-              for (final team in teams)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: Fluent2Spacing.xxl,
-                  ),
-                  child: Fluent2Checkbox(
-                    value: picked.contains(team),
-                    label: Text(team),
-                    onChanged: (v) => setPicked(
-                      v ? {...picked, team} : picked.difference({team}),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        }),
+        _Live<Set<String>>(
+          const {'Design'},
+          (picked, setPicked) => Fluent2CheckboxGroup<String>(
+            labelText: 'Share with',
+            helperText: 'Every team you check sees the file.',
+            errorText: picked.isEmpty ? 'Choose at least one team.' : null,
+            options: const ['Design', 'Engineering', 'Marketing'],
+            labelOf: (team) => team,
+            selectAllLabel: 'Every team',
+            value: picked,
+            onChanged: setPicked,
+          ),
+        ),
       ],
     ),
     kitSection('Circular and large', children: [kitSpecimenCheckboxShapes()]),

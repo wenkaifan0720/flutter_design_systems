@@ -69,10 +69,14 @@ export 'neumorphism/tell.dart';
 export 'neumorphism/shows.dart';
 
 export 'neumorphism/chart.dart' hide NeumorphicChart, NeumorphicChartKind;
+export 'neumorphism/stat_message.dart';
+export 'neumorphism/data_views.dart';
 export 'neumorphism/chart_kinds.dart';
 export 'neumorphism/actions.dart';
+export 'neumorphism/toolbar.dart';
 export 'neumorphism/records.dart';
 export 'neumorphism/sheets.dart';
+export 'neumorphism/tour.dart';
 export 'neumorphism/wheel_picker.dart';
 export 'neumorphism/fields.dart';
 export 'neumorphism/form_fields.dart';

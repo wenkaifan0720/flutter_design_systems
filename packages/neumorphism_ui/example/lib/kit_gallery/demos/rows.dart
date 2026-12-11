@@ -17,6 +17,8 @@ Widget kitRowsDemo(Brightness brightness) => kitScreen(
     kitSection('A thing with a level', children: [kitSpecimenLevelRow()]),
     kitSection('Small figures', children: [kitSpecimenStats()]),
     kitSection('A big figure', children: [kitSpecimenFigure()]),
+    kitSection('A dashboard figure', children: [kitSpecimenStatTile()]),
+    kitSection('Messages', children: [kitSpecimenMessages()]),
     kitSection('A nudge', children: [kitSpecimenNudge()]),
     kitSection('A line of a form', children: [kitSpecimenFormGroup()]),
     kitSection('Nothing here yet', children: [kitSpecimenEmpty()]),
@@ -194,4 +196,39 @@ Widget kitSpecimenFormGroup() => const NeumorphicFormGroup(
 Widget kitSpecimenEmpty() => const NeumorphicEmptyState(
   title: Text('Nothing here yet'),
   body: Text('It will show up here when the first one comes in.'),
+);
+
+/// A dashboard figure: its change against last month, and its week.
+Widget kitSpecimenStatTile() => const NeumorphicStatTile(
+  label: 'Revenue',
+  value: r'$12,400',
+  delta: '12%',
+  detail: 'vs last month',
+  history: [3, 5, 4, 6, 5, 8],
+  historySummary: 'rising over the week',
+);
+
+/// A short conversation: a run from Ana, then yours, read.
+Widget kitSpecimenMessages() => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    NeumorphicMessageBubble(
+      text: 'Are we still on for six?',
+      sender: 'Ana',
+      position: RawChatRunPosition.first,
+      time: DateTime(2026, 12, 10, 17, 2),
+    ),
+    NeumorphicMessageBubble(
+      text: 'I can bring the maps',
+      sender: 'Ana',
+      position: RawChatRunPosition.last,
+      time: DateTime(2026, 12, 10, 17, 3),
+    ),
+    NeumorphicMessageBubble(
+      text: 'Yes, see you there',
+      outgoing: true,
+      status: RawChatStatus.read,
+      time: DateTime(2026, 12, 10, 17, 5),
+    ),
+  ],
 );

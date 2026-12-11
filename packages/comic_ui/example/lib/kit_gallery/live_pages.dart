@@ -118,6 +118,7 @@ final List<LivePage> livePages = [
       kitSection('Sizes', children: [_sizes()]),
       kitSection('Busy and unavailable', children: [_busy()]),
       kitSection('A group of buttons', children: [kitSpecimenButtonGroup()]),
+      kitSection('A toolbar', children: [kitSpecimenToolbar()]),
       kitSection('A toggle group', children: [kitSpecimenToggleGroup()]),
       kitSection('A split button', children: [kitSpecimenSplitButton()]),
       kitSection('Keys', children: [kitSpecimenKbd()]),
@@ -147,6 +148,10 @@ final List<LivePage> livePages = [
     sections: () => [
       kitSection('A tick', children: [kitSpecimenCheck()]),
       kitSection('A tick on a row', children: [kitSpecimenCheckRow()]),
+      kitSection(
+        'Ticks for one question',
+        children: [kitSpecimenCheckboxGroup()],
+      ),
       kitSection('One of a few', children: [kitSpecimenRadio()]),
       kitSection('Choices', children: [kitSpecimenChoices()]),
       kitSection('A box of your own', children: [kitSpecimenChoiceBox()]),
@@ -170,6 +175,8 @@ final List<LivePage> livePages = [
         ],
       ),
       kitSection('A slider', children: [kitSpecimenSlider()]),
+      kitSection('A ruler', children: [kitSpecimenRuler()]),
+      kitSection('A dial', children: [kitSpecimenDial()]),
       kitSection('A range', children: [kitSpecimenRangeSlider()]),
       kitSection('A count', children: [kitSpecimenStepper()]),
       kitSection('A rating', children: [kitSpecimenRating()]),
@@ -187,6 +194,7 @@ final List<LivePage> livePages = [
       kitSection('A date', children: [kitSpecimenDate()]),
       kitSection('A date in a form', children: [kitSpecimenDateField()]),
       kitSection('A time', children: [kitSpecimenTime()]),
+      kitSection('A day and a time', children: [kitSpecimenDateTime()]),
       kitSection('Autocomplete', children: [kitSpecimenAutocomplete()]),
       kitSection('Several at once', children: [kitSpecimenMultiSelect()]),
       kitSection('A month', children: [kitSpecimenCalendar()]),
@@ -249,6 +257,7 @@ final List<LivePage> livePages = [
       kitSection('Described', children: [kitSpecimenDescriptionList()]),
       kitSection('A divider', children: [kitSpecimenDivider()]),
       kitSection('More to read', children: [kitSpecimenDisclosure()]),
+      kitSection('An accordion', children: [kitSpecimenAccordion()]),
     ],
   ),
   (
@@ -273,7 +282,8 @@ final List<LivePage> livePages = [
     id: 'dialogs',
     title: 'Dialogs and sheets',
     icon: LucideIcons.panelTop,
-    summary: 'Dialog, sheets, menu, drawer, popover, hover card and notices.',
+    summary:
+        'Dialog, sheets, menu, drawer, popover, hover card, tour and notices.',
     sections: () => [
       kitSection('Open them for real', children: [kitTryRaised()]),
       kitSection('A dialog', children: [kitSpecimenDialog()]),
@@ -290,6 +300,7 @@ final List<LivePage> livePages = [
       ),
       kitSection('A popover', children: [kitPopover()]),
       kitSection('A hover card', children: [kitHoverCard()]),
+      kitSection('A tour', children: [kitTour()]),
       kitSection('Choices from below', children: [kitSpecimenActionSheet()]),
       kitSection('A decision on a real screen', children: [reviewDialogBody()]),
     ],
@@ -319,13 +330,17 @@ final List<LivePage> livePages = [
     id: 'charts',
     title: 'Charts',
     icon: LucideIcons.chartColumn,
-    summary: 'Line, area, bar, donut and sparkline, with axes and readouts.',
+    summary: 'Line, area, bar, donut, sparkline, gauge, heatmap and scatter, with axes and readouts.',
     sections: () => [
       kitSection('A line', children: [kitSpecimenLineChart()]),
       kitSection('An area', children: [kitSpecimenAreaChart()]),
       kitSection('Bars', children: [kitSpecimenBarChart()]),
       kitSection('A donut', children: [kitSpecimenPie()]),
       kitSection('A sparkline', children: [kitSpecimenSparkline()]),
+      kitSection('A gauge', children: [kitSpecimenGauge()]),
+      kitSection('A heatmap', children: [kitSpecimenHeatmap()]),
+      kitSection('A scatter', children: [kitSpecimenScatter()]),
+      kitSection('Figures', children: [kitSpecimenStats()]),
       kitSection('A gap in the data', children: [kitGapChart()]),
       kitSection(
         'A chart in a panel',
@@ -427,6 +442,7 @@ final List<LivePage> livePages = [
     summary: "Comic's own: speech, thought, the burst, a pop and a stamp.",
     sections: () => [
       kitSection('A balloon', children: [kitSpecimenBalloon()]),
+      kitSection('A conversation', children: [kitSpecimenMessages()]),
       kitSection('A thought', children: [kitSpecimenThought()]),
       kitSection('Something said', children: [kitSpecimenSay()]),
       kitSection('A reply', children: [kitSpecimenReply()]),

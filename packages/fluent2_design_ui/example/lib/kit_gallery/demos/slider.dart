@@ -1,5 +1,6 @@
 /// Fluent 2's range and score controls by its spec: the slider (both
-/// sizes, stepped, with its value, disabled), the spin button (outline
+/// sizes, stepped, with its value, disabled), the ruler and the dial
+/// pickers drawn from it, the spin button (outline
 /// and filled, at a bound, formatted, disabled), the rating (the three
 /// colours, the sizes, halves, disabled) and the rating display (with
 /// its value and count, compact), each live.
@@ -46,6 +47,8 @@ Widget kitSliderDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
+    kitSection('Ruler picker', children: [kitSpecimenRuler()]),
+    kitSection('Dial picker', children: [kitSpecimenDial()]),
     kitSection('Spin button', children: [kitSpecimenSpinButton()]),
     kitSection(
       'Spin button, at its bounds',
@@ -132,6 +135,34 @@ Widget kitSpecimenSliderStepped() => Column(
       ),
     ),
   ],
+);
+
+Widget kitSpecimenRuler() => _Live<double>(
+  68,
+  (v, set) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: Fluent2RulerPicker(
+      value: v,
+      min: 30,
+      max: 200,
+      semanticLabel: 'Weight',
+      format: (kg, words) => '${words.formatDecimal(kg)} kg',
+      onChanged: set,
+    ),
+  ),
+);
+
+Widget kitSpecimenDial() => _Live<double>(
+  21,
+  (v, set) => Fluent2DialPicker(
+    value: v,
+    min: 10,
+    max: 30,
+    step: 0.5,
+    label: 'Living room',
+    format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+    onChanged: set,
+  ),
 );
 
 Widget kitSpecimenSpinButton() => kitRow([

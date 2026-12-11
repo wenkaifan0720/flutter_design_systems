@@ -300,6 +300,8 @@ class LacquerContextMenu extends StatelessWidget {
     required this.items,
     required this.child,
     this.semanticLabel,
+    this.regionLabel,
+    this.mergeSemantics = false,
     this.style,
   });
 
@@ -311,6 +313,16 @@ class LacquerContextMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// What a screen reader calls the region the menu opens over, for a
+  /// [child] of several parts each heard inside it; null: the words of the
+  /// parts in it. Not used with [mergeSemantics].
+  final String? regionLabel;
+
+  /// Whether [child] and the menu's "Show menu" are heard as one node, the
+  /// child's words and actions with the menu's: for a child that is one
+  /// thing (a message, a file's tile). False by default.
+  final bool mergeSemantics;
 
   /// Overrides, over [LacquerThemeData.menuStyle], as [LacquerMenu.style] reads
   /// them.
@@ -330,6 +342,8 @@ class LacquerContextMenu extends StatelessWidget {
       stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     ),
     semanticLabel: semanticLabel,
+    regionLabel: regionLabel,
+    mergeSemantics: mergeSemantics,
     menuChildren: [
       for (final item in items)
         RawMenuEntry(
@@ -383,6 +397,15 @@ class LacquerContextMenu extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'mergeSemantics',
+          value: mergeSemantics,
+          ifTrue: 'one node with its child',
+        ),
+      );
     properties
       ..add(IntProperty('items', items.length))
       ..add(

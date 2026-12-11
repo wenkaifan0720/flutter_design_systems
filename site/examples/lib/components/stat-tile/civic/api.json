@@ -1,0 +1,17 @@
+{
+  "widget": "CivicKeyFigure",
+  "parameters": {
+    "label": "What it counts: a Text (Revenue, Refunds, Focus time this week).",
+    "value": "The figure: a Text ($12,400); units smaller in a Text.rich (15h 45m).",
+    "change": "How much it moved, without a sign: 12%. The figure draws the sign and an arrow.",
+    "trend": "Which way it moved: up, down or flat.",
+    "increaseIsPositive": "Whether a rise is good; false for Refunds, so its fall shows in the success colour.",
+    "comparison": "The period it is compared with: vs last month.",
+    "history": "Recent values, a line under the change; the figure is said, not the history.",
+    "historySummary": "The history's gist for a screen reader: Rising over six months.",
+    "detail": "A line under all: its date and source.",
+    "semanticLabel": "The name a screen reader hears when label is not a Text.",
+    "semanticValue": "How a screen reader should hear the figure.",
+    "onPressed": "Sets the figure on a card that is a button."
+  }
+}

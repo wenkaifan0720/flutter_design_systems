@@ -236,41 +236,47 @@ Widget frostedFieldColumn(
   // (FrostedPageForeground).
   final t = FrostedTheme.pageOf(context);
   final words = parts.error ?? parts.helper;
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: FrostedChromeMetrics.fieldLabelGap,
-        children: [
-          // A wrong field's label takes its message's danger ink.
-          if (parts.label case final label?)
-            FrostedLabelText(error: parts.error != null, child: label),
-          parts.control,
-        ],
-      ),
-      // The help or the error eases in under the field; a list open over
-      // it hides it at once.
-      FrostedHintSlot(
-        gap: FrostedChromeMetrics.fieldLabelGap,
-        eased: hint,
-        child: words == null || !hint
-            ? null
-            : KeyedSubtree(
-                key: ValueKey<bool>(parts.error != null),
-                child: (hintBuilder ?? (w) => w)(
-                  parts.error != null
-                      ? FrostedErrorText(child: words)
-                      : DefaultTextStyle.merge(
-                          style: t.textTheme.bodySmall.line(15.6),
-                          child: words,
-                        ),
+  // A field that takes no input is drawn off once, as one thing: its label,
+  // its well and its words under it together (FrostedDim), so nothing in it
+  // is dimmed twice and no word of it stands at full ink.
+  return FrostedDim(
+    off: !parts.enabled,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: FrostedChromeMetrics.fieldLabelGap,
+          children: [
+            // A wrong field's label takes its message's danger ink.
+            if (parts.label case final label?)
+              FrostedLabelText(error: parts.error != null, child: label),
+            parts.control,
+          ],
+        ),
+        // The help or the error eases in under the field; a list open over
+        // it hides it at once.
+        FrostedHintSlot(
+          gap: FrostedChromeMetrics.fieldLabelGap,
+          eased: hint,
+          child: words == null || !hint
+              ? null
+              : KeyedSubtree(
+                  key: ValueKey<bool>(parts.error != null),
+                  child: (hintBuilder ?? (w) => w)(
+                    parts.error != null
+                        ? FrostedErrorText(child: words)
+                        : DefaultTextStyle.merge(
+                            style: t.textTheme.bodySmall.line(15.6),
+                            child: words,
+                          ),
+                  ),
                 ),
-              ),
-      ),
-    ],
+        ),
+      ],
+    ),
   );
 }
 
@@ -306,7 +312,8 @@ class FrostedWell extends StatelessWidget {
   /// its style's error layer sets an overlay) and keeps its rim.
   final bool error;
 
-  /// Whether the field takes input; a disabled well fades to half.
+  /// Whether the field takes input; a disabled well is drawn off
+  /// ([FrostedDim]), once with the field round it.
   final bool enabled;
 
   /// The space inside the well.
@@ -374,7 +381,7 @@ class FrostedWell extends StatelessWidget {
       shape: cut,
       child: well,
     );
-    return FrostedFade(opacity: enabled ? 1 : .5, child: s.sized(lit));
+    return FrostedDim(off: !enabled, child: s.sized(lit));
   }
 
   @override

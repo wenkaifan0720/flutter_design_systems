@@ -576,14 +576,7 @@ extension _Today on _WorkspaceState {
       builder: (ctx, box) {
         final width = box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1);
         final count = w.number(c.openTasks.length), hours = w.duration(minutes);
-        final chart = _ClayWeek(
-          words: w,
-          daily: daily,
-          narrow: width < 260,
-          pastel: _pastelOf(
-            c.settings.presetOf(sitePalettes.map((p) => p.id).toList()),
-          ),
-        );
+        final chart = _ClayWeek(words: w, daily: daily, narrow: width < 260);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: ClaySpacing.regular,
@@ -726,21 +719,30 @@ class _ClayWeek extends StatelessWidget {
     required this.words,
     required this.daily,
     required this.narrow,
-    required this.pastel,
   });
   final StintWords words;
   final List<int> daily;
-
-  /// The pastel the past days rise in: the palette's own.
-  final ClayTint pastel;
   final bool narrow;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.clayTheme;
     final colors = theme.colors, week = mondayOf(studyToday);
-    final maximum = daily.fold(480, (a, b) => a > b ? a : b);
-    final scale = ((maximum + 479) ~/ 480) * 480;
+    // The scale the week's own: whole steps over its longest day, not a
+    // fixed working day a light week sits low under.
+    final maximum = daily.fold(0, (a, b) => a > b ? a : b);
+    final scale = maximum <= 0
+        ? 60
+        : (RawLinearScale.nice(
+                    min: 0,
+                    max: maximum / 60,
+                    start: 0,
+                    end: 1,
+                    tickCount: 2,
+                    includeZero: true,
+                  ).max *
+                  60)
+              .round();
     return ClaySurface(
       key: const ValueKey('today-chart'),
       decoration: ClaySurfaceDecoration.raised(
@@ -783,7 +785,6 @@ class _ClayWeek extends StatelessWidget {
                                 key: ValueKey('today-day-slot-$i'),
                                 share: minutes / scale,
                                 today: addDays(week, i) == studyToday,
-                                pastel: pastel,
                               ),
                             ),
                             Text(
@@ -815,19 +816,18 @@ class _ClayWeek extends StatelessWidget {
 /// One day's track: a soft well, and the day's hours raised in it from the
 /// floor. A day with no hours leaves the well empty.
 class _DayTrack extends StatelessWidget {
-  const _DayTrack({
-    super.key,
-    required this.share,
-    required this.today,
-    required this.pastel,
-  });
+  const _DayTrack({super.key, required this.share, required this.today});
   final double share;
   final bool today;
-  final ClayTint pastel;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.clayTheme.colors;
+    // The hours stand 3:1 on their well (a chart's marks): the accent at a
+    // tone that reads there; today in the accent's text colour, lifted.
+    final fill = today
+        ? colors.accentText
+        : RawPalette.readableTone(colors.accent, on: [colors.well], ratio: 3.1);
     return Center(
       child: SizedBox(
         width: 16,
@@ -844,9 +844,9 @@ class _DayTrack extends StatelessWidget {
                       child: ClaySurface(
                         decoration: ClaySurfaceDecoration.raised(
                           colors,
-                          color: today ? colors.accent : colors.tint(pastel),
+                          color: fill,
                           radius: 8,
-                        ).copyWith(shadowOpacity: 0),
+                        ).copyWith(shadowOpacity: today ? null : 0),
                       ),
                     ),
             ),
@@ -908,13 +908,3 @@ class _ChooserRow extends StatelessWidget {
     );
   }
 }
-
-/// The pastel a Clay palette is moulded from: Clay's own clay and peach are
-/// peach, lavender is the lilac pastel, the rest bear their pastel's name.
-ClayTint _pastelOf(String preset) => switch (preset) {
-  'mint' => ClayTint.mint,
-  'sky' => ClayTint.sky,
-  'butter' => ClayTint.butter,
-  'lavender' => ClayTint.lilac,
-  _ => ClayTint.peach,
-};

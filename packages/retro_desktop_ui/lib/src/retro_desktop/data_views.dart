@@ -1,0 +1,1473 @@
+/// Retro Desktop's gauge, heatmap and scatter chart: Platinum plates, pixel tiles and a 1 px needle.
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'frames.dart';
+import 'parts/layout.dart' show retroDesktopOwnSize;
+import 'pixels.dart';
+import 'press.dart';
+import 'raised.dart';
+import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
+part 'value_pickers.dart';
+
+/// A reading on a dial, as the period's control panels drew one: a sunken
+/// paper plate with tick marks round the scale and a 1 px needle from a raised
+/// hub, the figure under the hub. In the zone [low], [high] and [optimum]
+/// call worst, the needle and the figure take the stop sign's red.
+///
+/// The gauge is ui_core's [RawGauge]: a screen reader hears one node, its
+/// [semanticLabel] (else [label]) and the reading as [valueFormat] writes it
+/// ("72 km/h"), else a whole percentage of the scale. [low], [high] and
+/// [optimum] split the scale into zones as an HTML meter's do, and the
+/// reading takes its zone's colour. The arc runs from the reading start, the
+/// other way round right to left.
+///
+/// ```dart
+/// RetroDesktopGauge(
+///   value: 72,
+///   max: 120,
+///   high: 100,
+///   label: 'Speed',
+///   valueFormat: const RawChartValueFormat(suffix: ' km/h'),
+/// )
+/// ```
+class RetroDesktopGauge extends StatelessWidget {
+  /// A gauge reading [value] on a scale from [min] to [max].
+  const RetroDesktopGauge({
+    super.key,
+    required this.value,
+    this.min = 0,
+    this.max = 1,
+    this.low,
+    this.high,
+    this.optimum,
+    this.label,
+    this.valueFormat,
+    this.tickCount = 5,
+    this.size = 160,
+    this.semanticLabel,
+    this.semanticValue,
+  }) : assert(min <= max, 'min passes max');
+
+  /// The reading, from [min] to [max] (held between them).
+  final double value;
+
+  /// The scale's least value.
+  final double min;
+
+  /// The scale's greatest value.
+  final double max;
+
+  /// Where the low part of the scale ends; null, at [min].
+  final double? low;
+
+  /// Where the high part of the scale starts; null, at [max].
+  final double? high;
+
+  /// The best reading, which says which part of the scale is good; null,
+  /// the middle of the scale.
+  final double? optimum;
+
+  /// What it measures, under the reading; also its screen reader name when
+  /// [semanticLabel] is null.
+  final String? label;
+
+  /// How the reading and the scale's ends are written, with their unit;
+  /// null, a whole percentage of the scale.
+  final RawChartValueFormat? valueFormat;
+
+  /// About how many ticks the scale has.
+  final int tickCount;
+
+  /// The gauge's width and height.
+  final double size;
+
+  /// What a screen reader calls it; null, [label].
+  final String? semanticLabel;
+
+  /// What a screen reader hears as the reading; null, the reading as
+  /// [valueFormat] writes it.
+  final String? semanticValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = _RetroDesktopDataInk.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final label = this.label;
+    final words = RawWidgetsLocalizations.of(context);
+    final format = valueFormat;
+    // The scale's ends as the reading is written: in its unit, else as a
+    // share of the scale.
+    final ends = format == null
+        ? (words.formatPercent(0), words.formatPercent(1))
+        : (format.format(min, words), format.format(max, words));
+    // The gauge keeps its own square: a stretching parent places it at its
+    // start.
+    return retroDesktopOwnSize(
+      width: size,
+      height: size,
+      child: RawGauge(
+        value: value,
+        min: min,
+        max: max,
+        low: low,
+        high: high,
+        optimum: optimum,
+        tickCount: tickCount,
+        valueFormat: valueFormat,
+        semanticLabel: semanticLabel ?? label,
+        semanticValue: semanticValue,
+        builder: (context, gauge) => SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _RetroDesktopGaugePainter(gauge, ink, scaler, ends),
+            child: Padding(
+              padding: ink.gaugeInner(size),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        format == null
+                            ? words.formatPercent(gauge.fraction)
+                            : gauge.valueLabel,
+                        style: ink.readingOf(gauge),
+                        maxLines: 1,
+                      ),
+                      if (label != null)
+                        Text(label, style: ink.caption, maxLines: 1),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value))
+      ..add(DoubleProperty('min', min, defaultValue: 0.0))
+      ..add(DoubleProperty('max', max, defaultValue: 1.0))
+      ..add(DoubleProperty('low', low, defaultValue: null))
+      ..add(DoubleProperty('high', high, defaultValue: null))
+      ..add(DoubleProperty('optimum', optimum, defaultValue: null))
+      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawChartValueFormat>(
+          'valueFormat',
+          valueFormat,
+          defaultValue: null,
+        ),
+      )
+      ..add(IntProperty('tickCount', tickCount, defaultValue: 5))
+      ..add(DoubleProperty('size', size, defaultValue: 160.0))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null));
+  }
+}
+
+class _RetroDesktopGaugePainter extends CustomPainter {
+  _RetroDesktopGaugePainter(this.gauge, this.ink, this.scaler, this.ends);
+
+  final RawGaugeDetails gauge;
+  final _RetroDesktopDataInk ink;
+  final TextScaler scaler;
+
+  /// The scale's least and greatest values, written.
+  final (String, String) ends;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    ink.paintGauge(canvas, size, gauge);
+    // The scale's ends, written under the arc's ends.
+    final centre = size.center(Offset.zero);
+    final radius = ink.gaugeRadius(size);
+    for (final (value, written) in [
+      (gauge.min, ends.$1),
+      (gauge.max, ends.$2),
+    ]) {
+      final text = TextPainter(
+        text: TextSpan(text: written, style: ink.figure),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final end =
+          centre + RawGaugeDetails.offsetOf(gauge.angleOf(value), radius);
+      final at = Offset(
+        clampDouble(
+          end.dx - text.width / 2,
+          0,
+          math.max(0.0, size.width - text.width),
+        ),
+        math.min(end.dy + ink.gap, size.height - text.height),
+      );
+      text.paint(canvas, at);
+      text.dispose();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RetroDesktopGaugePainter old) =>
+      old.gauge != gauge ||
+      old.ink != ink ||
+      old.scaler != scaler ||
+      old.ends != ends;
+}
+
+/// A grid of values as pixel tiles on a sunken paper plate: each cell a
+/// square tile in one of four steps of the first chart tone, raised by a 1 px
+/// bevel, values below zero (on a scale that crosses it) in steps of the stop
+/// sign's red, zero the paper alone; the picked cell, and the app's own
+/// ([highlight]), framed in the highlight inside a 1 px outline, its value in
+/// the look's tooltip. Keyboard focus marks the plate as the look marks every
+/// focused control.
+///
+/// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
+/// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
+/// arrows move a cell at a time (passing over cells with no value), Home
+/// and End go to a row's ends and, with Control or Command, the grid's,
+/// Escape lets go. A screen reader hears [semanticLabel] and a sentence
+/// about the data, or the picked cell ("Mon, 9 AM: 4"), and "Show data
+/// table" when [onShowTable] is given. Colour is never the only channel:
+/// the readout and the table say every value. Its cells are square, filling
+/// the width.
+///
+/// ```dart
+/// RetroDesktopHeatmap(
+///   semanticLabel: 'Commits',
+///   values: const [
+///     [1, 0, 4],
+///     [2, 6, null],
+///   ],
+///   rowLabels: const ['Mon', 'Tue'],
+///   columnLabels: const ['9 AM', '10 AM', '11 AM'],
+/// )
+/// ```
+class RetroDesktopHeatmap extends StatelessWidget {
+  /// A heatmap of [values], a list per row.
+  const RetroDesktopHeatmap({
+    super.key,
+    required this.values,
+    required this.rowLabels,
+    required this.columnLabels,
+    required this.semanticLabel,
+    this.min,
+    this.max,
+    this.valueFormat,
+    this.formatValue,
+    this.highlight,
+    this.legend = true,
+    this.semanticSummary,
+    this.emptyLabel,
+    this.onActiveCellChanged,
+    this.onShowTable,
+    this.focusNode,
+    this.autofocus = false,
+    this.interaction = RawChartInteraction.tapAndDrag,
+  });
+
+  /// The values, a list per row; null, a cell with no value (drawn empty).
+  final List<List<double?>> values;
+
+  /// Each row's name, at the row's start.
+  final List<String> rowLabels;
+
+  /// Each column's name, under the grid (as many as fit).
+  final List<String> columnLabels;
+
+  /// What a screen reader calls it.
+  final String semanticLabel;
+
+  /// The scale's least value; null, the least value given.
+  final double? min;
+
+  /// The scale's greatest value; null, the greatest value given.
+  final double? max;
+
+  /// How a value is written, with its unit, in the readout, the legend and
+  /// what a screen reader hears; null, the reader's numbers.
+  final RawChartValueFormat? valueFormat;
+
+  /// Writes a value in place of [valueFormat].
+  final RawChartFormat? formatValue;
+
+  /// The app's own cell to mark (today, the current hour), drawn as the
+  /// picked cell is.
+  final RawHeatmapCell? highlight;
+
+  /// Show the scale's key, least to greatest, under the grid.
+  final bool legend;
+
+  /// What a screen reader hears of the data; null, a sentence built from it.
+  final String? semanticSummary;
+
+  /// The words a heatmap with no values shows; null, the look's own.
+  final String? emptyLabel;
+
+  /// Called when the picked cell changes; null when none is picked.
+  final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
+
+  /// Offered to a screen reader as "Show data table": show the values as a
+  /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
+  final VoidCallback? onShowTable;
+
+  /// The grid's focus node.
+  final FocusNode? focusNode;
+
+  /// Whether the grid takes the focus when it first builds.
+  final bool autofocus;
+
+  /// What a touch or a click does: picks a cell (the default), or goes on to
+  /// a card holding the grid ([RawChartInteraction.dragOnly],
+  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
+  /// screen reader pick in every mode.
+  final RawChartInteraction interaction;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = _RetroDesktopDataInk.of(context);
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final words = RawWidgetsLocalizations.of(context);
+    String say(double v) =>
+        formatValue?.call(v) ??
+        (valueFormat ?? const RawChartValueFormat()).format(v, words);
+    final given = [
+      for (final row in values)
+        for (final v in row) ?v,
+    ];
+    if (given.isEmpty) {
+      return Semantics(
+        container: true,
+        label: semanticLabel,
+        child: ink.empty(context, emptyLabel, 120),
+      );
+    }
+    final least = min ?? given.reduce(math.min);
+    final most = max ?? given.reduce(math.max);
+    final rowGutter =
+        _widest(rowLabels, ink.label, scaler, direction) + ink.labelGap;
+    final line = _lineOf(ink.label, scaler);
+    final grid = RawHeatmap(
+      values: values,
+      rowLabels: rowLabels,
+      columnLabels: columnLabels,
+      semanticLabel: semanticLabel,
+      min: min,
+      max: max,
+      valueFormat: valueFormat,
+      formatValue: formatValue,
+      semanticSummary: semanticSummary,
+      onActiveCellChanged: onActiveCellChanged,
+      onShowTable: onShowTable,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      interaction: interaction,
+      padding: EdgeInsetsDirectional.only(
+        start: rowGutter,
+        bottom: line + ink.labelGap,
+      ),
+      builder: (context, map) {
+        final active = map.active;
+        final rect = map.activeRect;
+        return ink.focusFrame(
+          context,
+          focused: map.states.contains(WidgetState.focused),
+          frame: map.grid,
+          mark: rect,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.precise,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                retroDesktopOwnSize(
+                  width: map.size.width,
+                  height: map.size.height,
+                  child: CustomPaint(
+                    painter: _RetroDesktopHeatmapPainter(
+                      map,
+                      ink,
+                      scaler,
+                      rowLabels: rowLabels,
+                      columnLabels: columnLabels,
+                      highlight: highlight,
+                    ),
+                  ),
+                ),
+                if (active != null && rect != null)
+                  if (map.valueAt(active) case final v?)
+                    Positioned.fill(
+                      child: _Readout(
+                        anchor: rect.topCenter,
+                        extent: rect.height,
+                        lift: map.activeBy == PointerDeviceKind.touch
+                            ? 40
+                            : ink.gap,
+                        child: ink.readout(context, _cellTitle(active), [
+                          (null, '', say(v)),
+                        ]),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (!legend) return grid;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        grid,
+        SizedBox(height: ink.gap * 2),
+        ExcludeSemantics(
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(start: rowGutter),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: ink.gap,
+              runSpacing: ink.gap / 2,
+              children: [
+                Text(say(least), style: ink.label),
+                retroDesktopOwnSize(
+                  width: 5 * ink.swatch + 4 * ink.cellGap,
+                  height: ink.swatch,
+                  child: CustomPaint(
+                    painter: _RetroDesktopRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
+                  ),
+                ),
+                Text(say(most), style: ink.label),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _cellTitle(RawHeatmapCell cell) => [
+    if (cell.row < rowLabels.length) rowLabels[cell.row],
+    if (cell.column < columnLabels.length) columnLabels[cell.column],
+  ].join(', ');
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<List<double?>>('values', values))
+      ..add(IterableProperty<String>('rowLabels', rowLabels))
+      ..add(IterableProperty<String>('columnLabels', columnLabels))
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(DoubleProperty('min', min, defaultValue: null))
+      ..add(DoubleProperty('max', max, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawChartValueFormat>(
+          'valueFormat',
+          valueFormat,
+          defaultValue: null,
+        ),
+      )
+      ..add(ObjectFlagProperty<RawChartFormat>.has('formatValue', formatValue))
+      ..add(
+        DiagnosticsProperty<RawHeatmapCell>(
+          'highlight',
+          highlight,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifFalse: 'no legend'))
+      ..add(
+        StringProperty('semanticSummary', semanticSummary, defaultValue: null),
+      )
+      ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawHeatmapCell?>>.has(
+          'onActiveCellChanged',
+          onActiveCellChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback>.has('onShowTable', onShowTable))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      );
+  }
+}
+
+class _RetroDesktopHeatmapPainter extends CustomPainter {
+  _RetroDesktopHeatmapPainter(
+    this.map,
+    this.ink,
+    this.scaler, {
+    required this.rowLabels,
+    required this.columnLabels,
+    required this.highlight,
+  });
+
+  final RawHeatmapDetails map;
+  final _RetroDesktopDataInk ink;
+  final TextScaler scaler;
+  final List<String> rowLabels;
+  final List<String> columnLabels;
+  final RawHeatmapCell? highlight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (map.rows == 0 || map.columns == 0) return;
+    ink.paintPlot(canvas, map.grid);
+    final signed = map.min < 0 && map.max > 0;
+    final reach = math.max(map.min.abs(), map.max.abs());
+    for (var r = 0; r < map.rows; r++) {
+      for (var c = 0; c < map.columns; c++) {
+        final cell = RawHeatmapCell(r, c);
+        final v = map.valueAt(cell);
+        if (v == null) continue;
+        ink.paintCell(
+          canvas,
+          _inset(map.cellRect(cell)),
+          map.fractionOf(v),
+          signed ? (reach == 0 ? 0.0 : clampDouble(v / reach, -1, 1)) : null,
+        );
+      }
+    }
+    for (final mark in {?highlight, ?map.active}) {
+      if (mark.row >= map.rows || mark.column >= map.columns) continue;
+      if (map.valueAt(mark) == null) continue;
+      ink.paintCellMark(canvas, _inset(map.cellRect(mark)));
+    }
+    final rtl = map.textDirection == TextDirection.rtl;
+    final cellHeight = map.grid.height / map.rows;
+    final cellWidth = map.grid.width / map.columns;
+    // Row names at each row's start, as many as their lines leave room for.
+    final rowStride = math.max(
+      1,
+      (_lineOf(ink.label, scaler) / cellHeight).ceil(),
+    );
+    for (var r = 0; r < map.rows && r < rowLabels.length; r += rowStride) {
+      final text = _text(rowLabels[r], ink.label, scaler, map.textDirection);
+      final y = map.grid.top + cellHeight * (r + 0.5) - text.height / 2;
+      final x = rtl
+          ? map.grid.right + ink.labelGap
+          : map.grid.left - ink.labelGap - text.width;
+      text.paint(canvas, Offset(x, y));
+      text.dispose();
+    }
+    // Column names under the grid, as many as fit side by side.
+    final widest = _widest(columnLabels, ink.label, scaler, map.textDirection);
+    final stride = math.max(1, ((widest + ink.gap) / cellWidth).ceil());
+    for (var c = 0; c < map.columns && c < columnLabels.length; c += stride) {
+      final text = _text(columnLabels[c], ink.label, scaler, map.textDirection);
+      final centre = map.cellRect(RawHeatmapCell(0, c)).center.dx;
+      final x = clampDouble(
+        centre - text.width / 2,
+        math.min(map.grid.left, size.width - text.width),
+        math.max(0.0, size.width - text.width),
+      );
+      text.paint(canvas, Offset(x, map.grid.bottom + ink.labelGap));
+      text.dispose();
+    }
+  }
+
+  Rect _inset(Rect cell) => cell.deflate(ink.cellGap / 2);
+
+  @override
+  bool shouldRepaint(_RetroDesktopHeatmapPainter old) =>
+      old.map != map ||
+      old.ink != ink ||
+      old.scaler != scaler ||
+      old.highlight != highlight ||
+      !listEquals(old.rowLabels, rowLabels) ||
+      !listEquals(old.columnLabels, columnLabels);
+}
+
+/// The scale's key: five cells from the least value to the greatest.
+class _RetroDesktopRampPainter extends CustomPainter {
+  _RetroDesktopRampPainter(this.ink, {required this.signed, required this.rtl});
+
+  final _RetroDesktopDataInk ink;
+  final bool signed;
+
+  /// Whether the least value stands at the right, as the reader reads.
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < 5; i++) {
+      final f = i / 4;
+      final rect = Rect.fromLTWH(
+        (rtl ? 4 - i : i) * (ink.swatch + ink.cellGap),
+        0,
+        ink.swatch,
+        ink.swatch,
+      );
+      ink.paintCell(canvas, rect, f, signed ? f * 2 - 1 : null);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RetroDesktopRampPainter old) =>
+      old.ink != ink || old.signed != signed || old.rtl != rtl;
+}
+
+/// Points against two scales on a sunken paper plate: a 4 px square per point
+/// in its series' tone (solid, hollow, a cross), on dotted guides; the picked
+/// one in the highlight inside a 1 px outline, a 1 px rule down to its place
+/// and its values in the look's tooltip. Keyboard focus marks the plate as the
+/// look marks every focused control.
+///
+/// The chart is ui_core's [RawChart] picking the nearest point: a mouse
+/// shows the point nearest it, a tap holds one, a finger scrubs; it is one
+/// Tab stop, Left and Right step through a series' points in x order, Up and
+/// Down go to the next or previous series at the point nearest along x.
+/// A screen reader hears [semanticLabel] and a sentence about the data, or
+/// the picked point ("2.6, Cats: 4.4"), and "Show data table" when
+/// [onShowTable] is given. Each series has its own mark as well as its own
+/// ink, so colour is never the only channel. Points are taken in x order
+/// (the chart sorts them), and [RawChartPointRef.index] counts them in that
+/// order.
+///
+/// ```dart
+/// RetroDesktopScatterChart(
+///   semanticLabel: 'Height and weight',
+///   series: const [
+///     RawChartSeries(label: 'Cats', points: [
+///       RawChartPoint(2.1, 3.9),
+///       RawChartPoint(2.6, 4.4),
+///     ]),
+///   ],
+/// )
+/// ```
+class RetroDesktopScatterChart extends StatelessWidget {
+  /// A scatter chart of [series].
+  const RetroDesktopScatterChart({
+    super.key,
+    required this.series,
+    required this.semanticLabel,
+    this.height = 220,
+    this.formatX,
+    this.formatY,
+    this.valueFormat,
+    this.semanticSummary,
+    this.emptyLabel,
+    this.onActivePointChanged,
+    this.onShowTable,
+    this.focusNode,
+    this.autofocus = false,
+    this.interaction = RawChartInteraction.tapAndDrag,
+  });
+
+  /// The points, a series each.
+  final List<RawChartSeries> series;
+
+  /// What a screen reader calls it.
+  final String semanticLabel;
+
+  /// The plot's height with its labels (the key, for more than one series,
+  /// goes under it).
+  final double height;
+
+  /// Writes an x value on the axis, in the readout and to a screen reader;
+  /// null, the reader's numbers.
+  final RawChartFormat? formatX;
+
+  /// Writes a y value in place of [valueFormat].
+  final RawChartFormat? formatY;
+
+  /// How y values are written, with their unit; null, the reader's numbers.
+  final RawChartValueFormat? valueFormat;
+
+  /// What a screen reader hears of the data; null, a sentence built from it.
+  final String? semanticSummary;
+
+  /// The words a chart with no points shows; null, the look's own.
+  final String? emptyLabel;
+
+  /// Called when the picked point changes; null when none is picked.
+  final ValueChanged<RawChartPointRef?>? onActivePointChanged;
+
+  /// Offered to a screen reader as "Show data table".
+  final VoidCallback? onShowTable;
+
+  /// The chart's focus node.
+  final FocusNode? focusNode;
+
+  /// Whether the chart takes the focus when it first builds.
+  final bool autofocus;
+
+  /// What a touch or a click does: picks a point and a drag scrubs (the
+  /// default), or goes on to a card holding the chart
+  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
+  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  final RawChartInteraction interaction;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = _RetroDesktopDataInk.of(context);
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final words = RawWidgetsLocalizations.of(context);
+    final ordered = [
+      for (final s in series)
+        RawChartSeries(
+          label: s.label,
+          points: [...s.points]..sort((a, b) => a.x.compareTo(b.x)),
+        ),
+    ];
+    if (!ordered.any((s) => s.points.any((p) => p.y != null))) {
+      return Semantics(
+        container: true,
+        label: semanticLabel,
+        child: ink.empty(context, emptyLabel, height),
+      );
+    }
+    String sayX(double x) =>
+        formatX?.call(x) ?? const RawChartValueFormat().format(x, words);
+    String sayY(double y) =>
+        formatY?.call(y) ??
+        (valueFormat ?? const RawChartValueFormat()).format(y, words);
+    final line = _lineOf(ink.figure, scaler);
+    final many = ordered.length > 1;
+    final chart = SizedBox(
+      height: height,
+      child: RawChart(
+        series: ordered,
+        semanticLabel: semanticLabel,
+        picking: RawChartPicking.nearest,
+        yIncludesZero: false,
+        formatX: formatX,
+        formatY: formatY,
+        valueFormat: valueFormat,
+        semanticSummary: semanticSummary,
+        onActivePointChanged: onActivePointChanged,
+        onShowTable: onShowTable,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        interaction: interaction,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          0,
+          line / 2 + ink.markRadius * 2,
+          line / 2,
+          line + ink.labelGap,
+        ),
+        yLabelGutter: (ticks) =>
+            RawScaleTick.widestLabel(
+              ticks,
+              style: ink.figure,
+              textScaler: scaler,
+              textDirection: direction,
+            ) +
+            ink.labelGap,
+        builder: (context, chart) {
+          final active = chart.active;
+          final at = chart.activePosition;
+          return ink.focusFrame(
+            context,
+            focused: chart.states.contains(WidgetState.focused),
+            frame: chart.plotArea,
+            mark: at == null ? null : Rect.fromCircle(center: at, radius: 0),
+            child: MouseRegion(
+              cursor: SystemMouseCursors.precise,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  retroDesktopOwnSize(
+                    width: chart.size.width,
+                    height: chart.size.height,
+                    child: CustomPaint(
+                      painter: _RetroDesktopScatterPainter(
+                        chart,
+                        ink,
+                        scaler,
+                        many: many,
+                      ),
+                    ),
+                  ),
+                  if (active != null && at != null)
+                    if (chart.series[active.series].points[active.index]
+                        case RawChartPoint(:final x, :final y?))
+                      Positioned.fill(
+                        child: _Readout(
+                          anchor: at,
+                          lift: chart.activeBy == PointerDeviceKind.touch
+                              ? 40
+                              : ink.markRadius * 2 + ink.gap,
+                          child: ink.readout(context, sayX(x), [
+                            (
+                              many ? active.series : null,
+                              ordered[active.series].label,
+                              sayY(y),
+                            ),
+                          ]),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (!many) return chart;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        chart,
+        SizedBox(height: ink.gap * 2),
+        ExcludeSemantics(
+          child: Wrap(
+            spacing: ink.gap * 3,
+            runSpacing: ink.gap,
+            children: [
+              for (var s = 0; s < ordered.length; s++)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    retroDesktopOwnSize(
+                      width: ink.markRadius * 2 + 4,
+                      height: ink.markRadius * 2 + 4,
+                      child: CustomPaint(
+                        painter: _RetroDesktopKeyPainter(ink, s),
+                      ),
+                    ),
+                    SizedBox(width: ink.gap),
+                    Text(ordered[s].label, style: ink.label),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<RawChartSeries>('series', series))
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(DoubleProperty('height', height, defaultValue: 220.0))
+      ..add(ObjectFlagProperty<RawChartFormat>.has('formatX', formatX))
+      ..add(ObjectFlagProperty<RawChartFormat>.has('formatY', formatY))
+      ..add(
+        DiagnosticsProperty<RawChartValueFormat>(
+          'valueFormat',
+          valueFormat,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty('semanticSummary', semanticSummary, defaultValue: null),
+      )
+      ..add(StringProperty('emptyLabel', emptyLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawChartPointRef?>>.has(
+          'onActivePointChanged',
+          onActivePointChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback>.has('onShowTable', onShowTable))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      );
+  }
+}
+
+class _RetroDesktopScatterPainter extends CustomPainter {
+  _RetroDesktopScatterPainter(
+    this.chart,
+    this.ink,
+    this.scaler, {
+    required this.many,
+  });
+
+  final RawChartDetails chart;
+  final _RetroDesktopDataInk ink;
+  final TextScaler scaler;
+  final bool many;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final plot = chart.plotArea;
+    final rtl = chart.textDirection == TextDirection.rtl;
+    ink.paintPlot(canvas, plot);
+    for (final tick in chart.yTicks) {
+      ink.paintRule(canvas, plot, tick.position);
+      final text = _text(tick.label, ink.figure, scaler, chart.textDirection);
+      final x = rtl
+          ? plot.right + ink.labelGap
+          : plot.left - ink.labelGap - text.width;
+      text.paint(canvas, Offset(x, tick.position - text.height / 2));
+      text.dispose();
+    }
+    for (final tick in chart.xTicks) {
+      final text = _text(tick.label, ink.figure, scaler, chart.textDirection);
+      final x = clampDouble(
+        tick.position - text.width / 2,
+        0,
+        math.max(0.0, size.width - text.width),
+      );
+      text.paint(canvas, Offset(x, plot.bottom + ink.labelGap));
+      text.dispose();
+    }
+    ink.paintBaseline(canvas, plot);
+    final active = chart.active;
+    for (var s = 0; s < chart.series.length; s++) {
+      final points = chart.series[s].points;
+      for (var i = 0; i < points.length; i++) {
+        final ref = RawChartPointRef(s, i);
+        if (points[i].y == null || ref == active) continue;
+        ink.paintMark(
+          canvas,
+          chart.positionOf(ref),
+          many ? s : 0,
+          picked: false,
+        );
+      }
+    }
+    if (active != null &&
+        chart.series[active.series].points[active.index].y != null) {
+      final at = chart.positionOf(active);
+      ink.paintGuides(canvas, plot, at);
+      ink.paintMark(canvas, at, many ? active.series : 0, picked: true);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RetroDesktopScatterPainter old) =>
+      old.chart != chart ||
+      old.ink != ink ||
+      old.scaler != scaler ||
+      old.many != many;
+}
+
+/// A series' mark in the key.
+class _RetroDesktopKeyPainter extends CustomPainter {
+  _RetroDesktopKeyPainter(this.ink, this.series);
+
+  final _RetroDesktopDataInk ink;
+  final int series;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      ink.paintMark(canvas, size.center(Offset.zero), series, picked: false);
+
+  @override
+  bool shouldRepaint(_RetroDesktopKeyPainter old) =>
+      old.ink != ink || old.series != series;
+}
+
+/// Lays a readout over [anchor]: above it by [lift], below it when there is
+/// no room above, and inside the box.
+class _Readout extends StatelessWidget {
+  const _Readout({
+    required this.anchor,
+    required this.lift,
+    this.extent = 0,
+    required this.child,
+  });
+
+  final Offset anchor;
+  final double lift;
+
+  /// How far the mark reaches below [anchor]: a readout with no room above
+  /// stands that far lower, clear of it.
+  final double extent;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: ExcludeSemantics(
+      child: CustomSingleChildLayout(
+        delegate: _ReadoutLayout(anchor, lift, extent),
+        child: child,
+      ),
+    ),
+  );
+}
+
+class _ReadoutLayout extends SingleChildLayoutDelegate {
+  _ReadoutLayout(this.anchor, this.lift, this.extent);
+
+  final Offset anchor;
+  final double lift;
+  final double extent;
+
+  // A readout may be wider than a small grid: it then stands centred over
+  // it, past its edges.
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(maxWidth: math.max(constraints.maxWidth, 240));
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final x = child.width > size.width
+        ? (size.width - child.width) / 2
+        : clampDouble(anchor.dx - child.width / 2, 0, size.width - child.width);
+    var y = anchor.dy - lift - child.height;
+    if (y < 0) {
+      y = math.min(
+        anchor.dy + extent + lift,
+        math.max(0.0, size.height - child.height),
+      );
+    }
+    return Offset(x, y);
+  }
+
+  @override
+  bool shouldRelayout(_ReadoutLayout old) =>
+      old.anchor != anchor || old.lift != lift || old.extent != extent;
+}
+
+TextPainter _text(
+  String text,
+  TextStyle style,
+  TextScaler scaler,
+  TextDirection direction,
+) => TextPainter(
+  text: TextSpan(text: text, style: style),
+  textDirection: direction,
+  textScaler: scaler,
+  maxLines: 1,
+)..layout();
+
+double _widest(
+  List<String> texts,
+  TextStyle style,
+  TextScaler scaler,
+  TextDirection direction,
+) {
+  var widest = 0.0;
+  for (final t in texts) {
+    final text = _text(t, style, scaler, direction);
+    widest = math.max(widest, text.width);
+    text.dispose();
+  }
+  return widest.ceilToDouble();
+}
+
+double _lineOf(TextStyle style, TextScaler scaler) =>
+    (scaler.scale(style.fontSize ?? 14) * (style.height ?? 1.3)).ceilToDouble();
+
+class _RetroDesktopDataInk {
+  _RetroDesktopDataInk._(this.theme, this.direction);
+
+  factory _RetroDesktopDataInk.of(BuildContext context) =>
+      _RetroDesktopDataInk._(
+        RetroDesktopTheme.of(context),
+        Directionality.of(context),
+      );
+
+  final RetroDesktopThemeData theme;
+  final TextDirection direction;
+
+  RetroDesktopColors get c => theme.colors;
+
+  TextStyle get figure => theme.textTheme.caption.copyWith(
+    color: c.textSecondary,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+  TextStyle get label =>
+      theme.textTheme.caption.copyWith(color: c.textSecondary);
+  TextStyle get caption =>
+      theme.textTheme.caption.copyWith(color: c.textSecondary);
+
+  // The plate's room round the plot.
+  static const double _margin = 6;
+
+  double get gap => 8;
+
+  // The scales' labels stand clear of the plate.
+  double get labelGap => _margin + gap;
+  double get markRadius => 3;
+  double get cellGap => 2;
+  double get swatch => 10;
+
+  RetroDesktopPixelGrid _px(Canvas canvas) =>
+      RetroDesktopPixelGrid.plain(canvas, direction: direction);
+
+  Color _tone(int series) => c.chartTones[series % c.chartTones.length];
+
+  // The plot is the chart's plate (drawn by [focusFrame]).
+  void paintPlot(Canvas canvas, Rect plot) {}
+
+  // A dotted guide in the divider's grey, a pixel on and a pixel off.
+  void paintRule(Canvas canvas, Rect plot, double y) {
+    final px = _px(canvas);
+    final at = px.y(y);
+    for (var x = px.x(plot.left); x < plot.right; x += 2) {
+      px.fillExact(x, at, x + 1, at + 1, c.divider);
+    }
+  }
+
+  // No baseline: the plate's own sunk edge is the ground.
+  void paintBaseline(Canvas canvas, Rect plot) {}
+
+  // A 4 px square per point in the series' tone: solid, then hollow, then a
+  // cross, so a series reads apart without its colour. The picked one in the
+  // highlight inside a 1 px outline.
+  void paintMark(
+    Canvas canvas,
+    Offset centre,
+    int series, {
+    required bool picked,
+  }) {
+    final px = _px(canvas);
+    final cx = px.x(centre.dx), cy = px.y(centre.dy);
+    if (picked) {
+      px.fillExact(cx - 4, cy - 4, cx + 4, cy + 4, c.outline);
+      px.fillExact(cx - 3, cy - 3, cx + 3, cy + 3, c.highlight);
+      return;
+    }
+    final tone = _tone(series);
+    switch (series % 3) {
+      case 0:
+        px.fillExact(cx - 2, cy - 2, cx + 2, cy + 2, tone);
+      case 1:
+        px.frame(Rect.fromLTRB(cx - 2, cy - 2, cx + 2, cy + 2), tone);
+      default:
+        px.fillExact(cx - 3, cy - .5, cx + 3, cy + .5, tone);
+        px.fillExact(cx - .5, cy - 3, cx + .5, cy + 3, tone);
+    }
+  }
+
+  void paintGuides(Canvas canvas, Rect plot, Offset at) {
+    final px = _px(canvas);
+    px.ruleDown(plot.top, plot.bottom, px.x(at.dx), c.outline);
+  }
+
+  // A square pixel tile per cell in four steps of the first tone over the
+  // paper, raised by a 1 px bevel; below zero (on a scale that crosses it)
+  // steps of the stop sign's red; zero the paper in a 1 px divider frame.
+  void paintCell(Canvas canvas, Rect cell, double f, double? signed) {
+    final px = _px(canvas);
+    final tile = px.snap(cell);
+    final step = ((signed?.abs() ?? f) * 4).ceil() / 4;
+    if (step == 0) {
+      px.fill(tile, c.paper);
+      px.frame(tile, c.divider);
+      return;
+    }
+    final ink = signed != null && signed < 0 ? c.illustration.stop : _tone(0);
+    px.fill(tile, Color.lerp(c.paper, ink, 0.15 + 0.85 * step)!);
+    px.bevel(tile, c.bevelLight, c.bevelDark);
+  }
+
+  // The picked cell: framed in the highlight, inside a 1 px outline.
+  void paintCellMark(Canvas canvas, Rect cell) {
+    final px = _px(canvas);
+    final tile = px.snap(cell);
+    px.frame(tile.inflate(2), c.outline);
+    px.frame(tile.inflate(1), c.highlight);
+    px.frame(tile, c.highlight);
+  }
+
+  Widget readout(
+    BuildContext context,
+    String title,
+    List<(int?, String, String)> rows,
+  ) => RetroDesktopTooltipSurface(
+    message: [
+      if (title.isNotEmpty) title,
+      for (final (_, name, value) in rows)
+        name.isEmpty ? value : '$name $value',
+    ].join(', '),
+    content: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (title.isNotEmpty) Text(title, style: figure),
+        for (final (series, name, value) in rows)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (series != null) ...[
+                retroDesktopOwnSize(
+                  width: swatch,
+                  height: swatch,
+                  child: CustomPaint(
+                    painter: _RetroDesktopKeyPainter(this, series),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                name.isEmpty ? value : '$name  $value',
+                style: theme.textTheme.caption.copyWith(
+                  color: c.text,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+      ],
+    ),
+  );
+
+  // The chart on the look's sunken paper plate; keyboard focus marks it as
+  // the look marks every focused control.
+  Widget focusFrame(
+    BuildContext context, {
+    required bool focused,
+    required Rect frame,
+    Rect? mark,
+    required Widget child,
+  }) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned.fromRect(
+        rect: frame.inflate(_margin),
+        child: RetroDesktopHighlight(
+          shape: theme.shapes.medium,
+          focused: focused,
+          child: const RetroDesktopWell(
+            padding: EdgeInsets.zero,
+            child: SizedBox.expand(),
+          ),
+        ),
+      ),
+      child,
+    ],
+  );
+
+  Widget empty(BuildContext context, String? words, double height) => SizedBox(
+    height: height,
+    child: RetroDesktopWell(
+      child: Center(
+        child: Text(
+          words ?? RawWidgetsLocalizations.of(context).noResultsLabel,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.meta,
+        ),
+      ),
+    ),
+  );
+
+  // The needle's and the reading's ink: the stop sign's red in the zone the
+  // scale calls worst, where it reads on the paper; the words' ink else.
+  Color _zoneInk(RawGaugeDetails gauge) {
+    if (gauge.zone != RawMeterZone.critical) return c.text;
+    final a = c.illustration.stop.computeLuminance(),
+        b = c.paper.computeLuminance();
+    return (math.max(a, b) + .05) / (math.min(a, b) + .05) >= 3
+        ? c.illustration.stop
+        : c.text;
+  }
+
+  TextStyle readingOf(RawGaugeDetails gauge) => theme.textTheme.title.copyWith(
+    color: _zoneInk(gauge),
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  double gaugeRadius(Size size) => size.shortestSide / 2 - 18;
+
+  // The reading under the needle's hub, inside the arc and above the scale's
+  // written ends.
+  EdgeInsets gaugeInner(double size) =>
+      EdgeInsets.fromLTRB(size * .27, size * .56, size * .27, size * .2);
+
+  // A sunken paper plate with tick marks round the scale and a 1 px needle
+  // from a raised hub.
+  void paintGauge(Canvas canvas, Size size, RawGaugeDetails gauge) {
+    final px = _px(canvas);
+    final plate = px.snap(Offset.zero & size);
+    px.fill(plate, c.control);
+    final paper = plate.deflate(1);
+    px.fill(paper, c.paper);
+    px.bevel(paper, c.bevelDark, c.bevelLight);
+    final centre = size.center(Offset.zero);
+    final radius = gaugeRadius(size);
+    final ticks = gauge.ticks;
+    for (var i = 0; i < ticks.length; i++) {
+      final angle = gauge.angleOf(ticks[i].value);
+      canvas.drawLine(
+        centre + RawGaugeDetails.offsetOf(angle, radius - 6),
+        centre + RawGaugeDetails.offsetOf(angle, radius),
+        Paint()
+          ..color = c.text
+          ..strokeWidth = 1,
+      );
+      if (i == ticks.length - 1) break;
+      for (var k = 1; k < 4; k++) {
+        final value =
+            ticks[i].value + (ticks[i + 1].value - ticks[i].value) * k / 4;
+        final minor = gauge.angleOf(value);
+        canvas.drawLine(
+          centre + RawGaugeDetails.offsetOf(minor, radius - 3),
+          centre + RawGaugeDetails.offsetOf(minor, radius),
+          Paint()
+            ..color = c.textSecondary
+            ..strokeWidth = 1,
+        );
+      }
+    }
+    canvas.drawLine(
+      centre,
+      centre + RawGaugeDetails.offsetOf(gauge.valueAngle, radius - 8),
+      Paint()
+        ..color = _zoneInk(gauge)
+        ..strokeWidth = 1,
+    );
+    final hub = px.snap(Rect.fromCenter(center: centre, width: 7, height: 7));
+    px.fill(hub, c.outline);
+    final cap = hub.deflate(1);
+    px.fill(cap, c.platinum);
+    px.bevel(cap, c.bevelLight, c.bevelDark);
+  }
+
+  // The ruler and the dial.
+
+  double get tickSpacing => 8;
+
+  // How far the look's frame stands round the ruler's scale.
+  double get frameOutset => 0;
+  double get offOpacity => 0.5;
+  bool get rulerFade => false;
+
+  double tickLength({required bool major}) => major ? 10 : 5;
+
+  // A tick: a 1 px line, the numbered ones in the text ink.
+  void paintTick(
+    Canvas canvas,
+    Size size, {
+    required bool major,
+    required double distance,
+  }) {
+    final px = _px(canvas);
+    px.ruleDown(
+      0,
+      size.height,
+      px.x(size.width / 2),
+      major ? c.text : c.textSecondary,
+    );
+  }
+
+  // The stop sign's red where it stands 3:1 on the paper, else the text ink.
+  Color get _stop {
+    final a = c.illustration.stop.computeLuminance(),
+        b = c.paper.computeLuminance();
+    return (math.max(a, b) + .05) / (math.min(a, b) + .05) >= 3
+        ? c.illustration.stop
+        : c.text;
+  }
+
+  // The indicator: a platinum slider grip, outlined and raised by a bevel,
+  // a notch down its middle; the notch red in error.
+  void paintIndicator(
+    Canvas canvas,
+    Rect scale, {
+    required bool error,
+    bool focused = false,
+  }) {
+    final px = _px(canvas);
+    final grip = px.snap(
+      Rect.fromCenter(
+        center: Offset(scale.center.dx, scale.top + 9),
+        width: 11,
+        height: 18,
+      ),
+    );
+    px.fill(grip, c.outline);
+    final cap = grip.deflate(1);
+    px.fill(cap, c.platinum);
+    px.bevel(cap, c.bevelLight, c.bevelDark);
+    px.ruleDown(
+      cap.top + 3,
+      cap.bottom - 3,
+      px.x(cap.center.dx),
+      error ? _stop : c.text,
+    );
+  }
+
+  TextStyle rulerReading({required bool error}) =>
+      theme.textTheme.title.copyWith(
+        color: error ? _stop : c.text,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  // The knob: a platinum grip at the needle's tip, its bevel turned in while
+  // it is held.
+  void paintKnob(
+    Canvas canvas,
+    Offset centre,
+    double radius,
+    double angle,
+    Set<WidgetState> states,
+  ) {
+    final px = _px(canvas);
+    final held =
+        states.contains(WidgetState.dragged) ||
+        states.contains(WidgetState.pressed);
+    final grip = px.snap(
+      Rect.fromCenter(
+        center: centre + RawGaugeDetails.offsetOf(angle, radius - 8),
+        width: 11,
+        height: 11,
+      ),
+    );
+    px.fill(grip, c.outline);
+    final cap = grip.deflate(1);
+    px.fill(cap, c.platinum);
+    px.bevel(
+      cap,
+      held ? c.bevelDark : c.bevelLight,
+      held ? c.bevelLight : c.bevelDark,
+    );
+    if (states.contains(WidgetState.error)) px.fill(cap.deflate(2), _stop);
+  }
+}

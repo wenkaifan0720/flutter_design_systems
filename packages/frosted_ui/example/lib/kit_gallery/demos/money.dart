@@ -1,6 +1,7 @@
 /// The figures: [FrostedMoney] standing alone at its four sizes and as money
 /// in; [FrostedAmount] at a row's end (out, in, a balance, a day's net);
 /// [FrostedFigure]s arranged by a [FrostedStats] as lines, columns and cells;
+/// [FrostedStat] tiles;
 /// [FrostedPercent] at its two sizes with [FrostedNumberText] in a line of words; and
 /// the [FrostedCounter] rolling to its value.
 library;
@@ -26,6 +27,7 @@ Widget kitMoneyDemo(Brightness brightness) => kitScreen(
     kitSection('Stats as lines', children: [kitSpecimenStatsLines()]),
     kitSection('Stats as columns', children: [kitSpecimenStatsColumns()]),
     kitSection('Stats as cells', children: [kitSpecimenStatsCells()]),
+    kitSection('Stat tiles', children: [kitSpecimenStatTiles()]),
     kitSection(
       'A percentage, and figures in a line',
       children: [
@@ -140,6 +142,37 @@ Widget kitSpecimenStatsColumns() => const Align(
       FrostedFigure(6.48, caption: Text('a visit')),
     ],
   ),
+);
+
+/// Two stat tiles on one baseline: spending down on last month (good news,
+/// with its trend), and the days left with a footnote; the first opens its
+/// month.
+Widget kitSpecimenStatTiles() => Row(
+  crossAxisAlignment: CrossAxisAlignment.baseline,
+  textBaseline: TextBaseline.alphabetic,
+  spacing: FrostedSpacing.s12,
+  children: [
+    Expanded(
+      child: FrostedStat(
+        label: 'Spent this month',
+        value: r'$3,214',
+        change: '8%',
+        trend: RawStatTrend.down,
+        increaseIsPositive: false,
+        comparison: 'vs October',
+        history: const [3810, 3620, 3700, 3490, 3214],
+        historySummary: 'Falling over five months',
+        onPressed: () {},
+      ),
+    ),
+    const Expanded(
+      child: FrostedStat(
+        label: 'Left to spend',
+        value: r'$286',
+        footnote: '3 days to go',
+      ),
+    ),
+  ],
 );
 
 /// The credit card's three cells: due with its date, available, the limit.

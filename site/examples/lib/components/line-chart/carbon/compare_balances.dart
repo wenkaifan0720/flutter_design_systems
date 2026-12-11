@@ -26,7 +26,8 @@ class _CompareBalancesState extends State<CompareBalances> {
           const SizedBox(height: 12),
           CarbonLineChart(
             height: 160,
-            categories: const ['1', '2', '3', '4'],
+            // The days, 1 to 4 (the x values count from 0).
+            formatX: (x) => x == x.roundToDouble() ? '${x.toInt() + 1}' : '',
             series: [
               RawChartSeries(
                 label: 'Balance',

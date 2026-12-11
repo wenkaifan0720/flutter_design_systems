@@ -1,3 +1,79 @@
+## 5.2.0
+
+- New `SketchAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
+  Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `SketchDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader hears
+  its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `SketchFieldset` and `SketchCheckboxGroup<T>`: controls that answer one question share one legend, one note and
+  one error, and a screen reader hears the legend as the group's name and the group invalid while it has an error.
+  With `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are
+  checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- New `SketchToolbar`: the controls that act on one thing on one line, one Tab stop. Left and Right (mirrored right to
+  left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
+  keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
+  `RawToolbar`.
+- A `SketchDisclosure` row's wash stands 12 round the title and the chevron on every side, reaching 4 past the rules'
+  ends; the title stays 8 in from the rules, as the body's words are. At large text the row grows with 12 above and
+  below its words.
+- `SketchStat` takes `change`, `trend`, `increaseIsPositive`, `footnote`, `history` and `historySummary`: a
+  pencilled arrow and the signed change in the success or the danger ink, a sparkline and a quiet line at the foot.
+  When its label and value are `Text`s (or `semanticLabel` and `semanticValue` give their words) it is built on
+  ui_core's `RawStat`, and a screen reader hears the label as the node's name and the figure, the change and the
+  note as its value; otherwise its words merge as before.
+- `SketchStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's `RawStatValue(fit: true)`), so a
+  row of stats lined up by baseline stays on one line. At large text the change's note goes under the change rather
+  than past the tile's edge.
+- New `SketchMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition` and `RawChatStatus` are exported with the parts.
+- New `SketchGauge`: a reading on a dial drawn in pencil, gone over in the accent up to the reading, with a hand-drawn
+  needle. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do, and `valueFormat` writes the
+  reading and the scale's ends with their unit (else a whole percentage of the scale). A screen reader hears one node:
+  `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
+- New `SketchHeatmap`: a grid of values in pencil, hatched denser with the value and cross-hatched at the top step;
+  the picked cell boxed in heavier pencil. A mouse shows the cell under it, a tap holds one, a finger scrubs along a
+  row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with Control or Command,
+  the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the data, or the picked
+  cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell. Built on ui_core's
+  `RawHeatmap`.
+- New `SketchScatterChart`: points against two scales in pencil: filled and open circles and small boxes on faint
+  ruling; the picked one crossed through. Each series has its own mark as well as its own ink. A mouse shows the
+  nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a series' points
+  and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the data, or the
+  picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
+  a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
+  `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
+- Needs ui_core ^3.5.0.
+- New `SketchRulerPicker`: a value picked on a ruler, short pencil strokes, the value over the scale and a heavy accent
+  stroke over the middle. A drag moves the scale and a fling coasts onto a step. It is one Tab stop: the arrows step it
+  (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go to the ends, and a screen reader
+  hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `SketchDialPicker`: a value picked round the gauge's pencilled arc, as `SketchGauge` reads one, the accent stroke
+  up to the value and the needle with a pencilled disc at its tip. A press or a drag points it at the pointer; the
+  arrows, Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's
+  `RawDialPicker`.
+- New `SketchDateTimePicker`: a day and a time typed in one pencil box, a calendar key at its end that opens the month
+  and the time on a sheet of paper under it. Each figure is a stop the arrows step and digits type; OK sets the day
+  and the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and
+  `RawDateTimePicker`. Where the day and the time do not fit on one line (large text, a narrow phone), the time goes
+  under the day, and a day wider than the field breaks after a separator.
+- New `SketchTour` and `SketchTourStep`: a short look round a screen, one part at a time. The page dims but for the
+  part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step)
+  and Skip; it goes above a part at the foot of the screen. The card is a pencilled panel, Next the primary button.
+  Next takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was when the tour ends;
+  a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3") and nothing under it.
+  With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is exported with the
+  parts.
+- `SketchContextMenu` takes `mergeSemantics`: what it holds and its Show menu are heard as one node, for a child that
+  is one thing (a message, a file's tile); a `SketchMessageBubble` in one reads as one sentence with Show menu as its
+  action. `regionLabel` names the region a child of several parts stands in.
+- `SketchCalendar`'s day names stay whole in their columns at large text ("Mo", never "M" over "o"), drawn smaller
+  where they outgrow them.
+
 ## 5.1.0
 
 - A field in error shows the keyboard's focus: the line's second pass is drawn in the accent over the red line, on a

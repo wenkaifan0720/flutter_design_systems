@@ -1,5 +1,6 @@
 /// Clay's charts: lines and areas laid on a well, bars and slices moulded in
-/// pastel clay, and sparklines beside a figure.
+/// pastel clay, sparklines beside a figure, a gauge, a heatmap and a
+/// scatter.
 library;
 
 import 'package:clay_ui/clay_ui.dart';
@@ -45,6 +46,27 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
       title: 'Sparklines',
       note: 'A week at a glance beside its figure.',
       children: [_Sparks()],
+    ),
+    KitSection(
+      title: 'Gauge',
+      note:
+          'A reading on an arc: storage in use, fine to 60 GB, a warning to '
+          '85 GB, full past it.',
+      children: [_Gauges()],
+    ),
+    KitSection(
+      title: 'Heatmap',
+      note:
+          'Commits by weekday and hour; a pointer, a finger or the arrow keys '
+          'read a cell. Friday at 5 PM has no data.',
+      children: [_Heat()],
+    ),
+    KitSection(
+      title: 'Scatter',
+      note:
+          'Pets by age and weight, a mark to each series; the nearest point '
+          'is picked.',
+      children: [_Scatter()],
     ),
   ],
 );
@@ -235,4 +257,76 @@ class _Sparks extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Gauges extends StatelessWidget {
+  const _Gauges();
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 24,
+    runSpacing: 16,
+    children: [
+      for (final used in const [40.0, 72.0, 92.0])
+        ClayGauge(
+          value: used,
+          max: 100,
+          low: 60,
+          high: 85,
+          optimum: 0,
+          label: 'Storage',
+          valueFormat: const RawChartValueFormat(suffix: ' GB'),
+        ),
+    ],
+  );
+}
+
+class _Heat extends StatelessWidget {
+  const _Heat();
+
+  @override
+  Widget build(BuildContext context) => const ClayHeatmap(
+    semanticLabel: 'Commits',
+    rowLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    columnLabels: ['9 AM', '11 AM', '1 PM', '3 PM', '5 PM'],
+    values: [
+      [4, 1, 2, 5, 3],
+      [0, 3, 1, 6, 2],
+      [2, 5, 3, 4, 1],
+      [1, 2, 0, 5, 4],
+      [3, 6, 2, 1, null],
+    ],
+  );
+}
+
+class _Scatter extends StatelessWidget {
+  const _Scatter();
+
+  @override
+  Widget build(BuildContext context) => const ClayScatter(
+    semanticLabel: 'Age and weight',
+    series: [
+      ClayChartSeries(
+        label: 'Cats',
+        points: [
+          ClayChartPoint(1.2, 3.6),
+          ClayChartPoint(2.6, 4.4),
+          ClayChartPoint(4.1, 4.9),
+          ClayChartPoint(6.5, 5.2),
+          ClayChartPoint(9, 4.6),
+        ],
+      ),
+      ClayChartSeries(
+        label: 'Dogs',
+        points: [
+          ClayChartPoint(0.8, 8.5),
+          ClayChartPoint(2, 21),
+          ClayChartPoint(3.5, 18.4),
+          ClayChartPoint(5.2, 27.3),
+          ClayChartPoint(7.8, 24.1),
+          ClayChartPoint(10.5, 19.6),
+        ],
+      ),
+    ],
+  );
 }

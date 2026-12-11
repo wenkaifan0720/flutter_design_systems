@@ -34,6 +34,7 @@ import 'parts/glyph.dart';
 import 'parts/words.dart';
 import 'parts/face_bounds.dart';
 import 'parts/common.dart';
+import 'state_bleed.dart';
 
 /// A button with one icon, or a [triangle], in the family's control shape, and a [semanticLabel] for a screen reader.
 ///
@@ -119,21 +120,24 @@ class RetroDesktopIconButton extends StatelessWidget {
         builder: (context, states) => retroDesktopSurface(
           states: states,
           scale: RetroDesktopSurfaceScale.button,
-          // Beside a button it shows a button's height, square.
-          component: size == RetroDesktopButtonSize.small
-              ? t.iconButtonTheme
-              : t.iconButtonTheme.over(
-                  RetroDesktopStyle(
-                    // A button's height, square, unless an app's sizes say otherwise.
-                    minimumSize: WidgetStatePropertyAll(
+          // Beside a button it shows a button's height, square, its glyph
+          // on the face's middle (a letter or a small icon sat in the face's
+          // top corner).
+          component: t.iconButtonTheme.over(
+            RetroDesktopStyle(
+              alignment: Alignment.center,
+              // A button's height, square, unless an app's sizes say otherwise.
+              minimumSize: size == RetroDesktopButtonSize.small
+                  ? null
+                  : WidgetStatePropertyAll(
                       retroDesktopStyleBox(
                         [style, t.iconButtonTheme],
                         states,
                         Size.square(retroDesktopButtonSurfaceHeight(context)),
                       ),
                     ),
-                  ),
-                ),
+            ),
+          ),
           style: style,
           padding: EdgeInsets.all(
             size == RetroDesktopButtonSize.small
@@ -1271,7 +1275,12 @@ class RetroDesktopCheckRow extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.mixed = false,
   });
+
+  /// Whether the box shows the mixed mark instead of [value], heard as mixed: a "Select all" row over a set some of
+  /// whose boxes are checked. A press then hands [onChanged] `!value`.
+  final bool mixed;
 
   /// {@macro retro_desktop.style}
   ///
@@ -1312,7 +1321,8 @@ class RetroDesktopCheckRow extends StatelessWidget {
     return RetroDesktopPressable(
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       label: retroDesktopPlainText(label),
-      checked: value,
+      checked: value && !mixed,
+      mixed: mixed,
       button: false,
       isError:
           isError || errorText != null || RawInputDecorator.isErrorOf(context),
@@ -1348,7 +1358,12 @@ class RetroDesktopCheckRow extends StatelessWidget {
               RetroDesktopOnCaps(
                 style: words,
                 child: ExcludeSemantics(
-                  child: _checkFace(context, value, states, style),
+                  child: _checkFace(
+                    context,
+                    mixed ? null : value,
+                    states,
+                    style,
+                  ),
                 ),
               ),
               const SizedBox(width: RetroDesktopSpacing.s10),
@@ -1399,6 +1414,7 @@ class RetroDesktopCheckRow extends StatelessWidget {
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('mixed', value: mixed, ifTrue: 'mixed'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -2041,8 +2057,9 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
   }
 }
 
-/// A disclosure: a triangle, a name, a small line; it opens what it holds in place. With no [child] it's a closed row
-/// that presses, to go somewhere else.
+/// A disclosure: a triangle, a name, a small line; it opens what it holds in place, at once, as the machine did. A
+/// screen reader hears the name expanded or collapsed and the open content as a region named by it; in a
+/// [RetroDesktopAccordion] its [value] makes it one of the accordion's sections. Built on ui_core's RawDisclosure.
 ///
 /// ```dart
 /// RetroDesktopDisclosure(subtitle: Text('18 parts'), title: Text('Cut list'), child: table)
@@ -2059,7 +2076,17 @@ class RetroDesktopDisclosure extends StatefulWidget {
     this.onExpansionChanged,
     this.style,
     this.enabled = true,
+    this.value,
+    this.headingLevel,
   });
+
+  /// Which section of a [RetroDesktopAccordion] it is: the accordion keeps its open state by this value. Null: it keeps
+  /// its own, and still joins the accordion's arrow keys.
+  final Object? value;
+
+  /// The heading's level (1 to 6), as the page's outline places it; a [RetroDesktopAccordion]'s sections take the
+  /// accordion's. Given, or in an accordion, a screen reader hears the title as a heading too.
+  final int? headingLevel;
 
   /// The heading displayed above the content.
   final Widget title;
@@ -2126,99 +2153,231 @@ class RetroDesktopDisclosure extends StatefulWidget {
           onExpansionChanged,
         ),
       )
-      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'));
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
+      ..add(DiagnosticsProperty<Object>('value', value, defaultValue: null))
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
   }
 }
 
 class _DisclosureState extends State<RetroDesktopDisclosure> {
-  late var _open = widget.initiallyExpanded;
+  static const double _headBleed = 3;
+
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    final open = widget.expanded ?? _open;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final head = RetroDesktopPressable(
-      onPressed: !widget.enabled
-          ? null
-          : () {
-              setState(() => _open = !open);
-              widget.onExpansionChanged?.call(!open);
-            },
-      label: retroDesktopPlainText(widget.title),
-      expanded: open,
-      builder: (context, states) => retroDesktopSurface(
-        states: states,
-        style: widget.style,
-        component: t.disclosureTheme.over(
-          RetroDesktopStyle(
-            backgroundColor: const WidgetStatePropertyAll(Color(0x00000000)),
-            side: const WidgetStatePropertyAll(BorderSide.none),
-            textStyle: WidgetStatePropertyAll(
-              t.textTheme.pixel(
-                18,
-                18,
-                color: open ? t.colors.text : t.colors.textSecondary,
-              ),
-            ),
-          ),
-        ),
-        bevel: false,
-        padding: EdgeInsets.zero,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // The triangle's ink, not its 12 px box, stands on the keyline:
-            // drawn closed it is 3 in from its box's start, open 1. Its words
-            // stay put as it turns. It stands on their first line's capitals
-            // at any text size (3 from the top floated it above them at twice
-            // the size).
-            RetroDesktopOnCaps(
-              style: t.textTheme.pixel(18, 18),
-              child: SizedBox(
-                width: 9,
-                height: 12,
-                child: OverflowBox(
-                  alignment: AlignmentDirectional.centerStart,
-                  minWidth: 12,
-                  maxWidth: 12,
-                  child: Transform.translate(
-                    offset: Offset((rtl ? 1 : -1) * (open ? 1 : 3), 0),
-                    child: RetroDesktopTriangleMark(
-                      open
-                          ? AxisDirection.down
-                          : (rtl ? AxisDirection.left : AxisDirection.right),
+    final section = _RetroDesktopAccordionScope.maybeOf(context);
+    final words = retroDesktopPlainText(widget.title);
+    return RawDisclosure(
+      value: widget.value,
+      expanded: widget.expanded,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: widget.onExpansionChanged,
+      enabled: widget.enabled,
+      heading: section != null || widget.headingLevel != null,
+      headingLevel: widget.headingLevel ?? section?.headingLevel,
+      regionLabel: words,
+      // The machine opened a branch at once.
+      motion: RawMotion.none,
+      layoutBuilder: (context, head, body) =>
+          RetroDesktopColumn(gap: 10, children: [head, ?body]),
+      headerBuilder: (context, details) {
+        final open = details.isExpanded;
+        // The triangle stays on the column's keyline; the focus rectangle
+        // stands as far off it as off the capitals above and below (the
+        // line's 3 px over its capitals).
+        return StateBleed(
+          by: _headBleed,
+          child: RetroDesktopPressable(
+            onPressed: details.toggle,
+            label: words,
+            builder: (context, states) => retroDesktopSurface(
+              states: states,
+              style: widget.style,
+              component: t.disclosureTheme.over(
+                RetroDesktopStyle(
+                  backgroundColor: const WidgetStatePropertyAll(
+                    Color(0x00000000),
+                  ),
+                  side: const WidgetStatePropertyAll(BorderSide.none),
+                  textStyle: WidgetStatePropertyAll(
+                    t.textTheme.pixel(
+                      18,
+                      18,
+                      color: open ? t.colors.text : t.colors.textSecondary,
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: RetroDesktopSpacing.s8),
-            Flexible(
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: RetroDesktopSpacing.s12,
-                children: [
-                  RetroDesktopSlotText(widget.title),
-                  if (widget.subtitle != null)
-                    RetroDesktopSlotText(
-                      widget.subtitle!,
-                      style: t.textTheme.caption.copyWith(
-                        color: t.colors.textTertiary,
+              bevel: false,
+              padding: EdgeInsets.zero,
+              // The room the surface bleeds by, kept off the theme's density:
+              // the triangle stays on the keyline at every density.
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _headBleed),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The triangle's ink, not its 12 px box, stands on the keyline:
+                    // drawn closed it is 3 in from its box's start, open 1. Its words
+                    // stay put as it turns. It stands on their first line's capitals
+                    // at any text size (3 from the top floated it above them at twice
+                    // the size).
+                    RetroDesktopOnCaps(
+                      style: t.textTheme.pixel(18, 18),
+                      child: SizedBox(
+                        width: 9,
+                        height: 12,
+                        child: OverflowBox(
+                          alignment: AlignmentDirectional.centerStart,
+                          minWidth: 12,
+                          maxWidth: 12,
+                          child: Transform.translate(
+                            offset: Offset((rtl ? 1 : -1) * (open ? 1 : 3), 0),
+                            child: RetroDesktopTriangleMark(
+                              open
+                                  ? AxisDirection.down
+                                  : (rtl
+                                        ? AxisDirection.left
+                                        : AxisDirection.right),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                ],
+                    const SizedBox(width: RetroDesktopSpacing.s8),
+                    Flexible(
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: RetroDesktopSpacing.s12,
+                        children: [
+                          RetroDesktopSlotText(widget.title),
+                          if (widget.subtitle != null)
+                            RetroDesktopSlotText(
+                              widget.subtitle!,
+                              style: t.textTheme.caption.copyWith(
+                                color: t.colors.textTertiary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-    // Keep the pressable mounted so expanding preserves keyboard focus.
-    return RetroDesktopColumn(
-      gap: 10,
-      children: [head, if (open) widget.child],
+          ),
+        );
+      },
+      bodyBuilder: (context, details) => widget.child,
     );
   }
+}
+
+/// Branches one under another, each a [RetroDesktopDisclosure]: a help file's questions, a settings window's groups.
+/// Several may be open at once ([multiple], the default) or one ([multiple] false), the open one closing on its own
+/// press unless [collapsible] is false.
+///
+/// Give each disclosure a `value`: the accordion keeps which are open, from [initiallyExpanded], or the page does with
+/// [expanded] and [onExpansionChanged]. Each heading is a tab stop; with one focused, Up and Down move to the previous
+/// and next heading, Home and End to the first and last, wrapping at the ends. A screen reader hears each as a heading
+/// (at [headingLevel]), expanded or collapsed. Built on ui_core's RawAccordion.
+///
+/// ```dart
+/// RetroDesktopAccordion<String>(multiple: false, children: const [RetroDesktopDisclosure(value: 'cut', title: Text('Cut list'), child: Text('18 parts')), RetroDesktopDisclosure(value: 'tools', title: Text('Tools'), child: Text('Saw, square'))])
+/// ```
+class RetroDesktopAccordion<T> extends StatelessWidget {
+  /// An accordion of [children], usually [RetroDesktopDisclosure]s.
+  const RetroDesktopAccordion({
+    super.key,
+    required this.children,
+    this.expanded,
+    this.initiallyExpanded = const {},
+    this.onExpansionChanged,
+    this.multiple = true,
+    this.collapsible = true,
+    this.headingLevel,
+  });
+
+  /// The sections, top to bottom.
+  final List<Widget> children;
+
+  /// The values of the open sections, when the page holds them; null keeps them here, from [initiallyExpanded].
+  final Set<T>? expanded;
+
+  /// The sections open on first build, when the page does not hold them.
+  final Set<T> initiallyExpanded;
+
+  /// Told the open sections' values as a person opens or closes one.
+  final ValueChanged<Set<T>>? onExpansionChanged;
+
+  /// Whether several sections may be open at once. Defaults to true.
+  final bool multiple;
+
+  /// Whether the open section of a one-open accordion ([multiple] false) closes on its own press. Defaults to true.
+  final bool collapsible;
+
+  /// The sections' level as headings, 1 to 6; a disclosure's own `headingLevel` wins.
+  final int? headingLevel;
+
+  @override
+  Widget build(BuildContext context) => RawAccordion<T>(
+    expanded: expanded,
+    initiallyExpanded: initiallyExpanded,
+    onExpansionChanged: onExpansionChanged,
+    multiple: multiple,
+    collapsible: collapsible,
+    child: _RetroDesktopAccordionScope(
+      headingLevel: headingLevel,
+      child: RetroDesktopColumn(gap: 10, children: children),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('expanded', expanded, defaultValue: null))
+      ..add(
+        IterableProperty<T>(
+          'initiallyExpanded',
+          initiallyExpanded,
+          defaultValue: const <Never>{},
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<Set<T>>>.has(
+          'onExpansionChanged',
+          onExpansionChanged,
+        ),
+      )
+      ..add(FlagProperty('multiple', value: multiple, ifFalse: 'one open'))
+      ..add(
+        FlagProperty(
+          'collapsible',
+          value: collapsible,
+          ifFalse: 'not collapsible',
+        ),
+      )
+      ..add(IntProperty('headingLevel', headingLevel, defaultValue: null));
+  }
+}
+
+// Tells a RetroDesktopDisclosure it is a section of a RetroDesktopAccordion: a heading, at the accordion's level.
+class _RetroDesktopAccordionScope extends InheritedWidget {
+  const _RetroDesktopAccordionScope({
+    required this.headingLevel,
+    required super.child,
+  });
+
+  final int? headingLevel;
+
+  static _RetroDesktopAccordionScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_RetroDesktopAccordionScope>();
+
+  @override
+  bool updateShouldNotify(_RetroDesktopAccordionScope old) =>
+      headingLevel != old.headingLevel;
 }
 
 /// The shared box of every option: raised, or pressed in and lit when [selected], with everything in it reading on the

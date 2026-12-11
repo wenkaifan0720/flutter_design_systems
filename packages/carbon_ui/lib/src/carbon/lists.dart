@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'charts.dart' show CarbonSparkline;
 import 'icons.dart';
 import 'parts/choice_faces.dart';
 import 'parts/ink_layers.dart';
@@ -17,6 +18,8 @@ import 'parts/styled.dart';
 import 'layer.dart';
 import 'parts/words.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawStatTrend;
 
 /// A section's head: a 1 px rule in the text colour over its name in the section
 /// type, with an optional [trailing] key at its end. A screen reader hears a heading.
@@ -927,10 +930,31 @@ class CarbonCard extends StatelessWidget {
   }
 }
 
-/// A number with its name under it, in a card: a figure for an overview.
+/// A number with its name over it, in a card: a figure for an overview.
+///
+/// The [label] in `helper-text-01` over the [value] in a large tabular
+/// figure; with a [change] and its [trend], a row under it: Carbon's
+/// `arrow--up` or `arrow--down` in `support-success` for good news or
+/// `support-error` for bad (whichever way a rise counts:
+/// [increaseIsPositive]; `subtract` in `icon-secondary` when it held),
+/// the signed change, and the [comparison] in `text-secondary`. A
+/// [history] draws a [CarbonSparkline] under them, a [note] a line under
+/// all. With [onPressed] the card is a clickable tile.
+///
+/// A screen reader hears one node: the label, then the figure, the change
+/// in words, the comparison, [historySummary] and the note's words
+/// ("Revenue: \$12,400, up 12%, vs last month"). The words come from
+/// [label], [value] and [note] when they are [Text]s; give [semanticLabel]
+/// and [semanticValue] when the first two are not (without them such a
+/// card reads its texts merged, as before 5.2.0, and draws no change).
+///
+/// A figure too long for the card shrinks to fit (its baseline with it):
+/// cards in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
+/// line up on their figures. Units smaller than the figure go in a
+/// [Text.rich] of [value].
 ///
 /// ```dart
-/// const CarbonStat(value: Text('14'), label: Text('Books this year'))
+/// const CarbonStat(value: Text(r'$12,400'), label: Text('Revenue'), change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
 /// ```
 ///
 /// {@category Lists and data}
@@ -942,7 +966,16 @@ class CarbonStat extends StatelessWidget {
     required this.label,
     this.note,
     this.style,
-  });
+    this.semanticLabel,
+    this.semanticValue,
+    this.change,
+    this.trend,
+    this.increaseIsPositive = true,
+    this.comparison,
+    this.history,
+    this.historySummary,
+    this.onPressed,
+  }) : assert(change == null || trend != null, 'A change needs its trend');
 
   /// The figure (a [Text] takes the figure hand, large).
   final Widget value;
@@ -965,46 +998,208 @@ class CarbonStat extends StatelessWidget {
   /// `foregroundBuilder`.
   final CarbonStyle? style;
 
+  /// What a screen reader calls it; null: [label]'s words when it is a
+  /// [Text].
+  final String? semanticLabel;
+
+  /// The figure as a screen reader says it ("\$12,400"); null: [value]'s
+  /// words when it is a [Text].
+  final String? semanticValue;
+
+  /// How much it moved, without a sign ("12%"); null shows no change.
+  final String? change;
+
+  /// Which way it moved; given with [change].
+  final RawStatTrend? trend;
+
+  /// Whether a rise is good news; false for a figure where less is better
+  /// (refunds, minutes late).
+  final bool increaseIsPositive;
+
+  /// What it is measured against ("vs last month").
+  final String? comparison;
+
+  /// Recent values for a sparkline, oldest first, the last one now; null
+  /// draws none.
+  final List<double>? history;
+
+  /// The sparkline in one phrase ("rising for 6 weeks"), heard in its
+  /// place.
+  final String? historySummary;
+
+  /// Opens what it counts; null: it is not a button.
+  final VoidCallback? onPressed;
+
+  static String? _words(Widget widget) => switch (widget) {
+    Text(:final String data) => data,
+    Text(:final InlineSpan textSpan) => textSpan.toPlainText(),
+    _ => null,
+  };
+
+  // Whether anything beyond the figure's first three slots is asked for.
+  bool get _hasParts =>
+      change != null ||
+      comparison != null ||
+      history != null ||
+      onPressed != null;
+
   @override
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final own = style?.merge(theme.statStyle) ?? theme.statStyle;
     final layered = RawStyleOf([own], const {});
-    return MergeSemantics(
-      child: CarbonCard(
-        style: own,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            carbonText(
-              label,
-              style: theme.textTheme.helperText01.copyWith(
-                color: theme.colors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: CarbonSpacing.spacing03),
-            RawCapCenter(
-              capHeightFactor: theme.textTheme.textCapHeightFactor,
-              child: carbonText(
-                value,
-                style: theme.textTheme.bodyCompact01.tabular
-                    .copyWith(
-                      fontSize: 32,
-                      height: 40 / 32,
-                      fontWeight: FontWeight.w400,
-                    )
-                    .merge(layered.textStyle)
-                    .copyWith(color: layered.foregroundColor),
-              ),
-            ),
-            if (note != null) ...[
-              const SizedBox(height: CarbonSpacing.spacing02),
-              carbonText(note!, style: theme.textTheme.helperText01),
+    final c = theme.colors;
+    final type = theme.textTheme;
+    final figureStyle = type.bodyCompact01.tabular
+        .copyWith(fontSize: 32, height: 40 / 32, fontWeight: FontWeight.w400)
+        .merge(layered.textStyle)
+        .copyWith(color: layered.foregroundColor);
+    Widget column({required Widget figure, RawStatDetails? d}) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        carbonText(
+          label,
+          style: type.helperText01.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: CarbonSpacing.spacing03),
+        figure,
+        if (d != null && (d.signedChange != null || d.comparison != null)) ...[
+          const SizedBox(height: CarbonSpacing.spacing02),
+          Wrap(
+            spacing: CarbonSpacing.spacing03,
+            runSpacing: CarbonSpacing.spacing01,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (d.signedChange case final moved?)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: CarbonSpacing.spacing02,
+                  children: [
+                    Icon(
+                      switch (d.trend!) {
+                        RawStatTrend.up => CarbonIcons.arrowUp,
+                        RawStatTrend.down => CarbonIcons.arrowDown,
+                        RawStatTrend.flat => CarbonIcons.subtract,
+                      },
+                      size: MediaQuery.textScalerOf(context).scale(16),
+                      color: switch (d.sentiment) {
+                        RawStatSentiment.positive => c.supportSuccess,
+                        RawStatSentiment.negative => c.supportError,
+                        RawStatSentiment.neutral => c.iconSecondary,
+                      },
+                    ),
+                    Flexible(
+                      child: Text(moved, style: type.bodyCompact01.tabular),
+                    ),
+                  ],
+                ),
+              if (d.comparison case final words?)
+                Text(
+                  words,
+                  style: type.helperText01.copyWith(color: c.textSecondary),
+                ),
             ],
-          ],
+          ),
+        ],
+        if (d != null && d.history.isNotEmpty) ...[
+          const SizedBox(height: CarbonSpacing.spacing03),
+          // The row's width: a sparkline with no width of its own fills it.
+          SizedBox(
+            width: double.infinity,
+            child: CarbonSparkline(
+              values: d.history,
+              semanticLabel: historySummary ?? '',
+              height: 32,
+            ),
+          ),
+        ],
+        if (note != null) ...[
+          const SizedBox(height: CarbonSpacing.spacing02),
+          carbonText(note!, style: type.helperText01),
+        ],
+      ],
+    );
+    final heard = (
+      semanticLabel ?? _words(label),
+      semanticValue ?? _words(value),
+    );
+    assert(
+      !_hasParts || (heard.$1 != null && heard.$2 != null),
+      'A CarbonStat whose label or value is not a Text needs semanticLabel '
+      'and semanticValue for its parts to be said',
+    );
+    if (heard.$1 == null || heard.$2 == null) {
+      // As before 5.2.0: the card reads its texts merged.
+      return MergeSemantics(
+        child: CarbonCard(
+          style: own,
+          child: column(
+            figure: RawCapCenter(
+              capHeightFactor: type.textCapHeightFactor,
+              child: carbonText(value, style: figureStyle),
+            ),
+          ),
+        ),
+      );
+    }
+    final card = CarbonCard(
+      style: own,
+      onTap: onPressed,
+      child: RawStat(
+        label: heard.$1!,
+        value: heard.$2!,
+        change: change,
+        trend: trend,
+        increaseIsPositive: increaseIsPositive,
+        comparison: comparison,
+        history: history,
+        historySummary: historySummary,
+        footnote: note == null ? null : _words(note!),
+        builder: (context, d) => column(
+          d: d,
+          // Not cap-centred: RawCapCenter reports its child's baseline without
+          // its shift, so a row lined up on the figures would sit off.
+          figure: RawStatValue(
+            fit: true,
+            child: carbonText(
+              value,
+              style: figureStyle,
+              maxLines: 1,
+              softWrap: false,
+            ),
+          ),
         ),
       ),
     );
+    // A tile round the stat says the stat's sentence as its own.
+    return onPressed == null ? card : MergeSemantics(child: card);
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(StringProperty('change', change, defaultValue: null))
+      ..add(EnumProperty<RawStatTrend>('trend', trend, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'increaseIsPositive',
+          value: increaseIsPositive,
+          ifFalse: 'a fall is good news',
+          defaultValue: true,
+        ),
+      )
+      ..add(StringProperty('comparison', comparison, defaultValue: null))
+      ..add(IterableProperty<double>('history', history, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'pressable',
+          value: onPressed != null,
+          ifTrue: 'pressable',
+        ),
+      );
   }
 }

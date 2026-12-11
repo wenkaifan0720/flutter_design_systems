@@ -20,6 +20,7 @@ library;
 // sets them with; the parts library exports the rest of ui_core.
 export 'package:ui_core/ui_core.dart'
     show RawBranchBackBehavior, RawNavigationMode, RawWindowSizeClass;
+export 'package:ui_core/ui_core.dart' show RawChartInteraction;
 export 'package:ui_core/ui_core.dart' show RawForm, RawFormState;
 export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
 export 'package:ui_core/ui_core.dart'
@@ -45,6 +46,7 @@ export 'material_expressive/components/buttons.dart';
 export 'material_expressive/components/cards.dart';
 export 'material_expressive/components/carousel.dart';
 export 'material_expressive/components/chart.dart' hide expressiveSparseTicks;
+export 'material_expressive/components/data_views.dart';
 export 'material_expressive/components/chips.dart';
 export 'material_expressive/components/choice.dart';
 export 'material_expressive/components/color_picker.dart';
@@ -54,6 +56,7 @@ export 'material_expressive/components/display.dart';
 export 'material_expressive/components/fab.dart';
 export 'material_expressive/components/feedback.dart';
 export 'material_expressive/components/file_input.dart';
+export 'material_expressive/components/fieldset.dart';
 export 'material_expressive/components/form.dart';
 export 'material_expressive/components/host.dart';
 export 'material_expressive/components/icon_buttons.dart';
@@ -83,6 +86,7 @@ export 'material_expressive/components/text_editing.dart';
 export 'material_expressive/components/text_fields.dart';
 export 'material_expressive/components/toast.dart';
 export 'material_expressive/components/toolbar.dart';
+export 'material_expressive/components/tour.dart';
 export 'material_expressive/components/wayfinding.dart';
 export 'material_expressive/contrast.dart';
 export 'material_expressive/elevation.dart';

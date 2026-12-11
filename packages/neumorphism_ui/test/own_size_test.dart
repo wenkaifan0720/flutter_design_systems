@@ -240,6 +240,11 @@ const _flows = <String, String>{
   'NeumorphicChosenBand':
       'a chosen row\'s pressed band, painted to the row it stands behind',
   'NeumorphicHintSlot': 'the line under a field, its width; two stack only while one crosses to the other',
+  'NeumorphicRulerPicker':
+      'the scale fills its row, each tick painted to its own size',
+  'NeumorphicHeatmap':
+      'the grid fills its width in square cells, the key painted to its size',
+  'NeumorphicScatterChart': 'fills the plot width at its own height, each key mark painted to its size',
 };
 
 // A part drawn through its own RenderObject shows none of these, so it adds its private widget's name.

@@ -1,5 +1,6 @@
 // Sliders, ratings and colour: a value on a scale with its reading in
-// words, a range between two amounts, a score out of five said in words,
+// words, a range between two amounts, a value slid under a mark or set
+// round a dial, a score out of five said in words,
 // and a colour chosen by name first.
 import 'package:civic_ui/civic_ui.dart';
 
@@ -11,7 +12,7 @@ Widget kitScalesDemo(Brightness brightness) => kitScreen(
   intro:
       'A value is always written out in words, so no one has to judge it '
       'by eye. A slider suits a rough answer; type an exact one.',
-  sections: const [_Sliders(), _Ratings(), _Colours()],
+  sections: const [_Sliders(), _Ruler(), _Dial(), _Ratings(), _Colours()],
 );
 
 class _Sliders extends StatefulWidget {
@@ -129,6 +130,66 @@ class _ColoursState extends State<_Colours> {
           CivicColorSwatch(Color(0xFF8A1C1C), 'Brick red'),
           CivicColorSwatch(Color(0xFF4B4F54), 'Slate'),
         ],
+      ),
+    ],
+  );
+}
+
+class _Ruler extends StatefulWidget {
+  const _Ruler();
+
+  @override
+  State<_Ruler> createState() => _RulerState();
+}
+
+class _RulerState extends State<_Ruler> {
+  double _kg = 68;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Ruler',
+    caption: "A scale slid under a fixed mark in the text field's well, the value written over it in words, as the slider's is.",
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: CivicRulerPicker(
+          value: _kg,
+          min: 30,
+          max: 200,
+          semanticLabel: 'Weight',
+          format: (kg, words) => '${words.formatDecimal(kg)} kg',
+          onChanged: (kg) => setState(() => _kg = kg),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Dial extends StatefulWidget {
+  const _Dial();
+
+  @override
+  State<_Dial> createState() => _DialState();
+}
+
+class _DialState extends State<_Dial> {
+  double _degrees = 21;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Dial',
+    caption: 'The slider bent round an arc: its well-edged track, the fill to the value and its thumb standing across the track.',
+    children: [
+      Center(
+        child: CivicDialPicker(
+          value: _degrees,
+          min: 10,
+          max: 30,
+          step: 0.5,
+          label: 'Living room',
+          format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+          onChanged: (degrees) => setState(() => _degrees = degrees),
+        ),
       ),
     ],
   );

@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/one_choice.dart';
 import '../../parts/own_pointer.dart';
+import '../../parts/press_timing.dart';
 import '../../theme.dart';
 
 /// What a [FrostedPressable] is to assistive technology.
@@ -35,7 +35,8 @@ const double _pressedScale = 0.97;
 /// `RawButton`: it takes the press and the long press, the
 /// pointer's click cursor, keyboard focus with Enter and Space, a quiet
 /// pressed read (the surface easing to 97% of its size and back, its text at
-/// full strength; no text colour), the frost clearing ([FrostedFocusRing]) a little
+/// full strength; no text colour; a row lit from inside its edge,
+/// [ringInside], keeps its size and shows its plate instead), the frost clearing ([FrostedFocusRing]) a little
 /// under a pointer and in full while the keyboard holds focus,
 /// and the semantics of the
 /// control it makes (a button or a link, enabled or not, selected or
@@ -327,19 +328,31 @@ Widget frostedPressableSurface(
   // and going eases (from where it is, when it turns mid-way) and the
   // face's own state is kept. A press sinks the glass a little, its
   // words at full strength: a face fading to 0.7 read as a disabled
-  // one and took its words under 4.5:1.
+  // one and took its words under 4.5:1. The press lands almost at once and
+  // the release eases out (frostedPressTiming).
   final pressed = states.contains(WidgetState.pressed);
+  // A row, lit from inside its edge (a list's, a menu's, an accordion's
+  // heading), doesn't sink: its words stay on their keyline and its plate
+  // shows under the finger, as a list row's highlight does.
+  final sinks = !ringInside;
   final motion = FrostedMotion.of(context);
+  final timing = frostedPressTiming(motion, pressed: pressed);
   child = AnimatedScale(
-    scale: pressed ? _pressedScale : 1,
-    duration: motion.fast,
+    scale: pressed && sinks ? _pressedScale : 1,
+    duration: timing,
     curve: motion.curve,
     child: child,
   );
-  child = FrostedFade(opacity: pressed ? pressedOpacity : 1, child: child);
+  child = AnimatedOpacity(
+    opacity: pressed ? pressedOpacity : 1,
+    duration: timing,
+    curve: motion.curve,
+    child: child,
+  );
   child = FrostedFocusRing(
     shown: states.contains(WidgetState.focused),
     hovered: states.contains(WidgetState.hovered),
+    pressed: pressed && !sinks,
     radius: radius,
     shape: shape,
     insets: ringInsets,
@@ -362,7 +375,8 @@ const double _hoverLit = .5;
 /// colour of its own and nothing outside the part. A pointer over the part
 /// ([hovered]) clears it less, lights its rim half as far and steps its face
 /// toward the middle: white glass shades a little, dark glass and a solid
-/// dark face lighten, so the pointer shows by day and by night.
+/// dark face lighten, so the pointer shows by day and by night. A row held
+/// down ([pressed]) clears in full under a rim lit as a pointer's.
 ///
 /// The frost under the part's [radius] (or [shape], which wins), standing
 /// [insets] inside [child]'s box, clears there; the outermost surface of
@@ -380,6 +394,7 @@ class FrostedFocusRing extends StatelessWidget {
     required this.child,
     this.shown = true,
     this.hovered = false,
+    this.pressed = false,
     this.radius = 0,
     this.shape,
     this.insets = EdgeInsets.zero,
@@ -396,6 +411,10 @@ class FrostedFocusRing extends StatelessWidget {
 
   /// Whether a pointer is over the part: the frost clears a little.
   final bool hovered;
+
+  /// Whether a finger or the pointer holds a row (one that doesn't sink)
+  /// down: the frost clears in full and the rim lights as under a pointer.
+  final bool pressed;
 
   /// The surface's corner radius.
   final double radius;
@@ -416,16 +435,17 @@ class FrostedFocusRing extends StatelessWidget {
     if (FrostedClearingHeld.of(context)) return child;
     // A part that answers a pointer in its own drawing takes none here.
     final hovered = this.hovered && !FrostedOwnPointer.of(context);
-    final level = shown
+    final level = shown || pressed
         ? 1.0
         : hovered
         ? FrostedClearing.hover
         : 0.0;
     return FrostedCleared(
       level: level,
+      pressed: pressed,
       lit: shown
           ? 1
-          : hovered
+          : hovered || pressed
           ? _hoverLit
           : 0,
       outline: _outline(radius, shape),
@@ -448,6 +468,7 @@ class FrostedFocusRing extends StatelessWidget {
     properties
       ..add(FlagProperty('shown', value: shown, ifFalse: 'shown: false'))
       ..add(FlagProperty('hovered', value: hovered, ifTrue: 'hovered'))
+      ..add(FlagProperty('pressed', value: pressed, ifTrue: 'pressed'))
       ..add(DoubleProperty('radius', radius, defaultValue: 0))
       ..add(
         DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),

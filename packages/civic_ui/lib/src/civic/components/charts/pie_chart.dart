@@ -195,12 +195,9 @@ class _CivicPieChartState extends State<CivicPieChart> {
         padding:
             so.padding(Directionality.of(context)) ??
             const EdgeInsets.all(CivicSpacing.s8),
-        builder: (context, pie) => CivicChartFocus(
-          focused: pie.states.contains(WidgetState.focused),
-          child: CustomPaint(
-            size: pie.size,
-            painter: _PiePainter(pie: pie, looks: looks, t: t),
-          ),
+        builder: (context, pie) => CustomPaint(
+          size: pie.size,
+          painter: _PiePainter(pie: pie, looks: looks, t: t),
         ),
       ),
     );
@@ -345,10 +342,14 @@ class _PiePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final centre = pie.centre;
+    // The keys' place before their first arrow is the first slice.
+    final focused = pie.states.contains(WidgetState.focused);
+    final picked = pie.active ?? (focused ? 0 : null);
+    Path? ringed;
     for (final (i, s) in pie.slices.indexed) {
       if (s.sweepAngle.abs() < 0.0001) continue;
       // The picked slice stands out from the rest along its middle.
-      final out = pie.active == i ? 6.0 : 0.0;
+      final out = picked == i ? 6.0 : 0.0;
       final shift = Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * out;
       final c = centre + shift;
       final box = Rect.fromCircle(center: c, radius: pie.radius);
@@ -370,7 +371,11 @@ class _PiePainter extends CustomPainter {
           ..strokeWidth = 2
           ..color = t.background,
       );
+      if (focused && picked == i) ringed = path;
     }
+    // The keys' focus on the slice they are on: the ink edge and the yellow
+    // ring outside it.
+    if (ringed != null) civicChartFocusRing(canvas, t, ringed);
   }
 
   @override

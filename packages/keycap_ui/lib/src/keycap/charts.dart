@@ -15,7 +15,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'containers.dart' show KeycapDisclosure;
 import 'feedback.dart';
+import 'foot_light.dart';
 import 'theme.dart';
 
 /// One series of a chart: its [label] and a value per label of the chart.
@@ -44,23 +46,60 @@ class KeycapChartSeries {
   int get hashCode => Object.hash(label, Object.hashAll(values), color);
 }
 
-/// The series colours in order: the accent colour, then colours that stay apart from
-/// it and each other, each clear on the well.
-List<Color> _inks(KeycapColors c) => c.brightness == Brightness.light
-    ? [
-        c.accentText,
-        const Color(0xFF0F5C66),
-        const Color(0xFF6A2C7C),
-        const Color(0xFF7A4A0C),
-        c.textMuted,
-      ]
-    : [
-        c.accentText,
-        const Color(0xFF6CC8C6),
-        const Color(0xFFD6A4E6),
-        const Color(0xFFE2B465),
-        c.textMuted,
-      ];
+/// The series' printing colours in order, each the colourway's own and clear
+/// on the well: the accent's text, the legends' ink, then the muted ink and the
+/// two signal inks.
+List<Color> _inks(KeycapColors c) => [
+  c.accentText,
+  c.text,
+  c.textMuted,
+  c.success,
+  c.dangerText,
+];
+
+/// The cap a series' marks are moulded in: the first series an accent key,
+/// the rest (or a series given its own colour) moulded in their ink (the
+/// legends' ink a black key by day and a white one by night), each clear on
+/// the well.
+KeycapCapColors _capOf(KeycapColors c, int index, Color? given) {
+  if (given == null && index == 0) return c.accent;
+  final ink = given ?? _inks(c)[index % _inks(c).length];
+  return KeycapCapColors.moulded(ink, legend: c.background, shade: c.shadow);
+}
+
+/// A key of [cap] in [theme]: at rest, or latched part way down when it is
+/// the point read out, lit from under by the theme's backlight.
+KeycapCapDecoration _keyFace(
+  KeycapThemeData theme,
+  KeycapCapColors cap, {
+  required bool picked,
+}) {
+  final face = keycapKeyDecoration(
+    theme,
+    KeycapKind.accent,
+    const {},
+    latched: picked,
+    corner: RawCorner.extraSmall,
+  );
+  return face.copyWith(
+    top: cap.top,
+    wall: cap.wall,
+    front: cap.front,
+    back: cap.back,
+    // The key read out is lit from under in its own plastic's light, by day
+    // as by night; the rest stand unlit.
+    backlight: picked ? _glowOf(cap) : face.backlight.withValues(alpha: 0),
+    glow: KeycapGlow.halo,
+  );
+}
+
+/// The light a key of [cap] spills round its foot when it is read out.
+Color _glowOf(KeycapCapColors cap) => cap.top.withValues(alpha: 0.7);
+
+/// The walls of a key standing in [rect]: a key's at the size of its
+/// shorter side, no taller than a control's.
+KeycapWalls _wallsFor(KeycapThemeData theme, Rect rect) =>
+    theme.profile.walls(math.min(36, rect.shortestSide));
 
 /// How a chart writes its figures when the app gives no text for them: in
 /// the reader's digits (Arabic's Arabic-Indic, German's decimal comma), a
@@ -91,45 +130,131 @@ TextStyle _scaleStyle(KeycapThemeData theme) => theme.textTheme.figure.copyWith(
   color: theme.colors.textMuted,
 );
 
-/// The well a chart sits in; its border lights when the chart has focus.
-class _Well extends StatelessWidget {
+/// The well a chart sits in. While the keys are on the chart, light spills
+/// from under the well's foot (Keycap's backlight), deepest along the front,
+/// and the key read out is latched and lit from under: no line round the
+/// well or the key.
+class _Well extends StatefulWidget {
   const _Well({
     required this.height,
     required this.child,
-    required this.focused,
     required this.style,
+    this.focusNode,
   });
 
   final double height;
   final Widget child;
-  final bool focused;
   final KeycapStyle? style;
+
+  /// The chart's focus: the light under the well shows while it does.
+  final FocusNode? focusNode;
+
+  @override
+  State<_Well> createState() => _WellState();
+}
+
+class _WellState extends State<_Well> {
+  // Shown as the chart shows its focus: after a key, not after a press.
+  late final RawFocusShown _focus;
+  bool _lit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus = RawFocusShown((on) {
+      if (mounted && on != _lit) setState(() => _lit = on);
+    });
+    widget.focusNode?.addListener(_focusChanged);
+    _focusChanged();
+  }
+
+  @override
+  void didUpdateWidget(_Well old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode == widget.focusNode) return;
+    old.focusNode?.removeListener(_focusChanged);
+    widget.focusNode?.addListener(_focusChanged);
+    _focusChanged();
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode?.removeListener(_focusChanged);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _focusChanged() =>
+      _focus.onFocusChange(widget.focusNode?.hasFocus ?? false);
 
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
-    final layered = RawStyleOf([style, theme.chartStyle], const {});
+    final layered = RawStyleOf([widget.style, theme.chartStyle], const {});
+    final direction = Directionality.of(context);
+    final wellStyle = keycapWellStyle(layered);
     return keycapSized(
       layered,
       SizedBox(
-        height: keycapControlSize(layered, Size(0, height)).height,
-        child: KeycapWell(
-          backgroundColor: layered.backgroundColor,
-          style: keycapWellStyle(layered),
-          borderColor: focused ? theme.colors.focus : null,
-          padding:
-              layered.padding(Directionality.of(context)) ??
-              const EdgeInsets.fromLTRB(
-                KeycapSpacing.medium,
-                KeycapSpacing.medium,
-                KeycapSpacing.medium,
-                KeycapSpacing.small,
-              ),
-          child: child,
+        height: keycapControlSize(layered, Size(0, widget.height)).height,
+        child: CustomPaint(
+          painter: _lit
+              ? KeycapFootLight(
+                  color: _focusLight(theme.colors),
+                  outline: _wellOutline(theme, wellStyle, direction),
+                  direction: direction,
+                )
+              : null,
+          child: KeycapWell(
+            backgroundColor: layered.backgroundColor,
+            style: wellStyle,
+            padding:
+                layered.padding(direction) ??
+                const EdgeInsets.fromLTRB(
+                  KeycapSpacing.medium,
+                  KeycapSpacing.medium,
+                  KeycapSpacing.medium,
+                  KeycapSpacing.small,
+                ),
+            child: widget.child,
+          ),
         ),
       ),
     );
   }
+}
+
+/// Keyboard focus on a chart: Keycap's backlight, in the lighter of the
+/// focus and accent colours so it shows by day as well (the backlight
+/// itself is dark then).
+Color _focusLight(KeycapColors c) {
+  final accent = c.accent.top;
+  final light = accent.computeLuminance() > c.focus.computeLuminance()
+      ? accent
+      : c.focus;
+  return light.withValues(alpha: 0.75);
+}
+
+/// The well's outline as [KeycapWell] draws it with [style].
+OutlinedBorder _wellOutline(
+  KeycapThemeData theme,
+  KeycapStyle? style,
+  TextDirection direction,
+) {
+  final look = RawStyleOf([style, theme.wellStyle], const {});
+  final given = look.borderRadius;
+  final steps = look.corners;
+  final radii = (given ?? BorderRadius.circular(theme.radius(RawCorner.medium)))
+      .resolve(direction);
+  return look.shape ??
+      (steps != null
+          ? theme.shapeScheme.corners.borderOf(
+              steps.over(const RawCorners.all(RawCorner.medium)),
+            )
+          : given == null
+          ? theme.shapeOf(RawCorner.medium)
+          : theme.shapeFor(radii)) ??
+      RoundedRectangleBorder(borderRadius: radii);
 }
 
 /// What a well says while its chart loads or has nothing to show.
@@ -204,6 +329,8 @@ class _SeriesChart extends StatefulWidget {
     required this.loading,
     required this.empty,
     required this.style,
+    required this.showTableToggle,
+    required this.labelHeader,
   });
 
   final _Mark mark;
@@ -215,6 +342,8 @@ class _SeriesChart extends StatefulWidget {
   final bool loading;
   final Widget? empty;
   final KeycapStyle? style;
+  final bool showTableToggle;
+  final String? labelHeader;
 
   @override
   State<_SeriesChart> createState() => _SeriesChartState();
@@ -244,9 +373,22 @@ class _SeriesChartState extends State<_SeriesChart> {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final inks = _inks(c);
+    final caps = [
+      for (final (i, s) in widget.series.indexed)
+        widget.mark == _Mark.bar
+            ? _capOf(c, i, s.color)
+            : KeycapCapColors.moulded(
+                s.color ?? inks[i % inks.length],
+                legend: c.background,
+                shade: c.shadow,
+              ),
+    ];
+    // A bar is a key, said by its top's plastic; a line is printed in its ink.
     final colours = [
       for (final (i, s) in widget.series.indexed)
-        s.color ?? inks[i % inks.length],
+        widget.mark == _Mark.bar
+            ? caps[i].top
+            : s.color ?? inks[i % inks.length],
     ];
     final empty = widget.empty ?? Text(words.noResultsLabel);
     final emptyLabel = keycapTextOf(empty);
@@ -258,7 +400,6 @@ class _SeriesChartState extends State<_SeriesChart> {
             : [widget.semanticLabel, ?emptyLabel].join(', '),
         child: _Well(
           height: widget.height,
-          focused: false,
           style: widget.style,
           child: ExcludeSemantics(
             excluding: !widget.loading,
@@ -282,33 +423,44 @@ class _SeriesChartState extends State<_SeriesChart> {
         _measure(context, label, axis).width + KeycapSpacing.small,
       ),
     );
-    final chart = RawChart(
+    final data = [
+      for (final s in widget.series)
+        RawChartSeries(
+          label: s.label,
+          points: [
+            for (final (i, v) in s.values.take(_count).indexed)
+              RawChartPoint(i.toDouble(), v),
+          ],
+        ),
+    ];
+    final xAxis = widget.mark == _Mark.bar
+        ? RawChartXAxis.band
+        : RawChartXAxis.linear;
+    String label(double x) {
+      final i = x.round();
+      return i >= 0 && i < _count ? widget.labels[i] : '';
+    }
+
+    Widget chartOf(VoidCallback showTable) => RawChart(
+      onShowTable: showTable,
       motion: RawMotion.spring(
         dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
         stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
       ),
       semanticLabel: widget.semanticLabel,
-      series: [
-        for (final s in widget.series)
-          RawChartSeries(
-            label: s.label,
-            points: [
-              for (final (i, v) in s.values.take(_count).indexed)
-                RawChartPoint(i.toDouble(), v),
-            ],
-          ),
-      ],
-      xAxis: widget.mark == _Mark.bar
-          ? RawChartXAxis.band
-          : RawChartXAxis.linear,
+      series: data,
+      xAxis: xAxis,
+      // A line reads its values' own range; bars and areas stand on zero.
+      yIncludesZero: widget.mark != _Mark.line,
       categories: widget.labels,
-      formatX: (x) {
-        final i = x.round();
-        return i >= 0 && i < _count ? widget.labels[i] : '';
-      },
+      formatX: label,
       formatY: widget.valueText,
       valueFormat: _figures,
-      tickCount: 4,
+      // As many rules as the figures fit at the reader's text size.
+      tickCount: math.max(
+        2,
+        math.min(4, (widget.height / (line * 2.4)).floor()),
+      ),
       // The scale's figures stand beside the plot, as wide as the widest.
       yLabelGutter: (ticks) => math.max(
         32 * factor,
@@ -324,6 +476,14 @@ class _SeriesChartState extends State<_SeriesChart> {
       focusNode: _focus,
       builder: (context, chart) {
         final at = chart.active?.index;
+        // While the keys are on the chart, the point they read is latched and
+        // lit from under; before the first arrow, the first point,
+        // where they start.
+        final focused = chart.states.contains(WidgetState.focused);
+        final lit = at ?? (focused ? 0 : null);
+        final keys = widget.mark == _Mark.bar
+            ? _barRects(chart, _count)
+            : const <({int series, int index, Rect rect, bool zero})>[];
         return Stack(
           children: [
             Positioned.fill(
@@ -332,17 +492,37 @@ class _SeriesChartState extends State<_SeriesChart> {
                   mark: widget.mark,
                   chart: chart,
                   colours: colours,
+                  caps: caps,
                   rule: c.text.withValues(alpha: 0.12),
                   floor: c.well,
+                  slot: c.edge,
+                  strong: c.text,
                   scale: axis,
                   textScaler: scaler,
                   direction: Directionality.of(context),
                   labelSpacing: labelSpacing,
                   labels: widget.labels,
                   foot: foot,
+                  lit: lit,
                 ),
               ),
             ),
+            // The bars: a key standing in each slot, the one read out latched
+            // part way down and lit from under; a zero an empty slot (drawn
+            // under, by the painter).
+            for (final k in keys)
+              if (!k.zero)
+                Positioned.fromRect(
+                  rect: k.rect,
+                  child: KeycapCap(
+                    decoration: _keyFace(
+                      theme,
+                      caps[k.series],
+                      picked: lit == k.index,
+                    ),
+                    walls: _wallsFor(theme, k.rect),
+                  ),
+                ),
             if (at != null && at < _count)
               _farFrom(
                 chart,
@@ -360,29 +540,40 @@ class _SeriesChartState extends State<_SeriesChart> {
         );
       },
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListenableBuilder(
-          listenable: _focus,
-          builder: (context, child) => _Well(
+    return _WithTable(
+      toggle: widget.showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        xAxis: xAxis,
+        categories: widget.labels,
+        formatX: label,
+        formatY: widget.valueText,
+        valueFormat: _figures,
+        xHeader: widget.labelHeader ?? '',
+        semanticLabel: widget.semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Well(
             height: widget.height,
-            focused: _focus.hasFocus,
             style: widget.style,
-            child: child!,
+            focusNode: _focus,
+            child: chartOf(showTable),
           ),
-          child: chart,
-        ),
-        if (widget.series.length > 1) ...[
-          const SizedBox(height: KeycapSpacing.small),
-          _Legend(
-            entries: [
-              for (final (i, s) in widget.series.indexed) (s.label, colours[i]),
-            ],
-          ),
+          if (widget.series.length > 1) ...[
+            const SizedBox(height: KeycapSpacing.small),
+            _Legend(
+              entries: [
+                for (final (i, s) in widget.series.indexed)
+                  (s.label, colours[i]),
+              ],
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -453,26 +644,74 @@ class _Readout extends StatelessWidget {
   }
 }
 
+/// Where each bar's key stands, series by series in each slot (from the
+/// right when the page reads so), as wide as a key at most; a zero is an
+/// empty slot at the foot.
+List<({int series, int index, Rect rect, bool zero})> _barRects(
+  RawChartDetails chart,
+  int count,
+) {
+  final plot = chart.plotArea;
+  final rtl = chart.x.end < chart.x.start;
+  final n = math.max(1, chart.series.length);
+  final band = (chart.x as RawBandScale).step.abs();
+  final w = math.min(64.0, band * 0.72 / n);
+  final group = w * n;
+  final out = <({int series, int index, Rect rect, bool zero})>[];
+  for (final (si, s) in chart.series.indexed) {
+    for (var i = 0; i < math.min(count, s.points.length); i++) {
+      final v = s.points[i].y ?? 0.0;
+      final x = chart.x.map(i.toDouble());
+      final left = rtl ? x + group / 2 - w * (si + 1) : x - group / 2 + w * si;
+      final top = math.min(chart.y.map(v), plot.bottom);
+      final zero = plot.bottom - top < 1;
+      out.add((
+        series: si,
+        index: i,
+        rect: Rect.fromLTRB(
+          left + 2,
+          zero ? plot.bottom - 3 : top,
+          left + w - 2,
+          plot.bottom,
+        ),
+        zero: zero,
+      ));
+    }
+  }
+  return out;
+}
+
 class _SeriesPainter extends CustomPainter {
   _SeriesPainter({
     required this.mark,
     required this.chart,
     required this.colours,
+    required this.caps,
     required this.rule,
     required this.floor,
+    required this.slot,
+    required this.strong,
     required this.scale,
     required this.textScaler,
     required this.direction,
     required this.labelSpacing,
     required this.labels,
     required this.foot,
+    required this.lit,
   });
 
   final _Mark mark;
   final RawChartDetails chart;
   final List<Color> colours;
+  final List<KeycapCapColors> caps;
   final Color rule;
   final Color floor;
+
+  // An empty slot's shade: a zero's mark.
+  final Color slot;
+
+  // The label of the point read out.
+  final Color strong;
   final TextStyle scale;
   final TextScaler textScaler;
   final TextDirection direction;
@@ -480,15 +719,19 @@ class _SeriesPainter extends CustomPainter {
   final List<String> labels;
   final double foot;
 
+  // The point read out (or the keys' place): lit, its label strong.
+  final int? lit;
+
   void _text(
     Canvas canvas,
     String s,
     Offset at, {
     double align = 0,
     double? within,
+    TextStyle? style,
   }) {
     final tp = TextPainter(
-      text: TextSpan(text: s, style: scale),
+      text: TextSpan(text: s, style: style ?? scale),
       textDirection: direction,
       textScaler: textScaler,
       maxLines: 1,
@@ -532,6 +775,7 @@ class _SeriesPainter extends CustomPainter {
       1,
       (count * labelSpacing / math.max(plot.width, 1)).ceil(),
     );
+    final cursor = chart.active?.index;
     for (var i = 0; i < count; i += every) {
       _text(
         canvas,
@@ -539,9 +783,11 @@ class _SeriesPainter extends CustomPainter {
         Offset(x(i), size.height - foot / 2 + 2),
         align: 0.5,
         within: size.width,
+        style: i == lit
+            ? scale.copyWith(color: strong, fontWeight: FontWeight.w600)
+            : null,
       );
     }
-    final cursor = chart.active?.index;
     if (cursor != null && cursor < count && mark != _Mark.bar) {
       canvas.drawLine(
         Offset(x(cursor), plot.top),
@@ -552,31 +798,14 @@ class _SeriesPainter extends CustomPainter {
       );
     }
     if (mark == _Mark.bar) {
-      final n = series.length;
-      final band = (chart.x as RawBandScale).step.abs();
-      final gap = band * 0.28;
-      final w = (band - gap) / n;
-      for (final (si, values) in series.indexed) {
-        for (var i = 0; i < math.min(count, values.length); i++) {
-          final left = rtl
-              ? x(i) + band / 2 - gap / 2 - w * (si + 1)
-              : x(i) - band / 2 + gap / 2 + w * si;
-          final rect = Rect.fromLTRB(
-            left + 1,
-            y(values[i]),
-            left + w - 1,
-            plot.bottom,
-          );
-          final lit = cursor == null || cursor == i;
-          canvas.drawRRect(
-            RRect.fromRectAndCorners(
-              rect,
-              topLeft: const Radius.circular(3),
-              topRight: const Radius.circular(3),
-            ),
-            Paint()..color = colours[si].withValues(alpha: lit ? 1 : 0.45),
-          );
-        }
+      // The keys stand over this (widgets of their own); a zero leaves its
+      // slot empty: a shallow dent at the foot.
+      for (final k in _barRects(chart, count)) {
+        if (!k.zero) continue;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(k.rect, const Radius.circular(1.5)),
+          Paint()..color = slot,
+        );
       }
       return;
     }
@@ -592,17 +821,10 @@ class _SeriesPainter extends CustomPainter {
           ..lineTo(x(n - 1), plot.bottom)
           ..lineTo(x(0), plot.bottom)
           ..close();
+        // A flat wash of the ink, as moulded plastic is one colour through.
         canvas.drawPath(
           fill,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                colours[si].withValues(alpha: 0.32),
-                colours[si].withValues(alpha: 0.04),
-              ],
-            ).createShader(plot),
+          Paint()..color = colours[si].withValues(alpha: 0.16),
         );
       }
       canvas.drawPath(
@@ -614,11 +836,45 @@ class _SeriesPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..strokeCap = StrokeCap.round,
       );
-      if (cursor != null && cursor < n) {
-        final p = Offset(x(cursor), y(values[cursor]));
+      // Each point a small key on the line: its front wall under its
+      // top; the point read out a larger one.
+      final cap = caps[si];
+      for (var i = 0; i < n; i++) {
+        final big = lit == i;
+        final side = big ? 12.0 : 8.0;
+        final foot = Rect.fromCenter(
+          center: Offset(x(i), y(values[i]) + 1),
+          width: side,
+          height: side + 2,
+        );
+        final top = Rect.fromLTRB(
+          foot.left + 1,
+          foot.top + 0.5,
+          foot.right - 1,
+          foot.bottom - (big ? 3.5 : 2.5),
+        );
+        if (big) {
+          // Lit from under in its own ink's light.
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(foot.inflate(1), const Radius.circular(3)),
+            Paint()
+              ..color = _glowOf(cap)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+          );
+        }
         canvas
-          ..drawCircle(p, 5, Paint()..color = floor)
-          ..drawCircle(p, 3.5, Paint()..color = colours[si]);
+          ..drawRRect(
+            RRect.fromRectAndRadius(foot.inflate(1), const Radius.circular(3)),
+            Paint()..color = floor,
+          )
+          ..drawRRect(
+            RRect.fromRectAndRadius(foot, const Radius.circular(2.5)),
+            Paint()..color = cap.front,
+          )
+          ..drawRRect(
+            RRect.fromRectAndRadius(top, const Radius.circular(2)),
+            Paint()..color = colours[si],
+          );
       }
     }
   }
@@ -647,6 +903,8 @@ class KeycapLineChart extends StatelessWidget {
     this.loading = false,
     this.empty,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The labels along the foot, one per value.
@@ -679,6 +937,15 @@ class KeycapLineChart extends StatelessWidget {
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _SeriesChart(
     mark: _Mark.line,
@@ -690,6 +957,8 @@ class KeycapLineChart extends StatelessWidget {
     loading: loading,
     empty: empty,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -698,7 +967,15 @@ class KeycapLineChart extends StatelessWidget {
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('series', series.length))
-      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'));
+      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -720,6 +997,8 @@ class KeycapAreaChart extends StatelessWidget {
     this.loading = false,
     this.empty,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The labels along the foot, one per value.
@@ -750,6 +1029,15 @@ class KeycapAreaChart extends StatelessWidget {
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _SeriesChart(
     mark: _Mark.area,
@@ -761,6 +1049,8 @@ class KeycapAreaChart extends StatelessWidget {
     loading: loading,
     empty: empty,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -768,7 +1058,15 @@ class KeycapAreaChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('series', series.length));
+      ..add(IntProperty('series', series.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -791,6 +1089,8 @@ class KeycapBarChart extends StatelessWidget {
     this.loading = false,
     this.empty,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The labels along the foot, one per bar group.
@@ -821,6 +1121,15 @@ class KeycapBarChart extends StatelessWidget {
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _SeriesChart(
     mark: _Mark.bar,
@@ -832,6 +1141,8 @@ class KeycapBarChart extends StatelessWidget {
     loading: loading,
     empty: empty,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -839,7 +1150,15 @@ class KeycapBarChart extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('series', series.length));
+      ..add(IntProperty('series', series.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -862,6 +1181,8 @@ class KeycapDonutChart extends StatefulWidget {
     this.loading = false,
     this.empty,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The shares: a label and a value each.
@@ -892,6 +1213,15 @@ class KeycapDonutChart extends StatefulWidget {
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   State<KeycapDonutChart> createState() => _KeycapDonutChartState();
 
@@ -900,7 +1230,15 @@ class KeycapDonutChart extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('slices', slices.length));
+      ..add(IntProperty('slices', slices.length))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -928,7 +1266,6 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final inks = _inks(c);
     final look = RawStyleOf([widget.style, theme.chartStyle], const {});
     final type = look.textStyle;
     final empty = widget.slices.isEmpty || _total <= 0;
@@ -937,9 +1274,10 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
         widget.empty ??
         Text(RawWidgetsLocalizations.of(context).noResultsLabel);
     final emptyLabel = keycapTextOf(nothing);
-    final colours = [
-      for (var i = 0; i < widget.slices.length; i++) inks[i % inks.length],
+    final caps = [
+      for (var i = 0; i < widget.slices.length; i++) _capOf(c, i, null),
     ];
+    final colours = [for (final cap in caps) cap.top];
     // A legend line's first line of words, for its swatch to centre on.
     final probe = TextPainter(
       text: TextSpan(text: 'Hg', style: t.body),
@@ -949,29 +1287,31 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
     )..layout();
     final firstLine = probe.height;
     probe.dispose();
-    final Widget ring;
-    if (widget.loading || empty) {
-      ring = Semantics(
-        container: true,
-        label: widget.loading
-            ? widget.semanticLabel
-            : [widget.semanticLabel, ?emptyLabel].join(', '),
-        child: ExcludeSemantics(
-          excluding: !widget.loading,
-          child: _Idle(loading: widget.loading, empty: nothing),
-        ),
-      );
-    } else {
-      ring = RawPieChart(
+    final slices = [
+      for (final (label, value) in widget.slices)
+        RawPieSlice(label: label, value: math.max(0.0, value)),
+    ];
+    Widget ringOf(VoidCallback showTable) {
+      if (widget.loading || empty) {
+        return Semantics(
+          container: true,
+          label: widget.loading
+              ? widget.semanticLabel
+              : [widget.semanticLabel, ?emptyLabel].join(', '),
+          child: ExcludeSemantics(
+            excluding: !widget.loading,
+            child: _Idle(loading: widget.loading, empty: nothing),
+          ),
+        );
+      }
+      return RawPieChart(
+        onShowTable: showTable,
         motion: RawMotion.spring(
           dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
           stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
         ),
         semanticLabel: widget.semanticLabel,
-        slices: [
-          for (final (label, value) in widget.slices)
-            RawPieSlice(label: label, value: math.max(0.0, value)),
-        ],
+        slices: slices,
         holeRadius: 0.62,
         formatValue: widget.valueText,
         valueFormat: _figures,
@@ -980,11 +1320,14 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
         builder: (context, pie) {
           final a = pie.active;
           final under = a == null ? widget.centerLabel : widget.slices[a].$1;
+          final focused = pie.states.contains(WidgetState.focused);
           return CustomPaint(
             painter: _DonutPainter(
               pie: pie,
-              colours: colours,
-              track: c.wellPressed,
+              caps: caps,
+              track: c.wellShade,
+              // The keys' place before the first arrow: the first share.
+              lit: a ?? (focused ? 0 : null),
             ),
             child: Center(
               child: ExcludeSemantics(
@@ -1013,138 +1356,257 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
         },
       );
     }
-    return Wrap(
-      spacing: KeycapSpacing.large,
-      runSpacing: KeycapSpacing.regular,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SizedBox(
-          width: keycapControlSize(look, Size.square(widget.size)).width,
-          child: ListenableBuilder(
-            listenable: _focus,
-            builder: (context, child) => _Well(
+
+    return _WithTable(
+      toggle: widget.showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: slices,
+        formatValue: widget.valueText,
+        valueFormat: _figures,
+        xHeader: widget.labelHeader ?? '',
+        semanticLabel: widget.semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) => Wrap(
+        spacing: KeycapSpacing.large,
+        runSpacing: KeycapSpacing.regular,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          SizedBox(
+            width: keycapControlSize(look, Size.square(widget.size)).width,
+            child: _Well(
               height: widget.size,
-              focused: _focus.hasFocus,
               style: widget.style,
-              child: child!,
+              focusNode: _focus,
+              child: ringOf(showTable),
             ),
-            child: ring,
           ),
-        ),
-        if (!empty && !widget.loading)
-          ExcludeSemantics(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (i, (label, value)) in widget.slices.indexed)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: KeycapSpacing.tight,
-                    ),
-                    // The swatch stands at the line's start on either
-                    // reading side (a label written the other way, as an
-                    // English name on an Arabic page, can't carry it off),
-                    // centred on the first line; the words are one run, so
-                    // large text wraps them rather than pushing them past the
-                    // chart's edge.
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          height: firstLine,
-                          child: Center(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: colours[i],
-                                borderRadius: BorderRadius.circular(2),
+          if (!empty && !widget.loading)
+            ExcludeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (i, (label, value)) in widget.slices.indexed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: KeycapSpacing.tight,
+                      ),
+                      // The swatch stands at the line's start on either
+                      // reading side (a label written the other way, as an
+                      // English name on an Arabic page, can't carry it off),
+                      // centred on the first line; the words are one run, so
+                      // large text wraps them rather than pushing them past the
+                      // chart's edge.
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            height: firstLine,
+                            child: Center(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: colours[i],
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                                child: const SizedBox.square(dimension: 10),
                               ),
-                              child: const SizedBox.square(dimension: 10),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: KeycapSpacing.small),
-                        Flexible(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: label,
-                                  style: t.body
-                                      .merge(type)
-                                      .copyWith(
-                                        color: type?.color ?? c.text,
-                                        fontWeight: at == i
-                                            ? FontWeight.w600
-                                            : type?.fontWeight,
-                                      ),
-                                ),
-                                const WidgetSpan(
-                                  child: SizedBox(width: KeycapSpacing.small),
-                                ),
-                                TextSpan(
-                                  text: '${_text(value)} · ${_share(value)}',
-                                  style: t.figure.copyWith(color: c.textMuted),
-                                ),
-                              ],
+                          const SizedBox(width: KeycapSpacing.small),
+                          Flexible(
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: label,
+                                    style: t.body
+                                        .merge(type)
+                                        .copyWith(
+                                          color: type?.color ?? c.text,
+                                          fontWeight: at == i
+                                              ? FontWeight.w600
+                                              : type?.fontWeight,
+                                        ),
+                                  ),
+                                  const WidgetSpan(
+                                    child: SizedBox(width: KeycapSpacing.small),
+                                  ),
+                                  TextSpan(
+                                    text: '${_text(value)} · ${_share(value)}',
+                                    style: t.figure.copyWith(
+                                      color: c.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
+}
+
+/// A chart and, on request, its values as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure under
+/// the chart opens and closes it for anyone. Once open, the disclosure stays
+/// to close it.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.chart(() => setState(() => _open = true)),
+      if (widget.toggle || _open) ...[
+        const SizedBox(height: KeycapSpacing.small),
+        KeycapDisclosure(
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          expanded: _open,
+          onExpansionChanged: (open) => setState(() => _open = open),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A cell of a chart's table, as [KeycapTable] sets one: the headings in the
+/// legend's small capitals, the rows on hairlines, figures at the end in
+/// tabular widths.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = KeycapTheme.of(context);
+  final c = theme.colors;
+  final numeric = cell.column > 0;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: cell.isHeader ? c.edge : c.hairline),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: KeycapSpacing.small,
+        vertical: KeycapSpacing.medium,
+      ),
+      child: Text(
+        cell.isHeader ? cell.text.toUpperCase() : cell.text,
+        textAlign: numeric ? TextAlign.end : TextAlign.start,
+        style: cell.isHeader
+            ? theme.textTheme.legend.copyWith(color: c.textMuted)
+            : theme.textTheme.body.copyWith(
+                color: c.text,
+                fontFeatures: numeric
+                    ? const [FontFeature.tabularFigures()]
+                    : null,
+              ),
+      ),
+    ),
+  );
 }
 
 class _DonutPainter extends CustomPainter {
   _DonutPainter({
     required this.pie,
-    required this.colours,
+    required this.caps,
     required this.track,
+    required this.lit,
   });
 
   final RawPieChartDetails pie;
-  final List<Color> colours;
+  final List<KeycapCapColors> caps;
   final Color track;
+
+  // The share read out (or the keys' place): a step out, lit from under.
+  final int? lit;
 
   @override
   void paint(Canvas canvas, Size size) {
     const width = 16.0;
-    final rect = Rect.fromCircle(
-      center: pie.centre,
-      radius: pie.radius - width / 2 - 2,
-    );
+    final radius = pie.radius - width / 2 - 4;
+    // The ring's slot, cut into the well.
     canvas.drawCircle(
-      rect.center,
-      rect.width / 2,
+      pie.centre,
+      radius,
       Paint()
         ..color = track
         ..style = PaintingStyle.stroke
         ..strokeWidth = width,
     );
-    final at = pie.active;
+    final at = lit;
     for (final (i, s) in pie.slices.indexed) {
-      // A hair's gap at each end, so neighbouring shares stay apart.
+      // A key's gap at each end, so neighbouring shares stay apart.
       final sign = s.sweepAngle.isNegative ? -1.0 : 1.0;
-      final sweep = math.max(0.0, s.sweepAngle.abs() - 0.04);
+      final sweep = math.max(0.0, s.sweepAngle.abs() - 0.06);
       if (sweep == 0) continue;
-      final lit = at == null || at == i;
-      canvas.drawArc(
-        rect,
-        s.startAngle + 0.02 * sign,
-        sweep * sign,
-        false,
-        Paint()
-          ..color = colours[i].withValues(alpha: lit ? 1 : 0.4)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width,
-      );
+      // Each share a curved key: its walls a rim round its top; the share
+      // read out stands a step out of the ring.
+      final cap = caps[i % caps.length];
+      final r = at == i ? radius + 3 : radius;
+      final rect = Rect.fromCircle(center: pie.centre, radius: r);
+      final from = s.startAngle + 0.03 * sign;
+      if (at == i) {
+        canvas.drawArc(
+          rect,
+          from,
+          sweep * sign,
+          false,
+          Paint()
+            ..color = _glowOf(cap)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width + 2
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        );
+      }
+      canvas
+        ..drawArc(
+          rect,
+          from,
+          sweep * sign,
+          false,
+          Paint()
+            ..color = cap.front
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width,
+        )
+        ..drawArc(
+          rect,
+          from + 0.012 * sign,
+          math.max(0.0, sweep - 0.024) * sign,
+          false,
+          Paint()
+            ..color = cap.top
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width - 5,
+        );
     }
   }
 
@@ -1200,7 +1662,7 @@ class KeycapSparkline extends StatelessWidget {
             painter: _SparkPainter(
               values: values,
               line: look.foregroundColor ?? theme.colors.textMuted,
-              dot: theme.colors.accentText,
+              cap: theme.colors.accent,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),
           ),
@@ -1220,13 +1682,15 @@ class _SparkPainter extends CustomPainter {
   _SparkPainter({
     required this.values,
     required this.line,
-    required this.dot,
+    required this.cap,
     required this.rtl,
   });
 
   final List<double> values;
   final Color line;
-  final Color dot;
+
+  // The last value's key.
+  final KeycapCapColors cap;
   final bool rtl;
 
   @override
@@ -1238,8 +1702,8 @@ class _SparkPainter extends CustomPainter {
     final n = values.length;
     Offset p(int i) {
       final f = n == 1 ? 1.0 : i / (n - 1);
-      final x = 3 + (size.width - 6) * (rtl ? 1 - f : f);
-      final y = 3 + (size.height - 6) * (1 - (values[i] - lo) / span);
+      final x = 4 + (size.width - 8) * (rtl ? 1 - f : f);
+      final y = 4 + (size.height - 9) * (1 - (values[i] - lo) / span);
       return Offset(x, y);
     }
 
@@ -1257,13 +1721,35 @@ class _SparkPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..strokeCap = StrokeCap.round,
       )
-      ..drawCircle(p(n - 1), 3, Paint()..color = dot);
+      // Where it stands now: a small accent key, its front wall under it.
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: p(n - 1) + const Offset(0, 1),
+            width: 8,
+            height: 9,
+          ),
+          const Radius.circular(2),
+        ),
+        Paint()..color = cap.front,
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: p(n - 1) - const Offset(0, 0.5),
+            width: 6,
+            height: 5,
+          ),
+          const Radius.circular(1.5),
+        ),
+        Paint()..color = cap.top,
+      );
   }
 
   @override
   bool shouldRepaint(_SparkPainter old) =>
       !listEquals(old.values, values) ||
       old.line != line ||
-      old.dot != dot ||
+      old.cap != cap ||
       old.rtl != rtl;
 }

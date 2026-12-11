@@ -136,9 +136,11 @@ void main() {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(displayHost(orders));
       final node = tester.getSemantics(find.byType(MinimalStat).first);
-      expect(node.label, contains('REVENUE'));
-      expect(node.label, contains('€1,284'));
-      expect(node.label, contains('+12% vs last Fri'));
+      // ui_core's stat sentence (5.2.0): the label, then the figure, its
+      // change in words and the comparison as the value.
+      final data = node.getSemanticsData();
+      expect(data.label, 'Revenue');
+      expect(data.value, '€1,284, up 12%, vs last Fri');
       handle.dispose();
     });
 
@@ -174,13 +176,13 @@ void main() {
               .flagsCollection
               .isSelected ==
           Tristate.isTrue;
-      expect(selected('OPEN'), isTrue);
-      expect(selected('LATE'), isFalse);
+      expect(selected('Open'), isTrue);
+      expect(selected('Late'), isFalse);
       await tester.tap(find.text('LATE'));
       await tester.pump();
       expect(showing, 'Late');
-      expect(selected('LATE'), isTrue);
-      expect(selected('OPEN'), isFalse);
+      expect(selected('Late'), isTrue);
+      expect(selected('Open'), isFalse);
       handle.dispose();
     });
 

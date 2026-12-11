@@ -271,6 +271,16 @@ final Map<String, _Framed> _framed = {
     _hairInside,
     highlight: true,
   ),
+  'MinimalDateTimePicker': _f(
+    () => MinimalDateTimePicker(
+      labelText: 'Call at',
+      value: DateTime(2026, 11, 9, 9, 30),
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+      onChanged: (_) {},
+    ),
+    _small,
+  ),
   'MinimalButtonGroup': _f(
     () => const MinimalButtonGroup(
       items: [
@@ -326,6 +336,10 @@ final Map<String, _Framed> _framed = {
   ),
   'MinimalStat': _f(
     () => const MinimalStat(label: 'Revenue', value: r'$4.2k'),
+    _medium,
+  ),
+  'MinimalMessageBubble': _f(
+    () => const MinimalMessageBubble(text: 'On my way'),
     _medium,
   ),
   'MinimalStatRow': _f(
@@ -452,6 +466,19 @@ final Map<String, _Framed> _framed = {
     ),
     _small,
   ),
+  'MinimalToolbar': _f(
+    () => const MinimalToolbar(
+      semanticLabel: 'Format',
+      children: [
+        MinimalIconButton(
+          Icon(LucideIcons.bold),
+          semanticLabel: 'Bold',
+          onPressed: _tap,
+        ),
+      ],
+    ),
+    _small,
+  ),
 };
 
 /// Every exported widget that draws no frame of its own, and why.
@@ -505,6 +532,9 @@ const Map<String, String> _frameless = {
   'MinimalDivider': 'a hairline',
   'MinimalGap': 'a square gap, a SizedBox',
   'MinimalDisclosure': 'a full-bleed row and its body',
+  'MinimalAccordion': 'lays out disclosures, each its own full-bleed row',
+  'MinimalFieldset': 'a legend, help and error round controls',
+  'MinimalCheckboxGroup': 'lays out checkboxes in a fieldset',
   'MinimalLinearProgressIndicator': 'clips to shapes.pill: its own test below',
   'MinimalCircularProgressIndicator': 'a ring, round by meaning',
   'MinimalSlider': 'paints shapes.pill and a round thumb itself',
@@ -512,6 +542,10 @@ const Map<String, String> _frameless = {
   'MinimalBarChart': 'a chart: data marks',
   'MinimalSparkline': 'a chart line',
   'MinimalHeatmap': 'a chart: data cells',
+  'MinimalGauge': 'a chart: a painted arc',
+  'MinimalScatterChart': 'a chart: its readout card is shapes.small',
+  'MinimalRulerPicker': 'a painted scale under a line indicator',
+  'MinimalDialPicker': 'a painted arc and a round knob',
   'MinimalLineChart': 'a chart: its readout card is shapes.small',
   'MinimalAreaChart': 'a chart: its readout card is shapes.small',
   'MinimalPieChart': 'a chart: a ring',
@@ -559,6 +593,7 @@ const Map<String, String> _frameless = {
   'MinimalTreeView': 'rows; the press wash is shapes.small',
   'MinimalSheet': 'a side panel: shapes.large on its inner corners only',
   'MinimalPopover': 'an overlay: its card is shapes.medium',
+  'MinimalTour': 'an overlay: its card is the kit panel, shapes.medium',
   'MinimalHoverCard': 'an overlay: its card is shapes.medium',
   'MinimalScrollArea': 'a scroll region; its focus ring is shapes.small',
   'MinimalResizable': 'two panes and a divider; its grip is shapes.mark',

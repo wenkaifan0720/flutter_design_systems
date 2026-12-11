@@ -52,6 +52,15 @@ class _Fixed {
 }
 
 final _fixed = <String, _Fixed>{
+  'RetroDesktopDialPicker': _Fixed(
+    const Size(180, 180),
+    () =>
+        RetroDesktopDialPicker(value: 21, min: 10, max: 30, onChanged: (_) {}),
+  ),
+  'RetroDesktopGauge': _Fixed(
+    const Size(160, 160),
+    () => const RetroDesktopGauge(value: 72, max: 120, label: 'Speed'),
+  ),
   'RetroDesktopAvatar': _Fixed(
     const Size(40, 40),
     () => const RetroDesktopAvatar('AC'),
@@ -218,6 +227,13 @@ const _flows = <String, String>{
   'RetroDesktopInputOtp': 'boxes share the column, 36 wide at most',
   'RetroDesktopStepProgress': 'steps share the width of its row, 7 high unless a style sets their height',
   'RetroDesktopSkeleton': 'bars the width of their column, the last two-thirds; the checkerboard painted to their size',
+  'RetroDesktopRulerPicker':
+      'the scale fills its row, each tick painted to its own size',
+  'RetroDesktopDateTimePicker':
+      'fills its column as a field does, its calendar key at the end',
+  'RetroDesktopHeatmap':
+      'the grid fills its width in square cells, the key painted to its size',
+  'RetroDesktopScatterChart': 'fills the plot width at its own height, each key mark painted to its size',
 };
 
 final _drawn = RegExp(

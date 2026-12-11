@@ -38,7 +38,14 @@ double _keyInStrip(ApplianceThemeData theme) =>
 /// [ApplianceButton]); the strip holds them [ApplianceMetrics.capInset] from
 /// its border.
 ///
-/// It is one group to a screen reader, named by [semanticLabel].
+/// Along a row the keys run on to a second row in the strip when the first
+/// runs out of room.
+///
+/// The strip is one Tab stop: Tab enters on the key last used, else the
+/// first, and the next Tab leaves. Left and Right (Up and Down down a
+/// column) move between the keys, round the ends, mirrored right to left;
+/// Home and End go to the first and the last; keys that are off are passed
+/// over. It is one toolbar to a screen reader, named by [semanticLabel].
 ///
 /// ```dart
 /// ApplianceToolbar(semanticLabel: 'Text', children: [ApplianceIconButton(icon: const Icon(IconData(0x42)), semanticLabel: 'Bold', onPressed: () {})])
@@ -86,10 +93,10 @@ class ApplianceToolbar extends StatelessWidget {
     final padding =
         look.padding(textDirection) ??
         const EdgeInsets.all(ApplianceMetrics.capInset);
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      explicitChildNodes: true,
+    // One Tab stop; the arrows along it, Home and End move between the keys.
+    return RawToolbar(
+      orientation: direction,
+      semanticLabel: semanticLabel,
       child: look.constrain(
         ApplianceSurface(
           // A style's corners shape the strip; the keys in it stand
@@ -115,19 +122,20 @@ class ApplianceToolbar extends StatelessWidget {
                 padding.right,
                 padding.bottom,
               ].reduce((a, b) => a < b ? a : b),
-              child: Flex(
-                direction: direction,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (i, child) in children.indexed) ...[
-                    if (i > 0)
-                      const SizedBox.square(
-                        dimension: ApplianceMetrics.capInset,
-                      ),
-                    child,
-                  ],
-                ],
-              ),
+              // Along a row the keys run on to a second row in the strip
+              // when the first runs out of room (large text on a phone).
+              child: direction == Axis.horizontal
+                  ? Wrap(
+                      spacing: ApplianceMetrics.capInset,
+                      runSpacing: ApplianceMetrics.capInset,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: children,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: ApplianceMetrics.capInset,
+                      children: children,
+                    ),
             ),
           ),
         ),

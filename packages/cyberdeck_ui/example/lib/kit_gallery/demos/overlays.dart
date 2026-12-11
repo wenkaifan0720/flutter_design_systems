@@ -1,5 +1,6 @@
 // Overlays: the dialog with its hazard band (red when it confirms a loss),
-// the sheet from the foot, and the toast with its bar of the fill ink.
+// the sheet from the foot, the toast with its bar of the fill ink, and the
+// tour.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';
@@ -8,7 +9,10 @@ import '../kit.dart';
 Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Dialogs, sheets and toasts',
-  sections: const [_Overlays()],
+  sections: const [
+    _Overlays(),
+    KitSection(title: 'Tour', children: [_Tour()]),
+  ],
 );
 
 class _Overlays extends StatelessWidget {
@@ -85,5 +89,57 @@ class _Overlays extends StatelessWidget {
         ],
       ),
     ],
+  );
+}
+
+// A tour of two keys and a last word: Take the tour starts it.
+class _Tour extends StatefulWidget {
+  const _Tour();
+
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  final _search = GlobalKey();
+  final _newTask = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => CyberdeckTour(
+    steps: [
+      CyberdeckTourStep(
+        target: _search,
+        title: 'Search',
+        body: 'Find any task by the words in it.',
+      ),
+      CyberdeckTourStep(
+        target: _newTask,
+        title: 'New task',
+        body: 'Add a task to today; it lands at the top of the list.',
+      ),
+      const CyberdeckTourStep(
+        title: 'All set',
+        body: 'Take the tour again from Help at any time.',
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        CyberdeckButton(key: _search, onPressed: () {}, child: Text('Search')),
+        CyberdeckButton(
+          key: _newTask,
+          onPressed: () {},
+          child: Text('New task'),
+        ),
+        CyberdeckButton.primary(
+          onPressed: () => setState(() => _step = 0),
+          child: Text('Take the tour'),
+        ),
+      ],
+    ),
   );
 }

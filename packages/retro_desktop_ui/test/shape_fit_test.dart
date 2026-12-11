@@ -19,6 +19,8 @@ import '../example/lib/kit_gallery/demos/lists.dart';
 import '../example/lib/kit_gallery/demos/objects.dart';
 import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/demos/rows.dart';
+import '../example/lib/kit_gallery/demos/tour.dart';
+import '../example/lib/kit_gallery/demos/values.dart';
 
 import 'support.dart';
 import 'support/plain_page.dart';
@@ -179,8 +181,20 @@ final shapeSpecimens = <String, Widget Function()>{
   'kitSpecimenTaskRow': kitSpecimenTaskRow,
   'kitSpecimenFacts': kitSpecimenFacts,
   'kitSpecimenStats': kitSpecimenStats,
+  'kitSpecimenStatTile': kitSpecimenStatTile,
+  'kitSpecimenMessages': kitSpecimenMessages,
   'kitSpecimenReadings': kitSpecimenReadings,
   'kitSpecimenMeasures': kitSpecimenMeasures,
+  'kitSpecimenAccordion': kitSpecimenAccordion,
+  'kitSpecimenCheckboxGroup': kitSpecimenCheckboxGroup,
+  'kitSpecimenFieldset': kitSpecimenFieldset,
+  'kitSpecimenRulerPicker': kitSpecimenRulerPicker,
+  'kitSpecimenDialPicker': kitSpecimenDialPicker,
+  'kitSpecimenDateTimePicker': kitSpecimenDateTimePicker,
+  'kitSpecimenGauge': kitSpecimenGauge,
+  'kitSpecimenHeatmap': kitSpecimenHeatmap,
+  'kitSpecimenScatterChart': kitSpecimenScatterChart,
+  'kitSpecimenTour': kitSpecimenTour,
 };
 
 /// A gallery page as published: a host's own specimens, between a pair of `-only-begin` and `-only-end` marks (the

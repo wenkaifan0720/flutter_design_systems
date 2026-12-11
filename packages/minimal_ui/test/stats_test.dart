@@ -25,10 +25,9 @@ void main() {
       expect(find.text('STREAK'), findsOneWidget);
       expect(find.text('12d'), findsOneWidget);
       final node = tester.getSemantics(find.byType(MinimalStat));
-      expect(node.label, contains('STREAK'));
-      expect(node.label, contains('12d'));
-      expect(node.label, contains('up 3d'));
-      expect(node.label, contains('best 21d'));
+      final data = node.getSemanticsData();
+      expect(data.label, 'Streak');
+      expect(data.value, '12d, up 3d, best 21d');
       handle.dispose();
     });
 
@@ -71,7 +70,7 @@ void main() {
       );
       await tester.tap(find.text('5/7'));
       expect(taps, 1);
-      final node = tester.getSemantics(find.bySemanticsLabel(RegExp('KEPT')));
+      final node = tester.getSemantics(find.bySemanticsLabel('Kept'));
       expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
@@ -173,14 +172,22 @@ void main() {
         displayHost(
           const Column(
             children: [
-              MinimalBarChart([0, 0, 0], labels: ['M', 'T', 'W'], height: 40),
+              MinimalBarChart(
+                [0, 0, 0],
+                labels: ['M', 'T', 'W'],
+                height: 40,
+                semanticLabel: 'Check-ins',
+              ),
               MinimalBarChart([], height: 40),
             ],
           ),
         ),
       );
       expect(tester.takeException(), isNull);
-      final node = tester.getSemantics(find.bySemanticsLabel('M: 0'));
+      // A chart read as one, by ui_core's chart: its bars in its summary,
+      // never a button.
+      final node = tester.getSemantics(find.bySemanticsLabel('Check-ins'));
+      expect(node.getSemanticsData().value, contains('M: 0'));
       expect(node.getSemanticsData().flagsCollection.isButton, isFalse);
       handle.dispose();
     });

@@ -1,0 +1,8 @@
+{
+  "order": 96,
+  "group": "Charts",
+  "title": "Heatmap",
+  "examples": {
+    "read-activity": "Read a week of activity"
+  }
+}

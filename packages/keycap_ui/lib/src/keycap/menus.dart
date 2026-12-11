@@ -215,6 +215,8 @@ class KeycapContextMenu extends StatelessWidget {
     required this.entries,
     required this.child,
     this.semanticLabel,
+    this.regionLabel,
+    this.mergeSemantics = false,
     this.style,
   });
 
@@ -234,6 +236,16 @@ class KeycapContextMenu extends StatelessWidget {
   /// The menu's name, for a screen reader.
   final String? semanticLabel;
 
+  /// What a screen reader calls the region the menu opens over, for a
+  /// [child] of several parts each heard inside it; null: the words of the
+  /// parts in it. Not used with [mergeSemantics].
+  final String? regionLabel;
+
+  /// Whether [child] and the menu's "Show menu" are heard as one node, the
+  /// child's words and actions with the menu's: for a child that is one
+  /// thing (a message, a file's tile). False by default.
+  final bool mergeSemantics;
+
   @override
   Widget build(BuildContext context) => RawContextMenu(
     motion: RawMotion.spring(
@@ -242,6 +254,8 @@ class KeycapContextMenu extends StatelessWidget {
     ),
     menuChildren: entries,
     semanticLabel: semanticLabel,
+    regionLabel: regionLabel,
+    mergeSemantics: mergeSemantics,
     itemBuilder: (context, entry, level, states) =>
         _entryRow(context, entry, states),
     surfaceBuilder: (context, info, items) => _panel(
@@ -260,6 +274,15 @@ class KeycapContextMenu extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('regionLabel', regionLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'mergeSemantics',
+          value: mergeSemantics,
+          ifTrue: 'one node with its child',
+        ),
+      );
     properties.add(IntProperty('entries', entries.length));
   }
 }

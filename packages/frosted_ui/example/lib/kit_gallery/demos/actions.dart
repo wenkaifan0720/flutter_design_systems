@@ -3,6 +3,7 @@
 library;
 
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
@@ -47,6 +48,36 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
             ),
           ),
         ]),
+      ],
+    ),
+    kitSection(
+      'Toolbar',
+      children: [
+        KitHeld<Set<int>>(
+          const {0},
+          (on, set) => FrostedButtonGroup(
+            semanticLabel: 'Text formatting',
+            items: [
+              for (final (n, (word, glyph)) in const [
+                ('Bold', LucideIcons.bold),
+                ('Italic', LucideIcons.italic),
+                ('Underline', LucideIcons.underline),
+              ].indexed)
+                FrostedButtonGroupItem(
+                  label: Text(word),
+                  icon: Icon(glyph),
+                  showLabel: false,
+                  selected: on.contains(n),
+                  onPressed: () =>
+                      set(on.contains(n) ? ({...on}..remove(n)) : {...on, n}),
+                ),
+              FrostedButtonGroupItem(
+                label: const Text('Clear'),
+                onPressed: () => set(const {}),
+              ),
+            ],
+          ),
+        ),
       ],
     ),
     kitSection(

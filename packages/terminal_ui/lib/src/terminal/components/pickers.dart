@@ -99,179 +99,204 @@ class TermCalendar extends StatelessWidget {
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final l = RawWidgetsLocalizations.of(context);
-    return termSized(
-      rest,
-      RawCalendarDatePicker(
-        mouseCursor: termStateCursor([
-          style,
-          TermTheme.of(context).components.calendar,
-        ]),
-        controller: controller,
-        onChanged: onChanged,
-        months: months,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        // Each day owns one seventh of the month. Its block and hit area
-        // must stop at that column even when the user's text grows.
-        headerBuilder: (context, header) => SizedBox(
-          height: floor.height,
-          child: Row(
-            children: [
-              TermIconButton(
-                glyph: Text(
-                  rtl
-                      ? context.termGlyphs.chevronEnd
-                      : context.termGlyphs.chevronStart,
-                ),
-                semanticLabel: l.previousMonthTooltip.toLowerCase(),
-                onPressed: header.previous,
-              ),
-              Expanded(
-                child: Center(
-                  child: Text(
-                    header.label,
-                    style: theme.boldStyle.merge(rest.textStyle),
-                  ),
-                ),
-              ),
-              TermIconButton(
-                glyph: Text(
-                  rtl
-                      ? context.termGlyphs.chevronStart
-                      : context.termGlyphs.chevronEnd,
-                ),
-                semanticLabel: l.nextMonthTooltip.toLowerCase(),
-                onPressed: header.next,
-              ),
-            ],
-          ),
-        ),
-        // The weekdays and the days grow with the reader's text to twice its
-        // size, as Material's calendar's do: past that a day's two figures
-        // no longer fit its seventh of the month.
-        weekdayBuilder: (context, weekday, label) => _daySized(
-          (context) => SizedBox(
-            height: context.termGrid.lineHeight,
-            child: Center(
-              child: ExcludeSemantics(
-                child: Text(
-                  label.characters.take(2).toString(),
-                  style: theme.dimStyle.merge(rest.textStyle),
+    return LayoutBuilder(
+      builder: (context, box) {
+        // A day holds its two figures and half a cell between it and the
+        // next: in a month narrower than that at the reader's text the
+        // calendar's text grows only as far as it fits, as Material's does.
+        final fit = box.hasBoundedWidth
+            ? math.max(1.0, box.maxWidth / months / 7 / theme.grid.cols(2.5))
+            : double.infinity;
+        final cap = math.min(_dayScaleCap, fit);
+        return termSized(
+          rest,
+          RawCalendarDatePicker(
+            mouseCursor: termStateCursor([
+              style,
+              TermTheme.of(context).components.calendar,
+            ]),
+            controller: controller,
+            onChanged: onChanged,
+            months: months,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            // Each day owns one seventh of the month. Its block and hit area
+            // must stop at that column even when the user's text grows.
+            // At large text in a narrow month the year goes under the month's
+            // name, at the reader's size, rather than off the head.
+            headerBuilder: (context, header) => _headSized(
+              fit,
+              (context) => ConstrainedBox(
+                constraints: BoxConstraints(minHeight: floor.height),
+                child: Row(
+                  children: [
+                    TermIconButton(
+                      glyph: Text(
+                        rtl
+                            ? context.termGlyphs.chevronEnd
+                            : context.termGlyphs.chevronStart,
+                      ),
+                      semanticLabel: l.previousMonthTooltip.toLowerCase(),
+                      onPressed: header.previous,
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          header.label,
+                          textAlign: TextAlign.center,
+                          style: theme.boldStyle.merge(rest.textStyle),
+                        ),
+                      ),
+                    ),
+                    TermIconButton(
+                      glyph: Text(
+                        rtl
+                            ? context.termGlyphs.chevronStart
+                            : context.termGlyphs.chevronEnd,
+                      ),
+                      semanticLabel: l.nextMonthTooltip.toLowerCase(),
+                      onPressed: header.next,
+                    ),
+                  ],
                 ),
               ),
             ),
-          ),
-        ),
-        dayBuilder: (context, day, states) => _daySized((context) {
-          final grid = context.termGrid;
-          final own = RawStyleOf([style, theme.components.calendar], states);
-          // The day a waiting range would end on is drawn as a finished
-          // range's end is.
-          final chosen =
-              states.contains(WidgetState.selected) ||
-              (day.isPreviewEnd && !day.isRangeStart);
-          // The keys' day; in a date field's calendar the pointer opened, its
-          // brackets wait for a key ([TermMenuMarks]): the chosen day alone
-          // reads current.
-          final focused =
-              states.contains(WidgetState.focused) &&
-              (TermMenuMarks.shownOf(context) ?? true);
-          // The band runs unbroken from the start's middle to the end's,
-          // across the gaps between the days.
-          final banded = day.inRange || day.inPreview;
-          final before = banded && !day.isRangeStart;
-          final after = banded && !day.isRangeEnd && !day.isPreviewEnd;
-          final band = theme.rule.withValues(alpha: 0.35);
-          // The keys' day is the cursor: its block in the accent, a pair of
-          // brackets cut out of its end cells; on the chosen day, hollow.
-          // Held, a day is in inverse video, as a button's cells are; under
-          // the pointer its number takes the accent.
-          final held =
-              day.enabled &&
-              !chosen &&
-              !focused &&
-              states.contains(WidgetState.pressed);
-          final ink = !day.enabled
-              ? theme.rule
-              : held
-              ? theme.background
-              : focused
-              ? (chosen ? theme.accent : theme.onAccent)
-              : chosen
-              ? theme.onAccent
-              : own.foregroundColor ??
-                    termHoverTextColor(
-                      theme,
-                      day.inMonth ? theme.foreground : theme.dim,
-                      states,
-                    );
-          final ground = held
-              ? theme.foreground
-              : chosen
-              ? own.backgroundColor ?? theme.accent
-              : null;
-          return SizedBox(
-            height: touch ? grid.lines(2) : grid.lineHeight,
-            child: CustomPaint(
-              painter: before || after
-                  ? _BandPainter(
-                      color: band,
-                      height: grid.lineHeight,
-                      before: before,
-                      after: after,
-                      textDirection: Directionality.of(context),
-                    )
-                  : null,
-              // The day's own block: its number and a cell each side, as a
-              // terminal calendar marks it, however wide the column runs.
-              child: Center(
-                child: SizedBox(
-                  width: grid.cols(4),
-                  height: grid.lineHeight,
-                  child: CustomPaint(
-                    painter: focused
-                        ? TermBracketPainter(
-                            brackets: theme.brackets.cell,
-                            glyphStyle: theme.textStyle,
-                            cursorShape: theme.cursor.shape,
-                            grid: grid,
-                            color: theme.onAccent,
-                            stroke: termStrokeWidth(theme, grid),
-                            fill: ground,
-                            cursor: 1,
-                            cursorColor: own.sideColor ?? theme.cursorColor,
-                            knockout: theme.onAccent,
-                            hollow: chosen,
-                          )
-                        : null,
-                    child: ColoredBox(
-                      color: focused || ground == null
-                          ? const Color(0x00000000)
-                          : ground,
-                      child: Center(
-                        child: Text(
-                          day.label.padLeft(2),
-                          style:
-                              (day.isToday
-                                      ? theme.boldStyle.merge(rest.textStyle)
-                                      : theme.textStyle.merge(rest.textStyle))
-                                  .copyWith(
-                                    color: ink,
-                                    decoration: day.isToday
-                                        ? TextDecoration.underline
-                                        : null,
-                                    decorationColor: ink,
-                                  ),
-                        ),
-                      ),
+            // The weekdays and the days grow with the reader's text to twice its
+            // size, as Material's calendar's do: past that a day's two figures
+            // no longer fit its seventh of the month.
+            weekdayBuilder: (context, weekday, label) => _daySized(
+              cap,
+              (context) => SizedBox(
+                height: context.termGrid.lineHeight,
+                child: Center(
+                  child: ExcludeSemantics(
+                    child: Text(
+                      label.characters.take(2).toString(),
+                      style: theme.dimStyle.merge(rest.textStyle),
                     ),
                   ),
                 ),
               ),
             ),
-          );
-        }),
-      ),
+            dayBuilder: (context, day, states) => _daySized(cap, (context) {
+              final grid = context.termGrid;
+              final own = RawStyleOf([
+                style,
+                theme.components.calendar,
+              ], states);
+              // The day a waiting range would end on is drawn as a finished
+              // range's end is.
+              final chosen =
+                  states.contains(WidgetState.selected) ||
+                  (day.isPreviewEnd && !day.isRangeStart);
+              // The keys' day; in a date field's calendar the pointer opened, its
+              // brackets wait for a key ([TermMenuMarks]): the chosen day alone
+              // reads current.
+              final focused =
+                  states.contains(WidgetState.focused) &&
+                  (TermMenuMarks.shownOf(context) ?? true);
+              // The band runs unbroken from the start's middle to the end's,
+              // across the gaps between the days.
+              final banded = day.inRange || day.inPreview;
+              final before = banded && !day.isRangeStart;
+              final after = banded && !day.isRangeEnd && !day.isPreviewEnd;
+              final band = theme.rule.withValues(alpha: 0.35);
+              // The keys' day is the cursor: its block in the accent, a pair of
+              // brackets cut out of its end cells; on the chosen day, hollow.
+              // Held, a day is in inverse video, as a button's cells are; under
+              // the pointer its number takes the accent.
+              final held =
+                  day.enabled &&
+                  !chosen &&
+                  !focused &&
+                  states.contains(WidgetState.pressed);
+              final ink = !day.enabled
+                  ? theme.rule
+                  : held
+                  ? theme.background
+                  : focused
+                  ? (chosen ? theme.accent : theme.onAccent)
+                  : chosen
+                  ? theme.onAccent
+                  : own.foregroundColor ??
+                        termHoverTextColor(
+                          theme,
+                          day.inMonth ? theme.foreground : theme.dim,
+                          states,
+                        );
+              final ground = held
+                  ? theme.foreground
+                  : chosen
+                  ? own.backgroundColor ?? theme.accent
+                  : null;
+              return SizedBox(
+                height: touch ? grid.lines(2) : grid.lineHeight,
+                child: CustomPaint(
+                  painter: before || after
+                      ? _BandPainter(
+                          color: band,
+                          height: grid.lineHeight,
+                          before: before,
+                          after: after,
+                          textDirection: Directionality.of(context),
+                        )
+                      : null,
+                  // The day's own block: its number and a cell each side, as a
+                  // terminal calendar marks it, however wide the column runs.
+                  child: Center(
+                    child: SizedBox(
+                      width: grid.cols(4),
+                      height: grid.lineHeight,
+                      child: CustomPaint(
+                        painter: focused
+                            ? TermBracketPainter(
+                                brackets: theme.brackets.cell,
+                                glyphStyle: theme.textStyle,
+                                cursorShape: theme.cursor.shape,
+                                grid: grid,
+                                color: theme.onAccent,
+                                stroke: termStrokeWidth(theme, grid),
+                                fill: ground,
+                                cursor: 1,
+                                cursorColor: own.sideColor ?? theme.cursorColor,
+                                knockout: theme.onAccent,
+                                hollow: chosen,
+                              )
+                            : null,
+                        child: ColoredBox(
+                          color: focused || ground == null
+                              ? const Color(0x00000000)
+                              : ground,
+                          child: Center(
+                            child: Text(
+                              day.label.padLeft(2),
+                              style:
+                                  (day.isToday
+                                          ? theme.boldStyle.merge(
+                                              rest.textStyle,
+                                            )
+                                          : theme.textStyle.merge(
+                                              rest.textStyle,
+                                            ))
+                                      .copyWith(
+                                        color: ink,
+                                        decoration: day.isToday
+                                            ? TextDecoration.underline
+                                            : null,
+                                        decorationColor: ink,
+                                      ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        );
+      },
     );
   }
 
@@ -1042,6 +1067,337 @@ class _TermTimeFieldState extends State<TermTimeField> {
   }
 }
 
+/// A day and a time typed as a terminal takes them, `2026-12-14 09:30` in
+/// the reader's order, each figure a field the cursor steps through: the
+/// one the keys are on in the cursor's block, the arrows stepping it. A
+/// `[▾]` at the line's end opens the month (as `cal` prints it) and the
+/// time under the field; OK sets both at once, Cancel or Escape leaves the
+/// value as it was.
+///
+/// [onChanged] gets the moment once every figure is set, and null when one
+/// is cleared. [initialTime] is the time the panel offers before one is set
+/// (null makes it typed). The clock runs to 24 unless
+/// [alwaysUse24HourFormat] is false.
+///
+/// ```dart
+/// TermDateTimePicker(labelText: 'call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class TermDateTimePicker extends StatelessWidget {
+  /// A date-time field over [value].
+  const TermDateTimePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.currentDate,
+    this.alwaysUse24HourFormat = true,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The moment, or null while a figure is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null disables it.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The time the panel offers while [value] is null; null leaves it to be
+  /// typed.
+  final RawTimeOfDay? initialTime;
+
+  /// What the moment is.
+  final String? labelText;
+
+  /// Help in the frame's bottom line.
+  final String? helperText;
+
+  /// What is wrong, after the `✗`.
+  final String? errorText;
+
+  /// Today; null: the clock's.
+  final DateTime? currentDate;
+
+  /// Whether the clock runs to 24 (a terminal's way); false follows the
+  /// platform.
+  final bool alwaysUse24HourFormat;
+
+  /// {@macro design.autofocus}
+  final bool autofocus;
+
+  /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
+  /// (the frame's line), `foreground` (the figures) and `textStyle`.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final TermStyle? style;
+
+  // The figures in the frame every field draws: the one the keys are on in
+  // the cursor's block; [trailing] at the line's end.
+  ({
+    RawDateFieldFrameBuilder frame,
+    RawDateLiteralBuilder literal,
+    RawDateSegmentBuilder segment,
+  })
+  _line(
+    BuildContext context, {
+    required bool enabled,
+    required String? label,
+    String? helper,
+    String? error,
+    bool open = false,
+    Widget? trailing,
+  }) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
+    final rest = RawStyleOf([style, theme.components.textField], const {});
+    final figures = theme.textStyle.merge(rest.textStyle);
+    return (
+      frame: (context, states, segments) => RawInputDecorator(
+        labelText: label,
+        helperText: helper,
+        errorText: error,
+        isError: states.contains(WidgetState.error),
+        enabled: enabled,
+        builder: (context, parts) {
+          final own = RawStyleOf([style, theme.components.textField], states);
+          return TermFieldFrame(
+            parts: parts,
+            active: states.contains(WidgetState.focused) || open,
+            // At large text or in a narrow field the time goes under the day
+            // and the day breaks: the frame takes the lines.
+            grows: true,
+            // Under the pointer the frame's line takes the accent.
+            edge:
+                own.sideColor ??
+                (termHovered(states) && !parts.isError ? theme.accent : null),
+            style: own,
+            child: parts.control,
+          );
+        },
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: segments,
+              ),
+            ),
+            if (trailing != null) ...[
+              SizedBox(width: grid.cellWidth),
+              trailing,
+            ],
+          ],
+        ),
+      ),
+      literal: (context, literal) => Text(
+        literal,
+        style: figures.copyWith(color: enabled ? theme.dim : theme.rule),
+      ),
+      segment: (context, segment) {
+        final on = enabled && segment.states.contains(WidgetState.focused);
+        return ColoredBox(
+          // The keys' figure in the cursor's block, as a terminal's cursor.
+          color: on ? theme.accent : const Color(0x00000000),
+          child: Text(
+            segment.text,
+            style: figures.copyWith(
+              color: on
+                  ? theme.onAccent
+                  : !enabled
+                  ? theme.rule
+                  : segment.isPlaceholder
+                  ? theme.dim
+                  : rest.foregroundColor ?? theme.foreground,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
+    final enabled = onChanged != null;
+    Widget field({RawOverlayAnchor? anchor}) {
+      final line = _line(
+        context,
+        enabled: enabled,
+        label: labelText,
+        helper: helperText,
+        error: errorText,
+        open: anchor?.isOpen ?? false,
+        trailing: TermIconButton(
+          glyph: Text(context.termGlyphs.dropdown),
+          semanticLabel: words.datePickerHelpText,
+          selected: anchor?.isOpen,
+          onPressed: anchor?.toggle,
+        ),
+      );
+      return RawDateTimeField(
+        value: value,
+        onChanged: onChanged,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        alwaysUse24HourFormat: alwaysUse24HourFormat ? true : null,
+        autofocus: autofocus,
+        frameBuilder: line.frame,
+        literalBuilder: line.literal,
+        segmentBuilder: line.segment,
+        separatorBuilder: (context) => SizedBox(width: grid.cellWidth),
+      );
+    }
+
+    if (!enabled) return field();
+    return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.reveal.dampingRatio,
+        stiffness: theme.motion.reveal.stiffness,
+      ),
+      semanticLabel: labelText,
+      placement: RawPopoverPlacement(
+        gap: 0,
+        margin: grid.cellWidth,
+        fit: RawPopoverFit.whole,
+      ),
+      anchorBuilder: (context, anchor) => field(anchor: anchor),
+      overlayBuilder: (context, info) {
+        final dayWidth = math.max(
+          grid.cols(2),
+          RawTapTargets.of(context).sizeOn().width,
+        );
+        final width = math.min(
+          info.maxSize.width,
+          math.max(info.anchorRect.width, 7 * dayWidth + grid.cols(2)),
+        );
+        return TermMenuReveal(
+          info: info,
+          child: SizedBox(
+            width: width,
+            child: TermPane(
+              raised: true,
+              focused: true,
+              child: TermMenuMarks(
+                quietFirst: false,
+                child: SingleChildScrollView(
+                  child: RawDateTimePicker(
+                    initialValue: value,
+                    initialTime: initialTime,
+                    firstDate: firstDate,
+                    lastDate: lastDate,
+                    currentDate: currentDate,
+                    onCancel: info.close,
+                    onCommit: (when) {
+                      info.close();
+                      onChanged?.call(when);
+                    },
+                    builder: (context, picker) {
+                      final time = _line(
+                        context,
+                        enabled: true,
+                        label: words.timePickerInputHelpText,
+                      );
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TermCalendar(
+                            controller: picker.calendar,
+                            autofocus: true,
+                          ),
+                          SizedBox(height: grid.lineHeight),
+                          RawTimeField(
+                            value: picker.time,
+                            onChanged: picker.onTimeChanged,
+                            onEditingComplete: picker.commit,
+                            alwaysUse24HourFormat: alwaysUse24HourFormat
+                                ? true
+                                : null,
+                            frameBuilder: time.frame,
+                            literalBuilder: time.literal,
+                            segmentBuilder: time.segment,
+                          ),
+                          SizedBox(height: grid.lineHeight),
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: grid.cellWidth,
+                            children: [
+                              TermButton(
+                                label: Text(words.cancelButtonLabel),
+                                onPressed: picker.cancel,
+                              ),
+                              TermButton.filled(
+                                label: Text(words.okButtonLabel),
+                                onPressed: picker.commit,
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifFalse: 'platform clock',
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));
+  }
+}
+
 /// A colour picker drawn in cells: an area of saturation across and
 /// brightness up, each cell two half-block pixels as a terminal draws a
 /// picture; a hue bar of cells under it; the colour's hex; and the
@@ -1486,9 +1842,19 @@ class TermTime {
 /// The most a calendar's day grows with the reader's text.
 const double _dayScaleCap = 2;
 
-// [build] under the reader's text scale capped at [_dayScaleCap], its grid
-// (`context.termGrid`) capped with it.
-Widget _daySized(WidgetBuilder build) => MediaQuery.withClampedTextScaling(
-  maxScaleFactor: _dayScaleCap,
-  child: Builder(builder: build),
-);
+// [build] under the reader's text scale capped at [cap] (at most
+// [_dayScaleCap]), its grid (`context.termGrid`) capped with it.
+Widget _daySized(double cap, WidgetBuilder build) =>
+    MediaQuery.withClampedTextScaling(
+      maxScaleFactor: cap,
+      child: Builder(builder: build),
+    );
+
+// [build] under the reader's text scale capped at [fit], where the calendar's
+// width sets one.
+Widget _headSized(double fit, WidgetBuilder build) => fit.isFinite
+    ? MediaQuery.withClampedTextScaling(
+        maxScaleFactor: fit,
+        child: Builder(builder: build),
+      )
+    : Builder(builder: build);

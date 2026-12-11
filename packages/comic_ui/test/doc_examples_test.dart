@@ -376,6 +376,17 @@ final Map<String, DocExample> _examples = {
       onChanged: change,
     );
   },
+  'ComicCheckboxGroup': (context) {
+    var pulls = <String>{};
+    void setState(VoidCallback change) => change();
+    return ComicCheckboxGroup<String>(
+      label: const Text('Pull list'),
+      options: const ['Monthly', 'Annuals'],
+      labelOf: (v) => v,
+      value: pulls,
+      onChanged: (next) => setState(() => pulls = next),
+    );
+  },
   'ComicRadioGroup': (context) {
     void change([Object? a, Object? b]) {}
     return ComicRadioGroup<String>(
@@ -530,6 +541,22 @@ final Map<String, DocExample> _examples = {
   'ComicDisclosure': (context) => const ComicDisclosure(
     title: Text('More about this issue'),
     child: Text('The full story'),
+  ),
+  'ComicAccordion': (context) => const ComicAccordion<String>(
+    multiple: false,
+    initiallyExpanded: {'cast'},
+    children: [
+      ComicDisclosure(
+        value: 'cast',
+        title: Text('The cast'),
+        child: Text('Six heroes and a cat.'),
+      ),
+      ComicDisclosure(
+        value: 'run',
+        title: Text('The run'),
+        child: Text('Twelve issues, monthly.'),
+      ),
+    ],
   ),
   'ComicTable': (context) => const ComicTable(
     columns: [Text('Issue'), Text('Pages')],
@@ -1745,6 +1772,110 @@ final Map<String, DocExample> _examples = {
       const ComicDotsScope(child: Text('On the tinted panel')),
   'ComicLetteringScope': (context) =>
       const ComicLetteringScope(Color(0xFFFFFFFF), child: Text('On the lamp')),
+  'ComicGauge': (context) => const ComicGauge(
+    value: 72,
+    max: 120,
+    high: 100,
+    label: 'Speed',
+    valueFormat: RawChartValueFormat(suffix: ' km/h'),
+  ),
+  'ComicHeatmap': (context) => const ComicHeatmap(
+    semanticLabel: 'Glasses by hour',
+    rowLabels: ['Mon', 'Tue'],
+    columnLabels: ['8 AM', '12 PM', '4 PM'],
+    values: [
+      [1, 3, 2],
+      [0, 4, null],
+    ],
+  ),
+  'ComicScatter': (context) => ComicScatter(
+    semanticLabel: 'Steps by sleep',
+    formatX: (h) => '$h h',
+    series: const [
+      RawChartSeries(
+        label: 'Days',
+        points: [
+          RawChartPoint(6, 4200),
+          RawChartPoint(7.5, 8100),
+          RawChartPoint(8, 9600),
+        ],
+      ),
+    ],
+  ),
+  'ComicRulerPicker': (context) {
+    var kg = 68.0;
+    void setState(VoidCallback change) => change();
+    return ComicRulerPicker(
+      value: kg,
+      min: 30,
+      max: 200,
+      semanticLabel: 'Weight',
+      format: (v, l) => '${l.formatDecimal(v)} kg',
+      onChanged: (v) => setState(() => kg = v),
+    );
+  },
+  'ComicTour': (context) {
+    final searchKey = GlobalKey();
+    int? step;
+    void setState(VoidCallback change) => change();
+    const page = SizedBox();
+    return ComicTour(
+      steps: [
+        ComicTourStep(
+          target: searchKey,
+          title: 'Search',
+          body: 'Find any task by its words.',
+        ),
+      ],
+      step: step,
+      onStepChanged: (s) => setState(() => step = s),
+      child: page,
+    );
+  },
+  'ComicDialPicker': (context) {
+    var degrees = 21.0;
+    void setState(VoidCallback change) => change();
+    return ComicDialPicker(
+      value: degrees,
+      min: 10,
+      max: 30,
+      step: 0.5,
+      label: 'Living room',
+      format: (v, l) => '${l.formatDecimal(v)} °C',
+      onChanged: (v) => setState(() => degrees = v),
+    );
+  },
+  'ComicDateTimePicker': (context) => ComicDateTimePicker(
+    labelText: 'Call starts',
+    value: DateTime(2026, 11, 12, 9),
+    firstDate: DateTime(2026, 11),
+    lastDate: DateTime(2026, 12, 31),
+    onChanged: (when) {},
+  ),
+  'ComicStat': (context) => const ComicStat(
+    label: 'Revenue',
+    value: '\$12,400',
+    change: '12%',
+    trend: RawStatTrend.up,
+    comparison: 'vs last month',
+  ),
+  'ComicMessageBubble': (context) {
+    final sentAt = DateTime(2026, 12, 10, 18);
+    return ComicMessageBubble(
+      side: RawChatSide.outgoing,
+      text: 'See you at six',
+      time: sentAt,
+      status: RawChatStatus.read,
+    );
+  },
+  'ComicContextMenu': (context) {
+    void copy() {}
+    const bubble = Text('See you at six');
+    return ComicContextMenu(
+      entries: [RawMenuEntry(label: 'Copy', onPressed: copy)],
+      child: bubble,
+    );
+  },
 };
 
 void main() {

@@ -46,10 +46,16 @@ class MinimalCheckbox extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.invalid = false,
+    this.mixed = false,
   });
 
   /// Whether it is checked.
   final bool value;
+
+  /// Whether it shows mixed instead of [value]: a dash on the filled square,
+  /// heard as mixed. A "Select all" over a set some of whose boxes are
+  /// checked shows it; a press then hands [onChanged] `!value`.
+  final bool mixed;
 
   /// Reports the new value; null disables the check.
   final ValueChanged<bool>? onChanged;
@@ -106,15 +112,17 @@ class MinimalCheckbox extends StatelessWidget {
             AlignmentDirectional.centerStart,
         style: rest.press,
         semanticLabel: semanticLabel,
-        checked: value,
+        checked: value && !mixed,
+        mixed: mixed,
         focusNode: focusNode,
         autofocus: autofocus,
         invalid: wrong,
         builder: (context, states) => _CheckFace(
-          value: value,
+          value: value || mixed,
+          mixed: mixed,
           box: box,
           layers: layers,
-          states: {...states, if (value) WidgetState.selected},
+          states: {...states, if (value || mixed) WidgetState.selected},
         ),
       ),
     );
@@ -139,7 +147,8 @@ class MinimalCheckbox extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
+      ..add(FlagProperty('mixed', value: mixed, ifTrue: 'mixed'));
   }
 }
 
@@ -222,12 +231,14 @@ OutlinedBorder _outline(MinimalThemeData t, RawStyleOf so, Size box) =>
 class _CheckFace extends StatelessWidget {
   const _CheckFace({
     required this.value,
+    this.mixed = false,
     required this.box,
     required this.layers,
     required this.states,
   });
 
   final bool value;
+  final bool mixed;
   final Size box;
   final List<MinimalStyle?> layers;
   final Set<WidgetState> states;
@@ -265,6 +276,7 @@ class _CheckFace extends StatelessWidget {
           painter: _TickPainter(
             so.foregroundColor ?? t.primaryForeground,
             t.iconStroke,
+            mixed: mixed,
           ),
           size: box,
         ),
@@ -276,19 +288,26 @@ class _CheckFace extends StatelessWidget {
 /// The tick, drawn rather than borrowed so its corner lands where the square
 /// needs it at any [MinimalCheckbox.size], stroked at the theme's icon weight.
 class _TickPainter extends CustomPainter {
-  const _TickPainter(this.color, this.stroke);
+  const _TickPainter(this.color, this.stroke, {this.mixed = false});
 
   final Color color;
   final double stroke;
+
+  // A dash across the middle (Lucide's minus) instead of the tick.
+  final bool mixed;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final path = Path()
-      ..moveTo(w * 0.26, h * 0.52)
-      ..lineTo(w * 0.43, h * 0.68)
-      ..lineTo(w * 0.75, h * 0.34);
+    final path = mixed
+        ? (Path()
+            ..moveTo(w * 0.3, h * 0.5)
+            ..lineTo(w * 0.7, h * 0.5))
+        : (Path()
+            ..moveTo(w * 0.26, h * 0.52)
+            ..lineTo(w * 0.43, h * 0.68)
+            ..lineTo(w * 0.75, h * 0.34));
     canvas.drawPath(
       path,
       Paint()
@@ -304,5 +323,5 @@ class _TickPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TickPainter old) =>
-      old.color != color || old.stroke != stroke;
+      old.color != color || old.stroke != stroke || old.mixed != mixed;
 }

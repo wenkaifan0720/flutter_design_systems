@@ -2,11 +2,12 @@ import 'package:carbon_ui/carbon_ui.dart';
 
 import '../kit.dart';
 
-/// The date picker, the time field and the rating.
+/// The date picker, the time field, the date-time picker, the ruler, the
+/// dial and the rating.
 Widget kitPickersDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Date, time and rating',
-  sections: const [_When(), _Rating()],
+  sections: const [_When(), _DateTime(), _Ruler(), _Dial(), _Rating()],
 );
 
 class _When extends StatefulWidget {
@@ -62,6 +63,98 @@ class _RatingState extends State<_Rating> {
           value: _stars,
           onChanged: (v) => setState(() => _stars = v),
           semanticLabel: 'Your rating',
+        ),
+      ),
+    ],
+  );
+}
+
+class _DateTime extends StatefulWidget {
+  const _DateTime();
+
+  @override
+  State<_DateTime> createState() => _DateTimeState();
+}
+
+class _DateTimeState extends State<_DateTime> {
+  DateTime? _when = DateTime(2026, 11, 26, 9, 30);
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Date and time',
+    note: "Carbon's date picker and time input on one plane: the day and the time typed in one field, or picked and committed once with OK.",
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: CarbonDateTimePicker(
+          labelText: 'Call starts',
+          helperText: 'Calls last 30 minutes.',
+          errorText: _when == null ? 'Choose when the call starts.' : null,
+          value: _when,
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: DateTime(2026, 11, 19),
+          onChanged: (when) => setState(() => _when = when),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Ruler extends StatefulWidget {
+  const _Ruler();
+
+  @override
+  State<_Ruler> createState() => _RulerState();
+}
+
+class _RulerState extends State<_Ruler> {
+  double _kg = 68;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Ruler',
+    note: "A scale slid under a fixed mark in a field, drawn from Carbon's slider: hairline ticks, the mark in the slider's ink.",
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: CarbonRulerPicker(
+          value: _kg,
+          min: 30,
+          max: 200,
+          semanticLabel: 'Weight',
+          format: (kg, words) => '${words.formatDecimal(kg)} kg',
+          onChanged: (kg) => setState(() => _kg = kg),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Dial extends StatefulWidget {
+  const _Dial();
+
+  @override
+  State<_Dial> createState() => _DialState();
+}
+
+class _DialState extends State<_Dial> {
+  double _degrees = 21;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Dial',
+    note: "Carbon's slider bent round an arc: a 4 px track, the stretch to the value and the slider's thumb.",
+    children: [
+      Center(
+        child: CarbonDialPicker(
+          value: _degrees,
+          min: 10,
+          max: 30,
+          step: 0.5,
+          label: 'Living room',
+          format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+          onChanged: (degrees) => setState(() => _degrees = degrees),
         ),
       ),
     ],

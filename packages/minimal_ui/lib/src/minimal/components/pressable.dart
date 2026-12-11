@@ -57,6 +57,7 @@ class MinimalPressable extends StatefulWidget {
     this.selected,
     this.toggled,
     this.checked,
+    this.mixed = false,
     this.inMutuallyExclusiveGroup = false,
     this.link = false,
     this.focusable = true,
@@ -123,6 +124,11 @@ class MinimalPressable extends StatefulWidget {
   /// The checked state of a checkbox-like control, announced on the
   /// control's own node; null for a control that is not one.
   final bool? checked;
+
+  /// Whether a checkbox-like control is mixed (some of what it stands for
+  /// checked, not all), announced on the control's own node with [checked]
+  /// false: a "Select all" over a part-checked set.
+  final bool mixed;
 
   /// Whether [checked] is one choice of a set where one is chosen (a radio),
   /// announced on the control's own node: a screen reader says a radio
@@ -216,6 +222,7 @@ class MinimalPressable extends StatefulWidget {
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('toggled', toggled, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
+      ..add(FlagProperty('mixed', value: mixed, ifTrue: 'mixed'))
       ..add(
         FlagProperty(
           'inMutuallyExclusiveGroup',
@@ -311,7 +318,8 @@ class _MinimalPressableState extends State<MinimalPressable> {
       selected:
           (widget.selected ?? false) ||
           (widget.toggled ?? false) ||
-          (widget.checked ?? false),
+          (widget.checked ?? false) ||
+          widget.mixed,
       error: widget.invalid,
     );
     final child = widget.child ?? widget.builder!(context, states);
@@ -335,6 +343,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
       selected: widget.selected,
       toggled: widget.toggled,
       checked: widget.checked,
+      mixed: widget.mixed ? true : null,
       inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup ? true : null,
       validationResult: widget.invalid
           ? SemanticsValidationResult.invalid

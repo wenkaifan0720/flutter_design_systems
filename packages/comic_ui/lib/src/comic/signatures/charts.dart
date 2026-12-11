@@ -4,7 +4,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart'
+    show RawChartTable, RawCorner, RawPieChart, RawPieSlice;
 
 import '../balloons.dart';
 import '../parts/geometry.dart';
@@ -19,6 +20,7 @@ import '../parts/style_guard.dart';
 import '../styled.dart';
 import '../parts/glyph_box.dart';
 import '../knobs.dart' show ComicSpace;
+import '../parts/chart_table.dart';
 import '../parts/corners.dart';
 
 /// Which colour fills a bar. `dots` the group's halftone, `lead` the lamp with drama dots, `you` the flat act.
@@ -1696,13 +1698,25 @@ class ComicSlice {
 }
 
 class _PiePainter extends CustomPainter {
-  _PiePainter(this.slices, this.c, this.dpr);
+  _PiePainter(this.slices, this.c, this.dpr, {this.angles, this.at, this.keys});
   final List<ComicSlice> slices;
   final ComicColors c;
   final double dpr;
+
+  /// Each slice's start and sweep, as the chart under the pie picks them;
+  /// null: clockwise from twelve.
+  final List<(double, double)>? angles;
+
+  /// The slice pulled out: the picked one, else the first.
+  final int? at;
+
+  /// How the slice the keys are on pops; null while their focus doesn't
+  /// show.
+  final ComicKeysMark? keys;
+
   @override
   void paint(Canvas canvas, Size s) {
-    // The ring's radius, and the room round it for the first slice's pull (7) and the rim.
+    // The ring's radius, and the room round it for the pulled slice (7) and the rim.
     const r = 82.0, room = 9.0, cx = r + room, cy = r + room;
     final k = s.width / (2 * (r + room));
     canvas.save();
@@ -1719,38 +1733,84 @@ class _PiePainter extends CustomPainter {
       return;
     }
     final inks = c.series;
-    var a = -math.pi / 2;
-    for (var i = 0; i < slices.length; i++) {
-      final sweep = 2 * math.pi * slices[i].amount / total;
-      final mid = a + sweep / 2;
-      final off = i == 0 ? 7.0 : 0.0;
-      final o = Offset(cx + off * math.cos(mid), cy + off * math.sin(mid));
+    final pulled = at ?? 0;
+    Path slice(int i, double start, double sweep, Offset shift) {
+      final mid = start + sweep / 2;
+      final off = i == pulled ? 7.0 : 0.0;
+      final o =
+          Offset(cx + off * math.cos(mid), cy + off * math.sin(mid)) + shift;
       final box = Rect.fromCircle(center: o, radius: r);
       final p = Path();
-      if (sweep >= 2 * math.pi - 1e-6) {
-        p.addOval(box);
-      } else {
-        p
-          ..moveTo(o.dx, o.dy)
-          ..arcTo(box, a, sweep, false)
-          ..close();
+      if (sweep.abs() >= 2 * math.pi - 1e-6) return p..addOval(box);
+      return p
+        ..moveTo(o.dx, o.dy)
+        ..arcTo(box, start, sweep, false)
+        ..close();
+    }
+
+    final arcs = <(double, double)>[];
+    var a = -math.pi / 2;
+    for (var i = 0; i < slices.length; i++) {
+      final given = angles != null && i < angles!.length ? angles![i] : null;
+      final sweep = given?.$2 ?? 2 * math.pi * slices[i].amount / total;
+      arcs.add((given?.$1 ?? a, sweep));
+      a += sweep;
+    }
+    // The pulled slice is drawn last, over its neighbours' edges.
+    for (final i in [
+      for (var i = 0; i < slices.length; i++)
+        if (i != pulled) i,
+      if (pulled < slices.length) pulled,
+    ]) {
+      final (start, sweep) = arcs[i];
+      final pop = i == pulled ? keys : null;
+      if (pop != null && pop.ring == null) {
+        // Under the keys it lifts off a hard print of its outline.
+        canvas.drawPath(
+          slice(i, start, sweep, pop.print / k),
+          comicFillPaint(pop.ink),
+        );
       }
+      final p = slice(i, start, sweep, (pop?.lift ?? Offset.zero) / k);
       canvas.drawPath(p, comicFillPaint(inks[i % inks.length]));
       canvas.drawPath(
         p,
         comicStrokePaint(c.nightLine, 3.4)..strokeJoin = StrokeJoin.round,
       );
-      a += sweep;
+      final ring = pop?.ring;
+      if (ring != null) {
+        // A ring of the focus colour round it, over its outline.
+        canvas.drawPath(
+          p,
+          comicStrokePaint(ring, 3.4 + 2 * pop!.width / k)
+            ..strokeJoin = StrokeJoin.round,
+        );
+        canvas.drawPath(p, comicFillPaint(inks[i % inks.length]));
+        canvas.drawPath(
+          p,
+          comicStrokePaint(c.nightLine, 3.4)..strokeJoin = StrokeJoin.round,
+        );
+      }
     }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_PiePainter o) =>
-      !listEquals(o.slices, slices) || o.c != c || o.dpr != dpr;
+      !listEquals(o.slices, slices) ||
+      o.c != c ||
+      o.dpr != dpr ||
+      !listEquals(o.angles, angles) ||
+      o.at != at ||
+      o.keys != keys;
 }
 
-/// A drawn pie with its largest slice pulled out, a figure in the middle, and a key of what each slice is. It keeps its size and
+// A whole amount without its point (50, not 50.0).
+String _whole(num n) => n == n.roundToDouble() ? '${n.toInt()}' : '$n';
+
+/// A drawn pie with its first slice pulled out, a figure in the middle, and a key of what each slice is. A pointer, a
+/// finger or the arrow keys pick a slice: it pulls out in the first's place and reads in the middle; under the keys it
+/// pops. A screen reader hears the pie as one chart, each slice in turn. It keeps its size and
 /// stands at its column's start on a phone. Four slices read best; up to six get their own colours. All zero draws an empty ring.
 ///
 /// ```dart
@@ -1764,6 +1824,9 @@ class ComicPieChart extends StatelessWidget {
     required this.slices,
     this.centre,
     this.unit,
+    this.semanticLabel,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// This pie chart's style, over [ComicComponentThemes.chartStyle]: fill (the plate), side or edge (the colour line), text style and foreground (its text).
@@ -1781,8 +1844,51 @@ class ComicPieChart extends StatelessWidget {
 
   /// The unit printed beside the value.
   final String? unit;
+
+  /// The pie's name, for a screen reader; null: [centre] and [unit].
+  final String? semanticLabel;
+
+  /// Whether a "Show data table" disclosure under the pie opens its slices
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the slices are: "Category");
+  /// none when null.
+  final String? labelHeader;
+
+  String get _name =>
+      semanticLabel ?? [centre, unit].whereType<String>().join(' ');
+
+  List<RawPieSlice> get _raw => [
+    for (final s in slices)
+      RawPieSlice(label: s.label, value: s.amount.toDouble()),
+  ];
+
+  // A value in the slice's own figure, where it gives one.
+  String Function(double)? get _figure => slices.any((s) => s.figure != null)
+      ? (v) {
+          for (final s in slices) {
+            if (s.amount.toDouble() == v && s.figure != null) return s.figure!;
+          }
+          return v == v.roundToDouble() ? '${v.toInt()}' : '$v';
+        }
+      : null;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ComicChartTableFrame(
+    toggle: showTableToggle,
+    table: () => RawChartTable.slices(
+      slices: _raw,
+      formatValue: _figure,
+      xHeader: labelHeader ?? '',
+      semanticLabel: _name,
+      cellBuilder: comicChartTableCell,
+    ),
+    chart: (showTable) => _pie(context, showTable),
+  );
+
+  Widget _pie(BuildContext context, VoidCallback showTable) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
@@ -1790,76 +1896,101 @@ class ComicPieChart extends StatelessWidget {
     // column's edge; the ring is drawn as large as before.
     final size = t.desk ? 146.0 : 128.0;
     final inks = c.series;
+    // ui_core's pie picks the slice under a pointer or a finger, steps it
+    // with the keys and reads each to a screen reader; the pick pulls out and
+    // reads in the middle.
     final pie = comicOwnSize(
       width: size,
       height: size,
       alignment: AlignmentDirectional.center,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _PiePainter(
-                slices,
-                c,
-                MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-              ),
-            ),
-          ),
-          if (centre != null)
-            Container(
-              width: 64,
-              height: 64,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: look.backgroundColor ?? c.paper,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: (look.sideColor ?? look.side?.color ?? c.nightLine),
-                  width: 3,
-                ),
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Padding(
-                  padding:
-                      look.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(ComicSpace.tight),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        centre!.toUpperCase(),
-                        style: comicTextStyle(
-                          t.type.letter(
-                            24,
-                            lineHeight: 1,
-                            color: c.onPaper,
-                            tracking: .02,
-                          ),
-                          look,
-                        ),
-                      ),
-                      if (unit != null)
-                        Text(
-                          unit!.toUpperCase(),
-                          style: comicTextStyle(
-                            t.type.text(
-                              11,
-                              1,
-                              weight: FontWeight.w800,
-                              color: c.onPaper,
-                              tracking: .06,
-                            ),
-                            look,
-                          ),
-                        ),
+      child: RawPieChart(
+        slices: _raw,
+        semanticLabel: _name,
+        formatValue: _figure,
+        onShowTable: showTable,
+        padding: EdgeInsets.all(9 * size / 182),
+        builder: (context, d) {
+          final keys = d.states.contains(WidgetState.focused);
+          final at = d.active ?? (keys && slices.isNotEmpty ? 0 : null);
+          final picked = at == null ? null : slices[at];
+          final top = picked == null
+              ? centre
+              : picked.figure ?? _whole(picked.amount);
+          final under = picked == null ? unit : picked.label;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _PiePainter(
+                    slices,
+                    c,
+                    MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+                    angles: [
+                      for (final s in d.slices) (s.startAngle, s.sweepAngle),
                     ],
+                    at: at,
+                    keys: keys ? ComicKeysMark.of(context) : null,
                   ),
                 ),
               ),
-            ),
-        ],
+              if (top != null)
+                Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: look.backgroundColor ?? c.paper,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color:
+                          (look.sideColor ?? look.side?.color ?? c.nightLine),
+                      width: 3,
+                    ),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding:
+                          look.padding(Directionality.of(context)) ??
+                          const EdgeInsets.all(ComicSpace.tight),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            top.toUpperCase(),
+                            style: comicTextStyle(
+                              t.type.letter(
+                                24,
+                                lineHeight: 1,
+                                color: c.onPaper,
+                                tracking: .02,
+                              ),
+                              look,
+                            ),
+                          ),
+                          if (under != null)
+                            Text(
+                              under.toUpperCase(),
+                              style: comicTextStyle(
+                                t.type.text(
+                                  11,
+                                  1,
+                                  weight: FontWeight.w800,
+                                  color: c.onPaper,
+                                  tracking: .06,
+                                ),
+                                look,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
     final labelStyle = comicTextStyle(
@@ -1899,57 +2030,60 @@ class ComicPieChart extends StatelessWidget {
             (slice.share == null ? 0 : 5 + shareWidth),
       ),
     );
-    final key = ComicColumn(
-      children: [
-        for (var i = 0; i < slices.length; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: ComicSpace.tight),
-            child: Row(
-              children: [
-                Container(
-                  width: 16,
-                  height: 16,
-                  decoration: ShapeDecoration(
-                    color: inks[i % inks.length],
-                    shape:
-                        comicShapeOr(
-                          look,
-                          t.shapes.small,
-                          t,
-                          RawCorner.small,
-                        ).copyWith(
-                          side: BorderSide(
-                            color:
-                                (look.sideColor ??
-                                look.side?.color ??
-                                c.nightLine),
-                            width: 2,
+    // The key is read once, as the chart's slices.
+    final key = ExcludeSemantics(
+      child: ComicColumn(
+        children: [
+          for (var i = 0; i < slices.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: ComicSpace.tight),
+              child: Row(
+                children: [
+                  Container(
+                    width: 16,
+                    height: 16,
+                    decoration: ShapeDecoration(
+                      color: inks[i % inks.length],
+                      shape:
+                          comicShapeOr(
+                            look,
+                            t.shapes.small,
+                            t,
+                            RawCorner.small,
+                          ).copyWith(
+                            side: BorderSide(
+                              color:
+                                  (look.sideColor ??
+                                  look.side?.color ??
+                                  c.nightLine),
+                              width: 2,
+                            ),
                           ),
-                        ),
-                  ),
-                ),
-                const SizedBox(width: ComicSpace.close),
-                Expanded(child: Text(slices[i].label, style: labelStyle)),
-                const SizedBox(width: ComicSpace.close),
-                Text(
-                  slices[i].figure ?? '${slices[i].amount}',
-                  style: comicTextStyle(t.type.data, look),
-                ),
-                if (slices[i].share != null) ...[
-                  const SizedBox(width: ComicSpace.tight),
-                  SizedBox(
-                    width: shareWidth,
-                    child: Text(
-                      slices[i].share!,
-                      textAlign: TextAlign.end,
-                      style: shareStyle,
                     ),
                   ),
+                  const SizedBox(width: ComicSpace.close),
+                  Expanded(child: Text(slices[i].label, style: labelStyle)),
+                  const SizedBox(width: ComicSpace.close),
+                  Text(
+                    slices[i].figure ?? '${slices[i].amount}',
+                    style: comicTextStyle(t.type.data, look),
+                  ),
+                  if (slices[i].share != null) ...[
+                    const SizedBox(width: ComicSpace.tight),
+                    SizedBox(
+                      width: shareWidth,
+                      child: Text(
+                        slices[i].share!,
+                        textAlign: TextAlign.end,
+                        style: shareStyle,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
     return comicSized(
       look,
@@ -1985,7 +2119,16 @@ class ComicPieChart extends StatelessWidget {
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicSlice>('slices', slices))
       ..add(StringProperty('centre', centre, defaultValue: null))
-      ..add(StringProperty('unit', unit, defaultValue: null));
+      ..add(StringProperty('unit', unit, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 

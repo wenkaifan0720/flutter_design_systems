@@ -1,0 +1,12 @@
+{
+  "widget": "Fluent2Scatter",
+  "parameters": {
+    "series": "The data, ui_core's RawChartSeries of RawChartPoint (fluent2_design_ui exports both), each series' points in order along x.",
+    "semanticLabel": "Its name, said first: Age and weight.",
+    "formatX, formatY, valueFormat": "How the axes and the readout write the values.",
+    "height": "The plot's height, its axes' words included.",
+    "interaction": "Which touches and clicks pick a point: dragOnly leaves a tap to a card.",
+    "onShowTable": "Shows the points as a table (\"Show data table\").",
+    "marks": "Each point a marker in its series' data hue ringed in the surface, each series its own shape (circle, square, diamond), over the recessive grid; the picked one grows and Fluent's card reads it."
+  }
+}

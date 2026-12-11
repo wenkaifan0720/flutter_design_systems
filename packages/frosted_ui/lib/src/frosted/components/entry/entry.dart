@@ -19,7 +19,7 @@ import '../actions/actions.dart' show FrostedButtonGroup;
 import '../forms/forms.dart';
 import '../icon-button/round_button.dart';
 import '../choices/choices.dart'
-    show FrostedChoices, FrostedRadioGroup, FrostedRating;
+    show FrostedCheckboxGroup, FrostedChoices, FrostedRadioGroup, FrostedRating;
 import '../color_picker/color_picker.dart' show FrostedColorPicker;
 import '../controls/controls.dart'
     show
@@ -475,15 +475,18 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
         isError: fw.hasError,
         // At least the field's height, growing with larger text; the
         // add-ons stand as tall as the well, the line on its centre.
-        builder: (context, states, child) => ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: FrostedChromeMetrics.field,
-          ),
-          child: FrostedWell(
-            focused: states.contains(WidgetState.focused),
-            error: states.contains(WidgetState.error),
-            enabled: widget.enabled,
-            child: child,
+        builder: (context, states, child) => frostedFieldFloor(
+          context,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: t.controlHeights.atDensity(t.density).medium,
+            ),
+            child: FrostedWell(
+              focused: states.contains(WidgetState.focused),
+              error: states.contains(WidgetState.error),
+              enabled: widget.enabled,
+              child: child,
+            ),
           ),
         ),
         child: ClipRRect(
@@ -660,148 +663,154 @@ class FrostedInputOtp extends StatelessWidget {
     final shownHelper =
         helper ?? (helperText == null ? null : Text(helperText!));
     final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          spacing: FrostedChromeMetrics.fieldLabelGap,
-          children: [
-            if (shownLabel != null) FrostedFieldLabel(shownLabel),
-            FrostedPointerHover(
-              builder: (context, pointed) => RawOtpField(
-                length: length,
-                controller: controller,
-                focusNode: focusNode,
-                onChanged: onChanged,
-                onCompleted: onCompleted,
-                onSubmitted: onSubmitted,
-                autofocus: autofocus,
-                enabled: enabled,
-                isError: shownError != null,
-                obscureText: obscureText,
-                keyboardType: keyboardType,
-                inputFormatters: inputFormatters,
-                autofillHints: autofillHints,
-                textDirection: Directionality.of(context),
-                semanticLabel:
-                    labelText ?? frostedPlainText(label) ?? words.oneTimeCode,
-                contextMenuBuilder: (context, anchors, items) =>
-                    FrostedTextContextMenu(
-                      anchors: anchors,
-                      buttonItems: items,
+    // Off, the code's label, boxes and words dim once, as one thing.
+    return FrostedDim(
+      off: !enabled,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: FrostedChromeMetrics.fieldLabelGap,
+            children: [
+              if (shownLabel != null) FrostedFieldLabel(shownLabel),
+              FrostedPointerHover(
+                builder: (context, pointed) => RawOtpField(
+                  length: length,
+                  controller: controller,
+                  focusNode: focusNode,
+                  onChanged: onChanged,
+                  onCompleted: onCompleted,
+                  onSubmitted: onSubmitted,
+                  autofocus: autofocus,
+                  enabled: enabled,
+                  isError: shownError != null,
+                  obscureText: obscureText,
+                  keyboardType: keyboardType,
+                  inputFormatters: inputFormatters,
+                  autofillHints: autofillHints,
+                  textDirection: Directionality.of(context),
+                  semanticLabel:
+                      labelText ?? frostedPlainText(label) ?? words.oneTimeCode,
+                  contextMenuBuilder: (context, anchors, items) =>
+                      FrostedTextContextMenu(
+                        anchors: anchors,
+                        buttonItems: items,
+                      ),
+                  // The boxes keep their size while they fit; a column narrower
+                  // than the code shrinks the row whole.
+                  layoutBuilder: (context, slots) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: FrostedSpacing.s8,
+                      children: slots,
                     ),
-                // The boxes keep their size while they fit; a column narrower
-                // than the code shrinks the row whole.
-                layoutBuilder: (context, slots) => FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: FrostedSpacing.s8,
-                    children: slots,
                   ),
-                ),
-                slotBuilder: (context, slot) {
-                  final lit = slot.active && slot.focused;
-                  final s = FrostedStyleLayers(style, const FrostedStyle(), {
-                    if (lit) WidgetState.focused,
-                  }, t);
-                  final r = t.corner(RawCorner.medium, FrostedCorners.r12);
-                  final cut = s.given(FrostedCorners.small, own: r);
-                  // 48 wide, at least 56 tall (larger text grows it), the figure
-                  // on its centre by alignment.
-                  // A style's size: its width and height, else 48 wide.
-                  final room = s.constraintsOr(56);
-                  final box = ConstrainedBox(
-                    constraints: room.minWidth > 0 || room.hasBoundedWidth
-                        ? room
-                        : room.copyWith(minWidth: 48, maxWidth: 48),
-                    // Each box is a well, as every field is (FrostedWell): recessed
-                    // glass a step darker than what holds it, its rim the well's
-                    // light one. The next box clears as a focused field does; a
-                    // wrong one says so in the message under the boxes.
-                    // Under a resting pointer the boxes clear a little and take
-                    // the pointer's step, as a well does: one field, so all of
-                    // them but the one already lit.
-                    child: FrostedCleared(
-                      level: lit
-                          ? 1
-                          : pointed && enabled
-                          ? FrostedClearing.hover
-                          : 0,
-                      lit: lit
-                          ? 1
-                          : pointed && enabled
-                          ? .5
-                          : 0,
-                      outline:
-                          cut ??
-                          RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(r)),
-                          ),
-                      child: FrostedGlass(
-                        material: FrostedMaterial.well,
-                        radius: BorderRadius.circular(r),
-                        shape: cut,
-                        color: s.fill,
-                        ring: s.side != null
-                            ? null
-                            : s.edge ?? frostedLitEdge(t, t.controlEdge),
-                        edge: s.side?.color,
-                        edges: s.side != null
-                            ? EdgeInsets.all(s.side!.width)
-                            : const EdgeInsets.all(FrostedStrokes.heavy),
-                        shadows: s.lift(const <BoxShadow>[]),
-                        padding:
-                            s.paddingIn(Directionality.of(context)) ??
-                            EdgeInsets.zero,
-                        child: Center(
-                          child: slot.character.isEmpty
-                              ? (lit
-                                    ? Container(
-                                        width: FrostedStrokes.heavy,
-                                        height: 24,
-                                        color: t.colorScheme.accent,
-                                      )
-                                    : null)
-                              : Text(
-                                  slot.obscured ? '•' : slot.character,
-                                  style: s.resolveTextStyle(
-                                    t.textTheme.amount.c(
-                                      t.colorScheme.textPrimary,
+                  slotBuilder: (context, slot) {
+                    final lit = slot.active && slot.focused;
+                    final s = FrostedStyleLayers(style, const FrostedStyle(), {
+                      if (lit) WidgetState.focused,
+                    }, t);
+                    final r = t.corner(RawCorner.medium, FrostedCorners.r12);
+                    final cut = s.given(FrostedCorners.small, own: r);
+                    // 48 wide, at least 56 tall (larger text grows it), the figure
+                    // on its centre by alignment.
+                    // A style's size: its width and height, else 48 wide.
+                    final room = s.constraintsOr(56);
+                    final box = ConstrainedBox(
+                      constraints: room.minWidth > 0 || room.hasBoundedWidth
+                          ? room
+                          : room.copyWith(minWidth: 48, maxWidth: 48),
+                      // Each box is a well, as every field is (FrostedWell): recessed
+                      // glass a step darker than what holds it, its rim the well's
+                      // light one. The next box clears as a focused field does; a
+                      // wrong one says so in the message under the boxes.
+                      // Under a resting pointer the boxes clear a little and take
+                      // the pointer's step, as a well does: one field, so all of
+                      // them but the one already lit.
+                      child: FrostedCleared(
+                        level: lit
+                            ? 1
+                            : pointed && enabled
+                            ? FrostedClearing.hover
+                            : 0,
+                        lit: lit
+                            ? 1
+                            : pointed && enabled
+                            ? .5
+                            : 0,
+                        outline:
+                            cut ??
+                            RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(r),
+                              ),
+                            ),
+                        child: FrostedGlass(
+                          material: FrostedMaterial.well,
+                          radius: BorderRadius.circular(r),
+                          shape: cut,
+                          color: s.fill,
+                          ring: s.side != null
+                              ? null
+                              : s.edge ?? frostedLitEdge(t, t.controlEdge),
+                          edge: s.side?.color,
+                          edges: s.side != null
+                              ? EdgeInsets.all(s.side!.width)
+                              : const EdgeInsets.all(FrostedStrokes.heavy),
+                          shadows: s.lift(const <BoxShadow>[]),
+                          padding:
+                              s.paddingIn(Directionality.of(context)) ??
+                              EdgeInsets.zero,
+                          child: Center(
+                            child: slot.character.isEmpty
+                                ? (lit
+                                      ? Container(
+                                          width: FrostedStrokes.heavy,
+                                          height: 24,
+                                          color: t.colorScheme.accent,
+                                        )
+                                      : null)
+                                : Text(
+                                    slot.obscured ? '•' : slot.character,
+                                    style: s.resolveTextStyle(
+                                      t.textTheme.amount.c(
+                                        t.colorScheme.textPrimary,
+                                      ),
                                     ),
                                   ),
-                                ),
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                  return FrostedDim(off: !slot.enabled, child: box);
-                },
+                    );
+                    return FrostedDim(off: !slot.enabled, child: box);
+                  },
+                ),
               ),
-            ),
-          ],
-        ),
-        // The help or what is wrong eases in under the boxes.
-        FrostedHintSlot(
-          gap: FrostedChromeMetrics.fieldLabelGap,
-          child: switch ((shownError, shownHelper)) {
-            (final error?, _) => FrostedFieldHint(
-              error,
-              error: true,
-              key: const ValueKey<bool>(true),
-            ),
-            (null, final helper?) => FrostedFieldHint(
-              helper,
-              key: const ValueKey<bool>(false),
-            ),
-            (null, null) => null,
-          },
-        ),
-      ],
+            ],
+          ),
+          // The help or what is wrong eases in under the boxes.
+          FrostedHintSlot(
+            gap: FrostedChromeMetrics.fieldLabelGap,
+            child: switch ((shownError, shownHelper)) {
+              (final error?, _) => FrostedFieldHint(
+                error,
+                error: true,
+                key: const ValueKey<bool>(true),
+              ),
+              (null, final helper?) => FrostedFieldHint(
+                helper,
+                key: const ValueKey<bool>(false),
+              ),
+              (null, null) => null,
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -930,6 +939,7 @@ class FrostedFormField extends StatelessWidget {
   static bool _isGroup(Widget w) => switch (w) {
     FrostedSegmentedButton() ||
     FrostedRadioGroup() ||
+    FrostedCheckboxGroup() ||
     FrostedChoices() ||
     FrostedToggleGroup() ||
     FrostedButtonGroup() ||
@@ -954,6 +964,7 @@ class FrostedFormField extends StatelessWidget {
     FrostedRating(:final semanticLabel) => semanticLabel,
     FrostedSegmentedButton(:final label) => label,
     FrostedRadioGroup(labelText: final label) => label,
+    FrostedCheckboxGroup(labelText: final label) => label,
     FrostedNumberField(labelText: final label) => label,
     FrostedChoices(:final semanticLabel) => semanticLabel,
     FrostedToggleGroup(:final semanticLabel) => semanticLabel,

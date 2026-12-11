@@ -68,6 +68,8 @@ Widget kitToggleCheckDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection('Check · required', children: const [_Agreement()]),
+    kitSection('Check · a group', children: const [_Alerts()]),
+    kitSection('Fieldset', children: const [_QuietHours()]),
   ],
 );
 
@@ -326,6 +328,72 @@ class _ChecklistState extends State<_Checklist> {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Alerts chosen as a set: one label, help and error for the group, and a
+/// parent that checks or clears them all.
+class _Alerts extends StatefulWidget {
+  const _Alerts();
+
+  @override
+  State<_Alerts> createState() => _AlertsState();
+}
+
+class _AlertsState extends State<_Alerts> {
+  Set<String> _alerts = const {'Orders'};
+
+  @override
+  Widget build(BuildContext context) => MinimalCheckboxGroup<String>(
+    labelText: 'Send me alerts about',
+    helperText: 'Choose at least one.',
+    errorText: _alerts.isEmpty ? 'Choose at least one alert.' : null,
+    options: const ['Orders', 'Messages', 'Offers'],
+    labelOf: (option) => option,
+    selectAllLabel: 'All alerts',
+    value: _alerts,
+    onChanged: (next) => setState(() => _alerts = next),
+  );
+}
+
+/// Two checks under one legend, with the group's help.
+class _QuietHours extends StatefulWidget {
+  const _QuietHours();
+
+  @override
+  State<_QuietHours> createState() => _QuietHoursState();
+}
+
+class _QuietHoursState extends State<_QuietHours> {
+  bool _nights = true;
+  bool _weekends = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    Widget line(String label, bool value, ValueChanged<bool> onChanged) => Row(
+      children: [
+        MinimalCheckbox(
+          value: value,
+          semanticLabel: label,
+          onChanged: onChanged,
+        ),
+        const SizedBox.square(dimension: MinimalSpacing.s12),
+        Expanded(child: Text(label, style: t.body)),
+      ],
+    );
+    return MinimalFieldset(
+      labelText: 'Quiet hours',
+      helperText: 'Reminders wait until the quiet hours end.',
+      children: [
+        line(
+          'Nights, 10 pm to 7 am',
+          _nights,
+          (v) => setState(() => _nights = v),
+        ),
+        line('Weekends', _weekends, (v) => setState(() => _weekends = v)),
       ],
     );
   }

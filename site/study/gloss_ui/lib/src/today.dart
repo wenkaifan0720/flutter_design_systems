@@ -648,9 +648,11 @@ extension _Today on _WorkspaceState {
             if (box.hasBoundedHeight)
               Expanded(child: chart)
             else
+              // The plot keeps 72 px for the days' capsules between the
+              // scale and the day names.
               SizedBox(
                 height:
-                    94 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1, 1.5),
+                    136 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1, 1.5),
                 child: chart,
               ),
           ],
@@ -781,8 +783,21 @@ class _JadeWeek extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     final colors = theme.colors, week = mondayOf(studyToday);
-    final maximum = daily.fold(480, (a, b) => a > b ? a : b);
-    final scale = ((maximum + 479) ~/ 480) * 480;
+    // The scale the week's own: whole steps over its longest day, not a
+    // fixed working day a light week sits low under.
+    final maximum = daily.fold(0, (a, b) => a > b ? a : b);
+    final scale = maximum <= 0
+        ? 60
+        : (RawLinearScale.nice(
+                    min: 0,
+                    max: maximum / 60,
+                    start: 0,
+                    end: 1,
+                    tickCount: 2,
+                    includeZero: true,
+                  ).max *
+                  60)
+              .round();
     return GlossSurface(
       key: const ValueKey('today-chart'),
       decoration: GlossSurfaceDecoration.well(
@@ -823,36 +838,10 @@ class _JadeWeek extends StatelessWidget {
                             spacing: 4,
                             children: [
                               Expanded(
-                                child: Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: FractionallySizedBox(
-                                    widthFactor: .55,
-                                    heightFactor: minutes == 0
-                                        ? null
-                                        : minutes / scale,
-                                    child: SizedBox(
-                                      key: ValueKey('today-day-slot-$i'),
-                                      height: minutes == 0
-                                          ? 2
-                                          : double.infinity,
-                                      child: minutes == 0
-                                          ? DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                color: colors.textSecondary
-                                                    .withValues(alpha: .65),
-                                                borderRadius:
-                                                    BorderRadius.circular(1),
-                                              ),
-                                            )
-                                          : DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                color: colors.jadeText,
-                                                borderRadius:
-                                                    BorderRadius.circular(2),
-                                              ),
-                                            ),
-                                    ),
-                                  ),
+                                child: _GelDay(
+                                  key: ValueKey('today-day-slot-$i'),
+                                  share: minutes / scale,
+                                  today: addDays(week, i) == studyToday,
                                 ),
                               ),
                               Text(
@@ -874,6 +863,72 @@ class _JadeWeek extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One day of the week: a well sunk the plot's height, its hours a jade gel
+/// capsule risen in it, round at both ends; today's ringed in jade's glow.
+/// A day with no hours keeps a 2 px stub on the well's floor.
+class _GelDay extends StatelessWidget {
+  const _GelDay({super.key, required this.share, required this.today});
+  final double share;
+  final bool today;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = GlossTheme.of(context).colors;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = (box.maxWidth * .55).clamp(0.0, 20.0);
+        final fill = share <= 0
+            ? 0.0
+            : (box.maxHeight * share < width ? width : box.maxHeight * share)
+                  .clamp(0.0, box.maxHeight)
+                  .toDouble();
+        return Center(
+          child: SizedBox(
+            width: width,
+            child: GlossSurface(
+              decoration: GlossSurfaceDecoration.well(
+                colors,
+                radius: width / 2,
+              ),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: share <= 0
+                    ? SizedBox(
+                        width: width,
+                        height: 2,
+                        child: ColoredBox(color: colors.textSecondary),
+                      )
+                    : DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(width / 2 + 2),
+                          border: today
+                              ? Border.all(
+                                  color: colors.jadeGlow,
+                                  width: 2,
+                                  strokeAlign: BorderSide.strokeAlignOutside,
+                                )
+                              : null,
+                        ),
+                        child: SizedBox(
+                          width: width,
+                          height: fill,
+                          child: GlossSurface(
+                            decoration: GlossSurfaceDecoration.gel(
+                              colors,
+                              radius: width / 2,
+                            ).copyWith(lift: 0),
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

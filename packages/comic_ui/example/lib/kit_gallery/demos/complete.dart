@@ -28,6 +28,9 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
         kitSpecimenSlider(),
         kitSpecimenDate(),
         kitSpecimenTime(),
+        kitSpecimenDateTime(),
+        kitSpecimenRuler(),
+        kitSpecimenDial(),
       ],
     ),
     kitSection(
@@ -50,6 +53,7 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
         kitSpecimenCard(),
         kitSpecimenGrouped(),
         kitSpecimenDisclosure(),
+        kitSpecimenAccordion(),
         kitSpecimenTable(),
       ],
     ),
@@ -106,6 +110,39 @@ Widget kitSpecimenTime() => kitState(
   const ComicTime(19, 30),
   (context, value, change) =>
       ComicTimePicker(value: value, minuteStep: 15, onChanged: change),
+);
+Widget kitSpecimenDateTime() => kitState<DateTime?>(
+  DateTime(kitToday.year, kitToday.month, kitToday.day, 19, 30),
+  (context, value, change) => ComicDateTimePicker(
+    labelText: kitSay(context, 'Signing starts'),
+    value: value,
+    firstDate: kitToday,
+    lastDate: DateTime(kitToday.year + 1, kitToday.month, kitToday.day),
+    currentDate: kitToday,
+    onChanged: change,
+  ),
+);
+Widget kitSpecimenRuler() => kitState(
+  48.0,
+  (context, value, change) => ComicRulerPicker(
+    value: value,
+    min: 8,
+    max: 120,
+    semanticLabel: kitSay(context, 'Pages'),
+    onChanged: change,
+  ),
+);
+Widget kitSpecimenDial() => kitState(
+  21.0,
+  (context, value, change) => ComicDialPicker(
+    value: value,
+    min: 10,
+    max: 30,
+    step: 0.5,
+    label: kitSay(context, 'Studio'),
+    format: (v, words) => '${words.formatDecimal(v)} °C',
+    onChanged: change,
+  ),
 );
 Widget kitSpecimenSideNav() => kitState(
   1,
@@ -164,6 +201,29 @@ Widget kitSpecimenDisclosure() => Builder(
     title: Text(kitSay(context, 'About this edition')),
     initiallyExpanded: true,
     child: Text(kitSay(context, 'An offset reprint of the original issue.')),
+  ),
+);
+Widget kitSpecimenAccordion() => Builder(
+  builder: (context) => ComicAccordion<String>(
+    multiple: false,
+    initiallyExpanded: const {'cast'},
+    children: [
+      ComicDisclosure(
+        value: 'cast',
+        title: Text(kitSay(context, 'The cast')),
+        child: Text(kitSay(context, 'Six heroes and a cat.')),
+      ),
+      ComicDisclosure(
+        value: 'run',
+        title: Text(kitSay(context, 'The run')),
+        child: Text(kitSay(context, 'Twelve issues, monthly.')),
+      ),
+      ComicDisclosure(
+        value: 'print',
+        title: Text(kitSay(context, 'The printing')),
+        child: Text(kitSay(context, 'Offset, in two inks.')),
+      ),
+    ],
   ),
 );
 Widget kitSpecimenTable() => Builder(

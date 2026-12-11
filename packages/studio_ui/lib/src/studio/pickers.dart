@@ -306,9 +306,11 @@ class _StudioCalendarState extends State<StudioCalendar> {
               ),
               Expanded(
                 child: Center(
+                  // At large text in a narrow month the year goes under
+                  // the month's name rather than off the head.
                   child: Text(
                     header.label,
-                    maxLines: 1,
+                    textAlign: TextAlign.center,
                     style: t.label.copyWith(
                       color: c.onDisplay,
                       fontWeight: FontWeight.w600,
@@ -734,6 +736,417 @@ Widget _panel(BuildContext context, RawPopoverInfo info, Widget child) =>
         ),
       ),
     );
+
+// The glass window a day and a time are typed in: the readout's glass,
+// lit amber at its edge while the keys are in it; the segment the keys are
+// on glows in the lit legend's light, as a readout's digit does. [trailing]
+// stands at its end (the calendar's key; the clock's glyph).
+({
+  RawDateFieldFrameBuilder frame,
+  RawDateLiteralBuilder literal,
+  RawDateSegmentBuilder segment,
+})
+_segmentWindow(
+  BuildContext context, {
+  required StudioStyle? style,
+  required bool enabled,
+  required bool error,
+  required Widget trailing,
+  bool beside = false,
+}) {
+  final theme = StudioTheme.of(context);
+  final c = theme.colors;
+  final figures = theme.textTheme.body.copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+  return (
+    frame: (context, states, segments) {
+      final faulty =
+          error ||
+          states.contains(WidgetState.error) ||
+          RawInputDecorator.isErrorOf(context);
+      final hovered = enabled && states.contains(WidgetState.hovered);
+      final focused = states.contains(WidgetState.focused);
+      final layered = RawStyleOf(
+        [style, theme.components.textField],
+        {...states, if (faulty) WidgetState.error},
+      );
+      final face = layered.on(
+        c.displayDecoration.copyWith(
+          radius: theme.radiusKey,
+          edge: faulty
+              ? c.danger
+              : c.indicator.withValues(
+                  alpha: focused
+                      ? 0
+                      : hovered
+                      ? 0.45
+                      : 0,
+                ),
+          fill: !enabled
+              ? Color.lerp(c.display, c.panelLow, 0.4)
+              : hovered
+              ? Color.lerp(c.display, c.indicator, 0.06)
+              : null,
+        ),
+      );
+      final glass = ConstrainedBox(
+        constraints: BoxConstraints(minHeight: theme.controlHeight),
+        // Focused, the window's edge lights amber: no ring round it.
+        child: StudioFocusLight(
+          edge: _ring(c, states),
+          radius: face.radius,
+          child: AnimatedStudioSurface(
+            style: layered,
+            states: states,
+            decoration: face,
+            motion: theme.motion.lamp,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: StudioSpacing.small,
+                end: StudioSpacing.tight,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: segments,
+                    ),
+                  ),
+                  if (!beside) ...[
+                    const SizedBox(width: StudioSpacing.tight),
+                    trailing,
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      if (!beside) return glass;
+      // A key of its own beside the glass, as a deck's keys sit by its
+      // readout.
+      return Row(
+        children: [
+          Expanded(child: glass),
+          const SizedBox(width: StudioSpacing.small),
+          trailing,
+        ],
+      );
+    },
+    literal: (context, literal) =>
+        Text(literal, style: figures.copyWith(color: c.onDisplayMuted)),
+    segment: (context, segment) {
+      final on = enabled && segment.states.contains(WidgetState.focused);
+      final touch = RawTapTargets.of(context).touch;
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: touch.width * 0.75,
+          minHeight: theme.controlHeight,
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Text(
+              segment.text,
+              style: figures.copyWith(
+                color: !enabled || segment.isPlaceholder
+                    ? c.onDisplayMuted
+                    : on
+                    ? c.litLegend
+                    : c.onDisplay,
+                shadows: _glow(c.litLegend, on),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A day and a time typed in one glass window, a calendar key at its end:
+/// the date's figures, then the time's; the figure the keys are on glows
+/// as a readout's digit. The key opens the calendar and the time under it;
+/// OK sets both at once, Cancel or Escape leaves the value as it was.
+///
+/// [onChanged] gets the moment once every figure is set, and null when one
+/// is cleared. [initialTime] is the time the calendar offers before one is
+/// set (null makes it typed). A null [onChanged] disables it.
+///
+/// ```dart
+/// StudioDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ```
+class StudioDateTimePicker extends StatelessWidget {
+  /// A date-time field at [value].
+  const StudioDateTimePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.initialTime = const RawTimeOfDay(hour: 9, minute: 0),
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.currentDate,
+    this.selectableDayPredicate,
+    this.alwaysUse24HourFormat,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The moment; null while a part is empty.
+  final DateTime? value;
+
+  /// Called with the moment typed or chosen; null disables it.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The first day it offers.
+  final DateTime firstDate;
+
+  /// The last day it offers.
+  final DateTime lastDate;
+
+  /// The time the calendar offers while [value] is null; null leaves it to
+  /// be typed.
+  final RawTimeOfDay? initialTime;
+
+  /// The label stamped over it.
+  final String? labelText;
+
+  /// Help under it.
+  final String? helperText;
+
+  /// What is wrong, under it.
+  final String? errorText;
+
+  /// What a screen reader calls it when there is no [labelText].
+  final String? semanticLabel;
+
+  /// Today; null: the clock's.
+  final DateTime? currentDate;
+
+  /// Whether a day may be chosen; null: all between the bounds.
+  final bool Function(DateTime day)? selectableDayPredicate;
+
+  /// Whether the clock runs to 24; null follows the platform.
+  final bool? alwaysUse24HourFormat;
+
+  /// {@macro design.autofocus}
+  final bool autofocus;
+
+  /// Its style, over [StudioComponentThemes.textField].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final StudioStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final c = StudioTheme.of(context).colors;
+    final enabled = onChanged != null;
+    final name = labelText ?? semanticLabel;
+    Widget field(RawOverlayAnchor? anchor) {
+      final window = _segmentWindow(
+        context,
+        style: style,
+        enabled: enabled,
+        error: errorText != null,
+        beside: true,
+        trailing: StudioIconButton(
+          icon: const StudioGlyph(RawGlyph.calendar),
+          tooltip: words.datePickerHelpText,
+          selected: anchor?.isOpen,
+          onPressed: anchor?.toggle,
+        ),
+      );
+      return RawDateTimeField(
+        value: value,
+        onChanged: onChanged,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        semanticLabel: name,
+        autofocus: autofocus,
+        frameBuilder: window.frame,
+        literalBuilder: window.literal,
+        segmentBuilder: window.segment,
+        // The time's line under the day's, where both do not fit.
+        runSpacing: StudioSpacing.tight,
+        separatorBuilder: (context) =>
+            const SizedBox(width: StudioSpacing.small),
+      );
+    }
+
+    return _labelled(
+      !enabled
+          ? field(null)
+          : RawPopover(
+              motion: RawMotion.spring(
+                dampingRatio: StudioTheme.of(context)
+                    .motion
+                    .overlay
+                    .dampingRatio,
+                stiffness: StudioTheme.of(context).motion.overlay.stiffness,
+              ),
+              semanticLabel: words.datePickerHelpText,
+              placement: _calendarPlacement(context),
+              anchorBuilder: (context, anchor) => field(anchor),
+              overlayBuilder: (context, info) => _panel(
+                context,
+                info,
+                RawDateTimePicker(
+                  initialValue: value,
+                  initialTime: initialTime,
+                  firstDate: firstDate,
+                  lastDate: lastDate,
+                  currentDate: currentDate,
+                  selectable: selectableDayPredicate,
+                  onCancel: info.close,
+                  onCommit: (when) {
+                    info.close();
+                    onChanged?.call(when);
+                  },
+                  builder: (context, picker) {
+                    final time = _segmentWindow(
+                      context,
+                      style: style,
+                      enabled: true,
+                      error: false,
+                      trailing: IconTheme.merge(
+                        data: IconThemeData(
+                          size: StudioIconSizes.medium,
+                          color: c.onDisplayMuted,
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            end: StudioSpacing.small,
+                          ),
+                          child: StudioGlyph(RawGlyph.clock),
+                        ),
+                      ),
+                    );
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        StudioCalendar(
+                          firstDate: firstDate,
+                          lastDate: lastDate,
+                          selectedDate: picker.calendar.selectedDate,
+                          currentDate: currentDate,
+                          selectableDayPredicate: selectableDayPredicate,
+                          autofocus: true,
+                          onDateChanged: picker.calendar.select,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            StudioSpacing.small,
+                            0,
+                            StudioSpacing.small,
+                            StudioSpacing.small,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              RawTimeField(
+                                value: picker.time,
+                                onChanged: picker.onTimeChanged,
+                                onEditingComplete: picker.commit,
+                                alwaysUse24HourFormat: alwaysUse24HourFormat,
+                                semanticLabel: words.timePickerInputHelpText,
+                                frameBuilder: time.frame,
+                                literalBuilder: time.literal,
+                                segmentBuilder: time.segment,
+                              ),
+                              const SizedBox(height: StudioSpacing.medium),
+                              Wrap(
+                                alignment: WrapAlignment.end,
+                                spacing: StudioSpacing.small,
+                                runSpacing: StudioSpacing.small,
+                                children: [
+                                  StudioButton(
+                                    Text(words.cancelButtonLabel),
+                                    onPressed: picker.cancel,
+                                  ),
+                                  StudioButton.lit(
+                                    Text(words.okButtonLabel),
+                                    onPressed: picker.commit,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+      label: labelText,
+      helper: helperText,
+      error: errorText,
+      enabled: enabled,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>>.has('onChanged', onChanged),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: const RawTimeOfDay(hour: 9, minute: 0),
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(DateTime)>.has(
+          'selectableDayPredicate',
+          selectableDayPredicate,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24-hour',
+          ifFalse: '12-hour',
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<StudioStyle>('style', style, defaultValue: null),
+      );
+  }
+}
 
 /// A date field: a glass window showing the chosen day (or [hintText]) with a
 /// calendar glyph at its end; a press opens a [StudioCalendar] under it,

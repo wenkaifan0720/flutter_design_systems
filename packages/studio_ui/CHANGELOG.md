@@ -1,3 +1,75 @@
+## 5.2.0
+
+- New `StudioAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
+  Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
+  `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.
+- `StudioDisclosure` takes `value` (which section of an accordion it is) and `headingLevel`, and a screen reader hears
+  its open content as a region named by its heading. It is built on ui_core's `RawDisclosure`.
+- New `StudioFieldset` and `StudioCheckboxGroup<T>`: controls that answer one question share one legend, one note and
+  one error, and a screen reader hears the legend as the group's name and the group invalid while it has an error.
+  With `selectAllLabel`, a checkbox group's parent box checks or clears them all and shows mixed while some are
+  checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
+- New `StudioToolbar`: the controls that act on one thing on one line, one Tab stop. Left and Right (mirrored right to
+  left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
+  keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
+  `RawToolbar`.
+- `StudioCheckbox`, `StudioCheckRow` and `StudioKeyRow` take `mixed`: the key latched in with a lit dash, heard as
+  mixed.
+- A `StudioDisclosure` keeps what is inside it (a field's text, a scroll position) while it is shut.
+- A `StudioDisclosure` head's recess and edge light stand 12 past the title and the wedge on each side, as far as above
+  and below them, reaching 4 past the column's edges; the title stays 8 in, as the body is.
+- New `StudioStat`: a dashboard figure. Its label, the figure (`valueParts` sets units apart), the change
+  (`delta`, `deltaUp`, and `deltaGood` where lower is better) and what it is measured against (`detail`), a
+  sparkline of `history` and a `footnote`. A screen reader hears one node: the label as its name, and the figure, the
+  change in words, the comparison and the footnote as its value. Built on ui_core's `RawStat`.
+- `StudioStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
+  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line.
+- New `StudioMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
+  the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
+  sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
+  not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
+  `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
+- New `StudioGauge`: a reading in a VU meter's window: lamp segments lit up to the reading and a needle from the
+  pivot; the lamps glow by night. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do, and
+  `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the scale). A
+  screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
+- New `StudioHeatmap`: a grid of values as square lamps on the readout glass, lit by value in four steps; the picked
+  cell in the focus's amber edge light. A mouse shows the cell under it, a tap holds one, a finger scrubs along a row;
+  it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with Control or Command, the
+  grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the data, or the picked cell,
+  and Show data table when `onShowTable` is given; `highlight` marks the app's own cell. Built on ui_core's
+  `RawHeatmap`.
+- New `StudioScatterChart`: points against two scales as lamp dots on the readout glass (round, a ring, square); the
+  picked one larger and ringed. Each series has its own mark as well as its own ink. A mouse shows the nearest point,
+  a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a series' points and Up and Down
+  move between series. A screen reader hears `semanticLabel` and a sentence about the data, or the picked point, and
+  Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
+  a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
+  `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
+- Needs ui_core ^3.5.0.
+- New `StudioRulerPicker`: a value picked on a ruler read off the glass, the graticule's ticks, the value lit over the
+  scale and a lamp segment over the middle. A drag moves the scale and a fling coasts onto a step. It is one Tab stop:
+  the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go to the ends,
+  and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- `StudioKnob` is built on ui_core's `RawDialPicker`: a press or a drag points it at the pointer (a drag up or right
+  turned it), clockwise in either reading direction as on the hardware; Page Up, Page Down, Home and End move it too.
+  Its API is unchanged.
+- New `StudioDateTimePicker`: a day and a time typed in one glass window, the figure the keys are on glowing as a
+  readout's digit; a calendar key at its end opens the month and the time under it. Each figure is a stop the arrows
+  step and digits type; OK sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on
+  ui_core's `RawDateTimeField` and `RawDateTimePicker`. Where the day and the time do not fit on one line (large text,
+  a narrow phone), the time goes under the day, and a day wider than the field breaks after a separator.
+- New `StudioTour` and `StudioTourStep`: a short look round a screen, one part at a time. The page dims but for the
+  part a step points at (`target`), and a card beside it says what it does, with Back, Next (Done on the last step)
+  and Skip; it goes above a part at the foot of the screen. The card is a brushed panel lifted off the chassis, Next
+  the lit key. Next takes the focus, Tab stays in the card, Escape skips, and the focus goes back where it was when
+  the tour ends; a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3") and
+  nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is
+  exported with the parts.
+- `StudioCalendar`'s month head takes a second line for the year at large text in a narrow month rather than cutting
+  it off.
+
 ## 5.1.0
 
 - By night a field's well, a checkbox and a sheet's handle stand 3:1 off the dark panel round them, as by day: a

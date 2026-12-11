@@ -1,0 +1,11 @@
+{
+  "widget": "ComicGauge",
+  "parameters": {
+    "value": "The reading, held between min and max: 72.",
+    "min, max": "The scale's ends: 0 and 100 GB. They are written under the arc's ends.",
+    "low, high, optimum": "An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the fill is the bar's, in its halftone dots; with them the status tones, flat: success in the good zone, warning a step from it, danger two steps from it.",
+    "label": "What it reads, under the reading: Storage. A screen reader hears it as the name.",
+    "valueFormat": "How the reading and the scale's ends are written: suffix ' GB'.",
+    "size": "The gauge's width. A band round at both ends, inked as Comic's bars: the track the bar's, the part up to the reading in the bar's fill and dots, an ink line where the fill ends, the whole band outlined in ink."
+  }
+}

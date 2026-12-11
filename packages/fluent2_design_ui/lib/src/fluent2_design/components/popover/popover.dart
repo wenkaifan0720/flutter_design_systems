@@ -531,12 +531,15 @@ class _Beside extends SingleChildLayoutDelegate {
 class _TeachButton extends StatelessWidget {
   const _TeachButton(
     this.label, {
+    super.key,
     required this.onTap,
     required this.primary,
     required this.brand,
+    this.autofocus = false,
   });
 
   final Widget label;
+  final bool autofocus;
   final VoidCallback? onTap;
   final bool primary;
   final bool brand;
@@ -550,6 +553,7 @@ class _TeachButton extends StatelessWidget {
       minSize: Fluent2Layout.minTapTargetOf(context),
       child: Fluent2Pressable(
         onPressed: onTap,
+        autofocus: autofocus,
         semanticLabel: fluent2PlainText(label),
         builder: (context, states) {
           final press = states.press;
@@ -652,7 +656,9 @@ class Fluent2TeachingPopover extends StatelessWidget {
     this.dismissLabel,
     this.style,
     super.key,
-  }) : _placement = null;
+  }) : _placement = null,
+       _media = null,
+       _tour = false;
 
   const Fluent2TeachingPopover._placed({
     required this.title,
@@ -668,6 +674,29 @@ class Fluent2TeachingPopover extends StatelessWidget {
     required this.dismissLabel,
     required Fluent2ArrowPlacement this._placement,
   }) : style = null,
+       arrowAt = null,
+       arrowUp = true,
+       _media = null,
+       _tour = false;
+
+  // A tour's step (Fluent2Tour): drawn in place on the brand fill with no
+  // arrow, [media] over the title, the primary act taking the first focus.
+  const Fluent2TeachingPopover._tour({
+    required this.title,
+    required this.body,
+    required this.primaryLabel,
+    required this.onPrimaryPressed,
+    required this.secondaryLabel,
+    required this.onSecondaryPressed,
+    required this.onDismiss,
+    required this.step,
+    required this.steps,
+    required this.dismissLabel,
+    required this._media,
+  }) : _tour = true,
+       _placement = null,
+       style = null,
+       appearance = Fluent2FlyoutAppearance.brand,
        arrowAt = null,
        arrowUp = true;
 
@@ -711,6 +740,12 @@ class Fluent2TeachingPopover extends StatelessWidget {
   /// The dismiss's name; null is "Dismiss" in the app's language.
   final String? dismissLabel;
   final Fluent2ArrowPlacement? _placement;
+
+  // A tour step's picture over the title.
+  final Widget? _media;
+
+  // A tour's step: its primary act takes the first focus.
+  final bool _tour;
 
   /// Opens a teaching popover anchored to the control [context] belongs
   /// to (a [Builder] round it), its arrow at it. An act or the dismiss
@@ -803,6 +838,13 @@ class Fluent2TeachingPopover extends StatelessWidget {
         ? RawWidgetsLocalizations.of(context).positionLabel(step!, steps!)
         : null;
     final win = fluent2OnWindows(t);
+    // A tour step's picture, 12 over the title.
+    final media = _media == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.only(bottom: t.spacing.m),
+            child: _media,
+          );
     final Widget content = win
         // WinUI's TeachingTip: the title semibold with the subtitle under
         // it (`TitleTextBlock`, `SubtitleTextBlock`), then the action and
@@ -815,6 +857,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ?media,
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -850,6 +893,8 @@ class Fluent2TeachingPopover extends StatelessWidget {
                   Expanded(
                     child: _TeachButton(
                       primaryLabel ?? Text(words.gotIt),
+                      key: const ValueKey('primary'),
+                      autofocus: _tour,
                       onTap: onPrimaryPressed,
                       primary: true,
                       brand: brand,
@@ -862,6 +907,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
                     Expanded(
                       child: _TeachButton(
                         secondaryLabel!,
+                        key: const ValueKey('secondary'),
                         onTap: onSecondaryPressed,
                         primary: false,
                         brand: brand,
@@ -876,6 +922,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              ?media,
               Padding(
                 padding: EdgeInsets.only(bottom: t.spacing.s),
                 child: Row(
@@ -920,12 +967,15 @@ class Fluent2TeachingPopover extends StatelessWidget {
                         if (secondaryLabel != null)
                           _TeachButton(
                             secondaryLabel!,
+                            key: const ValueKey('secondary'),
                             onTap: onSecondaryPressed,
                             primary: false,
                             brand: brand,
                           ),
                         _TeachButton(
                           primaryLabel ?? Text(words.gotIt),
+                          key: const ValueKey('primary'),
+                          autofocus: _tour,
                           onTap: onPrimaryPressed,
                           primary: true,
                           brand: brand,
@@ -1049,4 +1099,188 @@ class _TeachRoute extends _PopoverRoute<bool> {
 
   @override
   bool get barrierDismissible => false;
+}
+
+// ---------------------------------------------------------------------------
+// Tour
+// ---------------------------------------------------------------------------
+
+/// One step of a [Fluent2Tour]: the part it points at and what its card says.
+@immutable
+class Fluent2TourStep {
+  /// A step pointing at [target]; with none its card stands in the middle of
+  /// the screen (a welcome, a last word).
+  const Fluent2TourStep({
+    this.target,
+    required this.title,
+    required this.body,
+    this.media,
+    this.side = RawPopoverSide.below,
+    this.targetInteractive = false,
+  });
+
+  /// The key of the part the step points at; null: no part.
+  final GlobalKey? target;
+
+  /// What the step is about: its card's title, and the name a screen reader
+  /// hears with the step's place ("Search, Step 1 of 3").
+  final String title;
+
+  /// What the card says.
+  final String body;
+
+  /// A picture over the title; null: none.
+  final Widget? media;
+
+  /// The side of the target the card stands on; it flips to the other side
+  /// when that one lacks room.
+  final RawPopoverSide side;
+
+  /// Whether the target takes pointers through the spotlight.
+  final bool targetInteractive;
+}
+
+/// A tour: walks a person through a screen a step at a time, each part it points at lit in a hole in the
+/// dim, and Fluent's teaching popover beside it on the brand fill, with no
+/// arrow (the spotlight points): the step's title with the dismiss (Skip) at
+/// its end, its words, the step's place ("1 of 3") at the start and Back
+/// and Next or Done at the end.
+///
+/// [step] is the step shown, null for none: the page holds it, as a tab
+/// bar's index. Next moves on and finishes on the last step ([onFinish]),
+/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
+/// calls [onStepChanged] with the step to show, null when it ends. The
+/// target is scrolled into view and followed through scrolls and resizes;
+/// the card stands beside it on [Fluent2TourStep.side], flipping when that
+/// side lacks room, mirrored right to left. Focus moves into the card on
+/// Next, Tab stays inside it, and returns to where it was when the tour
+/// ends; each step is announced with its title and its place, and the
+/// screen behind is hidden from a screen reader.
+///
+/// ```dart
+/// Fluent2Tour(steps: [Fluent2TourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
+/// ```
+class Fluent2Tour extends StatelessWidget {
+  /// A tour of [child] through [steps], at [step].
+  const Fluent2Tour({
+    super.key,
+    required this.steps,
+    required this.step,
+    required this.onStepChanged,
+    required this.child,
+    this.onFinish,
+    this.onSkip,
+  });
+
+  /// The steps, in order.
+  final List<Fluent2TourStep> steps;
+
+  /// The step shown; null: no tour.
+  final int? step;
+
+  /// Called with the step to show next; null when the tour ends.
+  final ValueChanged<int?> onStepChanged;
+
+  /// Called when Done ends the tour on its last step.
+  final VoidCallback? onFinish;
+
+  /// Called when Skip or Escape ends the tour early.
+  final VoidCallback? onSkip;
+
+  /// The screen the tour walks.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    return RawTour(
+      steps: [
+        for (final s in steps)
+          RawTourStep(
+            target: s.target,
+            semanticLabel: s.title,
+            placement: RawPopoverPlacement(
+              side: s.side,
+              gap: Fluent2Spacing.s,
+              margin: Fluent2Spacing.s,
+            ),
+            padding: const EdgeInsets.all(Fluent2Spacing.xs),
+            radius: t.radiusMedium,
+            targetInteractive: s.targetInteractive,
+          ),
+      ],
+      step: step,
+      onStepChanged: onStepChanged,
+      onFinish: onFinish,
+      onSkip: onSkip,
+      barrierBuilder: (context, hole, radius) => RawTourBarrier(
+        hole: hole,
+        radius: radius,
+        // The smoke behind a dialog.
+        color: fluent2OnWindows(t)
+            ? Fluent2WinColors.of(t).smokeFillColorDefault
+            : t.overlay,
+      ),
+      cardBuilder: (context, tour) =>
+          _TourCard(step: steps[tour.step], tour: tour),
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<Fluent2TourStep>('steps', steps))
+      ..add(IntProperty('step', step, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onStepChanged',
+          onStepChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onFinish', onFinish))
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onSkip', onSkip));
+  }
+}
+
+// A tour's card: Fluent's teaching popover at its least width.
+const double _tourWidth = 320;
+
+// A step's card: Fluent's teaching popover drawn in place on the brand
+// fill, as wide as its least, with no arrow (the spotlight points).
+class _TourCard extends StatelessWidget {
+  const _TourCard({required this.step, required this.tour});
+
+  final Fluent2TourStep step;
+  final RawTourDetails tour;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    return LayoutBuilder(
+      builder: (context, box) => SizedBox(
+        width: math.min(_tourWidth, box.maxWidth),
+        child: Fluent2TeachingPopover._tour(
+          media: step.media,
+          title: Text(step.title),
+          body: Text(step.body),
+          primaryLabel: Text(
+            tour.isLast ? words.doneButtonLabel : words.tourNextButtonLabel,
+          ),
+          onPrimaryPressed: tour.next,
+          secondaryLabel: tour.back == null
+              ? null
+              : Text(words.backButtonTooltip),
+          onSecondaryPressed: tour.back,
+          // Skip is the dismiss at the title's end, on every step but the
+          // last, which Done ends.
+          onDismiss: tour.isLast ? null : tour.skip,
+          dismissLabel: words.tourSkipButtonLabel,
+          step: tour.step + 1,
+          steps: tour.count,
+        ),
+      ),
+    );
+  }
 }

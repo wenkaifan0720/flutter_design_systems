@@ -166,8 +166,14 @@ void main() {
                   f.isToggled != Tristate.none ||
                   f.isSelected != Tristate.none ||
                   f.isExpanded != Tristate.none;
+              // A context menu's region (a message): its long press opens the menu its "Show menu" action names; it is
+              // no control of its own.
+              final menu =
+                  !d.hasAction(SemanticsAction.tap) &&
+                  d.hasAction(SemanticsAction.longPress) &&
+                  (d.customSemanticsActionIds?.isNotEmpty ?? false);
               expect(
-                role,
+                role || menu,
                 isTrue,
                 reason: '$label: ${describe(d)} acts with no role',
               );
