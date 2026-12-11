@@ -41,6 +41,17 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `KeycapRulerPicker`: a value picked on a ruler in the chart's well, ticks in the legend ink, the value over the
+  scale and a slim key in the accent's cap over the middle. A drag moves the scale and a fling coasts onto a step. It is
+  one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go
+  to the ends, and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `KeycapDialPicker`: a value picked round a ring of small keys, as `KeycapGauge` reads one, the keys lit in the
+  accent's cap up to the value and a round key at the value. A press or a drag points it at the pointer; the arrows,
+  Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's `RawDialPicker`.
+- New `KeycapDateTimePicker`: a day and a time typed in one well, a small calendar key at its end that lays the month
+  and the time over the keyboard (in a sheet on a phone). Each figure is a stop the arrows step and digits type; OK sets
+  the day and the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and
+  `RawDateTimePicker`.
 
 ## 5.1.0
 

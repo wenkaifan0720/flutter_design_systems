@@ -44,6 +44,17 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `MinimalRulerPicker`: a value picked on a ruler, hairline ticks, the value over the scale and a 2 px line in the
+  foreground over the middle. A drag moves the scale and a fling coasts onto a step. It is one Tab stop: the arrows step
+  it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go to the ends, and a screen
+  reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `MinimalDialPicker`: a value picked round the gauge's hairline arc, as `MinimalGauge` reads one, the arc heavier
+  up to the value and a slider's thumb at the value. A press or a drag points it at the pointer; the arrows, Page Up,
+  Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's `RawDialPicker`.
+- New `MinimalDateTimePicker`: a day and a time typed in one box, as a text field stands beside it; its calendar button
+  opens the month and the time in a popover (in a sheet on a phone's width). Each figure is a stop the arrows step and
+  digits type; OK sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's
+  `RawDateTimeField` and `RawDateTimePicker`.
 
 ## 5.1.0
 

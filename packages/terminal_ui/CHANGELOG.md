@@ -42,6 +42,19 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `TermRulerPicker`: a value picked on a ruler set on the grid, a 1 px rule a cell, a whole line tall where a number
+  stands, the value over the scale and the block cursor over the middle. A drag moves the scale and a fling coasts onto
+  a step. It is one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps,
+  Home and End go to the ends, and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `TermDialPicker`: a value picked on a ring of braille dots drawn in the screen's cells, dim on the track and lit
+  up to the value, the picked cell in inverse video and the reading in brackets in the middle, in inverse video while
+  the keyboard's focus is on it. It grows with the text, as the cells do. A press or a drag points it at the pointer;
+  the arrows, Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's
+  `RawDialPicker`.
+- New `TermDateTimePicker`: a day and a time typed as a terminal takes them (`2026-12-14 09:30` in the reader's order),
+  the figure the keys are on in the cursor's block; a `[▾]` at the line's end opens the month as `cal` prints it and the
+  time under the field. Each figure is a stop the arrows step and digits type; OK sets the day and the time at once,
+  Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`.
 
 ## 5.1.0
 

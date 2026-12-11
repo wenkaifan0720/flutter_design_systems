@@ -662,11 +662,12 @@ class _FaderPainter extends CustomPainter {
       !listEquals(old.shadows, shadows);
 }
 
-/// A rotary slider, a dial.
 /// A knob: a knurled rotary with a lit pointer, ticks round it on the metal.
-/// Drag up or right to turn it up; the arrows step it. With [divisions] it
-/// clicks into detents and settles into the nearest with a small give, as a
-/// stepped knob does.
+/// A press or a drag points it at the pointer, clockwise in either reading
+/// direction as on the hardware; the arrows step it, Page Up and Page Down a
+/// tenth, Home and End to its ends, and a screen reader hears a slider. With
+/// [divisions] it clicks into detents and settles into the nearest with a
+/// small give, as a stepped knob does.
 ///
 /// [value] stands between 0 and 1 over its 270° sweep. A null [onChanged]
 /// disables it.

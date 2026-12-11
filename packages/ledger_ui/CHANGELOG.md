@@ -44,6 +44,20 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `LedgerRulerPicker`: a value picked on a ruler, ruled ticks, the value over the scale in the ledger's figures and
+  a double rule in the accent over the middle, as under a total. A drag moves the scale and a fling coasts onto a step.
+  It is one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and
+  End go to the ends, and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `LedgerDialPicker`: a value picked on a printed instrument dial, a fine-ruled scale round two thirds of a turn
+  with its figures inside the rules, a band hatched from the least value to the picked one and a hairline needle; the
+  value stands in the scale's open foot, a double rule under it while the keyboard's focus is on it. It grows with the
+  text. A press or a drag points it at the pointer; the arrows, Page Up, Page Down, Home and End step it, and a screen
+  reader hears a slider. Built on ui_core's `RawDialPicker`.
+- New `LedgerDateTimePicker`: a day and a time written on one ruled line, the figure the keys are on struck on the text
+  colour, the rule doubling while the keys are in it; the calendar act at the line's end raises the month and the time
+  in a sheet, where Done sets both. Each figure is a stop the arrows step and digits type; Done sets the day and the
+  time at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and
+  `RawDateTimePicker`.
 
 ## 5.1.0
 

@@ -40,6 +40,18 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `ExpressiveRulerPicker`: a value picked on a ruler, rounded stops, the value over the scale in the emphasized
+  headline and the slider's handle in the primary over the middle. A drag moves the scale and a fling coasts onto a
+  step. It is one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home
+  and End go to the ends, and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `ExpressiveDialPicker`: a value picked round the gauge's track, as `ExpressiveGauge` reads one, the track in the
+  primary up to the value and the slider's handle across it at the value, narrower while held. A press or a drag points
+  it at the pointer; the arrows, Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on
+  ui_core's `RawDialPicker`.
+- New `ExpressiveDateTimePicker`: a day and a time typed in one outlined field (M3's date input and time input in one
+  frame), the figure the keys are on in `primaryContainer`; the calendar button docks the month and the time under the
+  field. Each figure is a stop the arrows step and digits type; OK sets the day and the time at once, Cancel or Escape
+  leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`.
 
 ## 5.1.0
 

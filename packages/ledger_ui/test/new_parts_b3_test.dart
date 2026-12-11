@@ -130,6 +130,120 @@ void main() {
     });
   });
 
+  group('dial picker', () {
+    Widget dial(double value, ValueChanged<double>? on) => LedgerDialPicker(
+      value: value,
+      onChanged: on,
+      min: 10,
+      max: 30,
+      step: 0.5,
+      label: 'Thermostat',
+    );
+
+    testWidgets('keys turn it, the same way in both directions', (
+      tester,
+    ) async {
+      for (final direction in TextDirection.values) {
+        var value = 21.0;
+        await tester.pumpWidget(
+          host(
+            StatefulBuilder(
+              builder: (context, set) =>
+                  dial(value, (next) => set(() => value = next)),
+            ),
+            direction: direction,
+          ),
+        );
+        await _key(tester, LogicalKeyboardKey.tab);
+        await _key(tester, LogicalKeyboardKey.arrowUp);
+        expect(value, 21.5);
+        await _key(tester, LogicalKeyboardKey.arrowDown);
+        await _key(tester, LogicalKeyboardKey.arrowDown);
+        expect(value, 20.5);
+        await _key(tester, LogicalKeyboardKey.end);
+        expect(value, 30);
+        await _key(tester, LogicalKeyboardKey.home);
+        expect(value, 10);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a press at the top of the scale points at its middle', (
+      tester,
+    ) async {
+      for (final direction in TextDirection.values) {
+        var value = 12.0;
+        await tester.pumpWidget(
+          host(
+            Center(
+              child: StatefulBuilder(
+                builder: (context, set) =>
+                    dial(value, (next) => set(() => value = next)),
+              ),
+            ),
+            direction: direction,
+          ),
+        );
+        final box = tester.getRect(find.byType(LedgerDialPicker));
+        await tester.tapAt(Offset(box.center.dx, box.top + 12));
+        await tester.pumpAndSettle();
+        expect(value, 20);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a screen reader hears a slider; off, it takes no step', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(host(dial(21, (_) {})));
+      var data = _data(tester, 'Thermostat');
+      expect(data.flagsCollection.isSlider, isTrue);
+      expect(data.value, contains('21'));
+      expect(data.hasAction(SemanticsAction.increase), isTrue);
+      await tester.pumpWidget(host(dial(21, null)));
+      data = _data(tester, 'Thermostat');
+      expect(data.hasAction(SemanticsAction.increase), isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('it grows with the text and fits a narrow box', (tester) async {
+      await tester.pumpWidget(host(Center(child: dial(21, (_) {}))));
+      expect(
+        tester.getSize(find.byType(LedgerDialPicker)),
+        const Size(180, 180),
+      );
+      await tester.pumpWidget(host(Center(child: dial(21, (_) {})), scale: 2));
+      expect(
+        tester.getSize(find.byType(LedgerDialPicker)),
+        const Size(360, 360),
+      );
+      await tester.pumpWidget(
+        host(Center(child: dial(21, (_) {})), scale: 2, width: 300),
+      );
+      expect(
+        tester.getSize(find.byType(LedgerDialPicker)),
+        const Size(300, 300),
+      );
+    });
+
+    testWidgets('200% text, day and night, right to left', (tester) async {
+      for (final brightness in Brightness.values) {
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            host(
+              dial(21, (_) {}),
+              brightness: brightness,
+              direction: direction,
+              scale: 2,
+            ),
+          );
+          expect(tester.takeException(), isNull);
+        }
+      }
+    });
+  });
+
   group('date-time picker', () {
     testWidgets('a key on a figure sends one moment', (tester) async {
       final sent = <DateTime?>[];

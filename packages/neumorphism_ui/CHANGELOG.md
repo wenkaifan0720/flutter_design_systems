@@ -43,6 +43,18 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `NeumorphicRulerPicker`: a value picked on a ruler in a sunk well, creased ticks, the value over the scale and a
+  raised pill in the pigment over the middle. A drag moves the scale and a fling coasts onto a step. It is one Tab stop:
+  the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go to the ends,
+  and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- `NeumorphicKnob` turns: given `onChanged`, a press or a drag points it at the pointer, the arrows step it (Page Up and
+  Page Down a tenth, Home and End the ends), focus lifts its cap and a screen reader hears a slider. New `divisions`,
+  `semanticLabel`, `semanticFormatter`, `onChangeStart`, `onChangeEnd`, `focusNode` and `autofocus`. Built on ui_core's
+  `RawDialPicker`.
+- New `NeumorphicDateTimePicker`: a day and a time typed in a field's groove, the figure the keys are on lifted in the
+  quiet tint; the calendar key at the groove's end raises the month and the time in a sheet, where the filled OK sets
+  both. Each figure is a stop the arrows step and digits type; OK sets the day and the time at once, Cancel or Escape
+  leaves the value as it was. Built on ui_core's `RawDateTimeField` and `RawDateTimePicker`.
 
 ## 5.1.0
 

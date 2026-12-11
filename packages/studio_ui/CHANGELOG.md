@@ -45,6 +45,17 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `StudioRulerPicker`: a value picked on a ruler read off the glass, the graticule's ticks, the value lit over the
+  scale and a lamp segment over the middle. A drag moves the scale and a fling coasts onto a step. It is one Tab stop:
+  the arrows step it (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go to the ends,
+  and a screen reader hears a slider. Built on ui_core's `RawRulerPicker`.
+- `StudioKnob` is built on ui_core's `RawDialPicker`: a press or a drag points it at the pointer (a drag up or right
+  turned it), clockwise in either reading direction as on the hardware; Page Up, Page Down, Home and End move it too.
+  Its API is unchanged.
+- New `StudioDateTimePicker`: a day and a time typed in one glass window, the figure the keys are on glowing as a
+  readout's digit; a calendar key at its end opens the month and the time under it. Each figure is a stop the arrows
+  step and digits type; OK sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on
+  ui_core's `RawDateTimeField` and `RawDateTimePicker`.
 
 ## 5.1.0
 

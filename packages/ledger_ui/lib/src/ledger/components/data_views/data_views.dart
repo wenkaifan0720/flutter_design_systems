@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/engraving.dart';
+import '../../parts/hatch.dart' show ledgerHatch;
 import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart'

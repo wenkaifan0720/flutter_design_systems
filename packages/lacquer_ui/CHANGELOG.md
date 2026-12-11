@@ -44,6 +44,18 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `LacquerRulerPicker`: a value picked on a ruler, gilt ticks where a number stands and inlaid hairlines between,
+  the value over the scale and a slim lacquer bar edged in gilt over the middle. A drag moves the scale and a fling
+  coasts onto a step. It is one Tab stop: the arrows step it (mirrored right to left), Page Up and Page Down
+  `majorEvery` steps, Home and End go to the ends, and a screen reader hears a slider. Built on ui_core's
+  `RawRulerPicker`.
+- New `LacquerDialPicker`: a value picked round the gauge's gilt-edged band, as `LacquerGauge` reads one, the band in
+  the tone up to the value and a gilt lozenge at the value. A press or a drag points it at the pointer; the arrows, Page
+  Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's `RawDialPicker`.
+- New `LacquerDateTimePicker`: a day and a time typed in one lacquer well, each figure on a plaque as the keys reach it,
+  a calendar button at its end that opens the month and the time in a lacquer panel. Each figure is a stop the arrows
+  step and digits type; OK sets the day and the time at once, Cancel or Escape leaves the value as it was. Built on
+  ui_core's `RawDateTimeField` and `RawDateTimePicker`.
 
 ## 5.1.0
 

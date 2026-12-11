@@ -44,6 +44,18 @@
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
+- New `SketchRulerPicker`: a value picked on a ruler, short pencil strokes, the value over the scale and a heavy accent
+  stroke over the middle. A drag moves the scale and a fling coasts onto a step. It is one Tab stop: the arrows step it
+  (mirrored right to left), Page Up and Page Down `majorEvery` steps, Home and End go to the ends, and a screen reader
+  hears a slider. Built on ui_core's `RawRulerPicker`.
+- New `SketchDialPicker`: a value picked round the gauge's pencilled arc, as `SketchGauge` reads one, the accent stroke
+  up to the value and the needle with a pencilled disc at its tip. A press or a drag points it at the pointer; the
+  arrows, Page Up, Page Down, Home and End step it, and a screen reader hears a slider. Built on ui_core's
+  `RawDialPicker`.
+- New `SketchDateTimePicker`: a day and a time typed in one pencil box, a calendar key at its end that opens the month
+  and the time on a sheet of paper under it. Each figure is a stop the arrows step and digits type; OK sets the day and
+  the time at once, Cancel or Escape leaves the value as it was. Built on ui_core's `RawDateTimeField` and
+  `RawDateTimePicker`.
 
 ## 5.1.0
 

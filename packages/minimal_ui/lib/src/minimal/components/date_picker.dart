@@ -1370,7 +1370,6 @@ class _TimeColumnState extends State<_TimeColumn> {
   }
 }
 
-/// A wheel's step by [by] rows.
 /// A day and a time typed in one box, as a text field stands beside it:
 /// the date's figures, then the clock's, each a stop the arrow keys step;
 /// the box's calendar button opens the month and the time in a popover
@@ -1799,6 +1798,7 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
   }
 }
 
+/// A wheel's step by [by] rows.
 class _WheelStep extends Intent {
   const _WheelStep(this.by);
 
