@@ -22,6 +22,7 @@ export 'src/icons/icons.dart';
 export 'src/parts/actions.dart';
 export 'src/parts/button.dart';
 export 'src/parts/choices.dart';
+export 'src/parts/collections.dart';
 export 'src/parts/common.dart' show PixelGapX, PixelGapY;
 export 'src/parts/containers.dart';
 export 'src/parts/dialog.dart'
