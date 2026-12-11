@@ -317,6 +317,9 @@ class PixelMenuRow extends StatelessWidget {
     this.states = const {},
     this.chosen = false,
     this.leading,
+    this.trailing,
+    this.isDestructiveAction = false,
+    this.maxLines = 1,
     this.style,
   });
 
@@ -331,6 +334,16 @@ class PixelMenuRow extends StatelessWidget {
 
   /// A glyph at its start.
   final Widget? leading;
+
+  /// What stands at its end: a shortcut, a submenu's arrow.
+  final Widget? trailing;
+
+  /// Whether it destroys something: its words take the danger colour.
+  final bool isDestructiveAction;
+
+  /// The most lines its label takes, cut short past them; null, as many as
+  /// it needs (an action sheet's commands wrap rather than lose words).
+  final int? maxLines;
 
   /// Overrides, over [PixelThemeData.menuStyle], for the row in its states:
   /// the words (`foregroundColor`) and the lit row's face (`overlayColor`).
@@ -351,7 +364,11 @@ class PixelMenuRow extends StatelessWidget {
     final litFace =
         look.overlayColor?.resolve(states) ??
         Color.lerp(c.surface.face, c.surface.light, 0.5)!;
-    final ink = disabled ? c.textFaint : look.words(c.text);
+    final ink = disabled
+        ? c.textFaint
+        : isDestructiveAction
+        ? c.danger.face
+        : look.words(c.text);
     return PixelPaint(
       minSize: (0, 16),
       painter: (canvas) {
@@ -363,12 +380,18 @@ class PixelMenuRow extends StatelessWidget {
       },
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(6 * u, 2 * u, 5 * u, 2 * u),
+        // Glyphs stand on the label's first line when it wraps.
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (leading case final glyph?) ...[
-              IconTheme.merge(
-                data: IconThemeData(color: ink),
-                child: glyph,
+              pixelFirstLine(
+                context,
+                theme.textTheme.label,
+                IconTheme.merge(
+                  data: IconThemeData(color: ink),
+                  child: glyph,
+                ),
               ),
               const PixelGapX(3),
             ],
@@ -377,9 +400,26 @@ class PixelMenuRow extends StatelessWidget {
                 label,
                 style: theme.textTheme.label,
                 color: ink,
+                maxLines: maxLines,
               ),
             ),
-            if (chosen) PixelIcon(PixelIcons.check, color: c.linkText),
+            if (trailing case final end?) ...[
+              const PixelGapX(4),
+              pixelFirstLine(
+                context,
+                theme.textTheme.label,
+                IconTheme.merge(
+                  data: IconThemeData(color: ink),
+                  child: end,
+                ),
+              ),
+            ],
+            if (chosen)
+              pixelFirstLine(
+                context,
+                theme.textTheme.label,
+                PixelIcon(PixelIcons.check, color: c.linkText),
+              ),
           ],
         ),
       ),
