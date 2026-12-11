@@ -11,6 +11,11 @@
   point is picked, Up and Down go between series; its series are ui_core's `RawChartSeries` (exported). While the
   keyboard is on the heatmap or the scatter its well is edged in the focus jade and lit from its foot. Both take
   `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `GlossTour` and `GlossTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the scrim
+  in a spotlight with the panel's corners and the popover's porcelain panel beside it (flipping when its side lacks
+  room, mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next or Done as a
+  text, pearl and jade key. Next takes the first focus, Tab stays in the card, Escape skips and the focus returns;
+  each step is announced with its place.
 - New `GlossRulerPicker`, `GlossDialPicker` and `GlossDateTimePicker` on ui_core's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along the slider's pressed
   well under a mark of its jade gel, fine ticks cut into the floor and a figure under each long one, the value over it in
