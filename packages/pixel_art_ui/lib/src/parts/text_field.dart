@@ -349,7 +349,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
                       color: disabled ? c.textFaint : c.textMuted,
                     ),
                     maxLines: widget.maxLines == 1 ? 1 : null,
-                    overflow: TextOverflow.clip,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -395,13 +395,21 @@ class _PixelTextFieldState extends State<PixelTextField> {
                     const PixelGapX(3),
                   ],
                   if (widget.prefixText case final prefix?) ...[
-                    pixelLabel(Text(prefix), style: style, color: c.textMuted),
+                    pixelLabel(
+                      Text(_isolated(prefix)),
+                      style: style,
+                      color: c.textMuted,
+                    ),
                     const PixelGapX(2),
                   ],
                   Expanded(child: text),
                   if (widget.suffixText case final suffix?) ...[
                     const PixelGapX(2),
-                    pixelLabel(Text(suffix), style: style, color: c.textMuted),
+                    pixelLabel(
+                      Text(_isolated(suffix)),
+                      style: style,
+                      color: c.textMuted,
+                    ),
                   ],
                   if (end != null) ...[
                     const PixelGapX(2),
@@ -432,6 +440,10 @@ class _PixelTextFieldState extends State<PixelTextField> {
     );
   }
 }
+
+// [words] set in the direction of their own first letter, whatever the
+// field's: "https://" stays as written in a right-to-left field.
+String _isolated(String words) => '\u2068$words\u2069';
 
 bool get _appleCaret => switch (defaultTargetPlatform) {
   TargetPlatform.iOS || TargetPlatform.macOS => true,

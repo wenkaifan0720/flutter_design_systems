@@ -177,7 +177,7 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
             final look = PixelStyleOf(layers, states);
             final room =
                 look.artPadding(grid, Directionality.of(context)) ??
-                pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3);
+                pixelInsetsFor(Directionality.of(context), 3, 3, 3, 3);
             return PixelFocusMark(
               shown: states.contains(WidgetState.focused),
               child: PixelPaint(

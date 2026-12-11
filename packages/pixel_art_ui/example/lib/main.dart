@@ -1,5 +1,5 @@
 // The Pixel gallery. The URL query picks the sheet and its settings:
-//   s=states|today|reading|langs|inputs|toast|dialog|menu|field
+//   s=states|today|reading|langs|inputs|pickers|toast|dialog|menu|field
 //   night=1  lang=ar (Arabic, right to left)  ts=2 (text size)
 //   fx=full|quiet|plain  font=plain (a smooth body face)  form=phone|desktop
 import 'package:pixel_art_ui/pixel_art_ui.dart';
@@ -7,6 +7,7 @@ import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'sheets/inputs.dart';
 import 'sheets/langs.dart';
 import 'sheets/overlays.dart';
+import 'sheets/pickers.dart';
 import 'sheets/reading.dart';
 import 'sheets/states.dart';
 import 'stint/today.dart';
@@ -74,6 +75,7 @@ class _Page extends StatelessWidget {
       'reading' => scroll(const ReadingSheet()),
       'langs' => scroll(const LangsSheet()),
       'inputs' => scroll(const InputsSheet()),
+      'pickers' => scroll(const PickersSheet()),
       'toast' || 'dialog' || 'menu' || 'field' => OverlaySheet(kind: sheet),
       _ => scroll(const StatesSheet()),
     };
