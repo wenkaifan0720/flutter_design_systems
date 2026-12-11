@@ -318,8 +318,10 @@ class _PixelSkeletonState extends State<PixelSkeleton>
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final look = PixelStyleOf([widget.style, theme.skeletonStyle], const {});
-    final base = look.backgroundColor ?? c.well.band;
-    final band = look.words(c.well.edge);
+    final base =
+        look.backgroundColor ??
+        Color.lerp(c.background, c.textFaint, c.isDark ? 0.5 : 0.35)!;
+    final band = look.words(c.surface.light);
     final wide = widget.width;
     Widget block = PixelPaint(
       repaint: _run,
@@ -331,7 +333,7 @@ class _PixelSkeletonState extends State<PixelSkeleton>
               ? PixelCorners.circle(canvas.height)
               : look.cornerSteps(PixelCorners.small, height: canvas.height),
         );
-        canvas.ditherShape(shape, base, 4);
+        canvas.shape(shape, base);
         if (_run.isAnimating) {
           final frame = (_run.value * 8).floor() % 8;
           final w = (canvas.width / 4).ceil().clamp(2, 12);

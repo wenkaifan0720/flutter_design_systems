@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../grid/canvas.dart';
 import '../grid/grid.dart';
-import '../grid/motion.dart';
 import '../grid/shape.dart';
 import '../icons/icons.dart';
 import '../theme/colors.dart';
@@ -103,102 +102,6 @@ int pixelSink(PixelKeyState state, int band) => switch (state) {
   PixelKeyState.latched => band ~/ 2,
   _ => 0,
 };
-
-/// A menu's window round [child], unrolling in three steps with
-/// [animation], as a select's menu does.
-Widget pixelMenuSurface(
-  BuildContext context,
-  Animation<double> animation,
-  Widget child,
-) {
-  final theme = PixelTheme.of(context);
-  final grid = PixelGrid.of(context);
-  return PixelPaint(
-    painter: (canvas) => canvas.window(
-      colors: theme.colors,
-      effects: theme.effects,
-      corner: PixelCorners.medium,
-    ),
-    child: Padding(
-      padding: EdgeInsets.only(bottom: grid.art(theme.effects.light ? 2 : 0)),
-      child: AnimatedBuilder(
-        animation: animation,
-        builder: (context, child) => PixelReveal(
-          fraction: const PixelSteps(
-            3,
-          ).transform(animation.value.clamp(0.0, 1.0)),
-          child: child,
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: grid.art(3)),
-          child: child,
-        ),
-      ),
-    ),
-  );
-}
-
-/// A menu's row reading [label]: lit between two cursor bars while the
-/// pointer or the keys are on it, as a select's rows are.
-Widget pixelMenuRow(
-  BuildContext context, {
-  required Widget label,
-  required Set<WidgetState> states,
-  Widget? leading,
-  Widget? trailing,
-  bool destructive = false,
-}) {
-  final theme = PixelTheme.of(context);
-  final c = theme.colors;
-  final u = PixelGrid.of(context).unit;
-  final disabled = states.contains(WidgetState.disabled);
-  final lit =
-      !disabled &&
-      (states.contains(WidgetState.focused) ||
-          states.contains(WidgetState.hovered));
-  final ink = disabled ? c.textFaint : (destructive ? c.dangerText : c.text);
-  return PixelPaint(
-    minSize: (0, 16),
-    painter: (canvas) {
-      if (!lit) return;
-      canvas
-        ..rect(
-          2,
-          0,
-          canvas.width - 4,
-          canvas.height,
-          Color.lerp(c.surface.face, c.surface.light, 0.5)!,
-        )
-        ..rect(2, 0, 1, canvas.height, c.focus)
-        ..rect(canvas.width - 3, 0, 1, canvas.height, c.focus);
-    },
-    child: Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(6 * u, 2 * u, 5 * u, 2 * u),
-      child: IconTheme.merge(
-        data: IconThemeData(color: disabled ? c.textFaint : c.textMuted),
-        child: Row(
-          children: [
-            if (leading != null) ...[leading, const PixelGapX(3)],
-            Expanded(
-              child: pixelLabel(
-                label,
-                style: theme.textTheme.label,
-                color: ink,
-              ),
-            ),
-            if (trailing != null) ...[
-              const PixelGapX(3),
-              DefaultTextStyle.merge(
-                style: theme.textTheme.caption.copyWith(color: c.textMuted),
-                child: trailing,
-              ),
-            ],
-          ],
-        ),
-      ),
-    ),
-  );
-}
 
 /// The glyph [icon] in [color].
 Widget pixelTinted(Widget icon, Color color) => IconTheme.merge(

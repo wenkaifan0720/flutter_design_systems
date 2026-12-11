@@ -83,10 +83,7 @@ class _ContainersSheetState extends State<ContainersSheet> {
           theme.colors.success,
           theme.colors.warning,
         ][i];
-        canvas
-          ..rect(0, 0, canvas.width, canvas.height, ramp.face)
-          ..dither(0, canvas.height - 8, canvas.width, 8, ramp.shade, 4);
-      },
+        canvas.rect(0, 0, canvas.width, canvas.height, ramp.face);},
       child: Center(
         child: PixelText(
           'Slide ${i + 1}',
@@ -228,7 +225,7 @@ class _ContainersSheetState extends State<ContainersSheet> {
             ),
             Spec(
               'Swiped open',
-              width: 140,
+              width: 200,
               PixelSwipeActions(
                 controller: _swipe,
                 endActions: [
@@ -425,8 +422,10 @@ class _ContainersSheetState extends State<ContainersSheet> {
               'Pinned: a count, a dot',
               Row(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   PixelGapX(2),
+                  Column(children: [PixelGapY(18)]),
                   PixelBadge(
                     label: '3',
                     semanticLabel: '3 unread',

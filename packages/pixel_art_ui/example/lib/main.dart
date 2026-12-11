@@ -6,7 +6,9 @@ import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 import 'sheets/actions.dart';
 import 'sheets/containers.dart';
+import 'sheets/feedback.dart';
 import 'sheets/inputs.dart';
+import 'sheets/sliders.dart';
 import 'sheets/langs.dart';
 import 'sheets/overlays.dart';
 import 'sheets/reading.dart';
@@ -75,6 +77,8 @@ class _Page extends StatelessWidget {
       'today' => TodayScreen(desktop: desktop),
       'actions' => scroll(const ActionsSheet()),
       'containers' => scroll(const ContainersSheet()),
+      'feedback' => scroll(const FeedbackSheet()),
+      'sliders' => scroll(const SlidersSheet()),
       'reading' => scroll(const ReadingSheet()),
       'langs' => scroll(const LangsSheet()),
       'inputs' => scroll(const InputsSheet()),

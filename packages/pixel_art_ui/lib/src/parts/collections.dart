@@ -459,7 +459,7 @@ class PixelTable extends StatelessWidget {
               header ? theme.textTheme.caption : theme.textTheme.body,
             ),
             color: header ? c.textMuted : look.words(c.text),
-            maxLines: header ? 1 : 3,
+            maxLines: header ? 2 : 3,
             alignment: columns[i].numeric
                 ? AlignmentDirectional.centerEnd
                 : AlignmentDirectional.centerStart,
@@ -500,13 +500,12 @@ class PixelTable extends StatelessWidget {
               child: PixelPaint(
                 painter: (canvas) {
                   if (striped && r.isOdd) {
-                    canvas.dither(
+                    canvas.rect(
                       0,
                       0,
                       canvas.width,
                       canvas.height - 1,
-                      c.well.band,
-                      3,
+                      Color.lerp(c.background, c.well.band, 0.6)!,
                     );
                   }
                 },
@@ -626,14 +625,19 @@ class PixelDataTable<R> extends StatelessWidget {
       room.bottom * u,
     );
     int flex(PixelDataColumn<R> column) => flexOf?.call(column) ?? 1;
-    Widget box(RawDataTableSelection mark) => PixelPaint(
+    // [onFill]: in a selected row, whose face is the fill colour, the box
+    // turns light and its mark takes the fill.
+    Widget box(RawDataTableSelection mark, {bool onFill = false}) => PixelPaint(
       size: (10, 10),
       painter: (canvas) {
         canvas.well(
           colors: c,
           effects: theme.effects,
           corner: PixelCorners.small,
-          fill: mark == RawDataTableSelection.none ? null : c.fill.face,
+          fill: mark == RawDataTableSelection.none
+              ? null
+              : (onFill ? c.fill.onFace : c.fill.face),
+          edge: onFill ? c.fill.edge : null,
         );
         final glyph = switch (mark) {
           RawDataTableSelection.all => PixelIcons.check,
@@ -646,7 +650,7 @@ class PixelDataTable<R> extends StatelessWidget {
             b,
             (10 - b.width) ~/ 2,
             (10 - b.height) ~/ 2,
-            c.fill.onFace,
+            onFill ? c.fill.face : c.fill.onFace,
           );
         }
       },
@@ -802,6 +806,7 @@ class PixelDataTable<R> extends StatelessWidget {
                               row.selected
                                   ? RawDataTableSelection.all
                                   : RawDataTableSelection.none,
+                              onFill: row.selected,
                             ),
                           ),
                         ),
@@ -1206,7 +1211,10 @@ class PixelSwipeActions extends StatelessWidget {
       fullSwipe: fullSwipe,
       controller: controller,
       onOpenChanged: onOpenChanged,
-      actionExtent: grid.art(36),
+      actionExtent: grid.art(
+        (40 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0))
+            .round(),
+      ),
       motion: theme.motion.travel(3),
       mouseCursor: _cursor(layers),
       actionBuilder: (context, action, details) {

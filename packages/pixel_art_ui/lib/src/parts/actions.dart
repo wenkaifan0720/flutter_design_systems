@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid/canvas.dart';
+import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../icons/icons.dart';
@@ -13,6 +14,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
 import 'kit.dart';
+import 'select.dart';
 
 MouseCursor _cursor(List<PixelStyle?> layers) =>
     WidgetStateMouseCursor.resolveWith(
@@ -119,6 +121,7 @@ Widget _segmentWords(
   required String label,
   Widget? icon,
   bool iconOnly = false,
+  bool fit = false,
 }) {
   final theme = PixelTheme.of(context);
   final glyph = icon;
@@ -129,11 +132,18 @@ Widget _segmentWords(
     children: [
       if (glyph != null) ...[pixelTinted(glyph, glyphInk), const PixelGapX(3)],
       Flexible(
-        child: pixelLabel(
-          Text(label),
-          style: look.text(theme.textTheme.label),
-          color: ink,
-        ),
+        child: fit
+            // Sharing a fixed width: the words step down to fit it.
+            ? PixelText(
+                label,
+                fit: true,
+                style: look.text(theme.textTheme.label).copyWith(color: ink),
+              )
+            : pixelLabel(
+                Text(label),
+                style: look.text(theme.textTheme.label),
+                color: ink,
+              ),
       ),
     ],
   );
@@ -552,6 +562,7 @@ class PixelSegmented<T> extends StatelessWidget {
                   look,
                   label: option.label,
                   icon: option.icon,
+                  fit: expanded,
                 ),
               ),
             ),
@@ -687,16 +698,14 @@ class PixelSplitButton extends StatelessWidget {
                 ),
         );
       },
-      itemBuilder: (context, action, states) => pixelMenuRow(
-        context,
+      itemBuilder: (context, action, states) => PixelMenuRow(
         label: action.labelWidget ?? Text(action.label),
         leading: action.leading,
         states: states,
       ),
-      surfaceBuilder: (context, info, items) => pixelMenuSurface(
-        context,
-        info.animation,
-        IntrinsicWidth(
+      surfaceBuilder: (context, info, items) => PixelMenuWindow(
+        animation: info.animation,
+        child: IntrinsicWidth(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

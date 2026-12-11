@@ -94,9 +94,11 @@ class PixelScrollArea extends StatelessWidget {
       trackBuilder: (context, thumb) => PixelPaint(
         painter: (canvas) {
           if (!thumb.visible) return;
-          canvas
-            ..rect(0, 0, canvas.width, canvas.height, c.well.face)
-            ..dither(0, 0, canvas.width, canvas.height, c.well.band, 4);
+          canvas.well(
+            colors: c,
+            effects: theme.effects,
+            corner: PixelCorners.small,
+          );
         },
       ),
       thumbBuilder: (context, thumb) {
@@ -728,7 +730,7 @@ class PixelAvatarGroup extends StatelessWidget {
     super.key,
     required this.children,
     this.max,
-    this.overlap = 6,
+    this.overlap = 4,
     this.size = 20,
     this.semanticLabel,
     this.style,
