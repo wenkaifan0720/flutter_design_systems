@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -1737,6 +1738,7 @@ class RawTextMagnifier extends StatefulWidget {
     this.size,
     this.magnificationScale,
     this.decoration,
+    this.filterQuality = FilterQuality.high,
   });
 
   /// Where the drag is, from the configuration's builder.
@@ -1757,6 +1759,11 @@ class RawTextMagnifier extends StatefulWidget {
   /// The lens's shape, border and shadows; null: the platform's, its iOS
   /// border in the caret colour ([DefaultSelectionStyle.cursorColor]).
   final MagnifierDecoration? decoration;
+
+  /// How the lens samples what it enlarges: [FilterQuality.high], Flutter's
+  /// [RawMagnifier]'s, smooths it; [FilterQuality.none] keeps each pixel a
+  /// sharp square, for a pixel-art lens.
+  final FilterQuality filterQuality;
 
   @override
   State<RawTextMagnifier> createState() => _RawTextMagnifierState();
@@ -1791,6 +1798,13 @@ class RawTextMagnifier extends StatefulWidget {
           'decoration',
           decoration,
           defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<FilterQuality>(
+          'filterQuality',
+          filterQuality,
+          defaultValue: FilterQuality.high,
         ),
       );
   }
@@ -1957,6 +1971,31 @@ class _RawTextMagnifierState extends State<RawTextMagnifier>
     });
   }
 
+  // Flutter's RawMagnifier, which samples at FilterQuality.high; at any
+  // other quality, ui_core's lens, built as RawMagnifier is.
+  Widget _lens({
+    required MagnifierDecoration decoration,
+    required Offset focalPointOffset,
+    required double magnificationScale,
+    required Size size,
+    Widget? child,
+  }) => widget.filterQuality == FilterQuality.high
+      ? RawMagnifier(
+          decoration: decoration,
+          focalPointOffset: focalPointOffset,
+          magnificationScale: magnificationScale,
+          size: size,
+          child: child,
+        )
+      : _Lens(
+          decoration: decoration,
+          focalPointOffset: focalPointOffset,
+          magnificationScale: magnificationScale,
+          size: size,
+          filterQuality: widget.filterQuality,
+          child: child,
+        );
+
   @override
   Widget build(BuildContext context) {
     final position = _position ?? Offset.zero;
@@ -1966,7 +2005,7 @@ class _RawTextMagnifierState extends State<RawTextMagnifier>
         top: position.dy,
         left: position.dx,
         duration: _animateTimer != null ? _lineJump : Duration.zero,
-        child: RawMagnifier(
+        child: _lens(
           decoration:
               widget.decoration ??
               const MagnifierDecoration(
@@ -2021,7 +2060,7 @@ class _RawTextMagnifierState extends State<RawTextMagnifier>
           Offset.zero,
           shown,
         )!,
-        child: RawMagnifier(
+        child: _lens(
           size: size,
           focalPointOffset: focal,
           decoration: MagnifierDecoration(
@@ -2033,5 +2072,144 @@ class _RawTextMagnifierState extends State<RawTextMagnifier>
         ),
       ),
     );
+  }
+}
+
+// RawMagnifier at a filter quality of its choosing (Flutter's samples at
+// FilterQuality.high): the lens's shape clips the enlarged backdrop, and the
+// decoration's border and shadows paint over it.
+class _Lens extends StatelessWidget {
+  const _Lens({
+    required this.decoration,
+    required this.focalPointOffset,
+    required this.magnificationScale,
+    required this.size,
+    required this.filterQuality,
+    this.child,
+  });
+
+  final MagnifierDecoration decoration;
+  final Offset focalPointOffset;
+  final double magnificationScale;
+  final Size size;
+  final FilterQuality filterQuality;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    alignment: Alignment.center,
+    children: [
+      ClipPath.shape(
+        shape: decoration.shape,
+        child: Opacity(
+          opacity: decoration.opacity,
+          child: _LensFilter(
+            focalPointOffset: focalPointOffset,
+            magnificationScale: magnificationScale,
+            filterQuality: filterQuality,
+            child: SizedBox.fromSize(size: size, child: child),
+          ),
+        ),
+      ),
+      // After the filter, so the lens doesn't enlarge its own border.
+      IgnorePointer(
+        child: Opacity(
+          opacity: decoration.opacity,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              shape: decoration.shape,
+              shadows: decoration.shadows,
+            ),
+            child: SizedBox.fromSize(size: size),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _LensFilter extends SingleChildRenderObjectWidget {
+  const _LensFilter({
+    required this.focalPointOffset,
+    required this.magnificationScale,
+    required this.filterQuality,
+    super.child,
+  });
+
+  final Offset focalPointOffset;
+  final double magnificationScale;
+  final FilterQuality filterQuality;
+
+  @override
+  _RenderLensFilter createRenderObject(BuildContext context) =>
+      _RenderLensFilter(focalPointOffset, magnificationScale, filterQuality);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderLensFilter lens) {
+    lens
+      ..focalPointOffset = focalPointOffset
+      ..magnificationScale = magnificationScale
+      ..filterQuality = filterQuality;
+  }
+}
+
+// The backdrop under the lens, enlarged about its focal point.
+class _RenderLensFilter extends RenderProxyBox {
+  _RenderLensFilter(
+    this._focalPointOffset,
+    this._magnificationScale,
+    this._filterQuality,
+  );
+
+  Offset get focalPointOffset => _focalPointOffset;
+  Offset _focalPointOffset;
+  set focalPointOffset(Offset value) {
+    if (value == _focalPointOffset) return;
+    _focalPointOffset = value;
+    markNeedsPaint();
+  }
+
+  double get magnificationScale => _magnificationScale;
+  double _magnificationScale;
+  set magnificationScale(double value) {
+    if (value == _magnificationScale) return;
+    _magnificationScale = value;
+    markNeedsPaint();
+  }
+
+  FilterQuality get filterQuality => _filterQuality;
+  FilterQuality _filterQuality;
+  set filterQuality(FilterQuality value) {
+    if (value == _filterQuality) return;
+    _filterQuality = value;
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  BackdropFilterLayer? get layer => super.layer as BackdropFilterLayer?;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final centre = Alignment.center.alongSize(size) + offset;
+    final scale = magnificationScale;
+    final matrix = Matrix4.identity()
+      ..translateByDouble(
+        scale * (-focalPointOffset.dx - centre.dx) + centre.dx,
+        scale * (-focalPointOffset.dy - centre.dy) + centre.dy,
+        0,
+        1,
+      )
+      ..scaleByDouble(scale, scale, scale, 1);
+    final filter = ImageFilter.matrix(
+      matrix.storage,
+      filterQuality: filterQuality,
+    );
+    layer ??= BackdropFilterLayer();
+    layer!.filter = filter;
+    context.pushLayer(layer!, super.paint, offset);
   }
 }

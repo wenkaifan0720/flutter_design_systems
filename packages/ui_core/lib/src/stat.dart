@@ -70,6 +70,11 @@ class RawStatValuePart {
       isUnit ? 'RawStatValuePart.unit($text)' : 'RawStatValuePart($text)';
 }
 
+// Unicode's LEFT-TO-RIGHT ISOLATE and POP DIRECTIONAL ISOLATE: a signed
+// change keeps its sign before its figures in a right-to-left line.
+const _ltrIsolate = '\u2066';
+const _popIsolate = '\u2069';
+
 /// A [RawStat] as its builder draws it.
 ///
 /// {@category Data display}
@@ -127,9 +132,14 @@ class RawStatDetails {
 
   /// [change] with its sign: "+12%", "−3%" (a minus sign, U+2212), or as it
   /// is when it held; null when there is no [change].
+  ///
+  /// A signed change is set in a left-to-right isolate (U+2066 … U+2069), so
+  /// its sign stands before its figures in a right-to-left line too ("+25%",
+  /// not "25%+"); the marks are invisible, and the surrounding words keep
+  /// their own direction.
   String? get signedChange => switch ((change, trend)) {
-    (final c?, RawStatTrend.up) => '+$c',
-    (final c?, RawStatTrend.down) => '−$c',
+    (final c?, RawStatTrend.up) => '$_ltrIsolate+$c$_popIsolate',
+    (final c?, RawStatTrend.down) => '$_ltrIsolate−$c$_popIsolate',
     (final c?, _) => c,
     _ => null,
   };

@@ -1,5 +1,4 @@
 import 'package:carbon_ui/carbon_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class CompareQuarters extends StatefulWidget {
   const CompareQuarters({super.key});

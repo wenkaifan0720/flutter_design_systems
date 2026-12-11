@@ -44,7 +44,7 @@ void main() {
     expect(node.value, r'$12,400, up 12%, vs last month');
     // The painted arrow and change are not read on their own.
     expect(find.bySemanticsLabel(RegExp(r'\+12%')), findsNothing);
-    expect(_last!.signedChange, '+12%');
+    expect(_last!.signedChange, '\u2066+12%\u2069');
     expect(_last!.sentiment, RawStatSentiment.positive);
     handle.dispose();
   });
@@ -75,7 +75,7 @@ void main() {
     }
 
     var d = await pump(change: '3%', trend: RawStatTrend.down);
-    expect(d.signedChange, '−3%');
+    expect(d.signedChange, '\u2066−3%\u2069');
     expect(d.sentiment, RawStatSentiment.negative);
     expect(tester.getSemantics(find.byType(RawStat)).value, '42, down 3%');
 
@@ -105,6 +105,98 @@ void main() {
     expect(d.sentiment, RawStatSentiment.neutral);
     expect(tester.getSemantics(find.byType(RawStat)).value, '42');
     handle.dispose();
+  });
+
+  testWidgets('right to left (ar), a signed change keeps its sign before its '
+      'figures, the words around it right to left', (tester) async {
+    // Where each character of the painted line stands.
+    Rect at(RenderParagraph p, int i) => p
+        .getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + 1))
+        .single
+        .toRect();
+
+    for (final (trend, change) in [
+      (RawStatTrend.up, '25%'),
+      (RawStatTrend.down, '25%'),
+      (RawStatTrend.up, '٢٥٪'),
+    ]) {
+      await tester.pumpWidget(
+        harness(
+          textDirection: TextDirection.rtl,
+          Center(
+            child: RawStat(
+              label: 'الإيرادات',
+              value: '42',
+              change: change,
+              trend: trend,
+              comparison: 'عن الشهر الماضي',
+              builder: (context, d) => Text(
+                '${d.signedChange} ${d.comparison}',
+                key: const ValueKey('change'),
+              ),
+            ),
+          ),
+        ),
+      );
+      final p = tester.renderObject<RenderParagraph>(
+        find.byKey(const ValueKey('change')),
+      );
+      final text = p.text.toPlainText();
+      final sign = text.indexOf(RegExp('[+−]'));
+      final figures = sign + 1;
+      final words = text.indexOf('ع');
+      final where = '$trend $change';
+      // The sign at the figures' left, as in "+25%".
+      expect(
+        at(p, sign).right,
+        lessThanOrEqualTo(at(p, figures).left + 0.01),
+        reason: where,
+      );
+      // The figures, after the sign, read left to right.
+      expect(
+        at(p, figures).left,
+        lessThan(at(p, figures + 1).left),
+        reason: where,
+      );
+      // The line still reads right to left: the change first, at the right,
+      // then the comparison on its left.
+      expect(
+        at(p, words).right,
+        lessThanOrEqualTo(at(p, sign).left + 0.01),
+        reason: where,
+      );
+    }
+  });
+
+  testWidgets('the isolate marks take no room', (tester) async {
+    late RawStatDetails details;
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: RawStat(
+            label: 'Revenue',
+            value: '42',
+            change: '12%',
+            trend: RawStatTrend.up,
+            builder: (context, d) {
+              details = d;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(d.signedChange!, key: const ValueKey('signed')),
+                  const Text('+12%', key: ValueKey('plain')),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    expect(details.signedChange, isNot('+12%'));
+    expect(
+      tester.getSize(find.byKey(const ValueKey('signed'))),
+      tester.getSize(find.byKey(const ValueKey('plain'))),
+    );
   });
 
   test('changeOf: a share of the old figure, or the difference, and a change '
