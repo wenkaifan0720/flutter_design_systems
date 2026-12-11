@@ -1340,6 +1340,53 @@ final Map<String, DocExample> _examples = {
   ),
   'StudioTextMagnifier': (context) =>
       RawTextField(magnifierConfiguration: StudioTextMagnifier.configuration),
+  // Round B parts (5.2.0).
+  'StudioStat': (context) => const StudioStat(
+    label: 'Revenue',
+    value: r'$12,400',
+    delta: '12%',
+    detail: 'vs last month',
+  ),
+  'StudioMessageBubble': (context) {
+    final sentAt = DateTime(2026, 12, 10, 9, 41);
+    return StudioMessageBubble(text: 'On my way', sender: 'Ana', time: sentAt);
+  },
+  'StudioRulerPicker': (context) {
+    var weight = 72.0;
+    return StudioRulerPicker(
+      value: weight,
+      min: 30,
+      max: 200,
+      label: 'Weight',
+      valueFormat: const RawChartValueFormat(suffix: ' kg'),
+      onChanged: (next) => setState(() => weight = next),
+    );
+  },
+  'StudioGauge': (context) => const StudioGauge(
+    value: 72,
+    max: 120,
+    high: 100,
+    label: 'Speed',
+    valueFormat: RawChartValueFormat(suffix: ' km/h'),
+  ),
+  'StudioHeatmap': (context) => const StudioHeatmap(
+    semanticLabel: 'Commits',
+    values: [
+      [1, 0, 4],
+      [2, 6, null],
+    ],
+    rowLabels: ['Mon', 'Tue'],
+    columnLabels: ['9 AM', '10 AM', '11 AM'],
+  ),
+  'StudioScatterChart': (context) => const StudioScatterChart(
+    semanticLabel: 'Height and weight',
+    series: [
+      RawChartSeries(
+        label: 'Cats',
+        points: [RawChartPoint(2.1, 3.9), RawChartPoint(2.6, 4.4)],
+      ),
+    ],
+  ),
 };
 
 /// The bare app each example runs in: the look's host above the navigator,

@@ -1270,6 +1270,62 @@ final Map<String, DocExample> _examples = {
       child: const ExpressiveFilledButton(child: Text('Save')),
     );
   },
+  // Round B parts (5.2.0).
+  'ExpressiveRulerPicker': (context) {
+    var weight = 72.0;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveRulerPicker(
+        value: weight,
+        min: 30,
+        max: 200,
+        label: 'Weight',
+        valueFormat: const RawChartValueFormat(suffix: ' kg'),
+        onChanged: (next) => setState(() => weight = next),
+      ),
+    );
+  },
+  'ExpressiveDialPicker': (context) {
+    var celsius = 21.0;
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveDialPicker(
+        value: celsius,
+        min: 10,
+        max: 30,
+        step: 0.5,
+        label: 'Thermostat',
+        valueFormat: const RawChartValueFormat(
+          suffix: ' °C',
+          fractionDigits: 1,
+        ),
+        onChanged: (next) => setState(() => celsius = next),
+      ),
+    );
+  },
+  'ExpressiveGauge': (context) => const ExpressiveGauge(
+    value: 72,
+    max: 120,
+    high: 100,
+    label: 'Speed',
+    valueFormat: RawChartValueFormat(suffix: ' km/h'),
+  ),
+  'ExpressiveHeatmap': (context) => const ExpressiveHeatmap(
+    semanticLabel: 'Commits',
+    values: [
+      [1, 0, 4],
+      [2, 6, null],
+    ],
+    rowLabels: ['Mon', 'Tue'],
+    columnLabels: ['9 AM', '10 AM', '11 AM'],
+  ),
+  'ExpressiveScatterChart': (context) => const ExpressiveScatterChart(
+    semanticLabel: 'Height and weight',
+    series: [
+      RawChartSeries(
+        label: 'Cats',
+        points: [RawChartPoint(2.1, 3.9), RawChartPoint(2.6, 4.4)],
+      ),
+    ],
+  ),
 };
 
 // The examples that make an app, not a part: compiled, never run here.

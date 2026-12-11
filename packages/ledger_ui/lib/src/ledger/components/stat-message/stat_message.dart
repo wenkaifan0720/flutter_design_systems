@@ -33,7 +33,7 @@ export 'package:ui_core/ui_core.dart'
 /// \$12,400, up 12%, vs last month, Updated 5 min ago").
 ///
 /// ```dart
-/// LedgerStat(label: 'Revenue', value: r'\$12,400', delta: '12%', detail: 'vs last month')
+/// LedgerStat(label: 'Revenue', value: r'$12,400', delta: '12%', detail: 'vs last month')
 /// ```
 ///
 /// {@category Display}
