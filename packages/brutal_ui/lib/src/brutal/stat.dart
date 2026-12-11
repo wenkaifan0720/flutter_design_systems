@@ -275,7 +275,7 @@ class _ChangeTag extends StatelessWidget {
                 RawStatTrend.down => LucideIcons.arrowDown,
                 RawStatTrend.flat => LucideIcons.minus,
               },
-              size: 14,
+              size: MediaQuery.textScalerOf(context).scale(14),
               color: ink,
             ),
             Flexible(

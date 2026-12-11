@@ -165,7 +165,7 @@ class BrutalMessageBubble extends StatelessWidget {
                               RawChatStatus.read => LucideIcons.checkCheck,
                               RawChatStatus.failed => LucideIcons.circleAlert,
                             },
-                            size: 14,
+                            size: MediaQuery.textScalerOf(context).scale(14),
                             color: d.isFailed ? c.danger : c.foreground,
                           ),
                         if (d.statusLabel case final words?)

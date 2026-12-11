@@ -224,6 +224,60 @@ class _TablesState extends State<_Tables> {
       ),
       const SizedBox(height: ApplianceSpacing.extraLarge),
       KitSection(
+        title: 'Figures and messages',
+        note: 'Stats on one baseline, a rise and a good fall; a thread of messages, the last one not sent.',
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: ApplianceStat(
+                  label: 'Tickets sold',
+                  value: '1,204',
+                  change: '8%',
+                  trend: RawStatTrend.up,
+                  comparison: 'vs last week',
+                ),
+              ),
+              const SizedBox(width: ApplianceSpacing.medium),
+              Expanded(
+                child: ApplianceStat(
+                  label: 'Refunds',
+                  value: '6',
+                  change: '25%',
+                  trend: RawStatTrend.down,
+                  increaseIsPositive: false,
+                  comparison: 'vs last week',
+                ),
+              ),
+            ],
+          ),
+          ApplianceMessageBubble(
+            side: RawChatSide.incoming,
+            text: 'Are the doors still at seven?',
+            sender: 'Ana',
+            time: DateTime(2026, 12, 10, 17, 58),
+          ),
+          ApplianceMessageBubble(
+            side: RawChatSide.outgoing,
+            text: 'Yes, see you there.',
+            position: RawChatRunPosition.first,
+            time: DateTime(2026, 12, 10, 18, 2),
+            status: RawChatStatus.read,
+          ),
+          ApplianceMessageBubble(
+            side: RawChatSide.outgoing,
+            text: 'I have the tickets.',
+            position: RawChatRunPosition.last,
+            time: DateTime(2026, 12, 10, 18, 3),
+            status: RawChatStatus.failed,
+            onRetry: () {},
+          ),
+        ],
+      ),
+      const SizedBox(height: ApplianceSpacing.extraLarge),
+      KitSection(
         title: 'Lists that move',
         note: 'Drag a row by its grip; swipe a row for the keys behind it.',
         children: [

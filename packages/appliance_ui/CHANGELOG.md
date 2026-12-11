@@ -14,6 +14,15 @@
   strip.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `ApplianceStat`: one figure on a faceplate, its name printed over it as a caps legend, the figure in the
+  panel's readout window (units smaller and fainter on its baseline: `valueParts`), the change on a printed tag with
+  its arrow, sign and a lamp (the ready lamp when good, the danger lamp when bad, whichever way a rise counts:
+  `increaseIsPositive`), the comparison beside it and the history traced on the plate. One sentence to a screen
+  reader; `onPressed` makes the plate press like `AppliancePanel`'s. On ui_core 3.5.0's `RawStat`.
+- New `ApplianceMessageBubble`: a message on a small faceplate, theirs in the surface's plastic at the start, yours
+  in the signal's at the end, close together within a run, the sender's legend over a run and its time under it with
+  the status in words and a lamp (lit once read); a message that failed is edged in danger, says so and offers Try
+  again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
 
 ## 5.1.0
 
