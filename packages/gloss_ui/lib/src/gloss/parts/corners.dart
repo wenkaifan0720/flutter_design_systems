@@ -284,15 +284,11 @@ class GlossGroupMould extends InheritedWidget {
       oldWidget.corners != corners || oldWidget.shape != shape;
 }
 
-/// Resolves an invalid part's border. An explicit error-state side supplies its
-/// own text colour. A plain side keeps its geometry and uses the look's error text colour.
-BorderSide? glossStateSide(RawStyleOf styles, Color errorInk) {
-  final side = styles.side;
-  if (side == null || !styles.states.contains(WidgetState.error)) return side;
-  final normal = styles.at({...styles.states}..remove(WidgetState.error));
-  if (normal.side != side) return side;
-  final edge = styles.sideColor;
-  return side.copyWith(
-    color: edge != normal.sideColor ? edge ?? errorInk : errorInk,
-  );
-}
+/// Resolves an invalid part's border: [styles]' own side, as an app gives it
+/// for the state. Gloss's parts no longer recolour a side in error (an error
+/// is the ruby gel under a well's glaze), so [errorInk] is not read.
+@Deprecated(
+  'Use the style\'s side; an error no longer recolours it. '
+  'This was deprecated in gloss_ui 5.2.0.',
+)
+BorderSide? glossStateSide(RawStyleOf styles, Color errorInk) => styles.side;

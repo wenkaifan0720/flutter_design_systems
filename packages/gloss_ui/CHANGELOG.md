@@ -1,5 +1,10 @@
 ## 5.2.0
 
+- An error draws no ring: a field, select, date, date-and-time and time picker, stepper window, ruler, checkbox and
+  radio socket and drop zone in error keep the rim they have at rest and take a ruby gel under the glaze of their well,
+  deepest toward its foot; under the keys the red light glows up from that foot. A message that could not be sent is
+  set in the ruby gel instead of the jade, with no rim. An app's own `side` keeps its colour in error, where Gloss
+  recoloured it ruby; `glossStateSide` (in `gloss_parts`) is deprecated and returns the style's side.
 - A row's focus lights no edge: the list's, the table's, the tree's, the disclosure head's, the sidebar's and a link's
   take the row's even pale glaze, the gel's jade light glowing up from their foot; a chart's tray under the keys
   glows from its foot the same way instead of taking a jade edge. The chosen row in a list, a table or

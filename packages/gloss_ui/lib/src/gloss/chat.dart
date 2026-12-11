@@ -23,8 +23,8 @@ export 'package:ui_core/ui_core.dart'
 /// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
 /// name over the first incoming one, the time and the [status] (its glyph
 /// and words) under the last, and a step of space after it. A message that
-/// could not be sent is rimmed in the danger colour and says "Not sent"
-/// under it, with a Try again button when [onRetry] is given.
+/// could not be sent is set in the ruby gel instead of the jade (no rim) and
+/// says "Not sent" under it, with a Try again button when [onRetry] is given.
 ///
 /// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
 /// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
@@ -94,15 +94,15 @@ class GlossMessageBubble extends StatelessWidget {
       final c = theme.colors;
       final type = theme.textTheme;
       final layered = RawStyleOf([style], const {});
+      // A message that could not be sent is set in the ruby gel, the
+      // look's error in its own material; no rim round it.
       final bead =
-          (d.isOutgoing
+          (d.isFailed
+                  ? GlossSurfaceDecoration.ruby(c, radius: 18)
+                  : d.isOutgoing
                   ? GlossSurfaceDecoration.gel(c, radius: 18)
                   : GlossSurfaceDecoration.pearl(c, radius: 18))
-              .copyWith(
-                side:
-                    layered.side ??
-                    (d.isFailed ? BorderSide(color: c.danger, width: 2) : null),
-              );
+              .copyWith(side: layered.side);
       final ink = layered.foregroundColor ?? bead.foreground;
       final quiet = type.caption.copyWith(color: c.textSecondary);
       return Padding(

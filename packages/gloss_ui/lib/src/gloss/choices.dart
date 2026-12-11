@@ -27,6 +27,7 @@ import 'parts/glyph.dart';
 
 import 'theme.dart';
 import 'parts/corners.dart';
+import 'parts/error_well.dart';
 
 /// A 0-to-1 value that springs to [target] whenever it changes: what a
 /// control's moving part rides on.
@@ -709,7 +710,7 @@ class GlossRadioGroup<T> extends StatelessWidget {
   final Axis direction;
 
   /// What is wrong with the choice, said and drawn under it in the danger
-  /// colour, its well rimmed in ruby as a wrong field's is; null when
+  /// colour, its well holding the ruby gel as a wrong field's does; null when
   /// nothing is. A GlossFormField round it in error marks it as well.
   final String? errorText;
 
@@ -1071,18 +1072,23 @@ class _SocketPainter extends CustomPainter {
     var socket = GlossSurfaceDecoration.well(colors, radius: radius).copyWith(
       corners: corners,
       shape: glossMould(styles, theme),
-      side: glossStateSide(styles, colors.danger),
+      side: styles.side,
       depth: styles.depth,
       shadows: styles.shadows,
       lift: disabled ? -0.5 : (pressed ? -1 : -0.85),
       // A fine rim round the socket's mouth, so an empty one (a box not
       // ticked, a dot not chosen) reads on a well's floor, day and night.
-      // In error the rim is ruby, as Material's box turns its error colour.
-      edge: error && !disabled
-          ? colors.danger
-          : glossSocketBorderColor(colors, disabled: disabled),
+      edge: glossSocketBorderColor(colors, disabled: disabled),
       focus: t < 0.01 || round ? focus : null,
       travel: pressed ? 0.7 : 0,
+    );
+    // In error the socket's floor takes the ruby gel under its glaze, and
+    // under the keys the red light inside; its rim stays.
+    socket = glossErrorWell(
+      socket,
+      colors,
+      error: error && !disabled,
+      focused: socket.focus.a > 0.99,
     );
     if (highContrast) socket = socket.copyWith(edge: colors.text);
     _fromStart(
@@ -2059,7 +2065,7 @@ class GlossStepper extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// What is wrong with the count, said and drawn under it in the danger
-  /// colour, its well rimmed in ruby as a wrong field's is; null when
+  /// colour, its well holding the ruby gel as a wrong field's does; null when
   /// nothing is. A GlossFormField round it in error marks it as well.
   final String? errorText;
 
@@ -2162,20 +2168,21 @@ class GlossStepper extends StatelessWidget {
                   child: SizedBox(
                     height: height,
                     child: AnimatedGlossSurface(
-                      decoration:
-                          GlossSurfaceDecoration.well(
-                            c,
-                            radius: glossCorner(theme, RawCorner.small),
-                          ).copyWith(
-                            lift: enabled ? -1 : -0.5,
-                            // Wrong, the window is rimmed in ruby, and focused
-                            // it takes the red light inside, as a wrong
-                            // field's well does.
-                            edge: wrong ? c.danger : null,
-                            focus: wrong && states.contains(WidgetState.focused)
-                                ? c.danger
-                                : glossGlazeOf(c, states),
-                          ),
+                      // Wrong, the window takes the ruby gel under its glaze
+                      // and, focused, the red light inside, as a wrong
+                      // field's well does.
+                      decoration: glossErrorWell(
+                        GlossSurfaceDecoration.well(
+                          c,
+                          radius: glossCorner(theme, RawCorner.small),
+                        ).copyWith(
+                          lift: enabled ? -1 : -0.5,
+                          focus: glossGlazeOf(c, states),
+                        ),
+                        c,
+                        error: wrong,
+                        focused: states.contains(WidgetState.focused),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: GlossSpacing.medium,

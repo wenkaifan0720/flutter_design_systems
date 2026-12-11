@@ -365,8 +365,8 @@ class _GlossTextFieldState extends State<GlossTextField> {
         );
     final oneLine = widget.maxLines == 1;
     // The well every Gloss field is typed in: lit jade from inside when
-    // focused, rimmed in ruby while its error shows (as the search,
-    // password and other fields are).
+    // focused, the ruby gel under its glaze while its error shows (as the
+    // search, password and other fields take it).
     final face =
         glossEntryDecoration(
           theme,
@@ -377,7 +377,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
         ).copyWith(
           // An app's corners for the well, else its own small step.
           shape: glossMould(layered, theme),
-          side: glossStateSide(layered, theme.colors.danger),
+          side: layered.side,
           depth: layered.depth,
           shadows: layered.shadows,
           corners: glossCornersOf(
@@ -532,7 +532,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
 /// A [GlossTextField] in a [Form] (a [GlossForm]), as Material's
 /// `TextFormField` is: its [validator] runs when the form validates (or as
 /// [autovalidateMode] says) and what it returns stands under the well as the
-/// field's error, its border in ruby; [onSaved] hands the text over when the
+/// field's error, its well holding the ruby gel; [onSaved] hands the text over when the
 /// form saves, and resetting the form brings [initialValue] back. Keep the
 /// words in a [controller] or start them at [initialValue], not both.
 ///

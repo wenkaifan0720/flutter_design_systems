@@ -191,7 +191,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     testWidgets(
-      'validation rims the field and the checkbox in ruby in $brightness',
+      'validation lays the ruby gel under the field and the checkbox in $brightness',
       (tester) async {
         final focus = FocusNode();
         addTearDown(focus.dispose);
@@ -232,18 +232,26 @@ void main() {
         final ruby = brightness == Brightness.light
             ? GlossThemeData.light().colors.danger
             : GlossThemeData.dark().colors.danger;
+        double warmth(Color c) => c.r - c.g;
         await show(invalid: false);
+        final fine = face();
         focus.requestFocus();
         await tester.pumpAndSettle();
         await show(invalid: true);
         expect(find.text('Use minutes'), findsOneWidget);
-        // Focused, its rim and the light along its floor are ruby.
-        expect(face().edge, ruby);
+        // Focused, no rim of its own: the ruby gel under its glaze and the
+        // red light glowing up inside it.
+        expect(face().edge.a, 0);
         expect(face().focus, ruby);
+        expect(warmth(face().bottom), greaterThan(warmth(fine.bottom) + 0.03));
         focus.unfocus();
         await tester.pumpAndSettle();
-        // At rest the ruby rim stays while the error shows.
-        expect(face().edge, ruby);
+        // At rest the gel stays while the error shows; still no rim, and the
+        // red light is out.
+        expect(face().edge.a, 0);
+        expect(face().focus.a, 0);
+        expect(warmth(face().middle), greaterThan(warmth(fine.middle) + 0.02));
+        expect(face().glow.a, greaterThan(0));
         expect(face().lift, lessThan(0));
         // The checkbox says it on its socket, not with a glyph beside it.
         expect(find.byIcon(LucideIcons.circleAlert), findsNothing);

@@ -1,7 +1,8 @@
-// A checkbox in error says so on its own socket: the rim round the socket's
-// mouth turns ruby, by day and by night, as Material's box turns its error
-// colour, and nothing stands between the socket and its words (a glyph used
-// to sit beside it, widening the gap to the label).
+// A checkbox in error says so on its own socket, in Gloss's material: the
+// ruby gel lies under the glaze of the socket's floor, by day and by night,
+// while the rim round its mouth stays as it is (no ring of the error's own);
+// and nothing stands between the socket and its words (a glyph used to sit
+// beside it, widening the gap to the label).
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
@@ -71,10 +72,10 @@ void main() {
   setUpAll(glossLoadFonts);
 
   for (final brightness in Brightness.values) {
-    testWidgets('an erring checkbox rims its socket in ruby, $brightness', (
+    testWidgets('an erring checkbox lays ruby gel in its socket, $brightness', (
       tester,
     ) async {
-      Future<Color> rim({required bool error}) async {
+      Future<(Color, Color)> socketOf({required bool error}) async {
         await _show(
           tester,
           GlossCheckbox(value: false, isError: error, onChanged: (_) {}),
@@ -87,21 +88,27 @@ void main() {
           height: 24,
         );
         final at = await _picture(tester);
-        // The rim at the middle of the socket's start side.
-        return at(Offset(socket.left + 0.5, socket.center.dy));
+        // The rim at the middle of the socket's start side, and the floor
+        // toward its foot, where the gel lies deepest.
+        return (
+          at(Offset(socket.left + 0.5, socket.center.dy)),
+          at(Offset(socket.center.dx, socket.bottom - 5)),
+        );
       }
 
-      final plain = await rim(error: false);
-      final erring = await rim(error: true);
-      final ruby = brightness == Brightness.light
-          ? GlossThemeData.light().colors.danger
-          : GlossThemeData.dark().colors.danger;
+      double warmth(Color c) => (c.r - c.g) * 255;
+      final (plainRim, plainFloor) = await socketOf(error: false);
+      final (rim, floor) = await socketOf(error: true);
       expect(
-        (erring.r - erring.g) * 255,
-        greaterThan(40),
-        reason: 'the rim $erring is not ruby (plain $plain, ruby $ruby)',
+        (warmth(rim) - warmth(plainRim)).abs(),
+        lessThan(12),
+        reason: 'the rim turned: $rim (plain $plainRim)',
       );
-      expect((plain.r - plain.g).abs() * 255, lessThan(20));
+      expect(
+        warmth(floor),
+        greaterThan(warmth(plainFloor) + 8),
+        reason: 'no gel on the floor: $floor (plain $plainFloor)',
+      );
       // The socket is all it draws: the same 40 slot as a plain one.
       expect(tester.getSize(find.byType(GlossCheckbox)), const Size(40, 40));
       expect(find.byType(Icon), findsNothing);

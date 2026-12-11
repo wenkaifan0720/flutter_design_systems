@@ -16,6 +16,7 @@ import 'surface.dart';
 import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
+import 'parts/error_well.dart';
 
 /// One choice of a [GlossSelect].
 @immutable
@@ -159,7 +160,7 @@ class GlossSelect<T> extends StatelessWidget {
             ).copyWith(
               // An app's corners for the field's well, else its own small step.
               shape: glossMould(layered, theme),
-              side: glossStateSide(layered, theme.colors.danger),
+              side: layered.side,
               depth: layered.depth,
               shadows: layered.shadows,
               corners: glossCornersOf(
@@ -181,20 +182,21 @@ class GlossSelect<T> extends StatelessWidget {
             errorText != null ||
             RawInputDecorator.isErrorOf(context);
         final lit = keyed && !wrong;
-        well = well.copyWith(
-          lift: enabled ? -1 : -0.45,
-          edge: wrong
-              ? c.danger
-              : layered.sideColor ?? (keyed ? c.focus : null),
-          glow: lit ? glossFocusGlow(c) : null,
-          // Wrong and focused, the red light inside, as a wrong field's
-          // well takes it.
-          focus: keyed && wrong
-              ? c.danger
-              : lit
-              ? c.focus.withValues(alpha: 0)
-              : glossGlazeOf(c, {...states, if (open) WidgetState.focused}),
-          travel: states.contains(WidgetState.pressed) ? 1 : 0,
+        // Wrong, the ruby gel under its glaze and, focused, the red light
+        // inside, as a wrong field's well takes them; no rim of its own.
+        well = glossErrorWell(
+          well.copyWith(
+            lift: enabled ? -1 : -0.45,
+            edge: layered.sideColor ?? (lit ? c.focus : null),
+            glow: lit ? glossFocusGlow(c) : null,
+            focus: lit
+                ? c.focus.withValues(alpha: 0)
+                : glossGlazeOf(c, {...states, if (open) WidgetState.focused}),
+            travel: states.contains(WidgetState.pressed) ? 1 : 0,
+          ),
+          c,
+          error: wrong,
+          focused: keyed,
         );
         final body = glossBodySize(layered, Size(0, height));
         final bead = math.max(0.0, body.height - 14);

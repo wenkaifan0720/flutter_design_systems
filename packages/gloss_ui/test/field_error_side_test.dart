@@ -4,7 +4,7 @@ import 'package:gloss_ui/gloss_ui.dart';
 void main() {
   for (final mode in Brightness.values) {
     testWidgets(
-      'a plain app side keeps its width and takes the error ink in ${mode.name}',
+      'a plain app side keeps its width and colour in error in ${mode.name}',
       (tester) async {
         final base = GlossThemeData.jade(mode);
         final theme = base.copyWith(
@@ -27,8 +27,14 @@ void main() {
             .widgetList<GlossSurface>(find.byType(GlossSurface))
             .firstWhere((surface) => surface.decoration.lift < 0)
             .decoration;
+        // The error is the ruby gel under the well's glaze, not a recoloured
+        // side.
         expect(face.side!.width, 2);
-        expect(face.side!.color, base.colors.danger);
+        expect(face.side!.color, const Color(0xff555555));
+        expect(
+          face.middle.r - face.middle.g,
+          greaterThan(base.colors.well.r - base.colors.well.g + 0.02),
+        );
         expect(face.corners!.topLeft, const Radius.circular(12));
         await tester.pumpWidget(const SizedBox());
         await tester.pumpAndSettle();

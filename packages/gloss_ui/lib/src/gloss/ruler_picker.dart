@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/corners.dart';
+import 'parts/error_well.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -26,8 +27,8 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 /// lights jade from inside, as a field's does. A screen reader hears a
 /// slider named [semanticLabel] with the value as [format] writes it
 /// ("68 kg"). Right to left the values grow to the left. Inside a field in
-/// error the well takes the danger edge, the mark turns ruby and the value
-/// takes the danger ink.
+/// error the well takes the ruby gel under its glaze, the mark turns ruby and
+/// the value takes the danger ink.
 ///
 /// It fills its width; its height follows the text size.
 class GlossRulerPicker extends StatelessWidget {
@@ -175,11 +176,17 @@ class GlossRulerPicker extends StatelessWidget {
           final keyed = states.contains(WidgetState.focused);
           final radius = glossCorner(theme, RawCorner.small);
           // The slider's well, lit jade from inside while the keys hold it.
-          final well = GlossSurfaceDecoration.well(c, radius: radius).copyWith(
-            lift: enabled ? -1 : -0.45,
-            edge: error ? c.danger : (keyed ? c.focus : null),
-            glow: keyed && !error ? glossFocusGlow(c) : null,
-            focus: glossGlazeOf(c, states),
+          // Wrong, the ruby gel under its glaze, as a wrong field's well.
+          final well = glossErrorWell(
+            GlossSurfaceDecoration.well(c, radius: radius).copyWith(
+              lift: enabled ? -1 : -0.45,
+              edge: keyed && !error ? c.focus : null,
+              glow: keyed && !error ? glossFocusGlow(c) : null,
+              focus: glossGlazeOf(c, states),
+            ),
+            c,
+            error: error,
+            focused: keyed,
           );
           final mark = !enabled
               ? GlossSurfaceDecoration.pearlOff(c, radius: 3)

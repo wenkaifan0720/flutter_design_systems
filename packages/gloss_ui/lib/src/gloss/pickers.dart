@@ -21,6 +21,7 @@ import 'fonts.dart';
 import 'parts/field_frame.dart';
 import 'parts/menu_parts.dart';
 import 'parts/corners.dart';
+import 'parts/error_well.dart';
 import 'overlays.dart' show showGlossSheet;
 import 'popovers.dart';
 import 'surface.dart';
@@ -558,11 +559,11 @@ class _PickerField extends StatelessWidget {
             RawCorner.small,
             Directionality.of(context),
           ),
-          side: glossStateSide(layers, c.danger),
+          side: layers.side,
           shadows: layers.shadows,
           depth: layers.depth,
           lift: enabled ? -1 : -0.45,
-          edge: error ? c.danger : (keyed ? c.focus : null),
+          edge: keyed && !error ? c.focus : null,
           glow: keyed && !error ? glossFocusGlow(c) : null,
           focus: glossGlazeOf(c, {...states, if (open) WidgetState.focused}),
           travel: states.contains(WidgetState.pressed) ? 1 : 0,
@@ -570,6 +571,9 @@ class _PickerField extends StatelessWidget {
         if (layers.backgroundColor != null) {
           well = well.glazed(layers.backgroundColor!);
         }
+        // Wrong, the ruby gel under its glaze and, focused, the red light
+        // inside, as a wrong field's well takes them.
+        well = glossErrorWell(well, c, error: error, focused: keyed);
         final bead = math.max(0.0, height - 14);
         // Its height is a floor: a date on two lines makes the well taller.
         return ConstrainedBox(
@@ -1217,11 +1221,17 @@ Widget _drums(
 
 Widget _drumWell(GlossThemeData theme, Widget child, {bool error = false}) =>
     GlossSurface(
-      // Wrong, the well is rimmed in ruby, as a wrong field's is.
-      decoration: GlossSurfaceDecoration.well(
+      // Wrong, the well takes the ruby gel under its glaze, as a wrong
+      // field's does.
+      decoration: glossErrorWell(
+        GlossSurfaceDecoration.well(
+          theme.colors,
+          radius: glossCorner(theme, RawCorner.large),
+        ),
         theme.colors,
-        radius: glossCorner(theme, RawCorner.large),
-      ).copyWith(edge: error ? theme.colors.danger : null),
+        error: error,
+        focused: false,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: GlossSpacing.tight + GlossMetrics.borderPadding,
@@ -1369,7 +1379,7 @@ class GlossTimePicker extends StatelessWidget {
   final int minuteInterval;
 
   /// What is wrong with the time, said and drawn under it in the danger
-  /// colour, its well rimmed in ruby as a wrong field's is; null when
+  /// colour, its well holding the ruby gel as a wrong field's does; null when
   /// nothing is. A GlossFormField round it in error marks it as well.
   final String? errorText;
 
@@ -1816,7 +1826,7 @@ class _TrackPainter extends CustomPainter {
 /// Typed in the field, the value is sent once both the day and the time are
 /// whole: never the day alone. The figure the keys hold sits on a bead of
 /// jade gel, and the well lights jade from inside. In error the well takes
-/// the danger edge and [errorText] stands under it. Right to left the bead
+/// the ruby gel under its glaze and [errorText] stands under it. Right to left the bead
 /// stands at the left; at large text sizes the time moves under the day.
 class GlossDateTimePicker extends StatelessWidget {
   /// A style for this part, as the date picker's.
@@ -2199,16 +2209,20 @@ Widget _dateTimeWell(
   final c = theme.colors;
   final enabled = !states.contains(WidgetState.disabled);
   final keyed = states.contains(WidgetState.focused);
-  final well =
-      GlossSurfaceDecoration.well(
-        c,
-        radius: glossCorner(theme, RawCorner.small),
-      ).copyWith(
-        lift: enabled ? -1 : -0.45,
-        edge: error ? c.danger : (keyed ? c.focus : null),
-        glow: keyed && !error ? glossFocusGlow(c) : null,
-        focus: glossGlazeOf(c, states),
-      );
+  final well = glossErrorWell(
+    GlossSurfaceDecoration.well(
+      c,
+      radius: glossCorner(theme, RawCorner.small),
+    ).copyWith(
+      lift: enabled ? -1 : -0.45,
+      edge: keyed && !error ? c.focus : null,
+      glow: keyed && !error ? glossFocusGlow(c) : null,
+      focus: glossGlazeOf(c, states),
+    ),
+    c,
+    error: error,
+    focused: keyed,
+  );
   return ConstrainedBox(
     constraints: BoxConstraints(minHeight: theme.controlHeight),
     child: AnimatedGlossSurface(

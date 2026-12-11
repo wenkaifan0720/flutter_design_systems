@@ -22,6 +22,7 @@ import 'text_field.dart';
 import 'parts/glyph.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
+import 'parts/error_well.dart';
 
 /// A range's two ends.
 @immutable
@@ -670,7 +671,7 @@ class GlossFileDrop extends StatelessWidget {
   final String? chooseLabel;
 
   /// What is wrong with the files, said and drawn under it in the danger
-  /// colour, its well rimmed in ruby as a wrong field's is; null when
+  /// colour, its well holding the ruby gel as a wrong field's does; null when
   /// nothing is. A GlossFormField round it in error marks it as well.
   final String? errorText;
 
@@ -712,11 +713,17 @@ class GlossFileDrop extends StatelessWidget {
       children: [
         if (labelText != null) GlossFieldLabel(labelText!, enabled: enabled),
         GlossSurface(
-          // Wrong, the well is rimmed in ruby, as a wrong field's is.
-          decoration: GlossSurfaceDecoration.well(
+          // Wrong, the well takes the ruby gel under its glaze, as a wrong
+          // field's does.
+          decoration: glossErrorWell(
+            GlossSurfaceDecoration.well(
+              c,
+              radius: glossCorner(theme, RawCorner.medium),
+            ),
             c,
-            radius: glossCorner(theme, RawCorner.medium),
-          ).copyWith(edge: wrong ? c.danger : null),
+            error: wrong,
+            focused: false,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(GlossSpacing.large),
             child: Column(
