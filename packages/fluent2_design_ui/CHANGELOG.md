@@ -11,6 +11,15 @@
   so colour is not the only channel; the nearest point is picked, Up and Down go between series; its series are ui_core's
   `RawChartSeries` (exported). Both take Fluent's focus ring after a key, `interaction` (`dragOnly` leaves a tap to a
   card) and `onShowTable`.
+- New `Fluent2RulerPicker`, `Fluent2DialPicker` and `Fluent2DateTimePicker` on ui_core's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along an outline input's
+  frame under the brand's selection pill: hairline ticks in the neutral strokes, a figure in Caption 1 under each long
+  one, the value over it in Title 3 figures; a fling settles on a step. The dial is the slider bent into the gauge's
+  open arc, its thumb on the rail, the value in the middle in Title 2 figures and the scale's ends under the arc's. Both
+  take Fluent's focus ring after a key (the ruler round its frame, the dial round its thumb) and, in a field in error,
+  the danger red. The date-time picker types a day and a time in one input, its calendar button opening the date
+  picker's popover (a sheet on a phone) with the month, the time and Cancel and OK; a draft is committed once, and in a
+  `Fluent2FormField` the field's label and error are its own.
 - `Fluent2Accordion`'s headers move with Down and Up, round the ends, and Home and End, as Fluent's accordion
   navigates; they are headings (new `headingLevel`), and an open panel is a region named by its header.
 - New `Fluent2CheckboxGroup<T>`: a box per option in a `Fluent2FormField`, the label over them and the validation line
