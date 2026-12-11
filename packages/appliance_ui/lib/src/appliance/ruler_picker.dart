@@ -169,7 +169,6 @@ class ApplianceRulerPicker extends StatelessWidget {
               radius: theme.radiusWell,
             ).copyWith(
               lift: enabled ? -1 : -0.5,
-              edge: error ? c.danger : null,
               focus: c.signal.withValues(alpha: applianceControlLight(states)),
             ),
             colors: c,

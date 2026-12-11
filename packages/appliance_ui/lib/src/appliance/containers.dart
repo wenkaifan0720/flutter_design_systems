@@ -23,6 +23,7 @@ import 'finish.dart';
 import 'lists.dart';
 import 'localizations.dart';
 import 'material.dart';
+import 'shared/backlight.dart';
 import 'shared/corners.dart';
 import 'shared/glyphs.dart';
 import 'shared/slot.dart';
@@ -912,22 +913,13 @@ class _ApplianceScrollAreaState extends State<ApplianceScrollArea> {
           ),
         );
       },
-      frameBuilder: (context, states, area) {
-        final focused = states.contains(WidgetState.focused);
-        return DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(
-              ApplianceTheme.of(context).radiusSmallKey,
-            ),
-            border: Border.all(
-              color: focused ? c.focus : c.focus.withValues(alpha: 0),
-              width: ApplianceTheme.of(context).moulding.focusWidth,
-            ),
-          ),
-          child: area,
-        );
-      },
+      // With the keys in it the area is backlit, as a display is: no line
+      // round it.
+      frameBuilder: (context, states, area) => ApplianceBacklit(
+        lit: states.contains(WidgetState.focused),
+        radius: ApplianceTheme.of(context).radiusSmallKey,
+        child: area,
+      ),
       child: _own == null
           ? widget.child
           : PrimaryScrollController(

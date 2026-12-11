@@ -4,15 +4,16 @@ import '../finish.dart';
 import '../material.dart';
 import '../theme.dart';
 
-/// Intensity of the pilot light for the control's current state.
+/// Intensity of the pilot light for the control's current state: lit under
+/// the keyboard's focus. A pointer passing over lights nothing: an appliance
+/// doesn't answer a hand that hasn't touched it.
 double applianceControlLight(Set<WidgetState> states) {
   if (states.contains(WidgetState.disabled)) return 0;
-  if (states.contains(WidgetState.focused)) return 0.78;
-  return states.contains(WidgetState.hovered) ? 0.14 : 0;
+  return states.contains(WidgetState.focused) ? 0.78 : 0;
 }
 
 /// The focus backlight of a part whose lamp is already [lit]: a brighter
-/// lamp would barely show, so the part's own bezel lights from inside.
+/// lamp would barely show, so the part's light leaks from under it instead.
 /// Clear when the part is unfocused, disabled or its lamp is out.
 Color applianceLitFocus(
   ApplianceColors c,

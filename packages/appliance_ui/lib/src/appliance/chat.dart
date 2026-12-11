@@ -98,13 +98,12 @@ class ApplianceMessageBubble extends StatelessWidget {
       );
       final face = layered.on(
         (d.isOutgoing
-                ? plate.copyWith(
-                    top: c.signalTop,
-                    bottom: c.signalBottom,
-                    foreground: c.onSignal,
-                  )
-                : plate)
-            .copyWith(edge: d.isFailed ? c.danger : null),
+            ? plate.copyWith(
+                top: c.signalTop,
+                bottom: c.signalBottom,
+                foreground: c.onSignal,
+              )
+            : plate),
         colors: c,
       );
       final end = d.isOutgoing

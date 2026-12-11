@@ -13,6 +13,7 @@ import 'actions.dart';
 import 'localizations.dart';
 import 'material.dart';
 import 'menus.dart';
+import 'shared/backlight.dart';
 import 'shared/bare_field.dart';
 import 'shared/control_light.dart';
 import 'shared/corners.dart';
@@ -684,7 +685,7 @@ class AppliancePageDots extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.progressStyle]: foreground (the lamps).
   ///
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: each dot is a
-  /// lamp, ringed only while focused.
+  /// lamp, its light blooming round it while focused.
   ///
   /// Reads only `foreground`, `padding` and `tapTargetSize`.
   final ApplianceStyle? style;
@@ -726,44 +727,40 @@ class AppliancePageDots extends StatelessWidget {
                 return applianceTapTarget(
                   context,
                   look,
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: states.contains(WidgetState.focused)
-                            ? c.focus
-                            : c.focus.withValues(alpha: 0),
-                        width: ApplianceTheme.of(context).moulding.focusWidth,
-                      ),
-                    ),
-                    // A held lamp's seat sinks into the plate, as a key
-                    // does, and the lamp warms; both come back as it lets
-                    // go.
-                    child: SizedBox.square(
-                      dimension: 20,
-                      child: AnimatedApplianceSurface(
-                        decoration: states.contains(WidgetState.pressed)
-                            ? ApplianceSurfaceDecoration.keyDown(
-                                c,
-                                circle: true,
-                              )
-                            : ApplianceSurfaceDecoration(
-                                top: c.keyDownTop.withValues(alpha: 0),
-                                bottom: c.keyDownBottom.withValues(alpha: 0),
-                                circle: true,
-                              ),
-                        child: Center(
-                          child: ApplianceControlLamp(
-                            lit: i == index,
-                            color: look.foregroundColor,
-                            // The pilot light a focused key's lamp takes.
-                            states: {
-                              if (states.contains(WidgetState.pressed))
-                                WidgetState.focused,
-                            },
+                  // The keys' lamp: its light blooms round its seat, no ring.
+                  child: ApplianceBacklit(
+                    lit: states.contains(WidgetState.focused),
+                    form: ApplianceBacklitForm.bloom,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      alignment: Alignment.center,
+                      // A held lamp's seat sinks into the plate, as a key
+                      // does, and the lamp warms; both come back as it lets
+                      // go.
+                      child: SizedBox.square(
+                        dimension: 20,
+                        child: AnimatedApplianceSurface(
+                          decoration: states.contains(WidgetState.pressed)
+                              ? ApplianceSurfaceDecoration.keyDown(
+                                  c,
+                                  circle: true,
+                                )
+                              : ApplianceSurfaceDecoration(
+                                  top: c.keyDownTop.withValues(alpha: 0),
+                                  bottom: c.keyDownBottom.withValues(alpha: 0),
+                                  circle: true,
+                                ),
+                          child: Center(
+                            child: ApplianceControlLamp(
+                              lit: i == index,
+                              color: look.foregroundColor,
+                              // The pilot light a focused key's lamp takes.
+                              states: {
+                                if (states.contains(WidgetState.pressed))
+                                  WidgetState.focused,
+                              },
+                            ),
                           ),
                         ),
                       ),

@@ -229,7 +229,11 @@ class _Lid extends StatelessWidget {
       ),
       child: ApplianceSurface(
         decoration: look?.borderOn(face) ?? face,
-        child: child,
+        // What the lid holds is moulded into it.
+        child: ApplianceGroundScope(
+          ground: ApplianceGround.panel,
+          child: child,
+        ),
       ),
     );
   }

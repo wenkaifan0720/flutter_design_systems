@@ -277,7 +277,6 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
             final f = layered.on(
               base.copyWith(
                 foreground: ink,
-                edge: wrong ? c.danger : null,
                 focus: states.contains(WidgetState.focused) && !open
                     ? c.focus
                     : c.focus.withValues(alpha: 0),

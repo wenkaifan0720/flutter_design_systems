@@ -315,7 +315,6 @@ Widget _well(
     ApplianceSurfaceDecoration.well(c, radius: theme.radiusWell).copyWith(
       lift: enabled ? -1 : -0.5,
       foreground: enabled ? c.text : c.textDisabled,
-      edge: wrong ? c.danger : null,
       focus: c.signal.withValues(alpha: applianceControlLight(lit)),
     ),
     colors: c,

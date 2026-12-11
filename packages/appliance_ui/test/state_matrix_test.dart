@@ -1,9 +1,9 @@
 // The state matrix, on what is painted: for every pressable part, by day and
-// by night, a pointer over a part with a lamp, a legend or a bezel lights it
-// faintly and shows the click cursor; pressing, keyboard focus and disabling
-// each change the face; and none of them moves the part by a pixel. A
-// field's error marks its well. Each part at rest, held, focused and
-// disabled is also a golden, at twice the size.
+// by night, a pointer passing over leaves the part as it is and shows the
+// click cursor (an appliance answers a touch, not a hand over it); pressing,
+// keyboard focus and disabling each change the face; and none of them moves
+// the part by a pixel. A field's error shows under it. Each part at rest,
+// held, focused and disabled is also a golden, at twice the size.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -214,8 +214,10 @@ Size _size(WidgetTester tester) => tester.getSize(_part());
 void main() {
   for (final brightness in Brightness.values) {
     for (final spec in _specs) {
-      testWidgets('${spec.name} (${brightness.name}): hover stays fitted; '
-          'press, focus and disabled do; nothing moves', (tester) async {
+      testWidgets('${spec.name} (${brightness.name}): hover leaves it as '
+          'it is; press, focus and disabled show; nothing moves', (
+        tester,
+      ) async {
         tester.view.physicalSize = const Size(480, 400);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -241,7 +243,8 @@ void main() {
             .first;
         final centre = tester.getCenter(target);
 
-        // The indicator and cursor respond without moving the control.
+        // Only the cursor answers a pointer passing over: no lamp, legend
+        // or bezel lights, and the control stays where it is.
         final mouse = await tester.createGesture(
           kind: PointerDeviceKind.mouse,
           pointer: 1,
@@ -249,22 +252,10 @@ void main() {
         await mouse.addPointer(location: const Offset(1, 1));
         await mouse.moveTo(centre);
         await _settle(tester);
-        const lights = {
-          'button',
-          'icon button',
-          'filled button',
-          'text button',
-          'checkbox',
-          'radio',
-          'switch',
-          'chip',
-          'list row',
-          'segmented',
-        };
         expect(
           await _pixels(tester),
-          lights.contains(spec.name) ? isNot(idle) : idle,
-          reason: spec.name,
+          idle,
+          reason: '${spec.name} answered a pointer passing over it',
         );
         expect(
           RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
@@ -317,7 +308,8 @@ void main() {
     }
 
     testWidgets(
-      'a field paints hover and focus inside the well in ${brightness.name}',
+      'a field shows focus, and nothing under a pointer passing over, in '
+      '${brightness.name}',
       (tester) async {
         tester.view.physicalSize = const Size(480, 400);
         tester.view.devicePixelRatio = 1;
@@ -342,7 +334,11 @@ void main() {
         await mouse.addPointer(location: const Offset(1, 1));
         await mouse.moveTo(tester.getCenter(find.byType(EditableText)));
         await _settle(tester);
-        expect(await _pixels(tester), isNot(idle));
+        expect(
+          await _pixels(tester),
+          idle,
+          reason: 'the well answered a pointer passing over it',
+        );
         expect(
           RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
           SystemMouseCursors.text,

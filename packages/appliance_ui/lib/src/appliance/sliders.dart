@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
 import 'material.dart';
+import 'shared/backlight.dart';
 import 'shared/control_light.dart';
 import 'shared/slot.dart';
 import 'shared/spring_value.dart';
@@ -136,15 +137,7 @@ class _Cap extends StatelessWidget {
       ).copyWith(
         lift: !enabled ? 0.35 : (held ? 0.6 : 1),
         foreground: enabled
-            ? Color.lerp(
-                c.text,
-                c.signal,
-                focused
-                    ? 0.85
-                    : hovered
-                    ? 0.14
-                    : 0,
-              )
+            ? Color.lerp(c.text, c.signal, focused ? 0.85 : 0)
             : c.textDisabled,
         // The cap the keys are on lights its rim, as a key's does: its
         // index line alone is too thin a light to find.
@@ -592,7 +585,6 @@ class _KnobPainter extends CustomPainter {
     required this.enabled,
     required this.focused,
     required this.knob,
-    required this.focusWidth,
   });
 
   final ApplianceColors colors;
@@ -600,7 +592,6 @@ class _KnobPainter extends CustomPainter {
   final bool enabled;
   final bool focused;
   final ApplianceKnobStyle knob;
-  final double focusWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -671,19 +662,30 @@ class _KnobPainter extends CustomPainter {
         canvas.drawCircle(c + d * (cap - 7), 3, mark);
     }
     if (focused) {
-      // The knurled ring backlit from inside its edge, as a key's rim is.
-      canvas.drawCircle(
-        c,
-        r - focusWidth / 2,
-        Paint()
-          ..color = applianceFocusLight(
-            colors.focus,
-            smooth ? colors.keyTop : colors.metalLight,
-            bottom: smooth ? colors.keyBottom : colors.metalDark,
-          )
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = focusWidth,
+      // The knob's lamp light leaks softly from under its ring onto the
+      // panel round it; the ring itself is left as it is.
+      // Warm by night; the deep focus colour by day, on pale plastic.
+      final light = colors.brightness == Brightness.dark
+          ? applianceFocusLight(
+              colors.focus,
+              smooth ? colors.keyTop : colors.metalLight,
+              bottom: smooth ? colors.keyBottom : colors.metalDark,
+            )
+          : colors.focus;
+      canvas
+        ..save()
+        ..clipPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(ring.inflate(24))
+            ..addOval(ring),
+        );
+      paintApplianceLeak(
+        canvas,
+        RRect.fromRectAndRadius(ring, Radius.circular(r)),
+        light,
       );
+      canvas.restore();
     }
   }
 
@@ -693,8 +695,7 @@ class _KnobPainter extends CustomPainter {
       old.angle != angle ||
       old.enabled != enabled ||
       old.focused != focused ||
-      old.knob != knob ||
-      old.focusWidth != focusWidth;
+      old.knob != knob;
 }
 
 /// A knob: a knurled metal ring under a moulded cap (the theme's
@@ -919,7 +920,6 @@ class _ApplianceKnobState<T> extends State<ApplianceKnob<T>> {
                       enabled: enabled,
                       focused: states.contains(WidgetState.focused),
                       knob: theme.knob,
-                      focusWidth: theme.moulding.focusWidth,
                     ),
                   ),
                 ),
@@ -1036,7 +1036,7 @@ class ApplianceRating extends StatefulWidget {
   /// Its style, over [ApplianceThemeData.sliderStyle]: foreground (the stars).
   ///
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: the stars are
-  /// printed, ringed only while focused.
+  /// printed, a lamp lit beside them while focused.
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
@@ -1119,14 +1119,11 @@ class _ApplianceRatingState extends State<ApplianceRating> {
       ),
     );
     if (!enabled) return rating;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(ApplianceSpacing.small),
-        border: Border.all(
-          color: _ring ? c.focus : c.focus.withValues(alpha: 0),
-          width: ApplianceTheme.of(context).moulding.focusWidth,
-        ),
-      ),
+    // The stars are printed: a lamp lights beside them while the keys are
+    // on them, no line round.
+    return ApplianceBacklit(
+      lit: _ring,
+      form: ApplianceBacklitForm.lamp,
       child: rating,
     );
   }
