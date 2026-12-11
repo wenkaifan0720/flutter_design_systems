@@ -11,6 +11,10 @@
   so colour is not the only channel; the nearest point is picked, Up and Down go between series; its series are ui_core's
   `RawChartSeries` (exported). Both take Fluent's focus ring after a key, `interaction` (`dragOnly` leaves a tap to a
   card) and `onShowTable`.
+- - New `Fluent2Tour` and `Fluent2TourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time in Fluent's
+  teaching popover on the brand fill, beside each part it points at, lit in a hole in the dialog's smoke (no arrow:
+  the spotlight points). The dismiss at the title's end skips, Back and Next or Done stand at the end, and the step's
+  place at the start; Next takes the first focus. `Fluent2TeachingPopover` keeps its look.
 - New `Fluent2RulerPicker`, `Fluent2DialPicker` and `Fluent2DateTimePicker` on ui_core's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along an outline input's
   frame under the brand's selection pill: hairline ticks in the neutral strokes, a figure in Caption 1 under each long
