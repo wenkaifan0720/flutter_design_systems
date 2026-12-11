@@ -12,6 +12,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field.dart';
 import 'focus.dart';
 
 /// One choice of a [PixelSelect]: its [value] and the [label] shown for it.
@@ -60,7 +61,9 @@ class PixelSelect<T extends Object> extends StatelessWidget {
     required this.onChanged,
     this.labelText,
     this.hintText,
+    this.helperText,
     this.errorText,
+    this.required = false,
     this.focusNode,
     this.statesController,
     this.style,
@@ -82,8 +85,14 @@ class PixelSelect<T extends Object> extends StatelessWidget {
   /// The words in the well when nothing is chosen.
   final String? hintText;
 
+  /// Help under the well.
+  final String? helperText;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// Whether a choice is required: a star after the label, and said.
+  final bool required;
 
   /// Its focus node.
   final FocusNode? focusNode;
@@ -123,7 +132,8 @@ class PixelSelect<T extends Object> extends StatelessWidget {
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final u = grid.unit;
-    final error = errorText;
+    final error =
+        errorText ?? (RawInputDecorator.isErrorOf(context) ? '' : null);
     final layers = [style, theme.selectStyle];
     final menuLayers = [menuStyle, theme.menuStyle];
     final window = PixelStyleOf(menuLayers, const {});
@@ -171,7 +181,7 @@ class PixelSelect<T extends Object> extends StatelessWidget {
         statesController: statesController,
         onPressed: onChanged == null ? null : field.toggle,
         expanded: field.isOpen,
-        semanticLabel: labelText,
+        // The frame's label names the field.
         semanticValue: field.label,
         isError: error != null,
         mouseCursor: pixelPressCursor(layers),
@@ -265,39 +275,14 @@ class PixelSelect<T extends Object> extends StatelessWidget {
         );
       },
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (labelText case final label?) ...[
-          ExcludeSemantics(
-            child: pixelLabel(
-              Text(label),
-              style: theme.textTheme.caption,
-              color: c.textMuted,
-            ),
-          ),
-          const PixelGapY(2),
-        ],
-        select,
-        if (error != null) ...[
-          const PixelGapY(2),
-          Row(
-            children: [
-              PixelIcon(PixelIcons.error, color: c.danger.face),
-              const PixelGapX(2),
-              Expanded(
-                child: pixelLabel(
-                  Text(error),
-                  style: theme.textTheme.caption,
-                  color: c.dangerText,
-                  maxLines: null,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
+    return PixelField(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      required: required,
+      enabled: onChanged != null,
+      focusNode: focusNode,
+      child: select,
     );
   }
 
