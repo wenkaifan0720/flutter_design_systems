@@ -9,7 +9,9 @@
   `FrostedChosenPlate.painted` is deprecated: the plate is always paint over the bar's glass.
 - The ink act on a pane (a card, a dialog, a sheet, a bar) casts no shadow of its own; on the page it keeps it.
 - The ink act shows the keys by the light along its top, and by night by a glow of the lit glass on what is behind it;
-  a pointer leaves it be. A select's and a drop zone's well clears under the keys as a field's does, by night too.
+  a pointer leaves it be. A part with no rim of its own (a row, a crumb, a header, the carousel's slides) glows the
+  same way by night under the keys, round its cleared glass. A select's and a drop zone's well clears under the keys
+  as a field's does, by night too.
 - New `FrostedAccordion<T>`: disclosures on the glass they stand on, a hairline between each two, one or several open
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;

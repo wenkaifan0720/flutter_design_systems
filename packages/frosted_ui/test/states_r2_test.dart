@@ -157,4 +157,60 @@ void main() {
     expect(day, greaterThan(100));
     expect(night, greaterThanOrEqualTo(0.75 * day), reason: 'day $day');
   });
+
+  testWidgets('by night a row under the keys glows on the dark behind it; '
+      "a pointer's half light leaves it be", (tester) async {
+    const stage = ValueKey('stage');
+    await _show(
+      tester,
+      Padding(
+        key: stage,
+        padding: const EdgeInsets.all(24),
+        child: SizedBox(
+          width: 300,
+          child: FrostedListTile(title: const Text('Pickup'), onPressed: () {}),
+        ),
+      ),
+      brightness: Brightness.dark,
+    );
+    final area = find.byKey(stage);
+    final row = tester.getRect(find.byType(FrostedListTile));
+    final at = tester.getRect(area).topLeft;
+    // The pixels round the row, outside it, that the state lightens enough
+    // to see.
+    int litRound(StatePaint state, StatePaint rest) {
+      var n = 0;
+      for (var y = 0; y < state.height; y++) {
+        for (var x = 0; x < state.width; x++) {
+          if (row.inflate(1).contains(at + Offset(x + .5, y + .5))) continue;
+          final i = (y * state.width + x) * 4;
+          final a = _luminance(
+            state.rgba[i],
+            state.rgba[i + 1],
+            state.rgba[i + 2],
+          );
+          final b = _luminance(
+            rest.rgba[i],
+            rest.rgba[i + 1],
+            rest.rgba[i + 2],
+          );
+          if (a > b + .02) n++;
+        }
+      }
+      return n;
+    }
+
+    final rest = await paintOf(tester, area);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.text('Pickup')));
+    await tester.pumpAndSettle();
+    final hovered = await paintOf(tester, area);
+    await mouse.removePointer();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    final keyed = await paintOf(tester, area);
+    expect(litRound(hovered, rest), 0, reason: 'the pointer is not a light');
+    expect(litRound(keyed, rest), greaterThan(500));
+  });
 }

@@ -317,15 +317,16 @@ class _ClearedState extends State<_Cleared> {
       clipBehavior: Clip.none,
       children: [
         // By day the keyboard's part rises a little: a close, faint shadow
-        // under it, outside its outline.
+        // under it, outside its outline. By night, under the keys only, the
+        // cleared glass glows on the dark behind it, as the ink act's does.
         placed(
           TweenAnimationBuilder<double>(
-            tween: Tween(end: t.isDark ? 0.0 : widget.lit),
+            tween: Tween(end: widget.lit),
             duration: motion.fast,
             curve: motion.curve,
             builder: (context, lift, _) => _Rise(
               outline: widget.outline,
-              shadows: frostedLift(t, lift),
+              shadows: t.isDark ? _nightGlow(lift) : frostedLift(t, lift),
               textDirection: Directionality.maybeOf(context),
             ),
           ),
@@ -508,6 +509,20 @@ const double _litGlow = 0.45;
 
 // The light a resting pointer leaves on a part (FrostedFocusRing's).
 const double _pointerLit = 0.5;
+
+// By night the light a part lit by the keyboard casts on the dark behind it:
+// white, soft, outside its outline; none under a pointer's half light.
+List<BoxShadow> _nightGlow(double lit) {
+  final keys = ((lit - _pointerLit) / (1 - _pointerLit)).clamp(0.0, 1.0);
+  if (keys <= 0) return const [];
+  return [
+    BoxShadow(
+      color: const Color(0xFFFFFFFF).withValues(alpha: _litGlow * keys),
+      blurRadius: 12,
+      spreadRadius: 2,
+    ),
+  ];
+}
 
 /// The light a focused part's rim catches, at [lit] (0 to 1): its own [rim]
 /// catching a little more white light, never turned into a hard white line:
@@ -1002,15 +1017,7 @@ class FrostedGlass extends StatelessWidget {
         // it.
         final keys = (lit - _pointerLit) / (1 - _pointerLit);
         sheenLit = frostedRimLight(t, sheenLit, keys);
-        if (t.isDark) {
-          glow = [
-            BoxShadow(
-              color: const Color(0xFFFFFFFF).withValues(alpha: _litGlow * keys),
-              blurRadius: 12,
-              spreadRadius: 2,
-            ),
-          ];
-        }
+        if (t.isDark) glow = _nightGlow(lit);
       }
     }
     final motion = FrostedMotion.of(context);

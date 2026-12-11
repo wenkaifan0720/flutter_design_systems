@@ -226,7 +226,7 @@ void main() {
     testWidgets(
       day
           ? 'by day focus lifts the part a little: a close, faint shadow'
-          : 'by night focus does not lift the part',
+          : 'by night focus casts no shadow: the lit glass glows instead',
       (t) async {
         // Shadows as an app draws them, blurred (flutter_test draws them
         // solid); put back before the test ends.
@@ -276,7 +276,9 @@ void main() {
             reason: 'the lift stays close to the part',
           );
         } else {
-          expect(focused, closeTo(rest, .002), reason: 'rest $rest');
+          // Nothing darkens under it; the light the lit glass casts on the
+          // dark behind it brightens it.
+          expect(focused, greaterThan(rest + .01), reason: 'rest $rest');
         }
         debugDisableShadows = true;
       },
