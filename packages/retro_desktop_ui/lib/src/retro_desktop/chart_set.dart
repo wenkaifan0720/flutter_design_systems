@@ -24,6 +24,8 @@ class RetroDesktopLineChart extends StatelessWidget {
     this.summary,
     this.loading = false,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The chart's name, for a screen reader and its readout.
@@ -56,6 +58,15 @@ class RetroDesktopLineChart extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => RetroDesktopChart(
     semanticLabel: semanticLabel,
@@ -67,6 +78,8 @@ class RetroDesktopLineChart extends StatelessWidget {
     summary: summary,
     loading: loading,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -86,7 +99,15 @@ class RetroDesktopLineChart extends StatelessWidget {
           style,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -107,6 +128,8 @@ class RetroDesktopBarChart extends StatelessWidget {
     this.summary,
     this.loading = false,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The chart's name, for a screen reader and its readout.
@@ -139,6 +162,15 @@ class RetroDesktopBarChart extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => RetroDesktopChart(
     semanticLabel: semanticLabel,
@@ -150,6 +182,8 @@ class RetroDesktopBarChart extends StatelessWidget {
     summary: summary,
     loading: loading,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -169,7 +203,15 @@ class RetroDesktopBarChart extends StatelessWidget {
           style,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -190,6 +232,8 @@ class RetroDesktopAreaChart extends StatelessWidget {
     this.summary,
     this.loading = false,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The chart's name, for a screen reader and its readout.
@@ -222,6 +266,15 @@ class RetroDesktopAreaChart extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => RetroDesktopChart(
     semanticLabel: semanticLabel,
@@ -233,6 +286,8 @@ class RetroDesktopAreaChart extends StatelessWidget {
     summary: summary,
     loading: loading,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -252,7 +307,15 @@ class RetroDesktopAreaChart extends StatelessWidget {
           style,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -273,6 +336,8 @@ class RetroDesktopPieChart extends StatelessWidget {
     this.summary,
     this.loading = false,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The chart's name, for a screen reader and its readout.
@@ -305,6 +370,15 @@ class RetroDesktopPieChart extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => RetroDesktopChart(
     semanticLabel: semanticLabel,
@@ -316,6 +390,8 @@ class RetroDesktopPieChart extends StatelessWidget {
     summary: summary,
     loading: loading,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -335,6 +411,14 @@ class RetroDesktopPieChart extends StatelessWidget {
           style,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }

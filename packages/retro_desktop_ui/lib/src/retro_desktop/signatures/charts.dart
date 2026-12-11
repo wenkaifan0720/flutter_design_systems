@@ -10,7 +10,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../press.dart';
 
+import '../chart_table.dart';
 import '../glyphs.dart';
+import '../raised.dart' show RetroDesktopTooltipSurface;
 
 import '../acts.dart';
 import '../controls.dart';
@@ -2516,6 +2518,11 @@ class RetroDesktopHatchBars extends StatelessWidget
     this.spanLabel,
     this.divider,
     this.nowAt = 0,
+    this.names,
+    this.semanticLabel,
+    this.semanticSummary,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(max == null || max > 0);
 
   /// The enclosing well's shape, edge, fill and spacing over its component theme.
@@ -2539,6 +2546,11 @@ class RetroDesktopHatchBars extends StatelessWidget
   /// One a bar, most of them empty.
   final List<String> labels;
 
+  /// Each bar's whole name ("10:00"), as its tooltip shows it, a screen
+  /// reader says it and the table lists it; null, or short: its label, and
+  /// a bar with an empty one is named by its place.
+  final List<String>? names;
+
   /// The notes displayed with the chart.
   final List<RetroDesktopBarNote> notes;
 
@@ -2556,11 +2568,57 @@ class RetroDesktopHatchBars extends StatelessWidget
 
   /// The position of the current-time marker.
   final int nowAt;
+
+  /// The chart's name for a screen reader, and what its values are of.
+  ///
+  /// The bars are one tab stop: a pointer over a bar, a finger, or the arrow
+  /// keys pick a bar, its column washed in the highlight and its value in a
+  /// tooltip; a screen reader hears each bar's label and value.
+  final String? semanticLabel;
+
+  /// What a screen reader hears after the name; null: the notes and the span's
+  /// label.
+  final String? semanticSummary;
+
+  /// Whether a disclosure under the well shows the values as a table. A
+  /// screen reader's "Show data table" opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column header (the labels); null leaves it blank.
+  final String? labelHeader;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final height = t.desk ? 200.0 : 120.0;
+    // ui_core's chart picks a bar (RawChart: a pointer over its band, a
+    // finger, the arrow keys) and says its label and value; the look draws the
+    // bars, washes the picked one's column and shows its value.
+    final words = RawWidgetsLocalizations.of(context);
+    const plain = RawChartValueFormat();
+    String said(double v) => plain.format(v, words);
+    final categories = [
+      for (var i = 0; i < values.length; i++)
+        if (names case final names? when i < names.length)
+          names[i]
+        else if (i < labels.length && labels[i].isNotEmpty)
+          labels[i]
+        else
+          words.formatDecimal(i + 1),
+    ];
+    final data = [
+      RawChartSeries(
+        label: semanticLabel ?? words.chartValueHeader,
+        points: [
+          for (final (i, v) in values.indexed)
+            RawChartPoint(i.toDouble(), v.isFinite ? v : null),
+        ],
+      ),
+    ];
+    final gist = [
+      for (final note in notes) note.text,
+      ?retroDesktopPlainText(spanLabel),
+    ].where((s) => s.isNotEmpty).join(words.listSeparator);
     final scaler = MediaQuery.textScalerOf(context);
     // With no top named, a note on the tallest bar still needs room over it: a line of the reader's size (at twice
     // the text, kept to the plain size's room, it ran across the well's top).
@@ -2609,7 +2667,7 @@ class RetroDesktopHatchBars extends StatelessWidget
       tp.dispose();
       over = math.max(over, (reach - 8).ceilToDouble());
     }
-    return RetroDesktopWell(
+    Widget chartOf(VoidCallback showTable) => RetroDesktopWell(
       style: style,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -2632,7 +2690,14 @@ class RetroDesktopHatchBars extends StatelessWidget
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       for (final a in axis)
-                        Text(a, style: axisStyle, maxLines: 1, softWrap: false),
+                        ExcludeSemantics(
+                          child: Text(
+                            a,
+                            style: axisStyle,
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -2665,133 +2730,238 @@ class RetroDesktopHatchBars extends StatelessWidget
                     children: [
                       SizedBox(
                         height: height,
-                        child: RetroDesktopPixelPaint(
-                          painter: _RulePainter(c, marks, rtl: rtl),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              for (var i = 0; i < values.length; i++)
-                                Positioned(
-                                  left: place(barX(i), barW(i)),
-                                  width: barW(i),
-                                  bottom: 1,
-                                  height: math.max(
-                                    1,
-                                    (values[i] / scale).clamp(0, 1) *
-                                        (height - 1),
-                                  ),
-                                  child: values[i] <= 0
-                                      ? ColoredBox(color: c.textTertiary)
-                                      : RetroDesktopPixelPaint(
-                                          painter: _HatchFill(
-                                            c,
-                                            now: i == nowAt,
-                                          ),
-                                        ),
-                                ),
-                              if (divider != null && divider! < n)
-                                Positioned(
-                                  left: place(barX(divider!), 1),
-                                  width: 1,
-                                  top: -4,
-                                  bottom: 0,
-                                  child: RetroDesktopPixelPaint(
-                                    painter: _DashDown(c.textTertiary),
-                                  ),
-                                ),
-                              if (spanFrom != null &&
-                                  spanTo != null &&
-                                  spanTo! < n &&
-                                  spanFrom! <= spanTo!)
-                                Positioned(
-                                  left: place(
-                                    barX(spanFrom!),
-                                    barX(spanTo!) +
-                                        barW(spanTo!) -
-                                        barX(spanFrom!),
-                                  ),
-                                  width:
-                                      barX(spanTo!) +
-                                      barW(spanTo!) -
-                                      barX(spanFrom!),
-                                  bottom: 10,
-                                  height: 22,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: c.paper,
-                                      border: Border(
-                                        left: BorderSide(color: c.bevelDark),
-                                        right: BorderSide(color: c.bevelDark),
-                                        bottom: BorderSide(color: c.bevelDark),
-                                      ),
-                                    ),
-                                    child: Center(
-                                      child: RetroDesktopSlotText(
-                                        spanLabel ?? const Text(''),
-                                        style: t.textTheme.text(
-                                          12,
-                                          14,
-                                          weight: FontWeight.w600,
-                                          color: c.textSecondary,
-                                        ),
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        overflow: TextOverflow.clip,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              // A note starts at its bar's reading start and runs on in reading order: in
-                              // right-to-left it runs leftward, on the plot and clear of the figures.
-                              for (final note in notes)
-                                if (note.index < n)
-                                  PositionedDirectional(
-                                    start: barX(note.index),
-                                    bottom:
-                                        (values[note.index] / scale).clamp(
-                                              0,
-                                              1,
-                                            ) *
-                                            (height - 1) +
-                                        4,
-                                    child: Text(
-                                      note.text,
-                                      style: noteStyle,
-                                      maxLines: 1,
-                                      softWrap: false,
-                                    ),
-                                  ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (labels.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: RetroDesktopSpacing.s4,
-                          ),
-                          child: SizedBox(
-                            height: labelsH,
-                            child: Stack(
+                        // A bar is a band of the plot, as the bars stand: the
+                        // band under a pointer picks it.
+                        child: RawChart(
+                          onShowTable: showTable,
+                          semanticLabel: semanticLabel ?? '',
+                          semanticSummary:
+                              semanticSummary ?? (gist.isEmpty ? null : gist),
+                          series: data,
+                          xAxis: RawChartXAxis.band,
+                          categories: categories,
+                          valueFormat: plain,
+                          builder: (context, chart) {
+                            final focused = chart.states.contains(
+                              WidgetState.focused,
+                            );
+                            final at = chart.active?.index;
+                            // Before the first arrow, the keys' place: the
+                            // first bar.
+                            final lit =
+                                at ?? (focused && values.isNotEmpty ? 0 : null);
+                            final column = lit != null && lit < values.length
+                                ? Rect.fromLTWH(
+                                    place(barX(lit) - 1, barW(lit) + 2),
+                                    0,
+                                    barW(lit) + 2,
+                                    height,
+                                  )
+                                : null;
+                            return Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                for (var i = 0; i < labels.length && i < n; i++)
-                                  if (labels[i].isNotEmpty)
-                                    Positioned(
-                                      left: place(barX(i), 0),
-                                      child: Text(
-                                        labels[i],
-                                        style: i == divider
-                                            ? axisStyle.copyWith(
-                                                color: c.text,
-                                                fontWeight: FontWeight.w700,
-                                              )
-                                            : axisStyle,
-                                        maxLines: 1,
-                                        softWrap: false,
+                                // The picked bar's column washed in the
+                                // highlight's tint, under the rules.
+                                if (column != null)
+                                  Positioned.fromRect(
+                                    rect: column,
+                                    child: ColoredBox(
+                                      color: c.highlightContainer,
+                                    ),
+                                  ),
+                                Positioned.fill(
+                                  child: RetroDesktopPixelPaint(
+                                    painter: _RulePainter(c, marks, rtl: rtl),
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        for (var i = 0; i < values.length; i++)
+                                          Positioned(
+                                            left: place(barX(i), barW(i)),
+                                            width: barW(i),
+                                            bottom: 1,
+                                            height: math.max(
+                                              1,
+                                              (values[i] / scale).clamp(0, 1) *
+                                                  (height - 1),
+                                            ),
+                                            child: values[i] <= 0
+                                                ? ColoredBox(
+                                                    color: c.textTertiary,
+                                                  )
+                                                : RetroDesktopPixelPaint(
+                                                    painter: _HatchFill(
+                                                      c,
+                                                      now: i == nowAt,
+                                                    ),
+                                                  ),
+                                          ),
+                                        if (divider != null && divider! < n)
+                                          Positioned(
+                                            left: place(barX(divider!), 1),
+                                            width: 1,
+                                            top: -4,
+                                            bottom: 0,
+                                            child: RetroDesktopPixelPaint(
+                                              painter: _DashDown(
+                                                c.textTertiary,
+                                              ),
+                                            ),
+                                          ),
+                                        if (spanFrom != null &&
+                                            spanTo != null &&
+                                            spanTo! < n &&
+                                            spanFrom! <= spanTo!)
+                                          Positioned(
+                                            left: place(
+                                              barX(spanFrom!),
+                                              barX(spanTo!) +
+                                                  barW(spanTo!) -
+                                                  barX(spanFrom!),
+                                            ),
+                                            width:
+                                                barX(spanTo!) +
+                                                barW(spanTo!) -
+                                                barX(spanFrom!),
+                                            bottom: 10,
+                                            height: 22,
+                                            child: DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                color: c.paper,
+                                                border: Border(
+                                                  left: BorderSide(
+                                                    color: c.bevelDark,
+                                                  ),
+                                                  right: BorderSide(
+                                                    color: c.bevelDark,
+                                                  ),
+                                                  bottom: BorderSide(
+                                                    color: c.bevelDark,
+                                                  ),
+                                                ),
+                                              ),
+                                              child: Center(
+                                                child: RetroDesktopSlotText(
+                                                  spanLabel ?? const Text(''),
+                                                  style: t.textTheme.text(
+                                                    12,
+                                                    14,
+                                                    weight: FontWeight.w600,
+                                                    color: c.textSecondary,
+                                                  ),
+                                                  maxLines: 1,
+                                                  softWrap: false,
+                                                  overflow: TextOverflow.clip,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        // A note starts at its bar's reading start and runs on in reading order: in
+                                        // right-to-left it runs leftward, on the plot and clear of the figures.
+                                        for (final note in notes)
+                                          if (note.index < n)
+                                            PositionedDirectional(
+                                              start: barX(note.index),
+                                              bottom:
+                                                  (values[note.index] / scale)
+                                                          .clamp(0, 1) *
+                                                      (height - 1) +
+                                                  4,
+                                              child: Text(
+                                                note.text,
+                                                style: noteStyle,
+                                                maxLines: 1,
+                                                softWrap: false,
+                                              ),
+                                            ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                // The keys' focus: the column they are on, in
+                                // the look's own focus (Platinum's ring,
+                                // Chisel's dots).
+                                if (focused && column != null)
+                                  Positioned.fromRect(
+                                    rect: column,
+                                    child: IgnorePointer(
+                                      child: RetroDesktopHighlight(
+                                        shape: t.shapes.small,
+                                        focused: true,
+                                        inside: true,
+                                        child: const SizedBox.expand(),
                                       ),
                                     ),
+                                  ),
+                                if (at != null && at < values.length)
+                                  Positioned(
+                                    top: 4,
+                                    left: 0,
+                                    right: 0,
+                                    child: Align(
+                                      alignment: Alignment(
+                                        ((place(barX(at), barW(at)) +
+                                                        barW(at) / 2) /
+                                                    math.max(
+                                                      1.0,
+                                                      box.maxWidth,
+                                                    ) *
+                                                    2 -
+                                                1)
+                                            .clamp(-1.0, 1.0),
+                                        -1,
+                                      ),
+                                      child: IgnorePointer(
+                                        child: ExcludeSemantics(
+                                          child: RetroDesktopTooltipSurface(
+                                            message:
+                                                '${categories[at]} · ${said(values[at])}',
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                               ],
+                            );
+                          },
+                        ),
+                      ),
+                      // The chart says its labels itself, as its bars are
+                      // stepped through.
+                      if (labels.isNotEmpty)
+                        ExcludeSemantics(
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              top: RetroDesktopSpacing.s4,
+                            ),
+                            child: SizedBox(
+                              height: labelsH,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  for (
+                                    var i = 0;
+                                    i < labels.length && i < n;
+                                    i++
+                                  )
+                                    if (labels[i].isNotEmpty)
+                                      Positioned(
+                                        left: place(barX(i), 0),
+                                        child: Text(
+                                          labels[i],
+                                          style: i == divider
+                                              ? axisStyle.copyWith(
+                                                  color: c.text,
+                                                  fontWeight: FontWeight.w700,
+                                                )
+                                              : axisStyle,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                        ),
+                                      ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -2803,6 +2973,19 @@ class RetroDesktopHatchBars extends StatelessWidget
           ],
         ),
       ),
+    );
+    return RetroDesktopChartWithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        xAxis: RawChartXAxis.band,
+        categories: categories,
+        valueFormat: plain,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel ?? '',
+        cellBuilder: retroDesktopChartTableCell,
+      ),
+      chart: chartOf,
     );
   }
 
@@ -2838,7 +3021,20 @@ class RetroDesktopHatchBars extends StatelessWidget
           defaultValue: null,
         ),
       )
-      ..add(IntProperty('nowAt', nowAt, defaultValue: 0));
+      ..add(IntProperty('nowAt', nowAt, defaultValue: 0))
+      ..add(IterableProperty<String>('names', names, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        StringProperty('semanticSummary', semanticSummary, defaultValue: null),
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -2885,6 +3081,10 @@ class RetroDesktopDayBars extends StatelessWidget {
     required this.labels,
     this.limit,
     this.max,
+    this.semanticLabel,
+    this.semanticSummary,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(max == null || max > 0);
 
   /// The values plotted in their supplied order.
@@ -2892,6 +3092,24 @@ class RetroDesktopDayBars extends StatelessWidget {
 
   /// Labels corresponding to the supplied data positions.
   final List<String> labels;
+
+  /// The chart's name for a screen reader, and what its values are of.
+  ///
+  /// The bars are one tab stop: a pointer over a bar, a finger, or the arrow
+  /// keys pick a bar, its column washed in the highlight and its figure
+  /// strong; a screen reader hears each bar's label and value.
+  final String? semanticLabel;
+
+  /// What a screen reader hears after the name: the chart's gist, with the
+  /// limit when there is one ("Limit 50"), as the dashed line shows it.
+  final String? semanticSummary;
+
+  /// Whether a disclosure under the chart shows the values as a table. A
+  /// screen reader's "Show data table" opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column header (the labels); null leaves it blank.
+  final String? labelHeader;
 
   /// The boundary used to scale the plotted values.
   final double? limit;
@@ -2906,14 +3124,82 @@ class RetroDesktopDayBars extends StatelessWidget {
   /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) => retroDesktopPartStyled(
-    context,
-    component: const RetroDesktopStyle(),
-    style: style,
-    child: _bare(context),
-  );
+  Widget build(BuildContext context) {
+    // ui_core's chart picks a bar (RawChart: a pointer over its band, a
+    // finger, the arrow keys) and says its label and value; the look draws the
+    // bars, washes the picked one's column and makes its figure strong.
+    final words = RawWidgetsLocalizations.of(context);
+    String show(double v) =>
+        v == v.roundToDouble() ? v.round().toString() : '$v';
+    // A label's lines read as one ("Thu 5").
+    final categories = [
+      for (var i = 0; i < values.length; i++)
+        i < labels.length
+            ? labels[i].replaceAll('\n', ' ')
+            : words.formatDecimal(i + 1),
+    ];
+    final data = [
+      RawChartSeries(
+        label: semanticLabel ?? words.chartValueHeader,
+        points: [
+          for (final (i, v) in values.indexed)
+            RawChartPoint(i.toDouble(), v.isFinite ? v : null),
+        ],
+      ),
+    ];
+    return RetroDesktopChartWithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        xAxis: RawChartXAxis.band,
+        categories: categories,
+        formatY: show,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel ?? '',
+        cellBuilder: retroDesktopChartTableCell,
+      ),
+      chart: (showTable) => retroDesktopPartStyled(
+        context,
+        component: const RetroDesktopStyle(),
+        style: style,
+        child: _bare(
+          context,
+          // The bars' band is the chart: its slots are the bars', and a
+          // pointer over one picks it.
+          (height, plot) => SizedBox(
+            height: height,
+            child: RawChart(
+              onShowTable: showTable,
+              semanticLabel: semanticLabel ?? '',
+              semanticSummary: semanticSummary,
+              series: data,
+              xAxis: RawChartXAxis.band,
+              categories: categories,
+              formatY: show,
+              builder: (context, chart) {
+                final focused = chart.states.contains(WidgetState.focused);
+                // Before the first arrow, the keys' place: the first bar.
+                return plot(
+                  chart.active?.index ??
+                      (focused && values.isNotEmpty ? 0 : null),
+                  focused,
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
-  Widget _bare(BuildContext context) {
+  // The bars and their labels; [chart] holds the bars' band, given its
+  // height and the bars with one picked (or the keys' place) and focused
+  // while the keys are on the chart.
+  Widget _bare(
+    BuildContext context,
+    Widget Function(double height, Widget Function(int? lit, bool focused) plot)
+    chart,
+  ) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     // A bar's figure stands on its top in a line of the reader's size, and the chart grows by what that line gains
@@ -2933,135 +3219,169 @@ class RetroDesktopDayBars extends StatelessWidget {
       weight: FontWeight.w600,
       color: c.textSecondary,
     );
+    Widget plot(int? lit, bool focused) {
+      final picked = lit != null && lit < values.length;
+      // A row of the bars' slots, as the bars stand, [slot] in the picked one's.
+      Widget slotRow(Widget Function(int i) slot) => Positioned.fill(
+        bottom: 1,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < values.length; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              Expanded(child: i == lit ? slot(i) : const SizedBox.shrink()),
+            ],
+          ],
+        ),
+      );
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // The picked bar's column washed in the highlight's tint, under
+          // the rules and the bars.
+          if (picked) slotRow((i) => ColoredBox(color: c.highlightContainer)),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 1,
+            child: ColoredBox(color: c.text),
+          ),
+          if (limit != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 1 + (limit! / scale).clamp(0, 1) * room,
+              height: 1,
+              child: RetroDesktopPixelPaint(
+                painter: _DashAcross(c.textTertiary),
+              ),
+            ),
+          if (limit != null)
+            PositionedDirectional(
+              end: 0,
+              bottom: 2 + (limit! / scale).clamp(0, 1) * room,
+              child: ColoredBox(
+                color: c.platinum,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    RetroDesktopSpacing.s2,
+                    0,
+                    RetroDesktopSpacing.s2 + RetroDesktopSpacing.px,
+                    0,
+                  ),
+                  child: Text(
+                    show(limit!),
+                    style: t.textTheme.text(
+                      11,
+                      12,
+                      weight: FontWeight.w600,
+                      color: c.textTertiary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Positioned.fill(
+            bottom: 1,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < values.length; i++) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ColoredBox(
+                          color: i == lit ? c.highlightContainer : c.platinum,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: SizedBox(
+                              height: figureH,
+                              child: Text(
+                                show(values[i]),
+                                style: i == lit
+                                    ? figure.copyWith(
+                                        color: c.text,
+                                        fontWeight: FontWeight.w700,
+                                      )
+                                    : i == values.length - 1
+                                    ? figure.copyWith(color: c.text)
+                                    : figure,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.clip,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: RetroDesktopSpacing.s2),
+                        SizedBox(
+                          height: math.max(
+                            1,
+                            (values[i] / scale).clamp(0, 1) * room,
+                          ),
+                          width: double.infinity,
+                          child: RetroDesktopPixelPaint(
+                            painter: _HatchFill(c, now: i == values.length - 1),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          // The keys' focus: the bar they are on, in the look's own focus
+          // (Platinum's ring, Chisel's dots).
+          if (picked && focused)
+            slotRow(
+              (i) => IgnorePointer(
+                child: RetroDesktopHighlight(
+                  shape: t.shapes.small,
+                  focused: true,
+                  inside: true,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
     return RetroDesktopColumn(
       children: [
-        SizedBox(
-          height: height,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 1,
-                child: ColoredBox(color: c.text),
-              ),
-              if (limit != null)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 1 + (limit! / scale).clamp(0, 1) * room,
-                  height: 1,
-                  child: RetroDesktopPixelPaint(
-                    painter: _DashAcross(c.textTertiary),
-                  ),
-                ),
-              if (limit != null)
-                PositionedDirectional(
-                  end: 0,
-                  bottom: 2 + (limit! / scale).clamp(0, 1) * room,
-                  child: ColoredBox(
-                    color: c.platinum,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        RetroDesktopSpacing.s2,
-                        0,
-                        RetroDesktopSpacing.s2 + RetroDesktopSpacing.px,
-                        0,
-                      ),
-                      child: Text(
-                        show(limit!),
-                        style: t.textTheme.text(
-                          11,
-                          12,
-                          weight: FontWeight.w600,
-                          color: c.textTertiary,
-                        ),
+        chart(height, plot),
+        // The chart says its labels itself, as its bars are stepped through.
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.only(
+              top: RetroDesktopSpacing.s2 + RetroDesktopSpacing.px,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < labels.length; i++) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  Expanded(
+                    child: Text(
+                      labels[i],
+                      textAlign: TextAlign.center,
+                      style: t.textTheme.mono(
+                        11,
+                        13,
+                        weight: i == labels.length - 1
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                        color: i == labels.length - 1 ? c.text : c.textTertiary,
                       ),
                     ),
                   ),
-                ),
-              Positioned.fill(
-                bottom: 1,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (var i = 0; i < values.length; i++) ...[
-                      if (i > 0) const SizedBox(width: gap),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ColoredBox(
-                              color: c.platinum,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 2,
-                                ),
-                                child: SizedBox(
-                                  height: figureH,
-                                  child: Text(
-                                    show(values[i]),
-                                    style: i == values.length - 1
-                                        ? figure.copyWith(color: c.text)
-                                        : figure,
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    overflow: TextOverflow.clip,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: RetroDesktopSpacing.s2),
-                            SizedBox(
-                              height: math.max(
-                                1,
-                                (values[i] / scale).clamp(0, 1) * room,
-                              ),
-                              width: double.infinity,
-                              child: RetroDesktopPixelPaint(
-                                painter: _HatchFill(
-                                  c,
-                                  now: i == values.length - 1,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(
-            top: RetroDesktopSpacing.s2 + RetroDesktopSpacing.px,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < labels.length; i++) ...[
-                if (i > 0) const SizedBox(width: gap),
-                Expanded(
-                  child: Text(
-                    labels[i],
-                    textAlign: TextAlign.center,
-                    style: t.textTheme.mono(
-                      11,
-                      13,
-                      weight: i == labels.length - 1
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                      color: i == labels.length - 1 ? c.text : c.textTertiary,
-                    ),
-                  ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ],
@@ -3082,7 +3402,19 @@ class RetroDesktopDayBars extends StatelessWidget {
       ..add(IterableProperty<double>('values', values))
       ..add(IterableProperty<String>('labels', labels))
       ..add(DoubleProperty('limit', limit, defaultValue: null))
-      ..add(DoubleProperty('max', max, defaultValue: null));
+      ..add(DoubleProperty('max', max, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        StringProperty('semanticSummary', semanticSummary, defaultValue: null),
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 

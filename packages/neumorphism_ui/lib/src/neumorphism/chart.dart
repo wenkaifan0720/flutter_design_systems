@@ -17,6 +17,8 @@ import 'rows.dart';
 import 'tell.dart';
 import 'styled.dart';
 import 'theme.dart';
+import 'helpers/chart_relief.dart';
+import 'helpers/chart_table.dart';
 import 'helpers/geometry.dart' show neumorphicRoundStep;
 import 'helpers/moulded.dart';
 
@@ -100,6 +102,8 @@ class NeumorphicChart extends StatelessWidget {
     this.height = 180,
     this.format,
     this.loading = false,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(height >= 60);
 
   /// Frame styling before the shared card component theme.
@@ -135,6 +139,16 @@ class NeumorphicChart extends StatelessWidget {
 
   /// Whether the series are still on their way: the well holds a skeleton of the plot.
   final bool loading;
+
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -243,22 +257,24 @@ class NeumorphicChart extends StatelessWidget {
     // The plot reads in the page's direction, as ui_core's picking does: right to left, the first sample stands at the
     // right, the gutter and its scale too.
     final rtl = direction == TextDirection.rtl;
-    final plot = RawChart(
+    final data = [
+      for (final s in series)
+        RawChartSeries(
+          label: s.label,
+          points: [
+            for (final (i, value) in s.values.indexed)
+              RawChartPoint(
+                i.toDouble(),
+                value != null && value.isFinite ? value : null,
+              ),
+          ],
+        ),
+    ];
+    Widget plotOf(VoidCallback showTable) => RawChart(
+      onShowTable: showTable,
       semanticLabel: semanticLabel,
       semanticSummary: read,
-      series: [
-        for (final s in series)
-          RawChartSeries(
-            label: s.label,
-            points: [
-              for (final (i, value) in s.values.indexed)
-                RawChartPoint(
-                  i.toDouble(),
-                  value != null && value.isFinite ? value : null,
-                ),
-            ],
-          ),
-      ],
+      series: data,
       xAxis: kind == NeumorphicChartKind.bar
           ? RawChartXAxis.band
           : RawChartXAxis.linear,
@@ -293,112 +309,137 @@ class NeumorphicChart extends StatelessWidget {
             t.colors,
             barRadius,
             chart.active?.index,
+            focused: chart.states.contains(WidgetState.focused),
             rtl: rtl,
+            flat: NeumorphicFlatScope.of(context),
+            relief: NeumorphicFlatScope.reliefOf(context),
           ),
         ),
       ),
     );
-    return NeumorphicFill(
-      maxWidth: 680,
-      alignment: AlignmentDirectional.topStart,
-      child: NeumorphicColumn(
-        gap: 8,
-        children: [
-          NeumorphicWell(
-            style: style,
-            padding: const EdgeInsets.all(14),
-            // The top and bottom labels stand centred on their gridlines, half a line past the plot's 4 px margin.
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: math.max(0.0, tickHeight / 2 - 4),
-              ),
-              child: Row(
-                children: [
-                  ExcludeSemantics(
-                    child: neumorphicOwnSize(
-                      width: gutter,
-                      height: height,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          for (final tick in marks)
-                            PositionedDirectional(
-                              end: 0,
-                              top:
-                                  4 +
-                                  (high - tick.value) /
-                                      (high - low) *
-                                      math.max(0.0, height - 8) -
-                                  tickHeight / 2,
-                              child: Text(
-                                tick.label,
-                                style: t.textTheme.micro.tabular,
-                                textDirection: TextDirection.ltr,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+    return NeumorphicChartWithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        xAxis: kind == NeumorphicChartKind.bar
+            ? RawChartXAxis.band
+            : RawChartXAxis.linear,
+        formatX: (x) {
+          final i = x.round();
+          return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+        },
+        formatY: format,
+        valueFormat: format == null ? plain : null,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: neumorphicChartTableCell,
+      ),
+      chart: (showTable) {
+        final plot = plotOf(showTable);
+        return NeumorphicFill(
+          maxWidth: 680,
+          alignment: AlignmentDirectional.topStart,
+          child: NeumorphicColumn(
+            gap: 8,
+            children: [
+              NeumorphicWell(
+                style: style,
+                padding: const EdgeInsets.all(14),
+                // The top and bottom labels stand centred on their gridlines, half a line past the plot's 4 px margin.
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: math.max(0.0, tickHeight / 2 - 4),
                   ),
-                  const SizedBox(width: gutterGap),
-                  Expanded(
-                    child: SizedBox(height: height, child: plot),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (labels.isNotEmpty)
-            ExcludeSemantics(
-              child: _AxisLabels(
-                labels: labels,
-                kind: kind,
-                count: count,
-                // The well's inset, the gutter and the plot's own 4 px margin: the labels sit under the bars and
-                // points.
-                left: inset.left + (rtl ? 0 : gutter + gutterGap),
-                right: inset.right + (rtl ? gutter + gutterGap : 0),
-                rtl: rtl,
-                style: t.textTheme.micro,
-              ),
-            ),
-          ExcludeSemantics(
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 8,
-              children: [
-                for (final (i, s) in series.indexed)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Row(
                     children: [
-                      neumorphicOwnSize(
-                        width: 24,
-                        height: 12,
-                        child: CustomPaint(
-                          painter: _SeriesKeyPainter(
-                            i,
-                            t.colors,
-                            bar: kind == NeumorphicChartKind.bar,
-                            radius: barRadius,
+                      ExcludeSemantics(
+                        child: neumorphicOwnSize(
+                          width: gutter,
+                          height: height,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              for (final tick in marks)
+                                PositionedDirectional(
+                                  end: 0,
+                                  top:
+                                      4 +
+                                      (high - tick.value) /
+                                          (high - low) *
+                                          math.max(0.0, height - 8) -
+                                      tickHeight / 2,
+                                  child: Text(
+                                    tick.label,
+                                    style: t.textTheme.micro.tabular,
+                                    textDirection: TextDirection.ltr,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(s.label, style: t.textTheme.caption),
+                      const SizedBox(width: gutterGap),
+                      Expanded(
+                        child: SizedBox(height: height, child: plot),
                       ),
                     ],
                   ),
-                if (band != null)
-                  Text(
-                    '${band!.label ?? ''} ${fmt(band!.low)}–${fmt(band!.high)}',
-                    style: t.textTheme.caption,
+                ),
+              ),
+              if (labels.isNotEmpty)
+                ExcludeSemantics(
+                  child: _AxisLabels(
+                    labels: labels,
+                    kind: kind,
+                    count: count,
+                    // The well's inset, the gutter and the plot's own 4 px margin: the labels sit under the bars and
+                    // points.
+                    left: inset.left + (rtl ? 0 : gutter + gutterGap),
+                    right: inset.right + (rtl ? gutter + gutterGap : 0),
+                    rtl: rtl,
+                    style: t.textTheme.micro,
                   ),
-              ],
-            ),
+                ),
+              ExcludeSemantics(
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  children: [
+                    for (final (i, s) in series.indexed)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          neumorphicOwnSize(
+                            width: 24,
+                            height: 12,
+                            child: CustomPaint(
+                              painter: _SeriesKeyPainter(
+                                i,
+                                t.colors,
+                                bar: kind == NeumorphicChartKind.bar,
+                                // The bars' pill, in little.
+                                radius: 6,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(s.label, style: t.textTheme.caption),
+                          ),
+                        ],
+                      ),
+                    if (band != null)
+                      Text(
+                        '${band!.label ?? ''} ${fmt(band!.low)}–${fmt(band!.high)}',
+                        style: t.textTheme.caption,
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -441,36 +482,21 @@ class NeumorphicChart extends StatelessWidget {
       ..add(
         ObjectFlagProperty<String Function(double value)>.has('format', format),
       )
-      ..add(DiagnosticsProperty<bool>('loading', loading, defaultValue: false));
+      ..add(DiagnosticsProperty<bool>('loading', loading, defaultValue: false))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
 typedef _ChartColors = ({List<Color> inks, Color band});
 
 final _chartColors = Expando<_ChartColors>();
-
-double _lightness(double luminance) => luminance > 216 / 24389
-    ? 116 * math.pow(luminance, 1 / 3).toDouble() - 16
-    : luminance * 24389 / 27;
-
-Color _atLightness(Color ink, double lightness) {
-  final target = lightness > 8
-      ? math.pow((lightness + 16) / 116, 3).toDouble()
-      : lightness * 27 / 24389;
-  final lighter = target > ink.computeLuminance();
-  final end = lighter ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-  var low = 0.0, high = 1.0;
-  for (var i = 0; i < 28; i++) {
-    final middle = (low + high) / 2;
-    final color = Color.lerp(ink, end, middle)!;
-    if ((color.computeLuminance() < target) == lighter) {
-      low = middle;
-    } else {
-      high = middle;
-    }
-  }
-  return Color.lerp(ink, end, (low + high) / 2)!;
-}
 
 _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
   final grounds = [
@@ -489,7 +515,7 @@ _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
     final boundary = c.dark
         ? (luminances.reduce(math.max) + .05) * 3.1 - .05
         : (luminances.reduce(math.min) + .05) / 3.1 - .05;
-    return _lightness(boundary.clamp(0.0, 1.0));
+    return neumorphicLightness(boundary.clamp(0.0, 1.0));
   }
 
   // A target interval keeps its printed outline. On a custom palette with
@@ -519,7 +545,7 @@ _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
   final gap = math.min(20.5, room(opacity) / 2);
   final edge = limit(opacity);
   final least = c.dark ? edge : 0.0, most = c.dark ? 100.0 : edge;
-  final pigment = _lightness(c.accent.computeLuminance());
+  final pigment = neumorphicLightness(c.accent.computeLuminance());
   final away = c.dark ? gap : -gap;
   var ladder = <double>[];
   var moved = double.infinity;
@@ -538,16 +564,10 @@ _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
     }
   }
   return (
-    inks: [for (final l in ladder) _atLightness(c.accent, l)],
+    inks: [for (final l in ladder) neumorphicAtLightness(c.accent, l)],
     band: c.quiet.withValues(alpha: opacity),
   );
 })();
-
-// A picked bar's ink: [ink] a step further from the ground, by night lighter.
-Color _pickedInk(NeumorphicColors c, Color ink) => _atLightness(
-  ink,
-  (_lightness(ink.computeLuminance()) + (c.dark ? 12 : -12)).clamp(0.0, 100.0),
-);
 
 Color _seriesInk(NeumorphicColors c, int index) {
   final inks = _chartPalette(c).inks;
@@ -705,7 +725,10 @@ class _ChartPainter extends CustomPainter {
     this.colors,
     this.barRadius,
     this.selected, {
+    this.focused = false,
     this.rtl = false,
+    this.flat = false,
+    this.relief = 1,
   }) : series = [
          for (final s in series)
            NeumorphicChartSeries(s.label, List.unmodifiable(s.values)),
@@ -718,14 +741,23 @@ class _ChartPainter extends CustomPainter {
   final double barRadius;
   final int? selected;
 
+  /// Whether the keys are on the plot: the mark they read rises, as keyboard focus raises any part; before the first
+  /// arrow, the first sample's.
+  final bool focused;
+
   /// Whether the samples run right to left, the first at the right.
   final bool rtl;
+
+  /// Whether the marks lie flat (no light, no shadow), and how much relief they keep.
+  final bool flat;
+  final double relief;
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final area = _plotArea(size);
     if (area.isEmpty) return;
     final count = series.fold<int>(0, (n, s) => math.max(n, s.values.length));
+    final selected = this.selected ?? (focused && count > 0 ? 0 : null);
     double y(double v) => area.bottom - (v - low) / (high - low) * area.height;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
@@ -762,8 +794,10 @@ class _ChartPainter extends CustomPainter {
       final at = y(low + i * step);
       canvas.drawLine(Offset(area.left, at), Offset(area.right, at), guide);
     }
-    if (selected != null && selected! < count) {
-      final x = _plotX(area, selected!, count, kind);
+    if (kind != NeumorphicChartKind.bar &&
+        selected != null &&
+        selected < count) {
+      final x = _plotX(area, selected, count, kind);
       canvas.drawLine(
         Offset(x, area.top),
         Offset(x, area.bottom),
@@ -810,55 +844,98 @@ class _ChartPainter extends CustomPainter {
         close();
       }
     }
+    // Each value pressed into the well as a groove the plot's height, the value raised out of it as a pill in the
+    // series' ink; the picked one stands higher, a step further from the ground. A zero is the groove alone; a gap
+    // (no value) has none.
+    if (kind == NeumorphicChartKind.bar) {
+      final group = area.width / math.max(count, 1);
+      final n = math.max(series.length, 1);
+      final width = math.min(24.0, group * .62 / n);
+      final pad = math.min(4.0, group * .06);
+      for (final (index, s) in series.indexed) {
+        final ink = _seriesInk(colors, index);
+        for (final (i, value) in s.values.indexed) {
+          if (value == null || !value.isFinite) continue;
+          final centre =
+              _plotX(area, i, count, kind) +
+              (index - (n - 1) / 2) * (width + 2 * pad + 2);
+          final groove = RRect.fromRectAndRadius(
+            Rect.fromLTRB(
+              centre - width / 2 - pad,
+              area.top - pad,
+              centre + width / 2 + pad,
+              area.bottom + pad,
+            ),
+            Radius.circular(width / 2 + pad),
+          );
+          neumorphicChartGroove(
+            canvas,
+            Path()..addRRect(groove),
+            colors,
+            flat: flat,
+            relief: relief,
+          );
+          final top = math.min(y(0), y(value)),
+              bottom = math.max(y(0), y(value));
+          if (bottom - top < .5) continue;
+          final pill = RRect.fromRectAndRadius(
+            Rect.fromLTRB(centre - width / 2, top, centre + width / 2, bottom),
+            Radius.circular(width / 2),
+          );
+          final picked = i == selected;
+          neumorphicChartRaised(
+            canvas,
+            Path()..addRRect(pill),
+            picked ? neumorphicPickedInk(colors, ink) : ink,
+            colors,
+            lifted: picked,
+            risen: picked && focused,
+            flat: flat,
+            relief: relief,
+          );
+        }
+      }
+      canvas.restore();
+      return;
+    }
     for (final (index, s) in series.indexed) {
       final ink = _seriesInk(colors, index);
       final paint = Paint()
         ..color = ink
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round;
-      Offset? previous, last;
+      Offset? previous;
+      final points = <(Offset, bool)>[];
       for (final (i, value) in s.values.indexed) {
         if (value == null || !value.isFinite) {
           previous = null;
           continue;
         }
-        if (kind == NeumorphicChartKind.bar) {
-          final group = area.width / math.max(count, 1);
-          final width = group * .75 / math.max(series.length, 1);
-          final left = area.left + i * group + group * .125 + index * width;
-          // A zero stands as a 2 px stub on the baseline, so it reads as a value, not as a gap in the data.
-          var top = math.min(y(0), y(value)), bottom = math.max(y(0), y(value));
-          if (bottom - top < 2) {
-            if (value < 0) {
-              bottom = top + 2;
-            } else {
-              top = bottom - 2;
-            }
-          }
-          final rect = Rect.fromLTRB(
-            left + 1,
-            top,
-            left + math.max(1, width - 1),
-            bottom,
-          );
-          // Bars follow the corner family: square in the square family, a 2 px round otherwise.
-          final bar = RRect.fromRectAndRadius(rect, Radius.circular(barRadius));
-          // Flat, in the series' ink; the picked one a step further from the ground.
-          canvas.drawRRect(
-            bar,
-            i == selected ? (Paint()..color = _pickedInk(colors, ink)) : paint,
-          );
-        } else {
-          final point = Offset(_plotX(area, i, count, kind), y(value));
-          if (previous != null) {
-            _seriesLine(canvas, previous, point, index, paint);
-          }
-          canvas.drawCircle(point, i == selected ? 4.5 : 2.5, paint);
-          previous = point;
-          last = point;
+        final point = Offset(_plotX(area, i, count, kind), y(value));
+        if (previous != null) {
+          _seriesLine(canvas, previous, point, index, paint);
         }
+        points.add((point, i == selected));
+        previous = point;
       }
-      if (last != null) canvas.drawCircle(last, 4, Paint()..color = ink);
+      // The points raised out of the well as knobs in the ink, over the line; the picked one stands higher.
+      for (final (point, picked) in points) {
+        neumorphicChartRaised(
+          canvas,
+          Path()..addOval(
+            Rect.fromCircle(
+              center: point,
+              radius: picked ? (focused ? 6 : 5) : 3.5,
+            ),
+          ),
+          ink,
+          colors,
+          lifted: picked,
+          risen: picked && focused,
+          flat: flat,
+          relief: relief,
+        );
+      }
     }
     canvas.restore();
   }
@@ -874,7 +951,10 @@ class _ChartPainter extends CustomPainter {
       colors != old.colors ||
       barRadius != old.barRadius ||
       selected != old.selected ||
-      rtl != old.rtl;
+      focused != old.focused ||
+      rtl != old.rtl ||
+      flat != old.flat ||
+      relief != old.relief;
 }
 
 Rect _plotArea(Size size) => (Offset.zero & size).deflate(4);
@@ -894,7 +974,7 @@ double _plotX(Rect area, int i, int count, NeumorphicChartKind kind) {
 
 /// The plot with its readout: the sample ui_core's RawChart picked is marked and its values raised above the
 /// plot, following the sample and staying inside the plot. The values are the chart's node's already, so the readout
-/// itself is not announced. Keyboard focus lifts the plot, as it lifts every surface of the look.
+/// itself is not announced. Keyboard focus raises the mark the keys are on, never the plot.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.selected,
@@ -913,7 +993,7 @@ class _Readout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NeumorphicTapSurface(
-    states: {if (focused) WidgetState.focused},
+    states: const {},
     child: LayoutBuilder(
       builder: (context, box) {
         final at = selected != null && selected! < count ? selected : null;
@@ -1024,6 +1104,8 @@ class NeumorphicPieChart extends StatefulWidget {
     this.format,
     this.loading = false,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(size >= 96);
 
   /// The accessible name of the chart.
@@ -1056,6 +1138,16 @@ class NeumorphicPieChart extends StatefulWidget {
   /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
+
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   State<NeumorphicPieChart> createState() => _NeumorphicDonutState();
 
@@ -1079,7 +1171,15 @@ class NeumorphicPieChart extends StatefulWidget {
           style,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -1130,18 +1230,20 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
     // hole. The chart's one node is RawPieChart's.
     final ringWidth = widget.size * .15;
     final ringRadius = (widget.size - ringWidth) / 2 - 4;
-    final ring = Directionality(
+    final slices = [
+      for (final s in widget.slices)
+        RawPieSlice(label: s.label, value: s.value),
+    ];
+    Widget ringOf(VoidCallback showTable) => Directionality(
       // Clockwise from twelve in every language, as the key beside it reads.
       textDirection: TextDirection.ltr,
       child: SizedBox.square(
         dimension: widget.size,
         child: RawPieChart(
+          onShowTable: showTable,
           semanticLabel: widget.semanticLabel,
           semanticSummary: read,
-          slices: [
-            for (final s in widget.slices)
-              RawPieSlice(label: s.label, value: s.value),
-          ],
+          slices: slices,
           formatValue: fmt,
           holeRadius: math.max(
             0.0,
@@ -1149,12 +1251,19 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
           ),
           onActiveSliceChanged: (index) => setState(() => _selected = index),
           builder: (context, pie) => NeumorphicTapSurface(
-            states: {
-              if (pie.states.contains(WidgetState.focused)) WidgetState.focused,
-            },
+            states: const {},
             round: true,
             child: CustomPaint(
-              painter: _DonutPainter(widget.slices, sum, selected, t.colors),
+              painter: _DonutPainter(
+                widget.slices,
+                sum,
+                selected,
+                t.colors,
+                focused: pie.states.contains(WidgetState.focused),
+                rtl: Directionality.of(context) == TextDirection.rtl,
+                flat: NeumorphicFlatScope.of(context),
+                relief: NeumorphicFlatScope.reliefOf(context),
+              ),
               child: Center(
                 child: Padding(
                   padding: EdgeInsets.all(widget.size * .2),
@@ -1241,46 +1350,59 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
         ],
       ),
     );
-    return NeumorphicFill(
-      maxWidth: 680,
-      alignment: AlignmentDirectional.topStart,
-      child: NeumorphicWell(
-        style: widget.style,
-        padding: const EdgeInsets.all(16),
-        child: LayoutBuilder(
-          builder: (context, box) =>
-              !box.hasBoundedWidth || box.maxWidth >= widget.size + 220
-              ? Row(
-                  children: [
-                    ring,
-                    const SizedBox(width: 24),
-                    // A key as wide as a key reads, beside the ring: run across a wide well, each slice's
-                    // figures would stand 300 px from its name, and the eye lose the row between them.
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: MediaQuery.textScalerOf(context)
-                                .scale(320),
-                          ),
-                          child: key,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(child: ring),
-                    const SizedBox(height: 16),
-                    key,
-                  ],
-                ),
-        ),
+    return NeumorphicChartWithTable(
+      toggle: widget.showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: slices,
+        formatValue: fmt,
+        xHeader: widget.labelHeader ?? '',
+        semanticLabel: widget.semanticLabel,
+        cellBuilder: neumorphicChartTableCell,
       ),
+      chart: (showTable) {
+        final ring = ringOf(showTable);
+        return NeumorphicFill(
+          maxWidth: 680,
+          alignment: AlignmentDirectional.topStart,
+          child: NeumorphicWell(
+            style: widget.style,
+            padding: const EdgeInsets.all(16),
+            child: LayoutBuilder(
+              builder: (context, box) =>
+                  !box.hasBoundedWidth || box.maxWidth >= widget.size + 220
+                  ? Row(
+                      children: [
+                        ring,
+                        const SizedBox(width: 24),
+                        // A key as wide as a key reads, beside the ring: run across a wide well, each slice's
+                        // figures would stand 300 px from its name, and the eye lose the row between them.
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: MediaQuery.textScalerOf(context)
+                                    .scale(320),
+                              ),
+                              child: key,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(child: ring),
+                        const SizedBox(height: 16),
+                        key,
+                      ],
+                    ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -1293,33 +1415,41 @@ void _paintSlice(
   double sweep,
   double width,
   int index,
-  NeumorphicColors colors,
-) {
+  NeumorphicColors colors, {
+  bool lifted = false,
+  bool risen = false,
+  bool flat = false,
+  bool rtl = false,
+  double relief = 1,
+}) {
   final ink = _seriesInk(colors, index);
-  if (index < 3) {
-    canvas.drawArc(
-      oval,
-      start,
-      sweep,
-      false,
-      Paint()
-        ..color = ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
-    );
-    return;
-  }
   final outer = oval.inflate(width / 2), inner = oval.deflate(width / 2);
   final band = Path()
     ..arcTo(outer, start, sweep, true)
     ..arcTo(inner, start + sweep, -sweep, false)
     ..close();
+  if (index < 3) {
+    // Raised out of the ring's groove in the ink.
+    neumorphicChartRaised(
+      canvas,
+      band,
+      ink,
+      colors,
+      lifted: lifted,
+      risen: risen,
+      flat: flat,
+      rtl: rtl,
+      relief: relief,
+    );
+    return;
+  }
+  // A hollow slice: its outline drawn heavier when it is read out.
   canvas.drawPath(
     band,
     Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5,
+      ..strokeWidth = lifted ? 2.5 : 1.5,
   );
 }
 
@@ -1328,12 +1458,26 @@ class _DonutPainter extends CustomPainter {
     List<NeumorphicPieSlice> slices,
     this.sum,
     this.selected,
-    this.colors,
-  ) : slices = List.unmodifiable(slices);
+    this.colors, {
+    this.focused = false,
+    this.rtl = false,
+    this.flat = false,
+    this.relief = 1,
+  }) : slices = List.unmodifiable(slices);
   final List<NeumorphicPieSlice> slices;
   final double sum;
   final int? selected;
   final NeumorphicColors colors;
+
+  /// Whether the keys are on the ring: the slice they read rises; before the first arrow, the first slice.
+  final bool focused;
+
+  /// Whether the light comes from the top right, as the page reads.
+  final bool rtl;
+
+  /// Whether the ring lies flat (no light, no shadow), and how much relief it keeps.
+  final bool flat;
+  final double relief;
   @override
   void paint(Canvas canvas, Size size) {
     final width = size.shortestSide * .15;
@@ -1341,18 +1485,22 @@ class _DonutPainter extends CustomPainter {
       center: size.center(Offset.zero),
       radius: (size.shortestSide - width) / 2 - 4,
     );
-    // The ring's groove, where no slice reaches.
-    canvas.drawCircle(
-      oval.center,
-      oval.width / 2,
-      Paint()
-        ..color = colors.quiet.withValues(alpha: .35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
+    // The ring pressed into the face as a groove; the slices stand raised in it.
+    neumorphicChartGroove(
+      canvas,
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(oval.inflate(width / 2 + 3))
+        ..addOval(oval.deflate(width / 2 + 3)),
+      colors,
+      flat: flat,
+      rtl: rtl,
+      relief: relief,
     );
     final gap = slices.where((s) => s.value > 0).length > 1
         ? 3 / (oval.width / 2)
         : 0.0;
+    final selected = this.selected ?? (focused && slices.isNotEmpty ? 0 : null);
     var start = -math.pi / 2;
     for (final (i, s) in slices.indexed) {
       final sweep = s.value / sum * 2 * math.pi;
@@ -1365,6 +1513,11 @@ class _DonutPainter extends CustomPainter {
           i == selected ? width + 6 : width,
           i,
           colors,
+          lifted: i == selected,
+          risen: i == selected && focused,
+          flat: flat,
+          rtl: rtl,
+          relief: relief,
         );
       }
       start += sweep;
@@ -1376,7 +1529,11 @@ class _DonutPainter extends CustomPainter {
       !listEquals(slices, old.slices) ||
       sum != old.sum ||
       selected != old.selected ||
-      colors != old.colors;
+      focused != old.focused ||
+      colors != old.colors ||
+      rtl != old.rtl ||
+      flat != old.flat ||
+      relief != old.relief;
 }
 
 class _SliceKeyPainter extends CustomPainter {
@@ -1544,7 +1701,15 @@ class _SparkPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );
-    canvas.drawCircle(at(points.length - 1), 3, Paint()..color = ink);
+    // Where it stands now: a knob raised in the ink.
+    neumorphicChartRaised(
+      canvas,
+      Path()
+        ..addOval(Rect.fromCircle(center: at(points.length - 1), radius: 3.5)),
+      ink,
+      colors,
+      rtl: rtl,
+    );
   }
 
   @override

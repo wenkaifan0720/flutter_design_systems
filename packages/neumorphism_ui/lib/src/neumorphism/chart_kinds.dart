@@ -26,6 +26,8 @@ class NeumorphicLineChart extends StatelessWidget {
     this.height = 180,
     this.format,
     this.loading = false,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
@@ -59,6 +61,15 @@ class NeumorphicLineChart extends StatelessWidget {
   /// Whether the series are still on their way: the well holds a skeleton of the plot.
   final bool loading;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => NeumorphicChart(
     style: style,
@@ -70,6 +81,8 @@ class NeumorphicLineChart extends StatelessWidget {
     height: height,
     format: format,
     loading: loading,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -104,7 +117,15 @@ class NeumorphicLineChart extends StatelessWidget {
       ..add(
         ObjectFlagProperty<String Function(double value)>.has('format', format),
       )
-      ..add(DiagnosticsProperty<bool>('loading', loading, defaultValue: false));
+      ..add(DiagnosticsProperty<bool>('loading', loading, defaultValue: false))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -127,6 +148,8 @@ class NeumorphicBarChart extends StatelessWidget {
     this.height = 180,
     this.format,
     this.loading = false,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
@@ -160,6 +183,15 @@ class NeumorphicBarChart extends StatelessWidget {
   /// Whether the series are still on their way: the well holds a skeleton of the plot.
   final bool loading;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => NeumorphicChart(
     style: style,
@@ -172,6 +204,8 @@ class NeumorphicBarChart extends StatelessWidget {
     height: height,
     format: format,
     loading: loading,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -206,7 +240,15 @@ class NeumorphicBarChart extends StatelessWidget {
       ..add(
         ObjectFlagProperty<String Function(double value)>.has('format', format),
       )
-      ..add(DiagnosticsProperty<bool>('loading', loading, defaultValue: false));
+      ..add(DiagnosticsProperty<bool>('loading', loading, defaultValue: false))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -229,6 +271,8 @@ class NeumorphicAreaChart extends StatelessWidget {
     this.height = 180,
     this.format,
     this.loading = false,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
@@ -262,6 +306,15 @@ class NeumorphicAreaChart extends StatelessWidget {
   /// Whether the series are still on their way: the well holds a skeleton of the plot.
   final bool loading;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => NeumorphicChart(
     style: style,
@@ -274,6 +327,8 @@ class NeumorphicAreaChart extends StatelessWidget {
     height: height,
     format: format,
     loading: loading,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -308,6 +363,14 @@ class NeumorphicAreaChart extends StatelessWidget {
       ..add(
         ObjectFlagProperty<String Function(double value)>.has('format', format),
       )
-      ..add(DiagnosticsProperty<bool>('loading', loading, defaultValue: false));
+      ..add(DiagnosticsProperty<bool>('loading', loading, defaultValue: false))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }

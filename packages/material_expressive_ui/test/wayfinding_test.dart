@@ -323,14 +323,22 @@ void main() {
       expect(find.text('No data yet'), findsOneWidget);
     });
 
-    testWidgets('a tooltip shows the point under a pointer, and a card '
-        'still takes the tap', (tester) async {
+    testWidgets('a tooltip shows the point under a pointer; in a card a tap '
+        'on the chart opens the card, and a drag along it picks', (
+      tester,
+    ) async {
       var tapped = 0;
       await tester.pumpWidget(
         _kit(
           ExpressiveCard(
             onPressed: () => tapped++,
-            child: const ExpressiveChart.bar(points: week, tooltip: true),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text('This week'),
+                ExpressiveChart.bar(points: week, tooltip: true),
+              ],
+            ),
           ),
         ),
       );
@@ -338,16 +346,78 @@ void main() {
       final plot = find.byType(AspectRatio).first;
       final box = tester.getRect(plot);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: box.center);
+      await mouse.addPointer(location: box.center - const Offset(1, 0));
+      await mouse.moveTo(box.center);
       await tester.pump();
       expect(find.text('Tue · 45'), findsOneWidget);
       await mouse.moveTo(Offset(box.left + 4, box.center.dy));
       await tester.pump();
       expect(find.text('Mon · 10'), findsOneWidget);
       await mouse.removePointer();
+      await tester.pump();
+      // In a card that opens on a tap, a tap on the chart is the card's; a
+      // finger dragged along the chart still picks.
       await tester.tapAt(box.center);
       await tester.pumpAndSettle();
       expect(tapped, 1);
+      expect(find.text('Tue · 45'), findsNothing);
+      final finger = await tester.startGesture(
+        Offset(box.left + 4, box.center.dy),
+      );
+      await finger.moveTo(box.center);
+      await tester.pump();
+      expect(find.text('Tue · 45'), findsOneWidget);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+      await tester.tap(find.text('This week'));
+      await tester.pumpAndSettle();
+      expect(tapped, 2);
+    });
+
+    testWidgets('a chart given tapAndDrag keeps a tap in a card; one in a '
+        'page that swipes lets the swipe through', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(
+        _kit(
+          ExpressiveCard(
+            onPressed: () => tapped++,
+            child: const ExpressiveChart.bar(
+              points: week,
+              tooltip: true,
+              interaction: RawChartInteraction.tapAndDrag,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      var box = tester.getRect(find.byType(AspectRatio).first);
+      await tester.tapAt(box.center);
+      await tester.pumpAndSettle();
+      expect(tapped, 0);
+      expect(find.text('Tue · 45'), findsOneWidget);
+
+      final pages = PageController();
+      addTearDown(pages.dispose);
+      await tester.pumpWidget(
+        _kit(
+          SizedBox(
+            height: 300,
+            child: PageView(
+              controller: pages,
+              children: const <Widget>[
+                ExpressiveChart.bar(points: week, tooltip: true),
+                Text('Next'),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      box = tester.getRect(find.byType(AspectRatio).first);
+      await tester.dragFrom(box.center, Offset(-box.width, 0));
+      await tester.pumpAndSettle();
+      expect(pages.page, 1);
     });
   });
 }

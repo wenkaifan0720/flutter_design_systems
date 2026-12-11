@@ -158,11 +158,12 @@ void main() {
       // The centre word is English's own; another language's whole stands
       // alone until the app names it.
       expect(find.text('TOTAL'), lang == 'en' ? findsOneWidget : findsNothing);
+      // ui_core's pie says the chart's name and whole, then each share.
       expect(
-        t.getSemantics(find.byType(LedgerPieChart)),
+        t.getSemantics(find.byType(RawPieChart)),
         isSemantics(
-          label: [
-            'Hours by project, ${words.formatDecimal(1636)}',
+          label: 'Hours by project, ${words.formatDecimal(1636)}',
+          value: [
             'Atlas ${words.formatDecimal(1150)}, '
                 '${words.formatPercent(1150 / 1636)}',
             'Harbour ${words.formatDecimal(486)}, '

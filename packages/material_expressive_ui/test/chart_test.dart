@@ -3,7 +3,8 @@
 /// the line on a measure's axis at a phone's width and at text scale 1.3,
 /// in every preset and brightness (the y labels' even-spacing assert runs
 /// in each), the sparkline left to its row, and the donut in a bounded box
-/// and a tile row's intrinsic height. The count chart's own
+/// and a tile row's intrinsic height. A chart is read through ui_core's
+/// chart, whose node carries its name and values (and steps through them). The count chart's own
 /// tests stay in content_test.dart, unchanged.
 library;
 
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/components/chart.dart'
     show expressiveSparseTicks;
+import 'package:ui_core/ui_core.dart' show RawChart;
 
 import 'palette_fixtures.dart';
 import 'support/plain_page.dart';
@@ -216,11 +218,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      final node = tester.getSemantics(find.byType(ExpressiveChart));
+      final node = tester.getSemantics(find.byType(RawChart));
       expect(node.label, contains('Systolic: 10 points'));
       expect(node.label, contains('Diastolic: 10 points'));
       expect(node.label, contains('No readings before Sep 26'));
-      expect(node.getSemanticsData().flagsCollection.isImage, isTrue);
       semantics.dispose();
     });
   });
@@ -354,7 +355,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        final node = tester.getSemantics(find.byType(ExpressiveChart));
+        final node = tester.getSemantics(find.byType(RawChart));
         expect(node.label, contains('Resting heart rate this week'));
         semantics.dispose();
       });
@@ -376,7 +377,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final node = tester.getSemantics(find.byType(ExpressiveChart));
+      final node = tester.getSemantics(find.byType(RawChart));
       expect(node.label, contains('Your range: 55 to 61'));
       expect(node.label, contains('Goal: 60'));
       semantics.dispose();
@@ -400,7 +401,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      final node = tester.getSemantics(find.byType(ExpressiveChart));
+      final node = tester.getSemantics(find.byType(RawChart));
       expect(node.label, contains('W 150'));
       expect(node.label, contains('Goal: 8000'));
       semantics.dispose();

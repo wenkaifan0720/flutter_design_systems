@@ -1,12 +1,22 @@
 /// Bar, line, area, paired-series and donut charts.
 library;
 
-import 'dart:async' show Timer;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show
+        RawChart,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartSeries,
+        RawChartXAxis,
+        RawPieChart,
+        RawPieChartDetails,
+        RawPieSlice,
+        RawChartTable,
+        RawChartTableCellDetails;
 
 import '../internal/tokens/linear_progress_indicator_tokens.g.dart';
 import '../motion.dart';
@@ -16,9 +26,14 @@ import '../elevation.dart';
 import '../spacing.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/shape_tokens.g.dart';
+import '../parts/focus_ring.dart';
+import '../internal/tokens/keys.g.dart';
+import '../internal/tokens/list_tokens.g.dart';
+import 'lists.dart' show ExpressiveDisclosure;
 import '../parts/style_layers.dart';
+import '../internal/card_taps.dart';
+import '../states.dart' show ExpressiveFocusRing;
 import 'feedback.dart' show ExpressiveSkeleton;
 
 /// One point of a chart: its [label] on the axis and its [value].
@@ -443,6 +458,9 @@ class ExpressiveChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.tooltip = false,
+    this.interaction,
+    this.showTableToggle = false,
+    this.labelHeader,
     super.key,
   }) : kind = ExpressiveChartType.bar,
        centerLabel = null,
@@ -476,6 +494,9 @@ class ExpressiveChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.tooltip = false,
+    this.interaction,
+    this.showTableToggle = false,
+    this.labelHeader,
     super.key,
   }) : kind = ExpressiveChartType.line,
        first = null,
@@ -497,6 +518,9 @@ class ExpressiveChart extends StatelessWidget {
     this.emptyLabel,
     this.style,
     this.loading = false,
+    this.interaction,
+    this.showTableToggle = false,
+    this.labelHeader,
     super.key,
   }) : kind = ExpressiveChartType.paired,
        points = const <ExpressiveChartPoint>[],
@@ -517,6 +541,9 @@ class ExpressiveChart extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.loading = false,
+    this.interaction,
+    this.showTableToggle = false,
+    this.labelHeader,
     super.key,
   }) : kind = ExpressiveChartType.donut,
        highlight = null,
@@ -538,6 +565,22 @@ class ExpressiveChart extends StatelessWidget {
   /// Whether a count chart (bars, or a line from zero) shows the point under
   /// a pointer in a tooltip.
   final bool tooltip;
+
+  /// How a touch and a click reach the chart. Null picks for where it
+  /// stands: in a pressable [ExpressiveCard] a drag scrubs and a tap opens
+  /// the card ([RawChartInteraction.dragOnly]); in a page that swipes
+  /// sideways both go on to the page ([RawChartInteraction.hoverOnly]);
+  /// elsewhere both pick ([RawChartInteraction.tapAndDrag]). A hover, the
+  /// keys and a screen reader pick in every case.
+  final RawChartInteraction? interaction;
+
+  /// Whether a disclosure under the chart opens its values as a table for
+  /// anyone; without it a screen reader's "Show data table" still opens it.
+  final bool showTableToggle;
+
+  /// The heading of the table's first column, the one that names each
+  /// value (`Month`); blank when null.
+  final String? labelHeader;
 
   /// A donut's figure in its hole (`1,240`); none when null.
   final String? centerValue;
@@ -637,8 +680,72 @@ class ExpressiveChart extends StatelessWidget {
   Widget build(BuildContext context) {
     if (loading) return _buildLoading(context);
     if (_empty) return _buildEmpty(context);
-    if (kind == ExpressiveChartType.donut) return _buildDonut(context);
-    return _plain ? _buildPlain(context) : _buildScaled(context);
+    // A sparkline (no labels) is decoration and has no table.
+    if (labels == ExpressiveChartLabels.none) return _buildScaled(context);
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => _table(context),
+      chart: (showTable) => _ShowTable(
+        show: showTable,
+        child: Builder(
+          builder: (context) => kind == ExpressiveChartType.donut
+              ? _buildDonut(context)
+              : _plain
+              ? _buildPlain(context)
+              : _buildScaled(context),
+        ),
+      ),
+    );
+  }
+
+  /// The values as a table: a donut's parts with their shares, else a row
+  /// for each place along the axis and a column for each series.
+  Widget _table(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    if (kind == ExpressiveChartType.donut) {
+      return RawChartTable.slices(
+        slices: <RawPieSlice>[
+          for (final p in points)
+            RawPieSlice(label: p.label, value: math.max(0, p.value)),
+        ],
+        formatValue: _number,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      );
+    }
+    final lines = kind == ExpressiveChartType.paired
+        ? <ExpressiveChartSeries>[first!, second!]
+        : <ExpressiveChartSeries>[
+            ExpressiveChartSeries(
+              semanticLabel ?? words.chartValueHeader,
+              points,
+            ),
+          ];
+    return RawChartTable(
+      series: <RawChartSeries>[
+        for (final s in lines)
+          RawChartSeries(
+            label: s.label,
+            points: <RawChartPoint>[
+              for (final (i, p) in s.points.indexed)
+                RawChartPoint(p.at ?? i.toDouble(), p.value),
+            ],
+          ),
+      ],
+      formatX: (double x) {
+        for (final s in lines) {
+          for (final (i, p) in s.points.indexed) {
+            if ((p.at ?? i.toDouble()) == x) return p.label;
+          }
+        }
+        return _number(x);
+      },
+      formatY: _number,
+      xHeader: labelHeader ?? '',
+      semanticLabel: semanticLabel,
+      cellBuilder: _tableCell,
+    );
   }
 
   /// The plot's size as a skeleton, announced as loading.
@@ -724,89 +831,110 @@ class ExpressiveChart extends StatelessWidget {
     String share(ExpressiveChartPoint p) => total <= 0
         ? _number(p.value)
         : '${_number(p.value)} (${(p.value / total * 100).round()}%)';
-    final label =
-        semanticLabel ??
-        <String>[
-          if (centerLabel case final words?)
-            centerValue == null ? words : '$words $centerValue',
-          points.map((p) => '${p.label} ${share(p)}').join(', '),
-        ].join('; ');
     final legendStyle = theme.type.bodySmall
         .merge(typography)
         .copyWith(color: colors.onSurfaceVariant);
+    final summary = <String>[
+      if (centerLabel case final words?)
+        centerValue == null ? words : '$words $centerValue',
+      points.map((p) => '${p.label} ${share(p)}').join(', '),
+    ].join('; ');
+    final middle = theme.type.headlineSmall
+        .merge(typography)
+        .copyWith(color: colors.onSurface);
+    final under = theme.type.labelMedium
+        .merge(typography)
+        .copyWith(color: colors.onSurfaceVariant);
+    // ui_core's pie picks a part (a pointer, a finger, the arrow keys once
+    // focused) and says each; the picked part's arc stands thicker and the
+    // hole reads its value and name.
     final ring = AspectRatio(
       aspectRatio: aspectRatio,
       child: _ChartValues(
         values: <double>[for (final p in points) math.max(0, p.value)],
-        builder: (shown) => CustomPaint(
-          size: Size.infinite,
-          painter: _DonutPainter(values: shown, colors: parts),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (centerValue case final value?)
-                  Text(
-                    value,
-                    maxLines: 1,
-                    style: theme.type.headlineSmall
-                        .merge(typography)
-                        .copyWith(color: colors.onSurface),
+        builder: (shown) => _live(
+          RawPieChart(
+            onShowTable: _ShowTable.of(context),
+            semanticLabel: semanticLabel ?? summary,
+            semanticSummary: semanticLabel == null ? null : summary,
+            interaction: _interactionIn(context, interaction),
+            slices: <RawPieSlice>[
+              for (var i = 0; i < points.length; i++)
+                RawPieSlice(label: points[i].label, value: shown[i]),
+            ],
+            padding: const EdgeInsets.all(_ringGrow),
+            holeRadius: 1 - _ringBand,
+            formatValue: _number,
+            builder: (context, pie) {
+              final at = pie.active;
+              final picked = at == null || at >= points.length
+                  ? null
+                  : points[at];
+              return CustomPaint(
+                size: Size.infinite,
+                painter: _DonutPainter(
+                  pie: pie,
+                  colors: parts,
+                  focus: pie.states.contains(WidgetState.focused)
+                      ? colors.secondary
+                      : null,
+                ),
+                child: Center(
+                  child: ExcludeSemantics(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (picked != null) ...<Widget>[
+                          Text(share(picked), maxLines: 1, style: middle),
+                          Text(picked.label, maxLines: 1, style: under),
+                        ] else ...<Widget>[
+                          if (centerValue case final value?)
+                            Text(value, maxLines: 1, style: middle),
+                          if (centerLabel case final words?)
+                            Text(words, maxLines: 1, style: under),
+                        ],
+                      ],
+                    ),
                   ),
-                if (centerLabel case final words?)
-                  Text(
-                    words,
-                    maxLines: 1,
-                    style: theme.type.labelMedium
-                        .merge(typography)
-                        .copyWith(color: colors.onSurfaceVariant),
-                  ),
-              ],
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
-    return Semantics(
-      image: true,
-      label: label,
-      child: ExcludeSemantics(
-        child: _frame(
-          context,
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: ExpressiveSpacing.s16,
-            children: <Widget>[
-              // In a bounded height (a card of fixed size) the ring gives way
-              // to the legend, centred and still round, rather than
-              // overflowing; unbounded, a loose flex lays out as before.
-              Flexible(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  heightFactor: 1,
-                  child: ring,
-                ),
-              ),
-              Wrap(
-                spacing: ExpressiveSpacing.s16,
-                runSpacing: ExpressiveSpacing.s4,
-                children: <Widget>[
-                  for (var i = 0; i < points.length; i++)
-                    _LegendEntry(
-                      label: '${points[i].label} · ${share(points[i])}',
-                      style: legendStyle,
-                      mark: _Legend(
-                        color: parts[i],
-                        dashed: false,
-                        swatch: true,
-                      ),
-                    ),
-                ],
-              ),
-            ],
+    return _frame(
+      context,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ExpressiveSpacing.s16,
+        children: <Widget>[
+          // In a bounded height (a card of fixed size) the ring gives way
+          // to the legend, centred and still round, rather than
+          // overflowing; unbounded, a loose flex lays out as before.
+          Flexible(
+            child: Align(
+              alignment: Alignment.topCenter,
+              heightFactor: 1,
+              child: ring,
+            ),
           ),
-        ),
+          ExcludeSemantics(
+            child: Wrap(
+              spacing: ExpressiveSpacing.s16,
+              runSpacing: ExpressiveSpacing.s4,
+              children: <Widget>[
+                for (var i = 0; i < points.length; i++)
+                  _LegendEntry(
+                    label: '${points[i].label} · ${share(points[i])}',
+                    style: legendStyle,
+                    mark: _Legend(color: parts[i], dashed: false, swatch: true),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -836,92 +964,162 @@ class ExpressiveChart extends StatelessWidget {
     final ink = visual.foregroundColor?.resolve(states);
     final typography = visual.textStyle?.resolve(states);
     final values = <double>[for (final point in points) point.value];
-    final label =
-        semanticLabel ??
-        <String>[
-          points.map((p) => '${p.label} ${_number(p.value)}').join(', '),
-          if (target case final target?)
-            '${target.label}: ${_number(target.value)}',
-        ].join('; ');
+    final summary = <String>[
+      points.map((p) => '${p.label} ${_number(p.value)}').join(', '),
+      if (target case final target?)
+        '${target.label}: ${_number(target.value)}',
+    ].join('; ');
     final gap = points.length > 12
         ? ExpressiveSpacing.s2
         : ExpressiveSpacing.s8;
-    final plot = AspectRatio(
-      aspectRatio: aspectRatio,
-      child: _ChartValues(
-        values: values,
-        builder: (shown) => CustomPaint(
-          size: Size.infinite,
-          painter: _ChartPainter(
-            direction: Directionality.of(context),
-            kind: kind,
-            values: shown,
-            highlight: highlight,
-            gap: gap,
-            stroke: ExpressiveLinearProgressIndicatorTokens.trackThickness,
-            bar: colors.outline,
-            accent: ink ?? colors.primary,
-            area: colors.primaryContainer,
-            ground: colors.surface,
-            baseline: colors.outlineVariant,
-            ruleWidth: 1,
-            target: kind == ExpressiveChartType.bar ? target?.value : null,
-            targetColor: colors.outline,
-          ),
-        ),
-      ),
+    final accent = ink ?? colors.primary;
+    final peak = values.fold<double>(
+      kind == ExpressiveChartType.bar ? target?.value ?? 0 : 0,
+      math.max,
     );
-    final shownPlot = tooltip
-        ? _PointTooltip(
-            kind: kind,
-            points: points,
-            gap: gap,
-            peak: values.fold<double>(
-              kind == ExpressiveChartType.bar ? target?.value ?? 0 : 0,
-              math.max,
-            ),
-            child: plot,
-          )
-        : plot;
     final labelStyle = theme.type.labelSmall
         .merge(typography)
         .copyWith(color: ink ?? colors.onSurfaceVariant);
     final accentLabel = theme.type.labelSmallEmphasized
         .merge(typography)
         .copyWith(color: ink ?? colors.onSurface);
-    return Semantics(
-      image: true,
-      label: label,
-      child: ExcludeSemantics(
-        child: _frame(
-          context,
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: ExpressiveSpacing.s8,
-            children: <Widget>[
-              shownPlot,
-              Row(
-                spacing: gap,
+    // ui_core's chart picks a step (a pointer, a finger, the arrow keys once
+    // focused) and says the chart and each value; the step picked is
+    // [highlight]'s look, its value in a tooltip's pill over it.
+    Widget plot(ValueChanged<int?> pick) => AspectRatio(
+      aspectRatio: aspectRatio,
+      child: _live(
+        RawChart(
+          onShowTable: _ShowTable.of(context),
+          onActivePointChanged: (ref) => pick(ref?.index),
+          // Unnamed, the chart is called by its values, as it was.
+          semanticLabel: semanticLabel ?? summary,
+          semanticSummary: semanticLabel == null ? null : summary,
+          interaction: _interactionIn(context, interaction),
+          series: <RawChartSeries>[
+            RawChartSeries(
+              label: semanticLabel ?? '',
+              points: <RawChartPoint>[
+                for (var i = 0; i < values.length; i++)
+                  RawChartPoint(i.toDouble(), values[i]),
+              ],
+            ),
+          ],
+          xAxis: RawChartXAxis.band,
+          categories: <String>[for (final p in points) p.label],
+          formatY: _number,
+          builder: (context, chart) {
+            final picked = chart.active?.index;
+            final focused = chart.states.contains(WidgetState.focused);
+            return _ChartValues(
+              values: values,
+              builder: (shown) => Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  CustomPaint(
+                    size: Size.infinite,
+                    painter: _ChartPainter(
+                      direction: Directionality.of(context),
+                      kind: kind,
+                      values: shown,
+                      // While the keys' focus shows, the step they are on
+                      // (before the first arrow, the first) is the one lit
+                      // and ringed; the plot itself is never ringed.
+                      highlight: picked ?? (focused ? 0 : highlight),
+                      gap: gap,
+                      stroke: ExpressiveLinearProgressIndicatorTokens
+                          .trackThickness,
+                      bar: _restTone(accent, colors.surface),
+                      accent: accent,
+                      area: colors.primaryContainer,
+                      ground: colors.surface,
+                      baseline: colors.outlineVariant,
+                      zero: colors.outline,
+                      ruleWidth: 1,
+                      target: kind == ExpressiveChartType.bar
+                          ? target?.value
+                          : null,
+                      targetColor: colors.outline,
+                      focus: focused ? colors.secondary : null,
+                    ),
+                  ),
+                  if (tooltip && picked != null && picked < points.length)
+                    _ValuePill(
+                      words:
+                          '${points[picked].label} · ${_number(points[picked].value)}',
+                      centre: _ChartPainter.centreOf(
+                        picked,
+                        points.length,
+                        chart.size.width,
+                        gap,
+                        Directionality.of(context),
+                      ),
+                      top:
+                          chart.size.height -
+                          (peak <= 0
+                                  ? 0.0
+                                  : math.max(0.0, points[picked].value) /
+                                        peak) *
+                              chart.size.height,
+                      width: chart.size.width,
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    return _frame(
+      context,
+      _Picking(
+        builder: (context, picked, pick) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: ExpressiveSpacing.s8,
+          children: <Widget>[
+            plot(pick),
+            ExcludeSemantics(
+              child: Row(
                 children: <Widget>[
                   for (var i = 0; i < points.length; i++)
                     Expanded(
-                      child: Text(
-                        points[i].label,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        softWrap: false,
-                        style: i == highlight ? accentLabel : labelStyle,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: gap / 2),
+                        child: Text(
+                          points[i].label,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.clip,
+                          softWrap: false,
+                          style: i == (picked ?? highlight)
+                              ? accentLabel
+                              : labelStyle,
+                        ),
                       ),
                     ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  /// A bar's resting tone: [accent] laid over the [ground] at the least
+  /// strength from 60% up that still stands 3:1 off it, so the bars read
+  /// as a lighter tone of the picked one's and never fade into the page.
+  static Color _restTone(Color accent, Color ground) {
+    final under = ground.computeLuminance();
+    for (var a = 0.6; a < 1; a += 0.05) {
+      final tone = Color.alphaBlend(accent.withValues(alpha: a), ground);
+      final over = tone.computeLuminance();
+      final ratio =
+          (math.max(over, under) + 0.05) / (math.min(over, under) + 0.05);
+      if (ratio >= 3) return tone;
+    }
+    return accent;
   }
 
   /// The series a scaled chart draws, in paint order.
@@ -930,8 +1128,8 @@ class ExpressiveChart extends StatelessWidget {
       ? <List<ExpressiveChartPoint>>[first!.points, second!.points]
       : <List<ExpressiveChartPoint>>[points];
 
-  String _semantics(ExpressiveChartAxis axis) {
-    if (semanticLabel case final label?) return label;
+  String _semantics(ExpressiveChartAxis axis, {bool own = true}) {
+    if (semanticLabel case final label? when own) return label;
     if (kind != ExpressiveChartType.paired) {
       return <String>[
         points.map((p) => '${p.label} ${axis.format(p.value)}').join(', '),
@@ -1010,64 +1208,176 @@ class ExpressiveChart extends StatelessWidget {
     final secondInk = band == null
         ? secondRole
         : chart.secondSeriesOnBand ?? secondRole;
-    final plot = AspectRatio(
-      aspectRatio: aspectRatio,
-      child: _ChartValues(
-        values: values,
-        builder: (shown) {
-          var at = 0;
-          final lines = <_Line>[
-            for (var s = 0; s < series.length; s++)
-              _Line(
-                xs: xs[s],
-                ys: <double>[for (final _ in series[s]) shown[at++]],
-                color: s == 0 ? firstInk : secondInk,
-                dashed: s == 1,
-                colors: <Color?>[for (final p in series[s]) p.color],
+    _ScaledChartPainter painterFor(
+      List<double> shown, {
+      (int, int)? active,
+      Color? focus,
+      String? pill,
+    }) {
+      var at = 0;
+      final lines = <_Line>[
+        for (var s = 0; s < series.length; s++)
+          _Line(
+            xs: xs[s],
+            ys: <double>[for (final _ in series[s]) shown[at++]],
+            color: s == 0 ? firstInk : secondInk,
+            dashed: s == 1,
+            colors: <Color?>[for (final p in series[s]) p.color],
+          ),
+      ];
+      return _ScaledChartPainter(
+        active: active,
+        focus: focus,
+        pill: pill,
+        guide: colors.outlineVariant,
+        pillFill: colors.inverseSurface,
+        pillStyle: theme.type.bodySmall.copyWith(
+          color: colors.inverseOnSurface,
+        ),
+        lines: lines,
+        axis: axis,
+        span: extent,
+        ticks: candidates,
+        labels: labels,
+        emptyLabel: emptyLabel,
+        firstX: allX.isEmpty ? null : allX.reduce(math.min),
+        band: band == null ? null : (band!.low, band!.high),
+        bandColor: rangeColor,
+        target: target?.value,
+        targetColor: colors.outline,
+        highlightFill: colors.surfaceContainerHighest,
+        highlightStyle: theme.type.labelSmallEmphasized
+            .merge(typography)
+            .copyWith(color: ink ?? colors.onSurface),
+        area:
+            kind == ExpressiveChartType.line && domain.fromZero && band == null
+            ? colors.primaryContainer
+            : null,
+        highlight: highlight,
+        highlightTick: markedTick < 0 ? null : markedTick,
+        grid: colors.surfaceContainerHighest,
+        ruleWidth: 1,
+        pointStroke: ExpressiveSpacing.s2,
+        labelStyle: theme.type.labelSmall
+            .merge(typography)
+            .copyWith(color: ink ?? colors.onSurfaceVariant),
+        stroke: kind == ExpressiveChartType.paired
+            ? _seriesStroke
+            : ExpressiveLinearProgressIndicatorTokens.trackThickness,
+        textScaler: MediaQuery.textScalerOf(context),
+        textDirection: Directionality.of(context),
+      );
+    }
+
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final Widget plot;
+    if (labels == ExpressiveChartLabels.none) {
+      plot = AspectRatio(
+        aspectRatio: aspectRatio,
+        child: _ChartValues(
+          values: values,
+          builder: (shown) =>
+              CustomPaint(size: Size.infinite, painter: painterFor(shown)),
+        ),
+      );
+    } else {
+      final summary = _semantics(axis, own: false);
+      String words(int s, int i) {
+        final point = series[s][i];
+        final value = '${point.label} · ${axis.format(point.value)}';
+        if (!paired) return value;
+        return '${(s == 0 ? first! : second!).label}, $value';
+      }
+
+      // ui_core's chart picks a point (a pointer, a finger, the arrow keys
+      // once focused) and says the chart and each value, over the painter's
+      // own plot: its x from the first point to the last, where the painter
+      // stands them.
+      plot = AspectRatio(
+        aspectRatio: aspectRatio,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final size = box.biggest;
+            final r = painterFor(values).plotFor(size);
+            double px(double at) => extent <= 0
+                ? r.center.dx
+                : rtl
+                ? r.right - r.width * at / extent
+                : r.left + r.width * at / extent;
+            final ends = allX.isEmpty
+                ? (r.left, r.right)
+                : (px(allX.reduce(math.min)), px(allX.reduce(math.max)));
+            final from = math.min(ends.$1, ends.$2);
+            final to = math.max(ends.$1, ends.$2);
+            return _live(
+              RawChart(
+                onShowTable: _ShowTable.of(context),
+                // Unnamed, the chart is called by what it shows, as it was.
+                semanticLabel: semanticLabel ?? summary,
+                semanticSummary: semanticLabel == null ? null : summary,
+                interaction: _interactionIn(context, interaction),
+                series: <RawChartSeries>[
+                  for (var s = 0; s < series.length; s++)
+                    RawChartSeries(
+                      label: paired
+                          ? (s == 0 ? first! : second!).label
+                          : semanticLabel ?? '',
+                      points: <RawChartPoint>[
+                        for (var i = 0; i < series[s].length; i++)
+                          RawChartPoint(xs[s][i], series[s][i].value),
+                      ],
+                    ),
+                ],
+                formatX: (x) {
+                  for (final s in series) {
+                    for (var i = 0; i < s.length; i++) {
+                      if ((s[i].at ?? i.toDouble()) == x) return s[i].label;
+                    }
+                  }
+                  return axis.format(x);
+                },
+                formatY: axis.format,
+                yIncludesZero: false,
+                padding: EdgeInsets.fromLTRB(
+                  math.max(0, from),
+                  math.max(0, r.top),
+                  math.max(0, size.width - to),
+                  math.max(0, size.height - r.bottom),
+                ),
+                builder: (context, chart) => _ChartValues(
+                  values: values,
+                  builder: (shown) => CustomPaint(
+                    size: Size.infinite,
+                    painter: painterFor(
+                      shown,
+                      // While the keys' focus shows, the point they are on
+                      // (before the first arrow, the first) is the one
+                      // grown and ringed; its value shows once picked.
+                      active: switch (chart.active) {
+                        final a? => (a.series, a.index),
+                        null =>
+                          chart.states.contains(WidgetState.focused) &&
+                                  series.isNotEmpty &&
+                                  series.first.isNotEmpty
+                              ? (0, 0)
+                              : null,
+                      },
+                      focus: chart.states.contains(WidgetState.focused)
+                          ? colors.secondary
+                          : null,
+                      pill: switch (chart.active) {
+                        final a? => words(a.series, a.index),
+                        null => null,
+                      },
+                    ),
+                  ),
+                ),
               ),
-          ];
-          return CustomPaint(
-            size: Size.infinite,
-            painter: _ScaledChartPainter(
-              lines: lines,
-              axis: axis,
-              span: extent,
-              ticks: candidates,
-              labels: labels,
-              emptyLabel: emptyLabel,
-              firstX: allX.isEmpty ? null : allX.reduce(math.min),
-              band: band == null ? null : (band!.low, band!.high),
-              bandColor: rangeColor,
-              target: target?.value,
-              targetColor: colors.outline,
-              highlightFill: colors.surfaceContainerHighest,
-              highlightStyle: theme.type.labelSmallEmphasized
-                  .merge(typography)
-                  .copyWith(color: ink ?? colors.onSurface),
-              area:
-                  kind == ExpressiveChartType.line &&
-                      domain.fromZero &&
-                      band == null
-                  ? colors.primaryContainer
-                  : null,
-              highlight: highlight,
-              highlightTick: markedTick < 0 ? null : markedTick,
-              grid: colors.surfaceContainerHighest,
-              ruleWidth: 1,
-              pointStroke: ExpressiveSpacing.s2,
-              labelStyle: theme.type.labelSmall
-                  .merge(typography)
-                  .copyWith(color: ink ?? colors.onSurfaceVariant),
-              stroke: kind == ExpressiveChartType.paired
-                  ? _seriesStroke
-                  : ExpressiveLinearProgressIndicatorTokens.trackThickness,
-              textScaler: MediaQuery.textScalerOf(context),
-              textDirection: Directionality.of(context),
-            ),
-          );
-        },
-      ),
-    );
+            );
+          },
+        ),
+      );
+    }
     if (labels == ExpressiveChartLabels.none) {
       return ExcludeSemantics(child: _frame(context, plot));
     }
@@ -1082,52 +1392,50 @@ class ExpressiveChart extends StatelessWidget {
         spacing: ExpressiveSpacing.s8,
         children: <Widget>[
           plot,
-          Wrap(
-            spacing: ExpressiveSpacing.s16,
-            runSpacing: ExpressiveSpacing.s4,
-            children: <Widget>[
-              _LegendEntry(
-                label: first!.label,
-                style: legendStyle,
-                mark: _Legend(
-                  color: firstInk,
-                  dashed: false,
-                  pointStroke: ExpressiveSpacing.s2,
-                ),
-              ),
-              _LegendEntry(
-                label: second!.label,
-                style: legendStyle,
-                mark: _Legend(
-                  color: secondInk,
-                  dashed: true,
-                  pointStroke: ExpressiveSpacing.s2,
-                ),
-              ),
-              if (band case final band?)
+          ExcludeSemantics(
+            child: Wrap(
+              spacing: ExpressiveSpacing.s16,
+              runSpacing: ExpressiveSpacing.s4,
+              children: <Widget>[
                 _LegendEntry(
-                  label: band.label,
+                  label: first!.label,
                   style: legendStyle,
                   mark: _Legend(
-                    color: rangeColor,
+                    color: firstInk,
                     dashed: false,
-                    swatch: true,
-                    edge: colors.outlineVariant,
-                    edgeStroke: 0,
+                    pointStroke: ExpressiveSpacing.s2,
                   ),
                 ),
-            ],
+                _LegendEntry(
+                  label: second!.label,
+                  style: legendStyle,
+                  mark: _Legend(
+                    color: secondInk,
+                    dashed: true,
+                    pointStroke: ExpressiveSpacing.s2,
+                  ),
+                ),
+                if (band case final band?)
+                  _LegendEntry(
+                    label: band.label,
+                    style: legendStyle,
+                    mark: _Legend(
+                      color: rangeColor,
+                      dashed: false,
+                      swatch: true,
+                      edge: colors.outlineVariant,
+                      edgeStroke: 0,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       );
     } else {
       body = plot;
     }
-    return Semantics(
-      image: true,
-      label: _semantics(axis),
-      child: ExcludeSemantics(child: _frame(context, body)),
-    );
+    return _frame(context, body);
   }
 
   @override
@@ -1136,6 +1444,14 @@ class ExpressiveChart extends StatelessWidget {
     properties
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
       ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'showTableToggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null))
       ..add(StringProperty('centerValue', centerValue, defaultValue: null))
       ..add(StringProperty('centerLabel', centerLabel, defaultValue: null))
       ..add(
@@ -1201,199 +1517,240 @@ class ExpressiveChart extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(ColorProperty('color', color, defaultValue: null));
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
 /// The chart's values, springing to each new list (the default spatial
 /// spring): a list is compared by its contents, so a rebuild with equal
 /// values does not restart the run.
-/// A donut's ring: one arc per part, clockwise from 12 o'clock, 4dp apart.
-class _DonutPainter extends CustomPainter {
-  const _DonutPainter({required this.values, required this.colors});
+/// The ring's band, as a share of its radius; and the room round it for the
+/// picked part's arc to stand thicker.
+/// Hands a chart's "Show data table" down to the ui_core chart under it.
+class _ShowTable extends InheritedWidget {
+  const _ShowTable({required this.show, required super.child});
 
-  final List<double> values;
+  final VoidCallback show;
+
+  static VoidCallback? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ShowTable>()?.show;
+
+  @override
+  bool updateShouldNotify(_ShowTable old) => old.show != show;
+}
+
+/// A chart with its values as a table under it, in an
+/// [ExpressiveDisclosure] titled "Show data table": shown when [toggle]
+/// asks for it or a screen reader's action opened it. The chart keeps its
+/// state (the reading it was on) as the table opens.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  void _show() => setState(() => _open = true);
+
+  // The chart's own subtree, kept (its pick, its focus) as it moves into
+  // the column when the table opens.
+  final GlobalKey _chart = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final chart = KeyedSubtree(key: _chart, child: widget.chart(_show));
+    // Alone while no table shows, so a chart in a box of fixed height still
+    // gives way inside it.
+    if (!widget.toggle && !_open) return chart;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        chart,
+        if (widget.toggle || _open) ...<Widget>[
+          const SizedBox(height: ExpressiveSpacing.s8),
+          ExpressiveDisclosure(
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            expanded: _open,
+            onExpansionChanged: (bool open) => setState(() => _open = open),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A cell of a chart's table, as [ExpressiveTable] rules its rows: heads in
+/// `labelLarge` and `onSurfaceVariant`, cells in the list item's type,
+/// figures at the end in tabular widths, rows on `outlineVariant` rules.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final t = context.expressiveTheme;
+  final figures = cell.column > 0;
+  final style = cell.isHeader
+      ? t.type
+            .of(ExpressiveTypeKey.labelLarge)
+            .copyWith(color: t.colors.onSurfaceVariant)
+      : t.type
+            .of(ExpressiveListTokens.itemLabelTextFont)
+            .copyWith(
+              color: t.colors.onSurface,
+              fontFeatures: figures
+                  ? const <FontFeature>[FontFeature.tabularFigures()]
+                  : null,
+            );
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: t.colors.outlineVariant)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ExpressiveSpacing.s16,
+        vertical: ExpressiveSpacing.s12,
+      ),
+      child: Text(
+        cell.text,
+        textAlign: figures ? TextAlign.end : TextAlign.start,
+        style: style,
+      ),
+    ),
+  );
+}
+
+const double _ringBand = 0.26;
+const double _ringGrow = ExpressiveSpacing.s6;
+
+/// A donut's ring as ui_core lays it out: one round-capped arc per part,
+/// 4dp apart, from 12 o'clock the way the reader reads; the picked part's
+/// arc thicker, ringed in focus while the chart's focus shows.
+class _DonutPainter extends CustomPainter {
+  const _DonutPainter({required this.pie, required this.colors, this.focus});
+
+  final RawPieChartDetails pie;
   final List<Color> colors;
+  final Color? focus;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final total = values.fold<double>(0, (a, b) => a + b);
-    if (total <= 0) return;
-    final side = math.min(size.width, size.height);
-    final stroke = side * .14;
-    final rect = Rect.fromCenter(
-      center: size.center(Offset.zero),
-      width: side - stroke,
-      height: side - stroke,
-    );
-    final radius = rect.width / 2;
+    if (pie.radius <= 0) return;
+    final stroke = pie.radius - pie.holeRadius;
+    final mid = pie.holeRadius + stroke / 2;
+    final rect = Rect.fromCircle(center: pie.centre, radius: mid);
     // The gap between parts, as an angle; round ends reach into it by half
     // the stroke on each side.
-    final gap = (ExpressiveSpacing.s4 + stroke) / radius;
-    final parts = values.where((v) => v > 0).length;
-    var start = -math.pi / 2;
-    for (var i = 0; i < values.length; i++) {
-      final sweep = values[i] / total * math.pi * 2;
-      if (values[i] <= 0) continue;
-      final drawn = parts > 1 ? math.max(0.0, sweep - gap) : sweep;
+    final gap = (ExpressiveSpacing.s4 + stroke) / mid;
+    final parts = pie.slices.where((s) => s.sweepAngle.abs() > 0).length;
+    // The part drawn picked: ui_core's pick, or while the keys' focus shows
+    // before the first arrow, the first.
+    final lit =
+        pie.active ??
+        (focus == null
+            ? null
+            : pie.slices.indexWhere((s) => s.sweepAngle.abs() > 0));
+    (double, double, bool)? ringed;
+    for (final (i, slice) in pie.slices.indexed) {
+      final sweep = slice.sweepAngle;
+      if (sweep == 0) continue;
+      final sign = sweep.sign;
+      final drawn = parts > 1 ? math.max(0.0, sweep.abs() - gap) : sweep.abs();
+      if (drawn <= 0) continue;
+      final picked = i == lit;
       final paint = Paint()
-        ..color = colors[i]
+        ..color = colors[i % colors.length]
         ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
+        ..strokeWidth = picked ? stroke + _ringGrow * 2 : stroke
         ..strokeCap = parts == 1 ? StrokeCap.butt : StrokeCap.round;
-      if (drawn > 0) {
-        canvas.drawArc(
-          rect,
-          start + (parts > 1 ? gap / 2 : 0),
-          drawn,
-          false,
-          paint,
+      final from = slice.startAngle + (parts > 1 ? sign * gap / 2 : 0);
+      canvas.drawArc(rect, from, sign * drawn, false, paint);
+      if (picked && focus != null) {
+        ringed = (from, sign * drawn, parts == 1);
+      }
+    }
+    // The focus ring round the part the keys are on, its offset out from
+    // the grown arc's edge, round where the arc's ends are round.
+    if ((focus, ringed) case (
+      final ring?,
+      (final from, final sweep, final whole)?,
+    )) {
+      final half =
+          stroke / 2 +
+          _ringGrow +
+          ExpressiveFocusRing.offset +
+          ExpressiveFocusRing.thickness / 2;
+      final pen = Paint()
+        ..color = ring
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ExpressiveFocusRing.thickness;
+      if (whole) {
+        canvas
+          ..drawCircle(pie.centre, mid + half, pen)
+          ..drawCircle(pie.centre, math.max(0, mid - half), pen);
+      } else {
+        Offset at(double angle, double radius) =>
+            pie.centre + Offset(math.cos(angle), math.sin(angle)) * radius;
+        final end = from + sweep;
+        final cw = sweep > 0;
+        canvas.drawPath(
+          Path()
+            ..moveTo(at(from, mid + half).dx, at(from, mid + half).dy)
+            ..arcTo(
+              Rect.fromCircle(center: pie.centre, radius: mid + half),
+              from,
+              sweep,
+              false,
+            )
+            ..arcToPoint(
+              at(end, math.max(0, mid - half)),
+              radius: Radius.circular(half),
+              clockwise: cw,
+            )
+            ..arcTo(
+              Rect.fromCircle(
+                center: pie.centre,
+                radius: math.max(0, mid - half),
+              ),
+              end,
+              -sweep,
+              false,
+            )
+            ..arcToPoint(
+              at(from, mid + half),
+              radius: Radius.circular(half),
+              clockwise: cw,
+            )
+            ..close(),
+          pen,
         );
       }
-      start += sweep;
     }
   }
 
   @override
   bool shouldRepaint(_DonutPainter old) =>
-      !listEquals(old.values, values) || !listEquals(old.colors, colors);
-}
-
-/// A count chart's tooltip: the point under a hovering pointer, or under a
-/// finger while it is down and a moment after, in a plain tooltip's
-/// `inverseSurface` pill above the point. A [Listener], so a card's tap
-/// still reaches the card.
-class _PointTooltip extends StatefulWidget {
-  const _PointTooltip({
-    required this.kind,
-    required this.points,
-    required this.gap,
-    required this.peak,
-    required this.child,
-  });
-
-  final ExpressiveChartType kind;
-  final List<ExpressiveChartPoint> points;
-  final double gap;
-  final double peak;
-  final Widget child;
-
-  @override
-  State<_PointTooltip> createState() => _PointTooltipState();
-}
-
-class _PointTooltipState extends State<_PointTooltip> {
-  int? _shown;
-  Timer? _hide;
-
-  @override
-  void dispose() {
-    _hide?.cancel();
-    super.dispose();
-  }
-
-  int? _indexAt(double x, double width) {
-    final n = widget.points.length;
-    if (n == 0) return null;
-    if (widget.kind == ExpressiveChartType.bar) {
-      final column = (width - widget.gap * (n - 1)) / n;
-      return (x / (column + widget.gap)).floor().clamp(0, n - 1);
-    }
-    // A line's points stand at the bars' centres.
-    final column = (width - widget.gap * (n - 1)) / n;
-    return ((x - column / 2) / (column + widget.gap)).round().clamp(0, n - 1);
-  }
-
-  void _show(Offset at, double width) {
-    _hide?.cancel();
-    final i = _indexAt(
-      Directionality.of(context) == TextDirection.rtl ? width - at.dx : at.dx,
-      width,
-    );
-    if (i != _shown) setState(() => _shown = i);
-  }
-
-  void _leave({Duration after = Duration.zero}) {
-    _hide?.cancel();
-    _hide = Timer(after, () {
-      if (mounted) setState(() => _shown = null);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.expressiveTheme;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth;
-        final height = width.isFinite && box.maxHeight.isFinite
-            ? box.maxHeight
-            : null;
-        final i = _shown;
-        Widget? pill;
-        if (i != null && i < widget.points.length) {
-          final n = widget.points.length;
-          final column = (width - widget.gap * (n - 1)) / n;
-          final centre = i * (column + widget.gap) + column / 2;
-          final point = widget.points[i];
-          final top = widget.peak <= 0 ? 1.0 : widget.peak;
-          final plotHeight = height ?? 0;
-          final y = plotHeight - point.value / top * plotHeight;
-          pill = Positioned(
-            left: 0,
-            right: 0,
-            top: math.max(0, y - ExpressiveSpacing.s32 - ExpressiveSpacing.s4),
-            child: Align(
-              alignment: AlignmentDirectional(
-                width <= 0 ? 0 : (centre / width) * 2 - 1,
-                0,
-              ),
-              child: IgnorePointer(
-                child: ExpressiveSurface(
-                  shape: theme.shapes.extraSmall,
-                  color: theme.colors.inverseSurface,
-                  contentColor: theme.colors.inverseOnSurface,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ExpressiveSpacing.s8,
-                    vertical: ExpressiveSpacing.s4,
-                  ),
-                  child: Text(
-                    '${point.label} · ${ExpressiveChart._number(point.value)}',
-                    maxLines: 1,
-                    style: theme.type.bodySmall.copyWith(
-                      color: theme.colors.inverseOnSurface,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-        return MouseRegion(
-          onEnter: (e) => _show(e.localPosition, width),
-          onHover: (e) => _show(e.localPosition, width),
-          onExit: (_) => _leave(),
-          child: Listener(
-            onPointerDown: (e) => _show(e.localPosition, width),
-            onPointerMove: (e) => _show(e.localPosition, width),
-            onPointerUp: (e) => e.kind == PointerDeviceKind.mouse
-                ? null
-                : _leave(
-                    // As a tooltip lingers after a touch lifts.
-                    after: const Duration(
-                      milliseconds: ExpressiveTooltipBehavior.showDuration,
-                    ),
-                  ),
-            onPointerCancel: (_) => _leave(),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[widget.child, ?pill],
-            ),
-          ),
-        );
-      },
-    );
-  }
+      old.pie != pie || !listEquals(old.colors, colors) || old.focus != focus;
 }
 
 class _ChartValues extends StatelessWidget {
@@ -1410,6 +1767,29 @@ class _ChartValues extends StatelessWidget {
     builder: (context, shown, _) => builder(shown.list),
   );
 }
+
+/// How touches reach a chart that names none: a card that opens on a tap
+/// gets the tap, a page that swipes sideways gets the swipe.
+RawChartInteraction _interactionIn(
+  BuildContext context,
+  RawChartInteraction? given,
+) {
+  if (given != null) return given;
+  for (var s = Scrollable.maybeOf(context); s != null;) {
+    if (axisDirectionToAxis(s.axisDirection) == Axis.horizontal) {
+      return RawChartInteraction.hoverOnly;
+    }
+    s = Scrollable.maybeOf(s.context);
+  }
+  return ExpressiveCardTaps.of(context)
+      ? RawChartInteraction.dragOnly
+      : RawChartInteraction.tapAndDrag;
+}
+
+/// A live chart under the pointer Material shows over what a click acts on:
+/// the hand, as over a slider, since a click there picks a value.
+Widget _live(Widget chart) =>
+    MouseRegion(cursor: SystemMouseCursors.click, child: chart);
 
 /// A list of values with value equality.
 @immutable
@@ -1444,9 +1824,11 @@ class _ChartPainter extends CustomPainter {
     required this.area,
     required this.ground,
     required this.baseline,
+    required this.zero,
     required this.ruleWidth,
     this.target,
     this.targetColor = expressiveTransparent,
+    this.focus,
   });
 
   final TextDirection direction;
@@ -1455,16 +1837,41 @@ class _ChartPainter extends CustomPainter {
   final int? highlight;
   final double gap;
   final double stroke;
+
+  /// A bar at rest: a lighter tone of [accent].
   final Color bar;
+
+  /// The highlighted (or picked) bar, and a line.
   final Color accent;
   final Color area;
   final Color ground;
   final Color baseline;
+
+  /// A zero's stub: a small pill on the baseline.
+  final Color zero;
   final double ruleWidth;
 
   /// The bars' goal, dotted across them; none when null.
   final double? target;
   final Color targetColor;
+
+  /// The focus ring round the highlighted mark (or the plot, with none),
+  /// while the chart's focus shows; none when null.
+  final Color? focus;
+
+  /// A step's centre: each of [count] steps in an equal share of [width],
+  /// its column [gap] narrower, mirrored right to left.
+  static double centreOf(
+    int i,
+    int count,
+    double width,
+    double gap,
+    TextDirection direction,
+  ) {
+    final slot = width / count;
+    final at = direction == TextDirection.rtl ? count - 1 - i : i;
+    return slot * (at + 0.5);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1472,11 +1879,10 @@ class _ChartPainter extends CustomPainter {
     final peak = values.fold<double>(target ?? 0, (a, b) => a > b ? a : b);
     final top = peak <= 0 ? 1.0 : peak;
     final count = values.length;
-    final column = (size.width - gap * (count - 1)) / count;
-    double start(int i) =>
-        (direction == TextDirection.rtl ? count - 1 - i : i) * (column + gap);
-    double centre(int i) => start(i) + column / 2;
+    final column = math.min(_barMost, math.max(0.0, size.width / count - gap));
+    double centre(int i) => centreOf(i, count, size.width, gap, direction);
     double height(double v) => (v.clamp(0, top) / top) * size.height;
+    Rect? marked;
 
     canvas.drawLine(
       Offset(0, size.height),
@@ -1497,15 +1903,35 @@ class _ChartPainter extends CustomPainter {
         }
         for (var i = 0; i < count; i++) {
           final h = height(values[i]);
-          if (h <= 0) continue;
-          // A bar shorter than half its width rounds only as far as it is
-          // tall, so it stays a bar and never reads as a dome.
-          final radius = Radius.circular(math.min(column / 2, h));
-          final rect = Rect.fromLTWH(start(i), size.height - h, column, h);
+          final left = centre(i) - column / 2;
+          if (h <= 0) {
+            // A zero: a small pill on the baseline, so the step reads as
+            // counted, not missing.
+            final stub = Rect.fromLTWH(
+              left + column / 4,
+              size.height - _zeroStub - ruleWidth,
+              column / 2,
+              _zeroStub,
+            );
+            canvas.drawRRect(
+              RRect.fromRectAndRadius(stub, const Radius.circular(_zeroStub)),
+              Paint()..color = i == highlight ? accent : zero,
+            );
+            if (i == highlight) marked = stub;
+            continue;
+          }
+          // Every corner rounded, as Expressive's shapes are, to the large
+          // corner at most and never past half the bar, so a short bar
+          // stays a pill and a tall one a column, never a dome.
+          final radius = Radius.circular(
+            math.min(_barCorner, math.min(column, h) / 2),
+          );
+          final rect = Rect.fromLTWH(left, size.height - h, column, h);
           canvas.drawRRect(
-            RRect.fromRectAndCorners(rect, topLeft: radius, topRight: radius),
+            RRect.fromRectAndRadius(rect, radius),
             Paint()..color = i == highlight ? accent : bar,
           );
+          if (i == highlight) marked = rect;
         }
       case ExpressiveChartType.line:
       case ExpressiveChartType.paired:
@@ -1535,18 +1961,36 @@ class _ChartPainter extends CustomPainter {
               ..strokeCap = StrokeCap.round
               ..strokeJoin = StrokeJoin.round,
           );
-        final marked = highlight;
-        if (marked != null && marked >= 0 && marked < count) {
-          final point = Offset(
-            centre(marked),
-            size.height - height(values[marked]),
-          );
+        final at = highlight;
+        if (at != null && at >= 0 && at < count) {
+          final point = Offset(centre(at), size.height - height(values[at]));
           // The marker: a dot of twice the stroke's width, ringed in the
           // background so it reads over the line.
           canvas
             ..drawCircle(point, stroke * 2, Paint()..color = ground)
             ..drawCircle(point, stroke * 1.5, Paint()..color = accent);
+          marked = Rect.fromCircle(center: point, radius: stroke * 1.5);
         }
+    }
+    if (focus case final ring?) {
+      final round = marked != null && kind != ExpressiveChartType.bar;
+      expressivePaintFocusRing(
+        canvas,
+        marked ?? Offset.zero & size,
+        round
+            ? const CircleBorder()
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  marked == null
+                      ? ExpressiveShapeTokens.cornerValueSmall
+                      : math.min(_barCorner, marked.shortestSide / 2),
+                ),
+              ),
+        color: ring,
+        thickness: ExpressiveFocusRing.thickness,
+        offset: ExpressiveFocusRing.offset,
+        textDirection: direction,
+      );
     }
   }
 
@@ -1562,10 +2006,101 @@ class _ChartPainter extends CustomPainter {
       old.area != area ||
       old.ground != ground ||
       old.baseline != baseline ||
+      old.zero != zero ||
       old.ruleWidth != ruleWidth ||
       old.target != target ||
       old.targetColor != targetColor ||
+      old.focus != focus ||
       _Values(old.values) != _Values(values);
+}
+
+/// Holds the step a chart has picked, for what stands outside the chart
+/// (its labels) to light it too.
+class _Picking extends StatefulWidget {
+  const _Picking({required this.builder});
+
+  final Widget Function(
+    BuildContext context,
+    int? picked,
+    ValueChanged<int?> pick,
+  )
+  builder;
+
+  @override
+  State<_Picking> createState() => _PickingState();
+}
+
+class _PickingState extends State<_Picking> {
+  int? _picked;
+
+  void _pick(int? i) {
+    if (i != _picked && mounted) setState(() => _picked = i);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _picked, _pick);
+}
+
+/// A bar's width at most, so a few bars stand as columns, not slabs.
+const double _barMost = ExpressiveSpacing.s48;
+
+/// A bar's corner at most: Material's large corner.
+const double _barCorner = ExpressiveShapeTokens.cornerValueLarge;
+
+/// A zero's stub: its height, and its corner.
+const double _zeroStub = ExpressiveSpacing.s4;
+
+/// The picked step's value in a plain tooltip's `inverseSurface` pill,
+/// centred over [centre] and standing clear above [top] (in the chart's
+/// box, [width] wide), pulled in from the box's ends.
+class _ValuePill extends StatelessWidget {
+  const _ValuePill({
+    required this.words,
+    required this.centre,
+    required this.top,
+    required this.width,
+  });
+
+  final String words;
+  final double centre;
+  final double top;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.expressiveTheme;
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: math.max(0, top - ExpressiveSpacing.s32 - ExpressiveSpacing.s4),
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: Align(
+            alignment: Alignment(
+              width <= 0 ? 0 : (centre / width).clamp(0.0, 1.0) * 2 - 1,
+              0,
+            ),
+            child: ExpressiveSurface(
+              shape: theme.shapes.extraSmall,
+              color: theme.colors.inverseSurface,
+              contentColor: theme.colors.inverseOnSurface,
+              padding: const EdgeInsets.symmetric(
+                horizontal: ExpressiveSpacing.s8,
+                vertical: ExpressiveSpacing.s4,
+              ),
+              child: Text(
+                words,
+                maxLines: 1,
+                style: theme.type.bodySmall.copyWith(
+                  color: theme.colors.inverseOnSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1755,7 +2290,30 @@ class _ScaledChartPainter extends CustomPainter {
     required this.stroke,
     required this.textScaler,
     required this.textDirection,
+    this.active,
+    this.focus,
+    this.pill,
+    this.guide = expressiveTransparent,
+    this.pillFill = expressiveTransparent,
+    this.pillStyle,
   });
+
+  /// The picked point: its series and its index.
+  final (int, int)? active;
+
+  /// The focus ring round the picked point (or the plot), while the chart's
+  /// focus shows; none when null.
+  final Color? focus;
+
+  /// The picked point's words, in a pill over it; none when null.
+  final String? pill;
+
+  /// The picked step's rule.
+  final Color guide;
+
+  /// The pill's fill and its words' style.
+  final Color pillFill;
+  final TextStyle? pillStyle;
 
   final List<_Line> lines;
   final ExpressiveChartAxis axis;
@@ -1809,7 +2367,15 @@ class _ScaledChartPainter extends CustomPainter {
     }
   }
 
-  void _paint(Canvas canvas, Size size) {
+  /// Lays out the labels and the plot in [size]; the labels are disposed
+  /// with the paint's.
+  ({
+    Rect plot,
+    List<TextPainter> yLabels,
+    List<TextPainter> xLabels,
+    double xLabelTop,
+  })
+  _layout(Size size) {
     final rtl = textDirection == TextDirection.rtl;
     final sparkline = labels == ExpressiveChartLabels.none;
     final plain = labels == ExpressiveChartLabels.plain;
@@ -1875,6 +2441,32 @@ class _ScaledChartPainter extends CustomPainter {
         size.height - xBand,
       );
     }
+    return (
+      plot: plot,
+      yLabels: yLabels,
+      xLabels: xLabels,
+      xLabelTop: xLabelTop,
+    );
+  }
+
+  /// The plot's rectangle in [size], for ui_core's chart to pick over.
+  Rect plotFor(Size size) {
+    try {
+      return _layout(size).plot;
+    } finally {
+      for (final painter in _made) {
+        painter.dispose();
+      }
+      _made.clear();
+    }
+  }
+
+  void _paint(Canvas canvas, Size size) {
+    final rtl = textDirection == TextDirection.rtl;
+    final sparkline = labels == ExpressiveChartLabels.none;
+    final plain = labels == ExpressiveChartLabels.plain;
+    final gridValues = axis.lines;
+    final (:plot, :yLabels, :xLabels, :xLabelTop) = _layout(size);
     if (plot.width <= 0 || plot.height <= 0) return;
     final range = axis.max - axis.min;
     double y(double v) =>
@@ -2093,6 +2685,82 @@ class _ScaledChartPainter extends CustomPainter {
       }
       canvas.restore();
     }
+
+    if (sparkline) return;
+    final pick = active;
+    if (pick != null &&
+        pick.$1 < lines.length &&
+        pick.$2 < lines[pick.$1].xs.length) {
+      final line = lines[pick.$1];
+      final at = Offset(x(line.xs[pick.$2]), y(line.ys[pick.$2]));
+      // The picked step's rule, its point grown, and its value in a plain
+      // tooltip's pill above it.
+      canvas.drawLine(
+        Offset(at.dx, plot.top),
+        Offset(at.dx, plot.bottom),
+        Paint()
+          ..color = guide
+          ..strokeWidth = ruleWidth,
+      );
+      final shape = ExpressiveMaterialShapeBorder(
+        _pointShapes[line.dashed ? 1 : 0],
+      );
+      final grown = Rect.fromCircle(center: at, radius: _pointRadius * 1.4);
+      canvas.drawPath(
+        shape.getOuterPath(grown),
+        Paint()..color = line.at(pick.$2),
+      );
+      if (pill case final words?) {
+        final text = _label(words, style: pillStyle);
+        final box = Size(
+          text.width + ExpressiveSpacing.s8 * 2,
+          text.height + ExpressiveSpacing.s4 * 2,
+        );
+        var top = grown.top - ExpressiveSpacing.s8 - box.height;
+        if (top < 0) top = grown.bottom + ExpressiveSpacing.s8;
+        final left = (at.dx - box.width / 2)
+            .clamp(0.0, math.max(0.0, size.width - box.width))
+            .toDouble();
+        final rect = Offset(left, top) & box;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            rect,
+            const Radius.circular(ExpressiveShapeTokens.cornerValueExtraSmall),
+          ),
+          Paint()..color = pillFill,
+        );
+        text.paint(
+          canvas,
+          rect.topLeft +
+              const Offset(ExpressiveSpacing.s8, ExpressiveSpacing.s4),
+        );
+      }
+      if (focus case final ring?) {
+        expressivePaintFocusRing(
+          canvas,
+          grown,
+          const CircleBorder(),
+          color: ring,
+          thickness: ExpressiveFocusRing.thickness,
+          offset: ExpressiveFocusRing.offset,
+          textDirection: textDirection,
+        );
+      }
+    } else if (focus case final ring?) {
+      expressivePaintFocusRing(
+        canvas,
+        Offset.zero & size,
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            ExpressiveShapeTokens.cornerValueSmall,
+          ),
+        ),
+        color: ring,
+        thickness: ExpressiveFocusRing.thickness,
+        offset: ExpressiveFocusRing.offset,
+        textDirection: textDirection,
+      );
+    }
   }
 
   @override
@@ -2119,7 +2787,13 @@ class _ScaledChartPainter extends CustomPainter {
       old.labelStyle != labelStyle ||
       old.stroke != stroke ||
       old.textScaler != textScaler ||
-      old.textDirection != textDirection;
+      old.textDirection != textDirection ||
+      old.active != active ||
+      old.focus != focus ||
+      old.pill != pill ||
+      old.guide != guide ||
+      old.pillFill != pillFill ||
+      old.pillStyle != pillStyle;
 }
 
 /// A legend entry: the series' own mark beside its name.
@@ -2259,7 +2933,10 @@ class ExpressiveLineChart extends StatelessWidget {
     this.color,
     this.style,
     this.loading = false,
+    this.interaction,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The values, in order.
@@ -2310,6 +2987,19 @@ class ExpressiveLineChart extends StatelessWidget {
   /// Whether the plot is a skeleton while the data loads.
   final bool loading;
 
+  /// How a touch and a click reach the chart; null picks for where it
+  /// stands ([ExpressiveChart.interaction]).
+  final RawChartInteraction? interaction;
+
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.line(
     points: points,
@@ -2326,6 +3016,9 @@ class ExpressiveLineChart extends StatelessWidget {
     color: color,
     style: style,
     loading: loading,
+    interaction: interaction,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -2381,7 +3074,22 @@ class ExpressiveLineChart extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'));
+      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -2405,7 +3113,10 @@ class ExpressiveAreaChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.tooltip = false,
+    this.interaction,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The values, in order.
@@ -2438,6 +3149,19 @@ class ExpressiveAreaChart extends StatelessWidget {
   /// Whether a pointer shows the point under it.
   final bool tooltip;
 
+  /// How a touch and a click reach the chart; null picks for where it
+  /// stands ([ExpressiveChart.interaction]).
+  final RawChartInteraction? interaction;
+
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.line(
     points: points,
@@ -2448,6 +3172,9 @@ class ExpressiveAreaChart extends StatelessWidget {
     style: style,
     loading: loading,
     tooltip: tooltip,
+    interaction: interaction,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -2473,7 +3200,22 @@ class ExpressiveAreaChart extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
-      ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'));
+      ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -2496,7 +3238,10 @@ class ExpressiveBarChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.tooltip = false,
+    this.interaction,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The values, in order.
@@ -2529,6 +3274,19 @@ class ExpressiveBarChart extends StatelessWidget {
   /// Whether a pointer shows the bar under it.
   final bool tooltip;
 
+  /// How a touch and a click reach the chart; null picks for where it
+  /// stands ([ExpressiveChart.interaction]).
+  final RawChartInteraction? interaction;
+
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.bar(
     points: points,
@@ -2539,6 +3297,9 @@ class ExpressiveBarChart extends StatelessWidget {
     style: style,
     loading: loading,
     tooltip: tooltip,
+    interaction: interaction,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -2564,7 +3325,22 @@ class ExpressiveBarChart extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
-      ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'));
+      ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -2587,7 +3363,10 @@ class ExpressivePieChart extends StatelessWidget {
     this.semanticLabel,
     this.style,
     this.loading = false,
+    this.interaction,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The parts, in order round the ring.
@@ -2617,6 +3396,19 @@ class ExpressivePieChart extends StatelessWidget {
   /// Whether the plot is a skeleton while the data loads.
   final bool loading;
 
+  /// How a touch and a click reach the chart; null picks for where it
+  /// stands ([ExpressiveChart.interaction]).
+  final RawChartInteraction? interaction;
+
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.donut(
     points: points,
@@ -2626,6 +3418,9 @@ class ExpressivePieChart extends StatelessWidget {
     semanticLabel: semanticLabel,
     style: style,
     loading: loading,
+    interaction: interaction,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -2644,7 +3439,22 @@ class ExpressivePieChart extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'));
+      ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -2663,8 +3473,14 @@ class ExpressiveSparkline extends StatelessWidget {
     this.aspectRatio = 88 / 36,
     this.color,
     this.style,
+    this.semanticLabel,
     super.key,
   });
+
+  /// What a screen reader calls the line; it then hears each value in
+  /// order after the name. Null leaves the line to its row's words, as
+  /// decoration.
+  final String? semanticLabel;
 
   /// The values, in order.
   final List<ExpressiveChartPoint> points;
@@ -2685,14 +3501,27 @@ class ExpressiveSparkline extends StatelessWidget {
   final ExpressiveComponentThemeData? style;
 
   @override
-  Widget build(BuildContext context) => ExpressiveChart.line(
-    points: points,
-    domain: const ExpressiveChartDomain.data(),
-    labels: ExpressiveChartLabels.none,
-    aspectRatio: aspectRatio,
-    color: color,
-    style: style,
-  );
+  Widget build(BuildContext context) {
+    final line = ExpressiveChart.line(
+      points: points,
+      domain: const ExpressiveChartDomain.data(),
+      labels: ExpressiveChartLabels.none,
+      aspectRatio: aspectRatio,
+      color: color,
+      style: style,
+    );
+    final label = semanticLabel;
+    if (label == null) return line;
+    // Named, the line is one node: its name, then its values first to last.
+    return Semantics(
+      container: true,
+      label: label,
+      value: points
+          .map((p) => '${p.label} ${ExpressiveChart._number(p.value)}')
+          .join(RawWidgetsLocalizations.of(context).listSeparator),
+      child: line,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -2701,6 +3530,7 @@ class ExpressiveSparkline extends StatelessWidget {
       ..add(IterableProperty<ExpressiveChartPoint>('points', points))
       ..add(DoubleProperty('aspectRatio', aspectRatio, defaultValue: 88 / 36))
       ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<ExpressiveComponentThemeData?>(
           'style',

@@ -16,6 +16,7 @@ import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
+import 'containers.dart' show TermDisclosure, TermTable;
 
 /// [v] as a chart writes it, in the reader's digits and separators as the
 /// number field writes its value: whole where it is whole or ten and over,
@@ -187,6 +188,9 @@ class TermBarChart extends StatelessWidget {
     this.unit,
     this.semanticLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
+    this.interaction = RawChartInteraction.tapOnly,
   });
 
   /// Each bar's label and value.
@@ -208,20 +212,57 @@ class TermBarChart extends StatelessWidget {
   /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
+  /// Whether a disclosure under the chart opens its values as a table for
+  /// anyone; without it a screen reader's "Show data table" still opens it.
+  final bool showTableToggle;
+
+  /// The heading of the table's first column, the one that names each bar
+  /// (`service`); blank when null.
+  final String? labelHeader;
+
+  /// Which touches and clicks pick a bar. Defaults to
+  /// [RawChartInteraction.tapOnly]: a tap picks and holds one, and a drag goes
+  /// on to the page, which scrolls through the bars as through any lines;
+  /// [RawChartInteraction.tapAndDrag] scrubs them with a vertical drag. A
+  /// mouse's hover, the keys and a screen reader pick in every mode.
+  final RawChartInteraction interaction;
+
   // The names and the values grow with the reader's text to 1.3 times its
   // size, as Material's slider's value label does, so a phone's width
   // keeps both and the bars between them.
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 1.3,
-    child: Builder(builder: _bars),
-  );
+  Widget build(BuildContext context) {
+    final l = RawWidgetsLocalizations.of(context);
+    return _WithTable(
+      toggle: showTableToggle,
+      chart: (showTable) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Builder(builder: (context) => _bars(context, showTable)),
+      ),
+      table: () => RawChartTable(
+        series: [
+          RawChartSeries(
+            label: semanticLabel ?? l.chartValueHeader,
+            points: [
+              for (final (i, (_, v)) in bars.indexed)
+                RawChartPoint(i.toDouble(), v),
+            ],
+          ),
+        ],
+        xAxis: RawChartXAxis.band,
+        categories: [for (final (label, _) in bars) label],
+        formatY: (v) => unit == null ? _num(l, v) : '${_num(l, v)} $unit',
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+    );
+  }
 
-  Widget _bars(BuildContext context) {
+  Widget _bars(BuildContext context, VoidCallback showTable) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.chart], const {});
-    final top = max ?? _range(bars.map((b) => b.$2), min: 0).max;
     final l = RawWidgetsLocalizations.of(context);
     String figure(double v) =>
         unit == null ? _num(l, v) : '${_num(l, v)} $unit';
@@ -231,67 +272,212 @@ class TermBarChart extends StatelessWidget {
       labelCols = math.max(labelCols, label.characters.length);
       valueCols = math.max(valueCols, grid.colsIn(grid.widthOf(figure(v))));
     }
+    final labelStyle = theme.dimStyle.merge(own.textStyle);
+    // ui_core's chart picks a bar: the line under a pointer, a tap, the arrow
+    // keys (Up and Down) once it has focus; a screen reader hears the name,
+    // the summary and each bar. Each bar is one line, so its band is its line.
     return termSized(
       own,
-      Semantics(
-        container: true,
-        label: semanticLabel,
-        explicitChildNodes: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (label, v) in bars)
-              Semantics(
-                label: '$label, ${figure(v)}',
-                excludeSemantics: true,
-                child: SizedBox(
-                  height: grid.lineHeight,
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: grid.cols(labelCols + 2),
-                        child: Text(
-                          label,
-                          style: theme.dimStyle.merge(own.textStyle),
-                        ),
-                      ),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, c) => CustomPaint(
-                            size: Size(
-                              grid.cols(grid.colsIn(c.maxWidth)),
-                              grid.lineHeight,
-                            ),
-                            painter: TermBlocksPainter(
-                              glyphs: theme.bars,
-                              glyphStyle: theme.textStyle,
-                              grid: grid,
-                              value: top == 0 ? 0 : v / top,
-                              color: own.foregroundColor ?? theme.accent,
-                              track: own.sideColor ?? theme.rule,
-                              textDirection: Directionality.of(context),
+      SizedBox(
+        height: grid.lines(bars.length),
+        child: RawChart(
+          onShowTable: showTable,
+          semanticLabel: semanticLabel ?? '',
+          series: [
+            RawChartSeries(
+              label: semanticLabel ?? l.chartValueHeader,
+              points: [
+                for (final (i, (_, v)) in bars.indexed)
+                  RawChartPoint(i.toDouble(), v),
+              ],
+            ),
+          ],
+          xAxis: RawChartXAxis.band,
+          categories: [for (final (label, _) in bars) label],
+          direction: Axis.vertical,
+          interaction: interaction,
+          formatY: figure,
+          builder: (context, chart) {
+            final drawn = chart.series.isEmpty
+                ? const <double>[]
+                : [for (final p in chart.series.first.points) p.y ?? 0];
+            final top = max ?? _range(drawn, min: 0).max;
+            final focused = chart.states.contains(WidgetState.focused);
+            // The bar picked, or while the keys are on the chart the one they
+            // are on (before the first arrow, the first): its line shaded as
+            // the plot shades a picked column, and with the keys on it the
+            // cursor on its name.
+            final lit =
+                chart.active?.index ?? (focused && bars.isNotEmpty ? 0 : null);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, (label, v)) in bars.indexed)
+                  SizedBox(
+                    height: grid.lineHeight,
+                    child: ColoredBox(
+                      color: i == lit
+                          ? theme.rule.withValues(alpha: 0.35)
+                          : const Color(0x00000000),
+                      child: Row(
+                        children: [
+                          // The cursor stops a cell short of the bar.
+                          SizedBox(
+                            width: grid.cols(labelCols + 2),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TermStateSprings(
+                                pressed: false,
+                                focused: focused && i == lit,
+                                builder: (context, _, f) => ColoredBox(
+                                  color: theme.accent.withValues(
+                                    alpha: theme.accent.a * f,
+                                  ),
+                                  child: SizedBox(
+                                    width: grid.cols(labelCols + 1),
+                                    child: Text(
+                                      label,
+                                      style: labelStyle.copyWith(
+                                        color: termCursorTextColor(
+                                          theme,
+                                          labelStyle.color ?? theme.dim,
+                                          f,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, c) => CustomPaint(
+                                size: Size(
+                                  grid.cols(grid.colsIn(c.maxWidth)),
+                                  grid.lineHeight,
+                                ),
+                                painter: TermBlocksPainter(
+                                  glyphs: theme.bars,
+                                  glyphStyle: theme.textStyle,
+                                  grid: grid,
+                                  value: top == 0 || i >= drawn.length
+                                      ? 0
+                                      : drawn[i] / top,
+                                  color: own.foregroundColor ?? theme.accent,
+                                  track: own.sideColor ?? theme.rule,
+                                  textDirection: Directionality.of(context),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: grid.cols(valueCols + 1),
+                            child: Text(
+                              figure(v),
+                              textAlign: TextAlign.end,
+                              style: theme.textStyle.merge(own.textStyle),
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(
-                        width: grid.cols(valueCols + 1),
-                        child: Text(
-                          figure(v),
-                          textAlign: TextAlign.end,
-                          style: theme.textStyle.merge(own.textStyle),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
   }
+}
+
+/// A chart with its values as a table under it, in a [TermDisclosure]
+/// titled "Show data table": shown when [toggle] asks for it or a screen
+/// reader's action opened it. The chart stays the column's first child
+/// either way, so opening the table keeps the point it was on.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  // Counts a screen reader's asks: the disclosure keeps its own open state,
+  // so an ask builds it afresh, open.
+  var _asked = 0;
+
+  void _show() => setState(() {
+    _open = true;
+    _asked++;
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.chart(_show),
+      if (widget.toggle || _open) ...[
+        SizedBox(height: context.termGrid.lineHeight),
+        TermDisclosure(
+          key: ValueKey(_asked),
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          initiallyExpanded: _open,
+          onExpansionChanged: (open) => setState(() => _open = open),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A cell of a chart's table, as [TermTable] sets one: a line of the grid
+/// each, the heads bold and dim over a rule, figures at the column's end,
+/// two cells between columns.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = TermTheme.of(context);
+  final grid = context.termGrid;
+  final numeric = cell.column > 0;
+  return Container(
+    height: grid.lineHeight,
+    padding: EdgeInsetsDirectional.only(end: grid.cols(2)),
+    alignment: numeric
+        ? AlignmentDirectional.centerEnd
+        : AlignmentDirectional.centerStart,
+    decoration: cell.isHeader
+        ? BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: theme.rule,
+                width: termStrokeWidth(theme, grid),
+              ),
+            ),
+          )
+        : null,
+    child: Text(
+      cell.text,
+      maxLines: 1,
+      softWrap: false,
+      style: cell.isHeader
+          ? theme.boldStyle.copyWith(color: theme.dim)
+          : theme.textStyle,
+    ),
+  );
 }
 
 /// One line of a [TermLineChart] or [TermAreaChart].
@@ -355,6 +541,8 @@ class TermLineChart extends StatelessWidget {
     this.xLabels,
     this.semanticLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : fill = false;
 
   const TermLineChart._area({
@@ -365,6 +553,8 @@ class TermLineChart extends StatelessWidget {
     this.xLabels,
     this.semanticLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : fill = true;
 
   /// The series.
@@ -399,8 +589,42 @@ class TermLineChart extends StatelessWidget {
   /// Whether the dots under each line are filled.
   final bool fill;
 
+  /// Whether a disclosure under the chart opens its values as a table for
+  /// anyone; without it a screen reader's "Show data table" still opens it.
+  final bool showTableToggle;
+
+  /// The heading of the table's first column, the one that names each
+  /// point (`day`); blank when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
+    final l = RawWidgetsLocalizations.of(context);
+    return _WithTable(
+      toggle: showTableToggle,
+      chart: (showTable) =>
+          Builder(builder: (context) => _chart(context, showTable)),
+      table: () => RawChartTable(
+        series: [
+          for (final s in series)
+            RawChartSeries(
+              label: s.label,
+              points: [
+                for (final (i, v) in s.values.indexed)
+                  RawChartPoint(i.toDouble(), v),
+              ],
+            ),
+        ],
+        formatX: (x) => l.formatDecimal(x.round() + 1),
+        formatY: (y) => _num(l, y),
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+    );
+  }
+
+  Widget _chart(BuildContext context, VoidCallback showTable) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.chart], const {});
@@ -432,6 +656,7 @@ class TermLineChart extends StatelessWidget {
             child: SizedBox(
               width: axisWidth + plotWidth,
               child: RawChart(
+                onShowTable: showTable,
                 series: [
                   for (final s in series)
                     RawChartSeries(
@@ -467,12 +692,21 @@ class TermLineChart extends StatelessWidget {
                   final focused = chart.states.contains(WidgetState.focused);
                   final rule = own.sideColor ?? theme.rule;
                   final active = chart.active;
+                  // While the keys are on the chart, the point they are on
+                  // (before the first arrow, the first) has its column
+                  // shaded; its value is written once picked.
+                  final lit =
+                      active ??
+                      (focused && drawn.isNotEmpty && drawn.first.isNotEmpty
+                          ? const RawChartPointRef(0, 0)
+                          : null);
                   int? cell;
                   String? readout;
-                  if (active != null) {
-                    final at =
-                        chart.positionOf(active).dx - (rtl ? 0 : axisWidth);
+                  if (lit != null) {
+                    final at = chart.positionOf(lit).dx - (rtl ? 0 : axisWidth);
                     cell = (at / cw).floor().clamp(0, math.max(0, cols - 1));
+                  }
+                  if (active != null) {
                     final v = drawn[active.series][active.index];
                     readout =
                         '${series.length > 1 ? '${series[active.series].label} ' : ''}${_num(l, v)}';
@@ -667,6 +901,8 @@ class TermAreaChart extends StatelessWidget {
     this.xLabels,
     this.semanticLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The series.
@@ -697,6 +933,15 @@ class TermAreaChart extends StatelessWidget {
   /// and `alignment`.
   final TermStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => TermLineChart._area(
     series: series,
@@ -706,6 +951,8 @@ class TermAreaChart extends StatelessWidget {
     xLabels: xLabels,
     semanticLabel: semanticLabel,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 }
 
