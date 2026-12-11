@@ -240,6 +240,8 @@ class GlossScatter extends StatelessWidget {
     properties
       ..add(IterableProperty<RawChartSeries>('series', series))
       ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(ObjectFlagProperty<String Function(double)>.has('formatX', formatX))
+      ..add(ObjectFlagProperty<String Function(double)>.has('formatY', formatY))
       ..add(
         DiagnosticsProperty<RawChartValueFormat>(
           'valueFormat',
@@ -249,6 +251,12 @@ class GlossScatter extends StatelessWidget {
       )
       ..add(
         StringProperty('semanticSummary', semanticSummary, defaultValue: null),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawChartPointRef?>>.has(
+          'onActivePointChanged',
+          onActivePointChanged,
+        ),
       )
       ..add(DoubleProperty('height', height, defaultValue: 240.0))
       ..add(

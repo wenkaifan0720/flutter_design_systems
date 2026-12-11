@@ -238,6 +238,12 @@ class ClayHeatmap extends StatelessWidget {
         StringProperty('semanticSummary', semanticSummary, defaultValue: null),
       )
       ..add(
+        ObjectFlagProperty<ValueChanged<RawHeatmapCell?>>.has(
+          'onActiveCellChanged',
+          onActiveCellChanged,
+        ),
+      )
+      ..add(
         FlagProperty(
           'showLegend',
           value: showLegend,

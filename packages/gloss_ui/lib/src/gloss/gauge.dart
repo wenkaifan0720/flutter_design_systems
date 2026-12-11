@@ -220,6 +220,13 @@ class GlossGauge extends StatelessWidget {
       ..add(DoubleProperty('high', high, defaultValue: null))
       ..add(DoubleProperty('optimum', optimum, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<RawChartValueFormat>(
+          'valueFormat',
+          valueFormat,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
       ..add(DoubleProperty('size', size, defaultValue: 168.0));
