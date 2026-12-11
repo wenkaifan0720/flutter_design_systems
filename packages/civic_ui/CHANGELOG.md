@@ -10,6 +10,15 @@
   light grid over a 2-pixel rule. The picked cell takes a 4-pixel rule in the text colour, the picked mark a ring of it,
   and Civic's card reads it; with the keys on it the chart stands in Civic's yellow focus. Both take `interaction`
   (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `CivicRulerPicker`, `CivicDialPicker` and `CivicDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`; GOV.UK has none of them, so each is drawn from its
+  text field and its slider. The ruler slides the scale in the text field's square well under a 4 px mark in the
+  action colour, the value written over it in words; a fling settles on a step. The dial bends the slider round an
+  arc: its well-edged track, the fill to the value and its thumb standing across the track, flooded yellow under the
+  keyboard's focus. Both are sliders to a screen reader and step with the arrows, Page Up and Page Down, Home and End;
+  inside a field in error they take the error colour. The date-time picker types a day and a time in one well beside a
+  Choose date and time button, which opens the calendar with an Enter time field, OK and Cancel: OK, or Enter in the
+  time, commits both at once; Escape drops them.
 - `CivicAccordion`'s sections move between their headings with Down and Up, round the ends, and Home and End; Show all
   sections stays apart. New `headingLevel`.
 - New `CivicCheckboxGroup<T>`: GOV.UK checkboxes in a `CivicFieldset`, the legend over them and the error on the group
