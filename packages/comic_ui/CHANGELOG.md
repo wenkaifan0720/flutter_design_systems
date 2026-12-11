@@ -10,6 +10,14 @@
   a 2-pixel ink baseline. The picked cell or mark pops off its print, flat in the primary colour, and a plate reads it;
   with the keys on it the whole chart pops, as Comic's focus does. Both take `interaction` (`dragOnly` leaves a tap to a
   card) and `onShowTable`.
+- New `ComicRulerPicker`, `ComicDialPicker` and `ComicDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides an inked scale under the slider's
+  pointer, the value lettered over it as the stat's is; a fling settles on a step. The dial is the slider's rail bent
+  round to its round knob, which pops off a print of itself under the keyboard. Both are sliders to a screen reader and
+  step with the arrows, Page Up and Page Down, Home and End; inside a field in error they take the danger tone. The
+  date-time picker types a day and a time in the text field's slot (the time moves under the day where both do not
+  fit); its calendar button opens a dialog, as the date field's does, with the month, an Enter time field, Cancel and
+  Choose: Choose, or Enter in the time, commits both at once; Escape drops them.
 - New `ComicAccordion<T>`: disclosures in one ruled panel, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.

@@ -1,3 +1,10 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "ComicRulerPicker",
+  "parameters": {
+    "value, onChanged": "The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.",
+    "min, max, step": "The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.",
+    "majorEvery": "How many steps from one labelled tick to the next: 10.",
+    "format": "How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.",
+    "semanticLabel": "What a screen reader calls the slider: Weight. An inked panel holds the scale, its ticks and numbers in ink, under the slider's inked pointer; the value is lettered over it in the display lettering."
+  }
 }

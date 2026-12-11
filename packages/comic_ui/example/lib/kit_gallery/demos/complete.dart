@@ -28,6 +28,9 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
         kitSpecimenSlider(),
         kitSpecimenDate(),
         kitSpecimenTime(),
+        kitSpecimenDateTime(),
+        kitSpecimenRuler(),
+        kitSpecimenDial(),
       ],
     ),
     kitSection(
@@ -107,6 +110,41 @@ Widget kitSpecimenTime() => kitState(
   const ComicTime(19, 30),
   (context, value, change) =>
       ComicTimePicker(value: value, minuteStep: 15, onChanged: change),
+);
+Widget kitSpecimenDateTime() => kitState<DateTime?>(
+  DateTime(kitToday.year, kitToday.month, kitToday.day, 19, 30),
+  (context, value, change) => ComicDateTimePicker(
+    labelText: kitSay(context, 'Signing starts'),
+    value: value,
+    firstDate: kitToday,
+    lastDate: DateTime(kitToday.year + 1, kitToday.month, kitToday.day),
+    currentDate: kitToday,
+    onChanged: change,
+  ),
+);
+Widget kitSpecimenRuler() => kitState(
+  48.0,
+  (context, value, change) => ComicRulerPicker(
+    value: value,
+    min: 8,
+    max: 120,
+    semanticLabel: kitSay(context, 'Pages'),
+    onChanged: change,
+  ),
+);
+Widget kitSpecimenDial() => kitState(
+  21.0,
+  (context, value, change) => Center(
+    child: ComicDialPicker(
+      value: value,
+      min: 10,
+      max: 30,
+      step: 0.5,
+      label: kitSay(context, 'Studio'),
+      format: (v, words) => '${words.formatDecimal(v)} °C',
+      onChanged: change,
+    ),
+  ),
 );
 Widget kitSpecimenSideNav() => kitState(
   1,
