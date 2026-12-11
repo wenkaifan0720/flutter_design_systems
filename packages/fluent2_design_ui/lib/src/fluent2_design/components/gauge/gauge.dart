@@ -112,6 +112,19 @@ class Fluent2Gauge extends StatelessWidget {
         final radius = size / 2 - thick;
         final drop = radius * math.sin(math.pi / 4);
         final endWidth = thick * 3;
+        // The ends shrink by one measure (the wider's), so neither reads
+        // larger than the other.
+        var endText = 0.0;
+        for (final end in [min, max]) {
+          final painter = TextPainter(
+            text: TextSpan(text: written(end), style: quiet),
+            textScaler: MediaQuery.textScalerOf(context),
+            textDirection: Directionality.of(context),
+            maxLines: 1,
+          )..layout();
+          endText = math.max(endText, painter.width.ceilToDouble());
+          painter.dispose();
+        }
         final endInset = math.max(0.0, size / 2 - drop - endWidth / 2);
         return SizedBox(
           width: size,
@@ -176,11 +189,14 @@ class Fluent2Gauge extends StatelessWidget {
                         width: endWidth,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            written(end),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            style: quiet,
+                          child: SizedBox(
+                            width: endText,
+                            child: Text(
+                              written(end),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              style: quiet,
+                            ),
                           ),
                         ),
                       ),
