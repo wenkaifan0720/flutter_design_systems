@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'parts/spring_value.dart';
 import 'theme.dart';
 
@@ -442,9 +443,11 @@ class _PrintedLegend extends StatelessWidget {
         value: focused ? 1 : 0,
         spring: motion ?? KeycapTheme.of(context).motion.colour,
         spatial: false,
+        // The keyboard's focus: the backlight under the legend.
         builder: (context, f, child) => CustomPaint(
-          foregroundPainter: _FocusBand(
-            c.focus.withValues(alpha: c.focus.a * f.clamp(0.0, 1.0)),
+          painter: KeycapLegendLight(
+            keycapFocusLight(c).withValues(alpha: f.clamp(0.0, 1.0)),
+            inset: padding.resolve(Directionality.of(context)),
           ),
           child: child,
         ),
@@ -473,33 +476,6 @@ class _PrintedLegend extends StatelessWidget {
       ),
     );
   }
-}
-
-class _FocusBand extends CustomPainter {
-  _FocusBand(this.color, {this.radius = KeycapMetrics.keyRadius});
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (color.a == 0) return;
-    const w = KeycapMetrics.focusWidth;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        (Offset.zero & size).deflate(w / 2),
-        Radius.circular(radius),
-      ),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w
-        ..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_FocusBand old) =>
-      old.color != color || old.radius != radius;
 }
 
 /// A square key with a glyph for its legend: a top bar's back key, a
@@ -973,10 +949,16 @@ class KeycapLink extends StatelessWidget {
             value: focused ? 1 : 0,
             spring: KeycapTheme.of(context).motion.colour,
             spatial: false,
+            // The keyboard's focus: the backlight under the link's words.
             builder: (context, f, child) => CustomPaint(
-              foregroundPainter: _FocusBand(
-                c.focus.withValues(alpha: c.focus.a * f.clamp(0.0, 1.0)),
-                radius: theme.radius(RawCorner.extraSmall),
+              painter: KeycapLegendLight(
+                keycapFocusLight(c).withValues(alpha: f.clamp(0.0, 1.0)),
+                inset:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      horizontal: KeycapSpacing.tight,
+                      vertical: KeycapSpacing.tight / 2,
+                    ),
               ),
               child: child,
             ),

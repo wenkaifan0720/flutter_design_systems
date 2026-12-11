@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'choices.dart';
 import 'parts/small_key.dart';
 import 'overlays.dart' show KeycapSheet, showKeycapSheet;
@@ -225,14 +226,11 @@ Widget _day(
         motion: layered.motion,
         decoration: face,
         walls: theme.profile.walls(side),
+        seated: false,
         child: Center(child: figure(face.legend)),
       ),
     );
   } else {
-    final ring = BorderSide(
-      color: focused ? c.focus : c.focus.withValues(alpha: 0),
-      width: KeycapMetrics.focusWidth,
-    );
     // Held, the day is a small well pressed into the case, as a row's
     // background darkens under the finger. By night a well is lighter than
     // the case (the plastic's wall shade): a darker one vanished into it.
@@ -242,19 +240,13 @@ Widget _day(
       width: cap.width,
       height: side,
       child: DecoratedBox(
-        decoration: outline == null
-            ? BoxDecoration(
-                color: floor,
-                borderRadius: BorderRadius.circular(radius),
-                border: Border.all(
-                  color: ring.color,
-                  width: KeycapMetrics.focusWidth,
-                ),
-              )
-            : ShapeDecoration(
-                color: floor,
-                shape: outline.copyWith(side: ring),
-              ),
+        // The keyboard's focus: the floor lit under the day.
+        decoration: KeycapLitFloor(
+          color: floor,
+          light: keycapFocusLight(c).withValues(alpha: focused ? 1 : 0),
+          borderRadius: BorderRadius.circular(radius),
+          shape: outline,
+        ),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -485,17 +477,13 @@ class _PickerKeyState extends State<_PickerKey> {
           if (open && !states.contains(WidgetState.pressed)) {
             face = face.copyWith(travel: keycapLatchTravel);
           }
-          if (open) face = face.copyWith(focus: c.focus.withValues(alpha: 0));
-          if ((error && enabled) ||
-              (layered.states.contains(WidgetState.error) &&
-                  (layered.side != null || layered.sideColor != null))) {
+          if (open) {
             face = face.copyWith(
-              edge: c.dangerText,
-              focus: states.contains(WidgetState.focused) && !open
-                  ? c.dangerText
-                  : null,
+              focus: keycapFocusLight(c).withValues(alpha: 0),
             );
           }
+          // Wrong: the key's own plastic takes the danger tint.
+          if (error && enabled) face = keycapWrongFace(face, c);
           face = layered.on(face, theme.shapeScheme.corners);
           final words = !enabled
               ? c.textDisabled
@@ -1124,12 +1112,7 @@ _segmentWell(
             backgroundColor:
                 layered.backgroundColor ??
                 (enabled ? null : Color.lerp(c.well, c.background, 0.6)),
-            borderColor: focused
-                ? (wrong ? c.dangerText : c.focus)
-                : wrong
-                ? c.dangerText.withValues(alpha: 0.55)
-                : null,
-            borderWidth: focused ? KeycapMetrics.focusWidth : 1,
+            borderColor: focused ? keycapFocusLight(c) : null,
             clip: false,
             child: Row(
               children: [

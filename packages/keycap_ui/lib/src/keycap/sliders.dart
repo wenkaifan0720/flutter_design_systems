@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'parts/spring_value.dart';
 import 'theme.dart';
 
@@ -156,6 +157,7 @@ class _Cap extends StatelessWidget {
       child: AnimatedKeycapCap(
         decoration: face,
         walls: theme.profile.walls(cap.height),
+        seated: false,
         child: Center(
           child: SizedBox(
             width: 2,
@@ -662,37 +664,26 @@ class KeycapRating extends StatelessWidget {
         );
         return Padding(
           padding: const EdgeInsets.all(KeycapSpacing.hairline),
-          child: DecoratedBox(
-            decoration: outline == null && edge == null
-                ? BoxDecoration(
-                    borderRadius: BorderRadius.circular(
-                      theme.radius(RawCorner.extraSmall),
+          // The keyboard's focus: the backlight under the star.
+          child: KeycapLit(
+            lit: focused,
+            light: KeycapLight.legend,
+            inset: room.resolve(Directionality.of(context)),
+            child: DecoratedBox(
+              decoration: outline == null && edge == null
+                  ? const BoxDecoration()
+                  : ShapeDecoration(
+                      shape:
+                          (outline ??
+                                  RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      theme.radius(RawCorner.extraSmall),
+                                    ),
+                                  ))
+                              .copyWith(side: edge),
                     ),
-                    border: Border.all(
-                      color: focused ? c.focus : c.focus.withValues(alpha: 0),
-                      width: KeycapMetrics.focusWidth,
-                    ),
-                  )
-                : ShapeDecoration(
-                    shape:
-                        (outline ??
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    theme.radius(RawCorner.extraSmall),
-                                  ),
-                                ))
-                            .copyWith(
-                              side: focused || edge == null
-                                  ? BorderSide(
-                                      color: focused
-                                          ? c.focus
-                                          : c.focus.withValues(alpha: 0),
-                                      width: KeycapMetrics.focusWidth,
-                                    )
-                                  : edge,
-                            ),
-                  ),
-            child: Padding(padding: room, child: mark),
+              child: Padding(padding: room, child: mark),
+            ),
           ),
         );
       },
@@ -921,25 +912,13 @@ class KeycapWheelPicker extends StatelessWidget {
                     ),
               columnBuilder: (context, d, wheel) {
                 final focused = d.states.contains(WidgetState.focused);
-                final ring = focused ? c.focus : c.focus.withValues(alpha: 0);
-                return DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: inner == null
-                      ? BoxDecoration(
-                          borderRadius: BorderRadius.circular(innerRadius),
-                          border: Border.all(
-                            color: ring,
-                            width: KeycapMetrics.focusWidth,
-                          ),
-                        )
-                      : ShapeDecoration(
-                          shape: inner.copyWith(
-                            side: BorderSide(
-                              color: ring,
-                              width: KeycapMetrics.focusWidth,
-                            ),
-                          ),
-                        ),
+                // The keyboard's focus: the well's floor lit under the
+                // column.
+                return KeycapLit(
+                  lit: focused,
+                  light: KeycapLight.floor,
+                  radius: BorderRadius.circular(innerRadius),
+                  shape: inner,
                   child: wheel,
                 );
               },

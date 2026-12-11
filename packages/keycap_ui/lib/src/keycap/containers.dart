@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'choices.dart';
 import 'feedback.dart';
 import 'parts/small_key.dart';
@@ -58,29 +59,23 @@ Color _rowFloor(
   return (page ? c.page : c.well).withValues(alpha: 0);
 }
 
-/// A row's focus band, inside its edge.
+/// A row's floor, lit from under while the keyboard's focus is on it.
 Decoration _rowBand(
   KeycapColors c,
   Set<WidgetState> states,
   Color floor, [
   OutlinedBorder? shape,
 ]) {
-  final ring = states.contains(WidgetState.focused)
-      ? c.focus
-      : c.focus.withValues(alpha: 0);
-  // In a well the style shapes, a row's band runs concentric with it.
-  if (shape != null) {
-    return ShapeDecoration(
-      color: floor,
-      shape: shape.copyWith(
-        side: BorderSide(color: ring, width: KeycapMetrics.focusWidth),
-      ),
-    );
-  }
-  return BoxDecoration(
+  final light = keycapFocusLight(c)
+      .withValues(alpha: states.contains(WidgetState.focused) ? 1 : 0);
+  // In a well the style shapes, a row's floor runs concentric with it.
+  return KeycapLitFloor(
     color: floor,
-    borderRadius: BorderRadius.circular(KeycapMetrics.smallKeyRadius),
-    border: Border.all(color: ring, width: KeycapMetrics.focusWidth),
+    light: light,
+    shape: shape,
+    borderRadius: shape == null
+        ? BorderRadius.circular(KeycapMetrics.smallKeyRadius)
+        : BorderRadius.zero,
   );
 }
 
@@ -891,23 +886,15 @@ class KeycapScrollArea extends StatelessWidget {
             child: KeycapCap(
               decoration: face,
               walls: (side: 1, back: 0.5, front: 2),
+              seated: false,
             ),
           ),
         );
       },
-      frameBuilder: (context, states, area) => DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(
-            theme.radius(RawCorner.extraSmall),
-          ),
-          border: Border.all(
-            color: states.contains(WidgetState.focused)
-                ? c.focus
-                : c.focus.withValues(alpha: 0),
-            width: KeycapMetrics.focusWidth,
-          ),
-        ),
+      // The keyboard's focus: the backlight under the area's foot.
+      frameBuilder: (context, states, area) => KeycapLit(
+        lit: states.contains(WidgetState.focused),
+        radius: BorderRadius.circular(theme.radius(RawCorner.extraSmall)),
         child: area,
       ),
       // Its slot and cap are the view's one bar: the app's scroll behaviour
@@ -1032,6 +1019,7 @@ class KeycapSplitView extends StatelessWidget {
                 motion: layered.motion,
                 decoration: face,
                 walls: (side: 1.5, back: 1, front: 2.5),
+                seated: false,
                 child: const SizedBox.expand(),
               ),
             ),
@@ -1140,7 +1128,7 @@ class KeycapCarousel extends StatelessWidget {
             SizedBox(
               height: tall,
               child: KeycapWell(
-                borderColor: controls.focused ? c.focus : layered.sideColor,
+                borderColor: controls.focused ? keycapFocusLight(c) : null,
                 backgroundColor: layered.backgroundColor,
                 style: keycapWellStyle(layered),
                 padding: pad,
@@ -1230,16 +1218,13 @@ class _Grip extends StatelessWidget {
       child: SizedBox(
         width: side.width,
         height: side.height,
-        // The keyboard's focus: the band round the grip, as round a key.
-        child: KeycapSpringValue(
-          value: focused ? 1 : 0,
-          spring: theme.motion.colour,
-          spatial: false,
-          builder: (context, f, child) => CustomPaint(
-            foregroundPainter: _GripFocus(
-              c.focus.withValues(alpha: c.focus.a * f.clamp(0.0, 1.0)),
-            ),
-            child: child,
+        // The keyboard's focus: the backlight under the grip's glyph.
+        child: KeycapLit(
+          lit: focused,
+          light: KeycapLight.legend,
+          inset: EdgeInsets.symmetric(
+            horizontal: (side.width - 22) / 2,
+            vertical: (side.height - 22) / 2,
           ),
           child: Center(
             child: keycapGlyph(
@@ -1253,37 +1238,6 @@ class _Grip extends StatelessWidget {
       ),
     );
   }
-}
-
-class _GripFocus extends CustomPainter {
-  const _GripFocus(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (color.a == 0) return;
-    const w = KeycapMetrics.focusWidth;
-    // A key's worth of room round the glyph, inside the grip's target.
-    final box = Rect.fromCenter(
-      center: size.center(Offset.zero),
-      width: 32,
-      height: 32,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        box.deflate(w / 2),
-        const Radius.circular(KeycapMetrics.keyRadius),
-      ),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w
-        ..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_GripFocus old) => old.color != color;
 }
 
 /// Rows in a well that can be put in order: drag a row by its grip (or
@@ -1472,28 +1426,19 @@ class KeycapSwipeActions extends StatelessWidget {
             ? (pressed ? cap.wall : cap.top)
             : (pressed ? Color.lerp(top, const Color(0xFF000000), 0.12)! : top);
         final focused = details.states.contains(WidgetState.focused);
-        final ring = focused ? c.focus : c.focus.withValues(alpha: 0);
         final outline = keycapStyledOutline(theme, s, RawCorner.extraSmall);
+        final side = s.side;
+        // The keyboard's focus: the action's own face lit along its front.
         return DecoratedBox(
-          decoration: outline == null && s.side == null
-              ? BoxDecoration(
-                  color: colour,
-                  border: Border.all(
-                    color: ring,
-                    width: KeycapMetrics.focusWidth,
+          decoration: KeycapLitFloor(
+            color: colour,
+            light: cap.legend.withValues(alpha: focused ? 0.7 : 0),
+            shape: outline == null && side == null
+                ? null
+                : (outline ?? const RoundedRectangleBorder()).copyWith(
+                    side: side,
                   ),
-                )
-              : ShapeDecoration(
-                  color: colour,
-                  shape: (outline ?? const RoundedRectangleBorder()).copyWith(
-                    side: focused || s.side == null
-                        ? BorderSide(
-                            color: ring,
-                            width: KeycapMetrics.focusWidth,
-                          )
-                        : s.side,
-                  ),
-                ),
+          ),
           child: Center(
             child: keycapEntryLabel(
               action.label,
@@ -1579,6 +1524,7 @@ class KeycapRefresh extends StatelessWidget {
             child: KeycapCap(
               decoration: face,
               walls: theme.profile.walls(cap.height),
+              seated: false,
               child: Center(
                 child: KeycapSpinner(
                   size: 22,

@@ -161,17 +161,14 @@ class KeycapToolbar extends StatelessWidget {
   }
 }
 
-// Clips a scrolling row at its two ends only, a ring's width past them.
+// Clips a scrolling row at its two ends only, the backlight's reach past
+// them.
 class _RowEnds extends CustomClipper<Rect> {
   const _RowEnds();
 
   @override
-  Rect getClip(Size size) => Rect.fromLTRB(
-    -KeycapMetrics.focusWidth * 2,
-    -size.height,
-    size.width + KeycapMetrics.focusWidth * 2,
-    size.height * 2,
-  );
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-8, -size.height, size.width + 8, size.height * 2);
 
   @override
   bool shouldReclip(_RowEnds oldClipper) => false;

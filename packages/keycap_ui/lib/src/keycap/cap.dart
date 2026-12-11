@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'parts/backlight.dart';
 import 'theme.dart';
 
 /// A cap at one moment: its plastic, its legend, how far it has travelled
@@ -292,6 +293,21 @@ class KeycapCapDecoration with Diagnosticable {
   }
 }
 
+/// [face] as a key whose value is wrong: its plastic takes a little of the
+/// danger colour, top and walls alike. Nothing is drawn round it; the
+/// message beside it and its lamp say what is wrong.
+KeycapCapDecoration keycapWrongFace(KeycapCapDecoration face, KeycapColors c) {
+  Color tint(Color plastic) =>
+      Color.lerp(plastic, c.danger.top, 0.22)!.withValues(alpha: plastic.a);
+  final back = face.back;
+  return face.copyWith(
+    top: tint(face.top),
+    wall: tint(face.wall),
+    front: tint(face.front),
+    back: back == null ? null : tint(back),
+  );
+}
+
 /// The app's outline at the part's current state.
 BorderSide? keycapStateSide(
   RawStyleOf style, {
@@ -407,6 +423,7 @@ class KeycapCap extends StatelessWidget {
     super.key,
     required this.decoration,
     required this.walls,
+    this.seated = true,
     this.child,
   });
 
@@ -415,6 +432,11 @@ class KeycapCap extends StatelessWidget {
 
   /// How much of each wall shows at rest.
   final KeycapWalls walls;
+
+  /// Whether the cap sits in a socket cut into a card or a sheet it stands
+  /// on ([KeycapGroundScope]). False for a cap that rides a track of its own
+  /// (a switch's, a slider's) or floats over the page.
+  final bool seated;
 
   /// The legend.
   final Widget? child;
@@ -427,8 +449,24 @@ class KeycapCap extends StatelessWidget {
   Widget build(BuildContext context) {
     final walls = _deep(this.walls, decoration.depth);
     final dy = decoration.travel * depth(walls);
+    // A cap that stands on a card or a sheet sits in a socket cut into it;
+    // on the plate (no host given) it stands as it is, at no cost.
+    final ground = KeycapGroundScope.of(context);
+    final stands =
+        seated &&
+        decoration.top.a == 1 &&
+        (decoration.shadows != null || decoration.shadow.a > 0);
+    final seat =
+        stands && (ground == KeycapGround.card || ground == KeycapGround.sheet)
+        ? _Seat.of(KeycapTheme.of(context).colors)
+        : null;
     return CustomPaint(
-      painter: _CapPainter(decoration, walls, Directionality.of(context)),
+      painter: _CapPainter(
+        decoration,
+        walls,
+        Directionality.of(context),
+        seat: seat,
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           walls.side,
@@ -484,6 +522,7 @@ class AnimatedKeycapCap extends StatefulWidget {
     required this.decoration,
     required this.walls,
     this.motion,
+    this.seated = true,
     this.child,
   });
 
@@ -492,6 +531,10 @@ class AnimatedKeycapCap extends StatefulWidget {
 
   /// How much of each wall shows at rest.
   final KeycapWalls walls;
+
+  /// Whether the cap sits in a socket on a card or a sheet
+  /// ([KeycapCap.seated]).
+  final bool seated;
 
   /// The part's own motion (its `style.motion`): every move of the cap on
   /// it; null: the theme's press, release, latch and colour tokens.
@@ -555,17 +598,51 @@ class _AnimatedKeycapCapState extends State<AnimatedKeycapCap>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _t,
     child: widget.child,
-    builder: (context, child) =>
-        KeycapCap(decoration: _now, walls: widget.walls, child: child),
+    builder: (context, child) => KeycapCap(
+      decoration: _now,
+      walls: widget.walls,
+      seated: widget.seated,
+      child: child,
+    ),
   );
 }
 
+// The socket a cap sits in on a card or a sheet: a well cut to the cap's
+// foot, in the well's own colours.
+@immutable
+class _Seat {
+  const _Seat(this.floor, this.shade, this.lip, this.edge);
+
+  factory _Seat.of(KeycapColors c) =>
+      _Seat(c.well, c.wellShade, c.wellLip, c.edge);
+
+  final Color floor;
+  final Color shade;
+  final Color lip;
+  final Color edge;
+
+  // How far the cut stands off the cap's foot.
+  static const double gap = 2.5;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Seat &&
+      other.floor == floor &&
+      other.shade == shade &&
+      other.lip == lip &&
+      other.edge == edge;
+
+  @override
+  int get hashCode => Object.hash(floor, shade, lip, edge);
+}
+
 class _CapPainter extends CustomPainter {
-  _CapPainter(this.face, this.walls, this.direction);
+  _CapPainter(this.face, this.walls, this.direction, {this.seat});
 
   final KeycapCapDecoration face;
   final KeycapWalls walls;
   final TextDirection direction;
+  final _Seat? seat;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -603,6 +680,68 @@ class _CapPainter extends CustomPainter {
       size.height - walls.front + dy,
     );
 
+    // On a card or a sheet the cap sits in a socket cut into its host: the
+    // cut's floor, the plate's thickness along its back edge and the light
+    // caught along its front. The cap's shadow and its light stay in the cut.
+    final seat = this.seat;
+    if (seat != null) {
+      const g = _Seat.gap;
+      final cut = RRect.fromRectAndRadius(
+        Rect.fromLTRB(-g, -g, size.width + g, size.height + g + 0.5),
+        Radius.circular(r + g),
+      );
+      draw(cut, Paint()..color = seat.floor);
+      canvas.save();
+      if (shape == null) {
+        canvas.clipRRect(cut);
+      } else {
+        canvas.clipPath(outline(cut));
+      }
+      final band = Path()..fillType = PathFillType.evenOdd;
+      final lip = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(cut.outerRect.inflate(12));
+      if (shape == null) {
+        band
+          ..addRRect(cut)
+          ..addRRect(cut.shift(const Offset(0, KeycapMetrics.plateDepth)));
+        lip.addRRect(cut.shift(const Offset(0, -1)));
+      } else {
+        band
+          ..addPath(outline(cut), Offset.zero)
+          ..addPath(
+            outline(cut.shift(const Offset(0, KeycapMetrics.plateDepth))),
+            Offset.zero,
+          );
+        lip.addPath(outline(cut.shift(const Offset(0, -1))), Offset.zero);
+      }
+      canvas
+        ..drawPath(band, Paint()..color = seat.shade)
+        ..drawPath(lip, Paint()..color = seat.lip)
+        ..restore();
+      draw(
+        cut.deflate(0.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(seat.shade, seat.edge),
+              seat.edge,
+              Color.alphaBlend(seat.lip, seat.edge),
+            ],
+            stops: const [0, 0.35, 1],
+          ).createShader(cut.outerRect),
+      );
+      canvas.save();
+      if (shape == null) {
+        canvas.clipRRect(cut.deflate(1));
+      } else {
+        canvas.clipPath(outline(cut.deflate(1)));
+      }
+    }
     // The backlight, under a lit cap by night: a soft spill on the case
     // under the cap's shadow.
     if (f.backlight.a > 0 && f.glow == KeycapGlow.halo) {
@@ -645,6 +784,18 @@ class _CapPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
       );
     }
+
+    // Keyboard focus: the backlight comes on under the cap, spilling from
+    // under its foot, deepest along the front. In a socket it fills the cut.
+    if (f.focus.a > 0) {
+      if (seat != null) {
+        canvas.drawPaint(
+          Paint()..color = f.focus.withValues(alpha: f.focus.a * 0.22),
+        );
+      }
+      paintKeycapFootLight(canvas, foot, f.focus, draw: draw);
+    }
+    if (seat != null) canvas.restore();
 
     // The skirt: the side walls, the back catching the light and the deep
     // front, meeting at the corners along the diagonals as moulded walls do.
@@ -818,19 +969,6 @@ class _CapPainter extends CustomPainter {
           ..color = f.edge,
       );
     }
-
-    // Focus: a band of backlight round the cap's foot.
-    if (f.focus.a > 0) {
-      const w = KeycapMetrics.focusWidth;
-      final ring = foot.inflate(KeycapMetrics.focusGap + w / 2);
-      draw(
-        ring,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w
-          ..color = f.focus,
-      );
-    }
   }
 
   // Keycap's own dish, scooped across: shaded under the back rim, lighter
@@ -906,7 +1044,67 @@ class _CapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CapPainter old) =>
-      old.face != face || old.walls != walls || old.direction != direction;
+      old.face != face ||
+      old.walls != walls ||
+      old.direction != direction ||
+      old.seat != seat;
+}
+
+/// What a part stands on ([KeycapGroundScope]): Keycap's parts are made from
+/// what they stand on. On the plate a key stands on its switch; on a card or a sheet
+/// it sits in a socket cut into it; in a well it stands on the well's floor.
+enum KeycapGround {
+  /// The keyboard's plate: the page itself. The default.
+  plate,
+
+  /// A card: a large light well that is read or written in
+  /// ([KeycapWell.page]).
+  card,
+
+  /// A panel laid over the keyboard: a dialog, a sheet, a menu, a popover
+  /// ([KeycapPanel]).
+  sheet,
+
+  /// A well cut into the plate: a field, a track, a group of keys
+  /// ([KeycapWell]).
+  well,
+}
+
+/// Says what the parts under it stand on. Keycap's own containers set it:
+/// [KeycapWell] a well (a card when it is a page), [KeycapPanel] a sheet.
+/// An app that draws a card or a sheet of its own wraps its content in one,
+/// so the keys on it sit in sockets as they do on Keycap's own.
+///
+/// With none above a part, the part is on the plate.
+///
+/// ```dart
+/// KeycapGroundScope(ground: KeycapGround.card, child: KeycapButton(onPressed: save, child: const Text('Save')))
+/// ```
+class KeycapGroundScope extends InheritedWidget {
+  /// Puts [child] on [ground].
+  const KeycapGroundScope({
+    super.key,
+    required this.ground,
+    required super.child,
+  });
+
+  /// What the parts below stand on.
+  final KeycapGround ground;
+
+  /// The ground [context] stands on: [KeycapGround.plate] with no scope above.
+  static KeycapGround of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<KeycapGroundScope>()?.ground ??
+      KeycapGround.plate;
+
+  @override
+  bool updateShouldNotify(KeycapGroundScope oldWidget) =>
+      oldWidget.ground != ground;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<KeycapGround>('ground', ground));
+  }
 }
 
 /// An opening cut into the case: where a group of rows, a card or a field's
@@ -1028,14 +1226,18 @@ class KeycapWell extends StatelessWidget {
       edge: signal == null
           ? layered.sideColor ?? side?.color ?? c.edge
           : c.edge,
-      rim: signal?.color ?? borderColor ?? c.focus.withValues(alpha: 0),
+      rim: signal?.color ?? c.focus.withValues(alpha: 0),
+      light: borderColor ?? keycapFocusLight(c).withValues(alpha: 0),
     );
     // The well's own style sets its room over [padding]; the theme's well
     // style leaves each part's room as the part sets it.
     final room = RawStyleOf([style], const {}).padding(direction) ?? padding;
-    Widget inner = _PageScope(
-      page: page,
-      child: Padding(padding: room, child: child),
+    Widget inner = KeycapGroundScope(
+      ground: page ? KeycapGround.card : KeycapGround.well,
+      child: _PageScope(
+        page: page,
+        child: Padding(padding: room, child: child),
+      ),
     );
     if (clip) {
       inner = shape == null
@@ -1158,6 +1360,7 @@ class _WellLook {
     required this.lip,
     required this.edge,
     required this.rim,
+    required this.light,
   });
 
   final Color floor;
@@ -1165,6 +1368,7 @@ class _WellLook {
   final Color lip;
   final Color edge;
   final Color rim;
+  final Color light;
 
   static _WellLook lerp(_WellLook a, _WellLook b, double t) => _WellLook(
     floor: Color.lerp(a.floor, b.floor, t)!,
@@ -1172,6 +1376,7 @@ class _WellLook {
     lip: Color.lerp(a.lip, b.lip, t)!,
     edge: Color.lerp(a.edge, b.edge, t)!,
     rim: Color.lerp(a.rim, b.rim, t)!,
+    light: Color.lerp(a.light, b.light, t)!,
   );
 
   @override
@@ -1181,10 +1386,11 @@ class _WellLook {
       other.shade == shade &&
       other.lip == lip &&
       other.edge == edge &&
-      other.rim == rim;
+      other.rim == rim &&
+      other.light == light;
 
   @override
-  int get hashCode => Object.hash(floor, shade, lip, edge, rim);
+  int get hashCode => Object.hash(floor, shade, lip, edge, rim, light);
 }
 
 class _WellPainter extends CustomPainter {
@@ -1233,6 +1439,9 @@ class _WellPainter extends CustomPainter {
     }
 
     if (under) {
+      // Keyboard focus: the backlight shows through the cut round the well,
+      // deepest along its front, with no line round it.
+      paintKeycapFootLight(canvas, well, look.light, draw: draw);
       draw(well, Paint()..color = look.floor);
       return;
     }
@@ -1370,7 +1579,7 @@ class KeycapPanel extends StatelessWidget {
         ),
         child: ClipPath(
           clipper: ShapeBorderClipper(shape: outline, textDirection: direction),
-          child: child,
+          child: KeycapGroundScope(ground: KeycapGround.sheet, child: child),
         ),
       );
     }
@@ -1381,7 +1590,10 @@ class KeycapPanel extends StatelessWidget {
         border: Border.all(color: c.edge, width: 0.5),
         boxShadow: shadows,
       ),
-      child: ClipRRect(borderRadius: corners.resolve(direction), child: child),
+      child: ClipRRect(
+        borderRadius: corners.resolve(direction),
+        child: KeycapGroundScope(ground: KeycapGround.sheet, child: child),
+      ),
     );
   }
 }
@@ -1528,8 +1740,8 @@ KeycapCapDecoration keycapKeyDecoration(
     dish: theme.profile.dish,
     finish: theme.finish,
     focus: states.contains(WidgetState.focused)
-        ? c.focus
-        : c.focus.withValues(alpha: 0),
+        ? keycapFocusLight(c)
+        : keycapFocusLight(c).withValues(alpha: 0),
     backlight: under ? lit : c.backlight.withValues(alpha: 0),
     glow: light.glow,
     // A lit legend glows in the light's hue near white, by its strength,

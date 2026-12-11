@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'fields.dart' show KeycapField;
 import 'parts/group_radio.dart';
 import 'parts/row_toggle.dart';
@@ -203,16 +204,11 @@ class KeycapToggleKey extends StatelessWidget {
           ? side / 2
           : theme.radius(RawCorner.extraSmall),
     );
-    // In error (its own, or a field's round it) the key's edge takes the
-    // danger text colour, and so does its focus ring, as a select's key does.
+    // In error (its own, or a field's round it) the key's own plastic takes
+    // the danger tint, as a select's key does; nothing is drawn round it.
     if (states.contains(WidgetState.error) &&
         !states.contains(WidgetState.disabled)) {
-      face = face.copyWith(
-        edge: theme.colors.dangerText,
-        focus: states.contains(WidgetState.focused)
-            ? theme.colors.dangerText
-            : null,
-      );
+      face = keycapWrongFace(face, theme.colors);
     }
     face = layered.on(face, theme.shapeScheme.corners);
     // The legend grows with a key the style draws larger.
@@ -681,7 +677,7 @@ class KeycapSwitch extends StatelessWidget {
                           backgroundColor: off
                               ? Color.lerp(floor, c.background, 0.5)
                               : floor,
-                          borderColor: focused ? c.focus : null,
+                          borderColor: focused ? keycapFocusLight(c) : null,
                           clip: false,
                           style: slot == null
                               ? null
@@ -700,6 +696,7 @@ class KeycapSwitch extends StatelessWidget {
                             motion: layered.motion,
                             decoration: key,
                             walls: theme.profile.walls(keySide),
+                            seated: false,
                           ),
                         ),
                       ),

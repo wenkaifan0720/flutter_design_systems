@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'parts/small_key.dart';
 import 'parts/spring_value.dart';
 import 'theme.dart';
@@ -200,38 +201,30 @@ class _Crumb extends StatelessWidget {
       builder: (context, states, _) {
         final pressed = states.contains(WidgetState.pressed);
         final focused = states.contains(WidgetState.focused);
-        final band = focused
-            ? BorderSide(color: c.focus, width: KeycapMetrics.focusWidth)
-            : edge ??
-                  BorderSide(
-                    color: c.focus.withValues(alpha: 0),
-                    width: KeycapMetrics.focusWidth,
-                  );
+        final band = edge ?? BorderSide.none;
+        // The keyboard's focus: the backlight under the crumb's words.
         return RawTapTargetPadding(
-          child: DecoratedBox(
-            decoration: outline == null && edge == null
-                ? BoxDecoration(
-                    borderRadius: BorderRadius.circular(
-                      theme.radius(RawCorner.extraSmall),
+          child: KeycapLit(
+            lit: focused,
+            light: KeycapLight.legend,
+            inset: pad.resolve(Directionality.of(context)),
+            child: DecoratedBox(
+              decoration: outline == null && edge == null
+                  ? const BoxDecoration()
+                  : ShapeDecoration(
+                      shape:
+                          (outline ??
+                                  RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      theme.radius(RawCorner.extraSmall),
+                                    ),
+                                  ))
+                              .copyWith(side: band),
                     ),
-                    border: Border.all(
-                      color: focused ? c.focus : c.focus.withValues(alpha: 0),
-                      width: KeycapMetrics.focusWidth,
-                    ),
-                  )
-                : ShapeDecoration(
-                    shape:
-                        (outline ??
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    theme.radius(RawCorner.extraSmall),
-                                  ),
-                                ))
-                            .copyWith(side: band),
-                  ),
-            child: Padding(
-              padding: pad,
-              child: words(pressed ? c.text : c.textMuted, states),
+              child: Padding(
+                padding: pad,
+                child: words(pressed ? c.text : c.textMuted, states),
+              ),
             ),
           ),
         );
@@ -834,7 +827,6 @@ class _DotsStepperState extends State<_DotsStepper> {
 
   @override
   Widget build(BuildContext context) {
-    final c = KeycapTheme.of(context).colors;
     final words = RawWidgetsLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final i = widget.index;
@@ -882,15 +874,13 @@ class _DotsStepperState extends State<_DotsStepper> {
               final after = details.localPosition.dx > width / 2;
               _go(after != rtl ? i + 1 : i - 1);
             },
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(
-                  KeycapTheme.of(context).radius(RawCorner.small),
-                ),
-                border: Border.all(
-                  color: _focused ? c.focus : c.focus.withValues(alpha: 0),
-                  width: KeycapMetrics.focusWidth,
-                ),
+            // The keyboard's focus: the backlight under the dots.
+            child: KeycapLit(
+              lit: _focused,
+              light: KeycapLight.legend,
+              inset: EdgeInsets.symmetric(
+                horizontal: KeycapSpacing.medium,
+                vertical: RawTapTargets.of(context).touch.height / 2 - 9,
               ),
               // The strip is the stepper's target, at the touch floor on
               // every input.

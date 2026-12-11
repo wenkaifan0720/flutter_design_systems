@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'fields.dart' show KeycapField;
 import 'parts/small_key.dart';
 import 'theme.dart';
@@ -104,12 +105,17 @@ class KeycapFieldMessage extends StatelessWidget {
             children: [
               SizedBox(
                 height: line,
+                // The fault lamp: the glyph lit in the danger colour, its
+                // light on the plate round it.
                 child: Center(
-                  child: keycapGlyph(
-                    context,
-                    RawGlyph.error,
-                    size: 16,
-                    color: theme.colors.dangerText,
+                  child: CustomPaint(
+                    painter: _FaultLamp(theme.colors.dangerText),
+                    child: keycapGlyph(
+                      context,
+                      RawGlyph.error,
+                      size: 16,
+                      color: theme.colors.dangerText,
+                    ),
                   ),
                 ),
               ),
@@ -143,6 +149,26 @@ class KeycapFieldMessage extends StatelessWidget {
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
+}
+
+// The light of a field's fault lamp: a soft glow in [color] under the error
+// glyph.
+class _FaultLamp extends CustomPainter {
+  const _FaultLamp(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawCircle(
+    size.center(Offset.zero),
+    size.shortestSide / 2 + 1,
+    Paint()
+      ..color = color.withValues(alpha: color.a * 0.45)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+  );
+
+  @override
+  bool shouldRepaint(_FaultLamp old) => old.color != color;
 }
 
 /// A text field: a well cut into the case, as tall as a key, with a
@@ -476,12 +502,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
             backgroundColor:
                 layered.backgroundColor ??
                 (widget.enabled ? null : Color.lerp(c.well, c.background, 0.6)),
-            borderColor: focused
-                ? (wrong ? c.dangerText : c.focus)
-                : wrong
-                ? c.dangerText.withValues(alpha: 0.55)
-                : null,
-            borderWidth: focused ? KeycapMetrics.focusWidth : 1,
+            borderColor: focused ? keycapFocusLight(c) : null,
             clip: false,
             child: Row(
               crossAxisAlignment: oneLine

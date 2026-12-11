@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'parts/spring_value.dart';
 import 'theme.dart';
 
@@ -441,7 +442,7 @@ class KeycapSheet extends StatelessWidget {
                                   ),
                                   borderColor:
                                       states.contains(WidgetState.focused)
-                                      ? c.focus
+                                      ? keycapFocusLight(c)
                                       : null,
                                   clip: false,
                                 ),
@@ -619,17 +620,15 @@ class _Toast extends StatelessWidget {
               : ink.withValues(alpha: 0),
           darken: KeycapTheme.of(context).motion.press,
           lighten: KeycapTheme.of(context).motion.release,
+          // The keyboard's focus: the action's floor lit along its front.
           builder: (context, wash, child) => DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: KeycapLitFloor(
               color: wash,
+              light: ink.withValues(
+                alpha: states.contains(WidgetState.focused) ? 0.7 : 0,
+              ),
               borderRadius: BorderRadius.circular(
                 theme.radius(RawCorner.small),
-              ),
-              border: Border.all(
-                color: states.contains(WidgetState.focused)
-                    ? c.focus
-                    : c.focus.withValues(alpha: 0),
-                width: KeycapMetrics.focusWidth,
               ),
             ),
             child: child,
@@ -658,38 +657,26 @@ class _Toast extends StatelessWidget {
           color: panel,
           radius: BorderRadius.circular(theme.radius(RawCorner.medium)),
           shape: outline,
+          // The keyboard's focus: the panel's own plastic lit along its
+          // front.
           child: DecoratedBox(
-            decoration: outline == null && edge == null
-                ? BoxDecoration(
-                    borderRadius: BorderRadius.circular(
-                      theme.radius(RawCorner.medium),
-                    ),
-                    border: Border.all(
-                      color: details.focused
-                          ? c.focus
-                          : c.focus.withValues(alpha: 0),
-                      width: KeycapMetrics.focusWidth,
-                    ),
-                  )
-                : ShapeDecoration(
-                    shape:
-                        (outline ??
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    theme.radius(RawCorner.medium),
-                                  ),
-                                ))
-                            .copyWith(
-                              side: details.focused || edge == null
-                                  ? BorderSide(
-                                      color: details.focused
-                                          ? c.focus
-                                          : c.focus.withValues(alpha: 0),
-                                      width: KeycapMetrics.focusWidth,
-                                    )
-                                  : edge,
-                            ),
-                  ),
+            decoration: KeycapLitFloor(
+              color: const Color(0x00000000),
+              light: keycapFocusLight(c)
+                  .withValues(alpha: details.focused ? 1 : 0),
+              borderRadius: BorderRadius.circular(
+                theme.radius(RawCorner.medium),
+              ),
+              shape: outline == null && edge == null
+                  ? null
+                  : (outline ??
+                            RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                theme.radius(RawCorner.medium),
+                              ),
+                            ))
+                        .copyWith(side: edge),
+            ),
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??

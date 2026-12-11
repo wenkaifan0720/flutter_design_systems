@@ -21,6 +21,7 @@ export 'keycap/cap.dart'
         keycapStyledOutline,
         KeycapStyleFace,
         keycapText,
+        keycapWrongFace,
         keycapTextOf,
         keycapWellStyle;
 export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;

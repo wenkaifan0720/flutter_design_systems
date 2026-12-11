@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -1192,13 +1193,7 @@ class _KeycapDataInk {
   /// Keyboard focus in a chart or picker: Keycap's backlight, in the lighter
   /// of the focus and accent colours so it shows by day as well (the
   /// backlight itself is dark then).
-  Color get focusLight {
-    final accent = c.accent.top;
-    final light = accent.computeLuminance() > c.focus.computeLuminance()
-        ? accent
-        : c.focus;
-    return light.withValues(alpha: 0.75);
-  }
+  Color get focusLight => keycapFocusLight(c).withValues(alpha: 0.75);
 
   /// The theme's backlight round [rect] ([color] when given): the key read
   /// out lit from under.

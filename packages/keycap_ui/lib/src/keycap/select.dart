@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'parts/keep_in_view.dart';
 import 'parts/spring_value.dart';
 import 'parts/type_ahead.dart';
@@ -249,17 +250,14 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
               face = face.copyWith(travel: keycapLatchTravel);
             }
             if (!states.contains(WidgetState.focused) || open) {
-              face = face.copyWith(focus: c.focus.withValues(alpha: 0));
-            }
-            if (((errorText != null || wrongField) && enabled) ||
-                (layered.states.contains(WidgetState.error) &&
-                    (layered.side != null || layered.sideColor != null))) {
               face = face.copyWith(
-                edge: c.dangerText,
-                focus: states.contains(WidgetState.focused) && !open
-                    ? c.dangerText
-                    : null,
+                focus: keycapFocusLight(c).withValues(alpha: 0),
               );
+            }
+            // Wrong: the key's own plastic takes the danger tint; the
+            // message and its lamp say why.
+            if ((errorText != null || wrongField) && enabled) {
+              face = keycapWrongFace(face, c);
             }
             face = layered.on(face, theme.shapeScheme.corners);
             final words = !enabled
