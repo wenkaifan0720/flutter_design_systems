@@ -371,7 +371,7 @@ class ClayColors with Diagnosticable {
       onDanger = const Color(0xFF2B0E16),
       dangerText = const Color(0xFFB4213C),
       success = const Color(0xFF2E7D5B),
-      focus = const Color(0xFFB53A1C),
+      focus = const Color(0xFFFF7A5C),
       inverse = const Color(0xFF2E2848),
       onInverse = const Color(0xFFF6F4FF),
       scrim = const Color(0x592A2440),
@@ -470,7 +470,8 @@ class ClayColors with Diagnosticable {
   final Color success;
 
   /// The glow a focused part takes, seen against the clay and the wells it
-  /// sits in.
+  /// sits in: a light, the accent's own by day and its pale ink by night. A
+  /// dark colour here falls as a deeper tinted shadow instead.
   final Color focus;
 
   /// A toast's clay: the text colour, for a message that floats over
@@ -1469,16 +1470,20 @@ class ClayThemeData with Diagnosticable {
         ? const ClayColors.dark()
         : const ClayColors.light();
     // The accent is drawn as given; its words are the ink or the ground's
-    // opposite, whichever stands further from it. Its text ink and the focus
-    // rim: its hue at the tone of Clay's own accent ink.
+    // opposite, whichever stands further from it. Its text ink: its hue at
+    // the tone of Clay's own accent ink; its focus glow, a light: its hue at
+    // the tone of Clay's own glow.
     final ink = RawHct.fromColor(accent)
         .withTone(RawHct.fromColor(base.accentText).tone)
+        .toColor();
+    final glow = RawHct.fromColor(accent)
+        .withTone(RawHct.fromColor(base.focus).tone)
         .toColor();
     final colors = base.copyWith(
       accent: accent,
       onAccent: base.onColor(accent),
       accentText: ink,
-      focus: ink,
+      focus: glow,
       paletteTint: _nearestTint(accent),
     );
     return ClayThemeData(colors: colors, typeface: typeface, density: density);

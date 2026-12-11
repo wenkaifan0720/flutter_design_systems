@@ -6,10 +6,10 @@ import 'sprites.dart';
 
 /// The soft glow a focused piece of clay catches, in [color] at [t]. Outside
 /// ([inside] false) it lies on the ground round the face of [rect] (Clay's
-/// corner of [radius], or [outline]), cut away under the face: a dark glow
-/// (the focus colour by day) falls as a deeper tinted shadow, heavier below,
-/// the part lifting on it; a pale one (by night) is a bloom all round, the
-/// rim catching the light. Inside, it rises from a recess's edge. No line:
+/// corner of [radius], or [outline]), cut away under the face: a light (Clay's
+/// focus colour, the accent's own by day, its pale ink by night) is a soft
+/// bloom all round, the rim catching it; a dark one (an app's own) falls as
+/// a deeper tinted shadow, heavier below, the part lifting on it. Inside, it rises from a recess's edge. No line:
 /// both fade out over several pixels. Clay's keyboard focus.
 void clayPaintFocusGlow(
   Canvas canvas,
@@ -36,13 +36,13 @@ void clayPaintFocusGlow(
   canvas.save();
   if (inside) {
     // A small well (a box, a ring) takes a narrower glow, its floor kept.
-    final reach = math.min(4.0, short * 0.14);
+    final reach = math.min(6.0, short * 0.2);
     final glow = Paint()
       ..isAntiAlias = true
-      ..color = color.withValues(alpha: color.a * 0.9 * t)
+      ..color = color.withValues(alpha: color.a * 0.75 * t)
       ..maskFilter = MaskFilter.blur(
         BlurStyle.normal,
-        math.max(0.8, math.min(3.0, short * 0.1)),
+        math.max(1.0, math.min(4.5, short * 0.14)),
       );
     canvas
       ..clipPath(face)
@@ -54,12 +54,14 @@ void clayPaintFocusGlow(
         glow,
       );
   } else {
-    const reach = 4.0;
     final dark = color.computeLuminance() < 0.3;
+    // A light spreads wide and soft, a haze rather than a band; a dark glow
+    // stays close, a shadow.
+    final reach = dark ? 4.0 : 6.0;
     final glow = Paint()
       ..isAntiAlias = true
-      ..color = color.withValues(alpha: color.a * 0.95 * t)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+      ..color = color.withValues(alpha: color.a * (dark ? 0.95 : 0.75) * t)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, dark ? 3 : 5);
     canvas
       ..clipPath(
         Path()

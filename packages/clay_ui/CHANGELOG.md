@@ -1,7 +1,8 @@
 ## 5.2.0
 
-- Focus and error draw no line, as clay has none. A focused raised part swells: it lifts on a deeper shadow tinted
-  with the focus colour (a bloom all round by night); a focused well glows from inside its recess; a flat part (a row,
+- Focus and error draw no line, as clay has none. A focused raised part swells: it lifts, and a soft glow of the
+  accent's light blooms round it, by day and by night (`ClayColors.focus` is now the accent by day, and
+  `ClayThemeData.from` takes its glow at that tone, a light); a focused well glows from inside its recess; a flat part (a row,
   a tab, a segment, the text button, a link) puffs into a low mound, as its hover does. In error a part's clay takes the
   danger tint (a ticked box is moulded in the danger colour, as Material fills it) and a well presses deeper; a message
   that failed to send is tinted, not rimmed. The heatmap's and the scatter's focus is the pillow or the ball the keys
