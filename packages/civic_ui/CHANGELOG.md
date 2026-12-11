@@ -11,6 +11,19 @@
   on it, so the row's fill has even edges: a hairline ran across them from the words only.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- `CivicKeyFigure` builds on ui_core 3.5.0's `RawStat`; its API stays and gains `change`, `trend`,
+  `increaseIsPositive`, `comparison`, `history` (a line under the change), `historySummary`, `onPressed` (the figure on a
+  card that is a button) and `semanticLabel`. The change is an arrow and the signed change in bold, in the success
+  colour for good news and the danger colour for bad (whichever way a rise counts); a figure too long for its column
+  shrinks with its baseline, so figures in a baseline row line up. Screen readers: a key figure whose label and value
+  are `Text`s is now one node named by its label, its value the figure, change, comparison and detail as one sentence,
+  where it was one label of all its words before.
+- New `CivicMessageBubble`: a message on a card's rounded plate, theirs on the white surface, yours in the action
+  blue, close together within a run; the sender over a run, the time and status (glyph and words) under it; a message
+  that failed is edged in the danger colour, says so and offers a Try again link. One sentence to a screen reader. On
+  ui_core's `RawChatMessage`.
+- New `CivicContextMenu`: `RawMenuEntry` rows on the menu's panel at the pointer, on a long press, a right click,
+  Shift+F10 or the Menu key; on ui_core's `RawContextMenu`.
 
 ## 5.1.0
 
