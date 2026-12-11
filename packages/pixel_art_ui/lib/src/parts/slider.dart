@@ -6,6 +6,7 @@ import '../grid/canvas.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
@@ -35,6 +36,7 @@ class PixelSlider extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.statesController,
+    this.style,
   }) : assert(min < max);
 
   /// Where the thumb is.
@@ -73,12 +75,20 @@ class PixelSlider extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.sliderStyle], for each state: the
+  /// track's filled run (`backgroundColor`, or a whole
+  /// `PixelStyleSlots.ramp`) and the thumb's outline (`sideColor`).
+  ///
+  /// Reads only `backgroundColor`, `sideColor` and `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final shown = label;
+    final layers = [style, theme.sliderStyle];
     return SizedBox(
       height: grid.art(14),
       child: RawSlider(
@@ -109,12 +119,15 @@ class PixelSlider extends StatelessWidget {
             );
             final span = canvas.width - 2 * inset;
             final at = inset + (span * details.fraction).round();
+            final fill = PixelStyleOf(layers, {
+              if (disabled) WidgetState.disabled,
+            }).ramp(c.fill);
             if (!disabled) {
               final x0 = canvas.rtl ? canvas.width - at : 1;
               final x1 = canvas.rtl ? canvas.width - 1 : at;
-              canvas.rect(x0, ty + 1, x1 - x0, 3, c.fill.face);
+              canvas.rect(x0, ty + 1, x1 - x0, 3, fill.face);
               if (theme.effects.bevels) {
-                canvas.rect(x0, ty + 1, x1 - x0, 1, c.fill.light);
+                canvas.rect(x0, ty + 1, x1 - x0, 1, fill.light);
               }
             }
             final marks = details.divisions != null && details.divisions! <= 12
@@ -138,6 +151,7 @@ class PixelSlider extends StatelessWidget {
               states.contains(WidgetState.pressed) ||
               states.contains(WidgetState.dragged);
           final hovered = states.contains(WidgetState.hovered);
+          final look = PixelStyleOf(layers, states);
           final thumb = PixelPaint(
             size: (10, 14),
             painter: (canvas) {
@@ -163,11 +177,16 @@ class PixelSlider extends StatelessWidget {
               }
               canvas.runs(
                 t.outline(),
-                disabled ? c.textFaint : c.well.edge,
+                disabled ? c.textFaint : look.outline(c.well.edge),
                 dy: 2,
               );
               if (pressed) {
-                canvas.shape(PixelShape.box(2, 2), c.fill.face, dx: 4, dy: 6);
+                canvas.shape(
+                  PixelShape.box(2, 2),
+                  look.ramp(c.fill).face,
+                  dx: 4,
+                  dy: 6,
+                );
               }
             },
           );

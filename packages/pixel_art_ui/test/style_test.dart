@@ -191,4 +191,71 @@ void main() {
       await gesture.removePointer();
     });
   });
+
+  group('each part reads its theme slot', () {
+    // Twenty art pixels a side, more than any part's least size leaves
+    // room for, so the words sit exactly that far in.
+    const wide = PixelStyle(
+      padding: WidgetStatePropertyAll(EdgeInsets.all(40)),
+    );
+    // A part, the theme with its slot set, and the art pixels of the part's
+    // own frame around the padding.
+    final cases = <String, (Widget, PixelThemeData, int)>{
+      'chip': (
+        const PixelChip(label: Text('Studio')),
+        PixelThemeData(chipStyle: wide),
+        0,
+      ),
+      'card': (
+        const PixelCard(child: Text('Studio')),
+        PixelThemeData(cardStyle: wide),
+        0,
+      ),
+      'list row': (
+        const PixelListTile(title: Text('Studio')),
+        PixelThemeData(listTileStyle: wide),
+        0,
+      ),
+      'select': (
+        PixelSelect<int>(
+          items: const [PixelSelectItem(value: 1, label: 'Studio')],
+          value: 1,
+          onChanged: (_) {},
+        ),
+        PixelThemeData(selectStyle: wide),
+        0,
+      ),
+      'text field': (
+        const SizedBox(width: 300, child: PixelTextField(hintText: 'Studio')),
+        PixelThemeData(textFieldStyle: wide),
+        0,
+      ),
+      'tab bar': (
+        PixelTabBar(
+          tabs: const [PixelTab(label: Text('Studio'))],
+          selectedIndex: 0,
+          onChanged: (_) {},
+        ),
+        PixelThemeData(tabStyle: wide),
+        2,
+      ),
+      'dialog': (
+        const PixelDialog(title: Text('Studio')),
+        PixelThemeData(dialogStyle: wide),
+        0,
+      ),
+    };
+    for (final MapEntry(key: name, value: (part, theme, frame))
+        in cases.entries) {
+      testWidgets(name, (tester) async {
+        await tester.pumpWidget(_host(part, theme: theme));
+        final unit = PixelGrid.of(tester.element(find.byWidget(part))).unit;
+        final inset =
+            tester.getTopLeft(find.text('Studio')) -
+            tester.getTopLeft(find.byWidget(part));
+        expect(inset.dx, (20 + frame) * unit, reason: 'start');
+        expect(inset.dy, (20 + frame) * unit, reason: 'top');
+      });
+    }
+  });
 }

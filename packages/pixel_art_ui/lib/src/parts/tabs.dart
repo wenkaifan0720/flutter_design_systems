@@ -7,6 +7,7 @@ import '../grid/canvas.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
@@ -45,6 +46,7 @@ class PixelTabSurface extends StatelessWidget {
     required this.label,
     this.states = const {},
     this.selected = false,
+    this.style,
   });
 
   /// Its words.
@@ -56,6 +58,10 @@ class PixelTabSurface extends StatelessWidget {
   /// Whether it is the chosen tab.
   final bool selected;
 
+  /// Overrides, over [PixelThemeData.tabStyle], as [PixelTabBar.style]
+  /// reads them.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
@@ -64,7 +70,17 @@ class PixelTabSurface extends StatelessWidget {
     final disabled = states.contains(WidgetState.disabled);
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
-    final ink = disabled ? c.textFaint : (selected ? c.text : c.textMuted);
+    final look = PixelStyleOf(
+      [style, theme.tabStyle],
+      {...states, if (selected) WidgetState.selected},
+    );
+    final ink = disabled
+        ? c.textFaint
+        : look.words(selected ? c.text : c.textMuted);
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: 6, top: 2, right: 6, bottom: 3);
+    final bar = look.ramp(c.fill);
     return PixelFocusMark(
       shown: states.contains(WidgetState.focused),
       child: PixelPaint(
@@ -85,7 +101,7 @@ class PixelTabSurface extends StatelessWidget {
             }
             canvas
               ..runs(s.outline(), c.well.edge)
-              ..rect(3, canvas.height - 3, canvas.width - 6, 1, c.fill.face);
+              ..rect(3, canvas.height - 3, canvas.width - 6, 1, bar.face);
           } else if (hovered || pressed) {
             canvas.ditherShape(
               s,
@@ -97,14 +113,14 @@ class PixelTabSurface extends StatelessWidget {
         },
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            grid.art(6),
-            grid.art(2),
-            grid.art(6),
-            grid.art(3),
+            grid.art(room.left),
+            grid.art(room.top),
+            grid.art(room.right),
+            grid.art(room.bottom),
           ),
           child: pixelLabel(
             label,
-            style: theme.textTheme.label,
+            style: look.text(theme.textTheme.label),
             color: ink,
             alignment: AlignmentDirectional.center,
           ),
@@ -136,6 +152,7 @@ class PixelTabBar extends StatelessWidget {
     required this.onChanged,
     this.expand = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// The tabs.
@@ -153,6 +170,16 @@ class PixelTabBar extends StatelessWidget {
   /// What a screen reader calls the bar.
   final String? semanticLabel;
 
+  /// Overrides, over [PixelThemeData.tabStyle], for each tab in its states
+  /// (chosen is `WidgetState.selected`): the bar under the chosen words
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the words
+  /// (`foregroundColor`, `textStyle`), the room inside (`padding`, 6, 2,
+  /// 6, 3 art pixels of its own) and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `padding`,
+  /// `textStyle`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
@@ -165,11 +192,15 @@ class PixelTabBar extends StatelessWidget {
         value: i,
         enabled: on,
         statesController: t.statesController,
-        mouseCursor: on ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        mouseCursor: PixelStyleOf(
+          [style, theme.tabStyle],
+          {if (!on) WidgetState.disabled},
+        ).cursor(on ? SystemMouseCursors.click : SystemMouseCursors.basic),
         builder: (context, states, _) => PixelTabSurface(
           label: t.label,
           states: states,
           selected: i == selectedIndex,
+          style: style,
         ),
       );
     }

@@ -10,6 +10,7 @@ import '../grid/scroll.dart';
 import '../icons/icons.dart';
 import '../theme/fonts.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
@@ -56,6 +57,7 @@ class PixelTextField extends StatefulWidget {
     this.minLines,
     this.maxLength,
     this.statesController,
+    this.style,
   });
 
   /// The text; the field keeps its own when null.
@@ -133,6 +135,17 @@ class PixelTextField extends StatefulWidget {
   /// States to hold on (as a state sheet does).
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.textFieldStyle], for the well in each
+  /// state: its face (`backgroundColor`), its outline (`sideColor`; an
+  /// error keeps the danger colour), the words (`foregroundColor`,
+  /// `textStyle`), the glyphs at its ends (`iconColor`), the room inside
+  /// (`padding`, 5, 3, 4, 3 art pixels of its own) and the least size
+  /// (`minimumSize`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `padding`, `minimumSize` and `textStyle`.
+  final PixelStyle? style;
+
   @override
   State<PixelTextField> createState() => _PixelTextFieldState();
 
@@ -169,11 +182,17 @@ class _PixelTextFieldState extends State<PixelTextField> {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
-    final style = theme.textTheme.body;
-    final face = PixelFace.ofFamily(style.fontFamily) ?? PixelFace.ten;
-    final fontPixel = (style.fontSize ?? 20) * grid.devicePixelRatio / face.em;
     final error = widget.errorText;
     final disabled = !widget.enabled;
+    final layers = [widget.style, theme.textFieldStyle];
+    final steady = PixelStyleOf(layers, {
+      if (disabled) WidgetState.disabled,
+      if (error != null) WidgetState.error,
+    });
+    final style = steady.text(theme.textTheme.body);
+    final face = PixelFace.ofFamily(style.fontFamily) ?? PixelFace.ten;
+    final fontPixel = (style.fontSize ?? 20) * grid.devicePixelRatio / face.em;
+    final ink = disabled ? c.textFaint : steady.words(c.text);
     final u = grid.unit;
     final raw = RawTextField(
       controller: widget.controller,
@@ -197,7 +216,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,
-      style: style.copyWith(color: disabled ? c.textFaint : c.text),
+      style: style.copyWith(color: ink),
       // In the device box, layout units are device pixels: the caret is one
       // art pixel wide and twelve font pixels tall, square, never fading.
       cursorWidth: grid.devicePixels.toDouble(),
@@ -206,11 +225,16 @@ class _PixelTextFieldState extends State<PixelTextField> {
       cursorHeight: 12 * fontPixel - (_appleCaret ? 2 : 0),
       cursorRadius: Radius.zero,
       cursorOpacityAnimates: false,
-      cursorColor: c.text,
+      cursorColor: ink,
       scrollController: _scrollFor(grid),
       builder: (context, details) {
         final states = details.states;
         final hovered = details.hovered || states.contains(WidgetState.hovered);
+        final look = PixelStyleOf(layers, states);
+        final glyphInk = look.glyph(c.textMuted);
+        final room =
+            look.artPadding(grid, Directionality.of(context)) ??
+            pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3);
         final text = Stack(
           children: [
             if (details.isEmpty && widget.hintText != null)
@@ -236,27 +260,29 @@ class _PixelTextFieldState extends State<PixelTextField> {
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           child: PixelPaint(
-            minSize: (24, 20),
+            minSize: look.artMinimumSize(grid) ?? (24, 20),
             painter: (canvas) => canvas.well(
               colors: c,
               effects: theme.effects,
               hovered: hovered,
               disabled: disabled,
               error: error != null,
+              fill: disabled ? null : look.backgroundColor,
+              edge: look.sideColor,
             ),
             child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                5 * u,
-                3 * u,
-                4 * u,
-                3 * u,
+              padding: EdgeInsets.fromLTRB(
+                room.left * u,
+                room.top * u,
+                room.right * u,
+                room.bottom * u,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (widget.leading case final lead?) ...[
                     IconTheme.merge(
-                      data: IconThemeData(color: c.textMuted),
+                      data: IconThemeData(color: glyphInk),
                       child: lead,
                     ),
                     const PixelGapX(3),
@@ -265,7 +291,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
                   if (end != null) ...[
                     const PixelGapX(2),
                     IconTheme.merge(
-                      data: IconThemeData(color: c.textMuted),
+                      data: IconThemeData(color: glyphInk),
                       child: end,
                     ),
                   ],
