@@ -202,7 +202,9 @@ class _CheckKey extends StatelessWidget {
                 : Color.lerp(
                     light,
                     Color.lerp(c.indicator, const Color(0xFFFFFFFF), 0.5),
-                    cue,
+                    // On a pale key the check is ink and stays ink: only a
+                    // check that glows on a dark key burns brighter.
+                    c.brightness == Brightness.dark ? cue : 0,
                   )!,
             unlit: c.onKey.withValues(alpha: 0),
           ),

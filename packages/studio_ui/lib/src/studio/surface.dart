@@ -965,8 +965,8 @@ void _gapLight(
           canvas,
           Paint()
             ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
-              seam.withValues(alpha: seam.a * 0.05),
-              seam.withValues(alpha: seam.a * 0.25),
+              seam.withValues(alpha: 0),
+              seam.withValues(alpha: seam.a * 0.1),
               seam.withValues(alpha: seam.a * 0.9),
             ], stops)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
@@ -977,8 +977,8 @@ void _gapLight(
           canvas,
           Paint()
             ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
-              color.withValues(alpha: color.a * 0.1),
-              color.withValues(alpha: color.a * 0.35),
+              color.withValues(alpha: 0),
+              color.withValues(alpha: color.a * 0.12),
               color,
             ], stops),
         );
@@ -1076,7 +1076,16 @@ void _backLight(Canvas canvas, _Outline body, Color color) {
   );
   canvas.save();
   body.clip(canvas);
-  canvas.drawRect(box, Paint()..color = color.withValues(alpha: color.a * 0.2));
+  // The light comes up from the foot and thins toward the top: no flat
+  // slab of it.
+  canvas.drawRect(
+    box,
+    Paint()
+      ..shader = ui.Gradient.linear(box.topCenter, box.bottomCenter, [
+        color.withValues(alpha: color.a * 0.08),
+        color.withValues(alpha: color.a * 0.3),
+      ]),
+  );
   canvas.drawRect(
     foot,
     Paint()

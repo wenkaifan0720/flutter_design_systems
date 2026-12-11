@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'component_themes.dart';
 import 'button.dart';
+import 'parts/control_light.dart';
 import 'parts/strip.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -526,14 +527,18 @@ class StudioPageDots extends StatelessWidget {
                           padding: const EdgeInsets.all(
                             StudioSpacing.tight + 2,
                           ),
-                          // The lamp lights itself: a soft glow round it
-                          // with the keyboard on it or held, fainter under
-                          // a pointer. No ring.
+                          // The lamp lights itself: its lens warms with
+                          // the keyboard on it, and a soft glow falls off
+                          // round it (fainter under a pointer). No ring.
                           child: _DotGlow(
                             color: states.contains(WidgetState.pressed)
                                 ? c.focusRing
                                 : studioEdgeLight(c, states),
-                            child: StudioLamp(on: i == index, size: 8),
+                            child: StudioControlLamp(
+                              on: i == index,
+                              states: states,
+                              size: 8,
+                            ),
                           ),
                         ),
                       );
@@ -575,7 +580,14 @@ class _DotGlow extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: lit == null || lit.a == 0
             ? null
-            : [BoxShadow(color: lit, blurRadius: 6, spreadRadius: 2)],
+            : [
+                // A glow that falls off round the lit lens: not a ring.
+                BoxShadow(
+                  color: lit.withValues(alpha: lit.a * 0.8),
+                  blurRadius: 9,
+                  spreadRadius: 1,
+                ),
+              ],
       ),
       child: child,
     ),
