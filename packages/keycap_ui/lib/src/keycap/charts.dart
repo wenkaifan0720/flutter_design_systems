@@ -129,39 +129,172 @@ TextStyle _scaleStyle(KeycapThemeData theme) => theme.textTheme.figure.copyWith(
   color: theme.colors.textMuted,
 );
 
-/// The well a chart sits in. The keys' focus is the key read out, latched
-/// and lit from under in its own plastic's light: no ring, never the well.
-class _Well extends StatelessWidget {
-  const _Well({required this.height, required this.child, required this.style});
+/// The well a chart sits in. While the keys are on the chart, light spills
+/// from under the well's foot (Keycap's backlight), deepest along the front,
+/// and the key read out is latched and lit from under: no line round the
+/// well or the key.
+class _Well extends StatefulWidget {
+  const _Well({
+    required this.height,
+    required this.child,
+    required this.style,
+    this.focusNode,
+  });
 
   final double height;
   final Widget child;
   final KeycapStyle? style;
 
+  /// The chart's focus: the light under the well shows while it does.
+  final FocusNode? focusNode;
+
+  @override
+  State<_Well> createState() => _WellState();
+}
+
+class _WellState extends State<_Well> {
+  // Shown as the chart shows its focus: after a key, not after a press.
+  late final RawFocusShown _focus;
+  bool _lit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus = RawFocusShown((on) {
+      if (mounted && on != _lit) setState(() => _lit = on);
+    });
+    widget.focusNode?.addListener(_focusChanged);
+    _focusChanged();
+  }
+
+  @override
+  void didUpdateWidget(_Well old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode == widget.focusNode) return;
+    old.focusNode?.removeListener(_focusChanged);
+    widget.focusNode?.addListener(_focusChanged);
+    _focusChanged();
+  }
+
+  @override
+  void dispose() {
+    widget.focusNode?.removeListener(_focusChanged);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _focusChanged() =>
+      _focus.onFocusChange(widget.focusNode?.hasFocus ?? false);
+
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
-    final layered = RawStyleOf([style, theme.chartStyle], const {});
+    final layered = RawStyleOf([widget.style, theme.chartStyle], const {});
+    final direction = Directionality.of(context);
+    final wellStyle = keycapWellStyle(layered);
     return keycapSized(
       layered,
       SizedBox(
-        height: keycapControlSize(layered, Size(0, height)).height,
-        child: KeycapWell(
-          backgroundColor: layered.backgroundColor,
-          style: keycapWellStyle(layered),
-          padding:
-              layered.padding(Directionality.of(context)) ??
-              const EdgeInsets.fromLTRB(
-                KeycapSpacing.medium,
-                KeycapSpacing.medium,
-                KeycapSpacing.medium,
-                KeycapSpacing.small,
-              ),
-          child: child,
+        height: keycapControlSize(layered, Size(0, widget.height)).height,
+        child: CustomPaint(
+          painter: _lit
+              ? _FootLight(
+                  color: _focusLight(theme.colors),
+                  outline: _wellOutline(theme, wellStyle, direction),
+                  direction: direction,
+                )
+              : null,
+          child: KeycapWell(
+            backgroundColor: layered.backgroundColor,
+            style: wellStyle,
+            padding:
+                layered.padding(direction) ??
+                const EdgeInsets.fromLTRB(
+                  KeycapSpacing.medium,
+                  KeycapSpacing.medium,
+                  KeycapSpacing.medium,
+                  KeycapSpacing.small,
+                ),
+            child: widget.child,
+          ),
         ),
       ),
     );
   }
+}
+
+/// Keyboard focus on a chart: Keycap's backlight, in the lighter of the
+/// focus and accent colours so it shows by day as well (the backlight
+/// itself is dark then).
+Color _focusLight(KeycapColors c) {
+  final accent = c.accent.top;
+  final light = accent.computeLuminance() > c.focus.computeLuminance()
+      ? accent
+      : c.focus;
+  return light.withValues(alpha: 0.75);
+}
+
+/// The well's outline as [KeycapWell] draws it with [style].
+OutlinedBorder _wellOutline(
+  KeycapThemeData theme,
+  KeycapStyle? style,
+  TextDirection direction,
+) {
+  final look = RawStyleOf([style, theme.wellStyle], const {});
+  final given = look.borderRadius;
+  final steps = look.corners;
+  final radii = (given ?? BorderRadius.circular(theme.radius(RawCorner.medium)))
+      .resolve(direction);
+  return look.shape ??
+      (steps != null
+          ? theme.shapeScheme.corners.borderOf(
+              steps.over(const RawCorners.all(RawCorner.medium)),
+            )
+          : given == null
+          ? theme.shapeOf(RawCorner.medium)
+          : theme.shapeFor(radii)) ??
+      RoundedRectangleBorder(borderRadius: radii);
+}
+
+/// The light spilling from under a focused chart's well, deepest along the
+/// front, with no line round it.
+class _FootLight extends CustomPainter {
+  _FootLight({
+    required this.color,
+    required this.outline,
+    required this.direction,
+  });
+
+  final Color color;
+  final OutlinedBorder outline;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final foot = Offset.zero & size;
+    canvas
+      ..drawPath(
+        outline.getOuterPath(foot.inflate(1.5), textDirection: direction),
+        Paint()
+          ..color = color.withValues(alpha: color.a * 0.6)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      )
+      ..drawPath(
+        outline.getOuterPath(
+          foot.shift(const Offset(0, 2.5)).inflate(1),
+          textDirection: direction,
+        ),
+        Paint()
+          ..color = color
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_FootLight old) =>
+      old.color != color ||
+      old.outline != outline ||
+      old.direction != direction;
 }
 
 /// What a well says while its chart loads or has nothing to show.
@@ -467,6 +600,7 @@ class _SeriesChartState extends State<_SeriesChart> {
           _Well(
             height: widget.height,
             style: widget.style,
+            focusNode: _focus,
             child: chartOf(showTable),
           ),
           if (widget.series.length > 1) ...[
@@ -1283,6 +1417,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
             child: _Well(
               height: widget.size,
               style: widget.style,
+              focusNode: _focus,
               child: ringOf(showTable),
             ),
           ),
