@@ -1,5 +1,6 @@
 // A chart's relief: a groove pressed into the well and a mark raised out of it, the light from the top start as on
 // every surface of the look. The marks stay flat ink: only their edges catch the light or fall in shadow.
+import 'dart:math' as math;
 import 'dart:ui';
 
 import '../theme.dart';
@@ -79,3 +80,40 @@ void neumorphicChartRaised(
   }
   canvas.drawPath(shape, Paint()..color = ink);
 }
+
+/// The perceptual lightness (CIE L*, 0 to 100) of a colour of [luminance].
+double neumorphicLightness(double luminance) => luminance > 216 / 24389
+    ? 116 * math.pow(luminance, 1 / 3).toDouble() - 16
+    : luminance * 24389 / 27;
+
+/// [ink] taken toward white or black until its lightness (CIE L*) is
+/// [lightness].
+Color neumorphicAtLightness(Color ink, double lightness) {
+  final target = lightness > 8
+      ? math.pow((lightness + 16) / 116, 3).toDouble()
+      : lightness * 27 / 24389;
+  final lighter = target > ink.computeLuminance();
+  final end = lighter ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+  var low = 0.0, high = 1.0;
+  for (var i = 0; i < 28; i++) {
+    final middle = (low + high) / 2;
+    final color = Color.lerp(ink, end, middle)!;
+    if ((color.computeLuminance() < target) == lighter) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  return Color.lerp(ink, end, (low + high) / 2)!;
+}
+
+/// A picked mark's ink: [ink] a step further from the ground, by night
+/// lighter.
+Color neumorphicPickedInk(NeumorphicColors c, Color ink) =>
+    neumorphicAtLightness(
+      ink,
+      (neumorphicLightness(ink.computeLuminance()) + (c.dark ? 12 : -12)).clamp(
+        0.0,
+        100.0,
+      ),
+    );

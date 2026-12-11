@@ -8,7 +8,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'frames.dart';
-import 'holds.dart' show NeumorphicDisclosure;
 import 'format.dart';
 import 'helpers/part_layout.dart';
 import 'controls.dart' show NeumorphicTapSurface;
@@ -19,6 +18,7 @@ import 'tell.dart';
 import 'styled.dart';
 import 'theme.dart';
 import 'helpers/chart_relief.dart';
+import 'helpers/chart_table.dart';
 import 'helpers/geometry.dart' show neumorphicRoundStep;
 import 'helpers/moulded.dart';
 
@@ -317,7 +317,7 @@ class NeumorphicChart extends StatelessWidget {
         ),
       ),
     );
-    return _WithTable(
+    return NeumorphicChartWithTable(
       toggle: showTableToggle,
       table: () => RawChartTable(
         series: data,
@@ -332,7 +332,7 @@ class NeumorphicChart extends StatelessWidget {
         valueFormat: format == null ? plain : null,
         xHeader: labelHeader ?? '',
         semanticLabel: semanticLabel,
-        cellBuilder: _tableCell,
+        cellBuilder: neumorphicChartTableCell,
       ),
       chart: (showTable) {
         final plot = plotOf(showTable);
@@ -498,29 +498,6 @@ typedef _ChartColors = ({List<Color> inks, Color band});
 
 final _chartColors = Expando<_ChartColors>();
 
-double _lightness(double luminance) => luminance > 216 / 24389
-    ? 116 * math.pow(luminance, 1 / 3).toDouble() - 16
-    : luminance * 24389 / 27;
-
-Color _atLightness(Color ink, double lightness) {
-  final target = lightness > 8
-      ? math.pow((lightness + 16) / 116, 3).toDouble()
-      : lightness * 27 / 24389;
-  final lighter = target > ink.computeLuminance();
-  final end = lighter ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-  var low = 0.0, high = 1.0;
-  for (var i = 0; i < 28; i++) {
-    final middle = (low + high) / 2;
-    final color = Color.lerp(ink, end, middle)!;
-    if ((color.computeLuminance() < target) == lighter) {
-      low = middle;
-    } else {
-      high = middle;
-    }
-  }
-  return Color.lerp(ink, end, (low + high) / 2)!;
-}
-
 _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
   final grounds = [
     c.background,
@@ -538,7 +515,7 @@ _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
     final boundary = c.dark
         ? (luminances.reduce(math.max) + .05) * 3.1 - .05
         : (luminances.reduce(math.min) + .05) / 3.1 - .05;
-    return _lightness(boundary.clamp(0.0, 1.0));
+    return neumorphicLightness(boundary.clamp(0.0, 1.0));
   }
 
   // A target interval keeps its printed outline. On a custom palette with
@@ -568,7 +545,7 @@ _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
   final gap = math.min(20.5, room(opacity) / 2);
   final edge = limit(opacity);
   final least = c.dark ? edge : 0.0, most = c.dark ? 100.0 : edge;
-  final pigment = _lightness(c.accent.computeLuminance());
+  final pigment = neumorphicLightness(c.accent.computeLuminance());
   final away = c.dark ? gap : -gap;
   var ladder = <double>[];
   var moved = double.infinity;
@@ -587,16 +564,10 @@ _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
     }
   }
   return (
-    inks: [for (final l in ladder) _atLightness(c.accent, l)],
+    inks: [for (final l in ladder) neumorphicAtLightness(c.accent, l)],
     band: c.quiet.withValues(alpha: opacity),
   );
 })();
-
-// A picked bar's ink: [ink] a step further from the ground, by night lighter.
-Color _pickedInk(NeumorphicColors c, Color ink) => _atLightness(
-  ink,
-  (_lightness(ink.computeLuminance()) + (c.dark ? 12 : -12)).clamp(0.0, 100.0),
-);
 
 Color _seriesInk(NeumorphicColors c, int index) {
   final inks = _chartPalette(c).inks;
@@ -915,7 +886,7 @@ class _ChartPainter extends CustomPainter {
           neumorphicChartRaised(
             canvas,
             Path()..addRRect(pill),
-            picked ? _pickedInk(colors, ink) : ink,
+            picked ? neumorphicPickedInk(colors, ink) : ink,
             colors,
             lifted: picked,
             risen: picked && focused,
@@ -1379,14 +1350,14 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
         ],
       ),
     );
-    return _WithTable(
+    return NeumorphicChartWithTable(
       toggle: widget.showTableToggle,
       table: () => RawChartTable.slices(
         slices: slices,
         formatValue: fmt,
         xHeader: widget.labelHeader ?? '',
         semanticLabel: widget.semanticLabel,
-        cellBuilder: _tableCell,
+        cellBuilder: neumorphicChartTableCell,
       ),
       chart: (showTable) {
         final ring = ringOf(showTable);
@@ -1480,75 +1451,6 @@ void _paintSlice(
       ..style = PaintingStyle.stroke
       ..strokeWidth = lifted ? 2.5 : 1.5,
   );
-}
-
-/// A chart and, on request, its values as a table under it: a screen reader's "Show data table" opens it, and with
-/// [toggle] a disclosure under the chart opens and closes it for anyone. Once open, the disclosure stays to close it.
-class _WithTable extends StatefulWidget {
-  const _WithTable({
-    required this.chart,
-    required this.table,
-    required this.toggle,
-  });
-
-  final Widget Function(VoidCallback showTable) chart;
-  final Widget Function() table;
-  final bool toggle;
-
-  @override
-  State<_WithTable> createState() => _WithTableState();
-}
-
-class _WithTableState extends State<_WithTable> {
-  var _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    // The chart stays the column's first child, open or closed, so a screen
-    // reader's "Show data table" keeps its place on it.
-    return NeumorphicColumn(
-      gap: 8,
-      children: [
-        widget.chart(() => setState(() => _open = true)),
-        if (widget.toggle || _open)
-          NeumorphicDisclosure(
-            title: Text(
-              RawWidgetsLocalizations.of(context).chartShowTableLabel,
-            ),
-            expanded: _open,
-            onExpansionChanged: (open) => setState(() => _open = open),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: widget.table(),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// A cell of a chart's table, as [NeumorphicTable] sets one: the headings in the caption's type, the rows parted by
-/// the look's crease, figures at the end in tabular widths.
-Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
-  final t = NeumorphicTheme.of(context);
-  final numeric = cell.column > 0;
-  final text = Padding(
-    padding: cell.isHeader
-        ? const EdgeInsets.fromLTRB(12, 0, 12, 10)
-        : const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-    child: Text(
-      cell.text,
-      textAlign: numeric ? TextAlign.end : TextAlign.start,
-      style: cell.isHeader
-          ? t.textTheme.caption
-          : numeric
-          ? t.textTheme.body.tabular
-          : t.textTheme.body,
-    ),
-  );
-  return cell.isHeader
-      ? text
-      : NeumorphicRuled(rule: cell.row > 1, child: text);
 }
 
 class _DonutPainter extends CustomPainter {
