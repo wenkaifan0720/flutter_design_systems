@@ -1,5 +1,4 @@
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class TrackSpending extends StatefulWidget {
   const TrackSpending({super.key});
