@@ -242,12 +242,11 @@ class ApplianceBacklit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ApplianceTheme.of(context).colors;
-    // A lamp shows the focus colour as it is; a window's glass warms it by
-    // night.
-    final light =
-        form == ApplianceBacklitForm.window && c.brightness == Brightness.dark
+    // A lamp lights in the theme's lamp colour; a window's backlight is the
+    // lamp's light warmed through its glass.
+    final light = form == ApplianceBacklitForm.window
         ? applianceFocusLight(c.focus, c.surface, bottom: c.surface)
-        : c.focus;
+        : c.signal;
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: lit ? 1 : 0),

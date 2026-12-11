@@ -664,14 +664,12 @@ class _KnobPainter extends CustomPainter {
     if (focused) {
       // The knob's lamp light leaks softly from under its ring onto the
       // panel round it; the ring itself is left as it is.
-      // Warm by night; the deep focus colour by day, on pale plastic.
-      final light = colors.brightness == Brightness.dark
-          ? applianceFocusLight(
-              colors.focus,
-              smooth ? colors.keyTop : colors.metalLight,
-              bottom: smooth ? colors.keyBottom : colors.metalDark,
-            )
-          : colors.focus;
+      // The lamp's own light, warmed through the plastic.
+      final light = applianceFocusLight(
+        colors.focus,
+        smooth ? colors.keyTop : colors.metalLight,
+        bottom: smooth ? colors.keyBottom : colors.metalDark,
+      );
       canvas
         ..save()
         ..clipPath(

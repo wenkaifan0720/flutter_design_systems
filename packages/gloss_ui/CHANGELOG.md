@@ -1,9 +1,8 @@
 ## 5.2.0
 
 - A row's focus lights no edge: the list's, the table's, the tree's, the disclosure head's, the sidebar's and a link's
-  take the row's even pale glaze, the gel's jade light glowing up from their foot and pooling deep along it, so the
-  keys' place reads by day as by night. A key under the keys gathers the same light in its foot, and a chart's tray
-  under the keys glows from its foot instead of taking a jade edge. The chosen row in a list, a table or
+  take the row's even pale glaze, the gel's jade light glowing up from their foot; a chart's tray under the keys
+  glows from its foot the same way instead of taking a jade edge. The chosen row in a list, a table or
   a tree and the sidebar's current place are the well's own floor lit, a jade gel level with it, no longer a pearl plate
   raised on it with its own shadow.
 - New `GlossGround` and `GlossGroundScope`: what a part stands on (the page, a raised glazed tile or sheet, a well).
