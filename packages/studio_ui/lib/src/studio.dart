@@ -16,6 +16,7 @@ export 'studio/actions.dart';
 export 'studio/app.dart';
 export 'studio/button.dart';
 export 'studio/charts.dart';
+export 'studio/data_views.dart';
 export 'studio/stat_message.dart';
 export 'studio/choices.dart';
 export 'studio/collections.dart';
