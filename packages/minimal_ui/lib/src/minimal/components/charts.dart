@@ -4,10 +4,12 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../helpers/chart_figures.dart';
+import '../helpers/chart_view.dart';
 import '../helpers/styled.dart';
 import '../component_themes.dart';
 import '../helpers/controls.dart';
@@ -40,6 +42,8 @@ class MinimalBarChart extends StatelessWidget {
     this.semanticLabel,
     this.format,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The bars' values, in order.
@@ -87,6 +91,15 @@ class MinimalBarChart extends StatelessWidget {
   /// label and value at any size.
   static const double maxLabelScale = 1.3;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
@@ -95,24 +108,37 @@ class MinimalBarChart extends StatelessWidget {
     final height = this.height ?? so.boxSize(const Size(0, 120)).height;
     final max = values.isEmpty ? 0.0 : values.reduce(math.max);
     final scale = max <= 0 ? 1.0 : max;
-    final lit = highlight ?? (max > 0 ? values.indexOf(max) : -1);
     final names = labels;
+    String nameOf(int i) => names != null && i < names.length
+        ? names[i]
+        : MinimalLocalizations.of(context).bar(i + 1);
+    String say(double v) => format?.call(v) ?? minimalPlainFigure(context, v);
+    RawStyleOf barStyle(bool on) => RawStyleOf(
+      [style, t.components.barChart],
+      {if (on) WidgetState.selected},
+    );
+    TextStyle nameStyle(bool on) {
+      final bs = barStyle(on);
+      return bs.textStyle == null && bs.foregroundColor == null
+          ? (on ? labelStyle.c(t.foreground).medium : labelStyle)
+          : bs.text(
+              on ? labelStyle.medium : labelStyle,
+              bs.foregroundColor ?? (on ? t.foreground : t.mutedForeground),
+            );
+    }
 
-    Widget bar(int i) {
+    // Bar [i]'s column and its name; [on] the bar in the full text colour,
+    // [ringed] the one the keys are on, ringed 2 px out in the focus ring.
+    Widget cell(int i, {required bool on, bool ringed = false}) {
       final v = values[i];
-      final on = i == lit;
-      final bs = RawStyleOf(
-        [style, t.components.barChart],
-        {if (on) WidgetState.selected},
-      );
+      final bs = barStyle(on);
       final ink = bs.backgroundColor ?? (on ? t.foreground : t.textTertiary);
       final fraction = (v / scale).clamp(0.0, 1.0);
       final column = SizedBox(
         height: height,
         child: LayoutBuilder(
-          builder: (context, box) => Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
+          builder: (context, box) {
+            final face = Container(
               width: math.min(maxBarWidth, box.maxWidth * 0.6),
               // A zero draws nothing over the baseline: no bar, no stub.
               height: v > 0 ? math.max(fraction * height, 2) : 0,
@@ -126,15 +152,41 @@ class MinimalBarChart extends StatelessWidget {
                         top: Radius.circular(t.smallRadius / 2),
                       ),
                     ),
-            ),
-          ),
+            );
+            final out = 2 + t.focusWidth;
+            return Align(
+              alignment: Alignment.bottomCenter,
+              child: !ringed || t.focusWidth <= 0
+                  ? face
+                  : Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        face,
+                        Positioned(
+                          left: -out,
+                          top: -out,
+                          right: -out,
+                          bottom: -out,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: minimalFrame(
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    t.smallRadius / 2 + out,
+                                  ),
+                                ),
+                                side: minimalLineSide(t.ring, t.focusWidth),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+            );
+          },
         ),
       );
-      final name = names != null && i < names.length ? names[i] : null;
-      final announced =
-          '${name ?? MinimalLocalizations.of(context).bar(i + 1)}: '
-          '${format?.call(v) ?? minimalPlainFigure(context, v)}';
-      final cell = Column(
+      return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           DecoratedBox(
@@ -146,14 +198,8 @@ class MinimalBarChart extends StatelessWidget {
             MediaQuery.withClampedTextScaling(
               maxScaleFactor: maxLabelScale,
               child: Text(
-                name ?? '',
-                style: bs.textStyle == null && bs.foregroundColor == null
-                    ? (on ? labelStyle.c(t.foreground).medium : labelStyle)
-                    : bs.text(
-                        on ? labelStyle.medium : labelStyle,
-                        bs.foregroundColor ??
-                            (on ? t.foreground : t.mutedForeground),
-                      ),
+                i < names.length ? names[i] : '',
+                style: nameStyle(on),
                 maxLines: 1,
                 overflow: TextOverflow.clip,
                 softWrap: false,
@@ -162,32 +208,150 @@ class MinimalBarChart extends StatelessWidget {
           ],
         ],
       );
-      final tap = onBarPressed;
-      if (tap == null) {
-        return Semantics(
-          container: true,
-          label: announced,
-          child: ExcludeSemantics(child: cell),
-        );
-      }
-      return MinimalPressable(
-        onPressed: () => tap(i),
-        shape: t.shapes.mark,
-        style: bs.press,
-        semanticLabel: announced,
-        selected: on,
-        child: ExcludeSemantics(child: cell),
-      );
     }
 
-    return Semantics(
-      container: true,
-      label: semanticLabel,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < values.length; i++) Expanded(child: bar(i)),
-        ],
+    Widget row(
+      int lit, {
+      int? ringed,
+      Widget Function(int i, Widget c)? wrap,
+    }) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < values.length; i++)
+          Expanded(
+            child: (wrap ?? (_, c) => c)(
+              i,
+              cell(i, on: i == lit, ringed: i == ringed),
+            ),
+          ),
+      ],
+    );
+    final rest = highlight ?? (max > 0 ? values.indexOf(max) : -1);
+    final tap = onBarPressed;
+    final l = RawWidgetsLocalizations.of(context);
+    Widget table() => RawChartTable(
+      series: [
+        RawChartSeries(
+          label: semanticLabel ?? l.chartValueHeader,
+          points: [
+            for (final (i, v) in values.indexed) RawChartPoint(i.toDouble(), v),
+          ],
+        ),
+      ],
+      xAxis: RawChartXAxis.band,
+      categories: [for (var i = 0; i < values.length; i++) nameOf(i)],
+      formatY: say,
+      xHeader: labelHeader ?? '',
+      semanticLabel: semanticLabel,
+      cellBuilder: minimalChartTableCell,
+    );
+    if (values.isEmpty) {
+      return Semantics(container: true, label: semanticLabel, child: row(rest));
+    }
+    if (tap != null) {
+      // Each bar a control that reports its index: the page reads the one
+      // it keeps out as [highlight].
+      return MinimalChartWithTable(
+        toggle: showTableToggle,
+        table: table,
+        chart: (showTable) => Semantics(
+          container: true,
+          label: semanticLabel,
+          customSemanticsActions: {
+            CustomSemanticsAction(label: l.chartShowTableLabel): showTable,
+          },
+          child: row(
+            rest,
+            wrap: (i, c) => MinimalPressable(
+              onPressed: () => tap(i),
+              shape: t.shapes.mark,
+              style: barStyle(i == rest).press,
+              semanticLabel: '${nameOf(i)}: ${say(values[i])}',
+              selected: i == rest,
+              child: ExcludeSemantics(child: c),
+            ),
+          ),
+        ),
+      );
+    }
+    // ui_core picks the bar (a pointer over its column, a finger's scrub, a
+    // tap, the arrow keys once it has focus) and says it; the picked bar
+    // takes the full text colour, its value in a card over it. The plot is
+    // as tall as the bars and their names.
+    final scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: maxLabelScale);
+    var line = 0.0;
+    if (names != null) {
+      for (final on in const [false, true]) {
+        final tp = TextPainter(
+          text: TextSpan(text: 'Mg', style: nameStyle(on)),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        line = math.max(line, tp.height);
+        tp.dispose();
+      }
+    }
+    final whole = height + (names == null ? 0 : MinimalSpacing.s4 + line);
+    return MinimalChartWithTable(
+      toggle: showTableToggle,
+      table: table,
+      chart: (showTable) => SizedBox(
+        height: whole.ceilToDouble(),
+        child: _FocusShown(
+          builder: (shown) => RawChart(
+            onShowTable: showTable,
+            semanticLabel: semanticLabel ?? '',
+            // Each bar's name and value, as the bars once said them one by one.
+            semanticSummary: [
+              for (var i = 0; i < values.length; i++)
+                '${nameOf(i)}: ${say(values[i])}',
+            ].join(l.listSeparator),
+            series: [
+              RawChartSeries(
+                label: semanticLabel ?? l.chartValueHeader,
+                points: [
+                  for (final (i, v) in values.indexed)
+                    RawChartPoint(i.toDouble(), v),
+                ],
+              ),
+            ],
+            xAxis: RawChartXAxis.band,
+            categories: [for (var i = 0; i < values.length; i++) nameOf(i)],
+            formatY: say,
+            builder: (context, chart) {
+              final at = chart.active?.index;
+              // While the keys' focus shows, the bar they are on (before the
+              // first arrow, the first) is the one read and ringed.
+              final focused =
+                  chart.states.contains(WidgetState.focused) && shown;
+              final ringed = focused ? at ?? 0 : null;
+              final width = chart.size.width;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ExcludeSemantics(
+                    child: row(at ?? ringed ?? rest, ringed: ringed),
+                  ),
+                  if (at != null)
+                    MinimalChartReadout(
+                      label: nameOf(at),
+                      rows: [
+                        (
+                          semanticLabel ?? '',
+                          say(values[at]),
+                          barStyle(true).backgroundColor ?? t.foreground,
+                        ),
+                      ],
+                      x: (at + .5) * width / values.length,
+                      width: width,
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -209,8 +373,48 @@ class MinimalBarChart extends StatelessWidget {
       )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
+}
+
+/// Builds [builder] with whether the keys' focus shows on the chart under
+/// it (a pointer's press focuses a chart without showing it).
+class _FocusShown extends StatefulWidget {
+  const _FocusShown({required this.builder});
+
+  final Widget Function(bool shown) builder;
+
+  @override
+  State<_FocusShown> createState() => _FocusShownState();
+}
+
+class _FocusShownState extends State<_FocusShown> {
+  late final RawFocusShown _shown = RawFocusShown((_) {
+    if (mounted) setState(() {});
+  });
+
+  @override
+  void dispose() {
+    _shown.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: _shown.onFocusChange,
+    child: widget.builder(_shown.value),
+  );
 }
 
 /// A trend line with no axes — the shape of a series inside a stat, a KPI
