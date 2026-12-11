@@ -11,6 +11,16 @@ import 'package:ui_core/ui_core.dart';
 import 'cap.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A reading on an arc of keys, as a keyboard's lit row would show it: small
 /// keys round the scale, lit in the reading's cap up to the reading and unlit
 /// in the well's shade past it, the figure in the middle. The lit keys take

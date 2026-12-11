@@ -15,6 +15,16 @@ import '../spacing.dart';
 import '../states.dart' show ExpressiveFocusRing;
 import '../theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A reading on an arc, as Material 3 draws a circular indicator: a thick
 /// round-capped arc, the track in the highest container and the reading in
 /// the primary along it from the scale's start (the tertiary, or the error,

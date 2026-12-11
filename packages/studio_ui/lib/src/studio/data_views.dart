@@ -11,6 +11,16 @@ import 'package:ui_core/ui_core.dart';
 import 'surface.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A reading on a VU meter's window: lamp segments round the scale lit up to
 /// the reading, unlit past it, a needle from the pivot and the figure under it.
 /// In the zone [low], [high] and [optimum] call worst, the lamps and the figure

@@ -24,6 +24,20 @@
   sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
   not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
   `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
+- `LedgerGauge` is built on ui_core's `RawGauge`. Its API, its drawing and what a screen reader hears (its label and
+  the share spent) are unchanged.
+- New `LedgerHeatmap`: a grid of values as engraved squares, hatched closer the greater the value and solid at the top of the scale; the picked cell framed in the accent on a ruled slip. A mouse shows the cell under it, a tap holds one, a finger
+  scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with
+  Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the
+  data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell.
+  Built on ui_core's `RawHeatmap`.
+- New `LedgerScatterChart`: points against two scales as an engraving: ink rings, squares, triangles and diamonds on dotted rules over a double ink rule; the picked one solid in the accent. Each series has its own mark as well as its own ink. A mouse
+  shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a
+  series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the
+  data, or the picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
+  a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
+  `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0

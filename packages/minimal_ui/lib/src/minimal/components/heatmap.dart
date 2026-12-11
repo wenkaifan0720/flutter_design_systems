@@ -16,6 +16,16 @@ import '../helpers/styled.dart';
 import '../component_themes.dart';
 import '../theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A habit's or a contributor's record as a grid of small squares — one
 /// column per week, seven days down (Monday first), oldest week at the
 /// start: at the left, or at the right in a right-to-left language, so

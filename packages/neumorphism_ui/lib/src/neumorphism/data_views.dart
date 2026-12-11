@@ -15,6 +15,16 @@ import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A grid of values pressed into the surface: each cell a dimple, a raised
 /// chip in it as large as its value in four steps, values below zero (on a
 /// scale that crosses it) in the danger ink, zero the dimple alone; the

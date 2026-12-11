@@ -11,6 +11,16 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/engraving.dart';
 import '../../theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A grid of values as engraved squares, as Ledger rules a book: each cell a
 /// square ruled in ink, hatched closer the greater its value and solid at the
 /// top of the scale, values below zero (on a scale that crosses it) hatched

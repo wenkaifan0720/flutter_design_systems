@@ -13,6 +13,16 @@ import '../primitives/control.dart' show termStrokeWidth;
 import '../theme.dart';
 import '../primitives/box.dart' show TermBlocksPainter;
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A reading as a bar of blocks on the screen's cells, as Terminal draws a
 /// meter: what it measures in the dim ink, the reading in brackets ([72 km/h])
 /// in the zone's ink, the bar filled to the eighth of a cell over a dim track,

@@ -13,6 +13,16 @@ import 'parts/menu.dart' show SketchPanel;
 import 'pencil.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A reading on a dial drawn in pencil: an arc round the scale, gone over
 /// again in the accent up to the reading, tick scratches at the scale's steps
 /// and a hand-drawn needle, the figure under the hub. In the zone [low],

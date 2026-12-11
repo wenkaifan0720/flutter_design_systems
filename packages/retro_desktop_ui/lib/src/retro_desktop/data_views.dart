@@ -14,6 +14,16 @@ import 'press.dart';
 import 'raised.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A reading on a dial, as the period's control panels drew one: a sunken
 /// paper plate with tick marks round the scale and a 1 px needle from a raised
 /// hub, the figure under the hub. In the zone [low], [high] and [optimum]

@@ -11,6 +11,16 @@ import 'package:ui_core/ui_core.dart';
 import 'charts.dart' show lacquerSeriesColor;
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart'
+    show
+        RawChartFormat,
+        RawChartInteraction,
+        RawChartPoint,
+        RawChartPointRef,
+        RawChartSeries,
+        RawChartValueFormat,
+        RawHeatmapCell;
+
 /// A reading on an arc, as Lacquer inlays one: a band of the sunk ground
 /// edged in two gilt hairlines, the reading in the first series' tone along it
 /// from the scale's start and a gilt lozenge where it ends, the figure in the
