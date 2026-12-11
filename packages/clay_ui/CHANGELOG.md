@@ -9,6 +9,11 @@
   picked pillow rises under a slab that reads it. The scatter draws each point as a small ball of clay, each series its
   own shape so colour is not the only channel; the nearest point is picked, Up and Down go between series. The heatmap
   and the scatter take `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `ClayTour` and `ClayTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the dim in a
+  spotlight with a slab's round corners and the popover's slab of clay beside it (flipping when its side lacks room,
+  mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next or Done as a text
+  button, a button and the filled button. Next takes the first focus, Tab stays in the slab, Escape skips and the
+  focus returns; each step is announced with its place.
 - New `ClayRulerPicker`, `ClayDialPicker` and `ClayDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides a scale along a well under a coral peg,
   the value in large figures over it; a fling settles on a step. The dial turns the slider's ball round a groove, the
