@@ -1,0 +1,10 @@
+{
+  "widget": "PixelDialog",
+  "parameters": {
+    "title": "The dialog's question or name.",
+    "content": "What it says.",
+    "actions": "Its keys, the main one last.",
+    "semanticLabel": "What a screen reader calls it, when the title is not enough.",
+    "style": "Overrides for the window, over the theme's `dialogStyle`."
+  }
+}

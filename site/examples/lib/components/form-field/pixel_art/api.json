@@ -1,0 +1,10 @@
+{
+  "widget": "PixelTextField",
+  "parameters": {
+    "labelText": "The words over the well.",
+    "helperText": "Help under the well.",
+    "errorText": "What is wrong, under the well; it marks the field in error.",
+    "onChanged": "Called as the text changes.",
+    "validator": "Checks the text in a form; its answer shows as errorText does."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "PixelChip",
+  "parameters": {
+    "label": "Its words.",
+    "selected": "Whether it is chosen: the fill colour and a check.",
+    "onSelected": "Called with its next state when pressed; null shows a plain tag.",
+    "icon": "A glyph before the words when not chosen."
+  }
+}

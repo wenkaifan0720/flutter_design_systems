@@ -1,0 +1,10 @@
+{
+  "widget": "PixelTour",
+  "parameters": {
+    "steps": "The steps, `PixelTourStep`s in order: each a `target` (a GlobalKey on the part it points at), a `title`, a `body` and a `side`. The last has no target: its card stands in the middle of the screen.",
+    "step": "The step showing, or null while the tour is off.",
+    "onStepChanged": "Called with the next step, or null when the tour ends.",
+    "onFinish, onSkip": "Called when Done finishes the tour, or Skip or Escape ends it.",
+    "style": "Overrides for the card, over the theme's `tourStyle`."
+  }
+}

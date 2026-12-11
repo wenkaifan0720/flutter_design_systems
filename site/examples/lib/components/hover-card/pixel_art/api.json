@@ -1,0 +1,8 @@
+{
+  "widget": "PixelHoverCard",
+  "parameters": {
+    "child": "What a pointer rests on.",
+    "card": "What the card says.",
+    "width": "Its width, in art pixels."
+  }
+}

@@ -1,0 +1,32 @@
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class TagDraft extends StatefulWidget {
+  const TagDraft({super.key});
+
+  @override
+  State<TagDraft> createState() => _TagDraftState();
+}
+
+class _TagDraftState extends State<TagDraft> {
+  List<String> labels = ['Work'];
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PixelTagInput<String>(
+          labelText: 'Labels',
+          options: const ['Work', 'Home', 'Travel'],
+          values: labels,
+          onChanged: (next) => setState(() => labels = next),
+        ),
+        const PixelGapY(6),
+        PixelText(
+          labels.isEmpty ? 'No labels' : 'Draft labels: ${labels.join(', ')}',
+        ),
+      ],
+    ),
+  );
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "PixelOtpField",
+  "parameters": {
+    "semanticLabel": "Its name for a screen reader when there is no labelText.",
+    "length": "How many figures the code has, a well each.",
+    "onChanged": "Called as the code changes.",
+    "onCompleted": "Called once every well holds a figure.",
+    "obscureText": "Whether the figures show as blocks."
+  }
+}

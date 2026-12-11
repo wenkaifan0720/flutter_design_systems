@@ -1,0 +1,8 @@
+{
+  "widget": "PixelColorPicker",
+  "parameters": {
+    "value": "The colour.",
+    "onChanged": "Called with the new colour.",
+    "showAlpha": "Whether it has an alpha strip."
+  }
+}

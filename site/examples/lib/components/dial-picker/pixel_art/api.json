@@ -1,0 +1,12 @@
+{
+  "widget": "PixelDialPicker",
+  "parameters": {
+    "value": "The temperature: 21.",
+    "onChanged": "Called as a press, a drag or a key moves it; null turns it off.",
+    "min, max": "The dial's ends: 10 and 30 °C.",
+    "step": "The step it snaps to: half a degree.",
+    "tickCount": "How many labelled ticks the arc carries.",
+    "format": "How the value is written in the knob: '21.5 °C'.",
+    "semanticLabel": "Its name, for a screen reader: Thermostat."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "PixelCombobox",
+  "parameters": {
+    "labelText": "The words over the well.",
+    "options": "What it suggests as you type.",
+    "onSelected": "Called with the option taken.",
+    "value": "The option chosen, checked in the list.",
+    "requireSelection": "Whether only an option may stand in the well."
+  }
+}

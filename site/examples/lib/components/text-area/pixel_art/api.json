@@ -1,0 +1,9 @@
+{
+  "widget": "PixelTextField",
+  "parameters": {
+    "labelText": "The words over the well.",
+    "onChanged": "Called as the text changes.",
+    "minLines": "The fewest lines it shows.",
+    "maxLines": "The most lines it grows to; above 1 it is a text area, null for no limit."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "PixelTabBar",
+  "parameters": {
+    "tabs": "The tabs.",
+    "selectedIndex": "The chosen tab.",
+    "onChanged": "Called with the tab chosen; null turns the bar off.",
+    "expand": "Whether the tabs share the bar's width.",
+    "semanticLabel": "What a screen reader calls the bar."
+  }
+}

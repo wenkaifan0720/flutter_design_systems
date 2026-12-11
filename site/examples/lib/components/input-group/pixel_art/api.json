@@ -1,0 +1,10 @@
+{
+  "widget": "PixelTextField",
+  "parameters": {
+    "labelText": "The words over the well.",
+    "suffixText": "Muted words after the text, inside the well (kg, .com).",
+    "prefixText": "Muted words before the text, inside the well (https://, $).",
+    "keyboardType": "The keyboard to show.",
+    "onChanged": "Called as the text changes."
+  }
+}

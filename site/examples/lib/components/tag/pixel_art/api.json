@@ -1,0 +1,10 @@
+{
+  "widget": "PixelBadge",
+  "parameters": {
+    "label": "Its word.",
+    "tone": "Its colour; neutral is the quiet key colour.",
+    "icon": "A glyph before the word.",
+    "child": "What it pins to, as a count; null for a tag alone.",
+    "style": "Overrides, over PixelThemeData.badgeStyle: backgroundColor its face, foregroundColor its word, sideColor its outline."
+  }
+}

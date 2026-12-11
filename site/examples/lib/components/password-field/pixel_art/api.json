@@ -1,0 +1,9 @@
+{
+  "widget": "PixelPasswordField",
+  "parameters": {
+    "labelText": "The words over the well.",
+    "onChanged": "Called as the words change.",
+    "helperText": "Help under the well.",
+    "errorText": "What is wrong, under the well."
+  }
+}

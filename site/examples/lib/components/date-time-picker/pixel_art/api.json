@@ -1,0 +1,12 @@
+{
+  "widget": "PixelDateTimePicker",
+  "parameters": {
+    "labelText": "The field's name: Call starts.",
+    "helperText": "Help under it: Calls last 30 minutes.",
+    "value": "The day and time, or null while none is set.",
+    "onChanged": "Called with the day and time once OK, or Enter in the time, closes the window.",
+    "firstDate, lastDate": "The first and last days that can be chosen.",
+    "currentDate": "Today, marked in the calendar.",
+    "alwaysUse24HourFormat": "Whether the time is written in 24 hours; as the platform says when null."
+  }
+}

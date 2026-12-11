@@ -1,0 +1,10 @@
+{
+  "widget": "PixelIconButton",
+  "parameters": {
+    "icon": "The glyph: usually a `PixelIcon`.",
+    "onPressed": "Called when the key is pressed; null turns it off.",
+    "semanticLabel": "What the key does, for a screen reader.",
+    "isSelected": "Whether a toggle is on: the key stays latched half down. Null when it is no toggle.",
+    "flat": "Whether it shows no key at rest, as a bar's quiet action."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "widget": "PixelSpinner",
+  "parameters": {
+    "semanticLabel": "What a screen reader hears; the localized \"loading\" when null.",
+    "style": "Overrides for the lit and unlit blocks, over the theme's `spinnerStyle`."
+  }
+}

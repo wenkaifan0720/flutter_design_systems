@@ -1,0 +1,11 @@
+{
+  "widget": "PixelCheckboxGroup",
+  "parameters": {
+    "legendText": "The legend: the question the boxes answer.",
+    "helperText": "Says what to choose, under the boxes.",
+    "errorText": "Says what to fix, in the danger colour, in place of the help; every checkbox in the group shows the error.",
+    "children": "Its checkboxes, 4 art pixels apart: here All alerts, mixed while some are checked, over Orders, Messages and Offers.",
+    "required": "Whether a choice is required: a star after the legend, and said.",
+    "enabled": "Whether its words read as on; the checkboxes turn off on their own."
+  }
+}

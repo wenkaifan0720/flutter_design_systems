@@ -1,0 +1,10 @@
+{
+  "widget": "PixelTagInput",
+  "parameters": {
+    "labelText": "The words over the well.",
+    "options": "What typing suggests.",
+    "values": "The choices made, as tags in the well.",
+    "onChanged": "Called with the choices after a change.",
+    "onCreate": "Makes a value of typed words; null takes only the options."
+  }
+}
