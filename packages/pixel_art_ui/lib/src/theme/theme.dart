@@ -283,7 +283,7 @@ class PixelThemeData with Diagnosticable {
   /// selection menu, under each one's own `style`.
   final PixelStyle? menuStyle;
 
-  /// Styles [PixelTabBar's] tabs, under each one's own `style`.
+  /// Styles a [PixelTabBar]'s tabs, under each one's own `style`.
   final PixelStyle? tabStyle;
 
   /// Styles [PixelChip] and a tag, under each one's own `style`.

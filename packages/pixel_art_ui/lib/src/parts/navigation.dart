@@ -54,8 +54,9 @@ class PixelAppBar extends StatelessWidget {
   final bool automaticallyImplyLeading;
 
   /// Overrides, over [PixelThemeData.appBarStyle]: the face
-  /// ([PixelStyle.ramp]), the line under it ([PixelStyle.sideColor]) and the
-  /// title ([PixelStyle.foregroundColor], [PixelStyle.textStyle]).
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the line under
+  /// it ([PixelStyle.sideColor]) and the title ([PixelStyle.foregroundColor],
+  /// [PixelStyle.textStyle]).
   final PixelStyle? style;
 
   @override
@@ -373,7 +374,7 @@ class PixelNavigationBar extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   /// Overrides, over [PixelThemeData.navigationStyle]: the bar's face
-  /// ([PixelStyle.ramp]) and line ([PixelStyle.sideColor]); each place's
+  /// (`backgroundColor`) and line ([PixelStyle.sideColor]); each place's
   /// words and glyph for its state, and the current place's lamp.
   final PixelStyle? style;
 
@@ -1205,8 +1206,8 @@ class PixelStepProgress extends StatelessWidget {
   final int currentStep;
 
   /// Overrides, over [PixelThemeData.stepProgressStyle]: the done colour
-  /// ([PixelStyle.ramp]) and the names ([PixelStyle.foregroundColor],
-  /// [PixelStyle.textStyle]).
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the names
+  /// ([PixelStyle.foregroundColor], [PixelStyle.textStyle]).
   final PixelStyle? style;
 
   @override
@@ -1372,7 +1373,8 @@ class PixelPageDots extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   /// Overrides, over [PixelThemeData.pageDotsStyle]: the shown page's
-  /// colour ([PixelStyle.ramp]) and the others' ([PixelStyle.sideColor]).
+  /// colour (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the
+  /// others' ([PixelStyle.sideColor]).
   final PixelStyle? style;
 
   @override
@@ -1528,7 +1530,7 @@ class PixelMenuBar extends StatelessWidget {
 
   /// Overrides, over [PixelThemeData.menuBarStyle]: the bar's face and line
   /// and a title's words for its state; the open title's plate
-  /// ([PixelStyle.ramp], selected).
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`, selected).
   final PixelStyle? style;
 
   @override
