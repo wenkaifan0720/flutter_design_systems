@@ -130,8 +130,9 @@ const double _pearlInner = 8.5;
 
 /// Paints [frame] round [rect], its corners stepped across [cut]: the
 /// strings and the pattern set into them, on a surface of [fill]. [quiet] is a
-/// card repeated in a list (the least of the pattern); with [foot] false
-/// the bottom edge is left open (a sheet at the screen's foot).
+/// card repeated in a list (the least of the pattern); [single] is a frame
+/// set inside another frame (one string, no pattern); with [foot] false the
+/// bottom edge is left open (a sheet at the screen's foot).
 void lacquerPaintFrame(
   Canvas canvas,
   Rect rect,
@@ -142,6 +143,7 @@ void lacquerPaintFrame(
   Color? edge,
   bool foot = true,
   bool quiet = false,
+  bool single = false,
   double stroke = 1,
   BorderRadius? cuts,
   LacquerStep step = LacquerStep.setback,
@@ -150,7 +152,18 @@ void lacquerPaintFrame(
 }) {
   final line = edge ?? c.metal;
   final cutOf = _Cut(cut, cuts, step, shape, direction);
-  final key = (rect.size, cutOf, foot, quiet, frame, c, fill, line, stroke);
+  final key = (
+    rect.size,
+    cutOf,
+    foot,
+    quiet,
+    single,
+    frame,
+    c,
+    fill,
+    line,
+    stroke,
+  );
   final laid = _frames.of(
     key,
     (canvas) => _drawFrame(
@@ -165,6 +178,7 @@ void lacquerPaintFrame(
       line: line,
       foot: foot,
       quiet: quiet,
+      single: single,
       stroke: stroke,
     ),
   );
@@ -183,6 +197,7 @@ void lacquerPaintOutlineFrame(
   required Color fill,
   Color? edge,
   bool quiet = false,
+  bool single = false,
   double stroke = 1,
   BorderSide? side,
   TextDirection direction = TextDirection.ltr,
@@ -198,6 +213,7 @@ void lacquerPaintOutlineFrame(
     edge: edge,
     foot: deco?.foot ?? true,
     quiet: quiet,
+    single: single,
     stroke: stroke,
     cuts: deco?.corners?.resolve(direction),
     step: deco?.step ?? LacquerStep.setback,
@@ -768,10 +784,14 @@ void _drawFrame(
   required Color line,
   required bool foot,
   required bool quiet,
+  required bool single,
   required double stroke,
 }) {
   final outer = 1.5 * stroke;
-  if (frame == LacquerFrame.plain) {
+  if (single) {
+    // Inside another frame: one string, so the frame round it leads.
+    _strings(canvas, r, cut, line, foot, [(stroke / 2, stroke)]);
+  } else if (frame == LacquerFrame.plain) {
     // The two strings alone.
     _strings(canvas, r, cut, line, foot, [
       (outer / 2, outer),

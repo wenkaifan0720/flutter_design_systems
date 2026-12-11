@@ -16,6 +16,7 @@ import 'spring_value.dart';
 import 'ornaments.dart';
 import 'plate.dart';
 import 'theme.dart';
+import 'ground.dart';
 
 /// A Deco panel: raised lacquer, its corners stepped twice alike on all
 /// four (the top two only, without [foot]), its border the theme's
@@ -95,7 +96,10 @@ class LacquerPanel extends StatelessWidget {
           frame: theme.frame,
           direction: dir,
         ),
-        child: ClipPath(clipper: _OutlineClip(outline, dir), child: child),
+        child: ClipPath(
+          clipper: _OutlineClip(outline, dir),
+          child: LacquerGroundScope(ground: LacquerGround.framed, child: child),
+        ),
       ),
     );
   }
@@ -1179,10 +1183,11 @@ class _Toast extends StatelessWidget {
               shadows: lacquerShadows(layered, [
                 BoxShadow(
                   color: const Color(0xFF000000).withValues(
-                    alpha: c.brightness == Brightness.dark ? 0.5 : 0.16,
+                    alpha: c.brightness == Brightness.dark ? 0.5 : 0.2,
                   ),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
+                  // By day one close shadow: a lacquer panel lies near the page.
+                  blurRadius: c.brightness == Brightness.dark ? 18 : 10,
+                  offset: Offset(0, c.brightness == Brightness.dark ? 8 : 4),
                 ),
               ]),
             ),

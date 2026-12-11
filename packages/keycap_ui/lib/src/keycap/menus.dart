@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'select.dart';
 import 'theme.dart';
 
@@ -433,7 +434,7 @@ class _PaletteWell extends StatelessWidget {
     final words = theme.textTheme.body.copyWith(color: c.text);
     return KeycapWell(
       radius: BorderRadius.circular(theme.radius(RawCorner.small)),
-      borderColor: focused ? c.focus : null,
+      borderColor: focused ? keycapFocusLight(c) : null,
       clip: false,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.medium),

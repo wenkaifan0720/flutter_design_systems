@@ -80,7 +80,8 @@ LacquerButtonLook lacquerButtonLook(
       return (
         fill: null,
         brass: true,
-        edge: Color.lerp(const Color(0xFF000000), c.metal, 0.7)!,
+        // Inlaid flush: the frames' brass hairline round a polished field.
+        edge: c.metal,
         inlay: c.inlayOnMetal,
         ink: c.onMetal,
         lines: c.onMetal,

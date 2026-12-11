@@ -18,6 +18,7 @@ import 'cap.dart';
 import 'containers.dart' show KeycapDisclosure;
 import 'feedback.dart';
 import 'foot_light.dart';
+import 'parts/backlight.dart';
 import 'theme.dart';
 
 /// One series of a chart: its [label] and a value per label of the chart.
@@ -224,16 +225,10 @@ class _WellState extends State<_Well> {
   }
 }
 
-/// Keyboard focus on a chart: Keycap's backlight, in the lighter of the
-/// focus and accent colours so it shows by day as well (the backlight
-/// itself is dark then).
-Color _focusLight(KeycapColors c) {
-  final accent = c.accent.top;
-  final light = accent.computeLuminance() > c.focus.computeLuminance()
-      ? accent
-      : c.focus;
-  return light.withValues(alpha: 0.75);
-}
+/// Keyboard focus on a chart: Keycap's backlight under the well's foot, in
+/// the colourway's focus colour.
+Color _focusLight(KeycapColors c) =>
+    keycapFocusLight(c).withValues(alpha: 0.75);
 
 /// The well's outline as [KeycapWell] draws it with [style].
 OutlinedBorder _wellOutline(

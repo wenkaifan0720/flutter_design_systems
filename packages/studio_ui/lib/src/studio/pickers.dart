@@ -410,11 +410,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
                         child: Padding(
                           padding: const EdgeInsets.all(StudioSpacing.hair),
                           child: StudioFocusLight(
-                            edge: focused
-                                ? c.focusRing
-                                : day.enabled
-                                ? studioEdgeLight(c, states)
-                                : c.focusRing.withValues(alpha: 0),
+                            edge: c.focusRing.withValues(alpha: 0),
                             radius: theme.radiusSmall,
                             child: AnimatedStudioSurface(
                               style: layered,
@@ -432,6 +428,13 @@ class _StudioCalendarState extends State<StudioCalendar> {
                                 edge: c.indicator.withValues(
                                   alpha: lit && !night && !focused ? 0.75 : 0,
                                 ),
+                                // The keyboard's day glows from inside its recess; under a
+                                // pointer its legend is lit from behind.
+                                focus: focused
+                                    ? c.focusRing
+                                    : day.enabled
+                                    ? studioEdgeLight(c, states)
+                                    : c.focusRing.withValues(alpha: 0),
                                 presence: end || pressed || focused ? 1 : 0,
                               ),
                               child: Column(
@@ -573,17 +576,18 @@ class _PickerWindow extends StatelessWidget {
           c.displayDecoration.copyWith(
             radius: theme.radiusKey,
             // Focused, the light round the window is its one edge.
-            edge: error
-                ? c.danger
+            recessGlow: error
+                ? c.danger.withValues(alpha: 0.85)
                 : c.indicator.withValues(
-                    alpha: states.contains(WidgetState.focused)
+                    alpha: states.contains(WidgetState.focused) || open
                         ? 0
-                        : open || pressed
-                        ? 0.9
-                        : hovered
+                        : pressed
                         ? 0.45
+                        : hovered
+                        ? 0.22
                         : 0,
                   ),
+            focus: open ? c.focusRing : _ring(c, states),
             fill: !enabled
                 ? Color.lerp(c.display, c.panelLow, 0.4)
                 : pressed
@@ -595,9 +599,9 @@ class _PickerWindow extends StatelessWidget {
         );
         return ConstrainedBox(
           constraints: BoxConstraints(minHeight: theme.controlHeight),
-          // Focused, the window's edge lights amber: no ring round it.
+          // Focused, the window glows from inside: no ring round it.
           child: StudioFocusLight(
-            edge: _ring(c, states),
+            edge: c.focusRing.withValues(alpha: 0),
             radius: face.radius,
             child: AnimatedStudioSurface(
               style: layered,
@@ -774,15 +778,16 @@ _segmentWindow(
       final face = layered.on(
         c.displayDecoration.copyWith(
           radius: theme.radiusKey,
-          edge: faulty
-              ? c.danger
+          recessGlow: faulty
+              ? c.danger.withValues(alpha: 0.85)
               : c.indicator.withValues(
                   alpha: focused
                       ? 0
                       : hovered
-                      ? 0.45
+                      ? 0.22
                       : 0,
                 ),
+          focus: focused ? c.focusRing : c.focusRing.withValues(alpha: 0),
           fill: !enabled
               ? Color.lerp(c.display, c.panelLow, 0.4)
               : hovered
@@ -792,9 +797,9 @@ _segmentWindow(
       );
       final glass = ConstrainedBox(
         constraints: BoxConstraints(minHeight: theme.controlHeight),
-        // Focused, the window's edge lights amber: no ring round it.
+        // Focused, the window glows from inside: no ring round it.
         child: StudioFocusLight(
-          edge: _ring(c, states),
+          edge: c.focusRing.withValues(alpha: 0),
           radius: face.radius,
           child: AnimatedStudioSurface(
             style: layered,
@@ -1636,7 +1641,10 @@ Widget _housing(
 }) => StudioSurface(
   // In error its rim is the danger light; the field round it says so.
   decoration: layered.reliefOn(
-    c.readoutDecoration.copyWith(radius: radius, edge: error ? c.danger : null),
+    c.readoutDecoration.copyWith(
+      radius: radius,
+      recessGlow: c.danger.withValues(alpha: error ? 0.85 : 0),
+    ),
   ),
   child: ClipRRect(
     borderRadius: BorderRadius.circular(radius),
@@ -1981,7 +1989,12 @@ class _StudioColorPickerState extends State<StudioColorPicker> {
               offset: const Offset(0, 1),
             ),
             if (states.contains(WidgetState.focused))
-              BoxShadow(color: c.focusRing, spreadRadius: 3),
+              // The thumb lights itself: a soft glow, no ring.
+              BoxShadow(
+                color: studioFocusLight(c).withValues(alpha: 0.9),
+                blurRadius: 6,
+                spreadRadius: 1.5,
+              ),
           ],
         ),
       ),
@@ -2573,9 +2586,10 @@ class StudioChip extends StatelessWidget {
               : null,
           presence: disabled ? studioUnpowered : 1,
           foreground: ink,
-          // Focus lights the rim, selected or not: the lamp means selected,
-          // and a half-lit lamp would read as half selected.
-          edge: disabled
+          // The keyboard's light spills round the key, selected or not: the
+          // lamp means selected, and a half-lit lamp would read as half
+          // selected.
+          focus: disabled
               ? c.focusRing.withValues(alpha: 0)
               : studioEdgeLight(c, states),
         ),

@@ -604,7 +604,10 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final type = theme.textTheme;
+    // Beside the timer's frame the tiles take one string: one showpiece
+    // frame to a screen.
     return LacquerCard(
+      ornament: LacquerCardOrnament.single,
       onTap: onTap,
       semanticLabel: '$label, $value',
       child: Column(
@@ -685,6 +688,7 @@ class _WeekHours extends StatelessWidget {
     final scale = ((maximum + 479) ~/ 480) * 480;
     return LacquerCard(
       key: const ValueKey('today-chart'),
+      ornament: LacquerCardOrnament.single,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: LacquerSpacing.tight,

@@ -58,6 +58,7 @@ class StudioDecoration with Diagnosticable {
     this.iconColor,
     this.relief,
     this.shadows,
+    this.recessGlow = const Color(0x00000000),
   });
 
   /// The surface's colour at its top, where the light falls.
@@ -102,11 +103,19 @@ class StudioDecoration with Diagnosticable {
   /// The light a lit surface gives off round it; transparent for none.
   final Color glow;
 
-  /// A sunk surface's inner edge, lit: a focused field's glass.
+  /// A line inside the surface's edge: a style's own side, a latched key's
+  /// lit rim. Studio's states draw none; they are light ([focus],
+  /// [recessGlow]).
   final Color edge;
 
-  /// The keyboard backlight along the inside of the surface. A transparent
-  /// color leaves the light off.
+  /// Light glowing from inside a recess, round its walls: a field in error
+  /// (the danger light), a pane held or pointed at. Transparent for none.
+  final Color recessGlow;
+
+  /// The keyboard's light. Round a raised or level surface it spills softly
+  /// from the gap between the surface and what it stands in; a recess glows
+  /// from inside; a surface with no body ([presence] 0) is lit from behind.
+  /// No line is drawn. A transparent color leaves the light off.
   final Color focus;
 
   /// Whether the metal shows its brush ([StudioThemeData.textureStrength]).
@@ -147,6 +156,7 @@ class StudioDecoration with Diagnosticable {
     Color? iconColor,
     double? relief,
     List<BoxShadow>? shadows,
+    Color? recessGlow,
   }) => StudioDecoration(
     fill: fill ?? this.fill,
     fillLow: fillLow ?? this.fillLow,
@@ -165,6 +175,7 @@ class StudioDecoration with Diagnosticable {
     iconColor: iconColor ?? this.iconColor,
     relief: relief ?? this.relief,
     shadows: shadows ?? this.shadows,
+    recessGlow: recessGlow ?? this.recessGlow,
   );
 
   // Its corners as radii, for a lerp that moves them one by one.
@@ -222,6 +233,7 @@ class StudioDecoration with Diagnosticable {
     iconColor: iconColor,
     relief: relief,
     shadows: shadows,
+    recessGlow: recessGlow,
   );
 
   /// Between [a] and [b] at [t].
@@ -263,6 +275,7 @@ class StudioDecoration with Diagnosticable {
       shadows: a.shadows == null && b.shadows == null
           ? null
           : BoxShadow.lerpList(a.shadows, b.shadows, t),
+      recessGlow: c(a.recessGlow, b.recessGlow),
     );
   }
 
@@ -285,6 +298,7 @@ class StudioDecoration with Diagnosticable {
       other.shape == shape &&
       other.iconColor == iconColor &&
       other.relief == relief &&
+      other.recessGlow == recessGlow &&
       listEquals(other.shadows, shadows);
 
   @override
@@ -305,6 +319,7 @@ class StudioDecoration with Diagnosticable {
     shape,
     iconColor,
     relief,
+    recessGlow,
     shadows == null ? null : Object.hashAll(shadows!),
   );
 
@@ -480,11 +495,20 @@ class StudioLight {
 class StudioSurface extends StatelessWidget {
   /// [child] on [decoration].
   const StudioSurface({super.key, required this.decoration, this.child})
-    : _inBank = false;
+    : _inBank = false,
+      _seat = false;
 
-  const StudioSurface._(this._inBank, {required this.decoration, this.child});
+  const StudioSurface._(
+    this._inBank,
+    this._seat, {
+    required this.decoration,
+    this.child,
+  });
 
   final bool _inBank;
+
+  // Whether the key sits in a socket milled into the plate it is on.
+  final bool _seat;
 
   /// How it looks.
   final StudioDecoration decoration;
@@ -517,6 +541,7 @@ class StudioSurface extends StatelessWidget {
     return CustomPaint(
       painter: StudioDecorationPainter._(
         _inBank,
+        _seat,
         decoration: face,
         light: light,
         ratio: ratio,
@@ -546,10 +571,12 @@ class StudioDecorationPainter extends CustomPainter {
     required this.light,
     this.ratio = 1,
     this.textDirection,
-  }) : _inBank = false;
+  }) : _inBank = false,
+       _seat = false;
 
   StudioDecorationPainter._(
-    this._inBank, {
+    this._inBank,
+    this._seat, {
     required this.decoration,
     required this.light,
     required this.ratio,
@@ -557,6 +584,7 @@ class StudioDecorationPainter extends CustomPainter {
   });
 
   final bool _inBank;
+  final bool _seat;
 
   /// The surface.
   final StudioDecoration decoration;
@@ -581,6 +609,7 @@ class StudioDecorationPainter extends CustomPainter {
     ratio,
     _inBank,
     textDirection,
+    _seat,
   );
 
   @override
@@ -589,7 +618,8 @@ class StudioDecorationPainter extends CustomPainter {
       old.light != light ||
       old.ratio != ratio ||
       old.textDirection != textDirection ||
-      old._inBank != _inBank;
+      old._inBank != _inBank ||
+      old._seat != _seat;
 }
 
 /// Paints [decoration] in [light] over [rect] on [canvas]: what every Studio
@@ -602,6 +632,64 @@ void paintStudioDecoration(
   double ratio = 1,
   TextDirection? textDirection,
 }) => _paintFace(canvas, rect, decoration, light, ratio, false, textDirection);
+
+/// The keyboard's light in [c]: the lamp's own colour, the brighter of the
+/// theme's focus colour and its indicator. It is a light in light mode as in
+/// dark, never darkened to stand out on pale metal.
+Color studioFocusLight(StudioColors c) =>
+    c.focusRing.computeLuminance() >= c.indicator.computeLuminance()
+    ? c.focusRing
+    : c.indicator;
+
+/// What a part stands on ([StudioGroundScope]).
+enum StudioGround {
+  /// The chassis: the page itself. The default.
+  chassis,
+
+  /// A plate of brushed metal set in the chassis or laid over it: a panel,
+  /// a dialog, a sheet.
+  plate,
+
+  /// A pane of glass set into the metal: a display. Keys stand on its floor.
+  glass,
+}
+
+/// Says what the parts under it stand on. A key on a plate sits in a socket
+/// milled into it, as a bank's keys do; on the chassis it stands as it is.
+/// [StudioPanel] and Studio's dialogs and sheets set it; an app that draws a
+/// plate of its own wraps its content in one. With none above a part, the
+/// part is on the chassis.
+///
+/// ```dart
+/// StudioGroundScope(ground: StudioGround.plate, child: StudioButton(const Text('Mark'), onPressed: mark))
+/// ```
+class StudioGroundScope extends InheritedWidget {
+  /// Puts [child] on [ground].
+  const StudioGroundScope({
+    super.key,
+    required this.ground,
+    required super.child,
+  });
+
+  /// What the parts below stand on.
+  final StudioGround ground;
+
+  /// The ground [context] stands on: [StudioGround.chassis] with no scope
+  /// above.
+  static StudioGround of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StudioGroundScope>()?.ground ??
+      StudioGround.chassis;
+
+  @override
+  bool updateShouldNotify(StudioGroundScope oldWidget) =>
+      oldWidget.ground != ground;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<StudioGround>('ground', ground));
+  }
+}
 
 // A face's outline: an [RRect] for round corners (Flutter's fast path, the look's own), else any [ShapeBorder]'s path
 // over a box. Moved, grown or shrunk as the painter needs; a shape's grown outline is its path over the grown box.
@@ -723,6 +811,9 @@ _Outline _outline(
   );
 }
 
+// How far a key's socket stands off the key.
+const double _socketGap = 2;
+
 void _paintFace(
   Canvas canvas,
   Rect rect,
@@ -731,6 +822,7 @@ void _paintFace(
   double ratio,
   bool inBank, [
   TextDirection? direction,
+  bool seat = false,
 ]) {
   light = light._for(face);
   final sink = face.depth == StudioDepth.raised
@@ -743,8 +835,24 @@ void _paintFace(
   // A key mounted in a bank travels into its socket. Its outline stays on
   // the socket's keylines while its legend, edge light and shadow move.
   final body = inBank ? rest : rest.shift(Offset(0, sink));
+  final whole = face.presence > 0;
+  final recess = face.depth == StudioDepth.sunk;
+  // A key on a plate sits in a socket milled into it, as a bank's keys do.
+  if (seat && whole && !recess) _paintSocket(canvas, rest, light);
+  // The keyboard's light spills from the gap round a key or a recess, under
+  // it: on what the part stands in, so it shows whatever the part's own
+  // state (a fault's glow stays inside the recess).
+  if (whole && face.focus.a > 0) {
+    _gapLight(
+      canvas,
+      rest,
+      _focusColor(face.focus, light),
+      _seamLight(face.focus, light),
+      socket: seat && !recess,
+    );
+  }
   final layered = face.presence < 1;
-  if (face.presence > 0) {
+  if (whole) {
     if (layered) {
       canvas.saveLayer(
         rect.inflate(8),
@@ -756,14 +864,248 @@ void _paintFace(
   } else {
     // A capless key's lit rim, with no cap round it.
     _paintRim(canvas, body, face.edge, light.stroke);
+    // With no body of its own, the keyboard's light is behind its legend.
+    if (face.focus.a > 0) {
+      _backLight(canvas, body, _seamLight(face.focus, light));
+    }
   }
-  if (face.focus.a > 0) {
-    _focusLight(canvas, body, face.focus, light, inside: inBank);
+  if (recess && whole) {
+    // A recess glows from inside: its own light (a fault's), then the
+    // keyboard's.
+    if (face.recessGlow.a > 0) {
+      _recessLight(canvas, body, face.recessGlow, reach: 11);
+    }
+    if (face.focus.a > 0) {
+      _recessLight(
+        canvas,
+        body,
+        _focusColor(face.focus, light),
+        reach: 6,
+        foot: true,
+      );
+    }
   }
 }
 
-/// Lights the edge within [outline]. A key [inside] a bank uses the inner lip
-/// of its socket. The light stays on the surface and follows [focus]'s opacity.
+// The keyboard's light where it meets the metal: the lamp's own colour at
+// [focus]'s strength, by day as by night.
+Color _seamLight(Color focus, StudioLight light) =>
+    studioFocusLight(light.colors).withValues(alpha: focus.a);
+
+// The keyboard's light in [light]'s indicator, at [focus]'s strength.
+Color _focusColor(Color focus, StudioLight light) =>
+    studioFocusLight(light.colors).withValues(alpha: focus.a);
+
+// A socket milled into a plate for the key at [rest]: its floor in shadow
+// under the top lip, its lower lip catching the light.
+void _paintSocket(Canvas canvas, _Outline rest, StudioLight light) {
+  final cut = rest.inflate(_socketGap);
+  final edge = light.colors.edgeLight;
+  final d = math.max(light.depth, 0.5);
+  cut
+      .shift(Offset(0, d))
+      .draw(
+        canvas,
+        Paint()
+          ..color = edge.withValues(
+            alpha: math.min(1, edge.a * light._lowerLip),
+          ),
+      );
+  // The floor is the plate's own metal in the shade of the cut, darkest
+  // under the top lip.
+  final floor = Color.lerp(light.colors.panelLow, light.colors.slot, 0.5)!;
+  cut.draw(
+    canvas,
+    Paint()
+      ..shader = ui.Gradient.linear(
+        cut.outerRect.topCenter,
+        cut.outerRect.bottomCenter,
+        [Color.lerp(floor, light.colors.slot, 0.5)!, floor],
+      ),
+  );
+}
+
+// Light spilling from the gap round a key: the seam itself lit in [seam]
+// (the theme's focus colour, which reads on the metal by day and by night),
+// and [color] falling off softly on what the key stands in. Drawn under the
+// key.
+void _gapLight(
+  Canvas canvas,
+  _Outline rest,
+  Color color,
+  Color seam, {
+  bool socket = false,
+}) {
+  if (socket) {
+    // In a socket the light fills the cut and comes up over its lower lip
+    // onto the plate.
+    // Faint along the top lip and the sides' upper run, full along the
+    // foot: light from under the key's front, not a line round it.
+    final cut = rest.outerRect.inflate(_socketGap + 1.4);
+    const stops = [0.0, 0.55, 1.0];
+    final lip = rest.shift(const Offset(0, 7.5)).inflate(_socketGap - 0.6);
+    lip.draw(
+      canvas,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          cut.topCenter,
+          lip.outerRect.bottomCenter,
+          [
+            seam.withValues(alpha: 0),
+            seam.withValues(alpha: seam.a * 0.25),
+            seam,
+          ],
+          stops,
+        )
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+    );
+    rest
+        .inflate(_socketGap + 1.4)
+        .draw(
+          canvas,
+          Paint()
+            ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
+              seam.withValues(alpha: 0),
+              seam.withValues(alpha: seam.a * 0.1),
+              seam.withValues(alpha: seam.a * 0.9),
+            ], stops)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+        );
+    rest
+        .inflate(_socketGap)
+        .draw(
+          canvas,
+          Paint()
+            ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
+              color.withValues(alpha: 0),
+              color.withValues(alpha: color.a * 0.12),
+              color,
+            ], stops),
+        );
+    return;
+  }
+  rest
+      .inflate(2.5)
+      .draw(
+        canvas,
+        Paint()
+          ..color = color.withValues(alpha: color.a * 0.5)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
+      );
+  // The seam itself: faint along the top, where the part hides it, and
+  // full along the foot, so the light never closes into a line round the
+  // part.
+  final box = rest.outerRect.inflate(2.3);
+  rest
+      .inflate(2.3)
+      .draw(
+        canvas,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            box.topCenter,
+            box.bottomCenter,
+            [
+              seam.withValues(alpha: seam.a * 0.08),
+              seam.withValues(alpha: seam.a * 0.3),
+              seam.withValues(alpha: seam.a * 0.95),
+            ],
+            const [0, 0.55, 1],
+          )
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
+      );
+  // The most along the foot, where the part stands off what it is set in.
+  rest
+      .shift(const Offset(0, 5.2))
+      .inflate(1.6)
+      .draw(
+        canvas,
+        Paint()
+          ..color = seam
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+      );
+}
+
+// Light from inside a recess: brightest against its walls, falling off
+// toward the middle of its floor. With [foot] it is the keyboard's light.
+void _recessLight(
+  Canvas canvas,
+  _Outline body,
+  Color color, {
+  required double reach,
+  bool foot = false,
+}) {
+  final box = body.outerRect;
+  final paint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = reach
+    ..maskFilter = MaskFilter.blur(BlurStyle.normal, reach * 0.55);
+  if (foot) {
+    // The keyboard's light comes up along the recess's foot and is faint
+    // against its upper walls: light, not a frame inside the recess.
+    paint.shader = ui.Gradient.linear(
+      box.topCenter,
+      box.bottomCenter,
+      [
+        color.withValues(alpha: color.a * 0.1),
+        color.withValues(alpha: color.a * 0.3),
+        color.withValues(alpha: color.a * 0.9),
+      ],
+      const [0, 0.55, 1],
+    );
+  } else {
+    paint.color = color.withValues(alpha: color.a * 0.85);
+  }
+  canvas.save();
+  body.clip(canvas);
+  body.draw(canvas, paint);
+  canvas.restore();
+}
+
+// Light behind a legend that has no key of its own: inside the part's box,
+// with no edge, a little all over and the most along its foot, where it
+// comes up from under the legend.
+void _backLight(Canvas canvas, _Outline body, Color color) {
+  final box = body.outerRect;
+  // A wide part (a row) needs less of it than a word or a line of words.
+  final reach = box.width > 200 ? 8.0 : math.min(13.5, box.height * 0.5);
+  final foot = Rect.fromLTRB(
+    box.left,
+    box.bottom - reach,
+    box.right,
+    box.bottom,
+  );
+  canvas.save();
+  body.clip(canvas);
+  // The light comes up from the foot and thins toward the top: no flat
+  // slab of it.
+  canvas.drawRect(
+    box,
+    Paint()
+      ..shader = ui.Gradient.linear(box.topCenter, box.bottomCenter, [
+        color.withValues(alpha: color.a * 0.08),
+        color.withValues(alpha: color.a * 0.3),
+      ]),
+  );
+  canvas.drawRect(
+    foot,
+    Paint()
+      ..shader = ui.Gradient.linear(
+        foot.topCenter,
+        foot.bottomCenter,
+        [
+          color.withValues(alpha: 0),
+          color.withValues(alpha: color.a * 0.8),
+          color,
+        ],
+        const [0, 0.55, 1],
+      ),
+  );
+  canvas.restore();
+}
+
+/// The keyboard's light round [outline], with no line: it spills softly from
+/// the gap round a surface, or with [inside] glows within a recess. The
+/// surface is painted over it. It follows [focus]'s opacity.
 void paintStudioFocusLight(
   Canvas canvas,
   RRect outline,
@@ -772,48 +1114,13 @@ void paintStudioFocusLight(
   bool inside = false,
 }) {
   if (focus.a == 0) return;
-  const width = StudioMetrics.focusWidth;
-  final inset = inside ? width : width / 2;
-  canvas.drawRRect(
-    outline.deflate(inset),
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..color = Color.lerp(
-        light.colors.indicator,
-        focus,
-        0.2,
-      )!.withValues(alpha: focus.a * 0.7),
-  );
-}
-
-void _focusLight(
-  Canvas canvas,
-  _Outline outline,
-  Color focus,
-  StudioLight light, {
-  required bool inside,
-}) {
-  final rrect = outline.rrect;
-  if (rrect != null) {
-    paintStudioFocusLight(canvas, rrect, focus, light, inside: inside);
-    return;
+  final lit = _focusColor(focus, light);
+  final shape = _Outline.rrect(outline);
+  if (inside) {
+    _recessLight(canvas, shape, lit, reach: 6, foot: true);
+  } else {
+    _gapLight(canvas, shape, lit, _seamLight(focus, light));
   }
-  if (focus.a == 0) return;
-  const width = StudioMetrics.focusWidth;
-  outline
-      .deflate(inside ? width : width / 2)
-      .draw(
-        canvas,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..color = Color.lerp(
-            light.colors.indicator,
-            focus,
-            0.2,
-          )!.withValues(alpha: focus.a * 0.7),
-      );
 }
 
 // The height from which a recess is a window (a field's glass, a bank of
@@ -1299,6 +1606,7 @@ class AnimatedStudioSurface extends StatefulWidget {
     this.motion,
     this.style,
     this.states = const {},
+    this.seated = false,
     this.child,
   }) : _inBank = false;
 
@@ -1311,9 +1619,14 @@ class AnimatedStudioSurface extends StatefulWidget {
     this.style,
     this.states = const {},
     this.child,
-  }) : _inBank = true;
+  }) : _inBank = true,
+       seated = false;
 
   final bool _inBank;
+
+  /// Whether the surface is a key that sits in a socket milled into a plate
+  /// it stands on ([StudioGroundScope]). On the chassis it stands as it is.
+  final bool seated;
 
   /// The surface to arrive at.
   final StudioDecoration decoration;
@@ -1371,19 +1684,27 @@ class _AnimatedStudioSurfaceState extends State<AnimatedStudioSurface>
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _controller,
-    builder: (context, child) =>
-        StudioSurface._(widget._inBank, decoration: _now, child: child),
-    child: switch ((widget.child, widget.style)) {
-      (final child?, final style?) => style.dress(
-        context,
-        widget.states,
-        child,
+  Widget build(BuildContext context) {
+    final seat =
+        widget.seated && StudioGroundScope.of(context) == StudioGround.plate;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) => StudioSurface._(
+        widget._inBank || seat,
+        seat,
+        decoration: _now,
+        child: child,
       ),
-      (final child, _) => child,
-    },
-  );
+      child: switch ((widget.child, widget.style)) {
+        (final child?, final style?) => style.dress(
+          context,
+          widget.states,
+          child,
+        ),
+        (final child, _) => child,
+      },
+    );
+  }
 }
 
 /// A key latched in, in [StudioColors]' light.
@@ -1394,9 +1715,8 @@ extension StudioBacklight on StudioDecoration {
   /// rather than filled or switched off beside its bright neighbours. Its
   /// legend still reads. In dark mode the cap stays dark and its legend glows.
   ///
-  /// The lit edge is where a key's focus light falls, so a [focused] latched
-  /// key's edge light glows at full strength in [StudioColors.focusRing]
-  /// instead: the same edge, brighter, with nothing added round it.
+  /// A [focused] latched key keeps this face: the keyboard's light spills
+  /// from the gap round it, as round any key.
   StudioDecoration backlitIf(
     StudioColors c,
     bool latched, {
@@ -1406,8 +1726,9 @@ extension StudioBacklight on StudioDecoration {
     return copyWith(
       fill: Color.lerp(c.key, c.indicator, 0.05),
       fillLow: Color.lerp(c.key, c.indicator, 0.14),
-      edge: focused ? c.focusRing : c.indicator.withValues(alpha: 0.75),
+      edge: c.indicator.withValues(alpha: 0.75),
       glow: c.indicator.withValues(alpha: 0.4),
+      focus: focused ? c.focusRing : null,
     );
   }
 }

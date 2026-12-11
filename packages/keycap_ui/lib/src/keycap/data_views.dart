@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
 import 'foot_light.dart';
+import 'parts/backlight.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -1349,7 +1350,9 @@ class _KeycapDataInk {
           rect: frame.inflate(_margin),
           child: CustomPaint(
             painter: KeycapFootLight(
-              color: focusLight,
+              // Under the well's foot the light is on the plate: the
+              // colourway's focus colour, as under a key.
+              color: keycapFocusLight(c).withValues(alpha: 0.75),
               outline: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(
                   theme.radius(RawCorner.medium),

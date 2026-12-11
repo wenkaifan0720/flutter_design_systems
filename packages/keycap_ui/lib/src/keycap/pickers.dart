@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'feedback.dart';
 import 'parts/spring_value.dart';
 import 'select.dart';
@@ -39,7 +40,6 @@ Widget _fieldWell(
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.textFieldStyle], states);
   final focused = states.contains(WidgetState.focused);
-  final wrong = states.contains(WidgetState.error);
   final off = states.contains(WidgetState.disabled);
   return KeycapWell(
     outlineStyle: hasErrorWidget
@@ -50,12 +50,7 @@ Widget _fieldWell(
     backgroundColor:
         layered.backgroundColor ??
         (off ? Color.lerp(c.well, c.background, 0.6) : null),
-    borderColor: focused
-        ? (wrong ? c.dangerText : c.focus)
-        : wrong
-        ? c.dangerText.withValues(alpha: 0.55)
-        : null,
-    borderWidth: focused ? KeycapMetrics.focusWidth : 1,
+    borderColor: focused ? keycapFocusLight(c) : null,
     clip: false,
     padding: padding,
     child: child,
@@ -1195,16 +1190,9 @@ class KeycapDropZone extends StatelessWidget {
           outlineStyle: layered,
           backgroundColor:
               layered.backgroundColor ?? (active ? c.wellPressed : null),
-          // In error the well takes the danger edge, as a field's does; a file held over it still shows the focus.
-          borderColor:
-              layered.sideColor ??
-              (active
-                  ? c.focus
-                  : wrong
-                  ? (Focus.of(context).hasFocus
-                        ? c.dangerText
-                        : c.dangerText.withValues(alpha: 0.55))
-                  : null),
+          // A file held over it lights the well from under; in error the
+          // well stays a well and the message says what is wrong.
+          borderColor: active ? keycapFocusLight(c) : null,
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.symmetric(
@@ -1328,7 +1316,9 @@ class KeycapColorPicker extends StatelessWidget {
         ],
       ),
       areaBuilder: (context, area) => KeycapWell(
-        borderColor: area.states.contains(WidgetState.focused) ? c.focus : null,
+        borderColor: area.states.contains(WidgetState.focused)
+            ? keycapFocusLight(c)
+            : null,
         padding: pad,
         // The hues sit concentric in the well: its radius less the inset.
         child: ClipRRect(
@@ -1384,6 +1374,7 @@ class KeycapColorPicker extends StatelessWidget {
             motion: RawStyleOf([style, theme.colorPickerStyle], states).motion,
             decoration: face,
             walls: theme.profile.walls(thumb.height),
+            seated: false,
             child: Center(
               child: SizedBox(
                 width: 2,

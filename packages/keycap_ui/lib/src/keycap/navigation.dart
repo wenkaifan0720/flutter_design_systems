@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'theme.dart';
 
 /// A page's top bar: a strip of the case holding a back key (or [leading]),
@@ -245,7 +246,7 @@ KeycapCapDecoration _placeFace(
     legend: off ? c.textDisabled : c.textMuted,
     edge: c.edge.withValues(alpha: 0),
     shadow: c.shadow.withValues(alpha: 0),
-    focus: focused ? c.focus : c.focus.withValues(alpha: 0),
+    focus: keycapFocusLight(c).withValues(alpha: focused ? 1 : 0),
   );
 }
 

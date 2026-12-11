@@ -100,9 +100,13 @@ List<(ShapeBorder, Rect)> _fills(WidgetTester tester, Finder part) => [
       in find
           .descendant(of: part, matching: find.byType(DecoratedBox))
           .evaluate())
-    if ((e.widget as DecoratedBox).decoration case ShapeDecoration(
-      :final shape,
-    ))
+    if (switch ((e.widget as DecoratedBox).decoration) {
+          ShapeDecoration(:final shape) => shape,
+          // A row's or a head's floor, lit from under on focus.
+          KeycapLitFloor(:final shape?) => shape,
+          _ => null,
+        }
+        case final ShapeBorder shape)
       (shape, Offset.zero & (e.renderObject! as RenderBox).size),
 ];
 

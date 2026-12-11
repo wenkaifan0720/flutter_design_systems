@@ -167,27 +167,23 @@ class _CheckKey extends StatelessWidget {
     final disabled = states.contains(WidgetState.disabled);
     final pressed = states.contains(WidgetState.pressed);
     final cue = studioControlLight(states);
-    final face = layered.on(
+    var face = layered.on(
       c.keyDecoration
           .copyWith(
             radius: theme.radiusSmall,
             travel: value || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
-            edge: isError ? c.danger : c.indicator.withValues(alpha: cue),
-            focus: isError && states.contains(WidgetState.focused)
-                ? c.focusRing
-                : c.focusRing.withValues(alpha: 0),
+            focus: studioEdgeLight(c, states),
           )
           .backlitIf(
             c,
             value && !disabled,
             focused: states.contains(WidgetState.focused),
-          )
-          // Checked by day its edge is backlit; in error it stays the danger
-          // light.
-          .copyWith(edge: isError ? c.danger : null),
+          ),
     );
+    // In error the key is warmed by the danger light.
+    if (isError) face = studioFaultFace(face, c);
     final light = layered.foregroundColor ?? c.litLegend;
     // A style's size is the key's; the check scales with it.
     return SizedBox.fromSize(
@@ -206,7 +202,9 @@ class _CheckKey extends StatelessWidget {
                 : Color.lerp(
                     light,
                     Color.lerp(c.indicator, const Color(0xFFFFFFFF), 0.5),
-                    cue,
+                    // On a pale key the check is ink and stays ink: only a
+                    // check that glows on a dark key burns brighter.
+                    c.brightness == Brightness.dark ? cue : 0,
                   )!,
             unlit: c.onKey.withValues(alpha: 0),
           ),
@@ -586,32 +584,25 @@ class _RadioKey extends StatelessWidget {
     final drawn = layered
         .box(Size.zero)
         .constrain(const Size.square(StudioCheckbox.size));
-    final face = layered.on(
+    var face = layered.on(
       c.keyDecoration
           .copyWith(
             radius: drawn.shortestSide / 2,
             travel: chosen || pressed ? 1 : 0,
             fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
             presence: disabled ? studioUnpowered : 1,
-            // Its edge warms under a pointer and lights with the keyboard on it, as a checkbox's does; in
-            // error it is the danger light, the keyboard's lying inside it.
-            edge: error
-                ? c.danger
-                : chosen && !disabled
-                ? studioLitFocus(c, states, lit: true)
-                : c.indicator.withValues(alpha: studioControlLight(states)),
-            focus: error && states.contains(WidgetState.focused)
-                ? c.focusRing
-                : c.focusRing.withValues(alpha: 0),
+            // Light spills from the gap round it with the keyboard on it,
+            // faintly under a pointer, as a checkbox's does.
+            focus: studioEdgeLight(c, states),
           )
           .backlitIf(
             c,
             chosen && !disabled,
             focused: states.contains(WidgetState.focused),
-          )
-          // Chosen by day its edge is backlit; in error it stays the danger light.
-          .copyWith(edge: error ? c.danger : null),
+          ),
     );
+    // In error the key is warmed by the danger light.
+    if (error) face = studioFaultFace(face, c);
     return SizedBox.fromSize(
       size: drawn,
       child: AnimatedStudioSurface(
@@ -1341,7 +1332,7 @@ class _SwitchPainter extends CustomPainter {
         borderRadius: _windowRadii,
         travel: pressed ? 0.6 : 0,
         brushed: true,
-        edge: capFocus,
+        focus: capFocus,
         relief: relief,
       ),
       light,

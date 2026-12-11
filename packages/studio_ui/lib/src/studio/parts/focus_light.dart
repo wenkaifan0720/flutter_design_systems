@@ -6,9 +6,10 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// Lights the inner edge of [child] for keyboard focus. The edge follows
-/// the rounded surface and moves with its [sink] when the key is held.
-/// A transparent [edge] turns off the light.
+/// Lights [child] for keyboard focus: light spills softly from the gap round
+/// it, behind it, with no line. It follows the rounded surface and moves
+/// with its [sink] when the key is held. A transparent [edge] turns off the
+/// light.
 class StudioFocusLight extends StatefulWidget {
   /// [child] lit in [edge].
   const StudioFocusLight({
@@ -74,7 +75,7 @@ class _StudioFocusLightState extends State<StudioFocusLight>
     return AnimatedBuilder(
       animation: _t,
       builder: (context, child) => CustomPaint(
-        foregroundPainter: _Edge(
+        painter: _Edge(
           color: _now,
           light: light,
           radius: widget.radius,

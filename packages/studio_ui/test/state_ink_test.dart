@@ -89,9 +89,16 @@ List<Color> _rims(WidgetTester tester) => [
     s.decoration.edge,
 ];
 
+// What says a fault on those faces: a recess's glow, a key's warmed fill.
+List<Color> _faults(WidgetTester tester) => [
+  for (final s in tester.widgetList<AnimatedStudioSurface>(
+    find.byType(AnimatedStudioSurface),
+  )) ...[s.decoration.recessGlow, s.decoration.fill],
+];
+
 void main() {
   for (final c in _cases) {
-    testWidgets('${c.name} in error keeps the danger rim under a plain side', (
+    testWidgets('${c.name} in error shows its fault under a plain side', (
       tester,
     ) async {
       final base = StudioThemeData.light();
@@ -117,10 +124,19 @@ void main() {
 
         // At rest the plain side lights the rim in its own colour.
         expect(await rims(false), contains(color));
-        // In error the rim is the danger's, never the side's.
-        final error = await rims(true);
-        expect(error, contains(danger), reason: 'under $color');
-        expect(error, isNot(contains(color)), reason: 'under $color');
+        // In error the side stays the app's; the fault is the material's: a
+        // recess glows in the danger light, a key is warmed by it.
+        final rest = _faults(tester);
+        await rims(true);
+        final wrong = _faults(tester);
+        expect(wrong, isNot(orderedEquals(rest)), reason: 'under $color');
+        if (c.name != 'a checkbox') {
+          expect(
+            wrong,
+            contains(danger.withValues(alpha: 0.85)),
+            reason: 'under $color',
+          );
+        }
       }
     });
   }

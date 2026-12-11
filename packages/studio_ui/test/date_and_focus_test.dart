@@ -89,7 +89,8 @@ void _expectFittedLight(
   final bounds = tester
       .getRect(face)
       .shift(-tester.getTopLeft(frame))
-      .inflate(1);
+      // The light spills softly from the gap round a key.
+      .inflate(12);
   final width = (tester.getSize(frame).width * 2).round();
   var lit = 0, outside = 0;
   for (var i = 0; i + 3 < before.length; i += 4) {
@@ -107,7 +108,7 @@ void _expectFittedLight(
     }
   }
   expect(lit, greaterThan(0));
-  expect(outside, 0, reason: 'Keyboard light escaped the fitted face');
+  expect(outside, 0, reason: 'Keyboard light reached far from the face');
 }
 
 void _traditionalFocus() {
@@ -279,10 +280,10 @@ void main() {
               matching: find.byType(AnimatedStudioSurface),
             )
             .first;
-        // No ring drawn apart from the part.
+        // The face's own light, with no line: no rim is lit for focus.
         expect(
           tester.widget<AnimatedStudioSurface>(face).decoration.focus.a,
-          0,
+          greaterThan(0),
         );
         _expectFittedLight(tester, face, before, after);
       });
@@ -312,7 +313,11 @@ void main() {
             matching: find.byType(AnimatedStudioSurface),
           )
           .first;
-      expect(tester.widget<AnimatedStudioSurface>(slot).decoration.focus.a, 0);
+      // The day glows from inside its own recess.
+      expect(
+        tester.widget<AnimatedStudioSurface>(slot).decoration.focus.a,
+        greaterThan(0),
+      );
       _expectFittedLight(tester, slot, before, after);
     });
   }

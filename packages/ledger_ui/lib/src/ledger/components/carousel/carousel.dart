@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../parts/corners.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
+import '../pressable/pressable.dart';
 import '../page-dots/page_dots.dart';
 
 import '../../parts/end_glyph.dart';
@@ -160,23 +161,28 @@ class LedgerCarousel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: LedgerSpacing.s12,
         children: [
-          DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: corners,
-              border: controls.focused
-                  ? Border.all(color: so.sideColor ?? t.textPrimary, width: 1.5)
-                  : so.side == null
-                  ? null
-                  : Border.fromBorderSide(so.side!),
-            ),
-            child: ConstrainedBox(
-              constraints: so.sized(
-                BoxConstraints.tightFor(
-                  height: MediaQuery.textScalerOf(context).scale(height),
-                ),
+          // The keyboard's focus: the double rule beneath the slide, as under
+          // every other part. No frame.
+          LedgerFocusRing(
+            borderRadius: BorderRadius.zero,
+            color: so.sideColor ?? t.textPrimary,
+            shown: controls.focused,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: corners,
+                border: so.side == null
+                    ? null
+                    : Border.fromBorderSide(so.side!),
               ),
-              child: viewport,
+              child: ConstrainedBox(
+                constraints: so.sized(
+                  BoxConstraints.tightFor(
+                    height: MediaQuery.textScalerOf(context).scale(height),
+                  ),
+                ),
+                child: viewport,
+              ),
             ),
           ),
           Row(

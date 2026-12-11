@@ -31,6 +31,7 @@ class LacquerPlate {
     this.trim,
     this.trimColor = const Color(0x00000000),
     this.trimShape = LacquerTrimShape.filet,
+    this.flush = false,
   });
 
   /// The outline.
@@ -44,6 +45,10 @@ class LacquerPlate {
 
   /// How far the fill has turned to brass, 0 to 1.
   final double brass;
+
+  /// Whether the brass is inlaid flush: a flat polished field level with the
+  /// lacquer, inside the border's hairline, with no lit top or shaded foot.
+  final bool flush;
 
   /// The border, inside the outline.
   final Color edge;
@@ -121,7 +126,29 @@ class LacquerPlatePainter extends CustomPainter {
     if (p.fill case final fill? when fill.a > 0) {
       canvas.drawPath(inner, Paint()..color = fill);
     }
-    if (p.brass > 0) lacquerPaintBrass(canvas, inner, p.colors, t: p.brass);
+    if (p.brass > 0 && p.flush) {
+      // Inlaid flush: the lacquer shows between the hairline and the field.
+      canvas.drawPath(inner, Paint()..color = p.colors.background);
+      final field = _inside(p.shape, rect, rimWidth + 2 * p.stroke);
+      final bounds = field.getBounds();
+      canvas.drawPath(
+        field,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              p.colors.metal,
+              Color.lerp(p.colors.metal, p.colors.metalLight, 0.35)!,
+              p.colors.metal,
+            ],
+            stops: const [0.2, 0.5, 0.8],
+          ).createShader(bounds)
+          ..color = Color.fromRGBO(0, 0, 0, p.brass),
+      );
+    } else if (p.brass > 0) {
+      lacquerPaintBrass(canvas, inner, p.colors, t: p.brass);
+    }
     if (p.overlay.a > 0) canvas.drawPath(inner, Paint()..color = p.overlay);
     // Round corners (a rounded rectangle, a stadium) take the hardware,
     // following each corner; any other outline its inlaid line alone.
@@ -187,6 +214,7 @@ class LacquerPlatePainter extends CustomPainter {
       old.plate.colors != plate.colors ||
       old.plate.fill != plate.fill ||
       old.plate.brass != plate.brass ||
+      old.plate.flush != plate.flush ||
       old.plate.edge != plate.edge ||
       old.plate.side != plate.side ||
       old.plate.stroke != plate.stroke ||

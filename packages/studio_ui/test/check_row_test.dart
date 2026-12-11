@@ -162,7 +162,8 @@ void main() {
         )
         .shift(-origin);
     final words = tester.getRect(find.text('Send the invoice')).shift(-origin);
-    final edge = key.inflate(0.5);
+    // The light spills softly from the gap round the key.
+    final edge = key.inflate(12);
     var lit = 0, inWords = 0, outside = 0;
     for (var i = 0; i + 3 < before.length; i += 4) {
       final at = Offset((i ~/ 4) % width / 2, (i ~/ 4) ~/ width / 2);

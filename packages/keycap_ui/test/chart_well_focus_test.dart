@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keycap_ui/keycap_ui.dart';
+import 'package:keycap_ui/keycap_parts.dart';
 
 Widget _app(Widget chart, {Brightness brightness = Brightness.light}) =>
     KeycapApp(
@@ -23,15 +23,10 @@ Finder _under() => find
 CustomPainter? _light(WidgetTester tester) =>
     tester.widget<CustomPaint>(_under()).painter;
 
-// Keycap's backlight for focus: the lighter of the focus and accent colours.
-Color _focusLight(WidgetTester tester) {
-  final c = KeycapTheme.of(tester.element(find.byType(KeycapWell))).colors;
-  final accent = c.accent.top;
-  final light = accent.computeLuminance() > c.focus.computeLuminance()
-      ? accent
-      : c.focus;
-  return light.withValues(alpha: 0.75);
-}
+// Keycap's backlight for focus: the colourway's focus colour.
+Color _focusLight(WidgetTester tester) => keycapFocusLight(
+  KeycapTheme.of(tester.element(find.byType(KeycapWell))).colors,
+).withValues(alpha: 0.75);
 
 const _line = KeycapLineChart(
   labels: ['1', '2', '3', '4'],
@@ -61,7 +56,9 @@ void main() {
       expect(
         tester.renderObject(_under()),
         paints
-          ..path(color: light.withValues(alpha: light.a * 0.6))
+          // The look's one foot light (KeycapFootLight): a faint spill, then the
+          // deeper light along the front.
+          ..path(color: light.withValues(alpha: light.a * 0.4))
           ..path(color: light),
       );
       // The well keeps its own edge: no band lights inside it.

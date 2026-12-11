@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'component_themes.dart';
 import 'button.dart';
+import 'parts/control_light.dart';
 import 'parts/strip.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -522,19 +523,23 @@ class StudioPageDots extends StatelessWidget {
                             theme.components.pageDots,
                           ], states).tapTargetSize,
                         ),
-                        child: Container(
-                          padding: const EdgeInsets.all(StudioSpacing.tight),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            // A press lights the lamp's ring whole, as it lights a card's edge.
-                            border: Border.all(
-                              color: states.contains(WidgetState.pressed)
-                                  ? c.focusRing
-                                  : studioEdgeLight(c, states),
-                              width: 2,
+                        child: Padding(
+                          padding: const EdgeInsets.all(
+                            StudioSpacing.tight + 2,
+                          ),
+                          // The lamp lights itself: its lens warms with
+                          // the keyboard on it, and a soft glow falls off
+                          // round it (fainter under a pointer). No ring.
+                          child: _DotGlow(
+                            color: states.contains(WidgetState.pressed)
+                                ? c.focusRing
+                                : studioEdgeLight(c, states),
+                            child: StudioControlLamp(
+                              on: i == index,
+                              states: states,
+                              size: 8,
                             ),
                           ),
-                          child: StudioLamp(on: i == index, size: 8),
                         ),
                       );
                     },
@@ -551,4 +556,41 @@ class StudioPageDots extends StatelessWidget {
       ..add(IntProperty('count', count))
       ..add(IntProperty('index', index));
   }
+}
+
+// A page dot's own glow, eased to [color].
+class _DotGlow extends StatelessWidget {
+  const _DotGlow({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<Color?>(
+    // The lamp's own light, at the strength asked for.
+    tween: ColorTween(
+      end: studioFocusLight(StudioTheme.of(context).colors)
+          .withValues(alpha: color.a),
+    ),
+    duration: RawMotionPolicy.of(context).reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 140),
+    builder: (context, lit, child) => DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: lit == null || lit.a == 0
+            ? null
+            : [
+                // A glow that falls off round the lit lens: not a ring.
+                BoxShadow(
+                  color: lit.withValues(alpha: lit.a * 0.8),
+                  blurRadius: 9,
+                  spreadRadius: 1,
+                ),
+              ],
+      ),
+      child: child,
+    ),
+    child: child,
+  );
 }

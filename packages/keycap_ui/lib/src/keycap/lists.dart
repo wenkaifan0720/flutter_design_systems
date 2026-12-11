@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'parts/row_toggle.dart';
 import 'parts/spring_value.dart';
 import 'theme.dart';
@@ -551,8 +552,9 @@ class KeycapListTile extends StatelessWidget {
           : selected
           ? lit
           : down.withValues(alpha: 0);
-      final outer = theme.radius(RawCorner.medium) - KeycapMetrics.focusWidth;
-      const inner = 4.0;
+      final outer = theme.radius(RawCorner.medium) - 2;
+      // Between rows the light runs square to the next row.
+      const inner = 0.0;
       final first = place?.first ?? true;
       final last = place?.last ?? true;
       final direction = Directionality.of(context);
@@ -578,11 +580,12 @@ class KeycapListTile extends StatelessWidget {
         spring: KeycapTheme.of(context).motion.colour,
         spatial: false,
         builder: (context, f, child) => CustomPaint(
-          foregroundPainter: _RowFocus(
-            c.focus.withValues(alpha: c.focus.a * f.clamp(0.0, 1.0)),
-            band,
-            placed,
-            direction,
+          // The keyboard's focus: the well's floor lit under the row.
+          painter: KeycapFloorLight(
+            keycapFocusLight(c).withValues(alpha: f.clamp(0.0, 1.0)),
+            radius: band,
+            shape: placed,
+            direction: direction,
           ),
           child: child,
         ),
@@ -645,53 +648,6 @@ class KeycapListTile extends StatelessWidget {
   }
 }
 
-class _RowFocus extends CustomPainter {
-  _RowFocus(
-    this.color,
-    this.radius, [
-    this.shape,
-    this.direction = TextDirection.ltr,
-  ]);
-
-  final Color color;
-  final BorderRadius radius;
-
-  // The row's outline when an app shapes it (its own or its group's): the
-  // band runs concentric inside it.
-  final OutlinedBorder? shape;
-  final TextDirection direction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (color.a == 0) return;
-    const w = KeycapMetrics.focusWidth;
-    final rect = (Offset.zero & size).deflate(w + w / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w
-      ..color = color;
-    final outline = shape;
-    if (outline == null) {
-      canvas.drawRRect(radius.toRRect(rect), paint);
-      return;
-    }
-    canvas.drawPath(
-      keycapInset(
-        outline,
-        const EdgeInsets.all(w + w / 2),
-      ).getOuterPath(rect, textDirection: direction),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RowFocus old) =>
-      old.color != color ||
-      old.radius != radius ||
-      old.shape != shape ||
-      old.direction != direction;
-}
-
 /// A card: a well cut into the case, holding one thing (a note, a
 /// summary). With [onTap] its background darkens as it is pressed and a focus
 /// band lights inside its edge.
@@ -745,7 +701,9 @@ class KeycapCard extends StatelessWidget {
         backgroundColor: states.contains(WidgetState.pressed)
             ? c.pagePressed
             : null,
-        borderColor: states.contains(WidgetState.focused) ? c.focus : null,
+        borderColor: states.contains(WidgetState.focused)
+            ? keycapFocusLight(c)
+            : null,
         padding:
             layered.padding(Directionality.of(context)) ??
             padding ??

@@ -1313,9 +1313,7 @@ class _TabLightPainter extends CustomPainter {
     // Keep a scrolled-away legend's glow inside the same focus margin as
     // StudioStrip. A strip that fits can still paint its light past the edge.
     if (rects.any((r) => r.left < 0 || r.right > size.width)) {
-      canvas.clipRect(
-        (Offset.zero & size).inflate(2 + StudioMetrics.focusWidth),
-      );
+      canvas.clipRect((Offset.zero & size).inflate(3.5));
     }
     final at = this.at.value;
     final i = at.floor().clamp(0, rects.length - 1);

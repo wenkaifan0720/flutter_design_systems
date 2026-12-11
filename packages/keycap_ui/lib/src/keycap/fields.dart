@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'editing.dart';
 import 'cap.dart';
+import 'parts/backlight.dart';
 import 'dates.dart' show KeycapDatePicker;
 import 'parts/small_key.dart';
 import 'select.dart' show KeycapSelect;
@@ -505,12 +506,7 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
             backgroundColor:
                 layered.backgroundColor ??
                 (widget.enabled ? null : Color.lerp(c.well, c.background, 0.6)),
-            borderColor: focused
-                ? (wrong ? c.dangerText : c.focus)
-                : wrong
-                ? c.dangerText.withValues(alpha: 0.55)
-                : null,
-            borderWidth: focused ? KeycapMetrics.focusWidth : 1,
+            borderColor: focused ? keycapFocusLight(c) : null,
             child: child,
           );
         },
@@ -740,12 +736,7 @@ class KeycapOtpField extends StatelessWidget {
             backgroundColor:
                 layered.backgroundColor ??
                 (slot.enabled ? null : Color.lerp(c.well, c.background, 0.6)),
-            borderColor: here
-                ? (slot.isError ? c.dangerText : c.focus)
-                : slot.isError
-                ? c.dangerText.withValues(alpha: 0.55)
-                : null,
-            borderWidth: here ? KeycapMetrics.focusWidth : 1,
+            borderColor: here ? keycapFocusLight(c) : null,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -896,7 +887,6 @@ class KeycapStepper extends StatelessWidget {
         final layered = RawStyleOf([style, theme.textFieldStyle], d.states);
         final enabled = !d.states.contains(WidgetState.disabled);
         final focused = d.states.contains(WidgetState.focused);
-        final wrong = d.states.contains(WidgetState.error);
         // The whole well takes a tap into the number, as a text field's
         // does: the words alone are a sliver of a finger's reach.
         return SizedBox(
@@ -915,14 +905,7 @@ class KeycapStepper extends StatelessWidget {
                 backgroundColor:
                     layered.backgroundColor ??
                     (enabled ? null : Color.lerp(c.well, c.background, 0.6)),
-                // In error the edge takes the danger text colour, as a text
-                // field's: full while focused, softer at rest.
-                borderColor: focused
-                    ? (wrong ? c.dangerText : c.focus)
-                    : wrong
-                    ? c.dangerText.withValues(alpha: 0.55)
-                    : null,
-                borderWidth: focused ? KeycapMetrics.focusWidth : 1,
+                borderColor: focused ? keycapFocusLight(c) : null,
                 padding:
                     layered.padding(Directionality.of(context)) ??
                     const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),

@@ -15,6 +15,7 @@ export 'src/keycap/choices.dart';
 export 'src/keycap/fonts.dart';
 export 'src/keycap/lists.dart';
 export 'src/keycap/overlays.dart';
+export 'src/keycap/parts/backlight.dart';
 export 'src/keycap/parts/group_radio.dart';
 export 'src/keycap/parts/keep_in_view.dart';
 export 'src/keycap/parts/row_toggle.dart';
