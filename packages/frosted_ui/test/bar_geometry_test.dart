@@ -6,11 +6,12 @@
 // middle), left to right and right to left.
 //
 // Then the same read on the painted pixels at 3x, where a plate can look off-centre though its layout is right: the
-// dark gap from the slab's edge to the plate's rim is the same on every side and round the corners. (A card on the
-// same gutter framing the bar makes it look off too; harbor_test reads that the bar's fade hides it.) Here the slab's paint starts where the bar leaves the bare fade it stands on, and
-// the plate's at its rim, where the bar with it chosen stands furthest from the bar with the other end chosen; the
-// gap is the same at the side, the top and the bottom, and along the corner's diagonal it is the gap a concentric
-// corner leaves. At 390 and 1440, by day and by night, two tabs and five, either end, left to right and right to left.
+// gap from the slab's edge to the plate's edge is the same on every side and round the corners. (A card on the
+// same gutter framing the bar makes it look off too; harbor_test reads that the bar's fade hides it.) Here the slab's
+// paint starts where the bar leaves the bare fade it stands on, and the plate's where its fill (the bar's own glass
+// lit, with no rim) has come half way in against the bar with the other end chosen; the gap is the same at the side,
+// the top and the bottom, and along the corner's diagonal it is the gap a concentric corner leaves. At 390 and 1440,
+// by day and by night, two tabs and five, either end, left to right and right to left.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -113,11 +114,10 @@ Future<(Uint8List, int)> _pixels(WidgetTester t) async {
 /// How far in along [path] (device pixels from 6 outside the slab's laid-out
 /// edge) the slab's paint starts and the plate's: the slab where [other] (the
 /// bar with the plate at its other end) leaves [ground] (the same screen with
-/// the fade the bar stands on but no slab), the plate's at its rim, where
-/// [chosen] (the plate at this end) stands furthest from [other]: the rim is
-/// the plate's brightest line by day and by night (15 levels off the glass by
-/// day, 155 by night), where its faint outer ring reads 3 to 10 by day, more
-/// at the top under its sheen than at the sides.
+/// the fade the bar stands on but no slab), the plate where [chosen] (the
+/// plate at this end) first stands half its step off [other]. The plate is a
+/// fill with no rim, so its step is even across it: read at the path's end,
+/// inside the plate, it is what the plate adds to the bar's glass there.
 (int, int) _paintedEdges(
   Uint8List chosen,
   Uint8List other,
@@ -140,18 +140,10 @@ Future<(Uint8List, int)> _pixels(WidgetTester t) async {
     slab ??= apart(other, ground, i) >= 5 ? k : null;
     offs.add(apart(chosen, other, i));
   }
-  // The plate's rim is its strongest change; a rim a pixel wide is three
-  // device pixels at 3x, whose levels round a step apart (146, 146, 147):
-  // the first pixel of the run holding the strongest. A step, not two: by day
-  // the faint outer ring under the top's sheen reads two below the rim beside
-  // it (14 by 16) and is not the rim.
-  final most = offs.fold(7, math.max);
-  if (most <= 7) return (slab ?? -1, -1);
-  var plate = offs.indexOf(most);
-  while (plate > 0 && offs[plate - 1] >= most - 1) {
-    plate--;
-  }
-  return (slab ?? -1, plate);
+  // Half way up the fill's anti-aliased edge.
+  final step = offs.last;
+  if (step < 2) return (slab ?? -1, -1);
+  return (slab ?? -1, offs.indexWhere((d) => 2 * d >= step));
 }
 
 Rect _rectOf(WidgetTester t, Finder f) {
@@ -262,7 +254,7 @@ void main() {
                   reason: what,
                 );
                 // Along the diagonal from the slab's corner a concentric
-                // plate's rim stands the side's gap away.
+                // plate's edge stands the side's gap away.
                 expect(
                   ((corner.$2 - corner.$1) * math.sqrt2 - gaps.first).abs(),
                   lessThanOrEqualTo(1.5),

@@ -503,6 +503,12 @@ class _RenderRise extends RenderBox {
 bool frostedRimIsBoundary(Color rim) =>
     rim.a >= .5 && rim.withValues(alpha: 1).computeLuminance() < .3;
 
+// How strongly lit paint glass glows on the dark behind it.
+const double _litGlow = 0.45;
+
+// The light a resting pointer leaves on a part (FrostedFocusRing's).
+const double _pointerLit = 0.5;
+
 /// The light a focused part's rim catches, at [lit] (0 to 1): its own [rim]
 /// catching a little more white light, never turned into a hard white line:
 /// by day up to white, by night a little under half again of white over what
@@ -980,12 +986,30 @@ class FrostedGlass extends StatelessWidget {
     // boundary (an empty check's), takes the clearing alone: no line is
     // drawn where the glass has none.
     var (ringLit, edgeLit) = (rim, edge);
+    var sheenLit = sheen ?? recipe?.sheen;
+    var glow = const <BoxShadow>[];
     if (lit > 0) {
       if (rim != null) {
         if (!frostedRimIsBoundary(rim)) ringLit = frostedRimLight(t, rim, lit);
       } else if (edge case final edge?) {
         if (!frostedRimIsBoundary(edge)) {
           edgeLit = frostedRimLight(t, edge, lit);
+        }
+      } else if (sheenLit != null && lit > _pointerLit) {
+        // Paint with no rim (the ink act), under the keyboard only (a
+        // pointer's half light leaves it be): the light it catches along its
+        // top brightens, and by night the lit glass glows on what is behind
+        // it.
+        final keys = (lit - _pointerLit) / (1 - _pointerLit);
+        sheenLit = frostedRimLight(t, sheenLit, keys);
+        if (t.isDark) {
+          glow = [
+            BoxShadow(
+              color: const Color(0xFFFFFFFF).withValues(alpha: _litGlow * keys),
+              blurRadius: 12,
+              spreadRadius: 2,
+            ),
+          ];
         }
       }
     }
@@ -1001,12 +1025,15 @@ class FrostedGlass extends StatelessWidget {
         gradients: gradients,
         wash: overlayColor,
         edge: edgeLit,
-        sheen: caught(sheen ?? recipe?.sheen),
+        sheen: caught(sheenLit),
         shade: recipe?.shade,
         ring: caught(ringLit),
-        shadows: shadows.isEmpty && recipe != null && !onGlass
-            ? recipe.shadows
-            : shadows,
+        shadows: [
+          ...shadows.isEmpty && recipe != null && !onGlass
+              ? recipe.shadows
+              : shadows,
+          ...glow,
+        ],
       ),
       radius: corners,
       path: path,

@@ -523,6 +523,10 @@ const _cleared =
     'keyboard focus clears the frost under the part and lights its own rim; '
     'no ring';
 
+const _litGlass =
+    'the chosen one is the bar\'s own glass lit: one fill, level with the '
+    'bar, no rim following it';
+
 /// The parts that draw one outline, nothing following it, and why: any pair
 /// they do draw is still measured, but none is required.
 const nestedAlone = {
@@ -550,6 +554,13 @@ const nestedAlone = {
   'Checkbox': _cleared,
   'Switch': _cleared,
   'Date cell': _cleared,
+  // The chosen segment or tab: a fill and nothing round it.
+  'Segmented · first': _litGlass,
+  'Segmented · middle': _litGlass,
+  'Segmented · last': _litGlass,
+  'Tab bar · first': _litGlass,
+  'Tab bar · middle': _litGlass,
+  'Tab bar · last': _litGlass,
   // The chosen page's own edge brightens; nothing stands inside it.
   'Pagination · first': _cleared,
   'Pagination · middle': _cleared,

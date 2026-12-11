@@ -3,8 +3,8 @@
 // full light is the keyboard's alone. Every focusable part places a
 // FrostedCleared round itself: lit while the keyboard holds it, half lit under
 // a pointer. A slider answers a pointer in its knob and a menu's row in its
-// own clearing, so neither lights a rim there. A filled button, which has no rim of its own, takes a white
-// hairline just inside its outline. By day a focused part also lifts a
+// own clearing, so neither lights a rim there. A filled button, which has no rim of its own, takes the clearing
+// alone: no hairline is drawn inside its outline. By day a focused part also lifts a
 // little: a close, faint shadow under it, never a smudge round it; by night
 // it does not.
 import 'dart:ui' as ui;
@@ -162,34 +162,64 @@ void main() {
     });
   }
 
-  testWidgets('a filled button takes a white hairline inside its outline', (
-    t,
-  ) async {
-    await _pump(
-      t,
-      const Center(
-        child: FrostedButton(onPressed: _none, child: Text('Save')),
-      ),
-      Brightness.light,
-    );
-    Future<ui.Color> edgePixel() {
-      final face = t.getRect(find.byType(FrostedGlass).first);
-      // The middle of the face's top edge, half a pixel in.
-      return _pixel(t, Offset(face.center.dx, face.top.ceilToDouble()));
-    }
+  for (final mode in Brightness.values) {
+    testWidgets(
+      'a filled button catches the light along its top, no line round it '
+      '(${mode.name})',
+      (t) async {
+        await _pump(
+          t,
+          const Center(
+            child: FrostedButton(onPressed: _none, child: Text('Save')),
+          ),
+          mode,
+        );
+        Future<(ui.Color, ui.Color, ui.Color)> edgePixels() async {
+          final face = t.getRect(find.byType(FrostedGlass).first);
+          // The middle of the face's top edge and of its two sides, half a
+          // pixel in.
+          return (
+            await _pixel(t, Offset(face.center.dx, face.top.ceilToDouble())),
+            await _pixel(
+              t,
+              Offset(face.left.ceilToDouble() + 1, face.center.dy),
+            ),
+            await _pixel(
+              t,
+              Offset(face.right.floorToDouble() - 2, face.center.dy),
+            ),
+          );
+        }
 
-    final rest = await edgePixel();
-    await t.sendKeyEvent(LogicalKeyboardKey.tab);
-    await t.pumpAndSettle();
-    final lit = await edgePixel();
-    expect(
-      lit.computeLuminance(),
-      greaterThan(rest.computeLuminance() + .3),
-      reason: 'rest $rest, focused $lit',
+        final (restTop, restStart, restEnd) = await edgePixels();
+        await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        await t.pumpAndSettle();
+        expect(
+          _cleared(t).where((c) => c.level == 1 && c.lit == 1),
+          isNotEmpty,
+          reason: 'Tab focus clears it',
+        );
+        final (litTop, litStart, litEnd) = await edgePixels();
+        double lum(ui.Color c) => c.computeLuminance();
+        // Its ink is solid paint with no rim: the sheen along its top catches
+        // more light, and nothing is drawn down its sides.
+        expect(
+          lum(litTop),
+          greaterThanOrEqualTo(lum(restTop)),
+          reason: 'rest $restTop, focused $litTop',
+        );
+        for (final (a, b) in [(restStart, litStart), (restEnd, litEnd)]) {
+          for (final (x, y) in [(a.r, b.r), (a.g, b.g), (a.b, b.b)]) {
+            expect(
+              (x - y).abs(),
+              lessThanOrEqualTo(2 / 255),
+              reason: 'rest $a, focused $b',
+            );
+          }
+        }
+      },
     );
-    expect(lit.r, closeTo(lit.g, .02), reason: 'no colour of its own');
-    expect(lit.g, closeTo(lit.b, .02), reason: 'no colour of its own');
-  });
+  }
 
   for (final mode in Brightness.values) {
     final day = mode == Brightness.light;

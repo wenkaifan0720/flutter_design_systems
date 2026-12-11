@@ -7,11 +7,13 @@
 - The chosen segment, tab, toggle, navigation and sidebar item are the bar's own glass lit under the choice, level with
   it: no rim, no light along its top, no shadow, where they were a second raised plate on the bar.
 - The ink act on a pane (a card, a dialog, a sheet, a bar) casts no shadow of its own; on the page it keeps it.
+- The ink act shows the keys by the light along its top, and by night by a glow of the lit glass on what is behind it;
+  a pointer leaves it be. A select's and a drop zone's well clears under the keys as a field's does, by night too.
 - New `FrostedAccordion<T>`: disclosures on the glass they stand on, a hairline between each two, one or several open
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;
   each is a heading to a screen reader.
-- - New `FrostedTour` and `FrostedTourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time, each part
+- New `FrostedTour` and `FrostedTourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time, each part
   it points at lit in a hole in the dialog's scrim, the look's floating glass panel beside it with the step's place,
   its title and words, and Skip, Back and Next as the quiet, glass and ink acts; Next takes the first focus.
 - New `FrostedRulerPicker`, `FrostedDialPicker` and `FrostedDateTimePicker` on ui_core's `RawRulerPicker`,

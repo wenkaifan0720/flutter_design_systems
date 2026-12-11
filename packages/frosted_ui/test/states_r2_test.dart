@@ -152,7 +152,9 @@ void main() {
   ) async {
     final day = await _focusStandsOut(tester, Brightness.light);
     final night = await _focusStandsOut(tester, Brightness.dark);
-    expect(day, greaterThan(200));
+    // By day the sheen along its top catches the light (about its width at
+    // 3:1); by night the lit glass also glows on the dark behind it.
+    expect(day, greaterThan(100));
     expect(night, greaterThanOrEqualTo(0.75 * day), reason: 'day $day');
   });
 }

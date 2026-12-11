@@ -1,8 +1,8 @@
-// A scrolling tab strip leaves its chosen plate whole (a viewport clipped at the strip's own line would cut the first
-// tab's plate flat, its start cap's edge and its lift under it lost). With the first tab chosen at the
-// strip's start, the plate's glass edge shows a pixel before the strip, and its lift a few pixels under it, by day
-// and by night; the strip stands as tall as its tabs' touch target (48 under a finger, never under its 40) with its
-// first tab at its start.
+// A scrolling tab strip leaves its chosen plate whole: with the first tab chosen at the strip's start, its lit
+// glass shows from the strip's first pixel with its start cap round (not cut flat by the viewport), by day and by
+// night. The chosen tab is the row's own glass lit, level with it: no rim stands a pixel before the strip and no
+// lift under its foot. The strip stands as tall as its tabs' touch target (48 under a finger, never under its 40)
+// with its first tab at its start.
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -111,19 +111,32 @@ void main() {
       final ground = read(4, 4);
       final midY = strip.center.dy.floor();
       final midX = first.center.dx.floor();
-      final edge = _apart(read(strip.left.floor() - 1, midY), ground);
+      final start = strip.left.floor();
       // The plate stands its 40 tall in the middle of the strip's target.
+      final plateTop = (strip.center.dy - FrostedChromeMetrics.tabHeight / 2)
+          .floor();
       final plateBottom = strip.center.dy + FrostedChromeMetrics.tabHeight / 2;
       final lift = [
         for (var dy = 1; dy <= 4; dy++)
           _apart(read(midX, plateBottom.floor() - 1 + dy), ground),
       ].reduce(math.max);
       expect(
-        edge,
+        _apart(read(start, midY), ground),
         greaterThan(2 / 255),
-        reason: "the plate's edge a pixel before the strip",
+        reason: "the plate's glass from the strip's first pixel",
       );
-      expect(lift, greaterThan(2 / 255), reason: "the plate's lift under it");
+      // A cap cut flat by the viewport would fill its corner pixel too.
+      expect(
+        _apart(read(start + 1, plateTop + 1), ground),
+        lessThanOrEqualTo(2 / 255),
+        reason: "the plate's start cap round in its corner",
+      );
+      expect(
+        _apart(read(start - 1, midY), ground),
+        lessThanOrEqualTo(2 / 255),
+        reason: 'no rim a pixel before the strip',
+      );
+      expect(lift, lessThanOrEqualTo(2 / 255), reason: 'no lift under it');
     }, tags: const ['goldens']);
   }
 }

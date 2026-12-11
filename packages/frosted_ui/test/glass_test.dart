@@ -1,6 +1,7 @@
 // Glass is glass: the backdrop's colour comes through a card; by night each control draws its state in the control
-// edge, by day the lit rim; a slab over a page moves its ground by a few percent at most; with transparency off
-// (the theme's opaqueMaterials) each glass is its opaque colour, the page behind unseen.
+// edge, by day the lit rim, and a chosen segment, chip, tab or link is the glass under it lit, with no edge of its own;
+// a slab over a page moves its ground by a few percent at most; with transparency off (the theme's opaqueMaterials)
+// each glass is its opaque colour, the page behind unseen.
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -9,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'palette_fixtures.dart';
 
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:frosted_ui/src/frosted/parts/chosen_plate.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 const _glass = [
   FrostedMaterial.sheer,
@@ -90,12 +93,12 @@ Future<Color Function(int x, int y)> _shot(WidgetTester tester) async {
   };
 }
 
-/// Every colour the shown part draws an edge, a ring or a boundary in: its
-/// faces' edges, rings and shadows (as their diagnostics report them), and
-/// its boxes' borders and shadows.
-Set<Color> _drawn(WidgetTester tester) {
+/// Every colour [widgets] draw an edge, a ring or a boundary in: their faces'
+/// edges, rings and shadows (as their diagnostics report them), and their
+/// boxes' borders and shadows.
+Set<Color> _drawn(Iterable<Widget> widgets) {
   final colours = <Color>{};
-  for (final w in tester.allWidgets) {
+  for (final w in widgets) {
     if (w.runtimeType.toString() == 'FrostedGlass') {
       for (final p in w.toDiagnosticsNode().getProperties()) {
         final v = p.value;
@@ -121,13 +124,93 @@ const _litByDay = {
   'an off switch',
   'an empty check',
   'an unchosen radio',
+  'a field',
+  'a search field',
+};
+
+/// The parts whose chosen one is the glass under it lit.
+const _chosen = {
   'a chosen segment',
   'a chosen chip',
   'a chosen tab',
   'a chosen link',
-  'a field',
-  'a search field',
 };
+
+void _drop(Object? _) {}
+
+const _tabs = [
+  FrostedNavItem(Icon(IconData(0xe88a)), Text('Activity')),
+  FrostedNavItem(Icon(IconData(0xe8b8)), Text('Settings')),
+];
+
+/// The controls, by what they show.
+final _parts = <String, Widget>{
+  'an off switch': const FrostedSwitch(
+    value: false,
+    onChanged: _drop,
+    semanticLabel: 'Weekly summary',
+  ),
+  'a chosen segment': const FrostedSegmentedButton<int>(
+    segments: [
+      FrostedButtonSegment(0, Text('Light')),
+      FrostedButtonSegment(1, Text('Dark')),
+    ],
+    value: 0,
+    onChanged: _drop,
+    label: 'Theme',
+  ),
+  'a chosen chip': const FrostedFilterChipGroup<int>(
+    options: [
+      FrostedFilterOption(0, Text('All')),
+      FrostedFilterOption(1, Text('Income')),
+    ],
+    value: 0,
+    onChanged: _drop,
+  ),
+  'a chosen tab': const FrostedNavigationBar(
+    items: _tabs,
+    onDestinationSelected: _drop,
+  ),
+  'a chosen link': const SizedBox(
+    width: 240,
+    height: 400,
+    child: FrostedNavigationDrawer(items: _tabs, onDestinationSelected: _drop),
+  ),
+  'a field': const FrostedTextField(labelText: 'Name', onChanged: _drop),
+  'a search field': const FrostedSearchField(
+    hintText: 'Search',
+    onChanged: _drop,
+  ),
+  'an empty check': const FrostedCheckbox(
+    value: false,
+    semanticLabel: 'Agree',
+    onChanged: _drop,
+  ),
+  'an unchosen radio': const FrostedRadioGroup<String>(
+    labelText: 'Plan',
+    value: 'none',
+    onChanged: _drop,
+    options: [FrostedRadio('free', Text('Free'))],
+  ),
+};
+
+/// [part] in [t], settled.
+Future<void> _pumpPart(
+  WidgetTester tester,
+  FrostedThemeData t,
+  Widget part,
+) async {
+  await tester.pumpWidget(
+    FrostedApp(
+      debugShowCheckedModeBanner: false,
+      theme: t,
+      darkTheme: t,
+      brightness: t.isDark ? Brightness.dark : Brightness.light,
+      home: Center(child: SizedBox(width: 360, child: part)),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 400));
+}
 
 void main() {
   test('a card is glass, not a white box: the backdrop\'s colour comes '
@@ -155,75 +238,10 @@ void main() {
     testWidgets('each control draws its state in the control edge by '
         '${brightness.name}', (tester) async {
       final t = testTheme(testPalettes.first.id, brightness);
-      void drop(Object? _) {}
-      const tabs = [
-        FrostedNavItem(Icon(IconData(0xe88a)), Text('Activity')),
-        FrostedNavItem(Icon(IconData(0xe8b8)), Text('Settings')),
-      ];
-      final parts = <String, Widget>{
-        'an off switch': FrostedSwitch(
-          value: false,
-          onChanged: drop,
-          semanticLabel: 'Weekly summary',
-        ),
-        'a chosen segment': FrostedSegmentedButton<int>(
-          segments: const [
-            FrostedButtonSegment(0, Text('Light')),
-            FrostedButtonSegment(1, Text('Dark')),
-          ],
-          value: 0,
-          onChanged: drop,
-          label: 'Theme',
-        ),
-        'a chosen chip': FrostedFilterChipGroup<int>(
-          options: const [
-            FrostedFilterOption(0, Text('All')),
-            FrostedFilterOption(1, Text('Income')),
-          ],
-          value: 0,
-          onChanged: drop,
-        ),
-        'a chosen tab': FrostedNavigationBar(
-          items: tabs,
-          onDestinationSelected: drop,
-        ),
-        'a chosen link': SizedBox(
-          width: 240,
-          height: 400,
-          child: FrostedNavigationDrawer(
-            items: tabs,
-            onDestinationSelected: drop,
-          ),
-        ),
-        'a field': FrostedTextField(labelText: 'Name', onChanged: drop),
-        'a search field': FrostedSearchField(
-          hintText: 'Search',
-          onChanged: drop,
-        ),
-        'an empty check': FrostedCheckbox(
-          value: false,
-          semanticLabel: 'Agree',
-          onChanged: drop,
-        ),
-        'an unchosen radio': FrostedRadioGroup<String>(
-          labelText: 'Plan',
-          value: 'none',
-          onChanged: drop,
-          options: const [FrostedRadio('free', Text('Free'))],
-        ),
-      };
       final faults = <String>[];
-      for (final MapEntry(key: name, value: part) in parts.entries) {
-        await tester.pumpWidget(
-          FrostedApp(
-            debugShowCheckedModeBanner: false,
-            theme: t,
-            darkTheme: t,
-            brightness: brightness,
-            home: Center(child: SizedBox(width: 360, child: part)),
-          ),
-        );
-        await tester.pump(const Duration(milliseconds: 400));
+      for (final MapEntry(key: name, value: part) in _parts.entries) {
+        if (_chosen.contains(name)) continue;
+        await _pumpPart(tester, t, part);
         // By day a control of glass wears the lit rim (no dark line on light
         // glass, the identity ruling; its contrast is reported, not hidden),
         // the marks that stand alone (a switch's track, a check, a radio)
@@ -232,13 +250,41 @@ void main() {
         final edge = brightness == Brightness.light && _litByDay.contains(name)
             ? FrostedChromeMetrics.litEdge
             : t.controlEdge;
-        if (!_drawn(tester).contains(edge)) faults.add(name);
+        if (!_drawn(tester.allWidgets).contains(edge)) faults.add(name);
       }
       expect(
         faults,
         isEmpty,
         reason: 'drawn without their edge: ${faults.join(', ')}',
       );
+    });
+
+    // The chosen one is not a second pane laid on its bar or row but the
+    // glass under it lit: the plate's fill, and no edge, sheen or shadow
+    // drawn round it.
+    testWidgets('a chosen segment, chip, tab or link is its glass lit, with '
+        'no edge, by ${brightness.name}', (tester) async {
+      final t = testTheme(testPalettes.first.id, brightness);
+      final faults = <String>[];
+      for (final name in _chosen) {
+        await _pumpPart(tester, t, _parts[name]!);
+        final plates = find.byType(FrostedChosenPlate);
+        if (plates.evaluate().isEmpty) {
+          faults.add('$name: no chosen plate');
+          continue;
+        }
+        final faces = tester
+            .widgetList<FrostedGlass>(
+              find.descendant(of: plates, matching: find.byType(FrostedGlass)),
+            )
+            .toList();
+        if (faces.any((f) => f.color != FrostedChosenPlate.fillOf(t))) {
+          faults.add('$name: not the plate\'s fill');
+        }
+        final drawn = _drawn(faces);
+        if (drawn.isNotEmpty) faults.add('$name: draws round it in $drawn');
+      }
+      expect(faults, isEmpty, reason: faults.join('\n'));
     });
   }
 

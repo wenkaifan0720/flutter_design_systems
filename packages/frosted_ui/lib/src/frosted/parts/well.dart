@@ -426,7 +426,9 @@ class _WellRingState extends State<_WellRing> {
     onEnter: (_) => setState(() => _hovered = true),
     onExit: (_) => setState(() => _hovered = false),
     child: FrostedFocusRing(
-      shown: widget.focused,
+      // A press round the well (a select's, a drop zone's) holds the keys
+      // for it: the well clears as its own.
+      shown: widget.focused || FrostedClearing.litOf(context) >= 1,
       hovered: _hovered && widget.enabled,
       radius: widget.radius,
       shape: widget.shape,

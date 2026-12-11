@@ -183,46 +183,39 @@ int _dist(ByteData a, ByteData b, int w, int x, int y) =>
     (_at(a, w, x, y, 1) - _at(b, w, x, y, 1)).abs() +
     (_at(a, w, x, y, 2) - _at(b, w, x, y, 2)).abs();
 
-// What a state lit: the box round the pixels it changed to its main colour
-// (the plate, the ring, the block), leaving out a cast shadow and the
-// content's own changes.
-Rect? _changed((ByteData, int, int) rest, (ByteData, int, int) lit) {
+// What a state lit round the content: on the content's [rows], from the
+// first pixel it changed to the last, leaving out the content's own ink
+// (from [first] to [last]), whose changes are not a surface. A lit surface
+// can be faint (a cleared pane over a pale page moves its colour by a few
+// levels), so any change of more than a few levels counts, whatever its
+// colour; a cast shadow falls under those rows. Null when nothing changed
+// beside the content.
+Rect? _changed(
+  (ByteData, int, int) rest,
+  (ByteData, int, int) lit,
+  Rect rows,
+  double first,
+  double last,
+) {
   final (a, w, h) = rest;
   final (b, _, _) = lit;
-  final counts = <int, int>{};
-  for (var y = 0; y < h; y++) {
+  int? l, r;
+  final y0 = rows.top.ceil().clamp(0, h), y1 = rows.bottom.floor().clamp(0, h);
+  for (var y = y0; y < y1; y++) {
     for (var x = 0; x < w; x++) {
-      if (_dist(a, b, w, x, y) <= 24) continue;
-      final k =
-          (_at(b, w, x, y, 0) >> 3) << 10 |
-          (_at(b, w, x, y, 1) >> 3) << 5 |
-          (_at(b, w, x, y, 2) >> 3);
-      counts[k] = (counts[k] ?? 0) + 1;
-    }
-  }
-  if (counts.isEmpty) return null;
-  final k = counts.entries.reduce((p, q) => q.value > p.value ? q : p).key;
-  final main = [
-    (k >> 10 & 31) * 8 + 4,
-    (k >> 5 & 31) * 8 + 4,
-    (k & 31) * 8 + 4,
-  ];
-  int? l, t, r, bo;
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      if (_dist(a, b, w, x, y) <= 24) continue;
-      final d =
-          (_at(b, w, x, y, 0) - main[0]).abs() +
-          (_at(b, w, x, y, 1) - main[1]).abs() +
-          (_at(b, w, x, y, 2) - main[2]).abs();
-      if (d > 90) continue;
+      if (x >= first && x < last) continue;
+      if (_dist(a, b, w, x, y) <= 6) continue;
       l = l == null || x < l ? x : l;
       r = r == null || x > r ? x : r;
-      t ??= y;
-      bo = y;
     }
   }
-  return Rect.fromLTRB(l!.toDouble(), t!.toDouble(), r! + 1.0, bo! + 1.0);
+  if (l == null) return null;
+  return Rect.fromLTRB(
+    l < first ? l.toDouble() : first,
+    rows.top,
+    r! + 1.0 > last ? r + 1.0 : last,
+    rows.bottom,
+  );
 }
 
 // The ink inside [box] on the rows of [band], at rest, against the ground
@@ -444,18 +437,14 @@ void _expectClear(
   (double, double) ink,
   TextDirection dir,
 ) {
-  final surface = _changed(rest, lit);
   // The content where the lit state draws it: a lift carries it along.
   final content = t.getRect(target.first);
   final dx = content.left - at.left;
+  final (first, last) = (ink.$1 + dx, ink.$2 + dx);
+  final surface = _changed(rest, lit, content, first, last);
   // No surface round the content (the state is drawn on the mark alone, or
   // not at all): nothing to measure.
-  if (surface == null ||
-      !surface.inflate(.5).contains(content.topLeft) ||
-      !surface.inflate(.5).contains(content.bottomRight)) {
-    return;
-  }
-  final (first, last) = (ink.$1 + dx, ink.$2 + dx);
+  if (surface == null) return;
   final rtl = dir == TextDirection.rtl;
   final before = rtl ? surface.right - last : first - surface.left;
   final after = rtl ? first - surface.left : surface.right - last;
