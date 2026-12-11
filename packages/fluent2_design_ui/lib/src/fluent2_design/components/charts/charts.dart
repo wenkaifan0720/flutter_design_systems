@@ -8,7 +8,11 @@ import '../../localizations.dart';
 import '../../parts/figure.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
+
+import 'package:ui_core/ui_core.dart';
+
 import '../pressable/pressable.dart';
+import 'table_view.dart';
 import '../../styled.dart';
 
 /// The colours Fluent 2's charts draw data in: the [brand] (Fluent's
@@ -320,6 +324,8 @@ class Fluent2BarChart extends StatelessWidget {
     this.semanticLabel,
     this.style,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The bars, in order.
@@ -361,6 +367,15 @@ class Fluent2BarChart extends StatelessWidget {
   /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => Fluent2Styled(
     layers: [style, context.fluent2Theme.components.charts],
@@ -370,7 +385,6 @@ class Fluent2BarChart extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
     final color = hue.of(t);
-    final rest = highlight == null ? color : color.withValues(alpha: 0.4);
     final top = bars.fold<double>(0, (a, b) => math.max(a, b.value));
     final scaler = MediaQuery.textScalerOf(context);
     final line = scaler.scale(t.caption1.fontSize!) * t.caption1.height!;
@@ -400,9 +414,12 @@ class Fluent2BarChart extends StatelessWidget {
       return 1;
     }
 
-    Widget column(int i) {
+    // The bar drawn full (the rest at a tint) is the one picked, else the
+    // [highlight]ed one; [ring] the one the keys are on.
+    Widget column(int i, int? full, int? ring) {
       final b = bars[i];
-      final lit = highlight == i;
+      final lit = full == i;
+      final rest = full == null ? color : color.withValues(alpha: 0.4);
       return LayoutBuilder(
         builder: (context, box) {
           // A value too wide for its column (a length in Arabic on a phone)
@@ -427,13 +444,25 @@ class Fluent2BarChart extends StatelessWidget {
               SizedBox(height: t.spacing.xs),
               // A column with Fluent's small corner all round; nought a
               // 2 px stub on the base line, told from a value missing.
-              Container(
-                width: width,
-                height: math.max(h, 2),
-                decoration: BoxDecoration(
-                  color: highlight == null || lit ? color : rest,
-                  borderRadius: BorderRadius.circular(
-                    math.min(t.radiusSmall, math.max(h, 2) / 2),
+              CustomPaint(
+                // Fluent's focus indicator round the bar the keys are on: a
+                // 2 stroke of strokeFocus2 outside a 1 stroke of
+                // strokeFocus1.
+                foregroundPainter: ring == i
+                    ? _FocusRing(
+                        radius: math.min(t.radiusSmall, math.max(h, 2) / 2),
+                        outer: t.colors.strokeFocus2,
+                        inner: t.colors.strokeFocus1,
+                      )
+                    : null,
+                child: Container(
+                  width: width,
+                  height: math.max(h, 2),
+                  decoration: BoxDecoration(
+                    color: full == null || lit ? color : rest,
+                    borderRadius: BorderRadius.circular(
+                      math.min(t.radiusSmall, math.max(h, 2) / 2),
+                    ),
                   ),
                 ),
               ),
@@ -459,39 +488,94 @@ class Fluent2BarChart extends StatelessWidget {
       );
     }
 
-    final row = Row(
+    Widget row(int? full, int? ring) => Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < bars.length; i++)
           Expanded(
             child: pick == null
-                ? column(i)
+                ? column(i, full, ring)
                 : Fluent2Pressable(
                     onPressed: () => pick(i),
                     semanticLabel: bars[i].label,
                     value: _text(context, bars[i]),
                     selected: highlight == i,
-                    child: column(i),
+                    child: column(i, full, ring),
                   ),
           ),
       ],
     );
-    return SizedBox(
-      height: height,
-      child: pick == null
-          ? Semantics(label: spoken, excludeSemantics: true, child: row)
-          : Semantics(
-              container: true,
-              explicitChildNodes: true,
-              label: semanticLabel,
-              child: row,
-            ),
+    final data = [
+      RawChartSeries(
+        label: semanticLabel ?? '',
+        points: [
+          for (final (i, b) in bars.indexed)
+            RawChartPoint(i.toDouble(), b.value),
+        ],
+      ),
+    ];
+    final labels = [for (final b in bars) b.label];
+    String say(double v) {
+      for (final b in bars) {
+        if (b.value == v) return _text(context, b);
+      }
+      return fluent2Figure(context, v);
+    }
+
+    return Fluent2ChartTableFrame(
+      toggle: showTableToggle,
+      table: () => RawChartTable(
+        series: data,
+        xAxis: RawChartXAxis.band,
+        categories: labels,
+        formatY: say,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel ?? '',
+        cellBuilder: fluent2ChartTableCell,
+      ),
+      chart: (showTable) => SizedBox(
+        height: height,
+        child: pick == null
+            // ui_core's chart picks a bar (under a pointer or a finger, the
+            // keys) and says it: the picked bar is drawn full, as a
+            // highlighted one is.
+            ? RawChart(
+                onShowTable: showTable,
+                semanticLabel: semanticLabel ?? '',
+                semanticSummary: spoken,
+                series: data,
+                xAxis: RawChartXAxis.band,
+                categories: labels,
+                formatY: say,
+                padding: EdgeInsets.zero,
+                builder: (context, chart) {
+                  final keys = chart.states.contains(WidgetState.focused);
+                  final at = chart.active?.index ?? (keys ? 0 : null);
+                  return row(at ?? highlight, keys ? at : null);
+                },
+              )
+            : Semantics(
+                container: true,
+                explicitChildNodes: true,
+                label: semanticLabel,
+                child: row(highlight, null),
+              ),
+      ),
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties.add(
       DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
     );
@@ -511,4 +595,45 @@ class Fluent2BarChart extends StatelessWidget {
       ..add(DoubleProperty('height', height, defaultValue: 160))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
+}
+
+/// Fluent's focus indicator round a box: a 1 stroke of [inner] on its edge
+/// and a 2 stroke of [outer] outside that, both following its [radius].
+class _FocusRing extends CustomPainter {
+  const _FocusRing({
+    required this.radius,
+    required this.outer,
+    required this.inner,
+  });
+
+  final double radius;
+  final Color outer;
+  final Color inner;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    canvas
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          box.inflate(0.5),
+          Radius.circular(radius + 0.5),
+        ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = inner,
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(box.inflate(2), Radius.circular(radius + 2)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = outer,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_FocusRing old) =>
+      old.radius != radius || old.outer != outer || old.inner != inner;
 }
