@@ -581,6 +581,7 @@ class LacquerSplitButton extends StatelessWidget {
           colors: c,
           fill: layered.backgroundColor ?? look.fill,
           brass: look.brass && layered.backgroundColor == null ? 1 : 0,
+          flush: true,
           edge: layered.sideColor ?? look.edge,
           side: layered.side,
           stroke: theme.stroke,

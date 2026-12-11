@@ -16,6 +16,7 @@ import 'paint.dart';
 import 'plate.dart';
 import 'states.dart';
 import 'theme.dart';
+import 'ground.dart';
 import 'wide_focus.dart';
 
 /// A section's head: its title in tracked brass capitals with the theme's
@@ -885,7 +886,10 @@ class LacquerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
-    final full = ornament == LacquerCardOrnament.full;
+    // Inside another frame a card steps down to the quiet frame.
+    final full =
+        ornament == LacquerCardOrnament.full &&
+        LacquerGroundScope.of(context) == LacquerGround.page;
     Widget face(Set<WidgetState> states, LacquerStateValues? v) {
       final c = theme.colors;
       final layered = RawStyleOf([style, theme.cardStyle], states);
@@ -923,7 +927,10 @@ class LacquerCard extends StatelessWidget {
           stroke: theme.stroke,
           direction: Directionality.of(context),
         ),
-        child: Padding(padding: room, child: child),
+        child: Padding(
+          padding: room,
+          child: LacquerGroundScope(ground: LacquerGround.framed, child: child),
+        ),
       );
       // The frame is drawn once for its size and kept as a picture; a full
       // card also stands on its own layer, so a scroll or a neighbour's

@@ -1164,10 +1164,10 @@ class LacquerMenuPanel extends StatelessWidget {
             shadows: lacquerShadows(layered, [
               BoxShadow(
                 color: const Color(0xFF000000).withValues(
-                  alpha: c.brightness == Brightness.dark ? 0.55 : 0.16,
+                  alpha: c.brightness == Brightness.dark ? 0.55 : 0.2,
                 ),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+                blurRadius: c.brightness == Brightness.dark ? 18 : 10,
+                offset: Offset(0, c.brightness == Brightness.dark ? 8 : 4),
               ),
             ]),
           ),

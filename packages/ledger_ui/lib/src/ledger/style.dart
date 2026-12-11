@@ -298,7 +298,7 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerActionBar`: its band's or card's paper, rule, corners, lift, space and height, and its summary's text.
   final LedgerStyle? actionBar;
 
-  /// `LedgerCarousel`: its slides' corners and space, its height, its focus ring and its arrows' glyphs.
+  /// `LedgerCarousel`: its slides' corners and space, its height, its focus rule and its arrows' glyphs.
   final LedgerStyle? carousel;
 
   /// `LedgerFileUpload`: its drop zone's dashed rule, text colour, paper, corners, space, height, text and glyph.
