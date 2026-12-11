@@ -25,6 +25,12 @@ class LedgerChartShowTable extends InheritedWidget {
   @override
   bool updateShouldNotify(LedgerChartShowTable oldWidget) =>
       oldWidget.show != show;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(ObjectFlagProperty<VoidCallback>.has('show', show));
+  }
 }
 
 /// A chart and, under it, its data table folded in Ledger's disclosure: the
@@ -56,7 +62,9 @@ class LedgerChartWithTable extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(FlagProperty('toggle', value: toggle, ifTrue: 'toggle'));
+    properties
+      ..add(ObjectFlagProperty<Widget Function()>.has('table', table))
+      ..add(FlagProperty('toggle', value: toggle, ifTrue: 'toggle'));
   }
 }
 
