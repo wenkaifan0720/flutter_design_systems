@@ -22,6 +22,7 @@ import 'localizations.dart';
 import 'press.dart';
 import 'raised.dart';
 import 'theme.dart';
+import 'overhang.dart';
 import 'parts/field_error.dart';
 import 'parts/value_error.dart';
 import 'parts/cap_label.dart';
@@ -890,41 +891,53 @@ class _GroupCheckRow extends StatelessWidget {
     final look = comicStyleOf([style, t.components.checkboxStyle], const {});
     final wrong = comicFieldInError(context);
     final change = onChanged;
-    return ComicPressable(
-      semanticLabel: label,
-      checked: value ?? false,
-      mixed: value == null,
-      error: wrong,
-      button: false,
-      // Mixed goes to checked.
-      onPressed: change == null ? null : () => change(value != true),
-      overlay: look.overlayColor,
-      builder: (context, states) => Padding(
-        padding:
-            look.padding(Directionality.of(context)) ??
-            const EdgeInsets.symmetric(vertical: ComicSpace.close),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ExcludeFocus(
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: ComicRowMark(
-                    child: ComicCheckbox(
-                      semanticLabel: label,
-                      isError: wrong,
-                      style: comicMarkStyle(look.at(states)),
-                      value: value,
-                      tristate: true,
-                      onChanged: change == null ? null : (_) {},
+    // The row's lit plate hugs the box and the words with equal room on
+    // every side and bleeds past the keyline by it, the box on the line.
+    final pad =
+        look.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(ComicSpace.close);
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      child: ComicOverhang(
+        start: ltr ? pad.left : pad.right,
+        end: ltr ? pad.right : pad.left,
+        child: ComicPressable(
+          semanticLabel: label,
+          checked: value ?? false,
+          mixed: value == null,
+          error: wrong,
+          button: false,
+          // Mixed goes to checked.
+          onPressed: change == null ? null : () => change(value != true),
+          overlay: look.overlayColor,
+          builder: (context, states) => Padding(
+            padding: pad,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeFocus(
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: ComicRowMark(
+                        child: ComicCheckbox(
+                          semanticLabel: label,
+                          isError: wrong,
+                          style: comicMarkStyle(look.at(states)),
+                          value: value,
+                          tristate: true,
+                          onChanged: change == null ? null : (_) {},
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(width: ComicSpace.near),
+                Flexible(child: Text(label, style: t.type.title)),
+              ],
             ),
-            const SizedBox(width: ComicSpace.near),
-            Flexible(child: Text(label, style: t.type.title)),
-          ],
+          ),
         ),
       ),
     );

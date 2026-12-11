@@ -18,6 +18,7 @@ import 'component_themes.dart';
 import 'press.dart';
 import 'rows.dart';
 import 'theme.dart';
+import 'overhang.dart';
 import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/content.dart';
@@ -305,32 +306,45 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [header, ?body],
           ),
-          headerBuilder: (context, details) => ComicPressable(
-            look: look,
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            semanticLabel: comicTextOf(widget.title),
-            onPressed: details.toggle,
-            child: Padding(
-              padding:
-                  look.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(vertical: ComicSpace.near),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: comicText(
-                      widget.title,
-                      comicTextStyle(t.type.title, look),
-                    ),
+          headerBuilder: (context, details) {
+            // The lit plate bleeds past the keyline by the row's padding,
+            // the title and the glyph padded back onto it: equal room round
+            // them on every side, the words on the page's line.
+            final pad =
+                look.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(ComicSpace.near);
+            final ltr = Directionality.of(context) == TextDirection.ltr;
+            return ComicOverhang(
+              start: ltr ? pad.left : pad.right,
+              end: ltr ? pad.right : pad.left,
+              child: ComicPressable(
+                look: look,
+                focusNode: widget.focusNode,
+                autofocus: widget.autofocus,
+                semanticLabel: comicTextOf(widget.title),
+                onPressed: details.toggle,
+                child: Padding(
+                  padding: pad,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: comicText(
+                          widget.title,
+                          comicTextStyle(t.type.title, look),
+                        ),
+                      ),
+                      const SizedBox(width: ComicSpace.close),
+                      ComicGlyph(
+                        details.isExpanded
+                            ? RawGlyph.collapse
+                            : RawGlyph.expand,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: ComicSpace.close),
-                  ComicGlyph(
-                    details.isExpanded ? RawGlyph.collapse : RawGlyph.expand,
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
           bodyBuilder: (context, details) => AnimatedBuilder(
             animation: details.animation,
             builder: (context, held) => ClipRect(

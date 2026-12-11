@@ -8,6 +8,12 @@
   them; `selectAllLabel` adds a check over the options, mixed while only some are checked. In error each check prints
   its mark in the over ink and says it is invalid.
 - New `value` and `headingLevel` on `FrostedDisclosure`; an open disclosure is a region named by its title.
+- A disclosure's heading and a checkbox group's row light a plate that stands past the card's keyline by the row's
+  bleed (10), as a list row's does, so the words and the chevron or the check keep their keyline with equal room round
+  them; the lit surface touched them. A row (a part lit from inside its edge: a list tile, a menu row, a nav or
+  settings row, a heading) no longer sinks to 97% under a finger, which pulled its words about 10 in from their keyline:
+  it keeps its size and its face steps further toward the middle than under a pointer (new `pressed` on
+  `FrostedFocusRing` and `FrostedCleared`). Buttons and other faces still sink.
 - `FrostedButtonGroup` is a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to
   the ends. Acts too wide for their row (long words, large text) scroll along the capsule instead of spilling out of
   it.
