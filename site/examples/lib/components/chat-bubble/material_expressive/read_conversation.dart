@@ -45,8 +45,8 @@ class _ReadConversationState extends State<ReadConversation> {
           status: ExpressiveMessageStatus.read,
         ),
         ExpressiveMessageBubble(
-          text: Text("I'll bring the tickets'),
-          semanticText: 'I'll bring the tickets",
+          text: Text("I'll bring the tickets"),
+          semanticText: "I'll bring the tickets",
           side: ExpressiveMessageSide.outgoing,
           position: ExpressiveMessagePosition.last,
           time: DateTime(2026, 11, 12, 18, 5),
