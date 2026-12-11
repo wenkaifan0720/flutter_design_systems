@@ -13,6 +13,7 @@ import 'fonts.dart';
 import 'shared/sprites.dart';
 import 'shared/volume.dart';
 import 'surface.dart';
+import 'shared/focus_glow.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -30,7 +31,7 @@ export 'package:ui_core/ui_core.dart'
 /// ("Mon, 9 AM: 4"); a tap holds a cell, a finger scrubs a row, and the
 /// picked pillow rises. The keyboard (one tab stop) moves a cell at a time
 /// past empty ones, Home and End to the row's ends (with Control, the
-/// grid's), Escape lets go; its focus is Clay's focus rim round the grid.
+/// grid's), Escape lets go; its focus is the pillow the keys are on rising, its rim catching the focus glow.
 /// A screen reader hears [semanticLabel] and the data in a sentence, or
 /// the picked cell; "Show data table" calls [onShowTable]. Colour is never
 /// the only channel: the readout and the table say each value.
@@ -324,10 +325,19 @@ class _HeatPainter extends CustomPainter {
     // Each cell a pillow 3 in from its neighbours, its corners a quarter of
     // its side; the picked one risen a step.
     const gap = 3.0;
+    // The pillow the keys are on: the pick, or before their first arrow the
+    // first. Clay's keyboard focus is that pillow rising, its rim catching
+    // the focus glow; nothing is drawn round the grid.
+    final focused = d.states.contains(WidgetState.focused);
+    final keys =
+        d.active ??
+        (focused && d.rows > 0 && d.columns > 0
+            ? const RawHeatmapCell(0, 0)
+            : null);
     for (var r = 0; r < d.rows; r++) {
       for (var col = 0; col < d.columns; col++) {
         final cell = RawHeatmapCell(r, col);
-        if (cell == d.active) continue;
+        if (cell == keys && d.valueAt(cell) != null) continue;
         final rect = d.cellRect(cell).deflate(gap / 2);
         if (rect.isEmpty) continue;
         final shape = Path();
@@ -353,13 +363,24 @@ class _HeatPainter extends CustomPainter {
         }
       }
     }
-    if (d.active case final a?) {
+    if (keys case final a?) {
       final v = d.valueAt(a);
       if (v != null) {
         // The picked pillow rises: a step larger, its shadow deeper.
         final rect = d.cellRect(a).inflate(1);
         final shape = Path();
         clayAddShape(shape, rect, rect.shortestSide / 4);
+        if (focused) {
+          clayPaintFocusGlow(
+            canvas,
+            rect,
+            rect.shortestSide / 4,
+            null,
+            c.focus,
+            1,
+            inside: false,
+          );
+        }
         clayPaintVolume(
           canvas,
           shape,
@@ -410,17 +431,6 @@ class _HeatPainter extends CustomPainter {
     }
     for (final words in names) {
       words.dispose();
-    }
-    if (d.states.contains(WidgetState.focused)) {
-      clayDrawShape(
-        canvas,
-        d.grid.inflate(3),
-        corner,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = c.focus,
-      );
     }
   }
 

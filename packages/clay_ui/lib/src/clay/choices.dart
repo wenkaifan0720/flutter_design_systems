@@ -26,7 +26,7 @@ import 'shared/mound.dart';
 
 /// A Clay checkbox: a small square well pressed into the background; checked, it
 /// puffs up into a coral volume with a dark check drawn across it. Mixed
-/// shows a dash. [isError] borders it in the danger colour.
+/// shows a dash. [isError] tints its clay toward the danger colour.
 ///
 /// ```dart
 /// ClayCheckbox(value: true, onChanged: (value) {}, semanticLabel: 'Done')
@@ -54,7 +54,7 @@ class ClayCheckbox extends StatelessWidget {
   /// Whether a press steps through mixed as well.
   final bool tristate;
 
-  /// Whether its value is wrong: a danger border.
+  /// Whether its value is wrong: its clay takes the danger colour.
   final bool isError;
 
   /// What a screen reader calls it, when no words beside it say.
@@ -134,7 +134,7 @@ class ClayCheckbox extends StatelessWidget {
 ///
 /// Each box is its own Tab stop and Space checks it. The label names the
 /// group to a screen reader and the error (else the help) is its hint; in
-/// error each box takes the danger rim and says it is invalid. A null
+/// error each box takes the danger tint and says it is invalid. A null
 /// [onChanged] disables them.
 ///
 /// Reads [style] as [ClayCheckbox] does, over [ClayThemeData.checkboxStyle].
@@ -418,7 +418,7 @@ class ClayCheckMark extends StatelessWidget {
             color: disabled ? c.trackOff : c.track,
             radius: radius,
           );
-    face = clayErrorRims(
+    face = clayErrorFace(
       face.copyWith(
         press: states.contains(WidgetState.pressed) ? 1 : 0,
         lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
@@ -427,6 +427,7 @@ class ClayCheckMark extends StatelessWidget {
       c,
       error: isError,
       focused: states.contains(WidgetState.focused),
+      tint: 0.5,
     );
     face = clayStyledDecoration(
       face,
@@ -765,11 +766,12 @@ class ClayRadioMark extends StatelessWidget {
       RawCorner.full,
       own: side / 2,
     );
-    final rimmed = clayErrorRims(
+    final rimmed = clayErrorFace(
       well.copyWith(shadeOpacity: disabled ? 0.1 : null),
       c,
       error: states.contains(WidgetState.error),
       focused: states.contains(WidgetState.focused),
+      tint: 0.5,
     );
     // The ball fills the well but for its padding, when the style gives one.
     final most = pad == null
@@ -1507,130 +1509,81 @@ class _Segment<T> extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: ClaySpacing.tight),
         child: ClayPressDepth(
           pressed: states.contains(WidgetState.pressed),
-          builder: (depth) => CustomPaint(
-            foregroundPainter: focused
-                ? _SegmentRim(
-                    c.focus,
-                    thumb.radius,
-                    theme.shapeScheme.corners.style,
-                    thumb.shape,
-                  )
-                : null,
-            // The chosen segment's words ride its thumb; another's clay
-            // comes up in the groove under the pointer and sinks under a
-            // press, its words with it.
-            child: AnimatedClaySurface(
-              decoration: clayMound(
-                c,
-                chosen || disabled ? const {} : states,
-                // Between the groove's clay and the thumb's: the white thumb
-                // stays the choice.
-                color: Color.lerp(groove.color, c.risen, 0.5),
-                ground: groove.color,
-                edge: theme.edge,
-                radius: thumb.radius,
-                shape: thumb.shape,
-              ),
-              child: Transform.translate(
-                offset: Offset(0, chosen ? depth : 0),
-                child: Center(
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(
-                          horizontal: ClaySpacing.small,
-                        ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (segment.icon != null &&
-                            _glyphsBesideWords(context)) ...[
-                          IconTheme.merge(
-                            data: IconThemeData(
-                              size: layered.iconSize ?? 18,
-                              color: words,
-                            ),
-                            child: segment.icon!,
-                          ),
-                          const SizedBox(width: ClaySpacing.small),
-                        ],
-                        Flexible(
-                          child: claySlot(
-                            segment.label,
-                            theme.textTheme.label
-                                .copyWith(
-                                  color: words,
-                                  fontWeight: weight,
-                                  fontVariations: clayWeight(weight),
-                                )
-                                .merge(layered.textStyle),
-                            (w, s) => RawCapCenter(
-                              capHeightFactor: ClayTheme.of(context)
-                                  .capHeightFactor,
-                              child: Text(
-                                w,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: s,
+          builder:
+              (
+                depth,
+              ) => // The chosen segment's words ride its thumb; another's clay
+                  // comes up in the groove under the pointer and sinks under a
+                  // press, its words with it.
+                  AnimatedClaySurface(
+                    decoration: clayMound(
+                      c,
+                      chosen || disabled ? const {} : states,
+                      // Between the groove's clay and the thumb's: the white thumb
+                      // stays the choice.
+                      color: Color.lerp(groove.color, c.risen, 0.5),
+                      ground: groove.color,
+                      edge: theme.edge,
+                      radius: thumb.radius,
+                      shape: thumb.shape,
+                    ).copyWith(focus: focused ? 1 : 0, focusColor: c.focus),
+                    child: Transform.translate(
+                      offset: Offset(0, chosen ? depth : 0),
+                      child: Center(
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: ClaySpacing.small,
                               ),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (segment.icon != null &&
+                                  _glyphsBesideWords(context)) ...[
+                                IconTheme.merge(
+                                  data: IconThemeData(
+                                    size: layered.iconSize ?? 18,
+                                    color: words,
+                                  ),
+                                  child: segment.icon!,
+                                ),
+                                const SizedBox(width: ClaySpacing.small),
+                              ],
+                              Flexible(
+                                child: claySlot(
+                                  segment.label,
+                                  theme.textTheme.label
+                                      .copyWith(
+                                        color: words,
+                                        fontWeight: weight,
+                                        fontVariations: clayWeight(weight),
+                                      )
+                                      .merge(layered.textStyle),
+                                  (w, s) => RawCapCenter(
+                                    capHeightFactor: ClayTheme.of(context)
+                                        .capHeightFactor,
+                                    child: Text(
+                                      w,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: s,
+                                    ),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );
   }
-}
-
-// A focused segment's 2 px rim, inside its slot, concentric with the thumb.
-class _SegmentRim extends CustomPainter {
-  _SegmentRim(this.color, this.radius, this.corners, this.shape);
-
-  final Color color;
-  final double radius;
-  final RawCornerStyle corners;
-  final OutlinedBorder? shape;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(1);
-    final r = math.max(0.0, radius - 1);
-    final rim = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = color;
-    final own = shape;
-    if (own != null) {
-      final cut = RawCornerBorder.maybeFrom(own)
-          ?.inset(const EdgeInsets.all(1));
-      canvas.drawPath((cut ?? own).getOuterPath(rect.inflate(1)), rim);
-      return;
-    }
-    if (clayStyleOutline(corners, r, rect.size) case final outline?) {
-      canvas.drawPath(outline.getOuterPath(rect), rim);
-      return;
-    }
-    canvas.drawRSuperellipse(
-      RSuperellipse.fromRectAndRadius(rect, Radius.circular(r)),
-      rim,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SegmentRim old) =>
-      old.color != color ||
-      old.radius != radius ||
-      old.corners != corners ||
-      old.shape != shape;
 }
 
 /// A Clay chip: a small pill of white clay; on, it warms toward the accent

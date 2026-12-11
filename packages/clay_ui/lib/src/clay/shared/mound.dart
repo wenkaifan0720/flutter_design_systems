@@ -6,8 +6,8 @@ import '../surface.dart';
 import '../theme.dart';
 
 /// The face of a flat part (a row, a tab, a place, a day, a key of a slab)
-/// in [states]: bare at rest; under the pointer its clay comes up as a low
-/// mound, as a raised part lifts; a press sinks it into a soft well, as
+/// in [states]: bare at rest; under the pointer or the keys its clay comes
+/// up as a low mound, as a raised part lifts; a press sinks it into a soft well, as
 /// every pressed part. The mound is [color], or clay half way to a well's:
 /// white clay alone is lost on a white slab. A part lying in a groove gives
 /// the groove's clay as [ground]: by day its well is a shade deeper than
@@ -53,7 +53,8 @@ ClaySurfaceDecoration clayMound(
     color: color ?? Color.lerp(c.risen, c.well, 0.5),
     radius: radius,
   ).copyWith(shape: shape);
-  if (!states.contains(WidgetState.hovered)) {
+  if (!states.contains(WidgetState.hovered) &&
+      !states.contains(WidgetState.focused)) {
     // Level with the ground and unseen, so the mound grows out of it.
     return up.copyWith(
       color: up.color.withValues(alpha: 0),

@@ -10,6 +10,7 @@ import 'fonts.dart';
 import 'shared/corners.dart';
 import 'popovers.dart' show ClayTooltip;
 import 'surface.dart';
+import 'shared/mound.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
@@ -115,7 +116,7 @@ class ClayButton extends StatelessWidget {
   /// A [ClayStyle] from single values, as Material's
   /// `ElevatedButton.styleFrom`, for [style] or a part theme: the [fill] and
   /// [foreground] hold in every state, as Clay answers a press, a hover and
-  /// focus with its relief and border rather than a tint; disabled, the key lies
+  /// focus with its relief and glow rather than a tint; disabled, the key lies
   /// flat in its fill and its text fades, unless [disabledForeground] says
   /// otherwise. [depth] scales how far the key stands from the background (0
   /// flat), [shadows] cast in place of the clay's own, and the rest are
@@ -369,9 +370,8 @@ class ClayButtonSurface extends StatelessWidget {
         ),
         child: ClayPressDepth(
           pressed: states.contains(WidgetState.pressed),
-          builder: (depth) => _FocusUnderline(
-            focused: states.contains(WidgetState.focused),
-            color: c.focus,
+          builder: (depth) => _Puff(
+            states: states,
             child: Transform.translate(
               offset: Offset(0, depth),
               child: Padding(
@@ -510,53 +510,47 @@ class _ClayPressDepthState extends State<ClayPressDepth>
   );
 }
 
-/// Keyboard focus on words alone: a 2 px rule of the focus colour under
-/// them, animated in. Words have no clay of their own to take a border.
-class _FocusUnderline extends StatelessWidget {
-  const _FocusUnderline({
-    required this.focused,
-    required this.color,
-    required this.child,
-  });
+/// Words with no clay of their own: under the pointer or the keys a low
+/// mound of clay comes up beneath them, a little wider than they are, as a
+/// row's does; focused, its rim catches the focus glow. Nothing drawn round
+/// the words.
+class _Puff extends StatelessWidget {
+  const _Puff({required this.states, required this.child});
 
-  final bool focused;
-  final Color color;
+  final Set<WidgetState> states;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: focused ? 1 : 0),
-    duration: rawReduceMotionOf(context)
-        ? const Duration(milliseconds: 90)
-        : const Duration(milliseconds: 140),
-    builder: (context, t, child) => CustomPaint(
-      foregroundPainter: _Underline(color.withValues(alpha: color.a * t)),
-      child: child,
-    ),
-    child: child,
-  );
-}
-
-class _Underline extends CustomPainter {
-  _Underline(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (color.a == 0) return;
-    final y = size.height / 2 + 13;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(0, y, size.width, y + 2),
-        const Radius.circular(1),
-      ),
-      Paint()..color = color,
+  Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final focused = states.contains(WidgetState.focused);
+    final up = !states.contains(WidgetState.disabled);
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        PositionedDirectional(
+          start: -ClaySpacing.small,
+          end: -ClaySpacing.small,
+          top: ClaySpacing.tight,
+          bottom: ClaySpacing.tight,
+          child: AnimatedClaySurface(
+            decoration: clayMound(
+              c,
+              {
+                if (up && focused) WidgetState.focused,
+                if (up && states.contains(WidgetState.hovered))
+                  WidgetState.hovered,
+              },
+              radius: theme.shapeScheme.corners.medium,
+            ).copyWith(focus: up && focused ? 1 : 0, focusColor: c.focus),
+          ),
+        ),
+        child,
+      ],
     );
   }
-
-  @override
-  bool shouldRepaint(_Underline old) => old.color != color;
 }
 
 enum _IconKind { clay, filled, plain }

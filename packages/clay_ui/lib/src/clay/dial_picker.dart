@@ -21,7 +21,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 /// Press anywhere on the dial, or drag round it, to point it at a value; it
 /// snaps to [step]. With the dial focused the arrow keys move a step, Page
 /// Up and Page Down [pageStep], Home and End to the ends, and the ball takes
-/// its focus rim. A screen reader hears a slider named [semanticLabel] (else
+/// its focus glow. A screen reader hears a slider named [semanticLabel] (else
 /// [label]) with the value as [format] writes it ("21.5 °C"). Right to left
 /// the arc rises from the right. Inside a field in error the coil and the
 /// figures take the danger colour.

@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'shared/focus_glow.dart';
 import 'shared/sprites.dart';
 import 'theme.dart';
 
@@ -42,6 +43,10 @@ class ClaySurfaceDecoration with Diagnosticable {
     this.lift = 0,
     this.focus = 0,
     this.focusColor = const Color(0x00000000),
+    @Deprecated(
+      'Focus is a soft glow round the part now, not a border inside its edge. '
+      'This has no effect.',
+    )
     this.focusInset = 1,
     this.lightOpacity = 0.8,
     this.shadeOpacity = 0.3,
@@ -64,8 +69,7 @@ class ClaySurfaceDecoration with Diagnosticable {
       shade: colors.shadeOf(fill),
       light: colors.light,
       radius: radius,
-      focusColor: _rimFor(colors, fill),
-      focusInset: _rimInset(colors, fill),
+      focusColor: colors.focus,
       lightOpacity: night ? 0.16 : 0.85,
       shadeOpacity: night ? 0.55 : (fill == colors.clay ? 0.20 : 0.32),
       shadowOpacity: night ? 0.62 : (fill == colors.clay ? 0.26 : 0.34),
@@ -139,16 +143,21 @@ class ClaySurfaceDecoration with Diagnosticable {
   /// How far it has risen toward the pointer, 0 to 1.
   final double lift;
 
-  /// How far keyboard focus has come on, 0 to 1: the part rises a little and
-  /// its border takes [focusColor].
+  /// How far keyboard focus has come on, 0 to 1. A raised part swells: it
+  /// rises a little, its shadow deepens toward [focusColor] and its rim
+  /// catches a soft glow of it. A well glows from inside its recess. Clay
+  /// draws no line round a focused part.
   final double focus;
 
-  /// The border a focused part takes.
+  /// The glow a focused part catches: round a raised part it lies on the
+  /// ground beside it; in a well it rises from inside the recess.
   final Color focusColor;
 
-  /// How far inside its edge the border runs, in logical pixels: 1, or 3 where
-  /// the border is the fill's own text colour, so a band of the fill stands round it
-  /// and it reads on any background.
+  /// No longer used: focus is a glow, with nothing drawn inside the edge.
+  @Deprecated(
+    'Focus is a soft glow round the part now, not a border inside its edge. '
+    'This has no effect.',
+  )
   final double focusInset;
 
   /// How strong its inner light is, 0 to 1.
@@ -200,6 +209,10 @@ class ClaySurfaceDecoration with Diagnosticable {
     double? lift,
     double? focus,
     Color? focusColor,
+    @Deprecated(
+      'Focus is a soft glow round the part now, not a border inside its edge. '
+      'This has no effect.',
+    )
     double? focusInset,
     double? lightOpacity,
     double? shadeOpacity,
@@ -228,12 +241,8 @@ class ClaySurfaceDecoration with Diagnosticable {
 
   /// This surface moulded in [color] instead, its shade following ([colors]
   /// derive it).
-  ClaySurfaceDecoration tinted(ClayColors colors, Color color) => copyWith(
-    color: color,
-    shade: colors.shadeOf(color),
-    focusColor: _rimFor(colors, color),
-    focusInset: _rimInset(colors, color),
-  );
+  ClaySurfaceDecoration tinted(ClayColors colors, Color color) =>
+      copyWith(color: color, shade: colors.shadeOf(color));
 
   /// Between [a] and [b].
   static ClaySurfaceDecoration lerp(
@@ -400,28 +409,6 @@ Color clayChosenFill(ClayColors colors) => colors.brightness == Brightness.dark
         0.05,
       )!
     : Color.lerp(colors.clay, colors.accent, 0.24)!;
-
-/// Whether [fill] is one of the palette's strong colours (the accent, the
-/// danger, the success, the inverse), or in dark mode the pale ball a slider and
-/// a switch roll, on which the focus colour, itself strong and in dark mode as
-/// pale, would sink: a part of such a fill takes its text colour as its border.
-bool _strongFill(ClayColors colors, Color fill) =>
-    fill == colors.accent ||
-    fill == colors.danger ||
-    fill == colors.success ||
-    fill == colors.inverse ||
-    (colors.brightness == Brightness.dark && fill == colors.knob);
-
-/// The border a focused part of [fill] takes: the look's focus colour, or on a
-/// strong fill the fill's own text colour.
-Color _rimFor(ClayColors colors, Color fill) =>
-    _strongFill(colors, fill) ? colors.onColor(fill) : colors.focus;
-
-/// How far inside the edge of a part of [fill] its border runs: 3 px where the
-/// border is the fill's text colour (beside a dark night background a dark border at the edge
-/// would read as the edge itself), else 1.
-double _rimInset(ClayColors colors, Color fill) =>
-    _strongFill(colors, fill) ? 3 : 1;
 
 /// A volume of clay drawn as [decoration], holding [child] on its surface. Its shadow
 /// and light are painted from cached masks, so a scroll or a press never
@@ -791,9 +778,20 @@ class _ClayPainter extends CustomPainter {
     } else if (f.elevation > 0 && f.shadowOpacity > 0 && sunk < 1) {
       // The shadow between its two nearest levels, cross-faded: a press
       // tightens it smoothly from two cached masks.
+      // Focus swells the part: its shadow goes deeper than a hover's.
       final e =
-          (f.elevation + 0.2 * (f.lift + f.focus) * (1 - sunk) - 1.0 * sunk)
+          (f.elevation +
+                  (0.2 * f.lift + 0.45 * f.focus) * (1 - sunk) -
+                  1.0 * sunk)
               .clamp(0.0, 2.0);
+      // ... and takes the glow's hue.
+      final cast = f.focus > 0.001 && f.focusColor.a > 0
+          ? Color.lerp(
+              shadow,
+              f.focusColor.withValues(alpha: shadow.a),
+              0.4 * f.focus,
+            )!
+          : shadow;
       final low = math.min(e.floor(), 1);
       final t = e - low;
       for (final (level, weight) in [(low, 1 - t), (low + 1, t)]) {
@@ -810,9 +808,9 @@ class _ClayPainter extends CustomPainter {
           radius: radius,
           blur: blur,
           offset: down,
-          color: shadow.withValues(
+          color: cast.withValues(
             alpha:
-                shadow.a *
+                cast.a *
                 f.shadowOpacity *
                 relief.shadow *
                 strength *
@@ -825,6 +823,22 @@ class _ClayPainter extends CustomPainter {
         );
       }
     }
+    final raised = f.elevation >= 0;
+    final glow = f.focus > 0.001 && f.focusColor.a > 0 ? f.focus : 0.0;
+    if (raised && glow > 0) {
+      // A focused part's rim catches a soft glow, lying on the ground
+      // round it; none of it under the face.
+      clayPaintFocusGlow(
+        canvas,
+        rect,
+        radius,
+        outline,
+        f.focusColor,
+        glow,
+        inside: false,
+        textDirection: textDirection,
+      );
+    }
     if (outline == null) {
       clayDrawShape(canvas, rect, radius, Paint()..color = f.color);
     } else {
@@ -835,9 +849,12 @@ class _ClayPainter extends CustomPainter {
           ..isAntiAlias = true,
       );
     }
+    // A well pressed deeper than -1 (a field in error) takes a broader
+    // shade and light.
     final inner =
-        (math.min(size.width, size.height) * 0.09).clamp(2.0, 8.0) * depth;
-    final raised = f.elevation >= 0;
+        (math.min(size.width, size.height) * 0.09).clamp(2.0, 8.0) *
+        depth *
+        (raised ? 1.0 : (-f.elevation).clamp(1.0, 2.0));
     // A raised part's light and shade go as it sinks; the dent's come up
     // below. A matte face's light spreads wide and dim.
     final lightAlpha =
@@ -992,6 +1009,19 @@ class _ClayPainter extends CustomPainter {
           ),
       );
     }
+    if (!raised && glow > 0) {
+      // A focused well glows from inside its recess.
+      clayPaintFocusGlow(
+        canvas,
+        rect,
+        radius,
+        outline,
+        f.focusColor,
+        glow,
+        inside: true,
+        textDirection: textDirection,
+      );
+    }
     canvas.restore();
     final line = f.side ?? edge;
     if (line.style != BorderStyle.none && line.width > 0) {
@@ -1014,29 +1044,6 @@ class _ClayPainter extends CustomPainter {
             .paint(canvas, rect, textDirection: textDirection);
       }
     }
-    if (f.focus > 0.001 && f.focusColor.a > 0) {
-      // The focused part's rim: a band of the focus colour 2 px wide just
-      // inside its edge, concentric with it.
-      final rim = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = f.focusColor.withValues(alpha: f.focusColor.a * f.focus);
-      if (outline == null) {
-        clayDrawShape(
-          canvas,
-          rect.deflate(f.focusInset),
-          math.max(0, radius - f.focusInset),
-          rim,
-        );
-      } else {
-        canvas.drawPath(
-          outline
-              .copyWith(side: BorderSide(width: f.focusInset))
-              .getInnerPath(rect, textDirection: textDirection),
-          rim,
-        );
-      }
-    }
   }
 
   @override
@@ -1057,7 +1064,7 @@ class _ClayPainter extends CustomPainter {
 }
 
 /// A [ClaySurface] that moves to each new [decoration] on Clay's press spring: a
-/// press squashes it in, a release lets it back, focus brings its border up,
+/// press squashes it in, a release lets it back, focus swells it and lights its rim,
 /// a new colour flows in. Under Reduce Motion it changes in a short fade.
 ///
 /// ```dart

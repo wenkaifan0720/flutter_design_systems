@@ -13,6 +13,7 @@ import 'fonts.dart';
 import 'shared/sprites.dart';
 import 'shared/volume.dart';
 import 'surface.dart';
+import 'shared/focus_glow.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -384,11 +385,16 @@ class _ScatterPainter extends CustomPainter {
       }
       words.dispose();
     }
+    // The ball the keys are on: the pick, or before their first arrow the
+    // first ball. Clay's keyboard focus is that ball rising, its rim
+    // catching the focus glow; nothing is drawn round the plot.
+    final focused = d.states.contains(WidgetState.focused);
+    final keys = d.active ?? (focused ? _firstBall(d) : null);
     for (final (i, s) in d.series.indexed) {
       for (final (j, p) in s.points.indexed) {
         if (p.y == null) continue;
         final ref = RawChartPointRef(i, j);
-        if (ref == d.active) continue;
+        if (ref == keys) continue;
         clayPaintVolume(
           canvas,
           _mark(d.positionOf(ref), 5, i),
@@ -399,11 +405,23 @@ class _ScatterPainter extends CustomPainter {
         );
       }
     }
-    if (d.active case final a?) {
+    if (keys case final a?) {
       // The picked ball rises: larger, its shadow deeper.
+      final at = d.positionOf(a);
+      if (focused) {
+        clayPaintFocusGlow(
+          canvas,
+          Rect.fromCircle(center: at, radius: 8),
+          8,
+          null,
+          c.focus,
+          1,
+          inside: false,
+        );
+      }
       clayPaintVolume(
         canvas,
-        _mark(d.positionOf(a), 8, a.series),
+        _mark(at, 8, a.series),
         colors: c,
         color: palette[a.series],
         side: 16,
@@ -411,17 +429,16 @@ class _ScatterPainter extends CustomPainter {
         depth: 1.6,
       );
     }
-    if (d.states.contains(WidgetState.focused)) {
-      clayDrawShape(
-        canvas,
-        (Offset.zero & size).deflate(1),
-        math.max(0, corner - 1),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = c.focus,
-      );
+  }
+
+  // The first ball drawn, where the keys start.
+  static RawChartPointRef? _firstBall(RawChartDetails d) {
+    for (final (i, s) in d.series.indexed) {
+      for (final (j, p) in s.points.indexed) {
+        if (p.y != null) return RawChartPointRef(i, j);
+      }
     }
+    return null;
   }
 
   @override

@@ -107,7 +107,7 @@ class _Groove extends StatelessWidget {
 }
 
 /// A slider's ball: [ClayColors.knob] raised over the groove, pressed while
-/// held, rimmed under focus.
+/// held, glowing under focus.
 ClaySurfaceDecoration _ballFace(
   ClayColors c,
   Set<WidgetState> states, {
@@ -860,7 +860,7 @@ class ClayFileDrop extends StatelessWidget {
   final String? hintText;
 
   /// What is wrong, under the tray, as a text field shows it: the tray
-  /// takes the danger rim and its key says it is invalid. Empty, the rim
+  /// takes the danger tint and its key says it is invalid. Empty, the tint
   /// alone (the words stand elsewhere). A [ClayFormField] round it does the
   /// same with its own error.
   final String? errorText;
@@ -909,7 +909,7 @@ class ClayFileDrop extends StatelessWidget {
           control: Builder(
             builder: (context) => layered.constrain(
               ClaySurface(
-                decoration: clayErrorRims(
+                decoration: clayErrorFace(
                   clayStyledDecoration(
                     ClaySurfaceDecoration.well(
                       c,

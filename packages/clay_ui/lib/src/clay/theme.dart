@@ -469,7 +469,7 @@ class ClayColors with Diagnosticable {
   /// A done or healthy state's words and glyphs.
   final Color success;
 
-  /// The border a focused part takes, seen against the clay and the wells it
+  /// The glow a focused part takes, seen against the clay and the wells it
   /// sits in.
   final Color focus;
 
@@ -1451,7 +1451,7 @@ class ClayThemeData with Diagnosticable {
   /// [typeface] when given (Clay's Rubik else). The accent is drawn as
   /// given: the colour of the one key and of what is on or chosen, its text
   /// Clay's text colour or its light, whichever stands further from it. Its text colour
-  /// and the focus border are the accent's own hue at the tone of Clay's own
+  /// and the focus glow are the accent's own hue at the tone of Clay's own
   /// accent text colour, so its text sits on the background as Clay's coral words do. A
   /// surface of the brand's own gives its `capHeight` so labels stay centred
   /// on their pills.

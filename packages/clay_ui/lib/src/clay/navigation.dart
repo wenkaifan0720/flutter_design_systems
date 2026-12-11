@@ -1566,48 +1566,46 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     return RawTapTargetPadding(
       child: SizedBox(
         height: height,
-        child: CustomPaint(
-          foregroundPainter: focused ? _Rim(c.focus, radius) : null,
-          // The chosen tab stands on the thumb; another's clay comes up
-          // under the pointer and sinks under a press.
-          child: AnimatedClaySurface(
-            decoration: clayMound(
-              c,
-              chosen ? const {} : details.states,
-              ground: c.well,
-              edge: theme.edge,
-              radius: radius,
-            ),
-            child: Center(
-              child: Padding(
-                padding:
-                    layered.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: claySlot(
-                    tab.data! as Widget,
-                    theme.textTheme.label
-                        .copyWith(
-                          color:
-                              layered.foregroundColor ??
-                              (chosen ? c.text : c.textSecondary),
-                          fontWeight: weight,
-                          fontVariations: clayWeight(weight),
-                        )
-                        .merge(layered.textStyle),
-                    (w, s) => RawCapCenter(
-                      capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                      child: Text(
-                        w,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: s,
-                      ),
+        // The chosen tab stands on the thumb; another's clay comes up
+        // under the pointer or the keys and sinks under a press. Focused,
+        // its rim (the thumb's, when chosen) catches the focus glow.
+        child: AnimatedClaySurface(
+          decoration: clayMound(
+            c,
+            chosen ? const {} : details.states,
+            ground: c.well,
+            edge: theme.edge,
+            radius: radius,
+          ).copyWith(focus: focused ? 1 : 0, focusColor: c.focus),
+          child: Center(
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: claySlot(
+                  tab.data! as Widget,
+                  theme.textTheme.label
+                      .copyWith(
+                        color:
+                            layered.foregroundColor ??
+                            (chosen ? c.text : c.textSecondary),
+                        fontWeight: weight,
+                        fontVariations: clayWeight(weight),
+                      )
+                      .merge(layered.textStyle),
+                  (w, s) => RawCapCenter(
+                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                    child: Text(
+                      w,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: s,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -1616,28 +1614,4 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
       ),
     );
   }
-}
-
-class _Rim extends CustomPainter {
-  _Rim(this.color, this.radius);
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        (Offset.zero & size).deflate(1),
-        Radius.circular(math.max(0, radius - 1)),
-      ),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Rim old) => old.color != color || old.radius != radius;
 }

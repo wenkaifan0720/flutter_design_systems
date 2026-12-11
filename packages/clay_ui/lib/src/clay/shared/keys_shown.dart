@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Whether a key, not a pointer's press, came last: whether an option a
-/// combobox or a tag input has highlighted draws the keys' ring.
+/// combobox or a tag input has highlighted shows the keys' highlight.
 ///
 /// ui_core's pressable decides it so for Clay's keys, boxes and switches,
 /// and a select's list shows it so; a list a press opened marks its chosen

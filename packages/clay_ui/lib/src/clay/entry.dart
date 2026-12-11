@@ -840,7 +840,7 @@ class ClayOtpField extends StatelessWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether the code was wrong: every cup rimmed in the danger colour.
+  /// Whether the code was wrong: every cup tinted toward the danger colour.
   final bool isError;
 
   /// Whether the characters are hidden.
@@ -1021,7 +1021,7 @@ class ClayNumberField extends StatelessWidget {
   final String? semanticLabel;
 
   /// What is wrong, under it, as a text field shows it: its well takes the
-  /// danger rim and it says it is invalid. Empty, the rim alone (the words
+  /// danger tint and it says it is invalid. Empty, the tint alone (the words
   /// stand elsewhere). A [ClayFormField] round it does the same with its own
   /// error.
   final String? errorText;

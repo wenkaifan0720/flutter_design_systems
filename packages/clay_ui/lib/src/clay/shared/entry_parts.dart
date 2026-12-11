@@ -18,7 +18,7 @@ import 'pointed_well.dart';
 import '../text_selection.dart';
 
 /// The well a field is typed in, for its [states] (focused, disabled,
-/// error): the text field's own, coloured by [fill] and rimmed by [edge]
+/// error): the text field's own, coloured by [fill] and glowing in [edge] under focus
 /// when a style gives them.
 ClaySurfaceDecoration clayEntryDecoration(
   ClayThemeData theme,
@@ -36,7 +36,7 @@ ClaySurfaceDecoration clayEntryDecoration(
     color: fill,
     radius: radius ?? theme.shapeScheme.corners.medium,
   );
-  return clayErrorRims(
+  return clayErrorFace(
     // Off, the well fills nearly level with the ground.
     face.copyWith(shadeOpacity: enabled ? null : face.shadeOpacity * 0.4),
     c,
