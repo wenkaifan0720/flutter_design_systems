@@ -14,7 +14,9 @@ import 'package:ui_core/ui_core.dart'
         RawChartXAxis,
         RawPieChart,
         RawPieChartDetails,
-        RawPieSlice;
+        RawPieSlice,
+        RawChartTable,
+        RawChartTableCellDetails;
 
 import '../internal/tokens/linear_progress_indicator_tokens.g.dart';
 import '../motion.dart';
@@ -26,6 +28,9 @@ import '../strings.dart';
 import '../theme.dart';
 import '../internal/tokens/shape_tokens.g.dart';
 import '../parts/focus_ring.dart';
+import '../internal/tokens/keys.g.dart';
+import '../internal/tokens/list_tokens.g.dart';
+import 'lists.dart' show ExpressiveDisclosure;
 import '../parts/style_layers.dart';
 import '../internal/card_taps.dart';
 import '../states.dart' show ExpressiveFocusRing;
@@ -454,6 +459,8 @@ class ExpressiveChart extends StatelessWidget {
     this.loading = false,
     this.tooltip = false,
     this.interaction,
+    this.showTableToggle = false,
+    this.labelHeader,
     super.key,
   }) : kind = ExpressiveChartType.bar,
        centerLabel = null,
@@ -488,6 +495,8 @@ class ExpressiveChart extends StatelessWidget {
     this.loading = false,
     this.tooltip = false,
     this.interaction,
+    this.showTableToggle = false,
+    this.labelHeader,
     super.key,
   }) : kind = ExpressiveChartType.line,
        first = null,
@@ -510,6 +519,8 @@ class ExpressiveChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.interaction,
+    this.showTableToggle = false,
+    this.labelHeader,
     super.key,
   }) : kind = ExpressiveChartType.paired,
        points = const <ExpressiveChartPoint>[],
@@ -531,6 +542,8 @@ class ExpressiveChart extends StatelessWidget {
     this.style,
     this.loading = false,
     this.interaction,
+    this.showTableToggle = false,
+    this.labelHeader,
     super.key,
   }) : kind = ExpressiveChartType.donut,
        highlight = null,
@@ -560,6 +573,14 @@ class ExpressiveChart extends StatelessWidget {
   /// elsewhere both pick ([RawChartInteraction.tapAndDrag]). A hover, the
   /// keys and a screen reader pick in every case.
   final RawChartInteraction? interaction;
+
+  /// Whether a disclosure under the chart opens its values as a table for
+  /// anyone; without it a screen reader's "Show data table" still opens it.
+  final bool showTableToggle;
+
+  /// The heading of the table's first column, the one that names each
+  /// value (`Month`); blank when null.
+  final String? labelHeader;
 
   /// A donut's figure in its hole (`1,240`); none when null.
   final String? centerValue;
@@ -659,8 +680,72 @@ class ExpressiveChart extends StatelessWidget {
   Widget build(BuildContext context) {
     if (loading) return _buildLoading(context);
     if (_empty) return _buildEmpty(context);
-    if (kind == ExpressiveChartType.donut) return _buildDonut(context);
-    return _plain ? _buildPlain(context) : _buildScaled(context);
+    // A sparkline (no labels) is decoration and has no table.
+    if (labels == ExpressiveChartLabels.none) return _buildScaled(context);
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => _table(context),
+      chart: (showTable) => _ShowTable(
+        show: showTable,
+        child: Builder(
+          builder: (context) => kind == ExpressiveChartType.donut
+              ? _buildDonut(context)
+              : _plain
+              ? _buildPlain(context)
+              : _buildScaled(context),
+        ),
+      ),
+    );
+  }
+
+  /// The values as a table: a donut's parts with their shares, else a row
+  /// for each place along the axis and a column for each series.
+  Widget _table(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    if (kind == ExpressiveChartType.donut) {
+      return RawChartTable.slices(
+        slices: <RawPieSlice>[
+          for (final p in points)
+            RawPieSlice(label: p.label, value: math.max(0, p.value)),
+        ],
+        formatValue: _number,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      );
+    }
+    final lines = kind == ExpressiveChartType.paired
+        ? <ExpressiveChartSeries>[first!, second!]
+        : <ExpressiveChartSeries>[
+            ExpressiveChartSeries(
+              semanticLabel ?? words.chartValueHeader,
+              points,
+            ),
+          ];
+    return RawChartTable(
+      series: <RawChartSeries>[
+        for (final s in lines)
+          RawChartSeries(
+            label: s.label,
+            points: <RawChartPoint>[
+              for (final (i, p) in s.points.indexed)
+                RawChartPoint(p.at ?? i.toDouble(), p.value),
+            ],
+          ),
+      ],
+      formatX: (double x) {
+        for (final s in lines) {
+          for (final (i, p) in s.points.indexed) {
+            if ((p.at ?? i.toDouble()) == x) return p.label;
+          }
+        }
+        return _number(x);
+      },
+      formatY: _number,
+      xHeader: labelHeader ?? '',
+      semanticLabel: semanticLabel,
+      cellBuilder: _tableCell,
+    );
   }
 
   /// The plot's size as a skeleton, announced as loading.
@@ -769,6 +854,7 @@ class ExpressiveChart extends StatelessWidget {
         values: <double>[for (final p in points) math.max(0, p.value)],
         builder: (shown) => _live(
           RawPieChart(
+            onShowTable: _ShowTable.of(context),
             semanticLabel: semanticLabel ?? summary,
             semanticSummary: semanticLabel == null ? null : summary,
             interaction: _interactionIn(context, interaction),
@@ -904,6 +990,7 @@ class ExpressiveChart extends StatelessWidget {
       aspectRatio: aspectRatio,
       child: _live(
         RawChart(
+          onShowTable: _ShowTable.of(context),
           onActivePointChanged: (ref) => pick(ref?.index),
           // Unnamed, the chart is called by its values, as it was.
           semanticLabel: semanticLabel ?? summary,
@@ -935,7 +1022,10 @@ class ExpressiveChart extends StatelessWidget {
                       direction: Directionality.of(context),
                       kind: kind,
                       values: shown,
-                      highlight: picked ?? highlight,
+                      // While the keys' focus shows, the step they are on
+                      // (before the first arrow, the first) is the one lit
+                      // and ringed; the plot itself is never ringed.
+                      highlight: picked ?? (focused ? 0 : highlight),
                       gap: gap,
                       stroke: ExpressiveLinearProgressIndicatorTokens
                           .trackThickness,
@@ -1221,6 +1311,7 @@ class ExpressiveChart extends StatelessWidget {
             final to = math.max(ends.$1, ends.$2);
             return _live(
               RawChart(
+                onShowTable: _ShowTable.of(context),
                 // Unnamed, the chart is called by what it shows, as it was.
                 semanticLabel: semanticLabel ?? summary,
                 semanticSummary: semanticLabel == null ? null : summary,
@@ -1259,9 +1350,17 @@ class ExpressiveChart extends StatelessWidget {
                     size: Size.infinite,
                     painter: painterFor(
                       shown,
+                      // While the keys' focus shows, the point they are on
+                      // (before the first arrow, the first) is the one
+                      // grown and ringed; its value shows once picked.
                       active: switch (chart.active) {
                         final a? => (a.series, a.index),
-                        null => null,
+                        null =>
+                          chart.states.contains(WidgetState.focused) &&
+                                  series.isNotEmpty &&
+                                  series.first.isNotEmpty
+                              ? (0, 0)
+                              : null,
                       },
                       focus: chart.states.contains(WidgetState.focused)
                           ? colors.secondary
@@ -1345,6 +1444,14 @@ class ExpressiveChart extends StatelessWidget {
     properties
       ..add(FlagProperty('loading', value: loading, ifTrue: 'loading'))
       ..add(FlagProperty('tooltip', value: tooltip, ifTrue: 'tooltip'))
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'showTableToggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null))
       ..add(StringProperty('centerValue', centerValue, defaultValue: null))
       ..add(StringProperty('centerLabel', centerLabel, defaultValue: null))
       ..add(
@@ -1426,6 +1533,113 @@ class ExpressiveChart extends StatelessWidget {
 /// values does not restart the run.
 /// The ring's band, as a share of its radius; and the room round it for the
 /// picked part's arc to stand thicker.
+/// Hands a chart's "Show data table" down to the ui_core chart under it.
+class _ShowTable extends InheritedWidget {
+  const _ShowTable({required this.show, required super.child});
+
+  final VoidCallback show;
+
+  static VoidCallback? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ShowTable>()?.show;
+
+  @override
+  bool updateShouldNotify(_ShowTable old) => old.show != show;
+}
+
+/// A chart with its values as a table under it, in an
+/// [ExpressiveDisclosure] titled "Show data table": shown when [toggle]
+/// asks for it or a screen reader's action opened it. The chart keeps its
+/// state (the reading it was on) as the table opens.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  void _show() => setState(() => _open = true);
+
+  // The chart's own subtree, kept (its pick, its focus) as it moves into
+  // the column when the table opens.
+  final GlobalKey _chart = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final chart = KeyedSubtree(key: _chart, child: widget.chart(_show));
+    // Alone while no table shows, so a chart in a box of fixed height still
+    // gives way inside it.
+    if (!widget.toggle && !_open) return chart;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        chart,
+        if (widget.toggle || _open) ...<Widget>[
+          const SizedBox(height: ExpressiveSpacing.s8),
+          ExpressiveDisclosure(
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            expanded: _open,
+            onExpansionChanged: (bool open) => setState(() => _open = open),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A cell of a chart's table, as [ExpressiveTable] rules its rows: heads in
+/// `labelLarge` and `onSurfaceVariant`, cells in the list item's type,
+/// figures at the end in tabular widths, rows on `outlineVariant` rules.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final t = context.expressiveTheme;
+  final figures = cell.column > 0;
+  final style = cell.isHeader
+      ? t.type
+            .of(ExpressiveTypeKey.labelLarge)
+            .copyWith(color: t.colors.onSurfaceVariant)
+      : t.type
+            .of(ExpressiveListTokens.itemLabelTextFont)
+            .copyWith(
+              color: t.colors.onSurface,
+              fontFeatures: figures
+                  ? const <FontFeature>[FontFeature.tabularFigures()]
+                  : null,
+            );
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: t.colors.outlineVariant)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ExpressiveSpacing.s16,
+        vertical: ExpressiveSpacing.s12,
+      ),
+      child: Text(
+        cell.text,
+        textAlign: figures ? TextAlign.end : TextAlign.start,
+        style: style,
+      ),
+    ),
+  );
+}
+
 const double _ringBand = 0.26;
 const double _ringGrow = ExpressiveSpacing.s6;
 
@@ -1449,13 +1663,21 @@ class _DonutPainter extends CustomPainter {
     // the stroke on each side.
     final gap = (ExpressiveSpacing.s4 + stroke) / mid;
     final parts = pie.slices.where((s) => s.sweepAngle.abs() > 0).length;
+    // The part drawn picked: ui_core's pick, or while the keys' focus shows
+    // before the first arrow, the first.
+    final lit =
+        pie.active ??
+        (focus == null
+            ? null
+            : pie.slices.indexWhere((s) => s.sweepAngle.abs() > 0));
+    (double, double, bool)? ringed;
     for (final (i, slice) in pie.slices.indexed) {
       final sweep = slice.sweepAngle;
       if (sweep == 0) continue;
       final sign = sweep.sign;
       final drawn = parts > 1 ? math.max(0.0, sweep.abs() - gap) : sweep.abs();
       if (drawn <= 0) continue;
-      final picked = i == pie.active;
+      final picked = i == lit;
       final paint = Paint()
         ..color = colors[i % colors.length]
         ..style = PaintingStyle.stroke
@@ -1463,16 +1685,66 @@ class _DonutPainter extends CustomPainter {
         ..strokeCap = parts == 1 ? StrokeCap.butt : StrokeCap.round;
       final from = slice.startAngle + (parts > 1 ? sign * gap / 2 : 0);
       canvas.drawArc(rect, from, sign * drawn, false, paint);
+      if (picked && focus != null) {
+        ringed = (from, sign * drawn, parts == 1);
+      }
     }
-    if (focus case final ring?) {
-      expressivePaintFocusRing(
-        canvas,
-        Rect.fromCircle(center: pie.centre, radius: pie.radius + _ringGrow),
-        const CircleBorder(),
-        color: ring,
-        thickness: ExpressiveFocusRing.thickness,
-        offset: ExpressiveFocusRing.offset,
-      );
+    // The focus ring round the part the keys are on, its offset out from
+    // the grown arc's edge, round where the arc's ends are round.
+    if ((focus, ringed) case (
+      final ring?,
+      (final from, final sweep, final whole)?,
+    )) {
+      final half =
+          stroke / 2 +
+          _ringGrow +
+          ExpressiveFocusRing.offset +
+          ExpressiveFocusRing.thickness / 2;
+      final pen = Paint()
+        ..color = ring
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ExpressiveFocusRing.thickness;
+      if (whole) {
+        canvas
+          ..drawCircle(pie.centre, mid + half, pen)
+          ..drawCircle(pie.centre, math.max(0, mid - half), pen);
+      } else {
+        Offset at(double angle, double radius) =>
+            pie.centre + Offset(math.cos(angle), math.sin(angle)) * radius;
+        final end = from + sweep;
+        final cw = sweep > 0;
+        canvas.drawPath(
+          Path()
+            ..moveTo(at(from, mid + half).dx, at(from, mid + half).dy)
+            ..arcTo(
+              Rect.fromCircle(center: pie.centre, radius: mid + half),
+              from,
+              sweep,
+              false,
+            )
+            ..arcToPoint(
+              at(end, math.max(0, mid - half)),
+              radius: Radius.circular(half),
+              clockwise: cw,
+            )
+            ..arcTo(
+              Rect.fromCircle(
+                center: pie.centre,
+                radius: math.max(0, mid - half),
+              ),
+              end,
+              -sweep,
+              false,
+            )
+            ..arcToPoint(
+              at(from, mid + half),
+              radius: Radius.circular(half),
+              clockwise: cw,
+            )
+            ..close(),
+          pen,
+        );
+      }
     }
   }
 
@@ -2663,6 +2935,8 @@ class ExpressiveLineChart extends StatelessWidget {
     this.loading = false,
     this.interaction,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The values, in order.
@@ -2717,6 +2991,15 @@ class ExpressiveLineChart extends StatelessWidget {
   /// stands ([ExpressiveChart.interaction]).
   final RawChartInteraction? interaction;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.line(
     points: points,
@@ -2734,6 +3017,8 @@ class ExpressiveLineChart extends StatelessWidget {
     style: style,
     loading: loading,
     interaction: interaction,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -2796,7 +3081,15 @@ class ExpressiveLineChart extends StatelessWidget {
           interaction,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -2822,6 +3115,8 @@ class ExpressiveAreaChart extends StatelessWidget {
     this.tooltip = false,
     this.interaction,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The values, in order.
@@ -2858,6 +3153,15 @@ class ExpressiveAreaChart extends StatelessWidget {
   /// stands ([ExpressiveChart.interaction]).
   final RawChartInteraction? interaction;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.line(
     points: points,
@@ -2869,6 +3173,8 @@ class ExpressiveAreaChart extends StatelessWidget {
     loading: loading,
     tooltip: tooltip,
     interaction: interaction,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -2901,7 +3207,15 @@ class ExpressiveAreaChart extends StatelessWidget {
           interaction,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -2926,6 +3240,8 @@ class ExpressiveBarChart extends StatelessWidget {
     this.tooltip = false,
     this.interaction,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The values, in order.
@@ -2962,6 +3278,15 @@ class ExpressiveBarChart extends StatelessWidget {
   /// stands ([ExpressiveChart.interaction]).
   final RawChartInteraction? interaction;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.bar(
     points: points,
@@ -2973,6 +3298,8 @@ class ExpressiveBarChart extends StatelessWidget {
     loading: loading,
     tooltip: tooltip,
     interaction: interaction,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -3005,7 +3332,15 @@ class ExpressiveBarChart extends StatelessWidget {
           interaction,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -3030,6 +3365,8 @@ class ExpressivePieChart extends StatelessWidget {
     this.loading = false,
     this.interaction,
     super.key,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The parts, in order round the ring.
@@ -3063,6 +3400,15 @@ class ExpressivePieChart extends StatelessWidget {
   /// stands ([ExpressiveChart.interaction]).
   final RawChartInteraction? interaction;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => ExpressiveChart.donut(
     points: points,
@@ -3073,6 +3419,8 @@ class ExpressivePieChart extends StatelessWidget {
     style: style,
     loading: loading,
     interaction: interaction,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
@@ -3098,7 +3446,15 @@ class ExpressivePieChart extends StatelessWidget {
           interaction,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
   }
 }
 
@@ -3117,8 +3473,14 @@ class ExpressiveSparkline extends StatelessWidget {
     this.aspectRatio = 88 / 36,
     this.color,
     this.style,
+    this.semanticLabel,
     super.key,
   });
+
+  /// What a screen reader calls the line; it then hears each value in
+  /// order after the name. Null leaves the line to its row's words, as
+  /// decoration.
+  final String? semanticLabel;
 
   /// The values, in order.
   final List<ExpressiveChartPoint> points;
@@ -3139,14 +3501,27 @@ class ExpressiveSparkline extends StatelessWidget {
   final ExpressiveComponentThemeData? style;
 
   @override
-  Widget build(BuildContext context) => ExpressiveChart.line(
-    points: points,
-    domain: const ExpressiveChartDomain.data(),
-    labels: ExpressiveChartLabels.none,
-    aspectRatio: aspectRatio,
-    color: color,
-    style: style,
-  );
+  Widget build(BuildContext context) {
+    final line = ExpressiveChart.line(
+      points: points,
+      domain: const ExpressiveChartDomain.data(),
+      labels: ExpressiveChartLabels.none,
+      aspectRatio: aspectRatio,
+      color: color,
+      style: style,
+    );
+    final label = semanticLabel;
+    if (label == null) return line;
+    // Named, the line is one node: its name, then its values first to last.
+    return Semantics(
+      container: true,
+      label: label,
+      value: points
+          .map((p) => '${p.label} ${ExpressiveChart._number(p.value)}')
+          .join(RawWidgetsLocalizations.of(context).listSeparator),
+      child: line,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -3155,6 +3530,7 @@ class ExpressiveSparkline extends StatelessWidget {
       ..add(IterableProperty<ExpressiveChartPoint>('points', points))
       ..add(DoubleProperty('aspectRatio', aspectRatio, defaultValue: 88 / 36))
       ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<ExpressiveComponentThemeData?>(
           'style',
