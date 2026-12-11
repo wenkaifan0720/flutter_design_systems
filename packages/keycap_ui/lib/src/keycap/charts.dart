@@ -17,6 +17,7 @@ import 'package:ui_core/ui_core.dart';
 import 'cap.dart';
 import 'containers.dart' show KeycapDisclosure;
 import 'feedback.dart';
+import 'foot_light.dart';
 import 'theme.dart';
 
 /// One series of a chart: its [label] and a value per label of the chart.
@@ -198,7 +199,7 @@ class _WellState extends State<_Well> {
         height: keycapControlSize(layered, Size(0, widget.height)).height,
         child: CustomPaint(
           painter: _lit
-              ? _FootLight(
+              ? KeycapFootLight(
                   color: _focusLight(theme.colors),
                   outline: _wellOutline(theme, wellStyle, direction),
                   direction: direction,
@@ -254,47 +255,6 @@ OutlinedBorder _wellOutline(
           ? theme.shapeOf(RawCorner.medium)
           : theme.shapeFor(radii)) ??
       RoundedRectangleBorder(borderRadius: radii);
-}
-
-/// The light spilling from under a focused chart's well, deepest along the
-/// front, with no line round it.
-class _FootLight extends CustomPainter {
-  _FootLight({
-    required this.color,
-    required this.outline,
-    required this.direction,
-  });
-
-  final Color color;
-  final OutlinedBorder outline;
-  final TextDirection direction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final foot = Offset.zero & size;
-    canvas
-      ..drawPath(
-        outline.getOuterPath(foot.inflate(1.5), textDirection: direction),
-        Paint()
-          ..color = color.withValues(alpha: color.a * 0.6)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-      )
-      ..drawPath(
-        outline.getOuterPath(
-          foot.shift(const Offset(0, 2.5)).inflate(1),
-          textDirection: direction,
-        ),
-        Paint()
-          ..color = color
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      );
-  }
-
-  @override
-  bool shouldRepaint(_FootLight old) =>
-      old.color != color ||
-      old.outline != outline ||
-      old.direction != direction;
 }
 
 /// What a well says while its chart loads or has nothing to show.

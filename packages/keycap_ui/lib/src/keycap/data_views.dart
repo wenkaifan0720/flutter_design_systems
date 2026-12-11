@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'foot_light.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -1347,9 +1348,14 @@ class _KeycapDataInk {
         Positioned.fromRect(
           rect: frame.inflate(_margin),
           child: CustomPaint(
-            painter: _KeycapFootLight(
-              focusLight,
-              theme.radius(RawCorner.medium),
+            painter: KeycapFootLight(
+              color: focusLight,
+              outline: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(
+                  theme.radius(RawCorner.medium),
+                ),
+              ),
+              direction: Directionality.of(context),
             ),
           ),
         ),
@@ -1485,38 +1491,4 @@ class _KeycapDataInk {
       round: true,
     );
   }
-}
-
-// Keyboard focus on a chart's or a picker's well: the light spilling from
-// under its foot, deepest along the front, with no line round it.
-class _KeycapFootLight extends CustomPainter {
-  _KeycapFootLight(this.color, this.radius);
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final foot = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    );
-    canvas
-      ..drawRRect(
-        foot.inflate(1.5),
-        Paint()
-          ..color = color.withValues(alpha: color.a * 0.6)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-      )
-      ..drawRRect(
-        foot.shift(const Offset(0, 2.5)).inflate(1),
-        Paint()
-          ..color = color
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      );
-  }
-
-  @override
-  bool shouldRepaint(_KeycapFootLight old) =>
-      old.color != color || old.radius != radius;
 }
