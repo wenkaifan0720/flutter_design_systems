@@ -19,8 +19,12 @@ export 'src/grid/motion.dart';
 export 'src/grid/scroll.dart';
 export 'src/grid/shape.dart';
 export 'src/icons/icons.dart';
+export 'src/parts/actions.dart';
 export 'src/parts/button.dart';
+export 'src/parts/charts.dart';
+export 'src/parts/chat.dart';
 export 'src/parts/choices.dart';
+export 'src/parts/collections.dart';
 export 'src/parts/common.dart' show PixelGapX, PixelGapY;
 export 'src/parts/containers.dart';
 export 'src/parts/dates.dart';
@@ -33,14 +37,18 @@ export 'src/parts/dialog.dart'
         PixelUnroll,
         PixelUnrollFrame,
         showPixelDialog;
+export 'src/parts/display.dart';
+export 'src/parts/feedback.dart';
 export 'src/parts/field.dart';
 export 'src/parts/focus.dart';
 export 'src/parts/inputs.dart';
+export 'src/parts/navigation.dart';
 export 'src/parts/overlays.dart';
 export 'src/parts/pickers.dart';
 export 'src/parts/progress.dart';
 export 'src/parts/select.dart';
 export 'src/parts/slider.dart';
+export 'src/parts/sliders.dart';
 export 'src/parts/tabs.dart';
 export 'src/parts/text_field.dart';
 export 'src/parts/toast.dart' show PixelToaster, showPixelToast;

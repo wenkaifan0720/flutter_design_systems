@@ -5,7 +5,13 @@
 //   fx=full|quiet|plain  font=plain (a smooth body face)  form=phone|desktop
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
+import 'sheets/actions.dart';
+import 'sheets/charts.dart';
+import 'sheets/containers.dart';
+import 'sheets/feedback.dart';
 import 'sheets/inputs.dart';
+import 'sheets/navigation.dart';
+import 'sheets/sliders.dart';
 import 'sheets/langs.dart';
 import 'sheets/overlay_parts.dart';
 import 'sheets/overlays.dart';
@@ -79,6 +85,12 @@ class _Page extends StatelessWidget {
     );
     return switch (sheet) {
       'today' => TodayScreen(desktop: desktop),
+      'actions' => scroll(const ActionsSheet()),
+      'containers' => scroll(const ContainersSheet()),
+      'feedback' => scroll(const FeedbackSheet()),
+      'sliders' => scroll(const SlidersSheet()),
+      'charts' => scroll(const ChartsSheet()),
+      'navigation' => scroll(const NavigationSheet()),
       'reading' => scroll(const ReadingSheet()),
       'langs' => scroll(const LangsSheet()),
       'inputs' => scroll(const InputsSheet()),
