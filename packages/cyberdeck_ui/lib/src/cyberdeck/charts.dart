@@ -3,6 +3,8 @@
 /// [CyberdeckDonutChart], and [CyberdeckSparkline].
 library;
 
+import 'containers.dart' show CyberdeckDisclosure;
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -36,6 +38,8 @@ class CyberdeckLineChart extends StatelessWidget {
     this.height = 180,
     this.categories,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Series to plot.
@@ -60,6 +64,15 @@ class CyberdeckLineChart extends StatelessWidget {
   /// `textStyle`.
   final CyberdeckStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _DeckCartesianChart(
     series: series,
@@ -68,11 +81,22 @@ class CyberdeckLineChart extends StatelessWidget {
     categories: categories,
     mode: _ChartMode.line,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('series', series.length));
@@ -93,6 +117,8 @@ class CyberdeckBarChart extends StatelessWidget {
     this.height = 180,
     this.categories,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Series to plot.
@@ -117,6 +143,15 @@ class CyberdeckBarChart extends StatelessWidget {
   /// `textStyle`.
   final CyberdeckStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _DeckCartesianChart(
     series: series,
@@ -125,11 +160,22 @@ class CyberdeckBarChart extends StatelessWidget {
     categories: categories,
     mode: _ChartMode.bar,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('series', series.length));
@@ -150,6 +196,8 @@ class CyberdeckAreaChart extends StatelessWidget {
     this.height = 180,
     this.categories,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Series to plot.
@@ -174,6 +222,15 @@ class CyberdeckAreaChart extends StatelessWidget {
   /// `textStyle`.
   final CyberdeckStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => _DeckCartesianChart(
     series: series,
@@ -182,11 +239,22 @@ class CyberdeckAreaChart extends StatelessWidget {
     categories: categories,
     mode: _ChartMode.area,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('series', series.length));
@@ -300,6 +368,8 @@ class CyberdeckDonutChart extends StatelessWidget {
     this.centerLabel,
     this.showLegend = true,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Data slices.
@@ -332,6 +402,15 @@ class CyberdeckDonutChart extends StatelessWidget {
   /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its
+  /// values as a table for anyone. A screen reader's "Show data table"
+  /// opens the table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none
+  /// when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
@@ -353,9 +432,10 @@ class CyberdeckDonutChart extends StatelessWidget {
       ),
       layered.textStyle,
     );
-    final donut = SizedBox.square(
+    Widget donutOf(VoidCallback showTable) => SizedBox.square(
       dimension: size,
       child: RawPieChart(
+        onShowTable: showTable,
         slices: slices,
         semanticLabel: semanticLabel,
         holeRadius: holeRadius,
@@ -363,9 +443,15 @@ class CyberdeckDonutChart extends StatelessWidget {
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.all(CyberdeckSpacing.small),
         builder: (context, details) {
-          final active = details.active;
+          // The keys' place before their first arrow is the first slice.
+          final keys = details.states.contains(WidgetState.focused);
+          final active = details.active ?? (keys ? 0 : null);
           final Widget label = active != null && active < details.slices.length
-              ? Text(details.slices[active].label.toUpperCase())
+              ? Text(
+                  '${details.slices[active].label.toUpperCase()}\n'
+                  '${_say(slices[active].value)}',
+                  textAlign: TextAlign.center,
+                )
               : readout;
           return Stack(
             alignment: Alignment.center,
@@ -377,6 +463,8 @@ class CyberdeckDonutChart extends StatelessWidget {
                   inks: inks,
                   ground: layered.backgroundColor ?? c.surface,
                   edge: layered.sideColor ?? c.edge,
+                  picked: active,
+                  pickedEdge: keys ? c.focusMark : c.text,
                 ),
               ),
               if (holeRadius > 0.35)
@@ -386,54 +474,69 @@ class CyberdeckDonutChart extends StatelessWidget {
         },
       ),
     );
-    if (!showLegend) return donut;
-    return cyberdeckSized(
-      layered,
-      Wrap(
-        spacing: CyberdeckSpacing.regular,
-        runSpacing: CyberdeckSpacing.small,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          donut,
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return _WithTable(
+      toggle: showTableToggle,
+      table: () => RawChartTable.slices(
+        slices: slices,
+        formatValue: _say,
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+      chart: (showTable) {
+        final donut = donutOf(showTable);
+        if (!showLegend) return donut;
+        return cyberdeckSized(
+          layered,
+          Wrap(
+            spacing: CyberdeckSpacing.regular,
+            runSpacing: CyberdeckSpacing.small,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for (final (i, slice) in slices.indexed)
-                Padding(
-                  padding: EdgeInsets.only(
-                    bottom: i + 1 < slices.length ? CyberdeckSpacing.tight : 0,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: inks[i % inks.length],
-                          border: Border.all(color: c.edge),
-                        ),
+              donut,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (i, slice) in slices.indexed)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        bottom: i + 1 < slices.length
+                            ? CyberdeckSpacing.tight
+                            : 0,
                       ),
-                      const SizedBox(width: CyberdeckSpacing.small),
-                      Text(
-                        '${slice.label.toUpperCase()}  '
-                        '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
-                        style: cyberdeckTextOf(
-                          theme.textTheme.mono.copyWith(
-                            fontSize: 12,
-                            color: layered.foregroundColor ?? c.text,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: inks[i % inks.length],
+                              border: Border.all(color: c.edge),
+                            ),
                           ),
-                          layered.textStyle,
-                        ),
+                          const SizedBox(width: CyberdeckSpacing.small),
+                          Text(
+                            '${slice.label.toUpperCase()}  '
+                            '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
+                            style: cyberdeckTextOf(
+                              theme.textTheme.mono.copyWith(
+                                fontSize: 12,
+                                color: layered.foregroundColor ?? c.text,
+                              ),
+                              layered.textStyle,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                ],
+              ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -441,12 +544,103 @@ class CyberdeckDonutChart extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        FlagProperty(
+          'showTableToggle',
+          value: showTableToggle,
+          ifTrue: 'table toggle',
+        ),
+      )
+      ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
+    properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IntProperty('slices', slices.length));
   }
 }
 
 enum _ChartMode { line, bar, area }
+
+// A value as the deck reads it: whole, or to a tenth.
+String _say(double v) =>
+    v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
+
+/// A chart and, on request, its readings as a table under it: a screen
+/// reader's "Show data table" opens it, and with [toggle] a disclosure
+/// under the chart opens and closes it for anyone. Once open, the disclosure
+/// stays to close it.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.chart(() => setState(() => _open = true)),
+      if (widget.toggle || _open) ...[
+        const SizedBox(height: CyberdeckSpacing.small),
+        CyberdeckDisclosure(
+          // Opened by a screen reader's action, it opens again as built.
+          key: ValueKey(_open),
+          initiallyExpanded: _open,
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A cell of a chart's table in the deck's mono: headings in muted
+/// capitals, rows on the rule, figures at the end in tabular widths.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = CyberdeckTheme.of(context);
+  final c = theme.colors;
+  final numeric = cell.column > 0;
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: cell.isHeader ? c.edge : c.rule),
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: CyberdeckSpacing.small,
+        vertical: CyberdeckSpacing.tight,
+      ),
+      child: Text(
+        cell.isHeader && theme.textTheme.lettering.capitals
+            ? cell.text.toUpperCase()
+            : cell.text,
+        textAlign: numeric ? TextAlign.end : TextAlign.start,
+        style: theme.textTheme.mono.copyWith(
+          fontSize: 12,
+          fontWeight: cell.isHeader ? FontWeight.w700 : null,
+          color: cell.isHeader ? c.textMuted : c.text,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    ),
+  );
+}
 
 class _DeckCartesianChart extends StatelessWidget {
   const _DeckCartesianChart({
@@ -456,6 +650,8 @@ class _DeckCartesianChart extends StatelessWidget {
     required this.categories,
     required this.mode,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   final List<RawChartSeries> series;
@@ -464,9 +660,25 @@ class _DeckCartesianChart extends StatelessWidget {
   final List<String>? categories;
   final _ChartMode mode;
   final CyberdeckStyle? style;
+  final bool showTableToggle;
+  final String? labelHeader;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _WithTable(
+    toggle: showTableToggle,
+    table: () => RawChartTable(
+      series: series,
+      xAxis: categories != null ? RawChartXAxis.band : RawChartXAxis.linear,
+      categories: categories,
+      formatY: _say,
+      xHeader: labelHeader ?? '',
+      semanticLabel: semanticLabel,
+      cellBuilder: _tableCell,
+    ),
+    chart: (showTable) => _chart(context, showTable),
+  );
+
+  Widget _chart(BuildContext context, VoidCallback showTable) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([
@@ -499,6 +711,7 @@ class _DeckCartesianChart extends StatelessWidget {
         child: SizedBox(
           height: height,
           child: RawChart(
+            onShowTable: showTable,
             series: series,
             semanticLabel: semanticLabel,
             xAxis: categories != null
@@ -519,6 +732,19 @@ class _DeckCartesianChart extends StatelessWidget {
               size: details.size,
               painter: _CartesianPainter(
                 details: details,
+                // The keys' place before their first arrow is the first
+                // reading.
+                at:
+                    details.active ??
+                    (details.states.contains(WidgetState.focused) &&
+                            series.isNotEmpty
+                        ? const RawChartPointRef(0, 0)
+                        : null),
+                focusMark: details.states.contains(WidgetState.focused)
+                    ? c.focusMark
+                    : null,
+                onPicked: c.onFocus,
+                say: _say,
                 inks: inks,
                 // The first series a column of the fill text colour, edged
                 // in the colour that holds it on paper; the reading picked
@@ -560,6 +786,10 @@ class _CartesianPainter extends CustomPainter {
     required this.labelStyle,
     required this.categories,
     required this.mode,
+    required this.at,
+    required this.focusMark,
+    required this.onPicked,
+    required this.say,
   });
 
   final RawChartDetails details;
@@ -567,6 +797,19 @@ class _CartesianPainter extends CustomPainter {
   final Color body;
   final Color bodyEdge;
   final Color picked;
+
+  /// The reading picked, or the keys' place (the first before an arrow).
+  final RawChartPointRef? at;
+
+  /// The keys' focus marks, the brackets round the reading they are on;
+  /// null while the focus doesn't show.
+  final Color? focusMark;
+
+  /// Words on a [picked] block: the readout's.
+  final Color onPicked;
+
+  /// A value in words.
+  final String Function(double value) say;
 
   /// Whether the category names are set in capitals, as the theme's
   /// lettering sets its labels (a script without capitals keeps its
@@ -693,7 +936,7 @@ class _CartesianPainter extends CustomPainter {
                   : '${i + 1}');
         _drawLabel(canvas, cat, Offset(cx, area.bottom + 6), centerX: true);
       }
-      final active = details.active;
+      final active = at;
       final edge = Paint()
         ..color = bodyEdge
         ..style = PaintingStyle.stroke
@@ -724,6 +967,11 @@ class _CartesianPainter extends CustomPainter {
           }
           canvas.drawRect(bar, paint);
           if (s == 0 && !lit) canvas.drawRect(bar.deflate(0.75), edge);
+          if (lit) {
+            final mark = focusMark;
+            if (mark != null) _brackets(canvas, bar.inflate(4), mark);
+            _readout(canvas, area, bar.center.dx, i);
+          }
         }
       }
       return;
@@ -761,6 +1009,7 @@ class _CartesianPainter extends CustomPainter {
       }
     }
 
+    (double, int)? readAt;
     for (var s = 0; s < details.series.length; s++) {
       final color = inks[s % inks.length];
       final pts = details.series[s].points;
@@ -802,16 +1051,92 @@ class _CartesianPainter extends CustomPainter {
       for (var i = 0; i < pts.length; i++) {
         if (pts[i].y == null) continue;
         final pos = Offset(mapX(pts[i].x), details.y.map(pts[i].y!));
-        final active =
-            details.active?.series == s && details.active?.index == i;
+        final active = at?.series == s && at?.index == i;
         paintCyberdeckDiamond(
           canvas,
           pos,
           active ? 5.0 : 3.2,
           active ? (Paint()..color = picked) : marker,
         );
+        if (active) {
+          final mark = focusMark;
+          if (mark != null) {
+            _brackets(canvas, Rect.fromCircle(center: pos, radius: 9), mark);
+          }
+          readAt = (pos.dx, i);
+        }
       }
     }
+    if (readAt != null) _readout(canvas, area, readAt.$1, readAt.$2);
+  }
+
+  /// The deck's focus brackets: a short arm along each side from each
+  /// corner of [r], all four alike.
+  void _brackets(Canvas canvas, Rect r, Color color) {
+    final arm = math.min(6.0, r.shortestSide / 3);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (final (corner, dx, dy) in [
+      (r.topLeft, 1.0, 1.0),
+      (r.topRight, -1.0, 1.0),
+      (r.bottomLeft, 1.0, -1.0),
+      (r.bottomRight, -1.0, -1.0),
+    ]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(corner.dx + dx * arm, corner.dy)
+          ..lineTo(corner.dx, corner.dy)
+          ..lineTo(corner.dx, corner.dy + dy * arm),
+        paint,
+      );
+    }
+  }
+
+  /// The picked reading in words on a block of the picked colour, at the
+  /// plot's top on the far side from [x]: its label, then each series'
+  /// value.
+  void _readout(Canvas canvas, Rect area, double x, int index) {
+    final label = categories != null && index < categories!.length
+        ? categories![index]
+        : (index < details.series.first.points.length
+              ? _xWords(details.series.first.points[index].x)
+              : '');
+    final lines = [
+      label,
+      for (final s in details.series)
+        if (index < s.points.length && s.points[index].y != null)
+          details.series.length > 1
+              ? '${s.label}  ${say(s.points[index].y!)}'
+              : say(s.points[index].y!),
+    ];
+    final tp = TextPainter(
+      text: TextSpan(
+        text: (capitals ? lines.map((l) => l.toUpperCase()) : lines).join('\n'),
+        style: labelStyle.copyWith(color: onPicked),
+      ),
+      textDirection: details.textDirection,
+    )..layout();
+    try {
+      const pad = 4.0;
+      final w = tp.width + pad * 2;
+      final h = tp.height + pad * 2;
+      final left = x > area.center.dx ? area.left + 6 : area.right - 6 - w;
+      final box = Rect.fromLTWH(left, area.top + 4, w, h);
+      canvas.drawRect(box, Paint()..color = picked);
+      tp.paint(canvas, box.topLeft + const Offset(pad, pad));
+    } finally {
+      tp.dispose();
+    }
+  }
+
+  // An x value's label: the tick's at it, else the number.
+  String _xWords(double x) {
+    for (final t in details.xTicks) {
+      if ((t.value - x).abs() < 1e-9) return t.label;
+    }
+    return say(x);
   }
 
   @override
@@ -821,6 +1146,9 @@ class _CartesianPainter extends CustomPainter {
       old.body != body ||
       old.bodyEdge != bodyEdge ||
       old.picked != picked ||
+      old.at != at ||
+      old.focusMark != focusMark ||
+      old.onPicked != onPicked ||
       old.capitals != capitals;
 }
 
@@ -876,12 +1204,19 @@ class _DonutPainter extends CustomPainter {
     required this.inks,
     required this.ground,
     required this.edge,
+    required this.picked,
+    required this.pickedEdge,
   });
 
   final RawPieChartDetails details;
   final List<Color> inks;
   final Color ground;
   final Color edge;
+
+  /// The slice picked, or the keys' place; its edge, the keys' focus mark
+  /// while it shows.
+  final int? picked;
+  final Color pickedEdge;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -898,6 +1233,37 @@ class _DonutPainter extends CustomPainter {
       final paint = Paint()..color = inks[i % inks.length];
       canvas.drawArc(outer, s.startAngle, s.sweepAngle, true, paint);
       canvas.drawArc(outer, s.startAngle, s.sweepAngle, true, gapPaint);
+    }
+    final at = picked;
+    if (at != null && at < details.slices.length) {
+      // The picked slice outlined.
+      final s = details.slices[at];
+      final inner = Rect.fromCircle(
+        center: details.centre,
+        radius: details.holeRadius,
+      );
+      // Clear of the slice on every side, so it reads on the ground.
+      final reach = 4 / details.radius;
+      canvas.drawPath(
+        Path()
+          ..arcTo(
+            outer.inflate(3),
+            s.startAngle - reach,
+            s.sweepAngle + reach * 2,
+            true,
+          )
+          ..arcTo(
+            inner.deflate(3),
+            s.startAngle + s.sweepAngle + reach,
+            -s.sweepAngle - reach * 2,
+            false,
+          )
+          ..close(),
+        Paint()
+          ..color = pickedEdge
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
     }
     if (details.holeRadius > 0) {
       canvas.drawCircle(
@@ -917,5 +1283,8 @@ class _DonutPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DonutPainter old) => old.details != details;
+  bool shouldRepaint(_DonutPainter old) =>
+      old.details != details ||
+      old.picked != picked ||
+      old.pickedEdge != pickedEdge;
 }
