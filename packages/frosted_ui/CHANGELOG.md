@@ -4,6 +4,9 @@
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;
   each is a heading to a screen reader.
+- - New `FrostedTour` and `FrostedTourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time, each part
+  it points at lit in a hole in the dialog's scrim, the look's floating glass panel beside it with the step's place,
+  its title and words, and Skip, Back and Next as the quiet, glass and ink acts; Next takes the first focus.
 - New `FrostedRulerPicker`, `FrostedDialPicker` and `FrostedDateTimePicker` on ui_core's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along a field's recessed glass
   marked as a rule is along both its edges, a figure between each two long ticks, under a notch of the slider's accent
