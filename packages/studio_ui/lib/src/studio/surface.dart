@@ -931,26 +931,36 @@ void _gapLight(
   if (socket) {
     // In a socket the light fills the cut and comes up over its lower lip
     // onto the plate.
-    rest
-        .shift(const Offset(0, 4.4))
-        .inflate(_socketGap + 0.6)
-        .draw(
-          canvas,
-          Paint()
-            ..color = seam
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
-        );
-    // Faint along the top lip, full along the foot: light, not a line.
+    // Faint along the top lip and the sides' upper run, full along the
+    // foot: light from under the key's front, not a line round it.
     final cut = rest.outerRect.inflate(_socketGap + 1.4);
+    const stops = [0.0, 0.55, 1.0];
+    final lip = rest.shift(const Offset(0, 7.5)).inflate(_socketGap - 0.6);
+    lip.draw(
+      canvas,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          cut.topCenter,
+          lip.outerRect.bottomCenter,
+          [
+            seam.withValues(alpha: 0),
+            seam.withValues(alpha: seam.a * 0.25),
+            seam,
+          ],
+          stops,
+        )
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+    );
     rest
         .inflate(_socketGap + 1.4)
         .draw(
           canvas,
           Paint()
             ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
-              seam.withValues(alpha: seam.a * 0.2),
+              seam.withValues(alpha: seam.a * 0.05),
+              seam.withValues(alpha: seam.a * 0.25),
               seam.withValues(alpha: seam.a * 0.9),
-            ])
+            ], stops)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
         );
     rest
@@ -959,9 +969,10 @@ void _gapLight(
           canvas,
           Paint()
             ..shader = ui.Gradient.linear(cut.topCenter, cut.bottomCenter, [
-              color.withValues(alpha: color.a * 0.45),
+              color.withValues(alpha: color.a * 0.1),
+              color.withValues(alpha: color.a * 0.35),
               color,
-            ]),
+            ], stops),
         );
     return;
   }
@@ -982,10 +993,16 @@ void _gapLight(
       .draw(
         canvas,
         Paint()
-          ..shader = ui.Gradient.linear(box.topCenter, box.bottomCenter, [
-            seam.withValues(alpha: seam.a * 0.3),
-            seam.withValues(alpha: seam.a * 0.95),
-          ])
+          ..shader = ui.Gradient.linear(
+            box.topCenter,
+            box.bottomCenter,
+            [
+              seam.withValues(alpha: seam.a * 0.08),
+              seam.withValues(alpha: seam.a * 0.3),
+              seam.withValues(alpha: seam.a * 0.95),
+            ],
+            const [0, 0.55, 1],
+          )
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
       );
   // The most along the foot, where the part stands off what it is set in.

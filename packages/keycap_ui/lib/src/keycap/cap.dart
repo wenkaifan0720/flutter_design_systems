@@ -827,20 +827,34 @@ class _CapPainter extends CustomPainter {
       canvas.restore();
     } else if (f.focus.a > 0) {
       if (seat != null) {
-        canvas.drawPaint(
-          Paint()..color = f.focus.withValues(alpha: f.focus.a * 0.95),
+        // The cut fills with light from its front: faint along the back and
+        // the sides' upper run, full along the front.
+        final cut = foot.outerRect.inflate(6);
+        canvas.drawRect(
+          cut,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                f.focus.withValues(alpha: f.focus.a * 0.06),
+                f.focus.withValues(alpha: f.focus.a * 0.3),
+                f.focus,
+              ],
+              stops: const [0, 0.55, 1],
+            ).createShader(cut),
         );
       }
       paintKeycapFootLight(canvas, foot, f.focus, draw: draw);
     }
     if (seat != null) canvas.restore();
-    // And spills a little out of the socket onto the host.
+    // And comes up over the socket's front lip onto the host.
     if (seat != null && f.focus.a > 0) {
       draw(
-        foot.inflate(4.8).shift(const Offset(0, 0.8)),
+        foot.inflate(2).shift(const Offset(0, 5)),
         Paint()
           ..color = f.focus.withValues(alpha: f.focus.a * 0.9)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
       );
     }
 

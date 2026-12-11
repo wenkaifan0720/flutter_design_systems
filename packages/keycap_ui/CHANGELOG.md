@@ -1,7 +1,7 @@
 ## 5.2.0
 
-- Keyboard focus is the backlight on every part, with no ring or border: light spills from under a key's foot, deepest
-  along its front; a well is lit the same way; a row, a cell or a day with no cap of its own is lit through the floor;
+- Keyboard focus is the backlight on every part, with no ring or border: light spills from under a key's foot, faint all round and full
+  along its front, so it never closes into a line; a well is lit the same way; a row, a cell or a day with no cap of its own is lit through the floor;
   a link, a text key or a crumb is lit under its words. The light is the colourway's `focus` colour (deep in light
   mode, bright in dark); a key in a socket fills its socket with it, and a key with no cap of its own (a place not
   chosen) is lit through its floor.

@@ -537,7 +537,7 @@ void main() {
             // The light is deepest along the foot and faint along the top,
             // so it never closes into a line: on a lit key by day the top
             // sectors may not register.
-            _ => greaterThanOrEqualTo(16),
+            _ => greaterThanOrEqualTo(12),
           },
           reason: 'The part did not light round its sides and foot',
         );
@@ -637,8 +637,9 @@ void main() {
             _sunk(edge).shift(-origin),
             radius: face.radius,
           ),
-          24,
-          reason: 'Chip $chip did not light its rim all the way round',
+          // Faint along the top, full along the foot: never a closed line.
+          greaterThanOrEqualTo(12),
+          reason: 'Chip $chip did not light round its sides and foot',
         );
       }
     });

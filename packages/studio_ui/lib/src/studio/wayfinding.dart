@@ -582,7 +582,7 @@ class _DotGlow extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: lit == null || lit.a == 0
             ? null
-            : [BoxShadow(color: lit, blurRadius: 3, spreadRadius: 3.5)],
+            : [BoxShadow(color: lit, blurRadius: 6, spreadRadius: 2)],
       ),
       child: child,
     ),

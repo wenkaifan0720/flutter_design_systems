@@ -7,16 +7,17 @@ library;
 import 'package:flutter/widgets.dart';
 
 /// How far the foot light shows all round the foot.
-const double keycapFootSpill = 2.4;
+const double keycapFootSpill = 2;
 
 /// The spill's strength beside the light along the front.
-const double keycapFootSpillAlpha = 0.85;
+const double keycapFootSpillAlpha = 0.4;
 
 /// How far below the foot the light along the front reaches.
-const double keycapFootFront = 5;
+const double keycapFootFront = 5.5;
 
-/// Paints the backlight spilling from under [foot] in [color]: a soft spill
-/// all round, deepest along the front where the part stands off the plate.
+/// Paints the backlight spilling from under [foot] in [color]: faint all
+/// round and full along the front, where the part stands off the plate, so
+/// it never closes into a line round the part.
 /// [draw] draws a rounded rectangle in the part's own outline (a shaped
 /// cap's path); the canvas's own when null. What stands on the foot is
 /// painted after it.
@@ -32,10 +33,10 @@ void paintKeycapFootLight(
     foot.inflate(keycapFootSpill),
     Paint()
       ..color = color.withValues(alpha: color.a * keycapFootSpillAlpha)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
   );
   put(
-    foot.shift(const Offset(0, keycapFootFront)).inflate(1),
+    foot.shift(const Offset(0, keycapFootFront)).inflate(1.5),
     Paint()
       ..color = color
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
