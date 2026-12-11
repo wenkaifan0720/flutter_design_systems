@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -17,8 +18,8 @@ import 'dialog.dart';
 import 'focus.dart';
 import 'select.dart';
 
-/// A context menu's row, divider or submenu: its label, its press, its
-/// shortcut, its check.
+/// A menu's row, divider or submenu: its label, its press, its shortcut,
+/// its check.
 ///
 /// {@category Overlays}
 typedef PixelMenuEntry = RawMenuEntry;
@@ -33,7 +34,8 @@ typedef PixelPopoverSide = RawPopoverSide;
 /// {@category Overlays}
 typedef PixelSheetEdge = RawSheetEdge;
 
-/// A popover's control's handle on it: open, close, toggle, isOpen.
+/// A popover's or a menu's control's handle on it: open, close, toggle,
+/// isOpen.
 ///
 /// {@category Overlays}
 typedef PixelOverlayAnchor = RawOverlayAnchor;
@@ -444,10 +446,120 @@ class PixelContextMenu extends StatelessWidget {
   }
 }
 
-/// A row for [entry] in a context menu or a menu bar's menu: its label, its
-/// leading glyph, a check when it is checked, its shortcut or a submenu's
-/// arrow at its end. With [reserveLeading], a row with no glyph keeps a
-/// glyph's room, so the labels of a menu where some rows have one line up.
+/// A menu that opens from a key: [builder] draws the key (call the anchor's
+/// [RawOverlayAnchor.toggle]), and [entries] stand in a [PixelMenuWindow]
+/// under it, or over it where there is no room. Its rows are the context
+/// menu's: a lit band between the cursor's two bars, a shortcut at a row's
+/// end, a destructive row in the danger colour. The arrows move the lit
+/// row; Enter or a press closes the menu, then runs the row. Escape closes
+/// it, and the focus goes back to the key.
+///
+/// ```dart
+/// PixelMenu(
+///   semanticLabel: 'Book',
+///   entries: [
+///     PixelMenuEntry(label: 'Rename', shortcut: 'F2', onPressed: rename),
+///     const PixelMenuEntry.divider(),
+///     PixelMenuEntry(label: 'Delete', isDestructiveAction: true, onPressed: delete),
+///   ],
+///   builder: (context, anchor) => PixelIconButton(
+///     icon: const PixelIcon(PixelIcons.more),
+///     semanticLabel: 'More',
+///     onPressed: anchor.toggle,
+///   ),
+/// )
+/// ```
+///
+/// {@category Overlays}
+class PixelMenu extends StatelessWidget {
+  /// A menu of [entries] opened from [builder]'s key.
+  const PixelMenu({
+    super.key,
+    required this.entries,
+    required this.builder,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// Its rows and dividers. A submenu opens from a [PixelContextMenu] or a
+  /// [PixelMenuBar], not from here.
+  final List<RawMenuEntry> entries;
+
+  /// The key that opens it.
+  final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
+
+  /// What a screen reader calls the menu.
+  final String? semanticLabel;
+
+  /// Overrides, over [PixelThemeData.menuStyle], as [PixelMenuWindow.style]
+  /// and [PixelMenuRow.style].
+  final PixelStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    assert(
+      entries.every((entry) => !entry.isSubmenu),
+      'A PixelMenu opens no submenus: give them to a PixelContextMenu or a '
+      'PixelMenuBar.',
+    );
+    final theme = PixelTheme.of(context);
+    // A glyph on one row gives every row its room: the labels line up.
+    final reserveLeading = entries.any((entry) => entry.leading != null);
+    return RawPopover(
+      motion: theme.motion.travel(3),
+      arrowKeyNavigation: true,
+      semanticLabel: semanticLabel,
+      placement: _overlayPlacement(PixelGrid.of(context), 180),
+      anchorBuilder: builder,
+      overlayBuilder: (context, info) => PixelMenuWindow(
+        animation: info.animation,
+        style: style,
+        child: _MenuColumn(
+          maxHeight: info.maxSize.height,
+          items: [
+            for (final entry in entries)
+              if (entry.divider)
+                pixelMenuDivider(context)
+              else
+                RawButton(
+                  onPressed: switch (entry.onPressed) {
+                    final run? => () {
+                      info.closeFor(RawOpenChangeReason.itemPress);
+                      run();
+                    },
+                    null => null,
+                  },
+                  checked: entry.checked,
+                  semanticLabel: entry.label,
+                  excludeSemantics: true,
+                  builder: (context, states, _) => pixelMenuEntryRow(
+                    context,
+                    entry,
+                    states,
+                    reserveLeading: reserveLeading,
+                    style: style,
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('entries', entries.length))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
+}
+
+/// A row for [entry] in a menu, a context menu or a menu bar's menu: its
+/// label, its leading glyph, a check when it is checked, its shortcut or a
+/// submenu's arrow at its end. With [reserveLeading], a row with no glyph
+/// keeps a glyph's room, so the labels of a menu where some rows have one
+/// line up.
 ///
 /// {@category Overlays}
 Widget pixelMenuEntryRow(
@@ -1208,14 +1320,16 @@ Future<void> showPixelActionSheet({
 );
 
 /// One stop of a [PixelTour]: the part it points at ([target]'s widget),
-/// what its card says, and the side the card takes.
+/// what its card says, and the side the card takes. A stop with no target
+/// (a welcome, a last word) puts its card in the middle of the screen.
 ///
 /// {@category Overlays}
 @immutable
 class PixelTourStep {
-  /// A stop at [target]'s widget.
+  /// A stop at [target]'s widget; with no [target], a card in the middle of
+  /// the screen.
   const PixelTourStep({
-    required this.target,
+    this.target,
     required this.title,
     this.body,
     this.semanticLabel,
@@ -1223,8 +1337,9 @@ class PixelTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the widget it points at.
-  final GlobalKey target;
+  /// The key of the widget it points at; null, none: the card stands in the
+  /// middle of the dithered screen.
+  final GlobalKey? target;
 
   /// The card's title.
   final Widget title;
@@ -1244,10 +1359,11 @@ class PixelTourStep {
 }
 
 /// A guided walk over a screen: each step dithers the screen but for a
-/// spotlight round its target, framed by the focus colour's corner
-/// brackets, and puts a card beside it with the step's count, title and
-/// words, and Skip, Back and Next keys. Drive [step]: null while no tour
-/// runs, 0 to start; [onStepChanged] hears every move (null as it ends).
+/// spotlight round its target, framed by a line in the ink, and puts a card
+/// beside it with the step's count, title and words, and Skip, Back and
+/// Next keys. A step with no target dithers the whole screen and puts its
+/// card in the middle. Drive [step]: null while no tour runs, 0 to start;
+/// [onStepChanged] hears every move (null as it ends).
 ///
 /// ```dart
 /// PixelTour(

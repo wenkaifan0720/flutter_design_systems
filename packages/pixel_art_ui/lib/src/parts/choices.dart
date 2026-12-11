@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -40,7 +41,8 @@ void _bevel(
 }
 
 /// A check box: an empty well, or a key in the fill colour with a pixel
-/// check (a bar when mixed). In error its edge is the danger colour.
+/// check (a bar when mixed). In error (its own, or a [PixelCheckboxGroup]'s
+/// or a [PixelField]'s round it) its edge is the danger colour.
 ///
 /// ```dart
 /// PixelCheckbox(value: done, onChanged: (v) => setState(() => done = v!))
@@ -72,7 +74,8 @@ class PixelCheckbox extends StatelessWidget {
   /// Whether a press passes through mixed.
   final bool tristate;
 
-  /// Whether it is in error.
+  /// Whether it is in error. Inside a [PixelCheckboxGroup] or a [PixelField]
+  /// in error it is in error too.
   final bool isError;
 
   /// What a screen reader calls it.
@@ -117,7 +120,7 @@ class PixelCheckbox extends StatelessWidget {
       onPressed: change == null ? null : () => change(_next),
       checked: value ?? false,
       mixed: tristate && value == null,
-      isError: isError,
+      isError: isError || RawInputDecorator.isErrorOf(context),
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
@@ -127,7 +130,7 @@ class PixelCheckbox extends StatelessWidget {
         final disabled = states.contains(WidgetState.disabled);
         final hovered = states.contains(WidgetState.hovered);
         final pressed = states.contains(WidgetState.pressed);
-        final error = isError || states.contains(WidgetState.error);
+        final error = states.contains(WidgetState.error);
         final on = value != false;
         final look = PixelStyleOf(layers, states);
         return _labelled(
@@ -191,6 +194,12 @@ class PixelCheckbox extends StatelessWidget {
 }
 
 /// A radio button: a round well, a pixel gem in the fill colour when chosen.
+/// Inside a [PixelField] in error, the well's edge and the gem take the
+/// danger colour.
+///
+/// Most screens want [PixelRadioGroup], whose radios are one Tab stop that
+/// the arrows choose through; this one stands alone, a key that chooses
+/// [value].
 ///
 /// ```dart
 /// PixelRadio<String>(value: 'week', groupValue: span, onChanged: (v) => setState(() => span = v!))
@@ -247,7 +256,6 @@ class PixelRadio<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
-    final c = theme.colors;
     final change = onChanged;
     final chosen = value == groupValue;
     final layers = [style, theme.radioStyle];
@@ -255,50 +263,18 @@ class PixelRadio<T> extends StatelessWidget {
       role: RawButtonRole.radio,
       onPressed: change == null ? null : () => change(value),
       checked: chosen,
+      isError: RawInputDecorator.isErrorOf(context),
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
       statesController: statesController,
       mouseCursor: pixelPressCursor(layers),
-      builder: (context, states, _) {
-        final disabled = states.contains(WidgetState.disabled);
-        final error = states.contains(WidgetState.error);
-        return _labelled(
-          context,
-          states,
-          label,
-          PixelPaint(
-            size: (10, 10),
-            painter: (canvas) {
-              canvas.well(
-                colors: c,
-                effects: theme.effects,
-                corner: PixelCorners.large,
-                hovered: states.contains(WidgetState.hovered),
-                disabled: disabled,
-                error: error,
-                fill: states.contains(WidgetState.pressed) ? c.well.band : null,
-              );
-              if (!chosen) return;
-              final r = PixelStyleOf(
-                layers,
-                states,
-              ).ramp(error ? c.danger : c.fill);
-              canvas.shape(
-                PixelShape.box(4, 4, PixelCorners.small),
-                disabled ? c.textFaint : r.face,
-                dx: 3,
-                dy: 3,
-              );
-              if (!disabled && theme.effects.bevels) {
-                canvas
-                  ..startRect(4, 3, 1, 1, r.light)
-                  ..startRect(3, 4, 1, 1, r.light);
-              }
-            },
-          ),
-        );
-      },
+      builder: (context, states, _) => _labelled(
+        context,
+        states,
+        label,
+        _gem(context, states, chosen: chosen, layers: layers),
+      ),
     );
   }
 }
@@ -629,6 +605,47 @@ class PixelChip extends StatelessWidget {
   }
 }
 
+// A radio's gem in [states]: a round well, and in it, when [chosen], a
+// pixel gem in the fill colour (the danger colour in error).
+Widget _gem(
+  BuildContext context,
+  Set<WidgetState> states, {
+  required bool chosen,
+  required List<PixelStyle?> layers,
+}) {
+  final theme = PixelTheme.of(context);
+  final c = theme.colors;
+  final disabled = states.contains(WidgetState.disabled);
+  final error = states.contains(WidgetState.error);
+  return PixelPaint(
+    size: (10, 10),
+    painter: (canvas) {
+      canvas.well(
+        colors: c,
+        effects: theme.effects,
+        corner: PixelCorners.large,
+        hovered: states.contains(WidgetState.hovered),
+        disabled: disabled,
+        error: error,
+        fill: states.contains(WidgetState.pressed) ? c.well.band : null,
+      );
+      if (!chosen) return;
+      final r = PixelStyleOf(layers, states).ramp(error ? c.danger : c.fill);
+      canvas.shape(
+        PixelShape.box(4, 4, PixelCorners.small),
+        disabled ? c.textFaint : r.face,
+        dx: 3,
+        dy: 3,
+      );
+      if (!disabled && theme.effects.bevels) {
+        canvas
+          ..startRect(4, 3, 1, 1, r.light)
+          ..startRect(3, 4, 1, 1, r.light);
+      }
+    },
+  );
+}
+
 // A choice's box (or gem) with its [label] beside it, the corner brackets
 // round both when focused; the box alone when there is no label.
 Widget _labelled(
@@ -665,7 +682,9 @@ Widget _labelled(
 /// A checkbox group: a [legendText] over its checkboxes (usually
 /// [PixelCheckbox]es with labels), 4 art pixels between them, a
 /// [helperText] or an [errorText] under the last. The legend names the
-/// group to a screen reader; its help or error is the group's hint.
+/// group to a screen reader; its help or error is the group's hint. With an
+/// [errorText], every checkbox in it shows the error and is heard as
+/// invalid.
 ///
 /// ```dart
 /// PixelCheckboxGroup(legendText: 'Remind me', children: [PixelCheckbox(value: mail, onChanged: setMail, label: const Text('By mail'))])
@@ -693,7 +712,8 @@ class PixelCheckboxGroup extends StatelessWidget {
   /// Help under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// What is wrong, under it, in place of [helperText]; every checkbox in
+  /// the group shows the error.
   final String? errorText;
 
   /// Whether a choice is required: a star after the legend, and said.
@@ -728,5 +748,216 @@ class PixelCheckboxGroup extends StatelessWidget {
     properties
       ..add(StringProperty('legendText', legendText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null));
+  }
+}
+
+/// A group of radios: for each of [options], Pixel's gem with its words
+/// beside it, in a column, or in a row that wraps with [direction] at
+/// [Axis.horizontal]. Tab reaches the group once, at its choice (or its
+/// first option that is on); the arrows choose the next or the one before,
+/// wrap round, pass over options that are off and run the other way right
+/// to left. A screen reader hears each row as a radio named by its words,
+/// one of a group named [semanticLabel]. With an [errorText], it is written
+/// under the group as a [PixelField] writes it, and every gem shows the
+/// error.
+///
+/// ```dart
+/// PixelRadioGroup<String>(options: const ['Week', 'Month'], groupValue: span, labelOf: (s) => s, onChanged: (s) => setState(() => span = s))
+/// ```
+///
+/// {@category Choices}
+class PixelRadioGroup<T> extends StatelessWidget {
+  /// A group over [options].
+  const PixelRadioGroup({
+    super.key,
+    required this.options,
+    required this.groupValue,
+    required this.labelOf,
+    required this.onChanged,
+    this.itemBuilder,
+    this.isEnabled,
+    this.direction = Axis.vertical,
+    this.semanticLabel,
+    this.style,
+    this.errorText,
+  });
+
+  /// The choices.
+  final List<T> options;
+
+  /// The chosen one; null, none.
+  final T? groupValue;
+
+  /// A choice's words: what a screen reader hears, and what its row shows
+  /// unless [itemBuilder] gives a widget.
+  final String Function(T value) labelOf;
+
+  /// Called with a new choice; null turns the group off.
+  final ValueChanged<T>? onChanged;
+
+  /// A choice's words as a widget, in place of [labelOf]'s [Text], set in
+  /// the row's type.
+  final Widget Function(BuildContext context, T value)? itemBuilder;
+
+  /// Whether a choice can be chosen; null, every one.
+  final bool Function(T value)? isEnabled;
+
+  /// A column of choices, or a row that wraps.
+  final Axis direction;
+
+  /// What a screen reader calls the group.
+  final String? semanticLabel;
+
+  /// Overrides for the gems, over [PixelThemeData.radioStyle], as
+  /// [PixelRadio.style] reads them.
+  ///
+  /// Reads only `backgroundColor`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
+  /// What is wrong, under the choices after the error glyph, as a
+  /// [PixelField] writes it: every gem shows the error and each choice is
+  /// heard as invalid. Inside a [PixelField], leave it null and give the
+  /// field the error.
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final grid = PixelGrid.of(context);
+    final change = onChanged;
+    final layers = [style, theme.radioStyle];
+    final cursor = pixelPressCursor(layers);
+    final rows = [
+      for (final option in options)
+        _GroupRadio<T>(
+          key: ObjectKey(option),
+          value: option,
+          enabled: change != null && (isEnabled?.call(option) ?? true),
+          label: labelOf(option),
+          cursor: cursor,
+          builder: (context, states) => _labelled(
+            context,
+            states,
+            itemBuilder?.call(context, option) ?? Text(labelOf(option)),
+            _gem(
+              context,
+              states,
+              chosen: states.contains(WidgetState.selected),
+              layers: layers,
+            ),
+          ),
+        ),
+    ];
+    final laidOut = direction == Axis.vertical
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: grid.art(4),
+            children: rows,
+          )
+        : Wrap(spacing: grid.art(8), runSpacing: grid.art(4), children: rows);
+    final group = RadioGroup<T>(
+      groupValue: groupValue,
+      onChanged: (choice) {
+        if (choice != null && choice != groupValue) change?.call(choice);
+      },
+      child: RawRadioGroupTraversal<T>(
+        // The name joins the group's own node (Flutter's radio group's).
+        child: semanticLabel == null
+            ? laidOut
+            : Semantics(label: semanticLabel, child: laidOut),
+      ),
+    );
+    final error = errorText;
+    if (error == null) return group;
+    // The field writes the message and marks the choices inside it; each
+    // choice keeps its own node.
+    return PixelField(
+      errorText: error,
+      enabled: change != null,
+      mergeSemantics: false,
+      child: group,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('options', options))
+      ..add(DiagnosticsProperty<T>('groupValue', groupValue))
+      ..add(
+        FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
+      )
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
+  }
+}
+
+// One radio of the RadioGroup above it: a RawRadio that takes the focus,
+// the press, the group's keys and the radio's semantics (checked, one of a
+// group), named [label], drawn by [builder] from its states, the whole row
+// its target. Inside a field in error it draws the error and is heard as
+// invalid.
+class _GroupRadio<T> extends StatefulWidget {
+  const _GroupRadio({
+    super.key,
+    required this.value,
+    required this.enabled,
+    required this.label,
+    required this.cursor,
+    required this.builder,
+  });
+
+  final T value;
+  final bool enabled;
+  final String label;
+  final WidgetStateMouseCursor cursor;
+  final Widget Function(BuildContext context, Set<WidgetState> states) builder;
+
+  @override
+  State<_GroupRadio<T>> createState() => _GroupRadioState<T>();
+}
+
+class _GroupRadioState<T> extends State<_GroupRadio<T>> {
+  final FocusNode _node = FocusNode();
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final registry = RadioGroup.maybeOf<T>(context);
+    final wrong = RawInputDecorator.isErrorOf(context);
+    return MergeSemantics(
+      child: RawRadio<T>(
+        value: widget.value,
+        mouseCursor: widget.cursor,
+        toggleable: false,
+        focusNode: _node,
+        autofocus: false,
+        groupRegistry: registry,
+        enabled: widget.enabled && registry != null,
+        builder: (context, radio) => Semantics(
+          label: widget.label,
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
+          child: ExcludeSemantics(
+            // The gem, its words and the room between them take the press.
+            child: MetaData(
+              behavior: HitTestBehavior.opaque,
+              child: widget.builder(context, {
+                ...radio.states,
+                if (radio.downPosition != null) WidgetState.pressed,
+                if (wrong) WidgetState.error,
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

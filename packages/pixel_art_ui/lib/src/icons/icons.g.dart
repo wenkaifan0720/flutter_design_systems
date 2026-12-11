@@ -1,7 +1,7 @@
-// Generated from Pixelarticons (MIT, Gerrit Halfmann,
+// Bitmaps from Pixelarticons (MIT, Gerrit Halfmann,
 // https://github.com/halfmage/pixelarticons): its 24-unit SVGs drawn on a
 // 2-unit grid, sampled at pixel centres into 12 x 12 bitmaps; the icons marked
-// "our own" are drawn for pixel_art_ui. Do not edit by hand.
+// "our own" are drawn for pixel_art_ui. A new icon is sampled the same way.
 part of 'icons.dart';
 
 /// Pixel's icons: 12 x 12 art-pixel bitmaps, one bit an art pixel.
@@ -988,6 +988,70 @@ abstract final class PixelIcons {
     '............',
   ]);
 
+  /// Pixelarticons' `reload`.
+  static const PixelIconData refresh = PixelIconData('refresh', [
+    '............',
+    '.......#....',
+    '.......##...',
+    '..########..',
+    '.#.....##...',
+    '.#.....#..#.',
+    '....#.....#.',
+    '...##.....#.',
+    '..########..',
+    '...##.......',
+    '....#.......',
+    '............',
+  ]);
+
+  /// Pixelarticons' `logout`.
+  static const PixelIconData logOut = PixelIconData('logOut', [
+    '............',
+    '...######...',
+    '..#......#..',
+    '..#....#....',
+    '..#....##...',
+    '..#.######..',
+    '..#....##...',
+    '..#....#....',
+    '..#......#..',
+    '..#......#..',
+    '...######...',
+    '............',
+  ], directional: true);
+
+  /// Pixelarticons' `hash`.
+  static const PixelIconData hash = PixelIconData('hash', [
+    '............',
+    '....#..#....',
+    '....#..#....',
+    '....#..#....',
+    '.#########..',
+    '....#..#....',
+    '....#..#....',
+    '.#########..',
+    '...#..#.....',
+    '...#..#.....',
+    '............',
+    '............',
+  ]);
+
+  /// Our own: a cloud struck through.
+  static const PixelIconData offline = PixelIconData('offline', [
+    '#...........',
+    '.#..........',
+    '..#.###.....',
+    '...#...#....',
+    '.##.#...##..',
+    '#....#....#.',
+    '#.....#....#',
+    '#......#...#',
+    '.#######.##.',
+    '.........#..',
+    '..........#.',
+    '...........#',
+  ]);
+
   /// Every icon, by name.
   static const Map<String, PixelIconData> all = {
     'back': back,
@@ -1051,5 +1115,9 @@ abstract final class PixelIcons {
     'flag': flag,
     'link': link,
     'command': command,
+    'refresh': refresh,
+    'logOut': logOut,
+    'hash': hash,
+    'offline': offline,
   };
 }

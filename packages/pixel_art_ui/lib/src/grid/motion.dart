@@ -150,8 +150,9 @@ class _PixelFramesState extends State<PixelFrames>
 }
 
 /// Shows the top [fraction] of [child] (from the start of [axis]), the cut
-/// on a whole art pixel: a menu or a sheet unrolling in steps. [child] keeps
-/// its full size; this box takes the part shown.
+/// on a whole art pixel: a menu or a sheet unrolling in steps. [child] is
+/// laid out in the room this box is given, at the size it has when fully
+/// shown; this box takes the part shown.
 ///
 /// {@category Motion}
 class PixelReveal extends SingleChildRenderObjectWidget {
@@ -225,10 +226,10 @@ class RenderPixelReveal extends RenderProxyBox {
       return;
     }
     final t = _fraction.clamp(0.0, 1.0);
-    final unbounded = _axis == Axis.vertical
-        ? constraints.copyWith(minHeight: 0, maxHeight: double.infinity)
-        : constraints.copyWith(minWidth: 0, maxWidth: double.infinity);
-    box.layout(unbounded, parentUsesSize: true);
+    final room = _axis == Axis.vertical
+        ? constraints.copyWith(minHeight: 0)
+        : constraints.copyWith(minWidth: 0);
+    box.layout(room, parentUsesSize: true);
     final full = box.size;
     double cut(double extent) =>
         t >= 1 ? extent : _grid.round(extent * t).clamp(0.0, extent).toDouble();

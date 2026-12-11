@@ -1,6 +1,7 @@
 // The overlays: tooltip, popover, hover card, context menu, bottom, side and
 // action sheets, and the tour.
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
@@ -220,6 +221,158 @@ void main() {
     });
   });
 
+  group('menu', () {
+    Widget menu(
+      List<String> said, {
+      FocusNode? keyNode,
+      TextDirection direction = TextDirection.ltr,
+    }) => _host(
+      direction: direction,
+      (context) => PixelMenu(
+        semanticLabel: 'Sort files',
+        entries: [
+          PixelMenuEntry(label: 'Name', onPressed: () => said.add('name')),
+          const PixelMenuEntry(label: 'Size'),
+          PixelMenuEntry(label: 'Date', onPressed: () => said.add('date')),
+          const PixelMenuEntry.divider(),
+          PixelMenuEntry(
+            label: 'Delete',
+            isDestructiveAction: true,
+            onPressed: () => said.add('delete'),
+          ),
+        ],
+        builder: (context, anchor) => PixelButton(
+          focusNode: keyNode,
+          onPressed: anchor.toggle,
+          child: const Text('Sort'),
+        ),
+      ),
+    );
+
+    // The label of the row lit between the cursor bars.
+    String? lit(WidgetTester tester) => [
+      for (final row in tester.widgetList<PixelMenuRow>(
+        find.byType(PixelMenuRow),
+      ))
+        if (row.states.contains(WidgetState.focused) ||
+            row.states.contains(WidgetState.hovered))
+          (row.label as Text).data,
+    ].singleOrNull;
+
+    testWidgets('it opens from the key; a row runs and shuts it', (
+      tester,
+    ) async {
+      final said = <String>[];
+      await tester.pumpWidget(menu(said));
+      expect(find.text('Name'), findsNothing);
+      await tester.tap(find.text('Sort'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PixelMenuWindow), findsOneWidget);
+      expect(find.text('Name'), findsOneWidget);
+      await tester.tap(find.text('Date'));
+      await tester.pumpAndSettle();
+      expect(said, ['date']);
+      expect(find.byType(PixelMenuWindow), findsNothing);
+    });
+
+    testWidgets('the arrows move the lit row, past a row that is off, and '
+        'Enter runs it', (tester) async {
+      final said = <String>[];
+      final keyNode = FocusNode();
+      addTearDown(keyNode.dispose);
+      await tester.pumpWidget(menu(said, keyNode: keyNode));
+      keyNode.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(lit(tester), 'Name');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(lit(tester), 'Date');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(lit(tester), 'Name');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(lit(tester), 'Delete', reason: 'Up from the first row wraps');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(lit(tester), 'Date');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(said, ['date']);
+      expect(find.byType(PixelMenuWindow), findsNothing);
+      expect(keyNode.hasFocus, isTrue);
+    });
+
+    testWidgets('Escape shuts it and the focus goes back to the key', (
+      tester,
+    ) async {
+      final said = <String>[];
+      final keyNode = FocusNode();
+      addTearDown(keyNode.dispose);
+      await tester.pumpWidget(menu(said, keyNode: keyNode));
+      await tester.tap(find.text('Sort'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PixelMenuWindow), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(PixelMenuWindow), findsNothing);
+      expect(keyNode.hasFocus, isTrue);
+      expect(said, isEmpty);
+    });
+
+    testWidgets('a row with no press is off and runs nothing', (tester) async {
+      final said = <String>[];
+      await tester.pumpWidget(menu(said));
+      await tester.tap(find.text('Sort'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Size'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(said, isEmpty);
+      expect(find.byType(PixelMenuWindow), findsOneWidget);
+      final row = tester.widget<PixelMenuRow>(
+        find.ancestor(
+          of: find.text('Size'),
+          matching: find.byType(PixelMenuRow),
+        ),
+      );
+      expect(row.states, contains(WidgetState.disabled));
+    });
+
+    testWidgets('a destructive row is in the danger colour', (tester) async {
+      await tester.pumpWidget(menu([]));
+      await tester.tap(find.text('Sort'));
+      await tester.pumpAndSettle();
+      final colors = PixelTheme.of(tester.element(find.text('Delete'))).colors;
+      Color? ink(String label) => (tester.renderObject(
+        find.text(label),
+      ) as RenderParagraph).text.style?.color;
+      expect(ink('Delete'), colors.danger.face);
+      expect(ink('Name'), isNot(colors.danger.face));
+    });
+
+    testWidgets('it opens under the key from its start: the left, or the '
+        'right right to left', (tester) async {
+      for (final direction in TextDirection.values) {
+        await tester.pumpWidget(menu([], direction: direction));
+        await tester.tap(find.text('Sort'));
+        await tester.pumpAndSettle();
+        final key = tester.getRect(find.byType(PixelButton));
+        final window = tester.getRect(find.byType(PixelMenuWindow));
+        expect(window.top, greaterThan(key.bottom));
+        if (direction == TextDirection.rtl) {
+          expect(window.right, moreOrLessEquals(key.right, epsilon: 1));
+        } else {
+          expect(window.left, moreOrLessEquals(key.left, epsilon: 1));
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
+    });
+  });
+
   group('sheets', () {
     testWidgets('a bottom sheet shows its title and words; its close key '
         'shuts it', (tester) async {
@@ -422,6 +575,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(step, isNull);
       expect(finished, isTrue);
+    });
+
+    testWidgets('a step with no target stands its card in the middle', (
+      tester,
+    ) async {
+      final key = GlobalKey();
+      int? step = 0;
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) => PixelApp(
+            home: PixelTour(
+              step: step,
+              onStepChanged: (s) => setState(() => step = s),
+              steps: [
+                PixelTourStep(target: key, title: const Text('Sort the shelf')),
+                const PixelTourStep(title: Text('All set')),
+              ],
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Text('Sort', key: key),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('All set'), findsOneWidget);
+      final screen = tester.getRect(find.byType(PixelTour));
+      final card = tester.getRect(find.byType(PixelPopoverWindow));
+      expect(card.center.dx, moreOrLessEquals(screen.center.dx, epsilon: 1));
+      expect(card.center.dy, moreOrLessEquals(screen.center.dy, epsilon: 1));
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(step, isNull);
     });
 
     testWidgets('Skip ends it at once', (tester) async {

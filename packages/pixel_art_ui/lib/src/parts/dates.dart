@@ -474,34 +474,51 @@ class _Day extends StatelessWidget {
   }
 }
 
-// Where a picker's calendar opens: under its field, at its start.
+// Where a picker's window opens: under its field, at its start, or over the
+// field when only that side holds the whole window. Where neither does, it
+// takes the roomier side and its calendar scrolls.
 RawPopoverPlacement _placement(BuildContext context) {
   final grid = PixelGrid.of(context);
   return RawPopoverPlacement(
     gap: grid.art(2),
     margin: grid.art(4),
+    fit: RawPopoverFit.whole,
     matchAnchorWidth: false,
     maxWidth: grid.art(2 * 7 * 28 + 12 + 16),
-    preferredExtent: grid.art(190),
   );
 }
 
-// [calendar] with a Clear key under it, at its end, when [clear] is given.
-Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
-  if (clear == null) return calendar;
+// A picker window's content: [body] (the calendar, and the time) scrolling
+// where the window is held short, and [keys] (Clear, or Cancel and OK) under
+// it, [gap] art pixels down, always in view.
+Widget _windowBody(Widget body, {Widget? keys, int gap = 4}) {
+  final scrolled = SingleChildScrollView(child: body);
+  if (keys == null) return scrolled;
   return Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.end,
     children: [
-      calendar,
-      const PixelGapY(4),
-      PixelButton.text(
-        onPressed: clear,
-        child: Text(RawWidgetsLocalizations.of(context).clearButtonTooltip),
-      ),
+      Flexible(child: scrolled),
+      PixelGapY(gap),
+      keys,
     ],
   );
 }
+
+// [calendar] in a picker's window, a Clear key under it, at its end, when
+// [clear] is given.
+Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) =>
+    _windowBody(
+      calendar,
+      keys: clear == null
+          ? null
+          : PixelButton.text(
+              onPressed: clear,
+              child: Text(
+                RawWidgetsLocalizations.of(context).clearButtonTooltip,
+              ),
+            ),
+    );
 
 // A picker's field: a well showing [text] (or [hint], muted), [glyph] at its
 // end; pressed, it opens what it picks from.
@@ -1280,20 +1297,22 @@ class _PixelDateTimePickerState extends State<PixelDateTimePicker> {
                     change?.call(when);
                   },
                   onCancel: info.close,
-                  builder: (context, picker) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _CalendarView(
-                        controller: picker.calendar,
-                        range: false,
-                        autofocus: true,
-                        style: widget.calendarStyle,
-                      ),
-                      const PixelGapY(6),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: RawTimeField(
+                  builder: (context, picker) => _windowBody(
+                    _CalendarView(
+                      controller: picker.calendar,
+                      range: false,
+                      autofocus: true,
+                      style: widget.calendarStyle,
+                    ),
+                    gap: 6,
+                    // The time and the keys stay in view under a calendar that scrolls, on
+                    // one line where it holds them.
+                    keys: OverflowBar(
+                      alignment: MainAxisAlignment.spaceBetween,
+                      overflowAlignment: OverflowBarAlignment.end,
+                      overflowSpacing: PixelGrid.of(context).art(4),
+                      children: [
+                        RawTimeField(
                           value: picker.time,
                           onChanged: picker.onTimeChanged,
                           onEditingComplete: picker.commit,
@@ -1316,23 +1335,22 @@ class _PixelDateTimePickerState extends State<PixelDateTimePicker> {
                             enabled: true,
                           ),
                         ),
-                      ),
-                      const PixelGapY(6),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          PixelButton.text(
-                            onPressed: picker.cancel,
-                            child: Text(words.cancelButtonLabel),
-                          ),
-                          const PixelGapX(4),
-                          PixelButton.primary(
-                            onPressed: picker.commit,
-                            child: Text(words.okButtonLabel),
-                          ),
-                        ],
-                      ),
-                    ],
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PixelButton.text(
+                              onPressed: picker.cancel,
+                              child: Text(words.cancelButtonLabel),
+                            ),
+                            const PixelGapX(4),
+                            PixelButton.primary(
+                              onPressed: picker.commit,
+                              child: Text(words.okButtonLabel),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

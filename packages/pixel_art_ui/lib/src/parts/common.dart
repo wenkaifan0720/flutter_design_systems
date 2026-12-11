@@ -21,7 +21,7 @@ PixelKeyState pixelKeyState(Set<WidgetState> states, {bool latched = false}) {
 
 /// A pressable part's cursor: the click hand, the arrow when off, unless a
 /// layer of [layers] gives its own for the states.
-MouseCursor pixelPressCursor(List<PixelStyle?> layers) =>
+WidgetStateMouseCursor pixelPressCursor(List<PixelStyle?> layers) =>
     WidgetStateMouseCursor.resolveWith(
       (states) => PixelStyleOf(layers, states).cursor(
         states.contains(WidgetState.disabled)

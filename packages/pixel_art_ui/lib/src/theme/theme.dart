@@ -259,8 +259,8 @@ class PixelThemeData with Diagnosticable {
   /// Styles [PixelIconButton], under each one's own `style`.
   final PixelStyle? iconButtonStyle;
 
-  /// Styles [PixelTextField] (and the search, password and input group fields
-  /// built on it), under each one's own `style`.
+  /// Styles [PixelTextField] (and the search, password and number fields and
+  /// the combobox built on it), under each one's own `style`.
   final PixelStyle? textFieldStyle;
 
   /// Styles [PixelCheckbox] and a check box group, under each one's own

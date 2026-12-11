@@ -303,7 +303,8 @@ class PixelIconButton extends StatelessWidget {
   /// Whether it is a toggle that is on; null when it is no toggle.
   final bool? isSelected;
 
-  /// Whether it shows no key at rest (a bar's quiet action).
+  /// Whether it shows no key at rest or off (a bar's quiet action): only a
+  /// pointer, a press or a latch raises its key.
   final bool flat;
 
   /// Its focus node.
@@ -363,7 +364,13 @@ class PixelIconButton extends StatelessWidget {
           child: PixelPaint(
             size: (face, face + band),
             painter: (canvas) {
-              if (flat && state == PixelKeyState.rest) return;
+              // A flat key shows its plate only under a pointer, a press or
+              // a latch: off, it is its glyph alone, faded.
+              if (flat &&
+                  (state == PixelKeyState.rest ||
+                      state == PixelKeyState.disabled)) {
+                return;
+              }
               canvas.key(
                 ramp,
                 colors: c,
