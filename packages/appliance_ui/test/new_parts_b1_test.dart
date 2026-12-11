@@ -454,4 +454,56 @@ void main() {
       );
     });
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a figure too long for its tile shrinks, the row still on one '
+        'baseline (${scale}x text)', (tester) async {
+      await _pump(
+        tester,
+        const Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: ApplianceStat(label: 'Revenue', value: r'$12,400,000,000'),
+            ),
+            SizedBox(width: 8),
+            Expanded(
+              child: ApplianceStat(label: 'Refunds', value: '6'),
+            ),
+          ],
+        ),
+        width: 352,
+        textScale: scale,
+      );
+      // Where each figure's baseline is drawn, its fit's scale applied.
+      double baseline(String figure) {
+        final text = tester.renderObject<RenderParagraph>(
+          find.text(figure, findRichText: true),
+        );
+        final painter = TextPainter(
+          text: text.text,
+          textDirection: text.textDirection,
+          textScaler: text.textScaler,
+          maxLines: text.maxLines,
+        )..layout(maxWidth: text.size.width);
+        addTearDown(painter.dispose);
+        final at = painter.computeDistanceToActualBaseline(
+          TextBaseline.alphabetic,
+        );
+        return text.localToGlobal(Offset(0, at)).dy;
+      }
+
+      final long = tester.getRect(
+        find.text(r'$12,400,000,000', findRichText: true),
+      );
+      final tile = tester.getRect(find.byType(ApplianceStat).first);
+      expect(long.width, lessThanOrEqualTo(tile.width));
+      expect(
+        baseline(r'$12,400,000,000'),
+        moreOrLessEquals(baseline('6'), epsilon: .5),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

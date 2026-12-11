@@ -137,27 +137,24 @@ class BrutalStat extends StatelessWidget {
               ],
             ),
             RawStatValue(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      for (final part in d.valueParts)
-                        TextSpan(
-                          text: part.text,
-                          style: part.isUnit
-                              ? type.title.copyWith(color: c.textMuted)
-                              : null,
-                        ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  softWrap: false,
-                  style: type.headline.copyWith(
-                    color: c.foreground,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+              fit: true,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    for (final part in d.valueParts)
+                      TextSpan(
+                        text: part.text,
+                        style: part.isUnit
+                            ? type.title.copyWith(color: c.textMuted)
+                            : null,
+                      ),
+                  ],
+                ),
+                maxLines: 1,
+                softWrap: false,
+                style: type.headline.copyWith(
+                  color: c.foreground,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),

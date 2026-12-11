@@ -154,29 +154,26 @@ class ApplianceStat extends StatelessWidget {
                       vertical: ApplianceSpacing.small,
                     ),
                     child: RawStatValue(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              for (final part in d.valueParts)
-                                TextSpan(
-                                  text: part.text,
-                                  style: part.isUnit
-                                      ? type.heading.copyWith(
-                                          color: c.onDisplay.withValues(
-                                            alpha: .76,
-                                          ),
-                                        )
-                                      : null,
-                                ),
-                            ],
-                          ),
-                          maxLines: 1,
-                          softWrap: false,
-                          style: figure,
+                      fit: true,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            for (final part in d.valueParts)
+                              TextSpan(
+                                text: part.text,
+                                style: part.isUnit
+                                    ? type.heading.copyWith(
+                                        color: c.onDisplay.withValues(
+                                          alpha: .76,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                          ],
                         ),
+                        maxLines: 1,
+                        softWrap: false,
+                        style: figure,
                       ),
                     ),
                   ),
