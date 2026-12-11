@@ -12,6 +12,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field.dart';
 import 'focus.dart';
 
 final PixelBitmap _check = PixelBitmap(const [
@@ -59,6 +60,7 @@ class PixelCheckbox extends StatelessWidget {
     this.autofocus = false,
     this.statesController,
     this.style,
+    this.label,
   }) : assert(tristate || value != null);
 
   /// Whether it is checked; null for mixed when [tristate].
@@ -84,6 +86,10 @@ class PixelCheckbox extends StatelessWidget {
 
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
+
+  /// Its words, beside the box: the row is then the target, and its words
+  /// its name to a screen reader.
+  final Widget? label;
 
   /// Overrides, over [PixelThemeData.checkboxStyle], for each state: the
   /// checked face (`backgroundColor`, or a whole `PixelStyleSlots.ramp`),
@@ -124,9 +130,11 @@ class PixelCheckbox extends StatelessWidget {
         final error = isError || states.contains(WidgetState.error);
         final on = value != false;
         final look = PixelStyleOf(layers, states);
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused),
-          child: PixelPaint(
+        return _labelled(
+          context,
+          states,
+          label,
+          PixelPaint(
             size: (10, 10),
             painter: (canvas) {
               if (on && !disabled) {
@@ -201,6 +209,7 @@ class PixelRadio<T> extends StatelessWidget {
     this.autofocus = false,
     this.statesController,
     this.style,
+    this.label,
   });
 
   /// The value it stands for.
@@ -223,6 +232,10 @@ class PixelRadio<T> extends StatelessWidget {
 
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
+
+  /// Its words, beside the gem: the row is then the target, and its words
+  /// its name to a screen reader.
+  final Widget? label;
 
   /// Overrides, over [PixelThemeData.radioStyle], for each state: the gem
   /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the cursor
@@ -250,9 +263,11 @@ class PixelRadio<T> extends StatelessWidget {
       builder: (context, states, _) {
         final disabled = states.contains(WidgetState.disabled);
         final error = states.contains(WidgetState.error);
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused),
-          child: PixelPaint(
+        return _labelled(
+          context,
+          states,
+          label,
+          PixelPaint(
             size: (10, 10),
             painter: (canvas) {
               canvas.well(
@@ -611,5 +626,107 @@ class PixelChip extends StatelessWidget {
     properties.add(
       FlagProperty('selected', value: selected, ifTrue: 'selected'),
     );
+  }
+}
+
+// A choice's box (or gem) with its [label] beside it, the corner brackets
+// round both when focused; the box alone when there is no label.
+Widget _labelled(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget? label,
+  Widget box,
+) {
+  final shown = states.contains(WidgetState.focused);
+  if (label == null) return PixelFocusMark(shown: shown, child: box);
+  final theme = PixelTheme.of(context);
+  final c = theme.colors;
+  return PixelFocusMark(
+    shown: shown,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        pixelFirstLine(context, theme.textTheme.body, box),
+        const PixelGapX(4),
+        Flexible(
+          child: pixelLabel(
+            label,
+            style: theme.textTheme.body,
+            color: states.contains(WidgetState.disabled) ? c.textFaint : c.text,
+            maxLines: null,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// A checkbox group: a [legendText] over its checkboxes (usually
+/// [PixelCheckbox]es with labels), 4 art pixels between them, a
+/// [helperText] or an [errorText] under the last. The legend names the
+/// group to a screen reader; its help or error is the group's hint.
+///
+/// ```dart
+/// PixelCheckboxGroup(legendText: 'Remind me', children: [PixelCheckbox(value: mail, onChanged: setMail, label: const Text('By mail'))])
+/// ```
+///
+/// {@category Choices}
+class PixelCheckboxGroup extends StatelessWidget {
+  /// A group of [children].
+  const PixelCheckboxGroup({
+    super.key,
+    required this.children,
+    this.legendText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.enabled = true,
+  });
+
+  /// Its checkboxes.
+  final List<Widget> children;
+
+  /// What the group is, over it.
+  final String? legendText;
+
+  /// Help under it.
+  final String? helperText;
+
+  /// What is wrong, under it, in place of [helperText].
+  final String? errorText;
+
+  /// Whether a choice is required: a star after the legend, and said.
+  final bool required;
+
+  /// Whether its words read as on; the checkboxes turn off on their own.
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => PixelField(
+    labelText: legendText,
+    helperText: helperText,
+    errorText: errorText,
+    required: required,
+    enabled: enabled,
+    mergeSemantics: false,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) const PixelGapY(4),
+          child,
+        ],
+      ],
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('legendText', legendText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }

@@ -447,6 +447,7 @@ class RawTextField extends StatefulWidget {
     this.cursorHeight,
     this.cursorRadius,
     this.cursorOpacityAnimates,
+    this.cursorOffset,
     this.cursorColor,
     this.cursorErrorColor,
     this.selectionColor,
@@ -661,6 +662,13 @@ class RawTextField extends StatefulWidget {
 
   /// Whether the caret fades as it blinks. Null: on iOS.
   final bool? cursorOpacityAnimates;
+
+  /// How far the caret is drawn from where the text puts it. Null: two
+  /// device pixels to the left on iOS and macOS (`-2 / devicePixelRatio`
+  /// across), where Apple's caret sits, and none elsewhere, as Material's
+  /// and Cupertino's fields have it. A design system that keeps its caret on
+  /// whole pixels of its own grid gives [Offset.zero], or its own.
+  final Offset? cursorOffset;
 
   /// The caret's colour. Null: [DefaultSelectionStyle.cursorColor], else the
   /// text's colour.
@@ -1053,6 +1061,13 @@ class RawTextField extends StatefulWidget {
         DiagnosticsProperty<bool>(
           'cursorOpacityAnimates',
           cursorOpacityAnimates,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Offset>(
+          'cursorOffset',
+          cursorOffset,
           defaultValue: null,
         ),
       )
@@ -1666,7 +1681,7 @@ class _RawTextFieldState extends State<RawTextField>
     var textSelectionControls = widget.selectionControls;
     final bool paintCursorAboveText;
     var cursorOpacityAnimates = widget.cursorOpacityAnimates;
-    Offset? cursorOffset;
+    var cursorOffset = widget.cursorOffset;
     Color? autocorrectionTextRectColor;
     var cursorRadius = widget.cursorRadius;
     VoidCallback? handleDidGainAccessibilityFocus;
@@ -1689,7 +1704,7 @@ class _RawTextFieldState extends State<RawTextField>
         paintCursorAboveText = true;
         cursorOpacityAnimates ??= true;
         cursorRadius ??= const Radius.circular(2.0);
-        cursorOffset = Offset(
+        cursorOffset ??= Offset(
           _iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context),
           0,
         );
@@ -1699,7 +1714,7 @@ class _RawTextFieldState extends State<RawTextField>
         paintCursorAboveText = true;
         cursorOpacityAnimates ??= false;
         cursorRadius ??= const Radius.circular(2.0);
-        cursorOffset = Offset(
+        cursorOffset ??= Offset(
           _iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context),
           0,
         );
@@ -2012,6 +2027,7 @@ class RawTextFormField extends RawFormField<String> {
     double? cursorHeight,
     Radius? cursorRadius,
     bool? cursorOpacityAnimates,
+    Offset? cursorOffset,
     Color? cursorColor,
     Color? cursorErrorColor,
     Color? selectionColor,
@@ -2101,6 +2117,7 @@ class RawTextFormField extends RawFormField<String> {
                cursorHeight: cursorHeight,
                cursorRadius: cursorRadius,
                cursorOpacityAnimates: cursorOpacityAnimates,
+               cursorOffset: cursorOffset,
                cursorColor: cursorColor,
                cursorErrorColor: cursorErrorColor,
                selectionColor: selectionColor,

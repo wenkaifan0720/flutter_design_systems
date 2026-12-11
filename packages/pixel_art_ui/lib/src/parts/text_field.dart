@@ -7,13 +7,18 @@ import '../grid/canvas.dart';
 import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/scroll.dart';
+import '../grid/shape.dart';
 import '../icons/icons.dart';
 import '../theme/fonts.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field.dart';
 import 'focus.dart';
+import 'select.dart';
+
+part 'tag_input.dart';
 
 /// A text field: a sunken well with its words set in device pixels, so the
 /// glyphs, the caret (one art pixel wide), the selection and the composing
@@ -41,6 +46,8 @@ class PixelTextField extends StatefulWidget {
     this.semanticLabel,
     this.leading,
     this.trailing,
+    this.prefixText,
+    this.suffixText,
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
@@ -58,7 +65,50 @@ class PixelTextField extends StatefulWidget {
     this.maxLength,
     this.statesController,
     this.style,
-  });
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
+    this.required = false,
+  }) : _bare = false;
+
+  // The editable alone, for a well drawn round more than its words (the tag
+  // input's): no well, no frame.
+  const PixelTextField._bare({
+    this.controller,
+    this.focusNode,
+    this.hintText,
+    this.onEditingComplete,
+    this.enabled = true,
+    this.style,
+  }) : _bare = true,
+       onChanged = null,
+       labelText = null,
+       helperText = null,
+       errorText = null,
+       semanticLabel = null,
+       leading = null,
+       trailing = null,
+       prefixText = null,
+       suffixText = null,
+       onSubmitted = null,
+       keyboardType = null,
+       textInputAction = null,
+       textCapitalization = TextCapitalization.none,
+       obscureText = false,
+       autofillHints = null,
+       inputFormatters = null,
+       readOnly = false,
+       autofocus = false,
+       maxLines = 1,
+       minLines = null,
+       maxLength = null,
+       statesController = null,
+       validator = null,
+       onSaved = null,
+       autovalidateMode = null,
+       required = false;
+
+  final bool _bare;
 
   /// The text; the field keeps its own when null.
   final TextEditingController? controller;
@@ -86,6 +136,12 @@ class PixelTextField extends StatefulWidget {
 
   /// A glyph or a short word at the well's end.
   final Widget? trailing;
+
+  /// Words before the text inside the well, muted ("https://", "\$").
+  final String? prefixText;
+
+  /// Words after the text inside the well, muted ("kg", ".com").
+  final String? suffixText;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
@@ -146,6 +202,19 @@ class PixelTextField extends StatefulWidget {
   /// `sideColor`, `padding`, `minimumSize` and `textStyle`.
   final PixelStyle? style;
 
+  /// Checks the text in a `RawForm` (or a [Form]): what is wrong, or null.
+  /// Its answer shows under the well, as [errorText] does; [errorText] wins.
+  final FormFieldValidator<String>? validator;
+
+  /// Called with the text when the form is saved.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs on its own; null: the form's mode.
+  final AutovalidateMode? autovalidateMode;
+
+  /// Whether an answer is required: a star after the label, and said.
+  final bool required;
+
   @override
   State<PixelTextField> createState() => _PixelTextFieldState();
 
@@ -163,6 +232,15 @@ class PixelTextField extends StatefulWidget {
 
 class _PixelTextFieldState extends State<PixelTextField> {
   PixelScrollController? _scroll;
+  TextEditingController? _ownController;
+  FocusNode? _ownFocus;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_ownController ??= TextEditingController());
+
+  FocusNode get _focus =>
+      widget.focusNode ??
+      (_ownFocus ??= FocusNode(debugLabel: 'PixelTextField'));
 
   PixelScrollController _scrollFor(PixelGrid grid) {
     final inside = grid.inDevicePixels;
@@ -174,33 +252,54 @@ class _PixelTextFieldState extends State<PixelTextField> {
   @override
   void dispose() {
     _scroll?.dispose();
+    _ownController?.dispose();
+    _ownFocus?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final validator = widget.validator;
+    final saved = widget.onSaved;
+    if (validator == null && saved == null) {
+      return _field(context, widget.errorText, widget.onChanged);
+    }
+    return RawFormField<String>(
+      focusNode: _focus,
+      initialValue: _controller.text,
+      validator: validator == null ? null : (_) => validator(_controller.text),
+      onSaved: saved == null ? null : (_) => saved(_controller.text),
+      autovalidateMode: widget.autovalidateMode,
+      enabled: widget.enabled,
+      builder: (state) =>
+          _field(context, widget.errorText ?? state.errorText, (value) {
+            state.didChange(value);
+            widget.onChanged?.call(value);
+          }),
+    );
+  }
+
+  Widget _field(
+    BuildContext context,
+    String? errorText,
+    ValueChanged<String>? onChanged,
+  ) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
-    final error = widget.errorText;
     final disabled = !widget.enabled;
     final layers = [widget.style, theme.textFieldStyle];
-    final steady = PixelStyleOf(layers, {
-      if (disabled) WidgetState.disabled,
-      if (error != null) WidgetState.error,
-    });
+    final steady = PixelStyleOf(layers, {if (disabled) WidgetState.disabled});
     final style = steady.text(theme.textTheme.body);
     final face = PixelFace.ofFamily(style.fontFamily) ?? PixelFace.ten;
     final fontPixel = (style.fontSize ?? 20) * grid.devicePixelRatio / face.em;
     final ink = disabled ? c.textFaint : steady.words(c.text);
     final u = grid.unit;
     final raw = RawTextField(
-      controller: widget.controller,
-      focusNode: widget.focusNode,
+      controller: _controller,
+      focusNode: _focus,
       statesController: widget.statesController,
       hintText: widget.hintText,
-      errorText: error,
-      isError: error != null,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
       textCapitalization: widget.textCapitalization,
@@ -213,7 +312,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
-      onChanged: widget.onChanged,
+      onChanged: onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,
       style: style.copyWith(color: ink),
@@ -225,6 +324,9 @@ class _PixelTextFieldState extends State<PixelTextField> {
       cursorHeight: 12 * fontPixel - (_appleCaret ? 2 : 0),
       cursorRadius: Radius.zero,
       cursorOpacityAnimates: false,
+      // Apple platforms move the caret two physical pixels to the left; a
+      // pixel caret sits on the glyph edge on every platform.
+      cursorOffset: Offset.zero,
       cursorColor: ink,
       scrollController: _scrollFor(grid),
       builder: (context, details) {
@@ -254,7 +356,9 @@ class _PixelTextFieldState extends State<PixelTextField> {
             PixelDeviceBox(style: style, child: details.editableText),
           ],
         );
-        final end = error != null
+        if (widget._bare) return text;
+        final error = details.isError;
+        final end = error
             ? PixelIcon(PixelIcons.error, color: c.danger.face)
             : widget.trailing;
         return PixelFocusMark(
@@ -266,7 +370,7 @@ class _PixelTextFieldState extends State<PixelTextField> {
               effects: theme.effects,
               hovered: hovered,
               disabled: disabled,
-              error: error != null,
+              error: error,
               fill: disabled ? null : look.backgroundColor,
               edge: look.sideColor,
             ),
@@ -277,8 +381,11 @@ class _PixelTextFieldState extends State<PixelTextField> {
                 room.right * u,
                 room.bottom * u,
               ),
+              // One line: its glyphs centred beside it; more: on the first.
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: widget.maxLines == 1
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
                 children: [
                   if (widget.leading case final lead?) ...[
                     IconTheme.merge(
@@ -287,7 +394,15 @@ class _PixelTextFieldState extends State<PixelTextField> {
                     ),
                     const PixelGapX(3),
                   ],
+                  if (widget.prefixText case final prefix?) ...[
+                    pixelLabel(Text(prefix), style: style, color: c.textMuted),
+                    const PixelGapX(2),
+                  ],
                   Expanded(child: text),
+                  if (widget.suffixText case final suffix?) ...[
+                    const PixelGapX(2),
+                    pixelLabel(Text(suffix), style: style, color: c.textMuted),
+                  ],
                   if (end != null) ...[
                     const PixelGapX(2),
                     IconTheme.merge(
@@ -302,61 +417,18 @@ class _PixelTextFieldState extends State<PixelTextField> {
         );
       },
     );
-    // On Apple platforms RawTextField moves the caret two physical pixels
-    // to the left, dividing by the device pixel ratio it reads. The editable
-    // is laid out in device pixels here, so that is a fraction of one and
-    // the caret would blur. A pixel caret sits on the glyph edge on every
-    // platform: the ratio the field reads makes the shift nothing, and the
-    // grid and the device box keep the real one.
-    final field = PixelGridScope(
-      grid: grid,
-      child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(devicePixelRatio: 1e9),
-        child: raw,
-      ),
-    );
-    final label = widget.labelText;
-    final under = error ?? widget.helperText;
-    return Semantics(
-      label: label ?? widget.semanticLabel,
-      container: label != null || widget.semanticLabel != null,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (label != null) ...[
-            ExcludeSemantics(
-              child: pixelLabel(
-                Text(label),
-                style: theme.textTheme.caption,
-                color: disabled ? c.textFaint : c.textMuted,
-              ),
-            ),
-            const PixelGapY(2),
-          ],
-          field,
-          if (under != null) ...[
-            const PixelGapY(2),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (error != null) ...[
-                  PixelIcon(PixelIcons.error, color: c.danger.face),
-                  const PixelGapX(2),
-                ],
-                Expanded(
-                  child: pixelLabel(
-                    Text(under),
-                    style: theme.textTheme.caption,
-                    color: error != null ? c.dangerText : c.textMuted,
-                    maxLines: null,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
+    if (widget._bare) return raw;
+    final name = widget.semanticLabel;
+    return PixelField(
+      labelText: widget.labelText,
+      helperText: widget.helperText,
+      errorText: errorText,
+      required: widget.required,
+      enabled: widget.enabled,
+      focusNode: _focus,
+      child: widget.labelText == null && name != null
+          ? Semantics(container: true, label: name, child: raw)
+          : raw,
     );
   }
 }

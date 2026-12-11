@@ -12,6 +12,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field.dart';
 import 'focus.dart';
 
 /// One choice of a [PixelSelect]: its [value] and the [label] shown for it.
@@ -60,7 +61,9 @@ class PixelSelect<T extends Object> extends StatelessWidget {
     required this.onChanged,
     this.labelText,
     this.hintText,
+    this.helperText,
     this.errorText,
+    this.required = false,
     this.focusNode,
     this.statesController,
     this.style,
@@ -82,8 +85,14 @@ class PixelSelect<T extends Object> extends StatelessWidget {
   /// The words in the well when nothing is chosen.
   final String? hintText;
 
+  /// Help under the well.
+  final String? helperText;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// Whether a choice is required: a star after the label, and said.
+  final bool required;
 
   /// Its focus node.
   final FocusNode? focusNode;
@@ -123,10 +132,9 @@ class PixelSelect<T extends Object> extends StatelessWidget {
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final u = grid.unit;
-    final error = errorText;
+    final error =
+        errorText ?? (RawInputDecorator.isErrorOf(context) ? '' : null);
     final layers = [style, theme.selectStyle];
-    final menuLayers = [menuStyle, theme.menuStyle];
-    final window = PixelStyleOf(menuLayers, const {});
     final select = RawSelect<T>(
       options: [for (final item in items) item.value],
       value: value,
@@ -139,30 +147,12 @@ class PixelSelect<T extends Object> extends StatelessWidget {
       presentation: RawSelectPopover<T>(
         motion: theme.motion.travel(3),
         placement: RawPopoverPlacement(gap: grid.art(1)),
-        surfaceBuilder: (context, info, menu) => PixelPaint(
-          painter: (canvas) => canvas.window(
-            colors: c,
-            effects: theme.effects,
-            ramp: window.ramp(c.surface),
-            edge: window.sideColor,
-            corner: PixelCorners.medium,
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: grid.art(theme.effects.light ? 2 : 0),
-            ),
-            child: AnimatedBuilder(
-              animation: info.animation,
-              builder: (context, child) => PixelReveal(
-                fraction: const PixelSteps(3)
-                    .transform(info.animation.value.clamp(0.0, 1.0)),
-                child: child,
-              ),
-              child: menu.buildList(
-                context,
-                padding: EdgeInsets.symmetric(vertical: grid.art(3)),
-              ),
-            ),
+        surfaceBuilder: (context, info, menu) => PixelMenuWindow(
+          animation: info.animation,
+          style: menuStyle,
+          child: menu.buildList(
+            context,
+            padding: EdgeInsets.symmetric(vertical: grid.art(3)),
           ),
         ),
       ),
@@ -171,7 +161,7 @@ class PixelSelect<T extends Object> extends StatelessWidget {
         statesController: statesController,
         onPressed: onChanged == null ? null : field.toggle,
         expanded: field.isOpen,
-        semanticLabel: labelText,
+        // The frame's label names the field.
         semanticValue: field.label,
         isError: error != null,
         mouseCursor: pixelPressCursor(layers),
@@ -228,76 +218,21 @@ class PixelSelect<T extends Object> extends StatelessWidget {
           );
         },
       ),
-      optionBuilder: (context, option, states) {
-        final lit =
-            states.contains(WidgetState.focused) ||
-            states.contains(WidgetState.hovered);
-        final disabled = states.contains(WidgetState.disabled);
-        final chosen = option == value;
-        final row = PixelStyleOf(menuLayers, states);
-        final litFace =
-            row.overlayColor?.resolve(states) ??
-            Color.lerp(c.surface.face, c.surface.light, 0.5)!;
-        return PixelPaint(
-          minSize: (0, 16),
-          painter: (canvas) {
-            if (!lit || disabled) return;
-            canvas
-              ..rect(2, 0, canvas.width - 4, canvas.height, litFace)
-              ..rect(2, 0, 1, canvas.height, c.focus)
-              ..rect(canvas.width - 3, 0, 1, canvas.height, c.focus);
-          },
-          child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(6 * u, 2 * u, 5 * u, 2 * u),
-            child: Row(
-              children: [
-                Expanded(
-                  child: pixelLabel(
-                    Text(_label(option)),
-                    style: theme.textTheme.label,
-                    color: disabled ? c.textFaint : row.words(c.text),
-                  ),
-                ),
-                if (chosen) PixelIcon(PixelIcons.check, color: c.linkText),
-              ],
-            ),
-          ),
-        );
-      },
+      optionBuilder: (context, option, states) => PixelMenuRow(
+        label: Text(_label(option)),
+        states: states,
+        chosen: option == value,
+        style: menuStyle,
+      ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (labelText case final label?) ...[
-          ExcludeSemantics(
-            child: pixelLabel(
-              Text(label),
-              style: theme.textTheme.caption,
-              color: c.textMuted,
-            ),
-          ),
-          const PixelGapY(2),
-        ],
-        select,
-        if (error != null) ...[
-          const PixelGapY(2),
-          Row(
-            children: [
-              PixelIcon(PixelIcons.error, color: c.danger.face),
-              const PixelGapX(2),
-              Expanded(
-                child: pixelLabel(
-                  Text(error),
-                  style: theme.textTheme.caption,
-                  color: c.dangerText,
-                  maxLines: null,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
+    return PixelField(
+      labelText: labelText,
+      helperText: helperText,
+      errorText: errorText,
+      required: required,
+      enabled: onChanged != null,
+      focusNode: focusNode,
+      child: select,
     );
   }
 
@@ -307,5 +242,147 @@ class PixelSelect<T extends Object> extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<T?>('value', value))
       ..add(StringProperty('labelText', labelText, defaultValue: null));
+  }
+}
+
+/// A menu's window: the surface, framed, its light from the top, unrolling
+/// in three steps with [animation] (at once without one). The select's and
+/// the combobox's, and a menu of an app's own.
+///
+/// {@category Overlays}
+class PixelMenuWindow extends StatelessWidget {
+  /// A window round [child].
+  const PixelMenuWindow({
+    super.key,
+    required this.child,
+    this.animation,
+    this.style,
+  });
+
+  /// The rows.
+  final Widget child;
+
+  /// The menu's travel, 0 to 1; null, open.
+  final Animation<double>? animation;
+
+  /// Overrides, over [PixelThemeData.menuStyle]: the window
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and its frame
+  /// (`sideColor`).
+  ///
+  /// Reads only `backgroundColor`, `sideColor` and `slots`.
+  final PixelStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final grid = PixelGrid.of(context);
+    final look = PixelStyleOf([style, theme.menuStyle], const {});
+    final travel = animation;
+    return PixelPaint(
+      painter: (canvas) => canvas.window(
+        colors: c,
+        effects: theme.effects,
+        ramp: look.ramp(c.surface),
+        edge: look.sideColor,
+        corner: PixelCorners.medium,
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: grid.art(theme.effects.light ? 2 : 0)),
+        child: travel == null
+            ? child
+            : AnimatedBuilder(
+                animation: travel,
+                builder: (context, child) => PixelReveal(
+                  fraction: const PixelSteps(3)
+                      .transform(travel.value.clamp(0.0, 1.0)),
+                  child: child,
+                ),
+                child: child,
+              ),
+      ),
+    );
+  }
+}
+
+/// A menu's row in [states]: lit between two cursor bars when highlighted
+/// (focused or hovered), faint when off, a check at its end when [chosen].
+///
+/// {@category Overlays}
+class PixelMenuRow extends StatelessWidget {
+  /// A row reading [label].
+  const PixelMenuRow({
+    super.key,
+    required this.label,
+    this.states = const {},
+    this.chosen = false,
+    this.leading,
+    this.style,
+  });
+
+  /// Its words: usually a [Text].
+  final Widget label;
+
+  /// The states it is drawn in.
+  final Set<WidgetState> states;
+
+  /// Whether it is the chosen one.
+  final bool chosen;
+
+  /// A glyph at its start.
+  final Widget? leading;
+
+  /// Overrides, over [PixelThemeData.menuStyle], for the row in its states:
+  /// the words (`foregroundColor`) and the lit row's face (`overlayColor`).
+  ///
+  /// Reads only `foregroundColor` and `overlayColor`.
+  final PixelStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final u = PixelGrid.of(context).unit;
+    final lit =
+        states.contains(WidgetState.focused) ||
+        states.contains(WidgetState.hovered);
+    final disabled = states.contains(WidgetState.disabled);
+    final look = PixelStyleOf([style, theme.menuStyle], states);
+    final litFace =
+        look.overlayColor?.resolve(states) ??
+        Color.lerp(c.surface.face, c.surface.light, 0.5)!;
+    final ink = disabled ? c.textFaint : look.words(c.text);
+    return PixelPaint(
+      minSize: (0, 16),
+      painter: (canvas) {
+        if (!lit || disabled) return;
+        canvas
+          ..rect(2, 0, canvas.width - 4, canvas.height, litFace)
+          ..rect(2, 0, 1, canvas.height, c.focus)
+          ..rect(canvas.width - 3, 0, 1, canvas.height, c.focus);
+      },
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(6 * u, 2 * u, 5 * u, 2 * u),
+        child: Row(
+          children: [
+            if (leading case final glyph?) ...[
+              IconTheme.merge(
+                data: IconThemeData(color: ink),
+                child: glyph,
+              ),
+              const PixelGapX(3),
+            ],
+            Expanded(
+              child: pixelLabel(
+                label,
+                style: theme.textTheme.label,
+                color: ink,
+              ),
+            ),
+            if (chosen) PixelIcon(PixelIcons.check, color: c.linkText),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -1,3 +1,12 @@
+## 3.5.0-dev.12
+
+### Added
+
+- `RawTextField.cursorOffset` (and `RawTextFormField`'s): where the caret is drawn from where the text puts it, passed to
+  `EditableText.cursorOffset`. Null keeps the platform's: two device pixels to the left on iOS and macOS, as Material's
+  and Cupertino's fields hard-code it, none elsewhere. A design system that keeps its caret on whole pixels gives
+  `Offset.zero`.
+
 ## 3.5.0-dev.11
 
 ### Added
