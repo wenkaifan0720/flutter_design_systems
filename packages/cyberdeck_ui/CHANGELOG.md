@@ -9,6 +9,14 @@
   each point as the line chart's node, a shape per series, over dashed rules with solid axes and bracketed corners. The
   picked cell or node lights in the focus colour, bracketed, and a block of it reads the value; the deck's brackets mark
   the keys' place. Both take `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `CyberdeckRulerPicker`, `CyberdeckDialPicker` and `CyberdeckDateTimePicker` on ui_core 3.5.0's
+  `RawRulerPicker`, `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides a scale of vernier
+  ticks and mono figures in a cut well under a needle of the fill ink capped with the slider's diamond; a fling settles
+  on a step. The dial is the slider's rail bent round, its ticks outside it, to the slider's diamond thumb. Both are
+  sliders to a screen reader and step with the arrows, Page Up and Page Down, Home and End; the focus sets the pips;
+  inside a field in error they take the danger ink. The date-time picker types a day and a time in the time picker's
+  well (the time moves under the day where both do not fit); its calendar key opens a panel with the month, an Enter
+  time well, Cancel and OK: OK, or Enter in the time, commits both at once; Escape drops them.
 - New `CyberdeckAccordion<T>`: disclosures in one cut panel with 1 px rules between, one or several open (`multiple`,
   `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up
   move between the headings, round the ends, Home and End to the first and the last; each is a heading to a screen
