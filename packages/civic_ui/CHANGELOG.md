@@ -10,6 +10,11 @@
   light grid over a 2-pixel rule. The picked cell takes a 4-pixel rule in the text colour, the picked mark a ring of it,
   and Civic's card reads it; with the keys on it the chart stands in Civic's yellow focus. Both take `interaction`
   (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `CivicTour` and `CivicTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the dialog's
+  scrim in a spotlight with a panel's corners and the popover's floating panel beside it (flipping when its side lacks
+  room, mirrored right to left), holding the step's place, its title and words, and Skip as a link, Back as a
+  secondary button and Next or Done as the button. Next takes the first focus, Tab stays in the panel, Escape skips
+  and the focus returns; each step is announced with its place.
 - New `CivicRulerPicker`, `CivicDialPicker` and `CivicDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`; GOV.UK has none of them, so each is drawn from its
   text field and its slider. The ruler slides the scale in the text field's square well under a 4 px mark in the
