@@ -30,18 +30,22 @@
   sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
   not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
   `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
-- New `RetroDesktopGauge`: a reading on a dial, as the period's control panels drew one: a sunken paper plate, tick marks and a 1 px needle from a raised hub. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do,
-  and `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the scale). A
-  screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
-- New `RetroDesktopHeatmap`: a grid of values as bevelled pixel tiles on a sunken paper plate; the picked cell framed in the highlight, its value in the look's tooltip. A mouse shows the cell under it, a tap holds one, a finger
-  scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with
-  Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the
-  data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell.
-  Built on ui_core's `RawHeatmap`.
-- New `RetroDesktopScatterChart`: points against two scales as 4 px squares (solid, hollow, a cross) on a sunken paper plate; the picked one in the highlight. Each series has its own mark as well as its own ink. A mouse
-  shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a
-  series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the
-  data, or the picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- New `RetroDesktopGauge`: a reading on a dial, as the period's control panels drew one: a sunken paper plate, tick
+  marks and a 1 px needle from a raised hub. `low`, `high` and `optimum` split the scale into zones as an HTML meter's
+  do, and `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the
+  scale). A screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's
+  `RawGauge`.
+- New `RetroDesktopHeatmap`: a grid of values as bevelled pixel tiles on a sunken paper plate; the picked cell framed
+  in the highlight, its value in the look's tooltip. A mouse shows the cell under it, a tap holds one, a finger scrubs
+  along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with Control or
+  Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the data, or the
+  picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell. Built on
+  ui_core's `RawHeatmap`.
+- New `RetroDesktopScatterChart`: points against two scales as 4 px squares (solid, hollow, a cross) on a sunken paper
+  plate; the picked one in the highlight. Each series has its own mark as well as its own ink. A mouse shows the
+  nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a series' points
+  and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the data, or the
+  picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
 - Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.

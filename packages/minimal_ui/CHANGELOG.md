@@ -28,7 +28,8 @@
   sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
   not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
   `RawChatMessage`; `RawChatRunPosition`, `RawChatStatus` and `RawStatValuePart` are exported with the parts.
-- New `MinimalGauge`: a reading on a hairline arc, the reading a thin arc of ink over it, the figure in the middle; colour only in the zones called worse. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do,
+- New `MinimalGauge`: a reading on a hairline arc, the reading a thin arc of ink over it, the figure in the middle;
+  colour only in the zones called worse. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do,
   and `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the scale). A
   screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
 - New `MinimalHeatmap.grid`: a grid of values as squares in four steps from the muted grey to the foreground (below
@@ -39,10 +40,12 @@
   arrows move a cell at a time, Home and End go to a row's ends (with Control or Command, the grid's) and Escape lets
   go. A screen reader hears `semanticLabel` and a sentence about the data, or the picked cell, and Show data table
   when `onShowTable` is given; `highlight` marks the app's own cell. Built on ui_core's `RawHeatmap`.
-- New `MinimalScatterChart`: points against two scales as 4 px dots on hairline rules, a second series a square, a triangle, a diamond rather than a colour; the picked one larger with hairline guides. Each series has its own mark as well as its own ink. A mouse
-  shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a
-  series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the
-  data, or the picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- New `MinimalScatterChart`: points against two scales as 4 px dots on hairline rules, a second series a square, a
+  triangle, a diamond rather than a colour; the picked one larger with hairline guides. Each series has its own mark
+  as well as its own ink. A mouse shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left
+  and Right step through a series' points and Up and Down move between series. A screen reader hears `semanticLabel`
+  and a sentence about the data, or the picked point, and Show data table when `onShowTable` is given. Built on
+  ui_core's `RawChart`.
 - Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.

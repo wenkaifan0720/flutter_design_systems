@@ -24,18 +24,22 @@
 - `ExpressiveMessageBubble` takes `semanticText`, `time` and `onRetry`. With `semanticText` it is built on
   ui_core's `RawChatMessage`: one sentence per message (who, the words, the time, what became of it) and Try again
   as an action when it was not sent. Without it, it reads as before.
-- New `ExpressiveGauge`: a reading as Material 3 draws a circular indicator: a thick round-capped arc, the reading in the primary along the track with a 4 dp gap, the figure in the middle. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do,
-  and `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the scale). A
-  screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
-- New `ExpressiveHeatmap`: a grid of values as rounded squares in a tonal ramp of the primary; the picked cell outlined in the on-surface, its value in a rich tooltip. A mouse shows the cell under it, a tap holds one, a finger
+- New `ExpressiveGauge`: a reading as Material 3 draws a circular indicator: a thick round-capped arc, the reading in
+  the primary along the track with a 4 dp gap, the figure in the middle. `low`, `high` and `optimum` split the scale
+  into zones as an HTML meter's do, and `valueFormat` writes the reading and the scale's ends with their unit (else a
+  whole percentage of the scale). A screen reader hears one node: `semanticLabel` (else `label`) and the reading.
+  Built on ui_core's `RawGauge`.
+- New `ExpressiveHeatmap`: a grid of values as rounded squares in a tonal ramp of the primary; the picked cell
+  outlined in the on-surface, its value in a rich tooltip. A mouse shows the cell under it, a tap holds one, a finger
   scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with
   Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the
   data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell.
   Built on ui_core's `RawHeatmap`.
-- New `ExpressiveScatterChart`: points against two scales as circles, squares and triangles in each series' colour; the picked one in full colour and larger, its values in a rich tooltip. Each series has its own mark as well as its own ink. A mouse
-  shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a
-  series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the
-  data, or the picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- New `ExpressiveScatterChart`: points against two scales as circles, squares and triangles in each series' colour;
+  the picked one in full colour and larger, its values in a rich tooltip. Each series has its own mark as well as its
+  own ink. A mouse shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step
+  through a series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence
+  about the data, or the picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
 - Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.

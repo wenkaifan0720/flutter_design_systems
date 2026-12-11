@@ -21,25 +21,29 @@
   When its label and value are `Text`s (or `semanticLabel` and `semanticValue` give their words) it is built on
   ui_core's `RawStat`, and a screen reader hears the label as the node's name and the figure, the change and the
   note as its value; otherwise its words merge as before.
-- `SketchStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's
-  `RawStatValue(fit: true)`), so a row of stats lined up by baseline stays on one line. At large text the change's note goes under the change rather than past the tile's edge.
+- `SketchStat`'s figure shrinks to fit a narrow tile, its baseline with it (ui_core's `RawStatValue(fit: true)`), so a
+  row of stats lined up by baseline stays on one line. At large text the change's note goes under the change rather
+  than past the tile's edge.
 - New `SketchMessageBubble`: one message of a conversation. A sender's run (`position`) reads as one block,
   the sender's name stands over the first incoming message, and the time and what became of yours (`status`:
   sending, sent, delivered, read, not sent) under the last; `onRetry` adds a Try again button to a message that was
   not sent. A screen reader hears one sentence per message and Try again as its action. Built on ui_core's
   `RawChatMessage`; `RawChatRunPosition` and `RawChatStatus` are exported with the parts.
-- New `SketchGauge`: a reading on a dial drawn in pencil, gone over in the accent up to the reading, with a hand-drawn needle. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do,
-  and `valueFormat` writes the reading and the scale's ends with their unit (else a whole percentage of the scale). A
-  screen reader hears one node: `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
-- New `SketchHeatmap`: a grid of values in pencil, hatched denser with the value and cross-hatched at the top step; the picked cell boxed in heavier pencil. A mouse shows the cell under it, a tap holds one, a finger
-  scrubs along a row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with
-  Control or Command, the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the
-  data, or the picked cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell.
-  Built on ui_core's `RawHeatmap`.
-- New `SketchScatterChart`: points against two scales in pencil: filled and open circles and small boxes on faint ruling; the picked one crossed through. Each series has its own mark as well as its own ink. A mouse
-  shows the nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a
-  series' points and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the
-  data, or the picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
+- New `SketchGauge`: a reading on a dial drawn in pencil, gone over in the accent up to the reading, with a hand-drawn
+  needle. `low`, `high` and `optimum` split the scale into zones as an HTML meter's do, and `valueFormat` writes the
+  reading and the scale's ends with their unit (else a whole percentage of the scale). A screen reader hears one node:
+  `semanticLabel` (else `label`) and the reading. Built on ui_core's `RawGauge`.
+- New `SketchHeatmap`: a grid of values in pencil, hatched denser with the value and cross-hatched at the top step;
+  the picked cell boxed in heavier pencil. A mouse shows the cell under it, a tap holds one, a finger scrubs along a
+  row; it is one Tab stop, the arrows move a cell at a time, Home and End go to a row's ends (with Control or Command,
+  the grid's) and Escape lets go. A screen reader hears `semanticLabel` and a sentence about the data, or the picked
+  cell, and Show data table when `onShowTable` is given; `highlight` marks the app's own cell. Built on ui_core's
+  `RawHeatmap`.
+- New `SketchScatterChart`: points against two scales in pencil: filled and open circles and small boxes on faint
+  ruling; the picked one crossed through. Each series has its own mark as well as its own ink. A mouse shows the
+  nearest point, a tap holds one, a finger scrubs; it is one Tab stop, Left and Right step through a series' points
+  and Up and Down move between series. A screen reader hears `semanticLabel` and a sentence about the data, or the
+  picked point, and Show data table when `onShowTable` is given. Built on ui_core's `RawChart`.
 - Heatmaps and scatter charts take `interaction`: `RawChartInteraction.dragOnly` or `hoverOnly` lets a tap reach
   a card that holds the chart. `RawChartSeries`, `RawChartPoint`, `RawChartPointRef`, `RawChartFormat`,
   `RawChartValueFormat`, `RawChartInteraction` and `RawHeatmapCell` are exported with the parts.
