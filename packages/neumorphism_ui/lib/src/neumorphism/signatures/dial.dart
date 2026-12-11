@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawGauge;
 
 import '../helpers/icon_slot.dart';
 
@@ -1462,10 +1463,20 @@ class NeumorphicGauge extends StatelessWidget {
         ],
       ],
     );
+    // ui_core's gauge: one node for a screen reader, the name and the figure
+    // with its note, the scale held between [min] and [max].
+    final reading = RawGauge(
+      value: value,
+      min: min,
+      max: max,
+      semanticLabel: name,
+      semanticValue: note == null ? figure : '$figure, $note',
+      builder: (context, gauge) => tile,
+    );
     final room = look.padding(Directionality.of(context));
     final Widget held = room == null
-        ? tile
-        : Padding(padding: room, child: tile);
+        ? reading
+        : Padding(padding: room, child: reading);
     return onPressed == null
         ? held
         : NeumorphicTap(
