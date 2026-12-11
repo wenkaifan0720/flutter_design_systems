@@ -51,13 +51,25 @@ The pictures are Stint's Today screen in the example, `example/lib/stint/today.d
 
 ## Scripts
 
-Latin, Greek, Cyrillic and Vietnamese are set in Pixel Art 10 and 12 (from Fusion Pixel); combining marks, Hebrew,
-Arabic and Thai in Pixel Art Unifont (from GNU Unifont), on the same grid. Chinese, Japanese and Korean need many
-thousands of glyphs and come as companion packages, one a locale, so an app pays only for the ones it ships:
-[pixel_art_ui_ja](https://pub.dev/packages/pixel_art_ui_ja), [pixel_art_ui_zh_hans](https://pub.dev/packages/pixel_art_ui_zh_hans),
-[pixel_art_ui_zh_hant](https://pub.dev/packages/pixel_art_ui_zh_hant) and [pixel_art_ui_ko](https://pub.dev/packages/pixel_art_ui_ko).
-Add one as a dependency and Pixel's faces fall back to it, the app's locale first; there is nothing to call. Other
-scripts (Devanagari and the other Indic scripts among them) fall back to the platform's smooth faces.
+Pixel's faces draw Latin, Greek, Cyrillic and Vietnamese (Pixel Art 10 and 12, from Fusion Pixel), and combining marks,
+Hebrew, Arabic and Thai (Pixel Art Unifont, from GNU Unifont), on the same grid. Other scripts, Chinese, Japanese,
+Korean and Devanagari among them, fall back to the platform's fonts, which are smooth beside the pixel faces.
+
+To set them in a face of your own, such as a pixel CJK face the app bundles, declare its family in the app's
+`pubspec.yaml` and give it to Pixel's type as a fallback. A pixel face falls back to its own Unifont grid first, then
+to yours, at every text size:
+
+```dart
+final type = PixelTextTheme.standard().apply(
+  fontFamilyFallback: const ['My Pixel CJK'],
+);
+
+PixelApp(
+  theme: PixelThemeData.day().copyWith(textTheme: type),
+  darkTheme: PixelThemeData.night().copyWith(textTheme: type),
+  home: const Home(),
+)
+```
 
 ## Licence
 

@@ -33,11 +33,6 @@
 # * Fusion Pixel 10 and 12: a minus sign (U+2212) added, the plus sign's bar
 #   (see minus_sign), and a thin and a narrow no-break space (U+2009,
 #   U+202F), half a space in whole pixels (see narrow_spaces).
-#
-# --cjk LOCALE --fusion10 <locale ttf> --fusion12 <locale ttf> builds a
-# companion's faces instead: the locale's national character set (JIS X 0208,
-# GB 2312, Big5, KS X 1001 with all of Hangul) from Fusion Pixel's variant for
-# that locale.
 import argparse
 import os
 
@@ -59,32 +54,6 @@ MARKS_AND_RTL = (
     + list(range(0xFB1D, 0xFB50)) + list(range(0xFB50, 0xFE00)) + list(range(0xFE70, 0xFF00))
     + [0x20, 0xA0, 0x25CC, 0x200C, 0x200D, 0x200E, 0x200F, 0x2066, 0x2067, 0x2068, 0x2069]
 )
-
-
-def charset(encoding, lead, trail):
-    found = set()
-    for a in lead:
-        for b in trail:
-            try:
-                text = bytes([a, b]).decode(encoding)
-            except UnicodeDecodeError:
-                continue
-            if len(text) == 1:
-                found.add(ord(text))
-    return found
-
-
-def cjk_set(locale):
-    high = range(0xA1, 0xFF)
-    if locale == 'ja':
-        return charset('euc_jp', high, high)
-    if locale == 'zh_hans':
-        return charset('gb2312', high, high)
-    if locale == 'zh_hant':
-        return charset('big5', range(0xA1, 0xFA), list(range(0x40, 0x7F)) + list(high))
-    if locale == 'ko':
-        return charset('euc_kr', high, high) | set(range(0xAC00, 0xD7A4))
-    raise SystemExit('unknown locale ' + locale)
 
 
 def cut(font, unicodes):
@@ -453,23 +422,16 @@ def main():
     parser.add_argument('--fusion10', required=True)
     parser.add_argument('--fusion12', required=True)
     parser.add_argument('--unifont')
-    parser.add_argument('--cjk')
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     built = []
-    if args.cjk:
-        chars = sorted(cjk_set(args.cjk)) + list(range(0x3000, 0x3100)) + list(range(0xFF00, 0xFFF0))
-        name = args.cjk.replace('_', ' ').title().replace(' ', '')
-        built.append(fusion(args.fusion10, os.path.join(args.out, f'PixelArt{name}10.ttf'), f'Pixel Art {name} 10', chars))
-        built.append(fusion(args.fusion12, os.path.join(args.out, f'PixelArt{name}12.ttf'), f'Pixel Art {name} 12', chars))
-    else:
-        built.append(fusion(args.fusion10, os.path.join(args.out, 'PixelArt10.ttf'), 'Pixel Art 10', INTERFACE))
-        built.append(fusion(args.fusion12, os.path.join(args.out, 'PixelArt12.ttf'), 'Pixel Art 12', INTERFACE))
-        for grid in (10, 12):
-            path, marks = unifont(args.unifont, os.path.join(args.out, f'PixelArtUnifont{grid}.ttf'), f'Pixel Art Unifont {grid}', grid)
-            built.append(path)
-            print('kept in place:', marks, 'marks in', os.path.basename(path))
+    built.append(fusion(args.fusion10, os.path.join(args.out, 'PixelArt10.ttf'), 'Pixel Art 10', INTERFACE))
+    built.append(fusion(args.fusion12, os.path.join(args.out, 'PixelArt12.ttf'), 'Pixel Art 12', INTERFACE))
+    for grid in (10, 12):
+        path, marks = unifont(args.unifont, os.path.join(args.out, f'PixelArtUnifont{grid}.ttf'), f'Pixel Art Unifont {grid}', grid)
+        built.append(path)
+        print('kept in place:', marks, 'marks in', os.path.basename(path))
     for path in built:
         print(os.path.basename(path), os.path.getsize(path))
 

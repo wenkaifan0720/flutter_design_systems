@@ -10,5 +10,6 @@
   toast, progress bar and spinner, on ui_core's behaviours; focus drawn as corner brackets; Reduce Motion lands every
   step at once.
 - Pixel Art 10 and 12 (from Fusion Pixel) for Latin, Greek, Cyrillic and Vietnamese, and Pixel Art Unifont 10 and 12
-  (from GNU Unifont) for combining marks, Hebrew, Arabic and Thai, on the same grid; Pixelarticons' icons as 12 x 12
-  bitmaps.
+  (from GNU Unifont) for combining marks, Hebrew, Arabic and Thai, on the same grid; other scripts (Chinese, Japanese,
+  Korean among them) fall back to the platform's fonts, or to an app's own faces through
+  `PixelTextTheme.apply(fontFamilyFallback:)`. Pixelarticons' icons as 12 x 12 bitmaps.

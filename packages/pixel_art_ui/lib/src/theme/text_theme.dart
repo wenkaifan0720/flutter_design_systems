@@ -8,7 +8,7 @@ TextStyle _style(PixelFace face, int scale, {bool tight = false}) {
   final line = tight ? face.tightLine : face.line;
   return TextStyle(
     fontFamily: pixelRegisteredFamily(face.family),
-    fontFamilyFallback: face.fallback(null),
+    fontFamilyFallback: face.fallback,
     fontSize: face.em * scale * PixelGrid.defaultArtPixel,
     height: line / face.em,
     leadingDistribution: TextLeadingDistribution.even,
@@ -113,15 +113,31 @@ class PixelTextTheme with Diagnosticable {
     caption: caption ?? this.caption,
   );
 
-  /// Each style with [color].
-  PixelTextTheme apply({Color? color}) => PixelTextTheme(
-    display: display.copyWith(color: color),
-    headline: headline.copyWith(color: color),
-    title: title.copyWith(color: color),
-    body: body.copyWith(color: color),
-    label: label.copyWith(color: color),
-    caption: caption.copyWith(color: color),
-  );
+  /// Each style with [color], and with [fontFamilyFallback] as its fallback
+  /// families, as Flutter's `TextTheme.apply` gives them: an app's faces for
+  /// the scripts Pixel's faces do not draw, such as Chinese, Japanese or
+  /// Korean. A pixel face falls back to its own Unifont grid first, then to
+  /// these, then to the platform's fonts.
+  ///
+  /// ```dart
+  /// PixelThemeData.day().copyWith(
+  ///   textTheme: PixelTextTheme.standard().apply(
+  ///     fontFamilyFallback: const ['Noto Sans JP'],
+  ///   ),
+  /// )
+  /// ```
+  PixelTextTheme apply({Color? color, List<String>? fontFamilyFallback}) {
+    TextStyle one(TextStyle s) =>
+        s.copyWith(color: color, fontFamilyFallback: fontFamilyFallback);
+    return PixelTextTheme(
+      display: one(display),
+      headline: one(headline),
+      title: one(title),
+      body: one(body),
+      label: one(label),
+      caption: one(caption),
+    );
+  }
 
   /// The theme made for [grid] at [textScale] and [locale]: pixel faces at a
   /// whole number of device pixels a font pixel, climbed with the text size.
@@ -177,14 +193,25 @@ class PixelTextTheme with Diagnosticable {
     // Unifont's Arabic, Hebrew and Thai stand 16 of its pixels: their lines
     // take 18 (16 when tight), keeping the leading even.
     if (tall) line = tight ? 16 : 18;
+    // The face's own Unifont grid first, then the style's own fallbacks (an
+    // app's face for a script Pixel does not draw), less the grid of a face
+    // the ladder left.
+    final own = [
+      for (final family in s.fontFamilyFallback ?? const <String>[])
+        if (!_grids.contains(family)) family,
+    ];
     return s.copyWith(
       fontFamily: pixelRegisteredFamily(f.family),
-      fontFamilyFallback: f.fallback(locale),
+      fontFamilyFallback: [...f.fallback, ...own],
       fontSize: f.em * m * grid.unit,
       height: line / f.em,
       letterSpacing: 0,
     );
   }
+
+  static final Set<String> _grids = {
+    for (final face in PixelFace.values) ...face.fallback,
+  };
 
   /// [a] until half way, then [b].
   static PixelTextTheme lerp(PixelTextTheme a, PixelTextTheme b, double t) =>

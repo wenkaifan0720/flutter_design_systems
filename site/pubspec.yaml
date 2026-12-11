@@ -18,14 +18,11 @@ dev_dependencies:
   highlight: ^0.7.0
   markdown: ^7.3.0
 
-# pixel_art_ui and its Japanese companion (Stint's Japanese) are not on
-# pub.dev yet, and they build on ui_core 3.5.0's dev releases: until they are
-# published, the site takes them from this repository. Delete these
-# overrides when they are released.
+# pixel_art_ui is not on pub.dev yet, and it builds on ui_core 3.5.0's dev
+# releases: until it is published, the site takes it from this repository.
+# Delete these overrides when it is released.
 dependency_overrides:
   pixel_art_ui:
     path: ../packages/pixel_art_ui
-  pixel_art_ui_ja:
-    path: ../packages/pixel_art_ui_ja
   ui_core:
     path: ../packages/ui_core

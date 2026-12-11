@@ -61,7 +61,7 @@ class LangsSheet extends StatelessWidget {
       children: [
         const SheetTitle(
           'Pixel · 30 languages',
-          sub: 'Latin, Greek, Cyrillic, Vietnamese in Pixel Art 10; Arabic, Persian, Hebrew, Thai in the Unifont companion on the same grid; CJK comes as a companion package a locale (here without one, in a platform face); Hindi falls back to a smooth face.',
+          sub: 'Latin, Greek, Cyrillic, Vietnamese in Pixel Art 10; Arabic, Persian, Hebrew, Thai in Pixel Art Unifont on the same grid; CJK and Hindi fall back to smooth platform faces.',
         ),
         Wrap(
           spacing: grid.art(10),

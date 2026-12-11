@@ -35,7 +35,6 @@ class PixelFace {
     required this.line,
     required this.tightLine,
     required this.unifont,
-    required this.cjkSize,
   });
 
   /// Fusion Pixel's 10-pixel proportional face: body, labels, captions.
@@ -48,7 +47,6 @@ class PixelFace {
     line: 14,
     tightLine: 12,
     unifont: 'Pixel Art Unifont 10',
-    cjkSize: 10,
   );
 
   /// Fusion Pixel's 12-pixel proportional face: titles, display.
@@ -61,7 +59,6 @@ class PixelFace {
     line: 16,
     tightLine: 14,
     unifont: 'Pixel Art Unifont 12',
-    cjkSize: 12,
   );
 
   /// Both faces, smaller first: the ladder text climbs as it scales.
@@ -91,9 +88,6 @@ class PixelFace {
   /// The Unifont grid for its marks, Hebrew, Arabic and Thai.
   final String unifont;
 
-  /// The size of the CJK companion faces that pair with it.
-  final int cjkSize;
-
   /// The face whose registered family is [family], if one is.
   static PixelFace? ofFamily(String? family) {
     if (family == null) return null;
@@ -106,37 +100,11 @@ class PixelFace {
     return null;
   }
 
-  /// The families to fall back to, in order, for [locale]: Unifont's grid,
-  /// then the CJK companion packages' faces (the locale's own first), then
-  /// the platform's fonts.
-  List<String> fallback(Locale? locale) {
-    final cjk = <(String, String)>[
-      ('ja', 'Ja'),
-      ('zh_hans', 'ZhHans'),
-      ('zh_hant', 'ZhHant'),
-      ('ko', 'Ko'),
-    ];
-    final first = switch ((
-      locale?.languageCode,
-      locale?.scriptCode,
-      locale?.countryCode,
-    )) {
-      ('ja', _, _) => 'ja',
-      ('ko', _, _) => 'ko',
-      ('zh', 'Hant', _) || ('zh', _, 'TW' || 'HK' || 'MO') => 'zh_hant',
-      ('zh', _, _) => 'zh_hans',
-      _ => 'ja',
-    };
-    cjk.sort((a, b) => (a.$1 == first ? 0 : 1) - (b.$1 == first ? 0 : 1));
-    return [
-      pixelRegisteredFamily(unifont),
-      for (final (id, name) in cjk)
-        pixelRegisteredFamily(
-          'Pixel Art $name $cjkSize',
-          package: 'pixel_art_ui_$id',
-        ),
-    ];
-  }
+  /// The family its text falls back to first: Unifont's grid, for the marks,
+  /// Hebrew, Arabic and Thai it lacks. Past it come a style's own fallbacks
+  /// (an app's face for Chinese, Japanese or Korean, say; see
+  /// [PixelTextTheme.apply]), then the platform's fonts.
+  List<String> get fallback => [pixelRegisteredFamily(unifont)];
 
   @override
   String toString() => 'PixelFace($family)';
