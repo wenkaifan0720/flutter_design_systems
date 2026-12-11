@@ -1,0 +1,8 @@
+{
+  "widget": "PixelListGroup",
+  "parameters": {
+    "children": "The rows: usually PixelListTiles.",
+    "header": "The group's name, over it.",
+    "footer": "A note under the group."
+  }
+}

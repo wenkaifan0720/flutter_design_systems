@@ -1,0 +1,11 @@
+{
+  "widget": "PixelStatusView",
+  "parameters": {
+    "title": "Its headline.",
+    "tone": "What it shows: info, success, warning or danger; none for a plain state.",
+    "message": "More text.",
+    "icon": "A glyph in place of the tone's own.",
+    "actions": "What to do about it: keys.",
+    "compact": "Whether it sits in a row, for a narrow slot."
+  }
+}

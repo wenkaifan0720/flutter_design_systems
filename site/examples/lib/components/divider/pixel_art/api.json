@@ -1,0 +1,7 @@
+{
+  "widget": "PixelDivider",
+  "parameters": {
+    "indent": "Art pixels in from the start.",
+    "style": "Overrides, over PixelThemeData.dividerStyle: the dots' colour (sideColor)."
+  }
+}

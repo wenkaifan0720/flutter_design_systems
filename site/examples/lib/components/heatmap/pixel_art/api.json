@@ -1,0 +1,14 @@
+{
+  "widget": "PixelHeatmap",
+  "parameters": {
+    "values": "A list of values per row; null is a cell with no data, passed over.",
+    "rowLabels": "The rows' names, at their start.",
+    "columnLabels": "The columns' names, under the grid.",
+    "semanticLabel": "What a screen reader calls the grid.",
+    "valueFormat": "Writes each value with its unit.",
+    "cell": "A cell's side, in art pixels.",
+    "min": "The value of the palest shade; the least value when null.",
+    "max": "The value of the deepest shade; the greatest when null.",
+    "interaction": "What a tap or a drag does; tapOnly leaves drags to a list that scrolls."
+  }
+}

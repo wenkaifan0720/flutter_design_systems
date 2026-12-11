@@ -1,0 +1,8 @@
+{
+  "widget": "PixelSkeleton",
+  "parameters": {
+    "width": "Its width, in art pixels; the room it is given when null.",
+    "height": "Its height, in art pixels.",
+    "semanticLabel": "What a screen reader says is loading."
+  }
+}

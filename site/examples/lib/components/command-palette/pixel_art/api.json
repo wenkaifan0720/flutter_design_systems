@@ -1,0 +1,8 @@
+{
+  "widget": "PixelCommandPalette",
+  "parameters": {
+    "commands": "What can be run.",
+    "hintText": "What the empty field says; the kit's \"Search\" when null.",
+    "emptyText": "What it says when nothing matches."
+  }
+}

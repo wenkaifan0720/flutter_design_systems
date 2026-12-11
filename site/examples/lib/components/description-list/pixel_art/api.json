@@ -1,0 +1,7 @@
+{
+  "widget": "PixelDescriptionList",
+  "parameters": {
+    "items": "The pairs: a name and what it comes to.",
+    "stacked": "Whether each name stands over its value; by the width when null."
+  }
+}

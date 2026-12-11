@@ -1,0 +1,11 @@
+{
+  "widget": "PixelCard",
+  "parameters": {
+    "child": "What the card holds.",
+    "onTap": "Called when the card is pressed; a pressable card sinks onto its drop.",
+    "selected": "Whether it is the chosen one: its frame doubles in the fill colour.",
+    "padding": "The room inside, in art pixels.",
+    "semanticLabel": "What a screen reader says for a pressable card.",
+    "style": "Overrides, over PixelThemeData.cardStyle."
+  }
+}

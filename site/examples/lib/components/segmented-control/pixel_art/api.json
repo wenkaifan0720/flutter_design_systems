@@ -1,0 +1,9 @@
+{
+  "widget": "PixelSegmented",
+  "parameters": {
+    "options": "The segments.",
+    "value": "The one chosen.",
+    "semanticLabel": "The row's name, for a screen reader.",
+    "onChanged": "Called with the new choice; null turns the row off."
+  }
+}

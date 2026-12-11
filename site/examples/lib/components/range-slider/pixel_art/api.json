@@ -1,0 +1,13 @@
+{
+  "widget": "PixelRangeSlider",
+  "parameters": {
+    "values": "The range.",
+    "max": "The most.",
+    "semanticFormatterCallback": "A value as text, for a screen reader.",
+    "startLabel": "The lower thumb's name, for a screen reader.",
+    "endLabel": "The upper thumb's.",
+    "onChanged": "Called as it changes; null turns it off.",
+    "divisions": "How many steps the track has; smooth when null.",
+    "minGap": "The least distance between the thumbs."
+  }
+}

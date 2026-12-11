@@ -1,0 +1,9 @@
+{
+  "widget": "PixelStatusView",
+  "parameters": {
+    "title": "What will be here.",
+    "message": "How it gets here.",
+    "icon": "The glyph over the title.",
+    "actions": "The thing to do: a key."
+  }
+}

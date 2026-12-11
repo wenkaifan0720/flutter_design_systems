@@ -1,0 +1,9 @@
+{
+  "widget": "PixelSwipeActions",
+  "parameters": {
+    "child": "The row.",
+    "startActions": "The actions under its start edge.",
+    "endActions": "The actions under its end edge.",
+    "fullSwipe": "Whether a full swipe runs the outer action."
+  }
+}

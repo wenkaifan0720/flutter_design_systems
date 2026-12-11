@@ -1,0 +1,13 @@
+{
+  "widget": "PixelStat",
+  "parameters": {
+    "label": "What the figure is (\"Revenue\"); a screen reader hears it as the name.",
+    "value": "The figure as it is read (\"$12,400\").",
+    "change": "How much it moved, without a sign (\"12%\").",
+    "trend": "Which way it went: up, down or flat.",
+    "increaseIsPositive": "Whether a rise is good; false where lower is better.",
+    "comparison": "What it is measured against (\"vs last month\").",
+    "footnote": "A line under it (\"Updated 5 min ago\").",
+    "history": "Earlier values, drawn as a sparkline and heard as historySummary."
+  }
+}

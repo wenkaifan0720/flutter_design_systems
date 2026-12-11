@@ -1,0 +1,7 @@
+{
+  "widget": "PixelLink",
+  "parameters": {
+    "label": "The text: usually a `Text`.",
+    "onPressed": "Follows the link; null turns it off."
+  }
+}

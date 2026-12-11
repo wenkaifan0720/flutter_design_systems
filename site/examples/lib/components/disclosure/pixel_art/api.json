@@ -1,0 +1,10 @@
+{
+  "widget": "PixelDisclosure",
+  "parameters": {
+    "title": "Its title.",
+    "child": "What unrolls under it.",
+    "leading": "A glyph before the title.",
+    "trailing": "A value or a key at the end of its row.",
+    "onExpansionChanged": "Called with its new state."
+  }
+}

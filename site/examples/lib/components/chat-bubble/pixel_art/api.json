@@ -1,0 +1,12 @@
+{
+  "widget": "PixelChatBubble",
+  "parameters": {
+    "text": "The message.",
+    "side": "Whose it is (PixelChatSide): outgoing at the end of the line in the fill colour, incoming at the start.",
+    "position": "Its place in a run from one sender (PixelChatRunPosition): single, first, middle or last.",
+    "sender": "The sender's name, over the first incoming message of a run.",
+    "time": "When it was sent, under the last of a run.",
+    "status": "What became of yours (PixelChatStatus): sending, sent, delivered, read or failed.",
+    "onRetry": "Adds Try again to a message that was not sent."
+  }
+}
