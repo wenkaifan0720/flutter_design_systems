@@ -247,12 +247,22 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final me = c.personName('maya');
+      // A phone's bar is too narrow for German's 'Zeiterfassung' and
+      // 'Einstellungen' at any size, so there it names them 'Stunden' and
+      // 'Optionen'.
+      final bar =
+          PixelScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
+          RawNavigationMode.bar;
       return PixelScaffold(
         destinations: [
           for (final p in Place.values)
             PixelDestination(
               icon: PixelIcon(_places[p.index]),
-              label: w.place(p),
+              label: switch (p) {
+                Place.time when bar => w.timeShort,
+                Place.settings when bar => w.settingsShort,
+                _ => w.place(p),
+              },
             ),
         ],
         selectedIndex: c.place.index,

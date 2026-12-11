@@ -62,6 +62,10 @@ class StintWords {
   /// [time] for a navigation slot too narrow for German's 'Zeiterfassung'.
   String get timeShort => _w('Time', 'الوقت', '作業時間', 'Stunden');
   String get settings => _w('Settings', 'الإعدادات', '設定', 'Einstellungen');
+
+  /// [settings] for a navigation slot too narrow for German's
+  /// 'Einstellungen'.
+  String get settingsShort => _w('Settings', 'الإعدادات', '設定', 'Optionen');
   String get teamName => _w(
     'Fieldwork Studio',
     'استوديو فيلدورك',
