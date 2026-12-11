@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:pixel_art_ui/pixel_art_parts.dart' show RawTextMagnifier;
@@ -166,6 +167,43 @@ void main() {
       final shape = raw.decoration!.shape as RoundedRectangleBorder;
       expect(shape.borderRadius, BorderRadius.zero);
     });
+
+    testWidgets('on a phone the engine enlarges it sharp, unsmoothed', (
+      tester,
+    ) async {
+      final info = ValueNotifier(
+        const MagnifierInfo(
+          globalGesturePosition: Offset(120, 200),
+          caretRect: Rect.fromLTWH(119, 190, 2, 20),
+          fieldBounds: Rect.fromLTWH(20, 180, 300, 40),
+          currentLineBoundaries: Rect.fromLTWH(20, 190, 300, 20),
+        ),
+      );
+      addTearDown(info.dispose);
+      final controller = MagnifierController();
+      await tester.pumpWidget(
+        PixelApp(
+          home: Builder(
+            builder: (context) => Stack(
+              children: [
+                PixelTextMagnifier.configuration.magnifierBuilder(
+                  context,
+                  controller,
+                  info,
+                )!,
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final filters = [
+        for (final layer in tester.layers)
+          if (layer case final BackdropFilterLayer backdrop) backdrop.filter,
+      ];
+      expect(filters, hasLength(1));
+      expect(filters.single.toString(), endsWith('FilterQuality.none)'));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets('none on a desktop', (tester) async {
       expect(await lensOn(tester, TargetPlatform.windows), isNull);

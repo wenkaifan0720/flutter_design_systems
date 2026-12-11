@@ -368,7 +368,7 @@ class _Handle extends StatelessWidget {
 }
 
 /// A Pixel field's lens on Android and iOS: the text under the finger, twice
-/// its size (whole art pixels stay whole), in a square window with an edge
+/// its size (whole art pixels stay whole and sharp), in a square window with an edge
 /// round it and a hard shadow under it, placed and moved as the platform's
 /// own (ui_core's [RawTextMagnifier]). None on a desktop.
 ///
@@ -396,6 +396,8 @@ abstract final class PixelTextMagnifier {
                 controller: controller,
                 size: Size(grid.art(40), grid.art(20)),
                 magnificationScale: 2,
+                // Each enlarged pixel a sharp square, not smoothed.
+                filterQuality: FilterQuality.none,
                 decoration: MagnifierDecoration(
                   shape: RoundedRectangleBorder(
                     side: BorderSide(color: c.edge, width: grid.unit),
