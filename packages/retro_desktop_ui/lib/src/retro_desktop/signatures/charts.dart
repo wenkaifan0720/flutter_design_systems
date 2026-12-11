@@ -3162,32 +3162,44 @@ class RetroDesktopDayBars extends StatelessWidget {
         context,
         component: const RetroDesktopStyle(),
         style: style,
-        child: RawChart(
-          onShowTable: showTable,
-          semanticLabel: semanticLabel ?? '',
-          semanticSummary: semanticSummary,
-          series: data,
-          xAxis: RawChartXAxis.band,
-          categories: categories,
-          formatY: show,
-          builder: (context, chart) {
-            final focused = chart.states.contains(WidgetState.focused);
-            final at = chart.active?.index;
-            // Before the first arrow, the keys' place: the first bar.
-            return _bare(
-              context,
-              at ?? (focused && values.isNotEmpty ? 0 : null),
-              focused,
-            );
-          },
+        child: _bare(
+          context,
+          // The bars' band is the chart: its slots are the bars', and a
+          // pointer over one picks it.
+          (height, plot) => SizedBox(
+            height: height,
+            child: RawChart(
+              onShowTable: showTable,
+              semanticLabel: semanticLabel ?? '',
+              semanticSummary: semanticSummary,
+              series: data,
+              xAxis: RawChartXAxis.band,
+              categories: categories,
+              formatY: show,
+              builder: (context, chart) {
+                final focused = chart.states.contains(WidgetState.focused);
+                // Before the first arrow, the keys' place: the first bar.
+                return plot(
+                  chart.active?.index ??
+                      (focused && values.isNotEmpty ? 0 : null),
+                  focused,
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
   }
 
-  // The bars and their labels, [lit] picked (or the keys' place) and
-  // [focused] while the keys are on the chart.
-  Widget _bare(BuildContext context, int? lit, bool focused) {
+  // The bars and their labels; [chart] holds the bars' band, given its
+  // height and the bars with one picked (or the keys' place) and focused
+  // while the keys are on the chart.
+  Widget _bare(
+    BuildContext context,
+    Widget Function(double height, Widget Function(int? lit, bool focused) plot)
+    chart,
+  ) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     // A bar's figure stands on its top in a line of the reader's size, and the chart grows by what that line gains
@@ -3196,20 +3208,6 @@ class RetroDesktopDayBars extends StatelessWidget {
     final head = 18.0 + figureH - 16;
     final height = (t.desk ? 158.0 : 104.0) + head - 18;
     const gap = 6.0;
-    final picked = lit != null && lit < values.length;
-    // A row of the bars' slots, as the bars stand, [slot] in the picked one's.
-    Widget slotRow(Widget Function(int i) slot) => Positioned.fill(
-      bottom: 1,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < values.length; i++) ...[
-            if (i > 0) const SizedBox(width: gap),
-            Expanded(child: i == lit ? slot(i) : const SizedBox.shrink()),
-          ],
-        ],
-      ),
-    );
     final top = max ?? (values.isEmpty ? 1.0 : values.reduce(math.max));
     final scale = top <= 0 ? 1.0 : top;
     final room = height - head - 1;
@@ -3221,134 +3219,141 @@ class RetroDesktopDayBars extends StatelessWidget {
       weight: FontWeight.w600,
       color: c.textSecondary,
     );
+    Widget plot(int? lit, bool focused) {
+      final picked = lit != null && lit < values.length;
+      // A row of the bars' slots, as the bars stand, [slot] in the picked one's.
+      Widget slotRow(Widget Function(int i) slot) => Positioned.fill(
+        bottom: 1,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < values.length; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              Expanded(child: i == lit ? slot(i) : const SizedBox.shrink()),
+            ],
+          ],
+        ),
+      );
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // The picked bar's column washed in the highlight's tint, under
+          // the rules and the bars.
+          if (picked) slotRow((i) => ColoredBox(color: c.highlightContainer)),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 1,
+            child: ColoredBox(color: c.text),
+          ),
+          if (limit != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 1 + (limit! / scale).clamp(0, 1) * room,
+              height: 1,
+              child: RetroDesktopPixelPaint(
+                painter: _DashAcross(c.textTertiary),
+              ),
+            ),
+          if (limit != null)
+            PositionedDirectional(
+              end: 0,
+              bottom: 2 + (limit! / scale).clamp(0, 1) * room,
+              child: ColoredBox(
+                color: c.platinum,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    RetroDesktopSpacing.s2,
+                    0,
+                    RetroDesktopSpacing.s2 + RetroDesktopSpacing.px,
+                    0,
+                  ),
+                  child: Text(
+                    show(limit!),
+                    style: t.textTheme.text(
+                      11,
+                      12,
+                      weight: FontWeight.w600,
+                      color: c.textTertiary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Positioned.fill(
+            bottom: 1,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < values.length; i++) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ColoredBox(
+                          color: i == lit ? c.highlightContainer : c.platinum,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: SizedBox(
+                              height: figureH,
+                              child: Text(
+                                show(values[i]),
+                                style: i == lit
+                                    ? figure.copyWith(
+                                        color: c.text,
+                                        fontWeight: FontWeight.w700,
+                                      )
+                                    : i == values.length - 1
+                                    ? figure.copyWith(color: c.text)
+                                    : figure,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.clip,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: RetroDesktopSpacing.s2),
+                        SizedBox(
+                          height: math.max(
+                            1,
+                            (values[i] / scale).clamp(0, 1) * room,
+                          ),
+                          width: double.infinity,
+                          child: RetroDesktopPixelPaint(
+                            painter: _HatchFill(c, now: i == values.length - 1),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          // The keys' focus: the bar they are on, in the look's own focus
+          // (Platinum's ring, Chisel's dots).
+          if (picked && focused)
+            slotRow(
+              (i) => IgnorePointer(
+                child: RetroDesktopHighlight(
+                  shape: t.shapes.small,
+                  focused: true,
+                  inside: true,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
     return RetroDesktopColumn(
       children: [
-        SizedBox(
-          height: height,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // The picked bar's column washed in the highlight's tint, under
-              // the rules and the bars.
-              if (picked)
-                slotRow((i) => ColoredBox(color: c.highlightContainer)),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: 1,
-                child: ColoredBox(color: c.text),
-              ),
-              if (limit != null)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 1 + (limit! / scale).clamp(0, 1) * room,
-                  height: 1,
-                  child: RetroDesktopPixelPaint(
-                    painter: _DashAcross(c.textTertiary),
-                  ),
-                ),
-              if (limit != null)
-                PositionedDirectional(
-                  end: 0,
-                  bottom: 2 + (limit! / scale).clamp(0, 1) * room,
-                  child: ColoredBox(
-                    color: c.platinum,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        RetroDesktopSpacing.s2,
-                        0,
-                        RetroDesktopSpacing.s2 + RetroDesktopSpacing.px,
-                        0,
-                      ),
-                      child: Text(
-                        show(limit!),
-                        style: t.textTheme.text(
-                          11,
-                          12,
-                          weight: FontWeight.w600,
-                          color: c.textTertiary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              Positioned.fill(
-                bottom: 1,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (var i = 0; i < values.length; i++) ...[
-                      if (i > 0) const SizedBox(width: gap),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ColoredBox(
-                              color: i == lit
-                                  ? c.highlightContainer
-                                  : c.platinum,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 2,
-                                ),
-                                child: SizedBox(
-                                  height: figureH,
-                                  child: Text(
-                                    show(values[i]),
-                                    style: i == lit
-                                        ? figure.copyWith(
-                                            color: c.text,
-                                            fontWeight: FontWeight.w700,
-                                          )
-                                        : i == values.length - 1
-                                        ? figure.copyWith(color: c.text)
-                                        : figure,
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    overflow: TextOverflow.clip,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: RetroDesktopSpacing.s2),
-                            SizedBox(
-                              height: math.max(
-                                1,
-                                (values[i] / scale).clamp(0, 1) * room,
-                              ),
-                              width: double.infinity,
-                              child: RetroDesktopPixelPaint(
-                                painter: _HatchFill(
-                                  c,
-                                  now: i == values.length - 1,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              // The keys' focus: the bar they are on, in the look's own focus
-              // (Platinum's ring, Chisel's dots).
-              if (picked && focused)
-                slotRow(
-                  (i) => IgnorePointer(
-                    child: RetroDesktopHighlight(
-                      shape: t.shapes.small,
-                      focused: true,
-                      inside: true,
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+        chart(height, plot),
         // The chart says its labels itself, as its bars are stepped through.
         ExcludeSemantics(
           child: Padding(

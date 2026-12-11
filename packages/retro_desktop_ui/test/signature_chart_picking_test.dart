@@ -157,7 +157,15 @@ void main() {
       for (final direction in TextDirection.values) {
         await tester.pumpWidget(_app(_days, direction: direction));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Sun\n8'));
+        final plot = tester.getRect(find.byType(RawChart));
+        // The bars' band is the chart, the labels under it.
+        expect(
+          plot.bottom,
+          lessThanOrEqualTo(tester.getTopLeft(find.text('Sun\n8')).dy),
+        );
+        await tester.tapAt(
+          Offset(tester.getCenter(find.text('Sun\n8')).dx, plot.center.dy),
+        );
         await tester.pumpAndSettle();
         expect(_said(tester, 'Steps'), 'Sun 8, Steps: 38');
       }
