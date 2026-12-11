@@ -552,8 +552,9 @@ class KeycapListTile extends StatelessWidget {
           : selected
           ? lit
           : down.withValues(alpha: 0);
-      final outer = theme.radius(RawCorner.medium) - KeycapMetrics.focusWidth;
-      const inner = 4.0;
+      final outer = theme.radius(RawCorner.medium) - 2;
+      // Between rows the light runs square to the next row.
+      const inner = 0.0;
       final first = place?.first ?? true;
       final last = place?.last ?? true;
       final direction = Directionality.of(context);

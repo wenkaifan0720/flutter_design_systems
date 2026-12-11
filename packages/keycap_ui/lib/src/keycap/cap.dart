@@ -1189,7 +1189,7 @@ class KeycapWell extends StatelessWidget {
     this.radius,
     this.backgroundColor,
     this.borderColor,
-    this.borderWidth = KeycapMetrics.focusWidth,
+    this.borderWidth = 2,
     this.outlineStyle,
     this.padding = EdgeInsets.zero,
     this.style,

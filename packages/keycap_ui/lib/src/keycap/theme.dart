@@ -1015,10 +1015,20 @@ abstract final class KeycapMetrics {
   /// into it.
   static const double plateDepth = 2;
 
-  /// The width of the backlight round a focused key's foot.
+  /// The width of the band 5.1 drew round a focused key's foot. Keyboard
+  /// focus is the backlight now and draws no band.
+  @Deprecated(
+    'Keyboard focus is the backlight, with no band: use KeycapLit or '
+    'keycapFocusLight. Will be removed in 6.0.0.',
+  )
   static const double focusWidth = 2;
 
-  /// The space between a key's foot and its focus backlight.
+  /// The space 5.1 kept between a key's foot and its focus band. Keyboard
+  /// focus is the backlight now and draws no band.
+  @Deprecated(
+    'Keyboard focus is the backlight, with no band: use KeycapLit or '
+    'keycapFocusLight. Will be removed in 6.0.0.',
+  )
   static const double focusGap = 1;
 
   /// The widest a form, a dialog or a reading column stands.

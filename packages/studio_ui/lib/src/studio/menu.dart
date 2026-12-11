@@ -582,7 +582,14 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.all(StudioSpacing.medium),
           // A style's `textStyle` over the palette's words.
-          child: DefaultTextStyle.merge(style: layered.textStyle, child: child),
+          // The palette is a plate: a key on it sits in a socket.
+          child: StudioGroundScope(
+            ground: StudioGround.plate,
+            child: DefaultTextStyle.merge(
+              style: layered.textStyle,
+              child: child,
+            ),
+          ),
         ),
       ),
     ),

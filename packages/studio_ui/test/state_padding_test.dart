@@ -160,7 +160,8 @@ _Box? _diff(Uint8List rest, Uint8List state, int w, int top, int bottom) {
   for (var y = top; y < bottom; y++) {
     for (var x = 0; x < w; x++) {
       final i = _at(rest, w, x, y);
-      if (!_differs(rest, i, state, i, 24)) continue;
+      // A light's wash on pale metal is faint by day: any change counts.
+      if (!_differs(rest, i, state, i, 8)) continue;
       l = l == null ? x : math.min(l, x);
       r = r == null ? x : math.max(r, x);
       t ??= y;

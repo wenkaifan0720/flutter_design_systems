@@ -4,8 +4,6 @@
 /// [StudioPageDots] (a row of small lamps).
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -564,15 +562,10 @@ class _DotGlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<Color?>(
-    // By day the glow is deepened until it reads on the pale metal.
+    // The lamp's own light, at the strength asked for.
     tween: ColorTween(
-      end: StudioTheme.of(context).colors.chassis.computeLuminance() > 0.3
-          ? Color.lerp(
-              color.withValues(alpha: 1),
-              const Color(0xFF000000),
-              0.45,
-            )!.withValues(alpha: math.min(1, color.a * 1.4))
-          : color,
+      end: studioFocusLight(StudioTheme.of(context).colors)
+          .withValues(alpha: color.a),
     ),
     duration: RawMotionPolicy.of(context).reduceMotion
         ? Duration.zero

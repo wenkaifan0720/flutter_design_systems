@@ -1229,19 +1229,23 @@ class _StudioDataInk {
     canvas.drawPath(lamp, Paint()..color = light);
   }
 
-  // The picked cell in the focus's amber edge light, soft, with no line
-  // round it.
-  void paintCellMark(Canvas canvas, Rect cell) => canvas.drawRRect(
-    RRect.fromRectAndRadius(
-      cell.inflate(2),
-      Radius.circular(math.min(theme.radiusCap, cell.shortestSide / 4) + 2),
-    ),
-    Paint()
-      ..color = c.focusRing
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
-  );
+  // The picked cell is lit: the lamp's light glows from the cell itself and
+  // falls off softly round it, with no line.
+  void paintCellMark(Canvas canvas, Rect cell) {
+    final light = studioFocusLight(c);
+    final lit = RRect.fromRectAndRadius(
+      cell,
+      Radius.circular(math.min(theme.radiusCap, cell.shortestSide / 4)),
+    );
+    canvas
+      ..drawRRect(
+        lit.inflate(1.5),
+        Paint()
+          ..color = light.withValues(alpha: 0.6)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5),
+      )
+      ..drawRRect(lit, Paint()..color = light.withValues(alpha: 0.42));
+  }
 
   Widget readout(
     BuildContext context,

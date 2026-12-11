@@ -5,8 +5,6 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-import '../theme.dart';
-
 /// [child] (a row of keys or legends) in its space, scrolled sideways when
 /// it is wider. With [fill] it stands at least as wide as its space (a
 /// strip whose line runs the width). Only a strip that scrolls is clipped
@@ -65,7 +63,7 @@ class _StudioStripState extends State<StudioStrip> {
 // The room, grown by [by] on every side.
 /// How far a key's focus light reaches past its surface: its lit edge and the
 /// glow round it. A strip that scrolls clips this far out, no nearer.
-const double _focusReach = 2 + StudioMetrics.focusWidth;
+const double _focusReach = 3.5;
 
 class _Outset extends CustomClipper<Rect> {
   const _Outset(this.by);

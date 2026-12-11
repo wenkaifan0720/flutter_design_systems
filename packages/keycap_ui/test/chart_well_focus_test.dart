@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keycap_ui/keycap_ui.dart';
+import 'package:keycap_ui/keycap_parts.dart';
 
 Widget _app(Widget chart, {Brightness brightness = Brightness.light}) =>
     KeycapApp(
@@ -24,9 +24,9 @@ CustomPainter? _light(WidgetTester tester) =>
     tester.widget<CustomPaint>(_under()).painter;
 
 // Keycap's backlight for focus: the colourway's focus colour.
-Color _focusLight(WidgetTester tester) =>
-    KeycapTheme.of(tester.element(find.byType(KeycapWell))).colors.focus
-        .withValues(alpha: 0.75);
+Color _focusLight(WidgetTester tester) => keycapFocusLight(
+  KeycapTheme.of(tester.element(find.byType(KeycapWell))).colors,
+).withValues(alpha: 0.75);
 
 const _line = KeycapLineChart(
   labels: ['1', '2', '3', '4'],

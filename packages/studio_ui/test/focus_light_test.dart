@@ -107,8 +107,10 @@ Map<Element, StudioDecoration> _faces() => {
 };
 
 // How many of 24 sectors round [edge]'s centre hold a pixel by its edge (the
-// band 6 points either side of it) that reads at 1.5:1 or more between [before]
-// and [after]: 24 when the light runs all the way round.
+// band 6 points either side of it) that the light changed between [before]
+// and [after]: by 1.5:1 or more, or in colour (amber light on pale metal is
+// as bright as the metal, and shows by its colour). 24 when the light runs
+// all the way round.
 int _litSectors(
   Uint8List before,
   Uint8List after,
@@ -135,12 +137,21 @@ int _litSectors(
       ((i ~/ 4) ~/ width + 0.5) / 2,
     );
     if (!outer.contains(at) || inner.contains(at)) continue;
-    if (_contrast(before, after, i) < 1.5) continue;
+    if (_contrast(before, after, i) < 1.5 && !_coloured(before, after, i)) {
+      continue;
+    }
     final turn = ((at - edge.center).direction + math.pi) / (2 * math.pi);
     sectors.add((turn * 24).floor() % 24);
   }
   return sectors.length;
 }
+
+// Whether pixel [i] changed colour between [a] and [b] by more than a
+// seventh of the scale in any channel.
+bool _coloured(Uint8List a, Uint8List b, int i) =>
+    (a[i] - b[i]).abs() > 36 ||
+    (a[i + 1] - b[i + 1]).abs() > 36 ||
+    (a[i + 2] - b[i + 2]).abs() > 36;
 
 // The contrast between pixel [i] of [a] and of [b], as WCAG reads two colours.
 double _contrast(Uint8List a, Uint8List b, int i) {

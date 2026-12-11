@@ -1991,7 +1991,7 @@ class _StudioColorPickerState extends State<StudioColorPicker> {
             if (states.contains(WidgetState.focused))
               // The thumb lights itself: a soft glow, no ring.
               BoxShadow(
-                color: c.focusRing.withValues(alpha: 0.9),
+                color: studioFocusLight(c).withValues(alpha: 0.9),
                 blurRadius: 6,
                 spreadRadius: 1.5,
               ),

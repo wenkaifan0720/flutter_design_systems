@@ -57,9 +57,15 @@ Widget _panel(
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.all(StudioSpacing.regular),
-          child: DefaultTextStyle.merge(
-            style: layered.text(theme.textTheme.body.copyWith(color: c.legend)),
-            child: child,
+          // The panel is a plate: a key on it sits in a socket.
+          child: StudioGroundScope(
+            ground: StudioGround.plate,
+            child: DefaultTextStyle.merge(
+              style: layered.text(
+                theme.textTheme.body.copyWith(color: c.legend),
+              ),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -424,51 +430,58 @@ class _SidePanel extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: 64,
-                child: Padding(
-                  // The title and the close key stand on the body's
-                  // keylines: the words where its content starts, the key's
-                  // face where it ends.
-                  padding: EdgeInsets.only(left: body.left, right: body.right),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: layered.text(
-                              theme.textTheme.title.copyWith(color: c.legend),
+          // The sheet is a plate: a key on it sits in a socket.
+          child: StudioGroundScope(
+            ground: StudioGround.plate,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 64,
+                  child: Padding(
+                    // The title and the close key stand on the body's
+                    // keylines: the words where its content starts, the key's
+                    // face where it ends.
+                    padding: EdgeInsets.only(
+                      left: body.left,
+                      right: body.right,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: layered.text(
+                                theme.textTheme.title.copyWith(color: c.legend),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      StudioIconButton(
-                        icon: const StudioGlyph(RawGlyph.close),
-                        tooltip: words.closeButtonLabel,
-                        onPressed: sheet.close,
-                      ),
-                    ],
+                        StudioIconButton(
+                          icon: const StudioGlyph(RawGlyph.close),
+                          tooltip: words.closeButtonLabel,
+                          onPressed: sheet.close,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const StudioGroove(),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: body,
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: c.legend),
-                    child: Builder(builder: builder),
+                const StudioGroove(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: body,
+                    child: DefaultTextStyle.merge(
+                      style: theme.textTheme.body.copyWith(color: c.legend),
+                      child: Builder(builder: builder),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

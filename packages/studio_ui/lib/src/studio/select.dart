@@ -635,7 +635,11 @@ class StudioListBezel extends StatelessWidget {
               borderRadius: BorderRadius.circular(
                 StudioTheme.of(context).radiusBank,
               ),
-              child: Padding(padding: padding, child: child),
+              // The list lies on glass: a key on it stands with no socket.
+              child: StudioGroundScope(
+                ground: StudioGround.glass,
+                child: Padding(padding: padding, child: child),
+              ),
             ),
           ),
         ),

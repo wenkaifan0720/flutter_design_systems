@@ -47,7 +47,12 @@ abstract final class StudioMetrics {
   /// A list row's height on a display or a panel, before density.
   static const double rowHeight = 52;
 
-  /// The width of a focused surface's lit edge, hugging its outline.
+  /// The width of the lit edge 5.1 drew round a focused surface. Keyboard
+  /// focus is light from the gap round a part now and draws no edge.
+  @Deprecated(
+    'Keyboard focus is light, with no drawn edge: use paintStudioFocusLight '
+    'or studioFocusLight. Will be removed in 6.0.0.',
+  )
   static const double focusWidth = 1.5;
 
   /// How far a pressed key sinks.

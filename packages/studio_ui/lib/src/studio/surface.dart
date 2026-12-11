@@ -633,10 +633,13 @@ void paintStudioDecoration(
   TextDirection? textDirection,
 }) => _paintFace(canvas, rect, decoration, light, ratio, false, textDirection);
 
-Color _deepened(Color light) {
-  final hsl = HSLColor.fromColor(light);
-  return hsl.withLightness(hsl.lightness * 0.6).toColor();
-}
+/// The keyboard's light in [c]: the lamp's own colour, the brighter of the
+/// theme's focus colour and its indicator. It is a light in light mode as in
+/// dark, never darkened to stand out on pale metal.
+Color studioFocusLight(StudioColors c) =>
+    c.focusRing.computeLuminance() >= c.indicator.computeLuminance()
+    ? c.focusRing
+    : c.indicator;
 
 /// What a part stands on ([StudioGroundScope]).
 enum StudioGround {
@@ -884,15 +887,14 @@ void _paintFace(
   }
 }
 
-// The keyboard's light where it meets the metal. By day the metal is pale
-// and a lamp's own colour would not show on it, so the light is deepened
-// there until it reads; by night it is the focus colour as it is.
+// The keyboard's light where it meets the metal: the lamp's own colour at
+// [focus]'s strength, by day as by night.
 Color _seamLight(Color focus, StudioLight light) =>
-    light.colors.chassis.computeLuminance() > 0.3 ? _deepened(focus) : focus;
+    studioFocusLight(light.colors).withValues(alpha: focus.a);
 
 // The keyboard's light in [light]'s indicator, at [focus]'s strength.
 Color _focusColor(Color focus, StudioLight light) =>
-    Color.lerp(light.colors.indicator, focus, 0.2)!.withValues(alpha: focus.a);
+    studioFocusLight(light.colors).withValues(alpha: focus.a);
 
 // A socket milled into a plate for the key at [rest]: its floor in shadow
 // under the top lip, its lower lip catching the light.
@@ -1717,9 +1719,7 @@ extension StudioBacklight on StudioDecoration {
       fillLow: Color.lerp(c.key, c.indicator, 0.14),
       edge: c.indicator.withValues(alpha: 0.75),
       glow: c.indicator.withValues(alpha: 0.4),
-      // Its own glow is amber already: the keyboard's light is deepened to
-      // read in the seam round it.
-      focus: focused ? _deepened(c.focusRing) : null,
+      focus: focused ? c.focusRing : null,
     );
   }
 }

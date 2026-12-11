@@ -2,8 +2,8 @@
 
 - Keyboard focus is the backlight on every part, with no ring or border: light spills from under a key's foot, faint all round and full
   along its front, so it never closes into a line; a well is lit the same way; a row, a cell or a day with no cap of its own is lit through the floor;
-  a link, a text key or a crumb is lit under its words. The light is the colourway's `focus` colour (deep in light
-  mode, bright in dark); a key in a socket fills its socket with it, and a key with no cap of its own (a place not
+  a link, a text key or a crumb is lit under its words. The light is the colourway's `focus` hue at a lamp's tone, in light
+  mode as in dark (`keycapFocusLight`); a key in a socket fills its socket with it, and a key with no cap of its own (a place not
   chosen) is lit through its floor.
 - An error no longer draws a red rim. A field's well stays a well: its message, its icon and a lamp glowing behind the
   icon say it. A key in error (a select, a checkbox, a radio, a date field's key) is in danger-tinted plastic.
@@ -12,6 +12,8 @@
   it, and an app's own surface can. With no scope a part is on the plate, as before. `KeycapCap` and
   `AnimatedKeycapCap` take `seated` (true); false keeps a cap that rides a track (a thumb) out of a socket.
 - `KeycapWell.borderColor` is now the light under the well's foot, not a line inside its rim.
+- Deprecated `KeycapMetrics.focusWidth` and `KeycapMetrics.focusGap`: keyboard focus draws no band. Use `KeycapLit`
+  or `keycapFocusLight`. They go in 6.0.0.
 - New `KeycapAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up and
   Down move between the headings, Home and End go to the first and last, and a screen reader hears each heading at
   `headingLevel`, expanded or collapsed. Built on ui_core's `RawAccordion`.

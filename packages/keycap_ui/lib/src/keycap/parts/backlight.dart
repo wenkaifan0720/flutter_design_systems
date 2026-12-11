@@ -11,9 +11,17 @@ import 'spring_value.dart';
 /// along its front edge and a legend with no cap of its own in its own ink.
 /// Nothing is drawn round a part.
 ///
-/// The light is the colourway's [KeycapColors.focus]: deep by day, where a
-/// pale light would not show on the plate, and bright by night.
-Color keycapFocusLight(KeycapColors c) => c.focus.withValues(alpha: 1);
+/// The light is a light: the colourway's [KeycapColors.focus] hue at the
+/// tone of a lit lamp, in light mode as in dark. It is never darkened to
+/// stand out on a pale plate; there it shows as light does in a lit room.
+Color keycapFocusLight(KeycapColors c) {
+  final hsl = HSLColor.fromColor(c.focus.withValues(alpha: 1));
+  if (hsl.lightness >= 0.7) return hsl.toColor();
+  return hsl
+      .withLightness(0.75)
+      .withSaturation(math.max(hsl.saturation, 0.8))
+      .toColor();
+}
 
 /// The backlight coming up through a well's floor under a row, a cell or a
 /// day that has no cap of its own: the floor lit, deepest along the part's

@@ -235,37 +235,41 @@ class _StudioTourCard extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.all(StudioSpacing.regular),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(child: SingleChildScrollView(child: wordsStudio)),
-                const SizedBox(height: StudioSpacing.regular),
-                // Skip at the start, Back and Next at the end; one under another
-                // where a row does not fit.
-                OverflowBar(
-                  alignment: tour.isLast
-                      ? MainAxisAlignment.end
-                      : MainAxisAlignment.spaceBetween,
-                  overflowAlignment: OverflowBarAlignment.end,
-                  overflowSpacing: StudioSpacing.small,
-                  spacing: StudioSpacing.small,
-                  children: [
-                    if (!tour.isLast)
-                      StudioButton.text(
-                        Text(words.tourSkipButtonLabel),
-                        key: const ValueKey('skip'),
-                        onPressed: tour.skip,
+            // The card is a plate: a key on it sits in a socket.
+            child: StudioGroundScope(
+              ground: StudioGround.plate,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Flexible(child: SingleChildScrollView(child: wordsStudio)),
+                  const SizedBox(height: StudioSpacing.regular),
+                  // Skip at the start, Back and Next at the end; one under another
+                  // where a row does not fit.
+                  OverflowBar(
+                    alignment: tour.isLast
+                        ? MainAxisAlignment.end
+                        : MainAxisAlignment.spaceBetween,
+                    overflowAlignment: OverflowBarAlignment.end,
+                    overflowSpacing: StudioSpacing.small,
+                    spacing: StudioSpacing.small,
+                    children: [
+                      if (!tour.isLast)
+                        StudioButton.text(
+                          Text(words.tourSkipButtonLabel),
+                          key: const ValueKey('skip'),
+                          onPressed: tour.skip,
+                        ),
+                      OverflowBar(
+                        overflowAlignment: OverflowBarAlignment.end,
+                        overflowSpacing: StudioSpacing.small,
+                        spacing: StudioSpacing.small,
+                        children: [?back, next],
                       ),
-                    OverflowBar(
-                      overflowAlignment: OverflowBarAlignment.end,
-                      overflowSpacing: StudioSpacing.small,
-                      spacing: StudioSpacing.small,
-                      children: [?back, next],
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
