@@ -71,11 +71,19 @@ Future<void> _type(WidgetTester tester, String digits) async {
 }
 
 class _Field extends StatefulWidget {
-  const _Field({this.value, this.firstDate, this.enabled = true});
+  const _Field({
+    this.value,
+    this.firstDate,
+    this.enabled = true,
+    this.width,
+    this.runSpacing = 0,
+  });
 
   final DateTime? value;
   final DateTime? firstDate;
   final bool enabled;
+  final double? width;
+  final double runSpacing;
 
   @override
   State<_Field> createState() => _FieldState();
@@ -88,22 +96,26 @@ class _FieldState extends State<_Field> {
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.topLeft,
-    child: RawDateTimeField(
-      value: value,
-      semanticLabel: 'Starts',
-      firstDate: widget.firstDate,
-      alwaysUse24HourFormat: true,
-      onChanged: widget.enabled
-          ? (next) => setState(() {
-              sent.add(next);
-              value = next;
-            })
-          : null,
-      segmentBuilder: _segment,
-      frameBuilder: (context, states, segments) {
-        _frame = states;
-        return segments;
-      },
+    child: SizedBox(
+      width: widget.width,
+      child: RawDateTimeField(
+        value: value,
+        semanticLabel: 'Starts',
+        runSpacing: widget.runSpacing,
+        firstDate: widget.firstDate,
+        alwaysUse24HourFormat: true,
+        onChanged: widget.enabled
+            ? (next) => setState(() {
+                sent.add(next);
+                value = next;
+              })
+            : null,
+        segmentBuilder: _segment,
+        frameBuilder: (context, states, segments) {
+          _frame = states;
+          return segments;
+        },
+      ),
     ),
   );
 }
@@ -322,6 +334,48 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('too narrow for both parts, at 200% text: the time moves '
+        'under the day instead of overflowing', (tester) async {
+      Rect at(RawDateSegmentType type) =>
+          tester.getRect(find.byKey(ValueKey(type)));
+      for (final dir in TextDirection.values) {
+        await tester.pumpWidget(
+          harness(
+            _Field(
+              value: DateTime(2026, 3, 4, 17, 5),
+              width: 280,
+              runSpacing: 4,
+            ),
+            textDirection: dir,
+            textScale: 2,
+          ),
+        );
+        expect(tester.takeException(), isNull, reason: '$dir');
+        final day = at(RawDateSegmentType.year);
+        final hour = at(RawDateSegmentType.hour);
+        expect(hour.top, greaterThanOrEqualTo(day.bottom + 4), reason: '$dir');
+        final field = tester.getRect(find.byType(RawDateTimeField));
+        expect(hour.right, lessThanOrEqualTo(field.right), reason: '$dir');
+        expect(hour.left, greaterThanOrEqualTo(field.left), reason: '$dir');
+      }
+    });
+
+    testWidgets('with room for both, the time stays on the day\'s line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(_Field(value: DateTime(2026, 3, 4, 17, 5), width: 400)),
+      );
+      final day = tester.getRect(
+        find.byKey(const ValueKey(RawDateSegmentType.year)),
+      );
+      final hour = tester.getRect(
+        find.byKey(const ValueKey(RawDateSegmentType.hour)),
+      );
+      expect(hour.center.dy, closeTo(day.center.dy, 0.01));
+      expect(hour.left, greaterThan(day.right));
     });
   });
 }

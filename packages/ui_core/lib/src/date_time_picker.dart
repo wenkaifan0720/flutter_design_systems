@@ -279,6 +279,10 @@ class _RawDateTimePickerState extends State<RawDateTimePicker> {
 /// empty. [firstDate] and [lastDate] bound the day as a [RawDateField]'s
 /// do.
 ///
+/// Where both parts do not fit the width the field is given (a narrow
+/// screen, large text), the time moves under the day, [runSpacing] below
+/// it, rather than overflow.
+///
 /// [frameBuilder] frames both parts as one field: its states are focused
 /// while a segment of either has the focus, hovered, disabled without
 /// [onChanged], error inside a field in error ([RawInputDecorator.isErrorOf])
@@ -316,6 +320,7 @@ class RawDateTimeField extends StatefulWidget {
     this.autofocus = false,
     this.onEditingComplete,
     this.mouseCursor,
+    this.runSpacing = 0,
   });
 
   /// The day and time shown; null: empty, or one part still empty.
@@ -363,6 +368,10 @@ class RawDateTimeField extends StatefulWidget {
 
   /// The cursor over the field, as a [RawDateField]'s.
   final MouseCursor? mouseCursor;
+
+  /// The room between the day and the time when the time has moved under
+  /// it, as [Wrap.runSpacing]. Defaults to 0.
+  final double runSpacing;
 
   @override
   State<RawDateTimeField> createState() => _RawDateTimeFieldState();
@@ -446,7 +455,8 @@ class RawDateTimeField extends StatefulWidget {
           mouseCursor,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(DoubleProperty('runSpacing', runSpacing, defaultValue: 0));
   }
 }
 
@@ -510,26 +520,34 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
       if (_outOfRange || RawInputDecorator.isErrorOf(context))
         WidgetState.error,
     };
-    final parts = Row(
-      mainAxisSize: MainAxisSize.min,
+    // The time moves under the day where both do not fit; the separator
+    // stays with the day.
+    final parts = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: widget.runSpacing,
       children: [
-        RawDateField(
-          value: _day,
-          onChanged: enabled
-              ? (day) {
-                  setState(() => _day = day);
-                  _send();
-                }
-              : null,
-          segmentBuilder: widget.segmentBuilder,
-          literalBuilder: widget.literalBuilder,
-          firstDate: widget.firstDate,
-          lastDate: widget.lastDate,
-          autofocus: widget.autofocus,
-          onEditingComplete: widget.onEditingComplete,
-          mouseCursor: widget.mouseCursor,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RawDateField(
+              value: _day,
+              onChanged: enabled
+                  ? (day) {
+                      setState(() => _day = day);
+                      _send();
+                    }
+                  : null,
+              segmentBuilder: widget.segmentBuilder,
+              literalBuilder: widget.literalBuilder,
+              firstDate: widget.firstDate,
+              lastDate: widget.lastDate,
+              autofocus: widget.autofocus,
+              onEditingComplete: widget.onEditingComplete,
+              mouseCursor: widget.mouseCursor,
+            ),
+            widget.separatorBuilder?.call(context) ?? const Text(' '),
+          ],
         ),
-        widget.separatorBuilder?.call(context) ?? const Text(' '),
         RawTimeField(
           value: _time,
           onChanged: enabled
