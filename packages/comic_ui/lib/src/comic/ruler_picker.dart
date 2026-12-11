@@ -268,7 +268,35 @@ class ComicRulerPicker extends StatelessWidget {
       ..add(DoubleProperty('max', max, defaultValue: 100.0))
       ..add(DoubleProperty('step', step, defaultValue: 1.0))
       ..add(IntProperty('majorEvery', majorEvery, defaultValue: 10))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        ObjectFlagProperty<
+          String Function(double, RawWidgetsLocalizations)?
+        >.has('format', format),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>?>.has(
+          'onChangeStart',
+          onChangeStart,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>?>.has(
+          'onChangeEnd',
+          onChangeEnd,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
 

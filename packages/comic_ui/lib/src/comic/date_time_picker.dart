@@ -145,12 +145,12 @@ class ComicDateTimePicker extends StatelessWidget {
                 // The time in a field of its own; Enter commits.
                 ComicFormField(
                   Text(words.timePickerInputHelpText),
+                  group: true,
                   child: RawTimeField(
                     value: picker.time,
                     onChanged: picker.onTimeChanged,
                     onEditingComplete: picker.commit,
                     alwaysUse24HourFormat: alwaysUse24HourFormat,
-                    semanticLabel: words.timePickerInputHelpText,
                     frameBuilder: (context, states, parts) =>
                         _frame(context, states, parts),
                     literalBuilder: _literal,
@@ -186,7 +186,6 @@ class ComicDateTimePicker extends StatelessWidget {
       firstDate: firstDate,
       lastDate: lastDate,
       alwaysUse24HourFormat: alwaysUse24HourFormat,
-      semanticLabel: labelText,
       frameBuilder: (context, states, parts) => _frame(
         context,
         states,
@@ -204,8 +203,11 @@ class ComicDateTimePicker extends StatelessWidget {
     );
     final label = labelText;
     if (label == null) return field;
+    // A group: the figures and the button are each their own node, and the
+    // label is read once, from it.
     return ComicFormField(
       Text(label),
+      group: true,
       helperText: helperText,
       errorText: errorText,
       required: required,
@@ -222,7 +224,37 @@ class ComicDateTimePicker extends StatelessWidget {
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('errorText', errorText, defaultValue: null));
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>?>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(FlagProperty('required', value: required, ifTrue: 'required'))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ComicTime>(
+          'initialTime',
+          initialTime,
+          defaultValue: const ComicTime(9, 0),
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'alwaysUse24HourFormat',
+          value: alwaysUse24HourFormat,
+          ifTrue: '24-hour',
+          ifFalse: '12-hour',
+        ),
+      );
   }
 }
 

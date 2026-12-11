@@ -28,9 +28,6 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
         kitSpecimenSlider(),
         kitSpecimenDate(),
         kitSpecimenTime(),
-        kitSpecimenDateTime(),
-        kitSpecimenRuler(),
-        kitSpecimenDial(),
       ],
     ),
     kitSection(

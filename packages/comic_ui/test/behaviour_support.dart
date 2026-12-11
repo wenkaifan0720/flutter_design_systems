@@ -339,6 +339,41 @@ final _parts = <String, _Part>{
     pressable: false,
     disables: false,
   ),
+  // Sliders: the arrows step them and a drag moves them; Enter, Space and a
+  // tap don't.
+  'ComicRulerPicker': _Part(
+    (hit) => ComicRulerPicker(
+      value: 50,
+      semanticLabel: 'Pages',
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'ComicDialPicker': _Part(
+    (hit) => ComicDialPicker(
+      value: 21,
+      min: 10,
+      max: 30,
+      label: 'Studio',
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  // The arrows step the figure in focus; Enter and Space type nothing, the
+  // calendar button opens a dialog.
+  'ComicDateTimePicker': _Part(
+    (hit) => ComicDateTimePicker(
+      labelText: 'Signing starts',
+      value: DateTime(2026, 11, 12, 9),
+      firstDate: DateTime(2026),
+      lastDate: DateTime(2027),
+      onChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
   'ComicStat': _Part(
     (hit) => ComicStat(label: 'Issues sold', value: '1,204', onPressed: hit),
   ),

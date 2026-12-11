@@ -96,102 +96,110 @@ class ComicDialPicker extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final l = RawWidgetsLocalizations.of(context);
     String written(double v) => format?.call(v, l) ?? l.formatDecimal(v);
-    return RawDialPicker(
-      value: value,
-      onChanged: onChanged,
-      min: min,
-      max: max,
-      step: step,
-      pageStep: pageStep,
-      format: format,
-      semanticLabel: semanticLabel ?? label,
-      onChangeStart: onChangeStart,
-      onChangeEnd: onChangeEnd,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      builder: (context, d) {
-        final states = d.states;
-        final enabled = !states.contains(WidgetState.disabled);
-        final error = states.contains(WidgetState.error);
-        final focused = states.contains(WidgetState.focused);
-        final rtl = Directionality.of(context) == TextDirection.rtl;
-        // The knob, its ink, its lift and its print stay inside the dial.
-        final reach = _knob / 2 + 1 + _lift + t.focus.width + _ink / 2;
-        final radius = size / 2 - reach;
-        final centre = Offset(size / 2, size / 2);
-        final quiet = t.type.body.tabular.copyWith(color: c.textSecondary);
-        // An end of the scale lettered under where the arc ends.
-        Widget end(double v) {
-          final x = centre + RawGaugeDetails.offsetOf(d.angleOf(v), radius);
-          const width = 64.0;
-          return Positioned(
-            left: x.dx - width / 2,
-            top: x.dy + _knob / 2 + ComicSpace.tight,
-            width: width,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(written(v), maxLines: 1, style: quiet),
-            ),
-          );
-        }
+    // It stands at the start of a stretching parent, as a slider's label
+    // does, never centred in it.
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: RawDialPicker(
+        value: value,
+        onChanged: onChanged,
+        min: min,
+        max: max,
+        step: step,
+        pageStep: pageStep,
+        format: format,
+        semanticLabel: semanticLabel ?? label,
+        onChangeStart: onChangeStart,
+        onChangeEnd: onChangeEnd,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        builder: (context, d) {
+          final states = d.states;
+          final enabled = !states.contains(WidgetState.disabled);
+          final error = states.contains(WidgetState.error);
+          final focused = states.contains(WidgetState.focused);
+          final rtl = Directionality.of(context) == TextDirection.rtl;
+          // The knob, its ink, its lift and its print stay inside the dial.
+          final reach = _knob / 2 + 1 + _lift + t.focus.width + _ink / 2;
+          final radius = size / 2 - reach;
+          final centre = Offset(size / 2, size / 2);
+          final quiet = t.type.body.tabular.copyWith(color: c.textSecondary);
+          // An end of the scale lettered under where the arc ends.
+          Widget end(double v) {
+            final x = centre + RawGaugeDetails.offsetOf(d.angleOf(v), radius);
+            const width = 64.0;
+            return Positioned(
+              // Under the arc's end, kept inside the dial.
+              left: (x.dx - width / 2).clamp(0, size - width),
+              top: x.dy + _knob / 2 + ComicSpace.tight,
+              width: width,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(written(v), maxLines: 1, style: quiet),
+              ),
+            );
+          }
 
-        return SizedBox.square(
-          dimension: size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // The figures in the middle, shrinking to stay inside the arc.
-              Positioned.fill(
-                child: Padding(
-                  padding: EdgeInsets.all(size / 2 - radius * 0.62),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            d.label,
-                            maxLines: 1,
-                            style: comicDisplayFor(d.label, t.type.section)
-                                .tabular
-                                .copyWith(
-                                  color: !enabled
-                                      ? c.textSecondary
-                                      : error
-                                      ? c.tones.danger
-                                      : c.text,
-                                ),
-                          ),
-                          if (label case final words?)
-                            Text(words, maxLines: 1, style: quiet),
-                        ],
+          return SizedBox.square(
+            dimension: size,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // The figures in the middle, shrinking to stay inside the arc.
+                Positioned.fill(
+                  child: Padding(
+                    padding: EdgeInsets.all(size / 2 - radius * 0.62),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              d.label,
+                              maxLines: 1,
+                              style: comicDisplayFor(d.label, t.type.section)
+                                  .tabular
+                                  .copyWith(
+                                    color: !enabled
+                                        ? c.textSecondary
+                                        : error
+                                        ? c.tones.danger
+                                        : c.text,
+                                  ),
+                            ),
+                            if (label case final words?)
+                              Text(words, maxLines: 1, style: quiet),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              end(d.min),
-              end(d.max),
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _DialInk(
-                    details: d,
-                    colors: c,
-                    radius: radius,
-                    rtl: rtl,
-                    enabled: enabled,
-                    error: error,
-                    focused: focused,
-                    held: states.contains(WidgetState.pressed),
-                    print: t.focus.width,
+                end(d.min),
+                end(d.max),
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _DialInk(
+                      details: d,
+                      colors: c,
+                      radius: radius,
+                      rtl: rtl,
+                      enabled: enabled,
+                      error: error,
+                      focused: focused,
+                      held: states.contains(WidgetState.pressed),
+                      print: t.focus.width,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -204,7 +212,37 @@ class ComicDialPicker extends StatelessWidget {
       ..add(DoubleProperty('max', max, defaultValue: 100.0))
       ..add(DoubleProperty('step', step, defaultValue: 1.0))
       ..add(StringProperty('label', label, defaultValue: null))
-      ..add(DoubleProperty('size', size, defaultValue: 220.0));
+      ..add(DoubleProperty('size', size, defaultValue: 220.0))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>?>.has('onChanged', onChanged),
+      )
+      ..add(DoubleProperty('pageStep', pageStep, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<
+          String Function(double, RawWidgetsLocalizations)?
+        >.has('format', format),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>?>.has(
+          'onChangeStart',
+          onChangeStart,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<double>?>.has(
+          'onChangeEnd',
+          onChangeEnd,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
 

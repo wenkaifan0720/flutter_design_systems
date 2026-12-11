@@ -1802,6 +1802,38 @@ final Map<String, DocExample> _examples = {
       ),
     ],
   ),
+  'ComicRulerPicker': (context) {
+    var kg = 68.0;
+    void setState(VoidCallback change) => change();
+    return ComicRulerPicker(
+      value: kg,
+      min: 30,
+      max: 200,
+      semanticLabel: 'Weight',
+      format: (v, l) => '${l.formatDecimal(v)} kg',
+      onChanged: (v) => setState(() => kg = v),
+    );
+  },
+  'ComicDialPicker': (context) {
+    var degrees = 21.0;
+    void setState(VoidCallback change) => change();
+    return ComicDialPicker(
+      value: degrees,
+      min: 10,
+      max: 30,
+      step: 0.5,
+      label: 'Living room',
+      format: (v, l) => '${l.formatDecimal(v)} °C',
+      onChanged: (v) => setState(() => degrees = v),
+    );
+  },
+  'ComicDateTimePicker': (context) => ComicDateTimePicker(
+    labelText: 'Call starts',
+    value: DateTime(2026, 11, 12, 9),
+    firstDate: DateTime(2026, 11),
+    lastDate: DateTime(2026, 12, 31),
+    onChanged: (when) {},
+  ),
   'ComicStat': (context) => const ComicStat(
     label: 'Revenue',
     value: '\$12,400',

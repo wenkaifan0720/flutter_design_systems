@@ -74,6 +74,11 @@ final _fixed = <String, _Fixed>{
     const Size(168, 165.86),
     () => const ComicGauge(value: .4),
   ),
+  // Its square side; the scale's ends stand under the arc's inside it.
+  'ComicDialPicker': _Fixed(
+    const Size(220, 220),
+    () => const ComicDialPicker(value: 21, min: 10, max: 30, onChanged: null),
+  ),
   'ComicSparkline': _Fixed(
     const Size(96, 28),
     () => const ComicSparkline(
@@ -139,6 +144,7 @@ final _fills = <String, _Fill>{
 const _flows = <String, String>{
   'ComicChart': 'the plot fills width; axis labels and legend stand outside its own height',
   'ComicHeatmap': 'the grid fills width, its cells square; the names and the legend stand outside it',
+  'ComicRulerPicker': 'the scale fills width; it stands as tall as its readout, its ticks and their figures',
   'ComicScatter': 'the plot fills width; axis labels and legend stand outside its own height',
   'ComicPageDots': 'a wrapping row of caption marks; with a callback, one control round them',
   'ComicPlated':
