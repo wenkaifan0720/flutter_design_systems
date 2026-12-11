@@ -39,6 +39,7 @@ export 'src/parts/feedback.dart';
 export 'src/parts/field.dart';
 export 'src/parts/focus.dart';
 export 'src/parts/inputs.dart';
+export 'src/parts/navigation.dart';
 export 'src/parts/progress.dart';
 export 'src/parts/select.dart';
 export 'src/parts/slider.dart';

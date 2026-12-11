@@ -9,6 +9,7 @@ import 'sheets/charts.dart';
 import 'sheets/containers.dart';
 import 'sheets/feedback.dart';
 import 'sheets/inputs.dart';
+import 'sheets/navigation.dart';
 import 'sheets/sliders.dart';
 import 'sheets/langs.dart';
 import 'sheets/overlays.dart';
@@ -81,6 +82,7 @@ class _Page extends StatelessWidget {
       'feedback' => scroll(const FeedbackSheet()),
       'sliders' => scroll(const SlidersSheet()),
       'charts' => scroll(const ChartsSheet()),
+      'navigation' => scroll(const NavigationSheet()),
       'reading' => scroll(const ReadingSheet()),
       'langs' => scroll(const LangsSheet()),
       'inputs' => scroll(const InputsSheet()),
