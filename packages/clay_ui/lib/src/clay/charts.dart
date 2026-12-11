@@ -303,35 +303,10 @@ void _ball(Canvas canvas, ClayColors c, Offset at, Color ring, double r) {
     ..drawCircle(at, r * 0.55, Paint()..color = c.risen);
 }
 
-/// The keys' focus on the mark they are on: the 2 px band of the focus
-/// colour every focused Clay part takes, just inside [shape]'s edge. Never
-/// round the whole chart.
-void _focusBand(Canvas canvas, ClayColors c, Path shape) {
-  canvas
-    ..save()
-    ..clipPath(shape)
-    ..drawPath(
-      shape,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..color = c.focus,
-    )
-    ..restore();
-}
-
-/// The keys' focus on the ball they are on: a 2 px ring of the focus colour
-/// clear of a ball of [radius] at [at] (a ball is too small to hold a band
-/// inside its edge).
-void _focusRing(Canvas canvas, ClayColors c, Offset at, double radius) =>
-    canvas.drawCircle(
-      at,
-      radius + 3,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = c.focus,
-    );
+/// How much fuller the mark the keys are on puffs than a pointer's pick:
+/// the keys' focus in clay is the piece rising and swelling, nothing drawn
+/// round it.
+const double _keysPuff = 1.3;
 
 /// The point the keys are on: the pick, or before their first arrow the
 /// first point; null when neither.
@@ -529,10 +504,14 @@ class _LinePainter extends _AxesPainter {
           continue;
         }
         final at = d.positionOf(RawChartPointRef(i, a.index));
-        _ball(canvas, c, at, palette[i], i == a.series ? 7 : 5);
-        if (i == a.series && d.states.contains(WidgetState.focused)) {
-          _focusRing(canvas, c, at, 7);
-        }
+        final keys = d.states.contains(WidgetState.focused);
+        _ball(
+          canvas,
+          c,
+          at,
+          palette[i],
+          i == a.series ? (keys ? 7 * _keysPuff : 7) : 5,
+        );
       }
     }
   }
@@ -602,7 +581,7 @@ class _BarPainter extends _AxesPainter {
     final a = _keysAt(d);
     if (a != null) {
       // The picked band: a soft dent pressed into the ground, the bars
-      // standing in it; the keys' focus inside its edge.
+      // standing in it.
       final x = band.map(a.index.toDouble());
       final r = math.min(12.0, band.step.abs() / 2);
       final dent = Rect.fromLTRB(
@@ -620,9 +599,6 @@ class _BarPainter extends _AxesPainter {
         side: dent.shortestSide,
         mirrored: direction == TextDirection.rtl,
       );
-      if (d.states.contains(WidgetState.focused)) {
-        _focusBand(canvas, c, shape);
-      }
     }
     paintAxes(canvas);
   }
@@ -1298,7 +1274,18 @@ class ClayBarChart extends StatelessWidget {
         for (final bar in _bars(d, Directionality.of(context)))
           if (bar.rect.height >= 0.5)
             Positioned.fromRect(
-              rect: bar.rect,
+              // The bar the keys are on puffs: fuller by 2 each side and 3
+              // taller, its foot on the floor, as it rises.
+              rect:
+                  d.states.contains(WidgetState.focused) &&
+                      _keysAt(d)?.index == bar.index
+                  ? Rect.fromLTRB(
+                      bar.rect.left - 2,
+                      bar.rect.top - 3,
+                      bar.rect.right + 2,
+                      bar.rect.bottom,
+                    )
+                  : bar.rect,
               child: IgnorePointer(
                 // Each bar in the style's outline, line, depth and shadows.
                 child: AnimatedClaySurface(
@@ -1417,9 +1404,6 @@ class _DonutPainter extends CustomPainter {
       mirrored: mirrored,
     );
     final pieces = <(Path, Color, double)>[];
-    Path? focused;
-    final keys = d.states.contains(WidgetState.focused);
-    final picked = d.active ?? (keys ? 0 : null);
     for (final (i, shape) in shapes.indexed) {
       if (shape == null) continue;
       final up = i < lift.length ? lift[i] : 0.0;
@@ -1427,7 +1411,6 @@ class _DonutPainter extends CustomPainter {
           d.centre +
           Offset(math.cos(shape.mid), math.sin(shape.mid)) * _donutPush * up;
       final path = shape.path(at, outer, inner);
-      if (keys && i == picked) focused = path;
       pieces.add((path, palette[i % palette.length], up));
     }
     // Every shadow first, so none lies over a neighbouring piece.
@@ -1458,8 +1441,6 @@ class _DonutPainter extends CustomPainter {
         canvas.drawPath(path, line.toPaint());
       }
     }
-    // The keys' focus inside the edge of the piece they are on.
-    if (focused != null) _focusBand(canvas, c, focused);
   }
 
   @override
@@ -1500,14 +1481,15 @@ class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
     ..addListener(() => setState(() {}));
   late int? _active = _picked(widget.details);
 
-  // The piece the keys are on lifts as a picked one does: the pick, or
-  // before their first arrow the first piece.
+  // The piece the keys are on lifts as a picked one does, and higher: the
+  // pick, or before their first arrow the first piece.
   static int? _picked(RawPieChartDetails d) =>
       d.active ?? (d.states.contains(WidgetState.focused) ? 0 : null);
   List<double> _from = const [];
 
   double _lift(int i) {
-    final to = i == _active ? 1.0 : 0.0;
+    final keys = widget.details.states.contains(WidgetState.focused);
+    final to = i == _active ? (keys ? _keysPuff : 1.0) : 0.0;
     if (_t.value >= 1) return to;
     final from = i < _from.length ? _from[i] : 0.0;
     return from + (to - from) * _t.value;
@@ -1831,10 +1813,17 @@ class _SparkPainter extends CustomPainter {
     final i = a?.index ?? points.lastIndexWhere((p) => p.y != null);
     if (i >= 0 && points[i].y != null) {
       final at = d.positionOf(RawChartPointRef(0, i));
-      _ball(canvas, c, at, color, a == null ? 3.5 : 5);
-      if (d.states.contains(WidgetState.focused)) {
-        _focusRing(canvas, c, at, 5);
-      }
+      _ball(
+        canvas,
+        c,
+        at,
+        color,
+        a == null
+            ? 3.5
+            : d.states.contains(WidgetState.focused)
+            ? 5 * _keysPuff
+            : 5,
+      );
     }
   }
 
