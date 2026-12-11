@@ -135,7 +135,7 @@ class PixelWheelPicker extends StatelessWidget {
                 final look = PixelStyleOf(layers, details.states);
                 final lit =
                     look.overlayColor?.resolve(details.states) ??
-                    Color.lerp(c.well.face, c.surface.light, 0.5)!;
+                    pixelSelectionWash(c);
                 return Stack(
                   children: [
                     Positioned.fill(
@@ -151,8 +151,8 @@ class PixelWheelPicker extends StatelessWidget {
                                 final w = canvas.width, h = canvas.height;
                                 canvas
                                   ..rect(1, 0, w - 2, h, lit)
-                                  ..rect(1, 0, 1, h, c.focus)
-                                  ..rect(w - 2, 0, 1, h, c.focus);
+                                  ..rect(1, 0, 1, h, c.fill.face)
+                                  ..rect(w - 2, 0, 1, h, c.fill.face);
                               },
                             ),
                           ),
@@ -269,6 +269,12 @@ class _PixelColorPickerState extends State<PixelColorPicker> {
     final tile = math.max(1, rest.artMinimumSize(grid)?.$1 ?? 6);
     Color checker(int x, int y) =>
         (x ~/ 2 + y ~/ 2).isEven ? c.well.face : c.well.band;
+    // Where [length] is cut into whole tiles about [tile] wide: no sliver at
+    // its end.
+    List<int> cuts(int length) {
+      final n = math.max(1, (length / tile).round());
+      return [for (var i = 0; i <= n; i++) (i * length / n).round()];
+    }
 
     // A framed strip of [cell]-wide tiles: [at] the colour at 0 to 1 along
     // it (over the checker where it is clear).
@@ -278,8 +284,10 @@ class _PixelColorPickerState extends State<PixelColorPicker> {
         painter: (canvas) {
           final w = canvas.width, h = canvas.height;
           final inner = w - 2;
-          for (var x = 0; x < inner; x += tile) {
-            final span = math.min(tile, inner - x);
+          final xs = cuts(inner);
+          for (var i = 0; i + 1 < xs.length; i++) {
+            final x = xs[i];
+            final span = xs[i + 1] - x;
             final t = ((x + span / 2) / inner).clamp(0.0, 1.0);
             final ink = at(canvas.rtl ? 1 - t : t);
             for (var y = 1; y < h - 1; y += 2) {
@@ -327,15 +335,18 @@ class _PixelColorPickerState extends State<PixelColorPicker> {
           painter: (canvas) {
             final w = canvas.width, h = canvas.height;
             final iw = w - 2, ih = h - 2;
-            for (var y = 0; y < ih; y += tile) {
-              final v = 1 - (y + tile / 2) / ih;
-              for (var x = 0; x < iw; x += tile) {
-                final s = (x + tile / 2) / iw;
+            final xs = cuts(iw), ys = cuts(ih);
+            for (var j = 0; j + 1 < ys.length; j++) {
+              final y = ys[j], tall = ys[j + 1] - y;
+              final v = 1 - (y + tall / 2) / ih;
+              for (var i = 0; i + 1 < xs.length; i++) {
+                final x = xs[i], wide = xs[i + 1] - x;
+                final s = (x + wide / 2) / iw;
                 canvas.rect(
-                  1 + (canvas.rtl ? iw - x - math.min(tile, iw - x) : x),
+                  1 + (canvas.rtl ? iw - x - wide : x),
                   1 + y,
-                  math.min(tile, iw - x),
-                  math.min(tile, ih - y),
+                  wide,
+                  tall,
                   HSVColor.fromAHSV(
                     1,
                     area.color.hue,

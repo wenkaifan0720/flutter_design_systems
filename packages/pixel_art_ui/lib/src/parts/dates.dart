@@ -276,15 +276,21 @@ class _CalendarView extends StatelessWidget {
         minDayWidth: grid.art(cell),
         headerBuilder: (context, header) => Padding(
           padding: EdgeInsets.only(bottom: grid.art(4)),
+          // The title stands level with the chevrons' faces, not with their
+          // whole keys (a face and the band under it).
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(start: grid.art(2)),
-                  child: pixelLabel(
-                    Text(header.label),
-                    style: theme.textTheme.body,
-                    color: c.text,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: grid.art(18)),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: grid.art(2)),
+                    child: pixelLabel(
+                      Text(header.label),
+                      style: theme.textTheme.body,
+                      color: c.text,
+                    ),
                   ),
                 ),
               ),
@@ -382,7 +388,7 @@ class _Day extends StatelessWidget {
         : !day.inMonth
         ? c.textMuted
         : look.words(c.text);
-    final wash = c.selection;
+    final wash = pixelSelectionWash(c);
     return SizedBox(
       height: grid.art(cell),
       child: Stack(

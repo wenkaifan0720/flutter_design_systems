@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../grid/device_box.dart';
 import '../grid/grid.dart';
+import '../theme/colors.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
 
@@ -99,4 +102,20 @@ class PixelGapY extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       SizedBox(height: PixelGrid.of(context).art(n));
+}
+
+/// The wash under chosen things that are not keys (a calendar's span, a
+/// wheel's band): the theme's selection colour, taken toward the background
+/// until the text on it reads at 4.5:1 at least.
+Color pixelSelectionWash(PixelColors colors) {
+  double contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+  }
+
+  for (var t = 0.0; t < 1; t += 0.1) {
+    final wash = Color.lerp(colors.selection, colors.background, t)!;
+    if (contrast(colors.text, wash) >= 4.5) return wash;
+  }
+  return colors.background;
 }

@@ -257,7 +257,9 @@ class _ButtonFace extends StatelessWidget {
             room.right * u,
             (room.bottom + band - sink) * u,
           ),
-          child: content,
+          // A key stretched wider than its words (a sheet's Cancel) keeps
+          // them in its middle.
+          child: Center(widthFactor: 1, heightFactor: 1, child: content),
         ),
       ),
     );
