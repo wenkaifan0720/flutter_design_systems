@@ -99,16 +99,16 @@ void main() {
   });
 
   group('PixelNavigationBar and rail', () {
-    testWidgets('at 200% a bar steps its names down together, as one size', (
+    testWidgets('a bar steps its names down together, as one size, whole', (
       tester,
     ) async {
       setView(tester, 2, const Size(390, 844));
+      // Stint's: on a phone's bar, German's 'Zeiterfassung' and
+      // 'Einstellungen' and Arabic's 'الإعدادات' fit at no size.
       const names = {
         'en': ['Today', 'Tasks', 'Time', 'Settings'],
-        // Stint's: on a phone's bar, 'Zeiterfassung' and 'Einstellungen'
-        // fit at no size.
         'de': ['Heute', 'Aufgaben', 'Stunden', 'Optionen'],
-        'ar': ['اليوم', 'المهام', 'الوقت', 'الإعدادات'],
+        'ar': ['اليوم', 'المهام', 'الوقت', 'خيارات'],
       };
       const icons = [
         PixelIcons.home,
@@ -116,35 +116,35 @@ void main() {
         PixelIcons.clock,
         PixelIcons.settings,
       ];
-      for (final MapEntry(key: language, value: labels) in names.entries) {
-        await tester.pumpWidget(
-          host(
-            SizedBox(
-              width: 390,
-              child: PixelNavigationBar(
-                destinations: [
-                  for (final (i, label) in labels.indexed)
-                    PixelDestination(icon: PixelIcon(icons[i]), label: label),
-                ],
-                selectedIndex: 2,
-                onDestinationSelected: (_) {},
+      for (final scale in [1.0, 2.0]) {
+        for (final MapEntry(key: language, value: labels) in names.entries) {
+          await tester.pumpWidget(
+            host(
+              SizedBox(
+                width: 390,
+                child: PixelNavigationBar(
+                  destinations: [
+                    for (final (i, label) in labels.indexed)
+                      PixelDestination(icon: PixelIcon(icons[i]), label: label),
+                  ],
+                  selectedIndex: 2,
+                  onDestinationSelected: (_) {},
+                ),
               ),
+              textScale: scale,
+              rtl: language == 'ar',
             ),
-            textScale: 2,
-            rtl: language == 'ar',
-          ),
-        );
-        final sizes = {
-          for (final label in labels)
-            tester.widget<Text>(find.text(label)).style?.fontSize,
-        };
-        expect(sizes, hasLength(1), reason: '$language: ${sizes.join(', ')}');
-        // Arabic's 'الإعدادات', in Unifont's 8-pixel letters, overruns a
-        // phone's quarter at any size: there the one size is what counts.
-        if (language == 'ar') continue;
-        for (final label in labels) {
-          final text = tester.renderObject<RenderParagraph>(find.text(label));
-          expect(text.didExceedMaxLines, isFalse, reason: '$language: $label');
+          );
+          final at = '$language at ${scale * 100}%';
+          final sizes = {
+            for (final label in labels)
+              tester.widget<Text>(find.text(label)).style?.fontSize,
+          };
+          expect(sizes, hasLength(1), reason: '$at: ${sizes.join(', ')}');
+          for (final label in labels) {
+            final text = tester.renderObject<RenderParagraph>(find.text(label));
+            expect(text.didExceedMaxLines, isFalse, reason: '$at: $label');
+          }
         }
       }
       expect(tester.takeException(), isNull);

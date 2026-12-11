@@ -248,8 +248,8 @@ class _WorkspaceState extends State<_Workspace> {
       }
       final me = c.personName('maya');
       // A phone's bar is too narrow for German's 'Zeiterfassung' and
-      // 'Einstellungen' at any size, so there it names them 'Stunden' and
-      // 'Optionen'.
+      // 'Einstellungen', and Arabic's 'الإعدادات', at any size: there they
+      // are 'Stunden' and 'Optionen', and 'خيارات'.
       final bar =
           PixelScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
