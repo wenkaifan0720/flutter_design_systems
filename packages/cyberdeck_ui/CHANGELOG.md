@@ -12,6 +12,18 @@
   to left), Home and End go to the ends.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `CyberdeckStat`: one figure on a cut card, its label in the caption's capitals, the figure in the condensed
+  figure face, the change a tag whose mark and text colour say good or bad news (whichever way a rise counts), a
+  sparkline of its history, the footnote a read-out; `hero` puts it on the hero card. A figure too long for its card
+  shrinks with its baseline, so stats in a baseline row line up. One sentence to a screen reader; with `onPressed` the
+  card is a button. On ui_core 3.5.0's `RawStat`.
+- New `CyberdeckMessageBubble`: a message on a flat cut block, theirs the surface on a rule, yours the fill text
+  colour, close together within a run; the sender over a run in capitals, the time and status (glyph and words) under
+  it as a read-out; a message that failed is edged in the danger text colour, says so and offers Try again. One
+  sentence to a screen reader. On ui_core's `RawChatMessage`.
+- `CyberdeckSparkline.interaction`: on a card that opens on a tap, `RawChartInteraction.hoverOnly` leaves the tap to
+  the card (ui_core 3.5.0).
+- `RawMenuEntry` is exported with `CyberdeckContextMenu`, which takes it.
 
 ## 5.1.0
 

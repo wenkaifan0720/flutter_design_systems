@@ -17,6 +17,9 @@ import 'button.dart';
 import 'cut.dart';
 import 'label.dart';
 import 'lists.dart' show CyberdeckHazard;
+
+export 'package:ui_core/ui_core.dart' show RawMenuEntry;
+
 import 'theme.dart';
 
 /// A dialog: a panel cut 18 on a line of the fill text colour, a 10 px band of

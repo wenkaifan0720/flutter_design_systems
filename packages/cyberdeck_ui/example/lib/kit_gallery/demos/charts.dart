@@ -9,8 +9,8 @@ import '../kit.dart';
 Widget kitChartsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Charts and feedback',
-  sections: const [
-    KitSection(
+  sections: [
+    const KitSection(
       title: 'Charts',
       children: [
         CyberdeckFieldLabel(Text('Books read per quarter (2026)')),
@@ -91,7 +91,9 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
-    KitSection(
+    KitSection(title: 'Figures', children: [kitSpecimenStats()]),
+    KitSection(title: 'A conversation', children: [kitSpecimenMessages()]),
+    const KitSection(
       title: 'Feedback',
       children: [
         CyberdeckBanner(
@@ -123,3 +125,90 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
     ),
   ],
 );
+
+/// Two stats on one baseline, one with its history.
+Widget kitSpecimenStats() => const Row(
+  crossAxisAlignment: CrossAxisAlignment.baseline,
+  textBaseline: TextBaseline.alphabetic,
+  children: [
+    Expanded(
+      child: CyberdeckStat(
+        label: 'Books finished',
+        value: '24',
+        change: '20%',
+        trend: RawStatTrend.up,
+        comparison: 'vs last year',
+        history: [12, 15, 14, 18, 20, 24],
+        historySummary: 'Rising over six years',
+      ),
+    ),
+    SizedBox(width: CyberdeckSpacing.medium),
+    Expanded(
+      child: CyberdeckStat(
+        label: 'Overdue',
+        value: '2',
+        change: '1',
+        trend: RawStatTrend.down,
+        increaseIsPositive: false,
+        comparison: 'vs last week',
+      ),
+    ),
+  ],
+);
+
+/// A short thread, each message under its context menu; the last could not
+/// be sent.
+Widget kitSpecimenMessages() {
+  final thread = [
+    (
+      side: RawChatSide.incoming,
+      text: 'Is the reading room open late?',
+      status: null as RawChatStatus?,
+    ),
+    (
+      side: RawChatSide.outgoing,
+      text: 'Until ten tonight.',
+      status: RawChatStatus.read as RawChatStatus?,
+    ),
+    (
+      side: RawChatSide.outgoing,
+      text: 'I saved you a desk.',
+      status: RawChatStatus.failed as RawChatStatus?,
+    ),
+  ];
+  final positions = RawChatMessage.runPositionsOf(
+    thread,
+    senderOf: (m) => m.side == RawChatSide.incoming ? 'Ana' : null,
+    timeOf: (m) => DateTime(2026, 12, 10, 18),
+  );
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, m) in thread.indexed)
+        // The menu's long press and "Show menu" sit on the message's own node.
+        MergeSemantics(
+          child: CyberdeckContextMenu(
+            entries: [
+              RawMenuEntry(label: 'Copy', onPressed: () {}),
+              RawMenuEntry(label: 'Reply', onPressed: () {}),
+              RawMenuEntry.divider(),
+              RawMenuEntry(
+                label: 'Delete',
+                onPressed: () {},
+                isDestructiveAction: true,
+              ),
+            ],
+            child: CyberdeckMessageBubble(
+              side: m.side,
+              text: m.text,
+              position: positions[i],
+              sender: m.side == RawChatSide.incoming ? 'Ana' : null,
+              time: DateTime(2026, 12, 10, 18, i),
+              status: m.status,
+              onRetry: m.status == RawChatStatus.failed ? () {} : null,
+            ),
+          ),
+        ),
+    ],
+  );
+}

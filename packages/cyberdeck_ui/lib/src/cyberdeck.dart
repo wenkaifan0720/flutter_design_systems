@@ -9,6 +9,7 @@ export 'cyberdeck/actions.dart';
 export 'cyberdeck/app.dart';
 export 'cyberdeck/button.dart';
 export 'cyberdeck/charts.dart';
+export 'cyberdeck/chat.dart';
 export 'cyberdeck/choices.dart'
     hide
         CyberdeckCheckIndicator,
@@ -24,6 +25,7 @@ export 'cyberdeck/navigation.dart' hide CyberdeckTabSurface;
 export 'cyberdeck/overlays.dart' hide cyberdeckMenuRowColors, cyberdeckMenuSide;
 export 'cyberdeck/page_transitions.dart';
 export 'cyberdeck/pickers.dart';
+export 'cyberdeck/stat.dart';
 export 'cyberdeck/sliders.dart';
 export 'cyberdeck/text_field.dart';
 export 'cyberdeck/text_selection.dart';
