@@ -323,7 +323,9 @@ def plain_zero(font, unit):
     # the 8 by its open middle and from the O by its width (four pixels to
     # five).
     glyf = font['glyf']
-    name = font.getBestCmap()[ord('0')]
+    name = font.getBestCmap().get(ord('0'))
+    if name is None:
+        return
     coords, ends, _ = glyf[name].getCoordinates(glyf)
     contours, start = [], 0
     for end in ends:
