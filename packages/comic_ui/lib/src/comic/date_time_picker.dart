@@ -349,9 +349,10 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
   final t = ComicTheme.of(context), c = t.colors;
   final on = segment.states.contains(WidgetState.focused);
   final enabled = !segment.states.contains(WidgetState.disabled);
+  // Each figure a finger's target, its mark tight round its figures.
   final touch = RawTapTargets.of(context).touch;
   return ConstrainedBox(
-    constraints: BoxConstraints(minHeight: touch.height - 8),
+    constraints: BoxConstraints(minWidth: touch.width, minHeight: touch.height),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,
