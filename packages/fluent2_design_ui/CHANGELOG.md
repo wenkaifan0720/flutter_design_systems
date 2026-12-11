@@ -1,5 +1,16 @@
 ## 5.2.0
 
+- New `Fluent2Gauge`, `Fluent2Heatmap` and `Fluent2Scatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart`
+  (nearest picking), drawn as Fluent's gauge, heatmap and scatter charts. The gauge lays the brand's fill (with `low`,
+  `high`, `optimum`: success, warning, danger by zone) over a flat neutral track, the reading in figures of one width,
+  the scale's ends under the arc; one screen-reader node, no focus. The heatmap sets each value as a cell with 2 corners
+  in a step of the brand (pumpkin through pale to the brand when the scale runs either side of zero), an empty cell as
+  the neutral background in a fine stroke, a legend of five steps; the arrows move a cell at a time past empty ones, Home
+  and End to a row's ends (with Control the grid's), the picked cell is outlined in the foreground and read on Fluent's
+  card. The scatter sets each point as a marker in its series' data hue ringed in the surface, each series its own shape
+  so colour is not the only channel; the nearest point is picked, Up and Down go between series; its series are ui_core's
+  `RawChartSeries` (exported). Both take Fluent's focus ring after a key, `interaction` (`dragOnly` leaves a tap to a
+  card) and `onShowTable`.
 - `Fluent2Accordion`'s headers move with Down and Up, round the ends, and Home and End, as Fluent's accordion
   navigates; they are headings (new `headingLevel`), and an open panel is a region named by its header.
 - New `Fluent2CheckboxGroup<T>`: a box per option in a `Fluent2FormField`, the label over them and the validation line

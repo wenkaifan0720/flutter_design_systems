@@ -35,6 +35,8 @@ export 'fluent2_design/components/entries.dart';
 export 'fluent2_design/components/feedback/spinner.dart';
 export 'fluent2_design/components/field/field.dart';
 export 'fluent2_design/components/form/form.dart';
+export 'fluent2_design/components/gauge/gauge.dart';
+export 'fluent2_design/components/heatmap/heatmap.dart';
 export 'fluent2_design/components/host.dart';
 export 'fluent2_design/components/icon/icon.dart'
     hide fluent2IconActiveOn, fluent2IconSlot;
@@ -74,6 +76,7 @@ export 'fluent2_design/components/radio/radio.dart';
 export 'fluent2_design/components/raised.dart';
 export 'fluent2_design/components/rating/rating.dart';
 export 'fluent2_design/components/routes.dart';
+export 'fluent2_design/components/scatter/scatter.dart';
 export 'fluent2_design/components/screen.dart';
 export 'fluent2_design/components/segmented/segmented.dart';
 export 'fluent2_design/components/sheet.dart';

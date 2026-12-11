@@ -57,6 +57,21 @@ final behaviourParts = <String, LawPart>{
   ),
   // With no callback a back goes back a page, as Flutter's BackButton.
   'Fluent2Back': LawPart((hit) => Fluent2Back(onPressed: hit), disables: false),
+  // It reports the cell it picks; Tab reaches it, the arrows move in it.
+  'Fluent2Heatmap': LawPart(
+    (hit) => Fluent2Heatmap(
+      semanticLabel: 'Commits',
+      rowLabels: const ['Mon'],
+      columnLabels: const ['9 AM', '11 AM'],
+      values: const [
+        [1, 2],
+      ],
+      onActiveCellChanged: lawOn(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'Fluent2MessageBar': LawPart(
     (hit) =>
         Fluent2MessageBar(body: const Text('A new version'), onDismiss: hit),
@@ -245,6 +260,22 @@ final behaviourParts = <String, LawPart>{
       onSubmitted: hit,
       child: const Fluent2TextFormField(labelText: 'Title'),
     ),
+  ),
+  // It reports the point it picks; Tab reaches it, the arrows move in it.
+  'Fluent2Scatter': LawPart(
+    (hit) => Fluent2Scatter(
+      semanticLabel: 'Age and weight',
+      series: const [
+        RawChartSeries(
+          label: 'Cats',
+          points: [RawChartPoint(1, 3), RawChartPoint(2, 4)],
+        ),
+      ],
+      onActivePointChanged: lawOn(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
   ),
   'Fluent2TextFormField': lawText(
     (hit) => Fluent2TextFormField(labelText: 'Title', onChanged: lawOn(hit)),
