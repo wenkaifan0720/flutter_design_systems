@@ -35,21 +35,34 @@ void neumorphicChartGroove(
 }
 
 /// Raises [shape] in [ink] out of the ground: lit at the top start, its shadow at the bottom end; [lifted] stands it
-/// higher (the picked mark). Flat, it is the ink alone.
+/// higher (the picked mark), [risen] higher still, its paired shadows deeper and crisper (the mark the keys are on, as
+/// keyboard focus raises any part). Flat, it is the ink alone.
 void neumorphicChartRaised(
   Canvas canvas,
   Path shape,
   Color ink,
   NeumorphicColors c, {
   bool lifted = false,
+  bool risen = false,
   bool flat = false,
   bool rtl = false,
   double relief = 1,
 }) {
   if (!flat && relief > 0) {
     final side = rtl ? -1.0 : 1.0;
-    final d = lifted ? 2.5 : 1.25;
-    final blur = MaskFilter.blur(BlurStyle.normal, lifted ? 3.5 : 1.75);
+    final d = risen
+        ? 4.0
+        : lifted
+        ? 2.5
+        : 1.25;
+    final blur = MaskFilter.blur(
+      BlurStyle.normal,
+      risen
+          ? 2.5
+          : lifted
+          ? 3.5
+          : 1.75,
+    );
     canvas
       ..drawPath(
         shape.shift(Offset(d * side, d)),
