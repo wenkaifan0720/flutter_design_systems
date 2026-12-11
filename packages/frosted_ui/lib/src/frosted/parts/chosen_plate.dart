@@ -92,6 +92,7 @@ class FrostedChosenPlate extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(FlagProperty('painted', value: painted, ifTrue: 'painted'))
       ..add(DiagnosticsProperty<BorderRadius>('radius', radius))
       ..add(DiagnosticsProperty<OutlinedBorder>('shape', shape))
       ..add(DiagnosticsProperty<EdgeInsets>('padding', padding));
