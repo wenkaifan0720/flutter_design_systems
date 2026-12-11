@@ -165,39 +165,42 @@ class PixelBanner extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
+              // Keys go under the words when beside them they would starve
+              // the words: a narrow banner, or large text (fifteen ems).
+              final em = theme.textTheme.body.fontSize ?? 14;
               final narrow =
-                  actions.isNotEmpty && constraints.maxWidth < grid.art(150);
+                  actions.isNotEmpty && constraints.maxWidth < 15 * em;
               final keys = Wrap(
                 spacing: grid.art(3),
                 runSpacing: grid.art(3),
                 children: actions,
               );
-              return Row(
+              final first = heading == null
+                  ? look.text(theme.textTheme.body)
+                  : theme.textTheme.label;
+              final row = Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.only(top: u),
-                    child: PixelIcon(
+                  pixelFirstLine(
+                    context,
+                    first,
+                    PixelIcon(
                       icon ?? _toneIcon(tone),
                       color: c.isDark ? toneRamp.light : toneRamp.shade,
                     ),
                   ),
                   const PixelGapX(4),
                   Expanded(
-                    child: narrow
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [words, const PixelGapY(4), keys],
-                          )
-                        : Padding(
-                            padding: EdgeInsets.symmetric(vertical: u),
-                            child: words,
-                          ),
+                    child: words,
                   ),
                   if (!narrow && actions.isNotEmpty) ...[
                     const PixelGapX(4),
-                    keys,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: grid.floorExtent(constraints.maxWidth / 2),
+                      ),
+                      child: keys,
+                    ),
                   ],
                   if (dismiss != null) ...[
                     const PixelGapX(3),
@@ -209,6 +212,24 @@ class PixelBanner extends StatelessWidget {
                       onPressed: dismiss,
                     ),
                   ],
+                ],
+              );
+              if (!narrow) return row;
+              // Under the words, level with them, the dismiss key's room
+              // theirs too.
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  row,
+                  const PixelGapY(4),
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: grid.art(PixelIcons.info.width + 4),
+                    ),
+                    child: keys,
+                  ),
+                  const PixelGapY(2),
                 ],
               );
             },
@@ -437,7 +458,8 @@ class PixelStatusView extends StatelessWidget {
         look.artPadding(grid, Directionality.of(context)) ??
         (left: 6, top: 6, right: 6, bottom: 6);
     final more = message;
-    final disc = compact ? 20 : 32;
+    // One pixel size throughout: the glyph is never scaled up.
+    final disc = compact ? 16 : 22;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         room.left * u,
@@ -459,7 +481,6 @@ class PixelStatusView extends StatelessWidget {
               child: Center(
                 child: PixelIcon(
                   glyph,
-                  scale: compact ? 1 : 2,
                   color: look.glyph(
                     ramp == null
                         ? c.textMuted

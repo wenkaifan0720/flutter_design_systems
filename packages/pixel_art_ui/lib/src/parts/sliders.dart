@@ -134,6 +134,16 @@ class PixelRangeSlider extends StatelessWidget {
               if (theme.effects.bevels) {
                 canvas.startRect(from, ty + 1, to - from, 1, fill.light);
               }
+            } else if (to > from) {
+              // Off: the span still shows, in a denser dither.
+              canvas.dither(
+                canvas.rtl ? canvas.width - to : from,
+                ty + 1,
+                to - from,
+                3,
+                c.textFaint,
+                8,
+              );
             }
             final marks = divisions != null && divisions! <= 12
                 ? divisions!
@@ -357,7 +367,9 @@ class PixelRating extends StatelessWidget {
                 );
               if (lit > 0) {
                 final face = off
-                    ? c.textFaint
+                    ? (c.isDark
+                          ? Color.lerp(c.textFaint, c.background, 0.5)!
+                          : c.textFaint)
                     : (item.isPreview ? ramp.light : ramp.face);
                 canvas
                   ..bitmap(_starFaces[lit], 1, y, face, mirror: rtl)
@@ -365,7 +377,11 @@ class PixelRating extends StatelessWidget {
                     _starEdges[lit],
                     1,
                     y,
-                    off ? c.textMuted : ramp.edge,
+                    // By night a status ramp's edge is as dark as the page:
+                    // the star keeps the outline of an unlit one.
+                    off
+                        ? (c.isDark ? c.textFaint : c.textMuted)
+                        : (c.isDark ? look.outline(c.textMuted) : ramp.edge),
                     mirror: rtl,
                   );
                 if (theme.effects.bevels && !off && lit >= 6) {
@@ -479,7 +495,7 @@ class PixelMeter extends StatelessWidget {
           semanticValue ??
           RawWidgetsLocalizations.of(context).formatPercent(fraction),
       child: PixelPaint(
-        minSize: look.artMinimumSize(grid) ?? (30, 9),
+        minSize: look.artMinimumSize(grid) ?? (27, 9),
         painter: (canvas) {
           canvas.well(
             colors: c,
@@ -499,7 +515,13 @@ class PixelMeter extends StatelessWidget {
                 canvas.startRect(x, 2, 3, 1, ramp.light);
               }
             } else {
-              canvas.startRect(x, 2, 3, canvas.height - 4, c.well.band);
+              canvas.startRect(
+                x,
+                2,
+                3,
+                canvas.height - 4,
+                Color.lerp(c.well.face, c.textMuted, 0.28)!,
+              );
             }
           }
         },

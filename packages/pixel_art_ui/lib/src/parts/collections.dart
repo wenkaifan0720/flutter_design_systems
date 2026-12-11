@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
@@ -1211,9 +1212,9 @@ class PixelSwipeActions extends StatelessWidget {
       fullSwipe: fullSwipe,
       controller: controller,
       onOpenChanged: onOpenChanged,
-      actionExtent: grid.art(
-        (40 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0))
-            .round(),
+      // Wide enough for a short word at any text size: four ems.
+      actionExtent: grid.ceilExtent(
+        math.max(grid.art(40), 4.0 * (theme.textTheme.caption.fontSize ?? 12)),
       ),
       motion: theme.motion.travel(3),
       mouseCursor: _cursor(layers),
