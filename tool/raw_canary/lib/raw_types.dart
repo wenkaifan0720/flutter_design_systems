@@ -48,6 +48,7 @@ const List<Type> rawTypes = [
   RawChartBuilder,
   RawChartDetails,
   RawChartFormat,
+  RawChartInteraction,
   RawChartPicking,
   RawChartPoint,
   RawChartPointRef,

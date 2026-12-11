@@ -1,3 +1,13 @@
+## 3.5.0-dev.7
+
+### Added
+
+- `RawChart`, `RawPieChart` and `RawHeatmap` take `interaction` (`RawChartInteraction`, as `RawSliderInteraction`
+  for a slider): `tapAndDrag`, the default and the behaviour so far, keeps taps and drags with the chart;
+  `dragOnly` lets a tap or a click go on to what holds the chart (a card that opens on a tap) and keeps a drag's
+  scrub; `hoverOnly` lets both go on. A mouse's hover, the keyboard and a screen reader pick in each. `RawGauge` takes
+  no pointer, so a tap on it already reaches its card.
+
 ## 3.5.0-dev.6
 
 ### Fixed
