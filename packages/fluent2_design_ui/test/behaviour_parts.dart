@@ -542,6 +542,18 @@ final behaviourParts = <String, LawPart>{
     ),
     disables: false,
   ),
+  // Done ends the one step's tour.
+  'Fluent2Tour': LawPart(
+    (hit) => Fluent2Tour(
+      steps: const [
+        Fluent2TourStep(title: 'All set', body: 'Take the tour from Help.'),
+      ],
+      step: 0,
+      onStepChanged: (_) => hit?.call(),
+      child: const SizedBox(),
+    ),
+    disables: false,
+  ),
   'Fluent2TextArea': lawText(
     (hit) => Fluent2TextArea(semanticLabel: 'Note', onChanged: lawOn(hit)),
   ),
