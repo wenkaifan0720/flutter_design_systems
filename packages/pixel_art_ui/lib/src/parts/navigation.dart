@@ -9,6 +9,7 @@ import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../icons/icons.dart';
+import '../theme/fonts.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -18,6 +19,7 @@ import 'common.dart';
 import 'dialog.dart';
 import 'focus.dart';
 import 'kit.dart';
+import 'overlays.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -1074,6 +1076,36 @@ class PixelPagination extends StatelessWidget {
   }
 }
 
+// [style] at the largest whole size of its pixel face at which every one of
+// [words] fits [width] on one line: a row of names steps down together.
+TextStyle _fitAll(
+  BuildContext context,
+  List<String> words,
+  TextStyle style,
+  double width,
+) {
+  final face = PixelFace.ofFamily(style.fontFamily);
+  final size = style.fontSize;
+  if (face == null || size == null || words.isEmpty) return style;
+  final step = face.em * PixelGrid.of(context).unit;
+  final whole = (size / step).round();
+  var widest = 0.0;
+  for (final word in words) {
+    final painter = TextPainter(
+      text: TextSpan(text: word, style: style),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    widest = math.max(widest, painter.width);
+    painter.dispose();
+  }
+  var k = whole;
+  while (k > 1 && widest * k / whole > width + 1e-6) {
+    k--;
+  }
+  return k == whole ? style : style.copyWith(fontSize: step * k);
+}
+
 /// Where a task stands: its steps in a row, each a numbered box on one
 /// line, the ones done ticked in the fill colour, the current one raised.
 ///
@@ -1114,95 +1146,117 @@ class PixelStepProgress extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: PixelFlexRow(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        flexes: [for (final _ in steps) 1],
-        children: [
-          for (final (i, step) in steps.indexed)
-            Semantics(
-              label: [
-                step,
-                l.positionLabel(i + 1, steps.length),
-              ].join(l.listSeparator),
-              selected: i == currentStep,
-              excludeSemantics: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PixelPaint(
-                    minSize: (side, side),
-                    painter: (canvas) {
-                      final x = (canvas.width - side) ~/ 2;
-                      final mid = side ~/ 2;
-                      void rule(int from, int to, bool solid) {
-                        if (to <= from) return;
-                        if (solid) {
-                          canvas.startRect(from, mid, to - from, 1, done.face);
-                        } else {
-                          canvas.dots(from, mid, to - from, c.textMuted);
-                        }
-                      }
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // The names step down a size together before one breaks a word.
+          final shown = steps.isEmpty
+              ? names
+              : _fitAll(
+                  context,
+                  steps,
+                  names,
+                  grid.art(grid.floor(box.maxWidth) ~/ steps.length - 2),
+                );
+          return PixelFlexRow(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            flexes: [for (final _ in steps) 1],
+            children: [
+              for (final (i, step) in steps.indexed)
+                Semantics(
+                  label: [
+                    step,
+                    l.positionLabel(i + 1, steps.length),
+                  ].join(l.listSeparator),
+                  selected: i == currentStep,
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      PixelPaint(
+                        minSize: (side, side),
+                        painter: (canvas) {
+                          final x = (canvas.width - side) ~/ 2;
+                          final mid = side ~/ 2;
+                          void rule(int from, int to, bool solid) {
+                            if (to <= from) return;
+                            if (solid) {
+                              canvas.startRect(
+                                from,
+                                mid,
+                                to - from,
+                                1,
+                                done.face,
+                              );
+                            } else {
+                              canvas.dots(from, mid, to - from, c.textMuted);
+                            }
+                          }
 
-                      if (i > 0) rule(0, x - 2, i <= currentStep);
-                      if (i < steps.length - 1) {
-                        rule(x + side + 2, canvas.width, i < currentStep);
-                      }
-                      final box = PixelShape.box(
-                        side,
-                        side,
-                        PixelCorners.small,
-                      );
-                      final at = canvas.rtl ? canvas.width - x - side : x;
-                      if (i < currentStep) {
-                        canvas
-                          ..shape(box, done.face, dx: at)
-                          ..runs(box.outline(), done.edge, dx: at);
-                      } else if (i == currentStep) {
-                        canvas
-                          ..shape(box, c.surface.light, dx: at)
-                          ..runs(box.outline(), c.edge, dx: at)
-                          ..runs(box.erode().outline(), done.face, dx: at);
-                      } else {
-                        canvas
-                          ..shape(box, c.well.face, dx: at)
-                          ..runs(box.outline(), c.textMuted, dx: at);
-                      }
-                    },
-                    child: SizedBox(
-                      height: grid.art(side),
-                      child: Center(
-                        child: i < currentStep
-                            ? PixelIcon(PixelIcons.check, color: done.onFace)
-                            : PixelText(
-                                l.formatDecimal(i + 1),
-                                maxLines: 1,
-                                style: names.copyWith(
-                                  color: i == currentStep
-                                      ? c.text
-                                      : c.textMuted,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                  const PixelGapY(2),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: grid.art(1)),
-                    child: PixelText(
-                      step,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: names.copyWith(
-                        color: look.words(
-                          i == currentStep ? c.text : c.textMuted,
+                          if (i > 0) rule(0, x - 2, i <= currentStep);
+                          if (i < steps.length - 1) {
+                            rule(x + side + 2, canvas.width, i < currentStep);
+                          }
+                          final box = PixelShape.box(
+                            side,
+                            side,
+                            PixelCorners.small,
+                          );
+                          final at = canvas.rtl ? canvas.width - x - side : x;
+                          if (i < currentStep) {
+                            canvas
+                              ..shape(box, done.face, dx: at)
+                              ..runs(box.outline(), done.edge, dx: at);
+                          } else if (i == currentStep) {
+                            canvas
+                              ..shape(box, c.surface.light, dx: at)
+                              ..runs(box.outline(), c.edge, dx: at)
+                              ..runs(box.erode().outline(), done.face, dx: at);
+                          } else {
+                            canvas
+                              ..shape(box, c.well.face, dx: at)
+                              ..runs(box.outline(), c.textMuted, dx: at);
+                          }
+                        },
+                        child: SizedBox(
+                          height: grid.art(side),
+                          child: Center(
+                            child: i < currentStep
+                                ? PixelIcon(
+                                    PixelIcons.check,
+                                    color: done.onFace,
+                                  )
+                                : PixelText(
+                                    l.formatDecimal(i + 1),
+                                    maxLines: 1,
+                                    style: names.copyWith(
+                                      color: i == currentStep
+                                          ? c.text
+                                          : c.textMuted,
+                                    ),
+                                  ),
+                          ),
                         ),
                       ),
-                    ),
+                      const PixelGapY(2),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: grid.art(1)),
+                        child: PixelText(
+                          step,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: shown.copyWith(
+                            color: look.words(
+                              i == currentStep ? c.text : c.textMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-        ],
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1311,23 +1365,6 @@ class PixelPageDots extends StatelessWidget {
       ..add(IntProperty('pageCount', pageCount))
       ..add(IntProperty('page', page));
   }
-}
-
-// A menu row's words with its shortcut at the end.
-Widget _rowWords(BuildContext context, Widget label, String? shortcut) {
-  if (shortcut == null) return label;
-  final theme = PixelTheme.of(context);
-  return Row(
-    children: [
-      Expanded(child: label),
-      const PixelGapX(8),
-      PixelText(
-        shortcut,
-        maxLines: 1,
-        style: theme.textTheme.caption.copyWith(color: theme.colors.textMuted),
-      ),
-    ],
-  );
 }
 
 /// A command of a [PixelMenuBarMenu].
@@ -1460,27 +1497,17 @@ class PixelMenuBar extends StatelessWidget {
           child: Wrap(children: items),
         ),
       ),
-      dividerBuilder: (context) => PixelPaint(
-        minSize: (0, 5),
-        painter: (canvas) => canvas.dots(4, 2, canvas.width - 8, c.textFaint),
-        child: const SizedBox.shrink(),
-      ),
+      dividerBuilder: pixelMenuDivider,
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.menu) {
-          return PixelMenuRow(
-            label: _rowWords(
-              context,
-              entry.labelWidget ?? Text(entry.label),
-              entry.shortcut,
+          return pixelMenuEntryRow(
+            context,
+            entry,
+            states,
+            // A glyph on one row gives every row its room.
+            reserveLeading: menus.any(
+              (menu) => menu.items.any((item) => item.leading != null),
             ),
-            leading: entry.leading,
-            states: states,
-            chosen: entry.checked ?? false,
-            style: entry.isDestructiveAction
-                ? PixelStyle(
-                    foregroundColor: WidgetStatePropertyAll(c.dangerText),
-                  )
-                : null,
           );
         }
         final look = PixelStyleOf(layers, states);
@@ -1654,8 +1681,17 @@ class PixelCommandPalette extends StatelessWidget {
         onEditingComplete: field.submit,
       ),
       itemBuilder: (context, command, states) => PixelMenuRow(
-        label: _rowWords(context, Text(command.label), command.shortcut),
+        label: Text(command.label),
+        // A long name wraps under itself, never cut by its shortcut.
+        maxLines: null,
         leading: command.leading,
+        trailing: command.shortcut == null
+            ? null
+            : pixelLabel(
+                Text(command.shortcut!),
+                style: theme.textTheme.caption,
+                color: c.textMuted,
+              ),
         states: {...states, if (!command.enabled) WidgetState.disabled},
       ),
       groupBuilder: (context, group) => Padding(

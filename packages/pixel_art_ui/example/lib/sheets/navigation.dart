@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawNavigationMode;
 
@@ -171,7 +173,15 @@ class NavigationSheet extends StatelessWidget {
             Spec('Tablet: the rail', shell(200, 160, RawNavigationMode.rail)),
             Spec(
               'Desktop: the column',
-              shell(260, 160, RawNavigationMode.sidebar),
+              // Wide enough for the column and a page at every text size.
+              shell(
+                math.max(
+                  260,
+                  30 * grid.ceil(theme.textTheme.caption.fontSize ?? 0),
+                ),
+                160,
+                RawNavigationMode.sidebar,
+              ),
             ),
           ],
         ),
