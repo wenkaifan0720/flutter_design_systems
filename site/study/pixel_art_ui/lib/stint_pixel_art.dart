@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
+import 'package:pixel_art_ui_ja/pixel_art_ui_ja.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_pixel_art/design/theme.dart';
 import 'package:ui_core/ui_core.dart';
@@ -17,8 +19,15 @@ part 'src/time_settings.dart';
 /// bundled faces.
 Future<Widget> openStintPixelArt(StintLaunch launch) async {
   await pixelLoadFonts();
+  if (launch.language == StintLanguage.ja) await _loadJapanese();
   return StintPixelArt(launch: launch);
 }
+
+// Japanese draws in Pixel's Japanese faces (pixel_art_ui_ja), fetched the
+// first time the planner shows Japanese: in its other languages they never
+// load. Text set before they arrive is laid out again when they do.
+Future<void>? _japanese;
+Future<void> _loadJapanese() => _japanese ??= pixelLoadJaFonts();
 
 class StintPixelArt extends StatefulWidget {
   const StintPixelArt({
@@ -53,6 +62,7 @@ class _StintPixelArtState extends State<StintPixelArt> {
     listenable: model.settings,
     builder: (context, _) {
       final settings = model.settings;
+      if (settings.language == StintLanguage.ja) unawaited(_loadJapanese());
       // Pixel spends the reader's text size on its own ladder of whole font
       // pixels, read where the app's theme starts: the chosen size is given
       // above the app.
