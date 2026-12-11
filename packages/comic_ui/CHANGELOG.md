@@ -9,6 +9,8 @@
 - New `value` and `headingLevel` on `ComicDisclosure`.
 - A disclosure's heading and a checkbox group's row light a plate that stands past the keyline by the row's padding,
   the words, the box and the chevron on the keyline with equal room round them; the lit plate started at the words.
+  The rules a lit heading meets stand aside (clear, at their width), so the plate's edges are even: a rule ran across
+  them only between the keylines.
 - New `selected` on `ComicButtonGroupItem`: a latched act takes the toggle group's chosen fill. `ComicButtonGroup` is
   a toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends.
 - A panel's caption stands a margin in from the panel's corner, boxed on all four sides, its glyph or words still on the

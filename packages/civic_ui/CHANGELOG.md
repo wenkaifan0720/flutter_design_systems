@@ -7,6 +7,8 @@
   are ticked.
 - New `CivicToolbar`: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends, a
   long row wraps. Each control keeps Civic's yellow focus.
+- On an app's option card (radios, checkboxes) the hairlines a lit row meets stand aside while a pointer or a finger is
+  on it, so the row's fill has even edges: a hairline ran across them from the words only.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
 
