@@ -1,5 +1,16 @@
 ## 5.2.0
 
+- New `GlossGauge`, `GlossHeatmap` and `GlossScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
+  picking). The gauge sets a capsule of gel in a groove pressed into the porcelain, lit from inside, jade or (with
+  `low`, `high`, `optimum`) amber a step from the good zone and ruby two steps from it, the reading in the middle and
+  the scale's ends under the arc; one screen-reader node, no focus. The heatmap sets each value as a tile of gel in a
+  step of jade (from lagoon blue through pale when the scale runs either side of zero) in a shallow well, an empty cell
+  as a socket, a legend of five steps; the arrows move a cell at a time past empty ones, Home and End to a row's ends
+  (with Control the grid's), and the picked tile swells, lit by the jade glow, under the tooltip's smoke capsule. The
+  scatter sets each point as a bead of gel, each series its own shape so colour is not the only channel; the nearest
+  point is picked, Up and Down go between series; its series are ui_core's `RawChartSeries` (exported). While the
+  keyboard is on the heatmap or the scatter its well is edged in the focus jade and lit from its foot. Both take
+  `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
 - New `GlossAccordion<T>`: disclosures in one glazed well, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
