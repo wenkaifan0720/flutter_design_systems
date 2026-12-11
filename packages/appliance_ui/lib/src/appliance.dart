@@ -26,6 +26,8 @@ export 'appliance/finish.dart';
 export 'appliance/fields.dart';
 export 'appliance/fonts.dart' hide applianceRegisteredFamily;
 export 'appliance/form.dart';
+export 'appliance/gauge.dart';
+export 'appliance/heatmap.dart';
 export 'appliance/lists.dart' hide ApplianceChevronPainter;
 export 'appliance/material.dart'
     hide applianceFocusLight, paintApplianceSurface;
@@ -37,6 +39,7 @@ export 'appliance/localizations.dart';
 export 'appliance/palette_swatch.dart';
 export 'appliance/pickers.dart';
 export 'appliance/popovers.dart';
+export 'appliance/scatter.dart';
 export 'appliance/select.dart';
 export 'appliance/sliders.dart';
 export 'appliance/stat.dart';

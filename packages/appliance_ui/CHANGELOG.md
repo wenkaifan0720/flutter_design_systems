@@ -23,6 +23,17 @@
   in the signal's at the end, close together within a run, the sender's legend over a run and its time under it with
   the status in words and a lamp (lit once read); a message that failed is edged in danger, says so and offers Try
   again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `ApplianceGauge`: a reading on an arc behind a display window's glass (a pale LCD by day, smoked glass at
+  night), the arc a recessed slot lit to the reading in the display's figure colour; with an HTML meter's
+  `low`/`high`/`optimum` the lit part takes the display's signal a step from the good zone and the danger red two
+  steps from it. One node to a screen reader. On ui_core's `RawGauge`.
+- New `ApplianceHeatmap`: a recessed slot to each cell behind the glass, lit at one of five strengths (the ready
+  lamp's green under zero), a missing value unlit; the picked cell lights in the display's signal and a pane of the
+  glass reads it. One tab stop, the arrows between cells, the window's focus backlight while the keys are on it. On
+  ui_core's `RawHeatmap`.
+- New `ApplianceScatter`: points lit behind the glass (the figure colour, the ready lamp's green, then rings), the scale
+  printed faint with a solid baseline; the picked point ringed in the display's signal on its cursor rule. Nearest-point
+  picking, Up and Down between series. On ui_core's `RawChart`.
 
 ## 5.1.0
 
