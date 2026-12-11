@@ -66,9 +66,26 @@ const _glassPadding = EdgeInsets.fromLTRB(
   StudioSpacing.small,
 );
 
+/// A lit mark's edge light in [light], as a focused key's edge glows: drawn
+/// by [paint] with a glow that spills only outside the mark (a tight one,
+/// then a wide one), never over it and never as a line round it.
+void _paintEdgeLight(Color light, void Function(Paint) paint) {
+  paint(
+    Paint()
+      ..color = light
+      ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 2),
+  );
+  paint(
+    Paint()
+      ..color = light.withValues(alpha: 0.7)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 5),
+  );
+}
+
 // A chart's frame: the scope window, and the legend under it. [chart] is
 // ui_core's chart, given [glass] to frame its drawing: the window. The keys'
-// focus is the mark they are on, edged in the focus light, never the window.
+// focus is the mark they are on, its own edge glowing in the focus light,
+// never the window.
 class _Scope extends StatelessWidget {
   const _Scope({
     required this.layered,
@@ -142,8 +159,9 @@ abstract class _AxesPainter extends CustomPainter {
   }) : super(repaint: PaintingBinding.instance.systemFonts);
 
   /// The step the keys are on while their focus shows (the picked one, or
-  /// before the first arrow the first): lit as picked, its mark edged in
-  /// [focus], the look's focus light. Set before the painter paints.
+  /// before the first arrow the first): lit as picked, its mark's own edge
+  /// glowing in [focus], the look's focus light. Set before the painter
+  /// paints.
   int? focusAt;
 
   /// The focus light.
@@ -152,26 +170,13 @@ abstract class _AxesPainter extends CustomPainter {
   /// The step lit: the one picked, or the keys'.
   int? get lit => at ?? focusAt;
 
-  /// The focus light round [edge]: a soft backlight, then a fine line.
-  void paintFocus(Canvas canvas, Path edge) {
+  /// The focus light on [mark], the lit mark's own shape: its edge glows in
+  /// [focus] as a focused key's edge light does, spilling out from the mark;
+  /// never a line or a frame round it.
+  void paintFocus(Canvas canvas, Path mark) {
     final light = focus;
     if (light == null) return;
-    canvas
-      ..drawPath(
-        edge,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 5
-          ..color = light.withValues(alpha: 0.45)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      )
-      ..drawPath(
-        edge,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = light,
-      );
+    _paintEdgeLight(light, (p) => canvas.drawPath(mark, p));
   }
 
   final StudioColors colors;
@@ -514,8 +519,18 @@ class _LinePainter extends _AxesPainter {
       for (final (i, v) in s.values.indexed) {
         final p = Offset(xOf(r, i, between: false), yOf(r, v));
         if (i == lit) {
-          // The picked step's point a lamp in the indicator.
-          if (_glows) {
+          // The picked step's point a lamp in the indicator; the keys' one
+          // backlit in the focus light, as a focused lamp glows.
+          final backlight = i == focusAt ? focus : null;
+          if (backlight != null) {
+            canvas.drawCircle(
+              p,
+              7,
+              Paint()
+                ..color = backlight
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+            );
+          } else if (_glows) {
             canvas.drawCircle(
               p,
               6,
@@ -525,12 +540,6 @@ class _LinePainter extends _AxesPainter {
             );
           }
           canvas.drawCircle(p, 4, Paint()..color = _peak);
-          if (i == focusAt) {
-            paintFocus(
-              canvas,
-              Path()..addOval(Rect.fromCircle(center: p, radius: 8)),
-            );
-          }
         } else {
           canvas.drawCircle(p, 2.5, Paint()..color = light);
         }
@@ -578,6 +587,8 @@ class _BarPainter extends _AxesPainter {
         each * (rtl ? series.length - 1 - si : si);
     // A lamp unlit: the glass's light, faint.
     final unlit = Paint()..color = colors.onReadout.withValues(alpha: 0.08);
+    // The lamps of the meter the keys are on, for their edge light.
+    final focused = Path();
     for (final (si, s) in series.indexed) {
       final light = _lightOf(colors, si, s.color);
       for (final (i, v) in s.values.indexed) {
@@ -592,10 +603,18 @@ class _BarPainter extends _AxesPainter {
           for (var y = r.bottom - seg; y >= r.top - 0.5; y -= seg + 1.5)
             Rect.fromLTRB(left + 1, y, left + each - 1, y + seg),
         ];
-        final lit = cells.where((c) => c.top >= top - 0.5).length;
+        final on = cells.where((c) => c.top >= top - 0.5).length;
+        if (i == focusAt && cells.isNotEmpty) {
+          // Its stack of lit lamps (a zero's first lamp, unlit), whose
+          // outer edge lights; the gaps between its lamps stay dark.
+          final top = cells[math.max(1, on) - 1];
+          focused.addRect(
+            Rect.fromLTRB(top.left, top.top, top.right, cells.first.bottom),
+          );
+        }
         for (var k = cells.length - 1; k >= 0; k--) {
           final cell = cells[k];
-          if (k >= lit) {
+          if (k >= on) {
             canvas.drawRect(cell, unlit);
             continue;
           }
@@ -613,18 +632,9 @@ class _BarPainter extends _AxesPainter {
         }
       }
     }
-    // The keys' focus: the meter they are on edged in the focus light.
-    if (focusAt case final int f when f < n) {
-      final lefts = [for (var si = 0; si < series.length; si++) leftOf(f, si)];
-      final left = lefts.reduce(math.min);
-      final right = lefts.reduce(math.max) + each;
-      paintFocus(
-        canvas,
-        Path()..addRect(
-          Rect.fromLTRB(left - 2, r.top - 3, right + 2, r.bottom + 2),
-        ),
-      );
-    }
+    // The keys' focus: the meter they are on, its lit lamps' edges glowing
+    // in the focus light.
+    paintFocus(canvas, focused);
     paintReading(
       canvas,
       size,
@@ -1328,7 +1338,8 @@ class _RingPainter extends CustomPainter {
   });
 
   // The focus light while the keys are on the ring: the share they are on
-  // (before the first arrow, the first) is lit and edged in it.
+  // (before the first arrow, the first) is lit, its lamps' edges glowing in
+  // it.
   final Color? focus;
 
   final RawPieChartDetails pie;
@@ -1387,36 +1398,19 @@ class _RingPainter extends CustomPainter {
           ..strokeWidth = picked ? width + 4 : width
           ..color = colour,
       );
-    }
-    final light = focus;
-    if (light != null && lit != null && lit < pie.slices.length) {
-      // The focus light along the lit share's outer edge.
-      final s = pie.slices[lit];
-      final edge = Path()
-        ..addArc(
-          Rect.fromCircle(
-            center: rect.center,
-            radius: rect.width / 2 + (width + 4) / 2 + 3,
+      final light = focus;
+      if (picked && light != null) {
+        // The keys' focus: the lit share's lamps' own edges glow in the
+        // focus light; never a line round the share.
+        _paintEdgeLight(
+          light,
+          (p) => arc(
+            p
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = width + 4,
           ),
-          s.startAngle,
-          s.sweepAngle,
         );
-      canvas
-        ..drawPath(
-          edge,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 5
-            ..color = light.withValues(alpha: 0.45)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-        )
-        ..drawPath(
-          edge,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5
-            ..color = light,
-        );
+      }
     }
   }
 

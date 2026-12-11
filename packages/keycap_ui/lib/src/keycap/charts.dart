@@ -72,12 +72,11 @@ KeycapCapDecoration _keyFace(
   KeycapThemeData theme,
   KeycapCapColors cap, {
   required bool picked,
-  bool focused = false,
 }) {
   final face = keycapKeyDecoration(
     theme,
     KeycapKind.accent,
-    {if (focused) WidgetState.focused},
+    const {},
     latched: picked,
     corner: RawCorner.extraSmall,
   );
@@ -130,8 +129,8 @@ TextStyle _scaleStyle(KeycapThemeData theme) => theme.textTheme.figure.copyWith(
   color: theme.colors.textMuted,
 );
 
-/// The well a chart sits in. The keys' focus is the key read out, ringed
-/// at its foot as a focused key is, never the well.
+/// The well a chart sits in. The keys' focus is the key read out, latched
+/// and lit from under in its own plastic's light: no ring, never the well.
 class _Well extends StatelessWidget {
   const _Well({required this.height, required this.child, required this.style});
 
@@ -384,8 +383,8 @@ class _SeriesChartState extends State<_SeriesChart> {
       focusNode: _focus,
       builder: (context, chart) {
         final at = chart.active?.index;
-        // While the keys are on the chart, the point they read is lit and
-        // ringed at its foot; before the first arrow, the first point,
+        // While the keys are on the chart, the point they read is latched and
+        // lit from under; before the first arrow, the first point,
         // where they start.
         final focused = chart.states.contains(WidgetState.focused);
         final lit = at ?? (focused ? 0 : null);
@@ -412,8 +411,6 @@ class _SeriesChartState extends State<_SeriesChart> {
                   labels: widget.labels,
                   foot: foot,
                   lit: lit,
-                  litSeries: chart.active?.series ?? 0,
-                  focus: focused ? c.focus : null,
                 ),
               ),
             ),
@@ -429,7 +426,6 @@ class _SeriesChartState extends State<_SeriesChart> {
                       theme,
                       caps[k.series],
                       picked: lit == k.index,
-                      focused: focused && lit == k.index,
                     ),
                     walls: _wallsFor(theme, k.rect),
                   ),
@@ -608,8 +604,6 @@ class _SeriesPainter extends CustomPainter {
     required this.labels,
     required this.foot,
     required this.lit,
-    required this.litSeries,
-    required this.focus,
   });
 
   final _Mark mark;
@@ -633,12 +627,6 @@ class _SeriesPainter extends CustomPainter {
 
   // The point read out (or the keys' place): lit, its label strong.
   final int? lit;
-
-  // The series whose point the keys are on.
-  final int litSeries;
-
-  // The keys' focus band round the lit point's foot, while they are on it.
-  final Color? focus;
 
   void _text(
     Canvas canvas,
@@ -793,19 +781,6 @@ class _SeriesPainter extends CustomPainter {
             RRect.fromRectAndRadius(top, const Radius.circular(2)),
             Paint()..color = colours[si],
           );
-        if (big && focus != null && si == litSeries) {
-          const w = KeycapMetrics.focusWidth;
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              foot.inflate(KeycapMetrics.focusGap + w / 2),
-              const Radius.circular(4),
-            ),
-            Paint()
-              ..color = focus!
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = w,
-          );
-        }
       }
     }
   }
@@ -1259,7 +1234,6 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
               track: c.wellShade,
               // The keys' place before the first arrow: the first share.
               lit: a ?? (focused ? 0 : null),
-              focus: focused ? c.focus : null,
             ),
             child: Center(
               child: ExcludeSemantics(
@@ -1470,7 +1444,6 @@ class _DonutPainter extends CustomPainter {
     required this.caps,
     required this.track,
     required this.lit,
-    required this.focus,
   });
 
   final RawPieChartDetails pie;
@@ -1479,9 +1452,6 @@ class _DonutPainter extends CustomPainter {
 
   // The share read out (or the keys' place): a step out, lit from under.
   final int? lit;
-
-  // The keys' focus band round the lit share, while they are on it.
-  final Color? focus;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1520,33 +1490,6 @@ class _DonutPainter extends CustomPainter {
             ..strokeWidth = width + 2
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
         );
-        if (focus != null) {
-          // The focus band round the key's foot: a rim just outside it.
-          final band = Path()
-            ..addArc(
-              Rect.fromCircle(
-                center: pie.centre,
-                radius: r + width / 2 + KeycapMetrics.focusGap + 1,
-              ),
-              from,
-              sweep * sign,
-            )
-            ..addArc(
-              Rect.fromCircle(
-                center: pie.centre,
-                radius: r - width / 2 - KeycapMetrics.focusGap - 1,
-              ),
-              from,
-              sweep * sign,
-            );
-          canvas.drawPath(
-            band,
-            Paint()
-              ..color = focus!
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = KeycapMetrics.focusWidth,
-          );
-        }
       }
       canvas
         ..drawArc(

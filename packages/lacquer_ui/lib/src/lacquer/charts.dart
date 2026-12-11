@@ -140,16 +140,21 @@ abstract class _AxesPainter extends CustomPainter {
     return null;
   }
 
-  /// The keys' focus round [r]: two slim brass lines inlaid at its start
-  /// and end, as on any focused part.
-  void paintFocus(Canvas canvas, Rect r) {
+  /// The keys' focus in [r], a block: two slim lines inlaid inside it at
+  /// its start and end, as on any focused part, never round it; in [ink]
+  /// (brass, or the ground's channel where brass would not show).
+  void paintFocus(Canvas canvas, Rect r, Color ink) {
     final brass = Paint()
-      ..color = colors.metal
+      ..color = ink
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.butt;
     canvas
-      ..drawLine(Offset(r.left, r.top), Offset(r.left, r.bottom), brass)
-      ..drawLine(Offset(r.right, r.top), Offset(r.right, r.bottom), brass);
+      ..drawLine(Offset(r.left + 1, r.top), Offset(r.left + 1, r.bottom), brass)
+      ..drawLine(
+        Offset(r.right - 1, r.top),
+        Offset(r.right - 1, r.bottom),
+        brass,
+      );
   }
 
   /// The base: a gilt double rule, the deco frame's, drawn over the marks'
@@ -339,6 +344,14 @@ class _LinePainter extends _AxesPainter {
         final p = s.points[a.index];
         if (p.y == null) continue;
         final at = Offset(d.x.map(p.x), d.y.map(p.y!));
+        if (focused && i == a.series) {
+          // The keys' focus on a point, a small part: a soft wash of
+          // polished brass in its own shape under it, never a line round it.
+          canvas.drawPath(
+            lacquerLozengePath(at, const Size.square(25)),
+            Paint()..color = colors.metal.withValues(alpha: 0.38),
+          );
+        }
         canvas
           ..drawPath(
             lacquerLozengePath(at, const Size.square(13)),
@@ -348,12 +361,6 @@ class _LinePainter extends _AxesPainter {
             lacquerLozengePath(at, const Size.square(9)),
             Paint()..color = palette[i % palette.length],
           );
-        if (focused && i == a.series) {
-          paintFocus(
-            canvas,
-            Rect.fromCenter(center: at, width: 15, height: 18),
-          );
-        }
       }
     }
   }
@@ -402,7 +409,8 @@ List<({int series, int index, Rect rect})> _bars(
 }
 
 /// Bars over the grid: each a block of its series' tone capped with a
-/// brass line; the picked category a faint overlay behind its bars.
+/// brass line; the picked one polished (a brass wash) under a stepped cap,
+/// and the keys' one inlaid with brass lines at its start and end.
 class _BarPainter extends _AxesPainter {
   _BarPainter({
     required super.details,
@@ -426,36 +434,67 @@ class _BarPainter extends _AxesPainter {
       final r = bar.rect;
       final picked = a?.index == bar.index;
       if (r.height < 0.5) {
-        // Nothing to stand: a gilt stub on the base.
+        // Nothing to stand: a gilt stub on the base; the keys' one with its
+        // start and end marked by short brass lines.
         canvas.drawRect(Rect.fromLTWH(r.left, base - 2, r.width, 2), gilt);
+        if (picked && focused) {
+          paintFocus(
+            canvas,
+            Rect.fromLTRB(r.left, base - 8, r.right, base),
+            colors.metal,
+          );
+        }
         continue;
       }
       final color = palette[bar.series % palette.length];
       // A block of lacquer, square cut, with a gilt hairline inlaid just
       // inside its edge where it stands tall and wide enough to hold one.
       canvas.drawRect(r, Paint()..color = color);
+      if (picked) {
+        // Polished: a brass wash over its tone, as the picked share's.
+        canvas.drawRect(
+          r,
+          Paint()..color = colors.metal.withValues(alpha: 0.28),
+        );
+      }
+      // Gilt where it shows on the tone; on a tone as light as the gilt
+      // (brass at night), a channel of the ground instead.
+      final lum = color.computeLuminance();
+      final gold = colors.metal.computeLuminance();
+      final shows =
+          (math.max(lum, gold) + 0.05) / (math.min(lum, gold) + 0.05) >= 1.6;
       final inlay = Rect.fromLTRB(
         r.left + 3,
         r.top + 5,
         r.right - 3,
         r.bottom - 1,
       );
-      if (inlay.width >= 6 && inlay.height >= 8) {
-        // Gilt where it shows on the tone; on a tone as light as the gilt
-        // (brass at night), a channel of the ground instead.
-        final lum = color.computeLuminance();
-        final gold = colors.metal.computeLuminance();
-        final shows =
-            (math.max(lum, gold) + 0.05) / (math.min(lum, gold) + 0.05) >= 1.6;
-        // The block read out: its inlay polished, laid thick and solid.
+      final inlaid = inlay.width >= 6 && inlay.height >= 8;
+      if (inlaid) {
         canvas.drawRect(
           inlay,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = picked ? 2.5 : stroke
+            ..strokeWidth = stroke
             ..color = shows
                 ? colors.metal.withValues(alpha: picked ? 1 : 0.8)
-                : colors.background.withValues(alpha: picked ? 0.9 : 0.45),
+                : colors.background.withValues(alpha: picked ? 0.7 : 0.45),
+        );
+      }
+      if (picked && focused) {
+        // The keys' focus: brass lines inlaid inside the block at its start
+        // and end, just within its inlay; never round it.
+        paintFocus(
+          canvas,
+          inlaid
+              ? Rect.fromLTRB(
+                  inlay.left + 3,
+                  inlay.top + 3,
+                  inlay.right - 3,
+                  inlay.bottom - 3,
+                )
+              : r.deflate(1),
+          shows ? colors.metal : colors.background,
         );
       }
       // Its gilt cap; the picked one stepped, a narrower rule over it.
@@ -470,19 +509,6 @@ class _BarPainter extends _AxesPainter {
       }
     }
     paintBase(canvas);
-    if (a != null && focused) {
-      Rect? group;
-      for (final bar in bars) {
-        if (bar.index != a.index) continue;
-        group = group?.expandToInclude(bar.rect) ?? bar.rect;
-      }
-      if (group != null) {
-        paintFocus(
-          canvas,
-          Rect.fromLTRB(group.left - 5, group.top - 4, group.right + 5, base),
-        );
-      }
-    }
   }
 
   @override
@@ -1522,7 +1548,7 @@ class _PiePainter extends CustomPainter {
             final dir = Offset(math.cos(angle), math.sin(angle));
             canvas.drawLine(
               centre + dir * inner,
-              centre + dir * (d.radius + 4),
+              centre + dir * (d.radius - 1),
               brass,
             );
           }
