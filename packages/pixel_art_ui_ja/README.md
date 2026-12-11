@@ -19,7 +19,7 @@ There is nothing to import or call. Pixel's typefaces fall back to the CJK compa
 | Pixel Art Ja 10 | 1.0 MB | JIS X 0208, CJK punctuation, the full-width forms |
 | Pixel Art Ja 12 | 1.2 MB | the same set at 12 pixels, for titles |
 
-Fonts are not tree-shaken, so each locale has a package of its own: an app pays only for the scripts it shows. The other companions are pixel_art_ui_ja, pixel_art_ui_zh_hans, pixel_art_ui_zh_hant and pixel_art_ui_ko.
+Fonts are not tree-shaken, so each locale has a package of its own: an app pays only for the scripts it shows. The companions are pixel_art_ui_ja, pixel_art_ui_zh_hans, pixel_art_ui_zh_hant and pixel_art_ui_ko.
 
 ## Tests
 

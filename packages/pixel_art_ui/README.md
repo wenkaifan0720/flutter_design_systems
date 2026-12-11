@@ -38,7 +38,10 @@ void main() => runApp(
 
 Latin, Greek, Cyrillic and Vietnamese are set in Pixel Art 10 and 12 (from Fusion Pixel); combining marks, Hebrew,
 Arabic and Thai in Pixel Art Unifont (from GNU Unifont), on the same grid. Chinese, Japanese and Korean need many
-thousands of glyphs and come as companion packages, one a locale, so an app pays only for the ones it ships. Other
+thousands of glyphs and come as companion packages, one a locale, so an app pays only for the ones it ships:
+[pixel_art_ui_ja](https://pub.dev/packages/pixel_art_ui_ja), [pixel_art_ui_zh_hans](https://pub.dev/packages/pixel_art_ui_zh_hans),
+[pixel_art_ui_zh_hant](https://pub.dev/packages/pixel_art_ui_zh_hant) and [pixel_art_ui_ko](https://pub.dev/packages/pixel_art_ui_ko).
+Add one as a dependency and Pixel's faces fall back to it, the app's locale first; there is nothing to call. Other
 scripts (Devanagari and the other Indic scripts among them) fall back to the platform's smooth faces.
 
 ## Licence

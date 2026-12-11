@@ -19,7 +19,7 @@ There is nothing to import or call. Pixel's typefaces fall back to the CJK compa
 | Pixel Art Ko 10 | 2.1 MB | KS X 1001 with every precomposed Hangul syllable, CJK punctuation, the full-width forms |
 | Pixel Art Ko 12 | 2.5 MB | the same set at 12 pixels, for titles |
 
-Fonts are not tree-shaken, so each locale has a package of its own: an app pays only for the scripts it shows. The other companions are pixel_art_ui_ja, pixel_art_ui_zh_hans, pixel_art_ui_zh_hant and pixel_art_ui_ko.
+Fonts are not tree-shaken, so each locale has a package of its own: an app pays only for the scripts it shows. The companions are pixel_art_ui_ja, pixel_art_ui_zh_hans, pixel_art_ui_zh_hant and pixel_art_ui_ko.
 
 ## Tests
 
