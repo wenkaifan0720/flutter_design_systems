@@ -296,6 +296,39 @@ void main() {
       expect(find.text('1 of 3'), findsOneWidget);
       expect(pages, [1, 0]);
     });
+
+    testWidgets('the keyboard on the slides turns their ground yellow and '
+        'keeps the page', (tester) async {
+      final grounds = <Color>[];
+      await _app(
+        tester,
+        SizedBox(
+          width: 358,
+          child: CivicCarousel(
+            semanticLabel: 'Zones',
+            itemCount: 3,
+            height: 120,
+            itemBuilder: (context, i) {
+              grounds.add(context.civicTheme.surface);
+              return Text('Zone ${'ABC'[i]}');
+            },
+          ),
+        ),
+      );
+      final t = CivicThemeData.light();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 3'), findsOneWidget);
+      expect(grounds.last, t.surface);
+      // Tab until the keyboard is on the slides.
+      for (var i = 0; i < 6 && grounds.last != t.focus; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+      expect(grounds.last, t.focus, reason: 'the slides stand in yellow');
+      expect(find.text('2 of 3'), findsOneWidget, reason: 'same page');
+      expect(find.text('Zone B').hitTestable(), findsOneWidget);
+    });
   });
 
   group('the scroll area', () {

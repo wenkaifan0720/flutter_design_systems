@@ -16,7 +16,9 @@ import '../page-dots/page_dots.dart';
 /// under them the page marks with "2 of 5", then "Previous" and "Next" as
 /// worded buttons. It never turns on its own. A swipe turns it too, and
 /// so do the arrow keys while the keyboard is on the slides (their ground
-/// then turns the standard's yellow, a dark bar along their foot). A screen reader hears "Slide 2 of 5"
+/// then turns the standard's yellow, a dark bar along their foot; a slide
+/// drawn on `context.civicTheme.surface` takes the yellow, its words the
+/// dark ink). A screen reader hears "Slide 2 of 5"
 /// as each lands. ui_core's [RawCarousel], Civic's painting.
 ///
 /// What a slide says must be on the page another way too (a list, a
@@ -160,7 +162,14 @@ class CivicCarousel extends StatelessWidget {
                           t.focus,
                           focus,
                         )!,
-                        child: viewport,
+                        // A slide drawn on the theme's surface takes the
+                        // yellow, its words the dark ink on it.
+                        // Always under a theme, so the pages keep their place
+                        // as the keyboard arrives.
+                        child: CivicTheme(
+                          data: focus > 0 ? _focused(t, focus) : t,
+                          child: viewport,
+                        ),
                       ),
                     ),
                   ),
@@ -248,6 +257,32 @@ class CivicCarousel extends StatelessWidget {
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// The theme on the focused slides: the standard's yellow for the surface
+// they are drawn on, at [focus], and the dark ink on it for their words.
+CivicThemeData _focused(CivicThemeData t, double focus) {
+  Color ink(Color? c) => Color.lerp(c ?? t.textPrimary, t.onFocus, focus)!;
+  TextStyle inked(TextStyle s) => s.copyWith(color: ink(s.color));
+  CivicTextTheme ramp(CivicTextTheme r) => r.copyWith(
+    headingXL: inked(r.headingXL),
+    headingL: inked(r.headingL),
+    headingM: inked(r.headingM),
+    headingS: inked(r.headingS),
+    body: inked(r.body),
+    bodySmall: inked(r.bodySmall),
+    label: inked(r.label),
+    caption: inked(r.caption),
+    button: inked(r.button),
+    code: inked(r.code),
+  );
+  return t.copyWith(
+    surface: Color.lerp(t.surface, t.focus, focus),
+    textPrimary: ink(t.textPrimary),
+    textSecondary: ink(t.textSecondary),
+    text: ramp(t.text),
+    compactText: ramp(t.compactText),
+  );
 }
 
 // The standard's dark focus bar along the foot of the focused slides.
