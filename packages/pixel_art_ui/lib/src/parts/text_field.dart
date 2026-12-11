@@ -42,6 +42,8 @@ class PixelTextField extends StatefulWidget {
     this.semanticLabel,
     this.leading,
     this.trailing,
+    this.prefixText,
+    this.suffixText,
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
@@ -91,6 +93,12 @@ class PixelTextField extends StatefulWidget {
 
   /// A glyph or a short word at the well's end.
   final Widget? trailing;
+
+  /// Words before the text inside the well, muted ("https://", "\$").
+  final String? prefixText;
+
+  /// Words after the text inside the well, muted ("kg", ".com").
+  final String? suffixText;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
@@ -339,7 +347,15 @@ class _PixelTextFieldState extends State<PixelTextField> {
                     ),
                     const PixelGapX(3),
                   ],
+                  if (widget.prefixText case final prefix?) ...[
+                    pixelLabel(Text(prefix), style: style, color: c.textMuted),
+                    const PixelGapX(2),
+                  ],
                   Expanded(child: text),
+                  if (widget.suffixText case final suffix?) ...[
+                    const PixelGapX(2),
+                    pixelLabel(Text(suffix), style: style, color: c.textMuted),
+                  ],
                   if (end != null) ...[
                     const PixelGapX(2),
                     IconTheme.merge(
