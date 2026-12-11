@@ -102,6 +102,46 @@ class _ContainersSheetState extends State<ContainersSheet> {
           sub: 'Rows light as list rows do; bodies unroll in three steps.',
         ),
         SheetSection(
+          'Section header and list group',
+          children: [
+            Spec(
+              'A heading',
+              width: 110,
+              const PixelSectionHeader(Text('Today')),
+            ),
+            Spec(
+              'With a key',
+              width: 110,
+              const PixelSectionHeader(
+                Text('This week'),
+                trailing: PixelLink(Text('Show all'), onPressed: _none),
+              ),
+            ),
+            Spec(
+              'A group of rows',
+              width: 130,
+              const PixelListGroup(
+                header: Text('Delivery'),
+                footer: Text('Post takes three days.'),
+                children: [
+                  PixelListTile(
+                    title: Text('Email'),
+                    leading: PixelIcon(PixelIcons.mail),
+                    selected: true,
+                    onTap: _none,
+                  ),
+                  PixelListTile(
+                    title: Text('Post'),
+                    leading: PixelIcon(PixelIcons.file),
+                    onTap: _none,
+                  ),
+                  PixelListTile(title: Text('Courier'), enabled: false),
+                ],
+              ),
+            ),
+          ],
+        ),
+        SheetSection(
           'Disclosure and accordion',
           children: [
             const Spec(

@@ -525,6 +525,15 @@ void main() {
                       ],
                       child: const PixelListTile(title: Text('Draft')),
                     ),
+                    const PixelSectionHeader(Text('Today')),
+                    PixelListGroup(
+                      header: const Text('Delivery'),
+                      footer: const Text('Post takes three days.'),
+                      children: [
+                        PixelListTile(title: const Text('Email'), onTap: () {}),
+                        PixelListTile(title: const Text('Post'), onTap: () {}),
+                      ],
+                    ),
                     const Align(
                       child: PixelRefreshPips(
                         mode: RawRefreshIndicatorMode.armed,
@@ -542,5 +551,115 @@ void main() {
         expectWholeArt(tester, find.byType(Column).first, dpr);
       }
     }
+  });
+
+  group('PixelSectionHeader and PixelListGroup', () {
+    testWidgets('the heading is a header; its key is pressed', (tester) async {
+      var shown = 0;
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          _wide(
+            PixelSectionHeader(
+              const Text('Today'),
+              trailing: PixelLink(
+                const Text('Show all'),
+                onPressed: () => shown++,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.text('Today')),
+        isSemantics(label: 'Today', isHeader: true),
+      );
+      await tester.tap(find.text('Show all'));
+      expect(shown, 1);
+      handle.dispose();
+    });
+
+    testWidgets('a group names its rows and mirrors right to left', (
+      tester,
+    ) async {
+      String? chosen;
+      for (final rtl in [false, true]) {
+        await tester.pumpWidget(
+          host(
+            rtl: rtl,
+            _wide(
+              PixelListGroup(
+                header: const Text('Delivery'),
+                footer: const Text('Post takes three days.'),
+                children: [
+                  PixelListTile(
+                    title: const Text('Email'),
+                    onTap: () => chosen = 'Email',
+                  ),
+                  PixelListTile(
+                    title: const Text('Post'),
+                    onTap: () => chosen = 'Post',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Post'));
+        expect(chosen, 'Post');
+        final group = tester.getRect(find.byType(PixelListGroup));
+        final header = tester.getRect(find.text('Delivery'));
+        expect(
+          rtl ? group.right - header.right : header.left - group.left,
+          lessThan(1),
+        );
+        expect(
+          tester.getTopLeft(find.text('Email')).dy,
+          greaterThan(header.bottom),
+        );
+        expect(
+          tester.getTopLeft(find.text('Post takes three days.')).dy,
+          greaterThan(tester.getBottomLeft(find.text('Post')).dy),
+        );
+      }
+    });
+
+    testWidgets('a theme and a part restyle the heading', (tester) async {
+      const themed = Color(0xFF112233);
+      const own = Color(0xFF445566);
+      Color ink() => tester
+          .widget<DefaultTextStyle>(
+            find
+                .ancestor(
+                  of: find.text('Today'),
+                  matching: find.byType(DefaultTextStyle),
+                )
+                .first,
+          )
+          .style
+          .color!;
+      for (final style in <PixelStyle?>[
+        null,
+        const PixelStyle(foregroundColor: WidgetStatePropertyAll(own)),
+      ]) {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: const MediaQueryData(),
+              child: PixelTheme(
+                data: PixelThemeData(
+                  sectionHeaderStyle: const PixelStyle(
+                    foregroundColor: WidgetStatePropertyAll(themed),
+                  ),
+                ),
+                child: PixelSectionHeader(const Text('Today'), style: style),
+              ),
+            ),
+          ),
+        );
+        expect(ink(), style == null ? themed : own);
+      }
+    });
   });
 }
