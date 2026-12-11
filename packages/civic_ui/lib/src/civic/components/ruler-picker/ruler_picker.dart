@@ -95,16 +95,21 @@ class CivicRulerPicker extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final scaler = MediaQuery.textScalerOf(context);
+    final words = RawWidgetsLocalizations.of(context);
+    String written(double v) =>
+        format?.call(v, words) ?? words.formatDecimal(v);
+    // The scale's numbers at both ends, so the line holds their script.
+    final sample = '${written(min)} ${written(max)}';
     const figures = [FontFeature.tabularFigures()];
     final small = text.bodySmall.copyWith(fontFeatures: figures);
     final reading = text.headingM.copyWith(fontFeatures: figures);
     final live = onChanged != null;
     // The well holds the ticks and, under the long ones, their numbers: it
     // grows with the numbers' line, as a field grows round its words.
-    final scaleHeight = _tickZone + _lineOf(small, scaler);
+    final scaleHeight = _tickZone + _lineOf(context, small, scaler, sample);
     return SizedBox(
       height:
-          _lineOf(reading, scaler) +
+          _lineOf(context, reading, scaler) +
           CivicSpacing.s8 +
           scaleHeight +
           2 * (CivicMetrics.edge + _inset),
@@ -139,13 +144,15 @@ class CivicRulerPicker extends StatelessWidget {
               ),
               if (tick.isMajor) ...[
                 const SizedBox(height: CivicSpacing.s2),
-                Text(
-                  tick.label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.visible,
-                  style: small.copyWith(
-                    color: live ? t.textSecondary : t.textDisabled,
+                Flexible(
+                  child: Text(
+                    tick.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    style: small.copyWith(
+                      color: live ? t.textSecondary : t.textDisabled,
+                    ),
                   ),
                 ),
               ],
@@ -251,12 +258,24 @@ const double _tickZone = 20;
 // The room under the numbers, inside the well.
 const double _inset = 6;
 
-// A style's line at the reader's text size.
-double _lineOf(TextStyle style, TextScaler scaler) {
+// A style's line at the reader's text size, under the page's line height
+// rules, for [sample] (the scale's own words, whose script may stand taller
+// than Latin figures).
+double _lineOf(
+  BuildContext context,
+  TextStyle style,
+  TextScaler scaler, [
+  String sample = '0',
+]) {
+  final ambient = DefaultTextStyle.of(context);
   final painter = TextPainter(
-    text: TextSpan(text: '0', style: style),
-    textDirection: TextDirection.ltr,
+    text: TextSpan(text: sample, style: ambient.style.merge(style)),
+    textDirection: Directionality.of(context),
     textScaler: scaler,
+    maxLines: 1,
+    textHeightBehavior:
+        DefaultTextHeightBehavior.maybeOf(context) ??
+        ambient.textHeightBehavior,
   )..layout();
   final line = painter.height;
   painter.dispose();
