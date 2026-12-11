@@ -2,6 +2,8 @@
 /// that is good news, said as one sentence to a screen reader.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -361,6 +363,11 @@ class RawStat extends StatelessWidget {
 /// so a [Row] of stats aligned by [CrossAxisAlignment.baseline] lines up
 /// their figures, whatever stands above them.
 ///
+/// A figure too long for its tile (a narrow screen, large text) shrinks to
+/// fit when [fit] is true, its baseline with it. Shrink it here rather than
+/// in a [FittedBox]: a [FittedBox] shrinks the drawing but not the baseline
+/// the row lines up by.
+///
 /// ```dart
 /// const RawStatValue(child: Text(r'$12,400'))
 /// ```
@@ -368,27 +375,166 @@ class RawStat extends StatelessWidget {
 /// {@category Data display}
 class RawStatValue extends SingleChildRenderObjectWidget {
   /// Marks [child] as the stat's figure.
-  const RawStatValue({super.key, required Widget super.child});
+  const RawStatValue({
+    super.key,
+    this.fit = false,
+    this.alignment = AlignmentDirectional.centerStart,
+    required Widget super.child,
+  });
+
+  /// Whether a figure wider or taller than the room it is given shrinks to
+  /// fit, as a [FittedBox] with [BoxFit.scaleDown] shrinks it, and its
+  /// baseline with it. False by default: the figure lays out as it is.
+  final bool fit;
+
+  /// Where a figure that [fit]s sits in its room: at the reading start,
+  /// centred top to bottom, by default.
+  final AlignmentGeometry alignment;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderStatValue();
+  RenderObject createRenderObject(BuildContext context) => _RenderStatValue(
+    fit: fit,
+    alignment: alignment,
+    textDirection: Directionality.maybeOf(context),
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderBox renderObject) {
+    (renderObject as _RenderStatValue)
+      ..fit = fit
+      ..alignment = alignment
+      ..textDirection = Directionality.maybeOf(context);
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        FlagProperty(
+          'fit',
+          value: fit,
+          ifTrue: 'shrinks to fit',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: AlignmentDirectional.centerStart,
+        ),
+      );
+  }
 }
 
 class _RenderStatValue extends RenderProxyBox {
-  // The child's alphabetic and ideographic baselines, as laid out.
+  _RenderStatValue({
+    required this._fit,
+    required this._alignment,
+    this._textDirection,
+  });
+
+  bool get fit => _fit;
+  bool _fit;
+  set fit(bool value) {
+    if (value == _fit) return;
+    _fit = value;
+    markNeedsLayout();
+  }
+
+  AlignmentGeometry get alignment => _alignment;
+  AlignmentGeometry _alignment;
+  set alignment(AlignmentGeometry value) {
+    if (value == _alignment) return;
+    _alignment = value;
+    markNeedsLayout();
+  }
+
+  TextDirection? get textDirection => _textDirection;
+  TextDirection? _textDirection;
+  set textDirection(TextDirection? value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  // The child's alphabetic and ideographic baselines, as laid out and
+  // drawn: shrunk and moved with it.
   double? _alphabetic;
   double? _ideographic;
 
+  // How a figure that fits is drawn: shrunk by _scale, from _shift.
+  double _scale = 1;
+  Offset _shift = Offset.zero;
+  final LayerHandle<TransformLayer> _layer = LayerHandle<TransformLayer>();
+
+  bool get _fitting => _fit && child != null;
+
+  Matrix4 get _transform =>
+      Matrix4.translationValues(_shift.dx, _shift.dy, 0)
+        ..scaleByDouble(_scale, _scale, 1, 1);
+
+  // The size, the shrink and the shift of a child of [natural] size in
+  // [constraints], as BoxFit.scaleDown places it.
+  (Size, double, Offset) _place(Size natural, BoxConstraints constraints) {
+    var scale = 1.0;
+    if (natural.width > constraints.maxWidth) {
+      scale = math.min(scale, constraints.maxWidth / natural.width);
+    }
+    if (natural.height > constraints.maxHeight) {
+      scale = math.min(scale, constraints.maxHeight / natural.height);
+    }
+    final drawn = natural * scale;
+    final size = constraints.constrain(drawn);
+    final shift = _alignment
+        .resolve(_textDirection)
+        .inscribe(drawn, Offset.zero & size)
+        .topLeft;
+    return (size, scale, shift);
+  }
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    if (!_fitting) return super.computeDryLayout(constraints);
+    return _place(child!.getDryLayout(const BoxConstraints()), constraints).$1;
+  }
+
+  @override
+  double? computeDryBaseline(
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    if (!_fitting) return super.computeDryBaseline(constraints, baseline);
+    final own = child!.getDryBaseline(const BoxConstraints(), baseline);
+    if (own == null) return null;
+    final (_, scale, shift) = _place(
+      child!.getDryLayout(const BoxConstraints()),
+      constraints,
+    );
+    return shift.dy + own * scale;
+  }
+
   @override
   void performLayout() {
-    super.performLayout();
-    _alphabetic = child?.getDistanceToBaseline(
-      TextBaseline.alphabetic,
-      onlyReal: true,
+    final child = this.child;
+    if (_fitting) {
+      child!.layout(const BoxConstraints(), parentUsesSize: true);
+      final (size, scale, shift) = _place(child.size, constraints);
+      this.size = size;
+      _scale = scale;
+      _shift = shift;
+    } else {
+      super.performLayout();
+      _scale = 1;
+      _shift = Offset.zero;
+    }
+    double? drawn(double? own) => own == null ? null : _shift.dy + own * _scale;
+    _alphabetic = drawn(
+      child?.getDistanceToBaseline(TextBaseline.alphabetic, onlyReal: true),
     );
-    _ideographic = child?.getDistanceToBaseline(
-      TextBaseline.ideographic,
-      onlyReal: true,
+    _ideographic = drawn(
+      child?.getDistanceToBaseline(TextBaseline.ideographic, onlyReal: true),
     );
     for (RenderObject? up = parent; up != null; up = up.parent) {
       if (up is _RenderStatBaseline) {
@@ -396,6 +542,54 @@ class _RenderStatValue extends RenderProxyBox {
         break;
       }
     }
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    if (!_fitting) return super.computeDistanceToActualBaseline(baseline);
+    return baseline == TextBaseline.alphabetic ? _alphabetic : _ideographic;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    if (!_fitting || _scale == 1) {
+      _layer.layer = null;
+      context.paintChild(child, offset + _shift);
+      return;
+    }
+    _layer.layer = context.pushTransform(
+      needsCompositing,
+      offset,
+      _transform,
+      (context, offset) => context.paintChild(child, offset),
+      oldLayer: _layer.layer,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    if (!_fitting) {
+      return super.hitTestChildren(result, position: position);
+    }
+    return result.addWithPaintTransform(
+      transform: _transform,
+      position: position,
+      hitTest: (result, position) => child!.hitTest(result, position: position),
+    );
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    if (!_fitting) return super.applyPaintTransform(child, transform);
+    transform.multiply(_transform);
+  }
+
+  @override
+  void dispose() {
+    _layer.layer = null;
+    super.dispose();
   }
 }
 
