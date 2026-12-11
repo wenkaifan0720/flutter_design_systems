@@ -213,4 +213,46 @@ void main() {
     expect(litRound(hovered, rest), 0, reason: 'the pointer is not a light');
     expect(litRound(keyed, rest), greaterThan(500));
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets("a tag's remove key draws no disc of its own: the tag clears "
+        '(${brightness.name})', (tester) async {
+      await _show(
+        tester,
+        SizedBox(
+          width: 320,
+          child: FrostedMultiSelect<String>(
+            labelText: 'Labels',
+            options: const ['Work', 'Home', 'Travel'],
+            values: const ['Work'],
+            onChanged: (_) {},
+          ),
+        ),
+        brightness: brightness,
+      );
+      final lane = find.ancestor(
+        of: find.text('Work'),
+        matching: find.byType(FrostedTargetLane),
+      );
+      FrostedCleared tag() => tester.widget<FrostedCleared>(
+        find
+            .ancestor(
+              of: find.text('Work'),
+              matching: find.byType(FrostedCleared),
+            )
+            .first,
+      );
+      expect(tag().level, 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      // The keys are on the remove key: the tag's glass clears in full and
+      // its rim lights; nothing round the x clears or rises on its own.
+      expect(tag().level, 1);
+      expect(tag().lit, 1);
+      expect(
+        find.descendant(of: lane, matching: find.byType(FrostedFocusRing)),
+        findsNothing,
+      );
+    });
+  }
 }

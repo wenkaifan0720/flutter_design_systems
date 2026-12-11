@@ -3,7 +3,8 @@
 - Focus draws no line: the focused part's frost clears and the rim its glass already has catches a little more white
   light (by night at most about half white, never a hard white ring). A part with no rim of its own (a row, a link, a
   crumb, a header cell) takes the clearing alone, and a white key by night no longer takes a dark line inside its rim.
-  The multi-select's highlighted tag clears like any pane instead of taking an outline in the accent.
+  The multi-select's highlighted tag clears like any pane instead of taking an outline in the accent, and its remove
+  key draws no disc of its own: while the keys or a pointer are on the x, the tag's glass clears round it.
 - The chosen segment, tab, toggle, navigation and sidebar item are the bar's own glass lit under the choice, level with
   it: no rim, no light along its top, no shadow, where they were a second raised plate on the bar.
   `FrostedChosenPlate.painted` is deprecated: the plate is always paint over the bar's glass.
