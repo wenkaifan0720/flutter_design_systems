@@ -142,8 +142,8 @@ class _EditorState extends State<_Editor> {
               labelText: w.labels,
               mergeSemantics: false,
               child: RawChipGroup(
-                spacing: grid.art(3),
-                runSpacing: grid.art(3),
+                spacing: grid.art(4),
+                runSpacing: grid.art(4),
                 children: [
                   for (final l in Label.values)
                     PixelChip(
@@ -277,18 +277,21 @@ class _Foot extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = PixelTheme.of(context).colors;
     final grid = PixelGrid.of(context);
-    return PixelPaint(
-      painter: (canvas) => canvas
-        ..rect(0, 0, canvas.width, canvas.height, c.surface.face)
-        ..rect(0, 0, canvas.width, 1, c.edge),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          grid.art(4),
-          grid.art(4),
-          grid.art(4),
-          grid.art(4) + grid.ceilExtent(MediaQuery.paddingOf(context).bottom),
+    // A notice stands above the foot, never over its key.
+    return RawToasterKeepClear(
+      child: PixelPaint(
+        painter: (canvas) => canvas
+          ..rect(0, 0, canvas.width, canvas.height, c.surface.face)
+          ..rect(0, 0, canvas.width, 1, c.edge),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            grid.art(4),
+            grid.art(4),
+            grid.art(4),
+            grid.art(4) + grid.ceilExtent(MediaQuery.paddingOf(context).bottom),
+          ),
+          child: Align(alignment: AlignmentDirectional.centerEnd, child: child),
         ),
-        child: Align(alignment: AlignmentDirectional.centerEnd, child: child),
       ),
     );
   }

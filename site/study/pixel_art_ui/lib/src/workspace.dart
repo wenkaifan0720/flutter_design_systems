@@ -269,10 +269,20 @@ class _WorkspaceState extends State<_Workspace> {
             onPressed: addTime,
           ),
         ),
-        wideAction: PixelButton.primary(
-          icon: const PixelIcon(PixelIcons.add),
-          onPressed: addTime,
-          child: Text(w.addEntry),
+        // The column's key keeps its words whole: where they and the plus
+        // (the key's 7 art pixels each side, the glyph's 12 and 3 to the
+        // words) overrun the column, the words stand alone.
+        wideAction: LayoutBuilder(
+          builder: (context, box) => PixelButton.primary(
+            icon:
+                textWidth(context, w.addEntry, theme.textTheme.label) +
+                        grid.art(7 + 12 + 3 + 7) <=
+                    box.maxWidth
+                ? const PixelIcon(PixelIcons.add)
+                : null,
+            onPressed: addTime,
+            child: Text(w.addEntry),
+          ),
         ),
         footer: PixelListTile(
           leading: PixelAvatar(initials: _initials(me), tone: _tone('maya')),

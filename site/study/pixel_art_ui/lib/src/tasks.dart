@@ -103,8 +103,8 @@ extension _Tasks on _WorkspaceState {
       ),
       if (f.count > 0)
         RawChipGroup(
-          spacing: grid.art(3),
-          runSpacing: grid.art(3),
+          spacing: grid.art(4),
+          runSpacing: grid.art(4),
           children: [
             if (f.status != TaskStatus.all)
               PixelChip(

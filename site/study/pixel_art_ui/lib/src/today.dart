@@ -19,7 +19,7 @@ extension _Today on _WorkspaceState {
   Widget _todayBody(int width) {
     // Side by side the page takes two columns of even art pixels, so each
     // halves again on the grid: the timer's keys, the week's readings.
-    final wide = grid.art(width) >= 590 * em;
+    final wide = grid.art(width) >= 560 * em;
     final col = wide ? (width - 8) ~/ 4 * 2 : width;
     // Each activity time keeps its own line wherever a subtitle and its time
     // would not share one: at large text, and in a narrow column.
