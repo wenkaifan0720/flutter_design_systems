@@ -19,6 +19,7 @@ import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
+import 'state_bleed.dart';
 
 /// A row that opens to show more: its title, a wedge at its end that
 /// turns as it opens, and [child] sliding out under it. A press, Space or
@@ -114,57 +115,65 @@ class StudioDisclosure extends StatefulWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final open = details.isExpanded;
-    return RawButton(
-      onPressed: details.toggle,
-      semanticLabel: words,
-      excludeSemantics: true,
-      builder: (context, states, _) => AnimatedStudioSurface(
-        motion: StudioTheme.of(context).motion.lamp,
-        decoration: RawStyleOf([style, theme.components.disclosure], states)
-            .reliefOn(
-              c.recessDecoration.copyWith(
-                radius: theme.radiusSmall,
-                presence: states.contains(WidgetState.pressed) ? 1 : 0,
-                focus: studioEdgeLight(c, states),
+    // The title and the wedge stay 8 in from the column's edges, as the body
+    // is; the head's recess and edge light reach 12 round them, past the
+    // edges by 4, as far as the head is tall round its words.
+    return StateBleed(
+      by: _headBleed,
+      child: RawButton(
+        onPressed: details.toggle,
+        semanticLabel: words,
+        excludeSemantics: true,
+        builder: (context, states, _) => AnimatedStudioSurface(
+          motion: StudioTheme.of(context).motion.lamp,
+          decoration: RawStyleOf([style, theme.components.disclosure], states)
+              .reliefOn(
+                c.recessDecoration.copyWith(
+                  radius: theme.radiusSmall,
+                  presence: states.contains(WidgetState.pressed) ? 1 : 0,
+                  focus: studioEdgeLight(c, states),
+                ),
               ),
-            ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: theme.controlHeight),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: StudioSpacing.small,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: StudioSlotText(
-                    title,
-                    style: theme.textTheme.body.copyWith(
-                      color: c.legend,
-                      fontWeight: FontWeight.w600,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: theme.controlHeight),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: StudioSpacing.small + _headBleed,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: StudioSlotText(
+                      title,
+                      style: theme.textTheme.body.copyWith(
+                        color: c.legend,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-                // The wedge turns with the body: open, it points up.
-                AnimatedBuilder(
-                  animation: details.animation,
-                  builder: (context, wedge) => Transform.rotate(
-                    angle: details.animation.value.clamp(0.0, 1.0) * math.pi,
-                    child: wedge,
+                  // The wedge turns with the body: open, it points up.
+                  AnimatedBuilder(
+                    animation: details.animation,
+                    builder: (context, wedge) => Transform.rotate(
+                      angle: details.animation.value.clamp(0.0, 1.0) * math.pi,
+                      child: wedge,
+                    ),
+                    child: StudioGlyph(
+                      RawGlyph.expand,
+                      size: StudioIconSizes.medium,
+                      color: open ? c.litLegend : c.legendMuted,
+                    ),
                   ),
-                  child: StudioGlyph(
-                    RawGlyph.expand,
-                    size: StudioIconSizes.medium,
-                    color: open ? c.litLegend : c.legendMuted,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  static const double _headBleed = StudioSpacing.tight;
 
   Widget _body(BuildContext context, RawDisclosureDetails details) {
     final theme = StudioTheme.of(context);

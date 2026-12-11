@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../spacing.dart';
 import 'form.dart';
 import 'selection.dart';
+import '../parts/state_bleed.dart';
 
 /// Controls that answer one question together, set as an
 /// [ExpressiveFormField] sets one: the [labelText] (the legend) over them in
@@ -170,6 +171,12 @@ class ExpressiveCheckboxGroup<T> extends StatelessWidget {
   /// What a screen reader calls the group when it has no [labelText].
   final String? semanticLabel;
 
+  // A list item's 16 dp padding round each line's box and words; the line's
+  // state layer reaches that far past the column's keyline, the box and the
+  // words staying on it.
+  static const double _bleed = ExpressiveSpacing.s16;
+  static const EdgeInsets _row = EdgeInsets.symmetric(horizontal: _bleed);
+
   @override
   Widget build(BuildContext context) {
     final legend = labelText != null || helperText != null || errorText != null;
@@ -184,15 +191,18 @@ class ExpressiveCheckboxGroup<T> extends StatelessWidget {
         final all = selectAllLabel;
         final rows = [
           for (final item in group.items)
-            ExpressiveCheckboxRow(
-              label: Text(labelOf(item.value)),
-              value: item.checked,
-              isError: group.isError,
-              contentPadding: EdgeInsets.zero,
-              onChanged: switch (item.onChanged) {
-                final change? => (next) => change(next),
-                null => null,
-              },
+            StateBleed(
+              by: _bleed,
+              child: ExpressiveCheckboxRow(
+                label: Text(labelOf(item.value)),
+                value: item.checked,
+                isError: group.isError,
+                contentPadding: _row,
+                onChanged: switch (item.onChanged) {
+                  final change? => (next) => change(next),
+                  null => null,
+                },
+              ),
             ),
         ];
         final set = direction == Axis.vertical
@@ -207,16 +217,19 @@ class ExpressiveCheckboxGroup<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ExpressiveCheckboxRow(
-              label: Text(all),
-              value: group.allChecked,
-              tristate: true,
-              isError: group.isError,
-              contentPadding: EdgeInsets.zero,
-              onChanged: switch (group.onAllChanged) {
-                final change? => (next) => change(next),
-                null => null,
-              },
+            StateBleed(
+              by: _bleed,
+              child: ExpressiveCheckboxRow(
+                label: Text(all),
+                value: group.allChecked,
+                tristate: true,
+                isError: group.isError,
+                contentPadding: _row,
+                onChanged: switch (group.onAllChanged) {
+                  final change? => (next) => change(next),
+                  null => null,
+                },
+              ),
             ),
             // The options under the parent, their boxes under its label.
             Padding(

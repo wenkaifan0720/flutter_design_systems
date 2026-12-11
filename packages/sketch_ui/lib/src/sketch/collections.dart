@@ -18,6 +18,7 @@ import 'parts/words.dart';
 import 'parts/choice_faces.dart' show sketchChoiceOverlay;
 import 'parts/ink_layers.dart';
 import 'parts/state_wash.dart';
+import 'parts/state_bleed.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
 import 'theme.dart';
@@ -152,6 +153,12 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
     final spring = sketchSpring(rest) ?? SketchMotion.of(context).panelSpring;
     final section = _SketchAccordionScope.maybeOf(context);
     final words = widget.semanticLabel ?? sketchStringOf(widget.title);
+    // Unstyled, the title stays 8 in from the rules as the body's words do,
+    // and the row's wash reaches 12 round it, past the rules' ends by 4.
+    final bleed =
+        RawStyleOf(layers, const {}).padding(Directionality.of(context)) == null
+        ? SketchSpacing.medium - SketchSpacing.small
+        : 0.0;
     return RawDisclosure(
       value: widget.value,
       initiallyExpanded: widget.initiallyOpen,
@@ -178,74 +185,78 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
           ),
         ],
       ),
-      headerBuilder: (context, details) => RawButton(
-        onPressed: details.toggle,
-        semanticLabel: words,
-        excludeSemantics: true,
-        mouseCursor: sketchCursor(layers),
-        builder: (context, states, _) {
-          final layered = RawStyleOf(layers, states);
-          return sketchLayers(
-            layered,
-            states,
-            SketchHandHighlight(
-              color:
-                  layered.overlayColor?.resolve(states) ?? _rowWash(c, states),
-              seed: sketchSeed(sketchStringOf(widget.title)),
-              child: ConstrainedBox(
-                constraints: sketchConstraints(
-                  layered,
-                  minHeight: math.max(
-                    48,
-                    RawTapTargets.of(context).touch.height,
-                  ),
-                ),
-                child: Padding(
-                  padding: sketchPadding(
+      headerBuilder: (context, details) => StateBleed(
+        by: bleed,
+        child: RawButton(
+          onPressed: details.toggle,
+          semanticLabel: words,
+          excludeSemantics: true,
+          mouseCursor: sketchCursor(layers),
+          builder: (context, states, _) {
+            final layered = RawStyleOf(layers, states);
+            return sketchLayers(
+              layered,
+              states,
+              SketchHandHighlight(
+                color:
+                    layered.overlayColor?.resolve(states) ??
+                    _rowWash(c, states),
+                seed: sketchSeed(sketchStringOf(widget.title)),
+                child: ConstrainedBox(
+                  constraints: sketchConstraints(
                     layered,
-                    context,
-                    const EdgeInsets.symmetric(horizontal: SketchSpacing.small),
+                    minHeight: math.max(
+                      48,
+                      RawTapTargets.of(context).touch.height,
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: SketchScribble(
-                            shown: states.contains(WidgetState.focused),
-                            seed: sketchSeed(sketchStringOf(widget.title)),
-                            child: sketchSlotText(
-                              widget.title,
-                              style: theme.textTheme.label
-                                  .merge(layered.textStyle)
-                                  .copyWith(
-                                    color: layered.foregroundColor ?? c.text,
-                                  ),
+                  child: Padding(
+                    padding: sketchPadding(
+                      layered,
+                      context,
+                      const EdgeInsets.all(SketchSpacing.medium),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: SketchScribble(
+                              shown: states.contains(WidgetState.focused),
+                              seed: sketchSeed(sketchStringOf(widget.title)),
+                              child: sketchSlotText(
+                                widget.title,
+                                style: theme.textTheme.label
+                                    .merge(layered.textStyle)
+                                    .copyWith(
+                                      color: layered.foregroundColor ?? c.text,
+                                    ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      // The pencil chevron turns down as what it holds opens.
-                      AnimatedBuilder(
-                        animation: details.animation,
-                        builder: (context, chevron) => Transform.rotate(
-                          angle: math.pi / 2 * details.animation.value,
-                          child: chevron,
+                        // The pencil chevron turns down as what it holds opens.
+                        AnimatedBuilder(
+                          animation: details.animation,
+                          builder: (context, chevron) => Transform.rotate(
+                            angle: math.pi / 2 * details.animation.value,
+                            child: chevron,
+                          ),
+                          child: sketchGlyph(
+                            context,
+                            RawGlyph.chevronEnd,
+                            size: layered.iconSize ?? 20,
+                            color: layered.iconColor ?? c.textMuted,
+                          ),
                         ),
-                        child: sketchGlyph(
-                          context,
-                          RawGlyph.chevronEnd,
-                          size: layered.iconSize ?? 20,
-                          color: layered.iconColor ?? c.textMuted,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
       bodyBuilder: (context, details) => AnimatedBuilder(
         animation: details.animation,
@@ -479,7 +490,9 @@ class SketchTable extends StatelessWidget {
               child: Padding(
                 padding:
                     cell ??
-                    const EdgeInsets.symmetric(horizontal: SketchSpacing.small),
+                    const EdgeInsets.symmetric(
+                      horizontal: SketchSpacing.medium,
+                    ),
                 child: row != null && cellBuilder != null
                     ? sketchSlotText(
                         cellBuilder!(context, row, i),

@@ -13,6 +13,9 @@
   lands on the control used last and the next Tab leaves, Left and Right (mirrored right to left) move between the
   controls, Home and End go to the ends. Before, Tab stopped on every control.
 - An open `ExpressiveDisclosure`'s answer container spans the heading's width. Before, it shrank to its words.
+- The lines of an `ExpressiveCheckboxGroup` take a list item's 16 dp padding: the state layer and the focus ring reach
+  16 past the box and the words on each side, the box staying on the column's keyline. The box touched the state layer's
+  start.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0

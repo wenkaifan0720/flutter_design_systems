@@ -13,6 +13,9 @@
   left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a text field
   keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
   `RawToolbar`.
+- A `SketchDisclosure` row's wash stands 12 round the title and the chevron on every side, reaching 4 past the rules'
+  ends; the title stays 8 in from the rules, as the body's words are. At large text the row grows with 12 above and
+  below its words.
 - Needs ui_core ^3.5.0.
 
 ## 5.1.0
