@@ -30,6 +30,8 @@
 #   as separate pixel runs that meet at a corner had its top run lifted a
 #   device pixel. As one contour, the accent already clears its letter.
 # * The 10 px face: its slashed zero redrawn plain (see plain_zero).
+# * Fusion Pixel 10 and 12: a minus sign (U+2212) added, the plus sign's bar
+#   (see minus_sign).
 #
 # --cjk LOCALE --fusion10 <locale ttf> --fusion12 <locale ttf> builds a
 # companion's faces instead: the locale's national character set (JIS X 0208,
@@ -350,6 +352,47 @@ def plain_zero(font, unit):
     metrics[name] = (metrics[name][0], redrawn.xMin)
 
 
+def minus_sign(font, unit):
+    # Fusion Pixel has no minus sign (U+2212), which a number's sign is
+    # written with (ui_core writes a fall with it). Drawn as the plus sign's
+    # bar on the plus sign's advance, it lines up with the plus and sits on
+    # its axis.
+    cmap = font.getBestCmap()
+    plus = cmap.get(ord('+'))
+    if plus is None or 0x2212 in cmap:
+        return
+    glyf = font['glyf']
+    coords, ends, _ = glyf[plus].getCoordinates(glyf)
+    contours, start = [], 0
+    for end in ends:
+        contours.append([(x // unit, y // unit) for x, y in coords[start:end + 1]])
+        start = end + 1
+    rows = {}
+    for x, y in _pixels(contours):
+        rows.setdefault(y, set()).add(x)
+    widest = max(len(r) for r in rows.values())
+    bar = {(x, y) for y, r in rows.items() if len(r) == widest for x in r}
+    pen = TTGlyphPen(None)
+    for loop in _trace(bar):
+        loop = loop[::-1]
+        pen.moveTo((loop[0][0] * unit, loop[0][1] * unit))
+        for x, y in loop[1:]:
+            pen.lineTo((x * unit, y * unit))
+        pen.closePath()
+    minus = pen.glyph()
+    minus.recalcBounds(glyf)
+    name = 'uni2212'
+    font.setGlyphOrder(font.getGlyphOrder() + [name])
+    glyf[name] = minus
+    metrics = font['hmtx'].metrics
+    metrics[name] = (metrics[plus][0], minus.xMin)
+    if 'vmtx' in font:
+        font['vmtx'].metrics[name] = font['vmtx'].metrics[plus]
+    for table in font['cmap'].tables:
+        if table.isUnicode():
+            table.cmap[0x2212] = name
+
+
 def fusion(source, out, family, unicodes):
     font = TTFont(source)
     cut(font, unicodes)
@@ -359,6 +402,8 @@ def fusion(source, out, family, unicodes):
     print('joined', join_diagonals(font, font['head'].unitsPerEm // grid), 'glyphs in', os.path.basename(out))
     if grid == 10:
         plain_zero(font, font['head'].unitsPerEm // grid)
+    if 0x41 in unicodes:
+        minus_sign(font, font['head'].unitsPerEm // grid)
     font.save(out)
     return out
 

@@ -563,7 +563,7 @@ void main() {
     }
   });
 
-  testWidgets('a fall is written with a sign the face draws', (tester) async {
+  testWidgets('a fall is written with the minus sign', (tester) async {
     await tester.pumpWidget(
       host(
         const PixelStat(
@@ -578,7 +578,6 @@ void main() {
         .widgetList<RichText>(find.byType(RichText))
         .map((text) => text.text.toPlainText())
         .join(' ');
-    expect(texts, contains('-25%'));
-    expect(texts, isNot(contains('\u2212')));
+    expect(texts, contains('\u221225%'));
   });
 }

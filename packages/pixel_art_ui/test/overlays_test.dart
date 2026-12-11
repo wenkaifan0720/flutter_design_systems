@@ -207,6 +207,32 @@ void main() {
       );
     });
 
+    testWidgets('a shortcut keeps 8 art pixels from its label', (tester) async {
+      const label = 'Rename';
+      await tester.pumpWidget(
+        _host(
+          (context) => PixelContextMenu(
+            entries: [
+              PixelMenuEntry(label: label, shortcut: 'F2', onPressed: () {}),
+            ],
+            child: const SizedBox(width: 200, height: 60, child: Text('Book')),
+          ),
+        ),
+      );
+      await tester.tapAt(
+        tester.getCenter(find.text('Book')),
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.text('F2')).dx -
+            tester.getTopRight(find.text(label)).dx,
+        PixelGrid(devicePixelRatio: tester.view.devicePixelRatio).art(8),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a row with no press is off', (tester) async {
       final said = <String>[];
       await tester.pumpWidget(menu(said));

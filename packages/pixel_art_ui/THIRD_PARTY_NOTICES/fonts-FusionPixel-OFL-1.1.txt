@@ -2,7 +2,8 @@ assets/fonts/PixelArt10.ttf and assets/fonts/PixelArt12.ttf are subsets of Fusio
 Font 10px and 12px proportional, release 2026.11.10 (https://github.com/TakWolf/fusion-pixel-font),
 renamed "Pixel Art 10" and "Pixel Art 12" (the name Fusion Pixel is reserved), cut to Latin, Greek,
 Cyrillic, Vietnamese and interface symbols, each glyph's pixels redrawn as one outline per touching
-group and its underline and strike metrics set, by tool/fonts/build_fonts.py. Fusion Pixel includes
+group and its underline and strike metrics set, a minus sign (U+2212) added from the plus sign's
+bar, by tool/fonts/build_fonts.py. Fusion Pixel includes
 glyphs from Ark Pixel, Galmuri, BoutiqueBitmap9x9 and Cubic 11; their licences follow its own.
 Modified versions are licensed under the SIL Open Font License, Version 1.1, as below.
 

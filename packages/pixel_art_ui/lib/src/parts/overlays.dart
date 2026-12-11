@@ -590,10 +590,17 @@ Widget pixelMenuEntryRow(
         ? PixelIcon(PixelIcons.chevronEnd, color: c.textMuted)
         : shortcut == null
         ? null
-        : pixelLabel(
-            Text(shortcut),
-            style: theme.textTheme.caption,
-            color: c.textMuted,
+        // A shortcut keeps 8 art pixels from its label, so in the widest
+        // row the two still read apart.
+        : Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: PixelGrid.of(context).art(4),
+            ),
+            child: pixelLabel(
+              Text(shortcut),
+              style: theme.textTheme.caption,
+              color: c.textMuted,
+            ),
           ),
     style: style,
   );
