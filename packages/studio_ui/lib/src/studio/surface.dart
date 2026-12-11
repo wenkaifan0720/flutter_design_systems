@@ -836,9 +836,17 @@ void _paintFace(
   final recess = face.depth == StudioDepth.sunk;
   // A key on a plate sits in a socket milled into it, as a bank's keys do.
   if (seat && whole && !recess) _paintSocket(canvas, rest, light);
-  // The keyboard's light spills from the gap round a key, under it.
-  if (whole && !recess && face.focus.a > 0) {
-    _gapLight(canvas, rest, _focusColor(face.focus, light), face.focus);
+  // The keyboard's light spills from the gap round a key or a recess, under
+  // it: on what the part stands in, so it shows whatever the part's own
+  // state (a fault's glow stays inside the recess).
+  if (whole && face.focus.a > 0) {
+    _gapLight(
+      canvas,
+      rest,
+      _focusColor(face.focus, light),
+      _seamLight(face.focus, light),
+      socket: seat && !recess,
+    );
   }
   final layered = face.presence < 1;
   if (whole) {
@@ -855,7 +863,7 @@ void _paintFace(
     _paintRim(canvas, body, face.edge, light.stroke);
     // With no body of its own, the keyboard's light is behind its legend.
     if (face.focus.a > 0) {
-      _backLight(canvas, body, face.focus);
+      _backLight(canvas, body, _seamLight(face.focus, light));
     }
   }
   if (recess && whole) {
@@ -869,6 +877,12 @@ void _paintFace(
     }
   }
 }
+
+// The keyboard's light where it meets the metal. By day the metal is pale
+// and a lamp's own colour would not show on it, so the light is deepened
+// there until it reads; by night it is the focus colour as it is.
+Color _seamLight(Color focus, StudioLight light) =>
+    light.colors.chassis.computeLuminance() > 0.3 ? _deepened(focus) : focus;
 
 // The keyboard's light in [light]'s indicator, at [focus]'s strength.
 Color _focusColor(Color focus, StudioLight light) =>
@@ -907,7 +921,36 @@ void _paintSocket(Canvas canvas, _Outline rest, StudioLight light) {
 // (the theme's focus colour, which reads on the metal by day and by night),
 // and [color] falling off softly on what the key stands in. Drawn under the
 // key.
-void _gapLight(Canvas canvas, _Outline rest, Color color, Color seam) {
+void _gapLight(
+  Canvas canvas,
+  _Outline rest,
+  Color color,
+  Color seam, {
+  bool socket = false,
+}) {
+  if (socket) {
+    // In a socket the light fills the cut and comes up over its lower lip
+    // onto the plate.
+    rest
+        .shift(const Offset(0, 4.4))
+        .inflate(_socketGap + 0.6)
+        .draw(
+          canvas,
+          Paint()
+            ..color = seam
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+        );
+    rest
+        .inflate(_socketGap + 1.4)
+        .draw(
+          canvas,
+          Paint()
+            ..color = seam.withValues(alpha: seam.a * 0.85)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+        );
+    rest.inflate(_socketGap).draw(canvas, Paint()..color = color);
+    return;
+  }
   rest
       .inflate(2.5)
       .draw(
@@ -917,12 +960,22 @@ void _gapLight(Canvas canvas, _Outline rest, Color color, Color seam) {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5),
       );
   rest
-      .inflate(1.6)
+      .inflate(2.3)
+      .draw(
+        canvas,
+        Paint()
+          ..color = seam.withValues(alpha: seam.a * 0.85)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+      );
+  // The most along the foot, where the part stands off what it is set in.
+  rest
+      .shift(const Offset(0, 4.6))
+      .inflate(1.3)
       .draw(
         canvas,
         Paint()
           ..color = seam
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.1),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
       );
 }
 
@@ -947,19 +1000,36 @@ void _recessLight(
   canvas.restore();
 }
 
-// Light behind a legend that has no key of its own: a soft pool inside the
-// part's box, with no edge.
+// Light behind a legend that has no key of its own: inside the part's box,
+// with no edge, a little all over and the most along its foot, where it
+// comes up from under the legend.
 void _backLight(Canvas canvas, _Outline body, Color color) {
+  final box = body.outerRect;
+  // A wide part (a row) needs less of it than a word or a line of words.
+  final reach = box.width > 200 ? 8.0 : math.min(13.5, box.height * 0.5);
+  final foot = Rect.fromLTRB(
+    box.left,
+    box.bottom - reach,
+    box.right,
+    box.bottom,
+  );
   canvas.save();
   body.clip(canvas);
-  body
-      .deflate(1)
-      .draw(
-        canvas,
-        Paint()
-          ..color = color.withValues(alpha: color.a * 0.5)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      );
+  canvas.drawRect(box, Paint()..color = color.withValues(alpha: color.a * 0.2));
+  canvas.drawRect(
+    foot,
+    Paint()
+      ..shader = ui.Gradient.linear(
+        foot.topCenter,
+        foot.bottomCenter,
+        [
+          color.withValues(alpha: 0),
+          color.withValues(alpha: color.a * 0.8),
+          color,
+        ],
+        const [0, 0.55, 1],
+      ),
+  );
   canvas.restore();
 }
 
@@ -979,7 +1049,7 @@ void paintStudioFocusLight(
   if (inside) {
     _recessLight(canvas, shape, lit, reach: 6);
   } else {
-    _gapLight(canvas, shape, lit, focus);
+    _gapLight(canvas, shape, lit, _seamLight(focus, light));
   }
 }
 

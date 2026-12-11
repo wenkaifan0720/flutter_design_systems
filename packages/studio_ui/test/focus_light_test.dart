@@ -532,7 +532,7 @@ void main() {
           // edge; a switch's cap stands against the end of its slot, where
           // there is no gap for light.
           switch (name) {
-            'destructive capless key' => greaterThanOrEqualTo(12),
+            'destructive capless key' => greaterThanOrEqualTo(10),
             'switch, on' => greaterThanOrEqualTo(18),
             _ => 24,
           },

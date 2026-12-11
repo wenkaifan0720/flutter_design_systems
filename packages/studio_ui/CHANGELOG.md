@@ -1,8 +1,9 @@
 ## 5.2.0
 
-- Keyboard focus is light, with no line: it spills softly from the gap round a key, glows from inside a recess (a
-  field, a pane, a slot) and pools behind a legend that has no key of its own (a link, a disclosure's head, a text
-  key). A page dot and a colour thumb light themselves. Before, a 1.5 px amber line ran round the part.
+- Keyboard focus is light, with no line: it spills from the gap round a key or a recess (a field, a pane, a slot),
+  deepest along the foot, and comes up behind a legend that has no key of its own (a link, a row, a disclosure's
+  head, a text key). A key in a socket lights its socket. A page dot and a colour thumb light themselves. By day the
+  light is deepened until it reads on the pale metal. Before, a 1.5 px amber line ran round the part.
 - Under a pointer a plain key's legend lifts and nothing is drawn round it; a lit or destructive key shows a faint
   spill. `studioPointerLight` is 0.4 (was 0.5).
 - An error no longer draws a red rim. A field, a select, a date field, a code field and a stepper glow red from

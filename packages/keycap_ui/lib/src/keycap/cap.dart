@@ -790,12 +790,21 @@ class _CapPainter extends CustomPainter {
     if (f.focus.a > 0) {
       if (seat != null) {
         canvas.drawPaint(
-          Paint()..color = f.focus.withValues(alpha: f.focus.a * 0.22),
+          Paint()..color = f.focus.withValues(alpha: f.focus.a * 0.95),
         );
       }
       paintKeycapFootLight(canvas, foot, f.focus, draw: draw);
     }
     if (seat != null) canvas.restore();
+    // And spills a little out of the socket onto the host.
+    if (seat != null && f.focus.a > 0) {
+      draw(
+        foot.inflate(4.8).shift(const Offset(0, 0.8)),
+        Paint()
+          ..color = f.focus.withValues(alpha: f.focus.a * 0.9)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+      );
+    }
 
     // The skirt: the side walls, the back catching the light and the deep
     // front, meeting at the corners along the diagonals as moulded walls do.

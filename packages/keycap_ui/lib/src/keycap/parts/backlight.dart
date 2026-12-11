@@ -10,15 +10,18 @@ import 'spring_value.dart';
 /// along its front edge and a legend with no cap of its own in its own ink.
 /// Nothing is drawn round a part.
 ///
-/// The light is the lighter of the colourway's focus and accent colours, so
-/// it shows by day as well as by night.
-Color keycapFocusLight(KeycapColors c) {
-  final accent = c.accent.top;
-  final light = accent.computeLuminance() > c.focus.computeLuminance()
-      ? accent
-      : c.focus;
-  return light.withValues(alpha: 1);
-}
+/// The light is the colourway's [KeycapColors.focus]: deep by day, where a
+/// pale light would not show on the plate, and bright by night.
+Color keycapFocusLight(KeycapColors c) => c.focus.withValues(alpha: 1);
+
+/// How far the foot light shows all round the foot.
+const double keycapFootSpill = 2.4;
+
+/// The spill's strength beside the light along the front.
+const double keycapFootSpillAlpha = 0.85;
+
+/// How far below the foot the light along the front reaches.
+const double keycapFootFront = 5;
 
 /// Paints the backlight spilling from under [foot] in [color]: a soft spill
 /// all round, deepest along the front where the cap stands off the plate.
@@ -34,16 +37,16 @@ void paintKeycapFootLight(
   if (color.a == 0) return;
   final put = draw ?? canvas.drawRRect;
   put(
-    foot.inflate(1),
+    foot.inflate(keycapFootSpill),
     Paint()
-      ..color = color.withValues(alpha: color.a * 0.4)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      ..color = color.withValues(alpha: color.a * keycapFootSpillAlpha)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
   );
   put(
-    foot.shift(const Offset(0, 3.4)).inflate(0.4),
+    foot.shift(const Offset(0, keycapFootFront)).inflate(1),
     Paint()
       ..color = color
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.6),
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
   );
 }
 
@@ -143,7 +146,7 @@ class KeycapFloorLight extends CustomPainter {
       Paint()..color = color.withValues(alpha: color.a * 0.12),
     );
     // And the most along its front edge, where the light comes up.
-    final reach = math.min(14.0, size.height * 0.45);
+    final reach = math.min(18.0, size.height * 0.5);
     canvas.drawRect(
       Rect.fromLTRB(0, size.height - reach, size.width, size.height),
       Paint()
@@ -153,8 +156,8 @@ class KeycapFloorLight extends CustomPainter {
               end: Alignment.bottomCenter,
               colors: [
                 color.withValues(alpha: 0),
-                color.withValues(alpha: color.a * 0.3),
-                color.withValues(alpha: color.a * 0.92),
+                color.withValues(alpha: color.a * 0.45),
+                color.withValues(alpha: color.a * 0.9),
               ],
               stops: const [0, 0.62, 1],
             ).createShader(

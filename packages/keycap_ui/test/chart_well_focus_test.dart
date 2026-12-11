@@ -23,15 +23,10 @@ Finder _under() => find
 CustomPainter? _light(WidgetTester tester) =>
     tester.widget<CustomPaint>(_under()).painter;
 
-// Keycap's backlight for focus: the lighter of the focus and accent colours.
-Color _focusLight(WidgetTester tester) {
-  final c = KeycapTheme.of(tester.element(find.byType(KeycapWell))).colors;
-  final accent = c.accent.top;
-  final light = accent.computeLuminance() > c.focus.computeLuminance()
-      ? accent
-      : c.focus;
-  return light.withValues(alpha: 0.75);
-}
+// Keycap's backlight for focus: the colourway's focus colour.
+Color _focusLight(WidgetTester tester) =>
+    KeycapTheme.of(tester.element(find.byType(KeycapWell))).colors.focus
+        .withValues(alpha: 0.75);
 
 const _line = KeycapLineChart(
   labels: ['1', '2', '3', '4'],
@@ -63,7 +58,7 @@ void main() {
         paints
           // The look's one foot light (KeycapFootLight): a soft spill, then the
           // deeper light along the front.
-          ..path(color: light.withValues(alpha: light.a * 0.4))
+          ..path(color: light.withValues(alpha: light.a * 0.85))
           ..path(color: light),
       );
       // The well keeps its own edge: no band lights inside it.

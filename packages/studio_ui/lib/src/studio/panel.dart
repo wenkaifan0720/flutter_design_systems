@@ -233,12 +233,14 @@ class StudioDisplay extends StatelessWidget {
             // Held or with the keyboard on it the pane glows from inside
             // its recess; under a pointer, faintly.
             recessGlow: c.indicator.withValues(
-              alpha: pressed || focused
+              alpha: pressed
                   ? 0.8
                   : hovered
                   ? 0.3
                   : 0,
             ),
+            // And the keyboard's light shows in the seam round it.
+            focus: c.focusRing.withValues(alpha: focused ? 1 : 0),
           );
     }
 

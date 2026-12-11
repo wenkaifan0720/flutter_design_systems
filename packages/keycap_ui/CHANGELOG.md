@@ -2,8 +2,8 @@
 
 - Keyboard focus is the backlight on every part, with no ring or border: light spills from under a key's foot, deepest
   along its front; a well is lit the same way; a row, a cell or a day with no cap of its own is lit through the floor;
-  a link, a text key or a crumb is lit under its words. The light is the lighter of the colourway's focus and accent
-  colours, so it shows in light and dark mode.
+  a link, a text key or a crumb is lit under its words. The light is the colourway's `focus` colour (deep in light mode, bright in dark), and
+  a key in a socket fills its socket with it.
 - An error no longer draws a red rim. A field's well stays a well: its message, its icon and a lamp glowing behind the
   icon say it. A key in error (a select, a checkbox, a radio, a date field's key) is in danger-tinted plastic.
 - A key on a `KeycapCard`, a dialog or a sheet sits in a socket cut into it instead of standing on top of it. New
