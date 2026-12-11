@@ -135,7 +135,11 @@ class _ContainersSheetState extends State<ContainersSheet> {
                     leading: PixelIcon(PixelIcons.file),
                     onTap: _none,
                   ),
-                  PixelListTile(title: Text('Courier'), enabled: false),
+                  PixelListTile(
+                    title: Text('Courier'),
+                    leading: PixelIcon(PixelIcons.zap),
+                    enabled: false,
+                  ),
                 ],
               ),
             ),

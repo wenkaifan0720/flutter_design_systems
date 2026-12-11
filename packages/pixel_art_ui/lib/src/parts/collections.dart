@@ -1516,7 +1516,7 @@ class PixelSectionHeader extends StatelessWidget {
     final grid = PixelGrid.of(context);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
-        (left: 0, top: 2, right: 0, bottom: 1);
+        (left: 0, top: 2, right: 0, bottom: ruled ? 2 : 1);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1531,7 +1531,7 @@ class PixelSectionHeader extends StatelessWidget {
           // The key drops under the words where both do not fit.
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.end,
             spacing: grid.art(4),
             runSpacing: grid.art(1),
             children: [
@@ -1629,7 +1629,7 @@ class PixelListGroup extends StatelessWidget {
                     PixelPaint(
                       minSize: (0, 1),
                       painter: (canvas) {
-                        for (var x = 2; x < canvas.width - 2; x += 2) {
+                        for (var x = 0; x < canvas.width; x += 2) {
                           canvas.startRect(x, 0, 1, 1, rule);
                         }
                       },
