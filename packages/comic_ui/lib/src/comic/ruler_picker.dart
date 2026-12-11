@@ -17,14 +17,15 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
 /// A value set by sliding a scale under a fixed pointer, such as a weight or
-/// a height: an inked panel holds the scale, its ticks and numbers in ink,
-/// under the slider's inked pointer, and the value is lettered over it.
+/// a height: an inked strip holds the scale's ticks under the slider's inked
+/// pointer, their numbers are lettered under it as a printed ruler's are, and
+/// the value is lettered over it.
 ///
 /// A drag slides the scale and a fling carries it on, settling on a step.
 /// The arrow keys move it a [step] (mirrored right to left), Page Up and
 /// Page Down by [majorEvery] steps, Home and End to the ends; a screen
 /// reader hears a slider with [semanticLabel] and the value in [format]'s
-/// words. Under the keyboard the panel pops off a print of itself, as every
+/// words. Under the keyboard the strip pops off a print of itself, as every
 /// part does; inside a field in error its rim, the pointer and the value
 /// take the danger tone.
 ///
@@ -104,18 +105,21 @@ class ComicRulerPicker extends StatelessWidget {
     final live = onChanged != null;
     final look = comicStyleOf([t.components.textFieldStyle], const {});
     final shape = comicPartShape(t, look, RawCorner.small);
-    final rim = comicBorderSide(t, look, c.nightLine);
-    final inset = shape.copyWith(side: rim).dimensions.vertical;
-    // The panel holds the ticks and, under the long ones, their numbers: it
-    // grows with the numbers' line, as a field grows round its words.
-    final scaleHeight = _tickZone + _lineOf(context, small, scaler, sample);
+    final frame = shape
+        .copyWith(side: comicBorderSide(t, look, c.nightLine))
+        .dimensions
+        .resolve(Directionality.of(context));
+    // The ticks hang in an inked strip; their numbers are lettered under
+    // it on the page, as a printed ruler's are, so no word meets the
+    // strip's rim as the scale slides.
+    final labelTop = _strip + frame.bottom + ComicSpace.tight;
+    final scaleHeight = labelTop + _lineOf(context, small, scaler, sample);
     return SizedBox(
       height:
           _lineOf(context, reading, scaler) +
           ComicSpace.close +
-          scaleHeight +
-          inset +
-          _inset,
+          frame.top +
+          scaleHeight,
       child: RawRulerPicker(
         value: value,
         onChanged: onChanged,
@@ -130,42 +134,43 @@ class ComicRulerPicker extends StatelessWidget {
         onChangeEnd: onChangeEnd,
         focusNode: focusNode,
         autofocus: autofocus,
-        tickBuilder: (context, tick) {
-          final ink = live ? c.nightLine : c.textSecondary;
-          return SizedBox(
-            height: scaleHeight,
-            child: Column(
-              children: [
-                // Ticks from the panel's rim: a short one each step, a long
-                // one at each numbered value.
-                Container(
-                  width: tick.isMajor ? 2.5 : 1.5,
-                  height: tick.isMajor ? 18 : 9,
-                  decoration: BoxDecoration(
-                    color: ink,
-                    borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(1),
-                    ),
-                  ),
-                ),
-                if (tick.isMajor) ...[
-                  const SizedBox(height: 2),
-                  Flexible(
-                    child: Text(
-                      tick.label,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.visible,
-                      style: small.copyWith(
-                        color: live ? c.text : c.textSecondary,
+        tickBuilder: (context, tick) => SizedBox(
+          height: scaleHeight,
+          child: Column(
+            children: [
+              // Ticks from the strip's rim: a short one each step, a long
+              // one at each numbered value.
+              SizedBox(
+                height: labelTop,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Container(
+                    width: tick.isMajor ? 2.5 : 1.5,
+                    height: tick.isMajor ? 18 : 9,
+                    decoration: BoxDecoration(
+                      color: live ? c.nightLine : c.textSecondary,
+                      borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(1),
                       ),
                     ),
                   ),
-                ],
-              ],
-            ),
-          );
-        },
+                ),
+              ),
+              if (tick.isMajor)
+                Flexible(
+                  child: Text(
+                    tick.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
+                    style: small.copyWith(
+                      color: live ? c.text : c.textSecondary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
         builder: (context, ruler, scale) {
           final states = ruler.states;
           final enabled = !states.contains(WidgetState.disabled);
@@ -194,62 +199,74 @@ class ComicRulerPicker extends StatelessWidget {
               ),
               const SizedBox(height: ComicSpace.close),
               Expanded(
-                child: ComicScreened(
-                  on: !enabled,
-                  child: ComicHighlight(
-                    states: {
-                      if (focused)
-                        WidgetState.focused
-                      else if (states.contains(WidgetState.hovered))
-                        WidgetState.hovered,
-                    },
-                    shape: shape,
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color:
-                            framed.backgroundColor ??
-                            (c.dark ? c.card : c.control),
-                        shape: shape.copyWith(side: edge),
-                      ),
-                      child: Padding(
-                        padding: shape
-                            .copyWith(side: edge)
-                            .dimensions
-                            .add(const EdgeInsets.only(bottom: _inset)),
-                        child: ClipRect(
-                          child: Stack(
-                            children: [
-                              // The scale runs to the panel's rim: ink doesn't fade.
-                              Positioned.fill(child: scale),
-                              // The pointer: the slider's fill in its ink,
-                              // from the rim past the longest tick.
-                              Align(
-                                alignment: Alignment.topCenter,
-                                child: Container(
-                                  width: 9,
-                                  height: 26,
-                                  decoration: BoxDecoration(
-                                    color: !enabled
-                                        ? c.textSecondary
-                                        : error
-                                        ? c.tones.danger
-                                        : c.primaryText,
-                                    border: Border.all(
-                                      color: c.nightLine,
-                                      width: 2,
-                                    ),
-                                    borderRadius: const BorderRadius.vertical(
-                                      bottom: Radius.circular(4.5),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                child: Stack(
+                  children: [
+                    // The strip, inked as a field's slot; it pops under the
+                    // keyboard as every part does.
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      height: frame.vertical + _strip,
+                      child: ComicScreened(
+                        on: !enabled,
+                        child: ComicHighlight(
+                          states: {
+                            if (focused)
+                              WidgetState.focused
+                            else if (states.contains(WidgetState.hovered))
+                              WidgetState.hovered,
+                          },
+                          shape: shape,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color:
+                                  framed.backgroundColor ??
+                                  (c.dark ? c.card : c.control),
+                              shape: shape.copyWith(side: edge),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    // The scale slides inside the strip's rim; ink doesn't
+                    // fade.
+                    Positioned.fill(
+                      left: frame.left,
+                      right: frame.right,
+                      top: frame.top,
+                      child: ClipRect(
+                        child: Stack(
+                          children: [
+                            Positioned.fill(child: scale),
+                            // The pointer: the slider's fill in its ink,
+                            // the strip's depth.
+                            Align(
+                              alignment: Alignment.topCenter,
+                              child: Container(
+                                width: 9,
+                                height: _strip,
+                                decoration: BoxDecoration(
+                                  color: !enabled
+                                      ? c.textSecondary
+                                      : error
+                                      ? c.tones.danger
+                                      : c.primaryText,
+                                  border: Border.all(
+                                    color: c.nightLine,
+                                    width: 2,
+                                  ),
+                                  borderRadius: const BorderRadius.vertical(
+                                    bottom: Radius.circular(4.5),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -303,11 +320,8 @@ class ComicRulerPicker extends StatelessWidget {
 // The room between two steps along the scale.
 const double _spacing = 12;
 
-// The long tick's length and the room under it before its number.
-const double _tickZone = 20;
-
-// The room under the numbers, inside the panel.
-const double _inset = 6;
+// The strip's depth inside its rim: the long tick and a little room.
+const double _strip = 24;
 
 // A style's line at the reader's text size, under the page's line height
 // rules, for [sample] (the scale's own words, whose script may stand taller

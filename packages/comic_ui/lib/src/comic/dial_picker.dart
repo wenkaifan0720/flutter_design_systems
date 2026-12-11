@@ -126,17 +126,21 @@ class ComicDialPicker extends StatelessWidget {
           final radius = size / 2 - reach;
           final centre = Offset(size / 2, size / 2);
           final quiet = t.type.body.tabular.copyWith(color: c.textSecondary);
-          // An end of the scale lettered under where the arc ends.
+          // An end of the scale lettered in the dial's corner on its side,
+          // under the arc's end, as a caption in a panel's corner: the dial
+          // starts on its column with its words.
           Widget end(double v) {
             final x = centre + RawGaugeDetails.offsetOf(d.angleOf(v), radius);
-            const width = 64.0;
+            final left = x.dx < centre.dx;
+            final width = size / 2 - ComicSpace.tight;
             return Positioned(
-              // Under the arc's end, kept inside the dial.
-              left: (x.dx - width / 2).clamp(0, size - width),
+              left: left ? 0 : null,
+              right: left ? null : 0,
               top: x.dy + _knob / 2 + ComicSpace.tight,
               width: width,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
+                alignment: left ? Alignment.centerLeft : Alignment.centerRight,
                 child: Text(written(v), maxLines: 1, style: quiet),
               ),
             );

@@ -28,6 +28,9 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
         kitSpecimenSlider(),
         kitSpecimenDate(),
         kitSpecimenTime(),
+        kitSpecimenDateTime(),
+        kitSpecimenRuler(),
+        kitSpecimenDial(),
       ],
     ),
     kitSection(
@@ -131,16 +134,14 @@ Widget kitSpecimenRuler() => kitState(
 );
 Widget kitSpecimenDial() => kitState(
   21.0,
-  (context, value, change) => Center(
-    child: ComicDialPicker(
-      value: value,
-      min: 10,
-      max: 30,
-      step: 0.5,
-      label: kitSay(context, 'Studio'),
-      format: (v, words) => '${words.formatDecimal(v)} °C',
-      onChanged: change,
-    ),
+  (context, value, change) => ComicDialPicker(
+    value: value,
+    min: 10,
+    max: 30,
+    step: 0.5,
+    label: kitSay(context, 'Studio'),
+    format: (v, words) => '${words.formatDecimal(v)} °C',
+    onChanged: change,
   ),
 );
 Widget kitSpecimenSideNav() => kitState(

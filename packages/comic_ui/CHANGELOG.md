@@ -11,8 +11,8 @@
   with the keys on it the whole chart pops, as Comic's focus does. Both take `interaction` (`dragOnly` leaves a tap to a
   card) and `onShowTable`.
 - New `ComicRulerPicker`, `ComicDialPicker` and `ComicDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
-  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides an inked scale under the slider's
-  pointer, the value lettered over it as the stat's is; a fling settles on a step. The dial is the slider's rail bent
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides an inked strip of ticks under the slider's
+  pointer, their numbers lettered under it as a printed ruler's are and the value over it as the stat's is; a fling settles on a step. The dial is the slider's rail bent
   round to its round knob, which pops off a print of itself under the keyboard. Both are sliders to a screen reader and
   step with the arrows, Page Up and Page Down, Home and End; inside a field in error they take the danger tone. The
   date-time picker types a day and a time in the text field's slot (the time moves under the day where both do not
