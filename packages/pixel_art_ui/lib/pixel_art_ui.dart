@@ -24,6 +24,8 @@ export 'src/parts/choices.dart';
 export 'src/parts/common.dart' show PixelGapX, PixelGapY;
 export 'src/parts/containers.dart';
 export 'src/parts/dates.dart';
+export 'src/parts/editing.dart'
+    show PixelTextContextMenu, PixelTextMagnifier, PixelTextSelectionControls;
 export 'src/parts/dialog.dart'
     show
         PixelDialog,
