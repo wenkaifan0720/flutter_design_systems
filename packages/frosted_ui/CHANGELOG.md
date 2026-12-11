@@ -1,15 +1,18 @@
 ## 5.2.0
 
 - Bars are glass tubes: a track tube the plot's height with its ring and the fill a capsule in it with a sheen; the
-  picked bar carries a ring instead of dimming the rest.
+  picked bar's frost clears instead of dimming the rest.
 - The line, area and bar charts and `FrostedPieChart` now pick: a pointer, a finger or the arrow keys pick a point, a
-  tube or a slice, and a frosted slab beside it reads its figures. The keyboard's place wears Frosted's two-tone focus
-  ring round the picked tube, end dot or slice; a donut's hole reads the picked share. A screen reader steps through
+  tube or a slice, and a frosted slab beside it reads its figures. The keyboard's place clears as Frosted's focus does:
+  the tube's frost thins and its rim catches the light, a slice stands wider with a hairline of light inside its edge,
+  nothing drawn round them; a donut's hole reads the picked share. A screen reader steps through
   the points.
 - New `showTableToggle` and `labelHeader` on `FrostedLineChart`, `FrostedAreaChart`, `FrostedBarChart` and
   `FrostedPieChart`: a "Show data table" `FrostedDisclosure` under the chart opens its values as a table drawn in the
   look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
   same table whether or not the toggle is on.
+- The charts mirror on a right-to-left page: the first point stands at the right, the scale on the left, the arrow
+  keys step in reading order, the readout sits after the pick and a pie runs counter-clockwise from twelve.
 
 ## 5.1.0
 

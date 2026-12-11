@@ -493,92 +493,91 @@ class _XYChart extends StatelessWidget {
         ),
     ];
     // ui_core's chart picks the point under a pointer or a finger, steps it
-    // with the keys and reads the chart and each point to a screen reader.
-    // Its plot is the painter's, which runs left to right in either
-    // direction: the picks do too.
-    Widget plot(VoidCallback showTable) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: SizedBox(
-        height: height,
-        child: RawChart(
-          series: data,
-          semanticLabel: label,
-          semanticSummary: series.isEmpty
-              ? words.noData
-              : _describe(words, series, fmt),
-          xAxis: kind == _Kind.bar ? RawChartXAxis.band : RawChartXAxis.linear,
-          categories: kind == _Kind.bar ? names : null,
-          formatX: name,
-          formatY: fmt,
-          onShowTable: showTable,
-          padding: EdgeInsets.fromLTRB(
-            0,
-            _XYPainter._top,
-            _XYPainter._gutter + _XYPainter._endRoom,
-            labels.isEmpty ? 0 : _XYPainter._foot,
-          ),
-          builder: (context, d) {
-            // Before their first arrow the keys stand on the first point.
-            final keys = d.states.contains(WidgetState.focused);
-            final at = d.active?.index ?? (keys && n > 0 ? 0 : null);
-            final inner =
-                d.size.width - _XYPainter._gutter - _XYPainter._endRoom;
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                CustomPaint(
-                  size: d.size,
-                  painter: _XYPainter(
-                    kind: kind,
-                    series: series,
-                    labels: labels,
-                    inks: inks,
-                    hues: hues,
-                    current: at ?? current,
-                    curved: curved,
-                    format: fmt,
-                    chart: t.charts,
-                    note: t.textTheme.bodySmall,
-                    now: t.colorScheme.textPrimary,
-                    well: t.glass.track,
-                    wellRing: t.sheens.tubeRing,
-                    sheen: t.sheens.tubeSheen,
-                    focus: keys
-                        ? (t.colorScheme.ringInner, t.colorScheme.ringOuter)
-                        : null,
-                  ),
+    // with the keys in reading order and reads the chart and each point to a
+    // screen reader. Its plot is the painter's, mirrored on a right-to-left
+    // page: the first point at the start, the values at the end.
+    final direction = Directionality.of(context);
+    Widget plot(VoidCallback showTable) => SizedBox(
+      height: height,
+      child: RawChart(
+        series: data,
+        semanticLabel: label,
+        semanticSummary: series.isEmpty
+            ? words.noData
+            : _describe(words, series, fmt),
+        xAxis: kind == _Kind.bar ? RawChartXAxis.band : RawChartXAxis.linear,
+        categories: kind == _Kind.bar ? names : null,
+        formatX: name,
+        formatY: fmt,
+        onShowTable: showTable,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          0,
+          _XYPainter._top,
+          _XYPainter._gutter + _XYPainter._endRoom,
+          labels.isEmpty ? 0 : _XYPainter._foot,
+        ),
+        builder: (context, d) {
+          // Before their first arrow the keys stand on the first point.
+          final keys = d.states.contains(WidgetState.focused);
+          final at = d.active?.index ?? (keys && n > 0 ? 0 : null);
+          final inner = d.size.width - _XYPainter._gutter - _XYPainter._endRoom;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              CustomPaint(
+                size: d.size,
+                painter: _XYPainter(
+                  kind: kind,
+                  series: series,
+                  labels: labels,
+                  inks: inks,
+                  hues: hues,
+                  current: at ?? current,
+                  curved: curved,
+                  format: fmt,
+                  chart: t.charts,
+                  note: t.textTheme.bodySmall,
+                  now: t.colorScheme.textPrimary,
+                  well: t.glass.track,
+                  wellRing: t.sheens.tubeRing,
+                  sheen: t.sheens.tubeSheen,
+                  rim: const Color(0xFFFFFFFF),
+                  direction: direction,
+                  keys: keys,
                 ),
-                if (at != null)
-                  Positioned.fill(
-                    child: CustomSingleChildLayout(
-                      delegate: _Beside(
-                        kind == _Kind.bar
-                            ? frostedSlot(at, n, inner)
-                            : n <= 1
-                            ? inner / 2
-                            : at / (n - 1) * inner,
-                        kind == _Kind.bar ? inner / n * .35 + 6 : 12,
-                      ),
-                      child: _Readout(
-                        title: name(at.toDouble()),
-                        rows: [
-                          for (final (i, s) in series.indexed)
-                            if (at < s.values.length && s.values[at] != null)
-                              (
-                                inks[i] ??
-                                    (lone && kind != _Kind.bar
-                                        ? t.charts.endDot
-                                        : seriesInk(hues[i])),
-                                '${s.label} ${fmt(s.values[at]!)}',
-                              ),
-                        ],
-                      ),
+              ),
+              if (at != null)
+                Positioned.fill(
+                  child: CustomSingleChildLayout(
+                    delegate: _Beside(
+                      _XYPainter.plotIn(
+                            d.size,
+                            direction,
+                            labels.isEmpty,
+                          ).left +
+                          _XYPainter.along(kind, at, n, inner, direction),
+                      kind == _Kind.bar ? inner / n * .35 + 6 : 12,
+                      direction,
+                    ),
+                    child: _Readout(
+                      title: name(at.toDouble()),
+                      rows: [
+                        for (final (i, s) in series.indexed)
+                          if (at < s.values.length && s.values[at] != null)
+                            (
+                              inks[i] ??
+                                  (lone && kind != _Kind.bar
+                                      ? t.charts.endDot
+                                      : seriesInk(hues[i])),
+                              '${s.label} ${fmt(s.values[at]!)}',
+                            ),
+                      ],
                     ),
                   ),
-              ],
-            );
-          },
-        ),
+                ),
+            ],
+          );
+        },
       ),
     );
     return _WithTable(
@@ -673,15 +672,23 @@ class _XYPainter extends CustomPainter {
     required this.well,
     required this.wellRing,
     required this.sheen,
-    this.focus,
+    required this.rim,
+    this.direction = TextDirection.ltr,
+    this.keys = false,
   });
 
-  /// The keys' focus ring round the mark they are on, its inner white and
-  /// its outer colour, as round a highlighted act; null while it doesn't
-  /// show.
-  final (Color, Color)? focus;
+  /// Which way the chart reads: on a right-to-left page the first point
+  /// stands at the right and the values at the left.
+  final TextDirection direction;
 
-  /// A bar's glass tube: its frosted well, the ring round it, and the sheen
+  /// Whether the keys hold [current]: its glass clears in full and its rim
+  /// lights, where a pointer's pick clears it a little.
+  final bool keys;
+
+  /// The light a cleared tube's rim catches.
+  final Color rim;
+
+  /// A bar's glass tube: its frosted well, the well's own rim, and the sheen
   /// down the middle of its fill.
   final Color well;
   final Color wellRing;
@@ -709,9 +716,38 @@ class _XYPainter extends CustomPainter {
 
   TextPainter _text(String s, TextStyle style) => TextPainter(
     text: TextSpan(text: s, style: style),
-    textDirection: TextDirection.ltr,
+    textDirection: direction,
     maxLines: 1,
   )..layout();
+
+  /// The plot's rectangle in a box of [size]: the values' gutter at the end.
+  static Rect plotIn(Size size, TextDirection direction, bool bare) {
+    final width = math.max(0.0, size.width - _gutter - _endRoom);
+    final start = direction == TextDirection.rtl ? size.width - width : 0.0;
+    return Rect.fromLTRB(
+      start,
+      _top,
+      start + width,
+      size.height - (bare ? 0 : _foot),
+    );
+  }
+
+  /// How far from the plot's left the [i]th of [n] points stands, in a plot
+  /// [width] wide.
+  static double along(
+    _Kind kind,
+    int i,
+    int n,
+    double width,
+    TextDirection direction,
+  ) {
+    final f = kind == _Kind.bar
+        ? frostedSlot(i, n, width)
+        : n <= 1
+        ? width / 2
+        : i / (n - 1) * width;
+    return direction == TextDirection.rtl ? width - f : f;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -720,12 +756,8 @@ class _XYPainter extends CustomPainter {
       (m, s) => math.max(m, s.values.length),
     );
     final values = [for (final s in series) ...s.values.whereType<double>()];
-    final plot = Rect.fromLTRB(
-      0,
-      _top,
-      math.max(0, size.width - _gutter - _endRoom),
-      size.height - (labels.isEmpty ? 0 : _foot),
-    );
+    final rtl = direction == TextDirection.rtl;
+    final plot = plotIn(size, direction, labels.isEmpty);
     final negative = values.any((v) => v < 0);
     final range = frostedValueRange(
       values,
@@ -734,22 +766,30 @@ class _XYPainter extends CustomPainter {
     final lo = range.lo;
     final hi = range.hi == lo ? lo + 1 : range.hi;
     double y(double v) => plot.bottom - (v - lo) / (hi - lo) * plot.height;
-    double x(int i) {
-      if (kind == _Kind.bar) return plot.left + frostedSlot(i, n, plot.width);
-      if (n <= 1) return plot.center.dx;
-      return plot.left + i / (n - 1) * plot.width;
-    }
+    double x(int i) => plot.left + along(kind, i, n, plot.width, direction);
 
     // Grid, its values at the end, the floor.
     final gridYs = [for (final g in range.grid) y(g)];
+    canvas
+      ..save()
+      ..translate(plot.left, 0);
     frostedPaintGrid(canvas, gridYs, plot.width, chart.grid);
     if (kind != _Kind.line) {
       frostedPaintGrid(canvas, [y(math.max(lo, 0))], plot.width, chart.grid);
     }
+    canvas.restore();
     for (final g in range.grid) {
       final tp = _text(format(g), note);
       tp
-        ..paint(canvas, Offset(plot.right + _endRoom + 6, y(g) - tp.height / 2))
+        ..paint(
+          canvas,
+          Offset(
+            rtl
+                ? plot.left - _endRoom - 6 - tp.width
+                : plot.right + _endRoom + 6,
+            y(g) - tp.height / 2,
+          ),
+        )
         ..dispose();
     }
 
@@ -788,9 +828,11 @@ class _XYPainter extends CustomPainter {
       final rule = Path()
         ..moveTo(x(at), plot.top)
         ..lineTo(x(at), plot.bottom);
+      // Under the keys the rule runs whole, in the words' colour; a pointer's
+      // is dashed.
       canvas.drawPath(
-        frostedDashes(rule, const [3, 4]),
-        frostedRulePaint(chart.pace, 1.5),
+        keys ? rule : frostedDashes(rule, const [3, 4]),
+        frostedRulePaint(keys ? now : chart.pace, 1.5),
       );
     }
 
@@ -808,8 +850,8 @@ class _XYPainter extends CustomPainter {
       final stroke = ink == null
           ? frostedLinePaint(
               frostedSpectrum(
-                Offset(plot.left, 0),
-                Offset(plot.right, 0),
+                Offset(rtl ? plot.right : plot.left, 0),
+                Offset(rtl ? plot.left : plot.right, 0),
                 chart.line,
               ),
             )
@@ -864,40 +906,8 @@ class _XYPainter extends CustomPainter {
           color: ink,
           halo: series.length == 1,
         );
-        if (si == 0 && mark != null) {
-          _ring(
-            canvas,
-            RRect.fromRectXY(
-              Rect.fromCircle(center: Offset(x(index), y(v)), radius: 7),
-              7,
-              7,
-            ),
-          );
-        }
       }
     }
-  }
-
-  // The keys' focus ring round [outline]: its inner white, then its outer
-  // colour, as a highlighted act wears it.
-  void _ring(Canvas canvas, RRect outline) {
-    final ring = focus;
-    if (ring == null) return;
-    canvas
-      ..drawRRect(
-        outline.inflate(1),
-        Paint()
-          ..color = ring.$1
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      )
-      ..drawRRect(
-        outline.inflate(2.75),
-        Paint()
-          ..color = ring.$2
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5,
-      );
   }
 
   void _bars(
@@ -919,7 +929,10 @@ class _XYPainter extends CustomPainter {
       final picked = current == i;
       for (final (si, s) in series.indexed) {
         if (i >= s.values.length) continue;
-        final left = x(i) - group / 2 + si * (bar + gap);
+        // The series stand in reading order across the group.
+        final left = direction == TextDirection.rtl
+            ? x(i) + group / 2 - si * (bar + gap) - bar
+            : x(i) - group / 2 + si * (bar + gap);
         // A glass tube: its frosted well the plot's height, round at both
         // ends, ringed; the value a luminous fill risen in it.
         final tube = RRect.fromLTRBR(
@@ -929,16 +942,26 @@ class _XYPainter extends CustomPainter {
           plot.bottom,
           end,
         );
+        // The picked tube's frost clears: in full under the keys, a little
+        // under a pointer. Its milk thins and its own rim catches the light,
+        // no wider; nothing is drawn round it.
+        final clear = !picked
+            ? 0.0
+            : keys
+            ? 1.0
+            : .45;
         canvas
-          ..drawRRect(tube, Paint()..color = well)
+          ..drawRRect(
+            tube,
+            Paint()..color = well.withValues(alpha: well.a * (1 - .7 * clear)),
+          )
           ..drawRRect(
             tube.deflate(.5),
             Paint()
-              ..color = wellRing
+              ..color = Color.lerp(wellRing, rim, clear)!
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1,
           );
-        if (picked) _ring(canvas, tube);
         final v = s.values[i];
         if (v == null) continue;
         // Nought a 2 px stub at the foot, told from a value missing.
@@ -958,6 +981,13 @@ class _XYPainter extends CustomPainter {
               ? frostedBarPaint(hues[si], top, foot)
               : (Paint()..color = ink),
         );
+        if (clear > 0) {
+          // Clear glass lets more of the fill's light through.
+          canvas.drawRRect(
+            rect,
+            Paint()..color = rim.withValues(alpha: rim.a * .22 * clear),
+          );
+        }
         // The sheen down the fill's middle, even both sides.
         canvas.drawRRect(
           rect,
@@ -969,23 +999,15 @@ class _XYPainter extends CustomPainter {
               const [0, .5, 1],
             ),
         );
-        // The reading picked glows: the end dot's ring round its fill.
-        if (picked) {
-          canvas.drawRRect(
-            rect.inflate(1.5),
-            Paint()
-              ..color = chart.endRing
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2.5,
-          );
-        }
       }
     }
   }
 
   @override
   bool shouldRepaint(_XYPainter old) =>
-      old.focus != focus ||
+      old.keys != keys ||
+      old.direction != direction ||
+      old.rim != rim ||
       old.kind != kind ||
       !listEquals(old.series, series) ||
       !listEquals(old.labels, labels) ||
@@ -1113,93 +1135,93 @@ class FrostedPieChart extends StatelessWidget {
       for (final s in slices) RawPieSlice(label: s.label, value: s.value),
     ];
     // ui_core's pie picks the slice under a pointer or a finger, steps it
-    // with the keys and reads each to a screen reader. Its ring is the
-    // painter's, which runs clockwise in either direction: the picks do too.
-    Widget ring(VoidCallback showTable) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: SizedBox.square(
-        dimension: size,
-        child: RawPieChart(
-          slices: raw,
-          semanticLabel: label,
-          semanticSummary: summary,
-          holeRadius: donut ? 1 - _PiePainter.band : 0,
-          onShowTable: showTable,
-          builder: (context, d) {
-            // Before their first arrow the keys stand on the first slice.
-            final keys = d.states.contains(WidgetState.focused);
-            final at = d.active ?? (keys && slices.isNotEmpty ? 0 : null);
-            final picked = at == null ? null : slices[at];
-            return Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                CustomPaint(
-                  size: Size.square(size),
-                  painter: _PiePainter(
-                    values: [for (final s in slices) s.value],
-                    inks: inks,
-                    donut: donut,
-                    empty: t.charts.grid,
-                    at: at,
-                    focus: keys
-                        ? (t.colorScheme.ringInner, t.colorScheme.ringOuter)
-                        : null,
-                  ),
+    // with the keys and reads each to a screen reader. Its ring runs from
+    // twelve clockwise, counter-clockwise on a right-to-left page; the
+    // painter follows its angles.
+    Widget ring(VoidCallback showTable) => SizedBox.square(
+      dimension: size,
+      child: RawPieChart(
+        slices: raw,
+        semanticLabel: label,
+        semanticSummary: summary,
+        holeRadius: donut ? 1 - _PiePainter.band : 0,
+        onShowTable: showTable,
+        builder: (context, d) {
+          // Before their first arrow the keys stand on the first slice.
+          final keys = d.states.contains(WidgetState.focused);
+          final at = d.active ?? (keys && slices.isNotEmpty ? 0 : null);
+          final picked = at == null ? null : slices[at];
+          return Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              CustomPaint(
+                size: Size.square(size),
+                painter: _PiePainter(
+                  values: [for (final s in slices) s.value],
+                  inks: inks,
+                  donut: donut,
+                  empty: t.charts.grid,
+                  at: at,
+                  keys: keys,
+                  rim: const Color(0xFFFFFFFF),
+                  angles: [
+                    for (final s in d.slices) (s.startAngle, s.sweepAngle),
+                  ],
                 ),
-                if (donut && picked != null)
-                  // The pick reads in the hole: its share over its name.
-                  ExcludeSemantics(
-                    child: SizedBox(
-                      width: size * (1 - _PiePainter.band) * .8,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '${pct(picked.value)}%',
-                            style: t.textTheme.titleLarge.tabular,
+              ),
+              if (donut && picked != null)
+                // The pick reads in the hole: its share over its name.
+                ExcludeSemantics(
+                  child: SizedBox(
+                    width: size * (1 - _PiePainter.band) * .8,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${pct(picked.value)}%',
+                          style: t.textTheme.titleLarge.tabular,
+                        ),
+                        Text(
+                          picked.label,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.textTheme.labelMedium.c(
+                            t.colorScheme.textSecondary,
                           ),
-                          Text(
-                            picked.label,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.textTheme.labelMedium.c(
-                              t.colorScheme.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  )
-                else if (picked != null && at! < d.slices.length)
-                  Positioned.fill(
-                    child: CustomSingleChildLayout(
-                      delegate: _CentredAt(
-                        d.centre +
-                            Offset(
-                                  math.cos(d.slices[at].midAngle),
-                                  math.sin(d.slices[at].midAngle),
-                                ) *
-                                d.radius *
-                                .55,
-                      ),
-                      child: _Readout(
-                        title: picked.label,
-                        rows: [(inks[at], '${pct(picked.value)}%')],
-                      ),
-                    ),
-                  )
-                else if (center case final center? when donut)
-                  DefaultTextStyle.merge(
-                    style: t.textTheme.titleLarge.tabular,
-                    textAlign: TextAlign.center,
-                    child: center,
                   ),
-              ],
-            );
-          },
-        ),
+                )
+              else if (picked != null && at! < d.slices.length)
+                Positioned.fill(
+                  child: CustomSingleChildLayout(
+                    delegate: _CentredAt(
+                      d.centre +
+                          Offset(
+                                math.cos(d.slices[at].midAngle),
+                                math.sin(d.slices[at].midAngle),
+                              ) *
+                              d.radius *
+                              .55,
+                    ),
+                    child: _Readout(
+                      title: picked.label,
+                      rows: [(inks[at], '${pct(picked.value)}%')],
+                    ),
+                  ),
+                )
+              else if (center case final center? when donut)
+                DefaultTextStyle.merge(
+                  style: t.textTheme.titleLarge.tabular,
+                  textAlign: TextAlign.center,
+                  child: center,
+                ),
+            ],
+          );
+        },
       ),
     );
     return _WithTable(
@@ -1270,8 +1292,10 @@ class _PiePainter extends CustomPainter {
     required this.inks,
     required this.donut,
     required this.empty,
+    required this.rim,
+    this.angles,
     this.at,
-    this.focus,
+    this.keys = false,
   });
 
   /// A donut's ring, as a share of the radius.
@@ -1282,12 +1306,20 @@ class _PiePainter extends CustomPainter {
   final bool donut;
   final Color empty;
 
-  /// The slice picked, or the keys' place: it stands wider, lit.
+  /// Each slice's start and sweep as the chart under it lays them out
+  /// (counter-clockwise on a right-to-left page); null: clockwise from
+  /// twelve.
+  final List<(double, double)>? angles;
+
+  /// The slice picked, or the keys' place: it stands wider.
   final int? at;
 
-  /// The keys' focus ring round [at]'s slice, its inner white and its outer
-  /// colour; null while it doesn't show.
-  final (Color, Color)? focus;
+  /// Whether the keys hold [at]: its glass clears and its rim catches
+  /// [rim]'s light, a hairline inside its edge; nothing is drawn round it.
+  final bool keys;
+
+  /// The light a cleared slice's rim catches.
+  final Color rim;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1313,11 +1345,13 @@ class _PiePainter extends CustomPainter {
     final starts = <double>[];
     (double, double)? picked;
     for (final (i, v) in values.indexed) {
-      final sweep = v / total * 2 * math.pi;
-      if (sweep <= 0) continue;
+      final given = angles != null && i < angles!.length ? angles![i] : null;
+      if (given != null) start = given.$1;
+      final sweep = given?.$2 ?? v / total * 2 * math.pi;
+      if (sweep == 0) continue;
       starts.add(start);
       if (i == at) {
-        // The pick stands 4 wider at its rim, its light full.
+        // The pick stands 4 wider at its rim.
         picked = (start, sweep);
         canvas.drawArc(
           Rect.fromCircle(center: c, radius: mid + 2),
@@ -1345,54 +1379,50 @@ class _PiePainter extends CustomPainter {
         canvas.drawLine(c + dir * inner, c + dir * (r + 5), cut);
       }
     }
-    canvas.restore();
-    final ring = focus;
-    if (ring != null && picked != null) {
-      // The keys' focus ring round the slice: its inner white, then its
-      // outer colour, as a highlighted act wears it.
-      final (start, sweep) = picked;
-      Path wedge(double grow) {
-        final outer = Rect.fromCircle(center: c, radius: r + 4 + grow);
-        final inner = math.max(0.0, r - thick - grow);
-        final path = Path()..arcTo(outer, start, sweep, true);
-        if (inner > 0) {
-          path.arcTo(
-            Rect.fromCircle(center: c, radius: inner),
-            start + sweep,
-            -sweep,
-            false,
-          );
-        } else {
-          path.lineTo(c.dx, c.dy);
-        }
-        return path..close();
-      }
-
-      canvas
-        ..drawPath(
-          wedge(2),
-          Paint()
-            ..color = ring.$1
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        )
-        ..drawPath(
-          wedge(3.75),
-          Paint()
-            ..color = ring.$2
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5,
+    if (keys && picked != null) {
+      // The keys' slice clears: more of its light comes through, and its own
+      // rim catches the light, a hairline just inside its edge.
+      final (from, sweep) = picked;
+      final outer = r + 4;
+      final inner = math.max(0.0, r - thick);
+      final shape = Path()
+        ..arcTo(Rect.fromCircle(center: c, radius: outer), from, sweep, true);
+      if (inner > 0) {
+        shape.arcTo(
+          Rect.fromCircle(center: c, radius: inner),
+          from + sweep,
+          -sweep,
+          false,
         );
+      } else {
+        shape.lineTo(c.dx, c.dy);
+      }
+      shape.close();
+      canvas
+        ..save()
+        ..clipPath(shape)
+        ..drawPath(shape, Paint()..color = rim.withValues(alpha: rim.a * .2))
+        ..drawPath(
+          shape,
+          Paint()
+            ..color = rim.withValues(alpha: rim.a * .9)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3,
+        )
+        ..restore();
     }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(_PiePainter old) =>
       !listEquals(old.values, values) ||
       !listEquals(old.inks, inks) ||
+      !listEquals(old.angles, angles) ||
       old.donut != donut ||
       old.at != at ||
-      old.focus != focus ||
+      old.keys != keys ||
+      old.rim != rim ||
       old.empty != empty;
 }
 
@@ -1645,12 +1675,13 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// Lays a reading at the top beside x [at]: [gap] past it, or before it
-/// where there is no room after.
+/// Lays a reading at the top beside x [at]: [gap] after it in the reading
+/// [direction], or before it where there is no room after.
 class _Beside extends SingleChildLayoutDelegate {
-  const _Beside(this.at, this.gap);
+  const _Beside(this.at, this.gap, this.direction);
 
   final double at, gap;
+  final TextDirection direction;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -1658,10 +1689,11 @@ class _Beside extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size child) {
-    final after = at + gap;
-    final x = after + child.width <= size.width
-        ? after
-        : at - gap - child.width;
+    final rtl = direction == TextDirection.rtl;
+    final after = rtl ? at - gap - child.width : at + gap;
+    final before = rtl ? at + gap : at - gap - child.width;
+    final fits = after >= 0 && after + child.width <= size.width;
+    final x = fits ? after : before;
     return Offset(
       x.clamp(0.0, math.max(0.0, size.width - child.width)).toDouble(),
       0,
@@ -1669,7 +1701,8 @@ class _Beside extends SingleChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_Beside old) => old.at != at || old.gap != gap;
+  bool shouldRelayout(_Beside old) =>
+      old.at != at || old.gap != gap || old.direction != direction;
 }
 
 /// Lays a reading centred on [at], kept inside the box.
