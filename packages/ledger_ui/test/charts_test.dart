@@ -739,7 +739,11 @@ void main() {
         ],
       ),
       (wide) {
-        expect(_spoken(t), ['Bills summed as they fall due']);
+        // On ui_core's chart now: it says its points as the other plots do.
+        expect(_spoken(t), [
+          'Bills summed as they fall due',
+          '1 series, 6 points, Nov 1 to Nov 27, lowest 1,150, highest 2,541.40',
+        ]);
         expect(
           _plotSize(t),
           _about(_plot(wide, phone: 220, desk: const Size(712, 320))),
