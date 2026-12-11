@@ -9,6 +9,11 @@
   each point as the line chart's node, a shape per series, over dashed rules with solid axes and bracketed corners. The
   picked cell or node lights in the focus colour, bracketed, and a block of it reads the value; the deck's brackets mark
   the keys' place. Both take `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `CyberdeckTour` and `CyberdeckTourStep` on ui_core's `RawTour`: a step at a time, each part cut out of the dim
+  in a spotlight with a panel's cut corners, edged as a panel is, and the popover's cut panel beside it (flipping when
+  its side lacks room, mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next
+  or Done as a text button, a button and the primary button. Next takes the first focus, Tab stays in the panel,
+  Escape skips and the focus returns; each step is announced with its place.
 - New `CyberdeckRulerPicker`, `CyberdeckDialPicker` and `CyberdeckDateTimePicker` on ui_core 3.5.0's
   `RawRulerPicker`, `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides a scale of vernier
   ticks and mono figures in a cut well under a needle of the fill ink capped with the slider's diamond; a fling settles
