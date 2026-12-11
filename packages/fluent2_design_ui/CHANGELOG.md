@@ -10,6 +10,16 @@
 - New `Fluent2Icons.textBold`, `textItalic`, `textUnderline` and `textClearFormatting`, each with its filled form.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- `Fluent2Stat` stands on ui_core 3.5.0's `RawStat` where its label and value are `Text`s: a screen reader hears one
+  node, the label as its name and the figure, the change (up or down, in words) and the caption as its value; it read
+  one label of all of them. With `onPressed` the card is a button that says the same. Its figure shrinks to fit with
+  its baseline, so tiles in a baseline row line up. A label or value of another widget reads as before.
+- New `Fluent2MessageBubble`: a message as Fluent's chat sets it, theirs on the first layer, yours on the brand's
+  second background, 4 round, `shadow2` in light; the sender over a run, the time and status (glyph and words) under
+  it; a message that failed is edged in the danger stroke, says so and offers Try again. One sentence to a screen
+  reader. On ui_core's `RawChatMessage`.
+- New `Fluent2ContextMenu`: `RawMenuEntry` rows on Fluent's menu surface, opened at the pointer on a long press, a
+  right click, Shift+F10 or the Menu key.
 
 ## 5.1.0
 

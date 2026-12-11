@@ -399,6 +399,15 @@ final behaviourParts = <String, LawPart>{
       child: const Text('Publish'),
     ),
   ),
+  // Its press is the Try again button under a message that was not sent.
+  'Fluent2MessageBubble': LawPart(
+    (hit) => Fluent2MessageBubble(
+      side: RawChatSide.outgoing,
+      text: 'Draft',
+      status: RawChatStatus.failed,
+      onRetry: hit,
+    ),
+  ),
   'Fluent2Stat': LawPart(
     (hit) => Fluent2Stat(
       label: const Text('Files'),
