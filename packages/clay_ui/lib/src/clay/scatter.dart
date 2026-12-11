@@ -336,16 +336,31 @@ class _ScatterPainter extends CustomPainter {
           ..color = lit
           ..strokeWidth = 1,
       );
-    for (final tick in d.yTicks) {
+    // The y ticks' words: every one, or every other, every third..., so no
+    // two touch (at large text).
+    final yWords = [
+      for (final tick in d.yTicks)
+        _label(tick.label, labels, d.textDirection, scaler),
+    ];
+    final pitch = d.yTicks.length < 2
+        ? 0.0
+        : (d.yTicks[1].position - d.yTicks[0].position).abs();
+    final tallest = yWords.fold(0.0, (h, w) => math.max(h, w.height));
+    final every = pitch <= 0
+        ? 1
+        : math.max(1, ((tallest + ClaySpacing.tight) / pitch).ceil());
+    for (final (i, tick) in d.yTicks.indexed) {
       final y = tick.position.roundToDouble() + 0.5;
       groove(Offset(plot.left, y), Offset(plot.right, y), const Offset(0, 1));
-      final words = _label(tick.label, labels, d.textDirection, scaler);
+      if (i % every != 0) continue;
+      final words = yWords[i];
       final x = rtl
           ? plot.right + ClaySpacing.small
           : plot.left - ClaySpacing.small - words.width;
-      words
-        ..paint(canvas, Offset(x, y - words.height / 2))
-        ..dispose();
+      words.paint(canvas, Offset(x, y - words.height / 2));
+    }
+    for (final words in yWords) {
+      words.dispose();
     }
     var lastEdge = double.negativeInfinity;
     for (final tick in rtl ? d.xTicks.reversed : d.xTicks) {
