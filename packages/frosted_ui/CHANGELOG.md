@@ -6,6 +6,7 @@
   The multi-select's highlighted tag clears like any pane instead of taking an outline in the accent.
 - The chosen segment, tab, toggle, navigation and sidebar item are the bar's own glass lit under the choice, level with
   it: no rim, no light along its top, no shadow, where they were a second raised plate on the bar.
+  `FrostedChosenPlate.painted` is deprecated: the plate is always paint over the bar's glass.
 - The ink act on a pane (a card, a dialog, a sheet, a bar) casts no shadow of its own; on the page it keeps it.
 - The ink act shows the keys by the light along its top, and by night by a glow of the lit glass on what is behind it;
   a pointer leaves it be. A select's and a drop zone's well clears under the keys as a field's does, by night too.

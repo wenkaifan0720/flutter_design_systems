@@ -18,8 +18,19 @@ class FrostedChosenPlate extends StatelessWidget {
     this.shape,
     this.padding = EdgeInsets.zero,
     this.child,
+    @Deprecated(
+      'The plate is always paint over the bar glass. This has no effect.',
+    )
+    this.painted = false,
     super.key,
   });
+
+  /// Whether the plate was paint rather than glass. It is always paint over
+  /// the bar's glass now, so this has no effect.
+  @Deprecated(
+    'The plate is always paint over the bar glass. This has no effect.',
+  )
+  final bool painted;
 
   /// The plate's corners.
   final BorderRadius radius;

@@ -505,12 +505,7 @@ void main() {
                 }
               }
               if (brightness == Brightness.light &&
-                  {
-                    'text field',
-                    'chip',
-                    'tab',
-                    'switch',
-                  }.contains(part.name)) {
+                  {'text field', 'chip', 'tab', 'switch'}.contains(part.name)) {
                 // The light rises from a pale part's foot: its crown keeps
                 // its body colour. Sample the glaze at the side of the
                 // lettering, under the reflected edge and above the light.
