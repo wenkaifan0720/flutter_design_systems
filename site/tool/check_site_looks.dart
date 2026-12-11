@@ -25,6 +25,7 @@ const designSystems = [
   'material_expressive',
   'minimal',
   'neumorphism',
+  'pixel_art',
   'retro_desktop',
   'sketch',
   'studio',

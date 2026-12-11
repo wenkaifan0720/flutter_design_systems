@@ -17,3 +17,12 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   highlight: ^0.7.0
   markdown: ^7.3.0
+
+# pixel_art_ui is not on pub.dev yet, and it builds on ui_core 3.5.0's dev
+# releases: until both are published, the site takes them from this
+# repository. Delete these overrides when they are released.
+dependency_overrides:
+  pixel_art_ui:
+    path: ../packages/pixel_art_ui
+  ui_core:
+    path: ../packages/ui_core

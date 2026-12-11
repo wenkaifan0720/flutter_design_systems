@@ -4,6 +4,7 @@ part of 'generate.dart';
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
+  if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   final theme = look['theme'] as String;
   final app = theme.replaceAll('ThemeData', 'App');
   final package = look['package'] as String;
@@ -171,6 +172,37 @@ void main() => runApp(
     theme: themeFor(Brightness.light),
     darkTheme: themeFor(Brightness.dark),
 ${dark ? '    brightness: Brightness.dark,\n' : ''}    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Pixel's styles are how much decoration shows (its effects); a palette
+// gives the theme its colours.
+String pixelArtSample(Json look, String style, String palette) {
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final named = palette != 'preset' && palette != first;
+  final effects = switch (style) {
+    'quiet' => ', effects: PixelEffects.quiet',
+    'plain' => ', effects: PixelEffects.plain',
+    _ => '',
+  };
+  final theme = named
+      ? "palettes.pixelPalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness$effects)"
+      : 'brightness == Brightness.dark\n    ? PixelThemeData.night(${effects.substring(effects.isEmpty ? 0 : 2)})\n    : PixelThemeData.day(${effects.substring(effects.isEmpty ? 0 : 2)})';
+  final imports = [
+    "import 'package:pixel_art_ui/pixel_art_ui.dart';",
+    if (named) "import 'palettes.dart' as palettes;",
+  ].join('\n');
+  return '''$imports
+
+PixelThemeData themeFor(Brightness brightness) =>
+    $theme;
+
+void main() => runApp(
+  PixelApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
   ),
 );''';
 }

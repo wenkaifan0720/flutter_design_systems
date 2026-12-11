@@ -38,6 +38,7 @@ dependencies:
   studio_ui: ^5.1.0
   terminal_ui: ^5.1.0
   carbon_ui: ^5.1.0
+  pixel_art_ui: ^0.1.0
   stint_material:
     path: ../study/material_ui
   stint_cupertino:
@@ -84,6 +85,8 @@ dependencies:
     path: ../study/terminal_ui
   stint_carbon:
     path: ../study/carbon_ui
+  stint_pixel_art:
+    path: ../study/pixel_art_ui
 
 dev_dependencies:
   flutter_test:
