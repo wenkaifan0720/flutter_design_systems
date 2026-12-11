@@ -34,8 +34,26 @@ void clayPaintFocusGlow(
   final short = rect.shortestSide;
   final face = shapeAt(rect, radius);
   canvas.save();
-  if (inside) {
-    // A small well (a box, a ring) takes a narrower glow, its floor kept.
+  if (inside && short < 32) {
+    // A small well (a box, a ring): its wall is too narrow to glow along
+    // without reading as a line, so its floor lights from the middle, the
+    // light fading before it reaches the wall.
+    canvas
+      ..clipPath(face)
+      ..drawRect(
+        rect,
+        Paint()
+          ..isAntiAlias = true
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: color.a * 0.8 * t),
+              color.withValues(alpha: color.a * 0.5 * t),
+              color.withValues(alpha: 0),
+            ],
+            stops: const [0, 0.55, 1],
+          ).createShader(rect),
+      );
+  } else if (inside) {
     final reach = math.min(6.0, short * 0.2);
     final glow = Paint()
       ..isAntiAlias = true
