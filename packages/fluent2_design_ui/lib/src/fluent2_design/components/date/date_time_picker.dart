@@ -392,23 +392,33 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
   final c = t.colors;
   final focused = segment.states.contains(WidgetState.focused);
   final enabled = !segment.states.contains(WidgetState.disabled);
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      color: focused
-          ? c.brandBackground2Pressed.withValues(alpha: 0.6)
-          : c.brandBackground2Pressed.withValues(alpha: 0),
-      borderRadius: BorderRadius.circular(t.radiusSmall),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: _segmentRoom),
-      child: Text(
-        segment.text,
-        style: _figures(t).c(
-          !enabled
-              ? c.neutralForegroundDisabled
-              : segment.isPlaceholder
-              ? c.neutralForeground4
-              : c.neutralForeground1,
+  // Each figure a pointer's least target (a finger's under a finger), its
+  // mark tight round its figures.
+  final least = Fluent2Layout.minTapTargetOf(context);
+  return ConstrainedBox(
+    constraints: BoxConstraints(minWidth: least.width, minHeight: least.height),
+    child: Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: focused
+              ? c.brandBackground2Pressed.withValues(alpha: 0.6)
+              : c.brandBackground2Pressed.withValues(alpha: 0),
+          borderRadius: BorderRadius.circular(t.radiusSmall),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _segmentRoom),
+          child: Text(
+            segment.text,
+            style: _figures(t).c(
+              !enabled
+                  ? c.neutralForegroundDisabled
+                  : segment.isPlaceholder
+                  ? c.neutralForeground4
+                  : c.neutralForeground1,
+            ),
+          ),
         ),
       ),
     ),

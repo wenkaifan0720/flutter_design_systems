@@ -405,6 +405,45 @@ final behaviourParts = <String, LawPart>{
     // With no onClose the dismiss pops the sheet's route, so it stays live.
     disables: false,
   ),
+  'Fluent2RulerPicker': LawPart(
+    (hit) => SizedBox(
+      width: 320,
+      child: Fluent2RulerPicker(
+        value: 68,
+        min: 30,
+        max: 200,
+        semanticLabel: 'Weight',
+        onChanged: lawOn(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'Fluent2DialPicker': LawPart(
+    (hit) => Fluent2DialPicker(
+      value: 21,
+      min: 10,
+      max: 30,
+      label: 'Living room',
+      onChanged: lawOn(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'Fluent2DateTimePicker': LawPart(
+    (hit) => SizedBox(
+      width: 360,
+      child: Fluent2DateTimePicker(
+        semanticLabel: 'Call starts',
+        value: DateTime(2026, 11, 12, 9),
+        firstDate: DateTime(2026, 11),
+        lastDate: DateTime(2026, 12, 31),
+        onChanged: lawOn(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+  ),
   'Fluent2Slider': LawPart(
     (hit) => Fluent2Slider(
       value: 40,
