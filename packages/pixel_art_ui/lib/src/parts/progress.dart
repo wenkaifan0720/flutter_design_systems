@@ -3,9 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid/canvas.dart';
+import '../grid/grid.dart';
 import '../grid/motion.dart';
 import '../grid/shape.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 
 /// A progress bar: a sunken track filling with the fill colour, its leading
@@ -24,6 +26,7 @@ class PixelProgressBar extends StatefulWidget {
     required this.value,
     this.semanticLabel,
     this.color,
+    this.style,
   });
 
   /// How far, 0 to 1; null when unknown.
@@ -34,6 +37,13 @@ class PixelProgressBar extends StatefulWidget {
 
   /// The fill; the theme's fill colour when null.
   final Color? color;
+
+  /// Overrides, over [PixelThemeData.progressStyle]: the filled run
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; [color] wins)
+  /// and the least size (`minimumSize`, 30 by 7 art pixels of its own).
+  ///
+  /// Reads only `backgroundColor`, `minimumSize` and `slots`.
+  final PixelStyle? style;
 
   @override
   State<PixelProgressBar> createState() => _PixelProgressBarState();
@@ -83,11 +93,14 @@ class _PixelProgressBarState extends State<PixelProgressBar>
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
+    final look = PixelStyleOf([widget.style, theme.progressStyle], const {});
+    final ramp = look.ramp(c.fill);
+    final plain = widget.color == null;
     return RawProgress(
       value: widget.value,
       semanticLabel: widget.semanticLabel,
       builder: (context, details) => PixelPaint(
-        minSize: (30, 7),
+        minSize: look.artMinimumSize(PixelGrid.of(context)) ?? (30, 7),
         repaint: _run,
         painter: (canvas) {
           canvas.well(
@@ -96,16 +109,16 @@ class _PixelProgressBarState extends State<PixelProgressBar>
             corner: PixelCorners.small,
           );
           final inner = canvas.width - 2;
-          final ink = widget.color ?? c.fill.face;
+          final ink = widget.color ?? ramp.face;
           final fraction = details.fraction;
           if (fraction != null) {
             final fill = (inner * fraction).round();
             final x0 = canvas.rtl ? 1 + inner - fill : 1;
             canvas.rect(x0, 1, fill, canvas.height - 2, ink);
-            if (theme.effects.bevels && fill > 0 && widget.color == null) {
+            if (theme.effects.bevels && fill > 0 && plain) {
               canvas
-                ..rect(x0, 1, fill, 1, c.fill.light)
-                ..rect(x0, canvas.height - 2, fill, 1, c.fill.shade);
+                ..rect(x0, 1, fill, 1, ramp.light)
+                ..rect(x0, canvas.height - 2, fill, 1, ramp.shade);
             }
             if (theme.effects.light && fill > 4 && fill < inner - 3) {
               canvas.dither(
@@ -141,10 +154,17 @@ class _PixelProgressBarState extends State<PixelProgressBar>
 /// {@category Feedback}
 class PixelSpinner extends StatefulWidget {
   /// A spinner.
-  const PixelSpinner({super.key, this.semanticLabel});
+  const PixelSpinner({super.key, this.semanticLabel, this.style});
 
   /// What a screen reader says; the localized "loading" when null.
   final String? semanticLabel;
+
+  /// Overrides, over [PixelThemeData.spinnerStyle]: the lit blocks and their
+  /// trail (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the
+  /// unlit ones (`foregroundColor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor` and `slots`.
+  final PixelStyle? style;
 
   @override
   State<PixelSpinner> createState() => _PixelSpinnerState();
@@ -186,7 +206,11 @@ class _PixelSpinnerState extends State<PixelSpinner>
 
   @override
   Widget build(BuildContext context) {
-    final c = PixelTheme.of(context).colors;
+    final theme = PixelTheme.of(context);
+    final c = theme.colors;
+    final look = PixelStyleOf([widget.style, theme.spinnerStyle], const {});
+    final ramp = look.ramp(c.fill);
+    final unlit = look.words(c.textFaint);
     return RawProgress(
       value: null,
       semanticLabel: widget.semanticLabel,
@@ -199,10 +223,10 @@ class _PixelSpinnerState extends State<PixelSpinner>
             final d = (frame - i) % 8;
             final (x, y) = _at[i];
             final ink = switch (d) {
-              0 => c.fill.face,
-              1 => c.fill.shade,
-              2 => c.fill.band,
-              _ => c.textFaint,
+              0 => ramp.face,
+              1 => ramp.shade,
+              2 => ramp.band,
+              _ => unlit,
             };
             canvas.rect(canvas.rtl ? 10 - x : x, y, 2, 2, ink);
           }

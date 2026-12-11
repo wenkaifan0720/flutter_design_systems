@@ -9,6 +9,7 @@ import '../grid/motion.dart';
 import '../grid/shape.dart';
 import '../theme/colors.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
@@ -21,12 +22,6 @@ final PixelBitmap _check = PixelBitmap(const [
   '.###...',
   '..#....',
 ]);
-
-MouseCursor _cursor() => WidgetStateMouseCursor.resolveWith(
-  (states) => states.contains(WidgetState.disabled)
-      ? SystemMouseCursors.basic
-      : SystemMouseCursors.click,
-);
 
 void _bevel(
   PixelCanvas canvas,
@@ -63,6 +58,7 @@ class PixelCheckbox extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.statesController,
+    this.style,
   }) : assert(tristate || value != null);
 
   /// Whether it is checked; null for mixed when [tristate].
@@ -89,6 +85,15 @@ class PixelCheckbox extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.checkboxStyle], for each state: the
+  /// checked face (`backgroundColor`, or a whole `PixelStyleSlots.ramp`),
+  /// its outline (`sideColor`), the check (`foregroundColor`,
+  /// `iconColor`) and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
   bool? get _next => switch (value) {
     false => true,
     true => tristate ? null : false,
@@ -100,6 +105,7 @@ class PixelCheckbox extends StatelessWidget {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
+    final layers = [style, theme.checkboxStyle];
     return RawButton(
       role: RawButtonRole.checkbox,
       onPressed: change == null ? null : () => change(_next),
@@ -110,13 +116,14 @@ class PixelCheckbox extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel,
       statesController: statesController,
-      mouseCursor: _cursor(),
+      mouseCursor: pixelPressCursor(layers),
       builder: (context, states, _) {
         final disabled = states.contains(WidgetState.disabled);
         final hovered = states.contains(WidgetState.hovered);
         final pressed = states.contains(WidgetState.pressed);
         final error = isError || states.contains(WidgetState.error);
         final on = value != false;
+        final look = PixelStyleOf(layers, states);
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           child: PixelPaint(
@@ -124,7 +131,8 @@ class PixelCheckbox extends StatelessWidget {
             painter: (canvas) {
               if (on && !disabled) {
                 final s = PixelShape.box(10, 10, PixelCorners.small);
-                final r = error ? c.danger : c.fill;
+                final r = look.ramp(error ? c.danger : c.fill);
+                final mark = look.glyph(r.onFace);
                 canvas.shape(
                   s,
                   pressed
@@ -136,9 +144,9 @@ class PixelCheckbox extends StatelessWidget {
                 _bevel(canvas, s, r, theme.effects, sunk: pressed);
                 canvas.runs(s.outline(), r.edge);
                 if (value == null) {
-                  canvas.rect(2, 4, 6, 2, r.onFace);
+                  canvas.rect(2, 4, 6, 2, mark);
                 } else {
-                  canvas.bitmap(_check, 2, 2, r.onFace);
+                  canvas.bitmap(_check, 2, 2, mark);
                 }
                 return;
               }
@@ -192,6 +200,7 @@ class PixelRadio<T> extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.statesController,
+    this.style,
   });
 
   /// The value it stands for.
@@ -215,12 +224,20 @@ class PixelRadio<T> extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.radioStyle], for each state: the gem
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the cursor
+  /// (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
     final chosen = value == groupValue;
+    final layers = [style, theme.radioStyle];
     return RawButton(
       role: RawButtonRole.radio,
       onPressed: change == null ? null : () => change(value),
@@ -229,7 +246,7 @@ class PixelRadio<T> extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel,
       statesController: statesController,
-      mouseCursor: _cursor(),
+      mouseCursor: pixelPressCursor(layers),
       builder: (context, states, _) {
         final disabled = states.contains(WidgetState.disabled);
         final error = states.contains(WidgetState.error);
@@ -248,7 +265,10 @@ class PixelRadio<T> extends StatelessWidget {
                 fill: states.contains(WidgetState.pressed) ? c.well.band : null,
               );
               if (!chosen) return;
-              final r = error ? c.danger : c.fill;
+              final r = PixelStyleOf(
+                layers,
+                states,
+              ).ramp(error ? c.danger : c.fill);
               canvas.shape(
                 PixelShape.box(4, 4, PixelCorners.small),
                 disabled ? c.textFaint : r.face,
@@ -286,6 +306,7 @@ class PixelSwitch extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.statesController,
+    this.style,
   });
 
   /// Whether it is on.
@@ -306,10 +327,18 @@ class PixelSwitch extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.switchStyle], for each state: the
+  /// track when on (`backgroundColor`, or a whole `PixelStyleSlots.ramp`;
+  /// `sideColor` its outline) and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `sideColor`, `mouseCursor` and `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final change = onChanged;
+    final layers = [style, theme.switchStyle];
     return RawButton(
       role: RawButtonRole.toggleSwitch,
       onPressed: change == null ? null : () => change(!value),
@@ -318,7 +347,7 @@ class PixelSwitch extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel,
       statesController: statesController,
-      mouseCursor: _cursor(),
+      mouseCursor: pixelPressCursor(layers),
       builder: (context, states, _) => PixelFocusMark(
         shown: states.contains(WidgetState.focused),
         child: PixelFrames(
@@ -326,7 +355,7 @@ class PixelSwitch extends StatelessWidget {
           frames: 4,
           motion: theme.motion,
           builder: (context, frame) =>
-              PixelSwitchFace(frame: frame, states: states),
+              PixelSwitchFace(frame: frame, states: states, style: style),
         ),
       ),
     );
@@ -343,6 +372,7 @@ class PixelSwitchFace extends StatelessWidget {
     super.key,
     required this.frame,
     this.states = const {},
+    this.style,
   });
 
   /// Its travel, 0 (off) to 4 (on).
@@ -350,6 +380,10 @@ class PixelSwitchFace extends StatelessWidget {
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
+
+  /// Overrides, over [PixelThemeData.switchStyle], as [PixelSwitch.style]
+  /// reads them.
+  final PixelStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +394,7 @@ class PixelSwitchFace extends StatelessWidget {
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
     final on = frame >= 2;
+    final fill = PixelStyleOf([style, theme.switchStyle], states).ramp(c.fill);
     const tw = 22, th = 12;
     return PixelPaint(
       size: (tw, th),
@@ -368,15 +403,15 @@ class PixelSwitchFace extends StatelessWidget {
           final s = PixelShape.box(tw, th, PixelCorners.large);
           canvas.shape(
             s,
-            hovered ? Color.lerp(c.fill.face, c.fill.light, 0.5)! : c.fill.face,
+            hovered ? Color.lerp(fill.face, fill.light, 0.5)! : fill.face,
           );
           if (effects.bevels) {
             final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
             canvas
-              ..runs(light, c.fill.band)
-              ..runs(shade, c.fill.light);
+              ..runs(light, fill.band)
+              ..runs(shade, fill.light);
           }
-          canvas.runs(s.outline(), c.fill.edge);
+          canvas.runs(s.outline(), fill.edge);
         } else {
           canvas.well(
             colors: c,
@@ -410,7 +445,7 @@ class PixelSwitchFace extends StatelessWidget {
         }
         canvas.runs(
           thumb.outline(),
-          disabled ? c.textFaint : (on ? c.fill.edge : c.well.edge),
+          disabled ? c.textFaint : (on ? fill.edge : c.well.edge),
           dx: tx,
           dy: 1,
         );
@@ -438,6 +473,7 @@ class PixelChip extends StatelessWidget {
     this.enabled = true,
     this.focusNode,
     this.statesController,
+    this.style,
   });
 
   /// Its words: usually a [Text].
@@ -461,25 +497,47 @@ class PixelChip extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.chipStyle], for each state (chosen is
+  /// `WidgetState.selected`): the face (`backgroundColor`, or a whole
+  /// `PixelStyleSlots.ramp`), the words and glyph (`foregroundColor`,
+  /// `iconColor`, `textStyle`), the outline (`sideColor`), the corners
+  /// (`corners`), the room inside (`padding`, 4, 2, 5, 2 art pixels of its
+  /// own) and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `corners`, `padding`, `textStyle`, `mouseCursor` and
+  /// `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final change = onSelected;
+    final layers = [style, theme.chipStyle];
     return RawButton(
       onPressed: change == null || !enabled ? null : () => change(!selected),
       selected: selected,
       semanticSelected: change == null ? null : selected,
       focusNode: focusNode,
       statesController: statesController,
-      mouseCursor: _cursor(),
+      mouseCursor: pixelPressCursor(layers),
       builder: (context, states, _) {
         final disabled = !enabled;
         final hovered = states.contains(WidgetState.hovered);
         final pressed = states.contains(WidgetState.pressed);
-        final r = selected ? c.fill : c.key;
-        final ink = disabled ? c.textFaint : r.onFace;
-        final u = PixelGrid.of(context).unit;
+        final look = PixelStyleOf(layers, {
+          ...states,
+          if (selected) WidgetState.selected,
+        });
+        final r = look.ramp(selected ? c.fill : c.key);
+        final ink = disabled ? c.textFaint : look.words(r.onFace);
+        final glyphInk = disabled ? ink : look.glyph(ink);
+        final grid = PixelGrid.of(context);
+        final u = grid.unit;
+        final room =
+            look.artPadding(grid, Directionality.of(context)) ??
+            pixelInsetsFor(Directionality.of(context), 4, 2, 5, 2);
         final glyph = icon;
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
@@ -488,7 +546,7 @@ class PixelChip extends StatelessWidget {
               final s = PixelShape.box(
                 canvas.width,
                 canvas.height,
-                PixelCorners.small,
+                look.cornerSteps(PixelCorners.small, height: canvas.height),
               );
               if (disabled) {
                 canvas
@@ -509,11 +567,11 @@ class PixelChip extends StatelessWidget {
               canvas.runs(s.outline(), r.edge);
             },
             child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                4 * u,
-                2 * u,
-                5 * u,
-                2 * u,
+              padding: EdgeInsets.fromLTRB(
+                room.left * u,
+                room.top * u,
+                room.right * u,
+                room.bottom * u,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -526,7 +584,7 @@ class PixelChip extends StatelessWidget {
                     const PixelGapX(2),
                   ] else if (glyph != null) ...[
                     IconTheme.merge(
-                      data: IconThemeData(color: ink),
+                      data: IconThemeData(color: glyphInk),
                       child: glyph,
                     ),
                     const PixelGapX(2),
@@ -534,7 +592,7 @@ class PixelChip extends StatelessWidget {
                   Flexible(
                     child: pixelLabel(
                       label,
-                      style: theme.textTheme.label,
+                      style: look.text(theme.textTheme.label),
                       color: ink,
                     ),
                   ),

@@ -5,7 +5,9 @@ import 'package:ui_core/ui_core.dart';
 import '../grid/canvas.dart';
 import '../grid/grid.dart';
 import '../grid/motion.dart';
+import '../grid/shape.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -35,6 +37,7 @@ class PixelDialog extends StatelessWidget {
     this.content,
     this.actions = const [],
     this.semanticLabel,
+    this.style,
   });
 
   /// Its title: usually a [Text].
@@ -49,24 +52,55 @@ class PixelDialog extends StatelessWidget {
   /// What a screen reader calls it, when the title is not enough.
   final String? semanticLabel;
 
+  /// Overrides, over [PixelThemeData.dialogStyle]: the window
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; `sideColor` its
+  /// frame), the title and words (`foregroundColor`, `textStyle` for the
+  /// title), the corners (`corners`), the room inside (`padding`, 8 by 7
+  /// art pixels of its own), its widest (`maximumSize`, 200 art pixels of
+  /// its own) and the drop under it (`depth`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `corners`, `padding`, `maximumSize`, `textStyle`, `depth` and
+  /// `slots`.
+  final PixelStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
-    final drop = theme.effects.light ? 2 : 0;
+    final look = PixelStyleOf([style, theme.dialogStyle], const {});
+    final drop = look.band(theme.effects.light ? 2 : 0);
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: 8, top: 7, right: 8, bottom: 7);
+    final widest = look.maximumSize?.width;
     final words = content;
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: grid.art(200)),
+      constraints: BoxConstraints(
+        maxWidth: widest == null || widest.isInfinite
+            ? grid.art(200)
+            : grid.art(grid.floor(widest)),
+      ),
       child: PixelPaint(
-        painter: (canvas) =>
-            canvas.window(colors: c, effects: theme.effects, double: true),
+        painter: (canvas) => canvas.window(
+          colors: c,
+          effects: theme.effects,
+          ramp: look.ramp(c.surface),
+          edge: look.sideColor,
+          corner: look.cornerSteps(
+            PixelCorners.large,
+            height: canvas.height - drop,
+          ),
+          raised: drop > 0,
+          double: true,
+        ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            grid.art(8),
-            grid.art(7),
-            grid.art(8),
-            grid.art(7 + drop),
+            grid.art(room.left),
+            grid.art(room.top),
+            grid.art(room.right),
+            grid.art(room.bottom + drop),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -84,8 +118,8 @@ class PixelDialog extends StatelessWidget {
                         header: true,
                         child: pixelLabel(
                           title,
-                          style: theme.textTheme.title,
-                          color: c.text,
+                          style: look.text(theme.textTheme.title),
+                          color: look.words(c.text),
                           maxLines: null,
                         ),
                       ),
@@ -94,7 +128,7 @@ class PixelDialog extends StatelessWidget {
                         pixelLabel(
                           words,
                           style: theme.textTheme.body,
-                          color: c.textMuted,
+                          color: look.words(c.textMuted),
                           maxLines: null,
                         ),
                       ],

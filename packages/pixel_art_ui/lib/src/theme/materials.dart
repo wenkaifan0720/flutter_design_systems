@@ -91,8 +91,9 @@ extension PixelMaterials on PixelCanvas {
   }
 
   /// A sunken well (a field, a track, an empty box): the shade on its top
-  /// start, the light on its bottom end. In error its edge is the danger
-  /// colour, doubled inside.
+  /// start, the light on its bottom end, outlined in the well's edge (or
+  /// [edge]), filled with its face (or [fill]). In error its edge is the
+  /// danger colour, doubled inside.
   void well({
     required PixelColors colors,
     required PixelEffects effects,
@@ -101,6 +102,7 @@ extension PixelMaterials on PixelCanvas {
     bool disabled = false,
     bool error = false,
     Color? fill,
+    Color? edge,
     int x = 0,
     int y = 0,
     int? w,
@@ -110,7 +112,7 @@ extension PixelMaterials on PixelCanvas {
     final ramp = colors.well;
     final line = disabled
         ? colors.textFaint
-        : (error ? colors.danger.face : ramp.edge);
+        : (error ? colors.danger.face : edge ?? ramp.edge);
     shape(s, fill ?? (hovered ? ramp.light : ramp.face), dx: x, dy: y);
     if (effects.bevels && !disabled) {
       final (light, shade) = s.erode().bevel(rtl: rtl);

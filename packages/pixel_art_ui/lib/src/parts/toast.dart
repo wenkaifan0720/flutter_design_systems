@@ -6,6 +6,7 @@ import '../grid/grid.dart';
 import '../grid/motion.dart';
 import '../icons/icons.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -18,10 +19,20 @@ import 'focus.dart';
 /// {@category Feedback}
 class PixelToaster extends StatelessWidget {
   /// Toasts over [child].
-  const PixelToaster({super.key, required this.child});
+  const PixelToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
+
+  /// Overrides, over [PixelThemeData.toastStyle], for every toast: the
+  /// window (`backgroundColor`, or a whole `PixelStyleSlots.ramp`;
+  /// `sideColor` its frame), the words (`foregroundColor`), the glyph
+  /// (`iconColor`) and the room inside (`padding`, 8, 6, 4, 6 art pixels
+  /// of its own).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `sideColor`, `padding` and `slots`.
+  final PixelStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -30,16 +41,17 @@ class PixelToaster extends StatelessWidget {
       motion: PixelTheme.of(context).motion.travel(3),
       padding: EdgeInsets.all(grid.art(8)),
       constraints: BoxConstraints(maxWidth: grid.art(220)),
-      toastBuilder: (context, details) => _Toast(details),
+      toastBuilder: (context, details) => _Toast(details, style),
       child: child,
     );
   }
 }
 
 class _Toast extends StatelessWidget {
-  const _Toast(this.details);
+  const _Toast(this.details, this.style);
 
   final RawToastDetails details;
+  final PixelStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +63,15 @@ class _Toast extends StatelessWidget {
     final action =
         t.actionWidget ?? (t.actionLabel == null ? null : Text(t.actionLabel!));
     final run = details.runAction;
+    final grid = PixelGrid.of(context);
+    final look = PixelStyleOf(
+      [style, theme.toastStyle],
+      {if (details.focused) WidgetState.focused},
+    );
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        pixelInsetsFor(Directionality.of(context), 8, 6, 4, 6);
+    final drop = theme.effects.light ? 2 : 0;
     // Steps in: the window shows when the travel is a third done, whole.
     return AnimatedBuilder(
       animation: details.animation,
@@ -62,18 +83,23 @@ class _Toast extends StatelessWidget {
         child: PixelFocusMark(
           shown: details.focused,
           child: PixelPaint(
-            painter: (canvas) =>
-                canvas.window(colors: c, effects: theme.effects, double: true),
+            painter: (canvas) => canvas.window(
+              colors: c,
+              effects: theme.effects,
+              ramp: look.ramp(c.surface),
+              edge: look.sideColor,
+              double: true,
+            ),
             child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                PixelGrid.of(context).art(8),
-                PixelGrid.of(context).art(6),
-                PixelGrid.of(context).art(4),
-                PixelGrid.of(context).art(theme.effects.light ? 8 : 6),
+              padding: EdgeInsets.fromLTRB(
+                grid.art(room.left),
+                grid.art(room.top),
+                grid.art(room.right),
+                grid.art(room.bottom + drop),
               ),
               child: Row(
                 children: [
-                  PixelIcon(PixelIcons.info, color: c.fill.shade),
+                  PixelIcon(PixelIcons.info, color: look.glyph(c.fill.shade)),
                   const PixelGapX(4),
                   Expanded(
                     child: Column(
@@ -84,12 +110,14 @@ class _Toast extends StatelessWidget {
                           pixelLabel(
                             title,
                             style: theme.textTheme.title,
-                            color: c.text,
+                            color: look.words(c.text),
                           ),
                         pixelLabel(
                           t.messageWidget ?? Text(t.message),
                           style: theme.textTheme.body,
-                          color: title == null ? c.text : c.textMuted,
+                          color: look.words(
+                            title == null ? c.text : c.textMuted,
+                          ),
                           maxLines: 3,
                         ),
                       ],

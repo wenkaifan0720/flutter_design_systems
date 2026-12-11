@@ -9,6 +9,7 @@ import '../grid/motion.dart';
 import '../grid/shape.dart';
 import '../icons/icons.dart';
 import '../theme/materials.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
@@ -62,6 +63,8 @@ class PixelSelect<T extends Object> extends StatelessWidget {
     this.errorText,
     this.focusNode,
     this.statesController,
+    this.style,
+    this.menuStyle,
   });
 
   /// The choices.
@@ -88,6 +91,25 @@ class PixelSelect<T extends Object> extends StatelessWidget {
   /// The field's states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
+  /// Overrides, over [PixelThemeData.selectStyle], for the field in each
+  /// state: the well (`backgroundColor`), the words and arrow
+  /// (`foregroundColor`, `iconColor`, `textStyle`), the room inside
+  /// (`padding`, 5, 3, 4, 3 art pixels of its own), the least size
+  /// (`minimumSize`) and the cursor (`mouseCursor`).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// `padding`, `minimumSize`, `textStyle` and `mouseCursor`.
+  final PixelStyle? style;
+
+  /// Overrides, over [PixelThemeData.menuStyle], for the menu's window
+  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; `sideColor`
+  /// its frame) and each row in its states (`foregroundColor` the words,
+  /// `overlayColor` the lit row's face).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `overlayColor` and `slots`.
+  final PixelStyle? menuStyle;
+
   String _label(T option) {
     for (final item in items) {
       if (item.value == option) return item.label;
@@ -102,6 +124,9 @@ class PixelSelect<T extends Object> extends StatelessWidget {
     final grid = PixelGrid.of(context);
     final u = grid.unit;
     final error = errorText;
+    final layers = [style, theme.selectStyle];
+    final menuLayers = [menuStyle, theme.menuStyle];
+    final window = PixelStyleOf(menuLayers, const {});
     final select = RawSelect<T>(
       options: [for (final item in items) item.value],
       value: value,
@@ -118,6 +143,8 @@ class PixelSelect<T extends Object> extends StatelessWidget {
           painter: (canvas) => canvas.window(
             colors: c,
             effects: theme.effects,
+            ramp: window.ramp(c.surface),
+            edge: window.sideColor,
             corner: PixelCorners.medium,
           ),
           child: Padding(
@@ -147,41 +174,44 @@ class PixelSelect<T extends Object> extends StatelessWidget {
         semanticLabel: labelText,
         semanticValue: field.label,
         isError: error != null,
-        mouseCursor: WidgetStateMouseCursor.resolveWith(
-          (states) => states.contains(WidgetState.disabled)
-              ? SystemMouseCursors.basic
-              : SystemMouseCursors.click,
-        ),
+        mouseCursor: pixelPressCursor(layers),
         builder: (context, states, _) {
           final disabled = states.contains(WidgetState.disabled);
           final shown = field.label;
+          final look = PixelStyleOf(layers, states);
+          final room =
+              look.artPadding(grid, Directionality.of(context)) ??
+              pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3);
           return PixelFocusMark(
             shown: states.contains(WidgetState.focused),
             child: PixelPaint(
-              minSize: (24, 20),
+              minSize: look.artMinimumSize(grid) ?? (24, 20),
               painter: (canvas) => canvas.well(
                 colors: c,
                 effects: theme.effects,
                 hovered: states.contains(WidgetState.hovered) || field.isOpen,
                 disabled: disabled,
                 error: error != null,
+                fill: disabled ? null : look.backgroundColor,
               ),
               child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  5 * u,
-                  3 * u,
-                  4 * u,
-                  3 * u,
+                padding: EdgeInsets.fromLTRB(
+                  room.left * u,
+                  room.top * u,
+                  room.right * u,
+                  room.bottom * u,
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: pixelLabel(
                         Text(shown ?? hintText ?? ''),
-                        style: theme.textTheme.body,
+                        style: look.text(theme.textTheme.body),
                         color: disabled
                             ? c.textFaint
-                            : (shown == null ? c.textMuted : c.text),
+                            : (shown == null
+                                  ? c.textMuted
+                                  : look.words(c.text)),
                       ),
                     ),
                     const PixelGapX(2),
@@ -189,7 +219,7 @@ class PixelSelect<T extends Object> extends StatelessWidget {
                       field.isOpen ? PixelIcons.collapse : PixelIcons.expand,
                       color: error != null
                           ? c.danger.face
-                          : (disabled ? c.textFaint : c.textMuted),
+                          : (disabled ? c.textFaint : look.glyph(c.textMuted)),
                     ),
                   ],
                 ),
@@ -204,18 +234,16 @@ class PixelSelect<T extends Object> extends StatelessWidget {
             states.contains(WidgetState.hovered);
         final disabled = states.contains(WidgetState.disabled);
         final chosen = option == value;
+        final row = PixelStyleOf(menuLayers, states);
+        final litFace =
+            row.overlayColor?.resolve(states) ??
+            Color.lerp(c.surface.face, c.surface.light, 0.5)!;
         return PixelPaint(
           minSize: (0, 16),
           painter: (canvas) {
             if (!lit || disabled) return;
             canvas
-              ..rect(
-                2,
-                0,
-                canvas.width - 4,
-                canvas.height,
-                Color.lerp(c.surface.face, c.surface.light, 0.5)!,
-              )
+              ..rect(2, 0, canvas.width - 4, canvas.height, litFace)
               ..rect(2, 0, 1, canvas.height, c.focus)
               ..rect(canvas.width - 3, 0, 1, canvas.height, c.focus);
           },
@@ -227,7 +255,7 @@ class PixelSelect<T extends Object> extends StatelessWidget {
                   child: pixelLabel(
                     Text(_label(option)),
                     style: theme.textTheme.label,
-                    color: disabled ? c.textFaint : c.text,
+                    color: disabled ? c.textFaint : row.words(c.text),
                   ),
                 ),
                 if (chosen) PixelIcon(PixelIcons.check, color: c.linkText),
