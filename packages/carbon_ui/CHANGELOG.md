@@ -3,6 +3,15 @@
 - `CarbonAccordion` takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple` and `collapsible`: a
   `CarbonDisclosure` given a `value` is one of its sections. Down and Up move between the headings, round the ends,
   Home and End to the first and the last. A disclosure without a value keeps its own state, as before.
+- New `CarbonRulerPicker`, `CarbonDialPicker` and `CarbonDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`; Carbon has none of them, so each is drawn from its
+  slider and its fields. The ruler slides hairline ticks in a field under a 2 px mark in the slider's ink, the value
+  in `heading-04` figures over it; a fling settles on a step. The dial bends the slider round an arc: a 4 px track, the
+  stretch to the value, the slider's thumb (14, 20 under a pointer or the keyboard's focus). Both are sliders to a
+  screen reader and step with the arrows, Page Up and Page Down, Home and End; inside a field in error they take
+  `support-error`. The date-time picker types a day and a time in one field (the time moves under the day where both do
+  not fit) and opens the calendar and Carbon's time input on one plane with Cancel and OK: OK, or Enter in the time,
+  commits both at once; Escape drops them.
 - New `value` and `headingLevel` on `CarbonDisclosure`.
 - New `CarbonCheckboxOptions<T>`: a box per option under one legend, with Carbon's indeterminate parent box over them
   (`selectAllLabel`), the options 24 in under it. `CarbonCheckboxGroup` still holds boxes you build; its legend names
