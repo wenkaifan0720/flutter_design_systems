@@ -598,9 +598,9 @@ class FrostedChip extends StatelessWidget {
       final ink =
           s.foreground ??
           (on ? FrostedChosenPlate.foregroundOf(t) : t.colorScheme.textPrimary);
-      // Chosen, the chip stands on the look's chosen plate (thicker, brighter
-      // glass raised off the row, as the chosen tab and segment do) with a
-      // check printed where its glyph stands: never a fill of ink.
+      // Chosen, the chip, a part of its own, turns to thicker, brighter
+      // glass raised a little off the row, with a check printed where its
+      // glyph stands: never a fill of ink.
       final lead = on ? const FrostedGlyph(RawGlyph.check) : icon;
       final fill = s.fill;
       final side = s.side;

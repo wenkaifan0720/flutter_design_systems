@@ -1,7 +1,8 @@
-// Decision 2 of the round-2 audit: every part that takes input shows an
-// error. Wrapped in the look's field in error, each part draws its error
-// itself (not the message alone), its control says it is invalid, and the
-// keyboard's focus still shows on it.
+// Every part that takes input shows an error. Wrapped in the look's field in
+// error, the part's own paint stays as it is (no red edge: a state is the
+// material's own response, and the field says the error in its message
+// beside a red lamp), its control says it is invalid, and the keyboard's
+// focus still shows on it.
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
@@ -72,7 +73,7 @@ class _Part {
   final Type type;
   final Widget Function() build;
 
-  /// Where its error is drawn, when not across the whole part.
+  /// Where its paint is read, when not across the whole part.
   final Finder Function()? at;
 }
 
@@ -217,9 +218,8 @@ void main() {
     for (final brightness in [Brightness.light, Brightness.dark]) {
       for (final direction in TextDirection.values) {
         final how = '${brightness.name}, ${direction.name}';
-        testWidgets('${part.name} in a field in error draws its error ($how)', (
-          tester,
-        ) async {
+        testWidgets('${part.name} in a field in error says it beside a red '
+            'lamp, its own paint unchanged ($how)', (tester) async {
           final at = part.at?.call() ?? find.byType(part.type).first;
           await _show(
             tester,
@@ -235,10 +235,32 @@ void main() {
             direction: direction,
           );
           final wrong = await paintOf(tester, at, around: 2);
+          // No red edge or tint: the part draws as it does out of error.
           expect(
-            wrong.since(rest).drawn,
+            wrong.since(rest).most,
+            lessThanOrEqualTo(3),
+            reason: 'the part drew its error: ${wrong.since(rest)}',
+          );
+          // The message says it, beside the field's red fault lamp.
+          final danger = ApplianceTheme.of(tester.element(at)).colors.danger;
+          final message = find.byType(ApplianceFieldMessage);
+          final lamp = find.descendant(
+            of: message,
+            matching: find.byWidgetPredicate(
+              (w) => w is ApplianceLamp && w.lit && w.color == danger,
+            ),
+          );
+          expect(lamp, findsOneWidget, reason: 'no red lamp by the message');
+          final words = tester.getRect(
+            find.descendant(of: message, matching: find.text('Required')),
+          );
+          final light = tester.getRect(lamp);
+          expect(
+            direction == TextDirection.ltr
+                ? light.right <= words.left
+                : light.left >= words.right,
             isTrue,
-            reason: '${wrong.since(rest)}',
+            reason: 'the lamp stands before the words',
           );
         });
       }

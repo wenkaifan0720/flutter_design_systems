@@ -244,7 +244,6 @@ class _Cap extends StatelessWidget {
     final c = theme.colors;
     final enabled = !states.contains(WidgetState.disabled);
     final focused = enabled && states.contains(WidgetState.focused);
-    final hovered = enabled && states.contains(WidgetState.hovered);
     final held =
         enabled &&
         (states.contains(WidgetState.pressed) ||
@@ -257,15 +256,7 @@ class _Cap extends StatelessWidget {
       ApplianceSurfaceDecoration.key(c, circle: true).copyWith(
         lift: !enabled ? 0.35 : (held ? 0.6 : 1),
         foreground: enabled
-            ? Color.lerp(
-                c.text,
-                c.signal,
-                focused
-                    ? 0.85
-                    : hovered
-                    ? 0.14
-                    : 0,
-              )
+            ? Color.lerp(c.text, c.signal, focused ? 0.85 : 0)
             : c.textDisabled,
         focus: c.focus.withValues(
           alpha: focused

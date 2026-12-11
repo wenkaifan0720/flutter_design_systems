@@ -18,7 +18,6 @@ import '../../parts/panel.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
 import '../forms/forms.dart';
-import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
@@ -714,55 +713,118 @@ class _FrostedMultiSelectState<T extends Object>
         },
         tagBuilder: (context, value, tag) {
           final name = widget.displayStringForOption(value);
-          final type = t.textTheme.labelLarge;
-          final chip = FrostedGlass(
-            material: FrostedMaterial.paint,
-            radius: BorderRadius.circular(
-              t.corner(RawCorner.small, FrostedCorners.r10),
-            ),
-            color: tag.focused ? t.colorScheme.accentSubtle : t.glass.fillHigh,
-            ring: tag.focused ? t.colorScheme.accent : t.glass.edge,
-            padding: const EdgeInsetsDirectional.only(start: FrostedSpacing.s10)
-                .resolve(Directionality.of(context)),
-            // Large text grows the tag by its words' extra line: held
-            // to its 28 remover, at 200% the words stood out of the
-            // glass above and below.
-            child: SizedBox(
-              height: frostedGrownHeight(context, 28, type),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(name, style: type.c(t.colorScheme.textPrimary)),
-                  // Its node spans the tag's lane, as its tap does.
-                  FrostedLaneKey(
-                    child: FrostedPressable(
-                      onPressed: tag.onDeleted,
-                      semanticLabel: '${words.remove} $name',
-                      radius: t.corner(RawCorner.small, FrostedCorners.r10),
-                      builder: (context, states, _) => SizedBox(
-                        width: 28,
-                        height: 28,
-                        child: FrostedGlyph(
-                          RawGlyph.close,
-                          size: 14,
-                          color: states.contains(WidgetState.hovered)
-                              ? t.colorScheme.textPrimary
-                              : t.colorScheme.textTertiary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          return FrostedTargetLane(
+            child: _TagPane(
+              name: name,
+              held: tag.focused,
+              onDeleted: tag.onDeleted,
+              removeLabel: '${words.remove} $name',
             ),
           );
-          return FrostedTargetLane(child: chip);
         },
         optionBuilder: (context, option, states) => FrostedPanelRow(
           label: Text(widget.displayStringForOption(option)),
           states: states,
         ),
         surfaceBuilder: (context, list) => FrostedPanel(child: list),
+      ),
+    );
+  }
+}
+
+/// A multi-select's tag: a small pane of glass holding its [name] and its
+/// remove key. The key draws no surface of its own (no disc round the x):
+/// while the keys hold the tag or its key, the tag's frost clears and its rim
+/// catches more light, as every part's does, and under a pointer on the key
+/// the tag clears a little; the x itself only darkens.
+class _TagPane extends StatefulWidget {
+  const _TagPane({
+    required this.name,
+    required this.held,
+    required this.onDeleted,
+    required this.removeLabel,
+  });
+
+  final String name;
+  final bool held;
+  final VoidCallback? onDeleted;
+  final String removeLabel;
+
+  @override
+  State<_TagPane> createState() => _TagPaneState();
+}
+
+class _TagPaneState extends State<_TagPane> {
+  Set<WidgetState> _key = const {};
+
+  void _keyStates(Set<WidgetState> states) {
+    if (setEquals(states, _key)) return;
+    setState(() => _key = {...states});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.frostedTheme;
+    final type = t.textTheme.labelLarge;
+    final radius = t.corner(RawCorner.small, FrostedCorners.r10);
+    final keyed = widget.held || _key.contains(WidgetState.focused);
+    final pointed =
+        _key.contains(WidgetState.hovered) ||
+        _key.contains(WidgetState.pressed);
+    return FrostedCleared(
+      level: keyed
+          ? 1
+          : pointed
+          ? FrostedClearing.hover
+          : 0,
+      lit: keyed
+          ? 1
+          : pointed
+          ? .5
+          : 0,
+      outline: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: FrostedGlass(
+        material: FrostedMaterial.paint,
+        radius: BorderRadius.circular(radius),
+        color: t.glass.fillHigh,
+        ring: t.glass.edge,
+        padding: const EdgeInsetsDirectional.only(start: FrostedSpacing.s10)
+            .resolve(Directionality.of(context)),
+        // Large text grows the tag by its words' extra line: held to its 28
+        // remover, at 200% the words stood out of the glass above and below.
+        child: SizedBox(
+          height: frostedGrownHeight(context, 28, type),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.name, style: type.c(t.colorScheme.textPrimary)),
+              // Its node spans the tag's lane, as its tap does.
+              FrostedLaneKey(
+                child: RawButton(
+                  onPressed: widget.onDeleted,
+                  semanticLabel: widget.removeLabel,
+                  excludeSemantics: true,
+                  onStatesChanged: _keyStates,
+                  builder: (context, states, _) => FrostedHitSlop(
+                    child: SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: FrostedGlyph(
+                        RawGlyph.close,
+                        size: 14,
+                        color: keyed || pointed
+                            ? t.colorScheme.textPrimary
+                            : t.colorScheme.textTertiary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

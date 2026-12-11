@@ -1851,6 +1851,70 @@ Color glossGlazeOf(GlossColors colors, Set<WidgetState> states) =>
                 colors.focus.a,
     );
 
+/// What a Gloss part stands on ([GlossGroundScope]): parts are made from
+/// their host. On the page a key stands proud and casts its shadow; on a
+/// raised glazed tile or sheet it is a dome in the same glaze and casts no
+/// second shadow on a sheet that already floats; in a well it rests on the
+/// well's floor, and a chosen row there is that floor lit.
+enum GlossGround {
+  /// The page, the default: a key casts its shadow on it.
+  page,
+
+  /// A raised glazed tile or sheet: a card, a dialog, a sheet, a popover, a
+  /// menu, a toast.
+  glaze,
+
+  /// A well pressed into its host: a list's group, a sidebar.
+  well,
+}
+
+/// Tells the Gloss parts below what they stand on. Gloss's own cards,
+/// dialogs, sheets, popovers, menus and list groups set it for what they
+/// hold; put one round a host of your own that is one of these. With none
+/// above, a part stands on [GlossGround.page], at no cost.
+///
+/// ```dart
+/// GlossGroundScope(ground: GlossGround.glaze, child: GlossButton(onPressed: () {}, child: const Text('Save')))
+/// ```
+class GlossGroundScope extends InheritedWidget {
+  /// [child] standing on [ground].
+  const GlossGroundScope({
+    super.key,
+    required this.ground,
+    required super.child,
+  });
+
+  /// What [child] stands on.
+  final GlossGround ground;
+
+  /// The ground [context] stands on: [GlossGround.page] with no scope above.
+  static GlossGround of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlossGroundScope>()?.ground ??
+      GlossGround.page;
+
+  @override
+  bool updateShouldNotify(GlossGroundScope oldWidget) =>
+      oldWidget.ground != ground;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<GlossGround>('ground', ground));
+  }
+}
+
+/// [face] seated on the ground [context] stands on: a raised key off the
+/// page (on a glazed tile, a sheet or in a well) casts no shadow of its own,
+/// a dome in its host's glaze. An app's own shadows are kept.
+GlossSurfaceDecoration glossSeated(
+  BuildContext context,
+  GlossSurfaceDecoration face,
+) {
+  if (face.shadows != null || face.lift <= 0) return face;
+  if (GlossGroundScope.of(context) == GlossGround.page) return face;
+  return face.copyWith(shadows: const []);
+}
+
 /// The jade light a focused well glows with from its foot, as a switch's
 /// slot lights from inside.
 Color glossFocusGlow(GlossColors colors) => colors.focus.withValues(

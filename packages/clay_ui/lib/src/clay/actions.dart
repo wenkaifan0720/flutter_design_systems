@@ -217,7 +217,7 @@ ClaySurfaceDecoration _dent(
     radius: radius,
     color: on,
     shape: shape,
-  ).copyWith(focus: focus, focusColor: on == null ? c.focus : c.onColor(on));
+  ).copyWith(focus: focus, focusColor: c.focus);
 }
 
 class _DentKey extends StatelessWidget {
@@ -787,7 +787,8 @@ class ClaySplitButton extends StatelessWidget {
 
 /// A link: words in the accent's text colour with a soft line under them, for a way
 /// somewhere else in running text or under a form. A press sinks the text
-/// a little and fills the line; focus puts the quiet border round them.
+/// a little and fills the line; under the keys a low mound of clay puffs up
+/// under them.
 ///
 /// ```dart
 /// ClayLink(const Text('Forgot your password?'), onPressed: () {})
@@ -841,20 +842,22 @@ class ClayLink extends StatelessWidget {
           context,
           layered,
           child: AnimatedClaySurface(
+            // Under the keys the words' clay puffs into a low mound, its rim
+            // catching the focus glow; at rest the words lie bare.
             decoration:
                 clayStyledDecoration(
-                  ClaySurfaceDecoration.well(
-                    c,
-                    radius: clayCornerBetween(theme, 8),
-                  ),
+                  clayMound(c, {
+                    if (!disabled && states.contains(WidgetState.focused))
+                      WidgetState.focused,
+                  }, radius: clayCornerBetween(theme, 8)),
                   theme,
                   layered,
                   RawCorner.small,
                 ).copyWith(
-                  color: c.well.withValues(alpha: 0),
-                  lightOpacity: 0,
-                  shadeOpacity: 0,
-                  focus: states.contains(WidgetState.focused) ? 1 : 0,
+                  focus: !disabled && states.contains(WidgetState.focused)
+                      ? 1
+                      : 0,
+                  focusColor: c.focus,
                 ),
             child: ClayPressDepth(
               pressed: pressed,

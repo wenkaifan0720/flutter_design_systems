@@ -194,8 +194,8 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
       // Each chip is a capsule of glass of its own and carries its own
       // chosen face: the chips are separate things, so nothing travels
       // between them. Choosing one fades its chosen glass in where it
-      // stands (the thicker, brighter glass, raised off the row: no
-      // outline) while the chip left fades back to its faint glass.
+      // stands (brighter glass, level with the chip: no outline, no lift)
+      // while the chip left fades back to its faint glass.
       final round = BorderRadius.circular(height / 2);
       // A chip is at least its touch target wide (the floor, 40), its
       // words centred: a short one ("All") in a wider target stood 6 past
@@ -575,8 +575,8 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
       reach: reach,
       inset: inset,
       // By day the strip is a step deeper (an empty opening's), so the
-      // chosen plate stands off it as the selected tab's pill stands off the
-      // page; by night the well's own dark glass reads.
+      // glass lit under the choice reads against it; by night the well's own
+      // dark glass reads.
       band: FrostedGlass(
         material: FrostedMaterial.well,
         radius: BorderRadius.circular(height / 2 + inset),
@@ -587,8 +587,8 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
         count: segments.length,
         selected: chosen < 0 ? null : chosen,
         inset: EdgeInsets.symmetric(vertical: reach),
-        // The chosen word's pill: the thickest, brightest glass on the
-        // strip, raised off its well.
+        // The chosen word's pill: the strip's own glass lit under it,
+        // level with it.
         // At an end of the strip it takes that end's corners, easing to
         // them as it slides there.
         pill: FrostedChosenPlate(

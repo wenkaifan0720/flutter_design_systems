@@ -94,7 +94,11 @@ class AppliancePanel extends StatelessWidget {
             layered.padding(Directionality.of(context)) ??
             padding ??
             defaultPadding,
-        child: child,
+        // What the plate holds is moulded into it.
+        child: ApplianceGroundScope(
+          ground: ApplianceGround.panel,
+          child: child,
+        ),
       );
       if (clip) {
         final direction = Directionality.of(context);
@@ -593,6 +597,11 @@ class ApplianceListTile extends StatelessWidget {
           travel: down ? 0.6 : 0,
           radius: BorderRadius.circular(theme.radiusPanel - keyInset),
           foreground: ink,
+          // The row is printed on the plate: a lamp lights beside its words
+          // while the keys are on it.
+          focus: states.contains(WidgetState.focused) && !disabled
+              ? c.focus
+              : _none(c.focus),
         ),
         own: style,
         states: {...states, if (selected) WidgetState.selected},

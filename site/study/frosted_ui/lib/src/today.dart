@@ -1387,31 +1387,20 @@ class _RenderEvenRow extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// A figure's well: the look's recessed glass, a step darker than its tile
-/// with a shade along its top inside edge, and the lit rim a field's well
-/// wears round it.
+/// A figure's well: the look's recessed glass pressed into its card, a step
+/// darker than it with a shade along its top inside edge. No rim of its own:
+/// a well is cut into the card, not a pane laid on it.
 class _Well extends StatelessWidget {
   const _Well({super.key, required this.padding, required this.child});
   final EdgeInsets padding;
   final Widget child;
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    final corner = BorderRadius.circular(FrostedCorners.r14);
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        border: Border.all(color: t.glass.wellEdge),
-        borderRadius: corner,
-      ),
-      child: FrostedSurface(
-        material: FrostedMaterial.well,
-        borderRadius: corner,
-        padding: padding,
-        child: child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FrostedSurface(
+    material: FrostedMaterial.well,
+    borderRadius: BorderRadius.circular(FrostedCorners.r14),
+    padding: padding,
+    child: child,
+  );
 }
 
 /// A hue's mark as a figure: [ink] of the way from its pastel to its ink.

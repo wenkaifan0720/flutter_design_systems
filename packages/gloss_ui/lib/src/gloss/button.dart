@@ -487,7 +487,8 @@ class GlossIconButton extends StatelessWidget {
             size: size,
             child: AnimatedGlossSurface(
               motion: layered.motion,
-              decoration: face,
+              // Off the page it is a bead in its host's glaze, no shadow.
+              decoration: glossSeated(context, face),
               child: Center(
                 child: IconTheme.merge(
                   data: IconThemeData(size: glyph, color: layered.iconColor),

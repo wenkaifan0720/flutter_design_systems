@@ -1,6 +1,6 @@
 // Decision 2 of the round-2 audit: the parts that had no error of their own
-// take errorText, drawn as a wrong field draws it (its well rimmed in ruby,
-// the message under it in the danger colour); and every part in error says
+// take errorText, drawn as a wrong field draws it (the ruby gel under its
+// well's glaze, the message under it in the danger colour); and every part in error says
 // so on the node the keyboard reaches.
 import 'dart:ui' show Tristate;
 
@@ -118,8 +118,8 @@ void main() {
       testWidgets('a $name in error draws it (${dark ? 'dark' : 'light'})', (
         tester,
       ) async {
-        // The ruby rim and the message under it are drawn in the danger colour,
-        // which nothing of the part shows out of error.
+        // The message under it is drawn in the danger colour, which nothing
+        // of the part shows out of error.
         for (final bad in [false, true]) {
           await _show(tester, build(bad), dark: dark);
           final danger = GlossTheme.of(tester.element(find.byType(type)))

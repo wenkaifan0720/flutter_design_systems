@@ -281,10 +281,9 @@ class ApplianceTexture with Diagnosticable {
 }
 
 /// How Appliance's plastic is moulded: how far a key travels into the
-/// panel when pressed ([travel]), how wide a parting line is ([seamWidth]),
-/// how wide a focused part's glowing border is ([focusWidth]) and how strong the
-/// light from above reads on every surface ([light]: 1 is Appliance's, 0 flat,
-/// above 1 deeper).
+/// panel when pressed ([travel]), how wide a parting line is ([seamWidth])
+/// and how strong the light from above reads on every surface ([light]: 1
+/// is Appliance's, 0 flat, above 1 deeper).
 ///
 /// ```dart
 /// ApplianceThemeData.light().copyWith(moulding: const ApplianceMoulding(travel: 1, seamWidth: 1))
@@ -295,6 +294,7 @@ class ApplianceMoulding with Diagnosticable {
   const ApplianceMoulding({
     this.travel = 1.5,
     this.seamWidth = 2,
+    @Deprecated('Focus draws no border. This has no effect.')
     this.focusWidth = 1.5,
     this.light = 1,
   });
@@ -308,7 +308,10 @@ class ApplianceMoulding with Diagnosticable {
   /// A parting line's width: half a shaded line, half a highlighted one.
   final double seamWidth;
 
-  /// The width of a focused part's glowing border, inside its edge.
+  /// Has no effect: focus draws no border. A raised part's light leaks from
+  /// under it, a window lights its backlight and a printed part a lamp
+  /// beside it.
+  @Deprecated('Focus draws no border. This has no effect.')
   final double focusWidth;
 
   /// How strong a surface's highlight and shade read: 1 is Appliance's.
@@ -318,6 +321,7 @@ class ApplianceMoulding with Diagnosticable {
   ApplianceMoulding copyWith({
     double? travel,
     double? seamWidth,
+    @Deprecated('Focus draws no border. This has no effect.')
     double? focusWidth,
     double? light,
   }) => ApplianceMoulding(

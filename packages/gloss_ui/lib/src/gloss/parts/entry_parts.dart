@@ -13,11 +13,13 @@ import '../text_selection.dart';
 import '../theme.dart';
 import 'content.dart';
 import 'corners.dart';
+import 'error_well.dart';
 import 'field_text.dart';
 import 'glaze_state.dart';
 
 /// The well a field is typed in, for its [states] (focused, disabled,
 /// error), glazed by [fill] and rimmed by [edge] when a style gives them.
+/// In error it takes the ruby gel under its glaze ([glossErrorWell]).
 GlossSurfaceDecoration glossEntryDecoration(
   GlossThemeData theme,
   Set<WidgetState> states, {
@@ -34,17 +36,23 @@ GlossSurfaceDecoration glossEntryDecoration(
     radius: radius ?? glossCorner(theme, RawCorner.small),
   );
   if (fill != null) face = face.glazed(fill);
-  return face.copyWith(
-    foreground: enabled ? c.text : c.textDisabled,
-    // Focused, the well lights jade from inside, as a switch's slot does:
-    // its rim and a glow up from its foot, so the field with the keys is
-    // found at a glance; the one mark, no streak of reflected light along
-    // its floor too. An error keeps its red rim, and focused, the red light
-    // along its floor.
-    edge: error ? c.danger : edge ?? (focused ? c.focus : null),
-    glow: focused && !error ? glossFocusGlow(c) : null,
-    lift: enabled ? -1 : -0.45,
-    focus: focused && error ? c.danger : c.focus.withValues(alpha: 0),
+  // Focused, the well lights jade from inside, as a switch's slot does:
+  // its rim and a glow up from its foot, so the field with the keys is
+  // found at a glance; the one mark, no streak of reflected light along
+  // its floor too. In error no rim of its own: the ruby gel under its
+  // glaze, and focused, the red light glowing up from its foot.
+  final lit = focused && !error;
+  return glossErrorWell(
+    face.copyWith(
+      foreground: enabled ? c.text : c.textDisabled,
+      edge: edge ?? (lit ? c.focus : null),
+      glow: lit ? glossFocusGlow(c) : null,
+      lift: enabled ? -1 : -0.45,
+      focus: c.focus.withValues(alpha: 0),
+    ),
+    c,
+    error: error,
+    focused: focused,
   );
 }
 

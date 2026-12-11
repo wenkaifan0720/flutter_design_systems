@@ -194,8 +194,9 @@ class ClayFieldMessage extends StatelessWidget {
 }
 
 /// A Clay text field: a well pressed into the background at the control step, the
-/// words on its base. Focus brings a 2 px border of the focus colour up inside
-/// the well's edge; an [errorText] borders it in the danger colour and says itself
+/// words on its base. Focus lights the well from inside its recess in the
+/// focus colour's glow; an [errorText] presses it deeper, tints its clay toward
+/// the danger colour and says itself
 /// under it.
 ///
 /// The caller owns a [controller] or [focusNode] it passes; without one the
@@ -443,7 +444,7 @@ class _ClayTextFieldState extends State<ClayTextField> {
       color: layered.backgroundColor,
       radius: radius,
     );
-    face = clayErrorRims(
+    face = clayErrorFace(
       // Off, the well fills nearly level with the ground.
       face.copyWith(
         shadeOpacity: widget.enabled ? null : face.shadeOpacity * 0.4,

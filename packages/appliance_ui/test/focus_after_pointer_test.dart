@@ -1,8 +1,9 @@
-// Focus shows for the keyboard only: a rating reached by Tab lights its
-// ring, a chart the lamp behind the mark the keys are on; each keeps the
-// focus but puts its light out once the pointer is taken up, and lights it
-// again at the next key.
+// Focus shows for the keyboard only: a rating reached by Tab lights the
+// lamp beside it, a chart the lamp behind the mark the keys are on; each
+// keeps the focus but puts its light out once the pointer is taken up, and
+// lights it again at the next key.
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/src/appliance/shared/backlight.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -20,17 +21,19 @@ Future<void> _show(WidgetTester tester, Widget child) async {
   await tester.pumpAndSettle();
 }
 
-// The focus colour a rating's frame draws, transparent when it shows none.
-Color _ratingRing(WidgetTester tester) {
-  final box = tester.widget<DecoratedBox>(
+// The light a rating shows the keys' focus by: a lamp just before it, no
+// frame round it. Whether it is lit.
+bool _ratingLit(WidgetTester tester) {
+  final light = tester.widget<ApplianceBacklit>(
     find
         .descendant(
           of: find.byType(ApplianceRating),
-          matching: find.byType(DecoratedBox),
+          matching: find.byType(ApplianceBacklit),
         )
         .first,
   );
-  return ((box.decoration as BoxDecoration).border! as Border).top.color;
+  expect(light.form, ApplianceBacklitForm.lamp);
+  return light.lit;
 }
 
 // The focus a chart's window draws: none, the keys' focus is on the mark.
@@ -80,8 +83,8 @@ void main() {
       isTrue,
       reason: 'Tab reached it',
     );
-    expect(_ratingRing(tester).a, greaterThan(0), reason: 'reached by Tab');
-    // The pointer taken up: the focus stays, its ring goes.
+    expect(_ratingLit(tester), isTrue, reason: 'reached by Tab');
+    // The pointer taken up: the focus stays, its lamp goes out.
     await tester.tapAt(const Offset(4, 4));
     await tester.pumpAndSettle();
     expect(
@@ -89,14 +92,14 @@ void main() {
       isTrue,
       reason: 'a tap beside it keeps the focus',
     );
-    expect(_ratingRing(tester).a, 0, reason: 'the pointer is in use');
+    expect(_ratingLit(tester), isFalse, reason: 'the pointer is in use');
     // Away and back by the keyboard.
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
     await tester.pumpAndSettle();
-    expect(_ratingRing(tester).a, greaterThan(0), reason: 'reached by Tab');
+    expect(_ratingLit(tester), isTrue, reason: 'reached by Tab');
   });
 
   for (final donut in [false, true]) {

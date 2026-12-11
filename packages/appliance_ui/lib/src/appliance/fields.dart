@@ -376,7 +376,7 @@ class AppliancePasswordField extends StatelessWidget {
 /// A well with what the text is counted in moulded at its ends: a
 /// currency before them, a unit after ("£" … ".00", … "kg"). The add-ons are
 /// the panel's plastic, standing flush at a parting line inside the well;
-/// one bezel lights round the whole while the text has the focus.
+/// the whole window backlit while the text has the focus.
 ///
 /// ```dart
 /// ApplianceInputGroup(labelText: 'Weight', suffix: 'kg', keyboardType: TextInputType.number)
@@ -569,7 +569,6 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
               radius: theme.radiusWell,
             ).copyWith(
               lift: widget.enabled ? -1 : -0.5,
-              edge: states.contains(WidgetState.error) ? c.danger : null,
               focus: states.contains(WidgetState.focused)
                   ? c.focus
                   : c.focus.withValues(alpha: 0),
@@ -777,7 +776,6 @@ class ApplianceOtpField extends StatelessWidget {
             ).copyWith(
               lift: slot.enabled ? -1 : -0.5,
               foreground: slot.enabled ? c.onDisplay : c.textDisabled,
-              edge: slot.isError ? c.danger : null,
               focus: slot.focused && slot.active
                   ? c.focus
                   : c.focus.withValues(alpha: 0),

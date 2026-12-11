@@ -15,8 +15,10 @@ import '../page-dots/page_dots.dart';
 /// [itemBuilder] builds, [height] tall in a frame with a card's corners;
 /// under them the page marks with "2 of 5", then "Previous" and "Next" as
 /// worded buttons. It never turns on its own. A swipe turns it too, and
-/// so do the arrow keys while the keyboard is on the slides (the frame
-/// then stands in the yellow ring). A screen reader hears "Slide 2 of 5"
+/// so do the arrow keys while the keyboard is on the slides (their ground
+/// then turns the standard's yellow, a dark bar along their foot; a slide
+/// drawn on `context.civicTheme.surface` takes the yellow, its words the
+/// dark ink). A screen reader hears "Slide 2 of 5"
 /// as each lands. ui_core's [RawCarousel], Civic's painting.
 ///
 /// What a slide says must be on the page another way too (a list, a
@@ -121,7 +123,10 @@ class CivicCarousel extends StatelessWidget {
       so,
       RawCarousel(
         itemCount: itemCount,
-        itemBuilder: itemBuilder,
+        // Each slide built in its own context under the slides' theme, so it
+        // follows the theme as the keyboard comes and goes.
+        itemBuilder: (context, index) =>
+            Builder(builder: (context) => itemBuilder(context, index)),
         initialPage: initialPage,
         viewportFraction: viewportFraction,
         onPageChanged: onPageChanged,
@@ -140,45 +145,37 @@ class CivicCarousel extends StatelessWidget {
               value: controls.focused ? 1 : 0,
               role: CivicMotionRole.focus,
               effects: true,
-              child: SizedBox(
+              // The keyboard on the slides: the standard's focus on a block,
+              // the slides' ground turned the yellow fill and the dark bar
+              // along their foot, inside their box. No ring round them.
+              builder: (context, focus, _) => SizedBox(
                 height: tall,
                 child: _stroked(
                   so.side,
                   shape,
                   ClipPath.shape(
                     shape: shape,
-                    child: ColoredBox(
-                      color: so.backgroundColor ?? t.surface,
-                      child: viewport,
-                    ),
-                  ),
-                ),
-              ),
-              builder: (context, focus, slides) => DecoratedBox(
-                // The keyboard on the slides: the well's focus, the yellow
-                // ring outside an ink edge, over the slides and never across
-                // them.
-                position: DecorationPosition.foreground,
-                decoration: ShapeDecoration(
-                  shape: shape.copyWith(
-                    side: BorderSide(
-                      color: t.focus.withValues(alpha: focus),
-                      width: CivicMetrics.focusRing,
-                      strokeAlign: BorderSide.strokeAlignOutside,
-                    ),
-                  ),
-                ),
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: ShapeDecoration(
-                    shape: shape.copyWith(
-                      side: BorderSide(
-                        color: t.onFocus.withValues(alpha: focus),
-                        width: CivicMetrics.edge,
+                    child: CustomPaint(
+                      foregroundPainter: _FocusBar(
+                        t.focusBar.withValues(alpha: t.focusBar.a * focus),
+                      ),
+                      child: ColoredBox(
+                        color: Color.lerp(
+                          so.backgroundColor ?? t.surface,
+                          t.focus,
+                          focus,
+                        )!,
+                        // A slide drawn on the theme's surface takes the
+                        // yellow, its words the dark ink on it.
+                        // Always under a theme, so the pages keep their place
+                        // as the keyboard arrives.
+                        child: CivicTheme(
+                          data: focus > 0 ? _focused(t, focus) : t,
+                          child: viewport,
+                        ),
                       ),
                     ),
                   ),
-                  child: slides,
                 ),
               ),
             ),
@@ -263,4 +260,54 @@ class CivicCarousel extends StatelessWidget {
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// The theme on the focused slides: the standard's yellow for the surface
+// they are drawn on, at [focus], and the dark ink on it for their words.
+CivicThemeData _focused(CivicThemeData t, double focus) {
+  Color ink(Color? c) => Color.lerp(c ?? t.textPrimary, t.onFocus, focus)!;
+  TextStyle inked(TextStyle s) => s.copyWith(color: ink(s.color));
+  CivicTextTheme ramp(CivicTextTheme r) => r.copyWith(
+    headingXL: inked(r.headingXL),
+    headingL: inked(r.headingL),
+    headingM: inked(r.headingM),
+    headingS: inked(r.headingS),
+    body: inked(r.body),
+    bodySmall: inked(r.bodySmall),
+    label: inked(r.label),
+    caption: inked(r.caption),
+    button: inked(r.button),
+    code: inked(r.code),
+  );
+  return t.copyWith(
+    surface: Color.lerp(t.surface, t.focus, focus),
+    textPrimary: ink(t.textPrimary),
+    textSecondary: ink(t.textSecondary),
+    text: ramp(t.text),
+    compactText: ramp(t.compactText),
+  );
+}
+
+// The standard's dark focus bar along the foot of the focused slides.
+class _FocusBar extends CustomPainter {
+  _FocusBar(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (color.a == 0) return;
+    canvas.drawRect(
+      Rect.fromLTWH(
+        0,
+        size.height - CivicMetrics.bar,
+        size.width,
+        CivicMetrics.bar,
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_FocusBar old) => old.color != color;
 }

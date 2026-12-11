@@ -1,5 +1,8 @@
 ## 5.2.0
 
+- `CivicCarousel`: with the keys on the slides their ground turns the standard's yellow and a dark bar runs along
+  their foot, as the standard marks a focused block; no ring round them. The slides are built under a theme whose
+  `surface` is that yellow and whose ink is the dark on it, so a slide drawn on `context.civicTheme.surface` takes it.
 - New `CivicGauge`, `CivicHeatmap` and `CivicScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest
   picking), set as plainly as Civic's meter and charts. The gauge is a band square at its ends on the action's tint in a
   hairline, filled to the reading; with `low` or `high` a text-coloured mark stands across it at each and the fill takes

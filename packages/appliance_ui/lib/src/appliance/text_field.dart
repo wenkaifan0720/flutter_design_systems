@@ -185,9 +185,9 @@ class ApplianceFieldMessage extends StatelessWidget {
 }
 
 /// A text field: a sunken well in the panel, the text printed in it, the
-/// caret in signal orange. Focused, the well keeps its own fill and an
-/// orange bezel lights round it; with an [errorText], its border and the message
-/// under it turn red.
+/// caret in signal orange. Focused, the window's backlight comes on, a
+/// warm glow from its edge; with an [errorText], the message under it is
+/// red beside a red lamp and the well keeps its moulded edge.
 ///
 /// It is a bare `TextField` (no decoration) in the look's own box, one line
 /// centred by its capitals, so it stands level with a key or a select
@@ -414,7 +414,6 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       ApplianceSurfaceDecoration.well(c, radius: theme.radiusWell).copyWith(
         lift: widget.enabled ? -1 : -0.5,
         foreground: words.color,
-        edge: wrong ? c.danger : null,
         focus: c.signal.withValues(alpha: applianceControlLight(states)),
       ),
       colors: theme.colors,

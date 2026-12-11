@@ -297,7 +297,7 @@ class _GlossSearchFieldState extends State<GlossSearchField>
                 radius: theme.controlHeight / 2,
               ).copyWith(
                 shape: glossMould(layered, theme),
-                side: glossStateSide(layered, theme.colors.danger),
+                side: layered.side,
                 depth: layered.depth,
                 shadows: layered.shadows,
                 corners: glossCornersOf(
@@ -474,7 +474,7 @@ class _GlossPasswordFieldState extends State<GlossPasswordField>
                     edge: layered.sideColor,
                   ).copyWith(
                     shape: glossMould(layered, theme),
-                    side: glossStateSide(layered, theme.colors.danger),
+                    side: layered.side,
                     depth: layered.depth,
                     shadows: layered.shadows,
                     corners: glossCornersOf(
@@ -686,7 +686,7 @@ class _GlossInputGroupState extends State<GlossInputGroup>
                     edge: layered.sideColor,
                   ).copyWith(
                     shape: glossMould(layered, theme),
-                    side: glossStateSide(layered, theme.colors.danger),
+                    side: layered.side,
                     depth: layered.depth,
                     shadows: layered.shadows,
                     corners: glossCornersOf(
@@ -908,7 +908,7 @@ class GlossOtpField extends StatelessWidget {
                     edge: layered.sideColor,
                   ).copyWith(
                     shape: glossMould(layered, theme),
-                    side: glossStateSide(layered, theme.colors.danger),
+                    side: layered.side,
                     depth: layered.depth,
                     shadows: layered.shadows,
                     corners: glossCornersOf(
@@ -1256,7 +1256,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
                     edge: layered.sideColor,
                   ).copyWith(
                     shape: glossMould(layered, theme),
-                    side: glossStateSide(layered, theme.colors.danger),
+                    side: layered.side,
                     depth: layered.depth,
                     shadows: layered.shadows,
                     corners: glossCornersOf(
@@ -1572,7 +1572,7 @@ class _TagWellState extends State<_TagWell> {
                   edge: layered.sideColor,
                 ).copyWith(
                   shape: glossMould(layered, theme),
-                  side: glossStateSide(layered, theme.colors.danger),
+                  side: layered.side,
                   depth: layered.depth,
                   shadows: layered.shadows,
                   corners: glossCornersOf(

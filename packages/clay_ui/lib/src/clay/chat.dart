@@ -23,7 +23,7 @@ export 'package:ui_core/ui_core.dart'
 /// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
 /// name over the first incoming one, the time and the [status] (its glyph
 /// and words) under the last, and a step of space after it. A message that
-/// could not be sent is rimmed in the danger colour and says "Not sent" in
+/// could not be sent is tinted toward the danger colour and says "Not sent" in
 /// it, with a Try again button when [onRetry] is given.
 ///
 /// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
@@ -95,19 +95,18 @@ class ClayMessageBubble extends StatelessWidget {
       final c = theme.colors;
       final type = theme.textTheme;
       final layered = RawStyleOf([style], const {});
-      final fill =
-          layered.backgroundColor ?? (d.isOutgoing ? c.accent : c.clay);
+      // A message that failed to send takes the danger tint in its clay;
+      // the retry line under it says why. No line round it.
+      final own = layered.backgroundColor ?? (d.isOutgoing ? c.accent : c.clay);
+      final fill = d.isFailed && layered.backgroundColor == null
+          ? Color.lerp(own, c.danger, d.isOutgoing ? 0.35 : 0.18)!
+          : own;
       final ink = layered.foregroundColor ?? c.onColor(fill);
-      final slab =
-          ClaySurfaceDecoration.raised(
-            c,
-            color: fill,
-            radius: clayCornerRadius(theme, layered, RawCorner.large),
-          ).copyWith(
-            side:
-                layered.side ??
-                (d.isFailed ? BorderSide(color: c.danger, width: 2) : null),
-          );
+      final slab = ClaySurfaceDecoration.raised(
+        c,
+        color: fill,
+        radius: clayCornerRadius(theme, layered, RawCorner.large),
+      ).copyWith(side: layered.side);
       final quiet = type.secondary;
       return Padding(
         padding: EdgeInsets.only(

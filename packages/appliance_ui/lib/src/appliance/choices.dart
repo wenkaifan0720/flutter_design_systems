@@ -57,8 +57,9 @@ class ApplianceCheckbox extends StatelessWidget {
   /// Checked, unchecked, or (with [tristate]) null for mixed.
   final bool? value;
 
-  /// Whether the box is in error: its rim turns the danger red, as a text
-  /// field's does, and it says it is invalid. A field in error round it
+  /// Whether the box is in error: it says it is invalid, and the red lamp
+  /// by the message says so on the panel, as a text field's does; its rim
+  /// keeps its moulding. A field in error round it
   /// ([ApplianceField]) puts it in error too. As Flutter's
   /// `Checkbox.isError`, a flag: the message is the field's.
   final bool isError;
@@ -126,8 +127,8 @@ class ApplianceCheckbox extends StatelessWidget {
 }
 
 // A checkbox's key in its states: a small square key that latches down with
-// its tick printed on it (a dash, mixed), its rim the danger red in error,
-// its signal light lit under the keyboard's focus.
+// its tick printed on it (a dash, mixed), its signal light lit under the
+// keyboard's focus.
 class _CheckKey extends StatelessWidget {
   const _CheckKey({
     required this.value,
@@ -155,7 +156,6 @@ class _CheckKey extends StatelessWidget {
     face = layered.on(
       face.copyWith(
         foreground: disabled ? c.textDisabled : c.text,
-        edge: states.contains(WidgetState.error) ? c.danger : null,
         focus: c.signal.withValues(alpha: applianceControlLight(states)),
       ),
       colors: c,
@@ -191,8 +191,8 @@ class _CheckKey extends StatelessWidget {
 ///
 /// Each key is its own Tab stop and Space latches it. The label names the
 /// group to a screen reader and the error (else the help) is its hint; in
-/// error each key's rim turns the danger red and says it is invalid, as
-/// [ApplianceRadioGroup]'s do. A null [onChanged] disables them.
+/// error each key says it is invalid and the red lamp by the message shows
+/// it, as [ApplianceRadioGroup]'s do. A null [onChanged] disables them.
 ///
 /// ```dart
 /// ApplianceCheckboxGroup<String>(labelText: 'Wash options', options: const ['Prewash', 'Extra rinse'], labelOf: (v) => v, value: extras, onChanged: (next) => setState(() => extras = next))
@@ -626,7 +626,6 @@ class _PresetKey extends StatelessWidget {
         // The lens is moulded into the circular key; the rim and its
         // depth change together while the lens stays on its axis.
         travel: 0,
-        edge: states.contains(WidgetState.error) ? c.danger : null,
         focus: applianceLitFocus(c, states, lit: chosen && !disabled),
       ),
       colors: c,
@@ -690,8 +689,7 @@ class ApplianceRadioGroup<T> extends StatelessWidget {
   });
 
   /// What is wrong with the choice, under the group beside a red lamp, as a
-  /// text field shows it; each radio's rim turns the danger red and says it
-  /// is invalid. Null, the group is not in error.
+  /// text field shows it; each radio says it is invalid. Null, the group is not in error.
   final String? errorText;
 
   /// The choices, in order.
@@ -2161,8 +2159,7 @@ class ApplianceStepper extends StatelessWidget {
   final String Function(int value)? valueText;
 
   /// What is wrong with the number, under the stepper beside a red lamp, as
-  /// a text field shows it; the window's rim turns the danger red and says
-  /// it is invalid. Null, the stepper is not in error.
+  /// a text field shows it; the window says it is invalid. Null, the stepper is not in error.
   final String? errorText;
 
   /// Its style, over [ApplianceThemeData.stepperStyle].
@@ -2312,7 +2309,7 @@ class ApplianceStepper extends StatelessWidget {
         c,
         fill: frame.backgroundColor ?? c.display,
         radius: theme.radiusSmallKey + 2,
-      ).copyWith(edge: wrong ? c.danger : null),
+      ),
     );
     return Align(
       alignment: AlignmentDirectional.centerStart,

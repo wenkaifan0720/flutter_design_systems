@@ -1,10 +1,23 @@
 ## 5.2.0
 
+- Focus draws no line: the focused part's frost clears and the rim its glass already has catches a little more white
+  light (by night at most about half white, never a hard white ring). A part with no rim of its own (a row, a link, a
+  crumb, a header cell) takes the clearing alone, and a white key by night no longer takes a dark line inside its rim.
+  The multi-select's highlighted tag clears like any pane instead of taking an outline in the accent, and its remove
+  key draws no disc of its own: while the keys or a pointer are on the x, the tag's glass clears round it.
+- The chosen segment, tab, toggle, navigation and sidebar item are the bar's own glass lit under the choice, level with
+  it: no rim, no light along its top, no shadow, where they were a second raised plate on the bar.
+  `FrostedChosenPlate.painted` is deprecated: the plate is always paint over the bar's glass.
+- The ink act on a pane (a card, a dialog, a sheet, a bar) casts no shadow of its own; on the page it keeps it.
+- The ink act shows the keys by the light along its top, and by night by a glow of the lit glass on what is behind it;
+  a pointer leaves it be. A part with no rim of its own (a row, a crumb, a header, the carousel's slides) glows the
+  same way by night under the keys, round its cleared glass. A select's and a drop zone's well clears under the keys
+  as a field's does, by night too.
 - New `FrostedAccordion<T>`: disclosures on the glass they stand on, a hairline between each two, one or several open
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the headings, round the ends, Home and End to the first and the last;
   each is a heading to a screen reader.
-- - New `FrostedTour` and `FrostedTourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time, each part
+- New `FrostedTour` and `FrostedTourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time, each part
   it points at lit in a hole in the dialog's scrim, the look's floating glass panel beside it with the step's place,
   its title and words, and Skip, Back and Next as the quiet, glass and ink acts; Next takes the first focus.
 - New `FrostedRulerPicker`, `FrostedDialPicker` and `FrostedDateTimePicker` on ui_core's `RawRulerPicker`,

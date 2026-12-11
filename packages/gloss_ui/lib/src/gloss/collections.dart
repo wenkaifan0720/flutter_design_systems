@@ -18,7 +18,8 @@ import 'display.dart';
 import 'feedback.dart';
 import 'parts/chevron.dart';
 import 'parts/glaze_state.dart';
-import 'parts/menu_parts.dart' show glossRowGlaze;
+import 'parts/menu_parts.dart'
+    show glossKeyedGlow, glossLitFloor, glossRowGlaze;
 import 'parts/socket_rim.dart';
 import 'surface.dart';
 import 'parts/content.dart';
@@ -156,8 +157,6 @@ class GlossDataTable<R> extends StatelessWidget {
       horizontal: GlossSpacing.medium,
       vertical: GlossSpacing.medium,
     );
-    final light = c.brightness == Brightness.light;
-    final glaze = light ? const Color(0xFFDDF2EA) : const Color(0xFF1F3F35);
     final table = RawDataTable<R>(
       controller: controller,
       selectable: selectable,
@@ -297,16 +296,12 @@ class GlossDataTable<R> extends StatelessWidget {
         });
         var plate = pressed
             ? _pressedWell(c, glossCorner(theme, RawCorner.medium, 10))
+            // The chosen row is the floor it lies on lit, a jade gel level
+            // with it.
             : row.selected
-            ? GlossSurfaceDecoration(
-                top: glaze,
-                middle: glaze,
-                bottom: glaze,
-                foreground: c.text,
-                radius: glossCorner(theme, RawCorner.medium, 10),
-              )
+            ? glossLitFloor(c, radius: glossCorner(theme, RawCorner.medium, 10))
             // Under the pointer the whole row glazes evenly; the keys' row
-            // lights its rim in the gel's colour and leaves its body be.
+            // takes the same glaze, the gel's light glowing up from its foot.
             : glossRowGlaze(
                 c,
                 highlight: lit ? 1 : 0,
@@ -317,7 +312,7 @@ class GlossDataTable<R> extends StatelessWidget {
           plate = plate.glazed(layered.backgroundColor!);
         }
         if (row.selected && keyed && !pressed) {
-          plate = plate.copyWith(edge: c.focus, glow: glossFocusGlow(c));
+          plate = plate.copyWith(glow: glossKeyedGlow(c));
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1416,23 +1411,20 @@ class GlossTree<T extends Object> extends StatelessWidget {
           ...states,
           if (item.selected) WidgetState.selected,
         });
-        final light = c.brightness == Brightness.light;
-        final glaze = light ? const Color(0xFFDDF2EA) : const Color(0xFF1F3F35);
         final pressed = states.contains(WidgetState.pressed);
         final keyed = states.contains(WidgetState.focused);
         final lit = states.contains(WidgetState.hovered);
         var plate = pressed
             ? _pressedWell(c, glossCorner(theme, RawCorner.medium, 10))
+            // The chosen item is the floor it lies on lit, a jade gel level
+            // with it.
             : item.selected
-            ? GlossSurfaceDecoration(
-                top: glaze,
-                middle: glaze,
-                bottom: glaze,
-                foreground: c.jadeText,
+            ? glossLitFloor(
+                c,
                 radius: glossCorner(theme, RawCorner.medium, 10),
-              )
+              ).copyWith(foreground: c.jadeText)
             // Under the pointer the whole row glazes evenly; the keys' row
-            // lights its rim in the gel's colour and leaves its body be.
+            // takes the same glaze, the gel's light glowing up from its foot.
             : glossRowGlaze(
                 c,
                 highlight: lit ? 1 : 0,
@@ -1443,7 +1435,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
           plate = plate.glazed(layered.backgroundColor!);
         }
         if (item.selected && keyed && !pressed) {
-          plate = plate.copyWith(edge: c.focus, glow: glossFocusGlow(c));
+          plate = plate.copyWith(glow: glossKeyedGlow(c));
         }
         // An app's corners for the rows' plates.
         plate = plate.copyWith(

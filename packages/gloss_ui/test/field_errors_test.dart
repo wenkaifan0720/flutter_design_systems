@@ -72,9 +72,8 @@ class _Part {
   final Type type;
   final Widget Function() build;
 
-  /// Draws its error as a line of its own (a ring in the danger tone round a
-  /// radio), so the change is a line, full strength over few pixels, not a
-  /// filled area.
+  /// Draws its error on a small socket or window (the ruby gel under its
+  /// glaze), so the change is soft and over few pixels, not a broad area.
   final bool line;
 }
 

@@ -207,9 +207,14 @@ class _WorkspaceState extends State<_Workspace> {
             ),
             textAlign: side ? TextAlign.start : TextAlign.center,
           );
-          final face = side
-              ? GlossSurfaceDecoration.pearl(colors, radius: 12)
-              : GlossSurfaceDecoration.well(colors, radius: 14);
+          // As the package's sidebar does: the current place is the panel's
+          // floor lit, a jade gel level with it, and a row under the pointer
+          // takes the pale glaze; neither is a plate set on the panel.
+          final face = !side
+              ? GlossSurfaceDecoration.well(colors, radius: 14)
+              : selected
+              ? glossLitFloor(colors, radius: 12)
+              : glossRowGlaze(colors, highlight: 1, radius: 12);
           final clear = colors.page.withValues(alpha: 0);
           final active =
               selected ||

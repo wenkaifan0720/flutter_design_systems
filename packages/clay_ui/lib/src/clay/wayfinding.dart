@@ -702,7 +702,7 @@ class ClayPageDots extends StatelessWidget {
                 press: pressed ? 1 : 0,
                 lift: hovered && !pressed ? 0.6 : 0,
                 focus: states.contains(WidgetState.focused) ? 1 : 0,
-                focusColor: current ? c.onColor(fill) : c.focus,
+                focusColor: c.focus,
               ),
         ),
       );

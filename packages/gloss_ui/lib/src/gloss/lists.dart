@@ -14,7 +14,8 @@ import 'package:ui_core/ui_core.dart';
 import 'display.dart' show GlossAvatar;
 import 'fonts.dart';
 import 'parts/glaze_state.dart';
-import 'parts/menu_parts.dart' show glossRowGlaze;
+import 'parts/menu_parts.dart'
+    show glossKeyedGlow, glossLitFloor, glossRowGlaze;
 import 'surface.dart';
 import 'parts/content.dart';
 import 'theme.dart';
@@ -182,30 +183,37 @@ class GlossWell extends StatelessWidget {
           child: GlossGroupMould(
             corners: outer,
             shape: shape,
-            child: ClipPath(
-              clipper: shape == null
-                  ? ShapeBorderClipper(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadiusDirectional.only(
-                          topStart: outer.topLeft,
-                          topEnd: outer.topRight,
-                          bottomStart: outer.bottomLeft,
-                          bottomEnd: outer.bottomRight,
+            child: GlossGroundScope(
+              ground: GlossGround.well,
+              child: ClipPath(
+                clipper: shape == null
+                    ? ShapeBorderClipper(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadiusDirectional.only(
+                            topStart: outer.topLeft,
+                            topEnd: outer.topRight,
+                            bottomStart: outer.bottomLeft,
+                            bottomEnd: outer.bottomRight,
+                          ),
                         ),
+                        textDirection: direction,
+                      )
+                    : ShapeBorderClipper(
+                        shape: shape,
+                        textDirection: direction,
                       ),
-                      textDirection: direction,
-                    )
-                  : ShapeBorderClipper(shape: shape, textDirection: direction),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, row) in children.indexed) ...[
-                    // The line stops at the well's wall, not across it.
-                    if (i > 0) GlossEngravedLine(indent: indent, endIndent: 2),
-                    row,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, row) in children.indexed) ...[
+                      // The line stops at the well's wall, not across it.
+                      if (i > 0)
+                        GlossEngravedLine(indent: indent, endIndent: 2),
+                      row,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -235,8 +243,8 @@ class GlossWell extends StatelessWidget {
 
 /// A row: [title], a [subtitle] under it, a [leading] glyph, and at its end
 /// a [value], a [trailing] control or a chevron when it opens
-/// something. A press shades the well's base under it; [selected] seats a
-/// pearl plate in the well under the row, inset 4 px with its corners
+/// something. A press shades the well's base under it; [selected] lights
+/// the well's floor under the row, a jade gel inset 4 px with its corners
 /// concentric with the well's.
 ///
 /// A screen reader hears the row by its text, a tag at its end among them;
@@ -289,7 +297,7 @@ class GlossListTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// Whether the row is the one shown beside its list (a list and its
-  /// detail): a pearl plate under it, its glyph jade.
+  /// detail): the well's floor lit under it, its glyph jade.
   final bool selected;
 
   /// Whether a chevron shows; by default when it opens something and has no
@@ -786,7 +794,15 @@ class _RowPainter extends CustomPainter {
     final rect = Offset.zero & size;
     if (floor.a > 0) canvas.drawRect(rect, Paint()..color = floor);
     final plate = rect.deflate(_inset);
+    final strength = colors.focus.a > 0 ? focus.a / colors.focus.a : 0.0;
+    final lit = hovered ? math.min(1.0, strength / _hover) : 0.0;
+    final keyed = (hovered ? (strength - _hover) / (1 - _hover) : strength)
+        .clamp(0.0, 1.0);
     if (selected) {
+      // The chosen row is the well's own floor lit, a jade gel level with
+      // it, not a plate set on it; with the keys on it the gel's light glows
+      // up from its foot.
+      final glow = glossKeyedGlow(colors);
       _fromStart(
         canvas,
         plate,
@@ -794,14 +810,9 @@ class _RowPainter extends CustomPainter {
         () => paintGlossSurface(
           canvas,
           plate,
-          // A plate that carries words: by night no band of light across
-          // its crown, where it would run behind the title.
-          GlossSurfaceDecoration.pearl(colors).copyWith(
-            corners: plateCorners,
+          glossLitFloor(colors, corners: plateCorners).copyWith(
             shape: plateShape,
-            lift: 0.45,
-            focus: focus,
-            lens: colors.brightness == Brightness.light ? 0.4 : 0,
+            glow: glow.withValues(alpha: glow.a * keyed),
           ),
           brightness: colors.brightness,
         ),
@@ -810,11 +821,8 @@ class _RowPainter extends CustomPainter {
     }
     // A press darkens the floor alone. Under the pointer the row's plate
     // glazes evenly across the whole row, inside its inset; the keys' row
-    // lights its rim in the gel's colour and leaves its body be.
+    // takes the same glaze, the gel's light glowing up from its foot.
     if (pressed || colors.focus.a <= 0) return;
-    final strength = focus.a / colors.focus.a;
-    final lit = hovered ? math.min(1.0, strength / _hover) : 0.0;
-    final keyed = hovered ? (strength - _hover) / (1 - _hover) : strength;
     if (lit <= 0 && keyed <= 0) return;
     _fromStart(
       canvas,
@@ -984,7 +992,8 @@ class GlossCard extends StatelessWidget {
           clipper: radii == null ? null : GlossCornerClipper(radii, direction),
           child: Padding(
             padding: layered.padding(Directionality.of(context)) ?? padding,
-            child: child,
+            // What it holds stands on its glaze.
+            child: GlossGroundScope(ground: GlossGround.glaze, child: child),
           ),
         ),
       );

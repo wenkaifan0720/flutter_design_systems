@@ -1,14 +1,18 @@
-// Keyboard focus lights the lamp, legend or inner bezel a part already has,
-// and the light stays inside its housing, by day and by night; a part whose
-// lamp is already lit lights its bezel as well, and so does a switch or a
-// chip, on or off, whose lamp shows only that it is on; a text key
-// lights a plate clear of its words. A stepper's keys and window stay one
-// height at any text size and step within their bounds, and a selector's
-// lamps stand beside their words.
+// Keyboard focus is shown in light the part's own build gives off, with no
+// line drawn round it, by day and by night: a raised key's light leaks from
+// under it onto the housing, deepest along its foot and never over its top;
+// a window (a field, a well, a chosen chip or radio) lights its backlight,
+// brightest along its foot and all of it inside the window; a printed part
+// (a text key, a link, a selector position) lights a lamp beside it, clear of
+// its words. Focus on a switch or a chip changes no lamp in its row, so it is
+// never read as on or selected. A stepper's keys and window stay one height
+// at any text size and step within their bounds, and a selector's lamps stand
+// beside their words.
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:appliance_ui/appliance_parts.dart';
+import 'package:appliance_ui/src/appliance/shared/backlight.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,47 +72,134 @@ Future<(Uint8List, int)> _pixels(WidgetTester tester) async {
   }))!;
 }
 
-bool _changed(Uint8List a, Uint8List b, int i) =>
-    (a[i] - b[i]).abs() >= 4 ||
-    (a[i + 1] - b[i + 1]).abs() >= 4 ||
-    (a[i + 2] - b[i + 2]).abs() >= 4;
+// How far pixel [i] moved between [a] and [b], its strongest channel.
+int _moved(Uint8List a, Uint8List b, int i) => math.max(
+  (a[i] - b[i]).abs(),
+  math.max((a[i + 1] - b[i + 1]).abs(), (a[i + 2] - b[i + 2]).abs()),
+);
 
-// The contrast between pixel [i] of [a] and of [b], as WCAG reads two colours.
-double _contrast(Uint8List a, Uint8List b, int i) {
-  double luminance(Uint8List p) {
-    double channel(int v) {
-      final c = v / 255;
-      return c <= 0.04045
-          ? c / 12.92
-          : math.pow((c + 0.055) / 1.055, 2.4) * 1.0;
-    }
+// How far pixel [i] stands from pixel [j] in one capture, its strongest
+// channel.
+int _apart(Uint8List a, int i, int j) => math.max(
+  (a[i] - a[j]).abs(),
+  math.max((a[i + 1] - a[j + 1]).abs(), (a[i + 2] - a[j + 2]).abs()),
+);
 
-    return 0.2126 * channel(p[i]) +
-        0.7152 * channel(p[i + 1]) +
-        0.0722 * channel(p[i + 2]);
-  }
+// The logical point of pixel [i] of a capture [width] pixels wide, at 2x.
+Offset _point(int i, int width) =>
+    Offset(((i ~/ 4) % width + 0.5) / 2, ((i ~/ 4) ~/ width + 0.5) / 2);
 
-  final x = luminance(a), y = luminance(b);
-  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+// The surface showing focus that [face] (in the capture's logical pixels)
+// stands for: what it is moulded as decides how its focus shows.
+ApplianceSurfaceDecoration _decorationOf(WidgetTester tester, Finder face) {
+  final w = tester.widget(face);
+  return w is AnimatedApplianceSurface
+      ? w.decoration
+      : (w as ApplianceSurface).decoration;
 }
 
-// How many of 24 sectors round [edge]'s centre hold a pixel of its rim (the
-// band 4 points inside its edge) that reads at 1.5:1 or more between [before]
-// and [after]: 24 when the light runs all the way round.
-int _litSectors(Uint8List before, Uint8List after, int width, Rect edge) {
-  final inner = edge.deflate(4);
-  final sectors = <int>{};
-  for (var i = 0; i + 3 < before.length; i += 4) {
-    final at = Offset(
-      ((i ~/ 4) % width + 0.5) / 2,
-      ((i ~/ 4) ~/ width + 0.5) / 2,
+// Checks the focus light between [before] and [after] against how [face]
+// (its rect in the capture, logical pixels) is moulded, and returns how many
+// pixels it lit.
+//
+// A raised part (lift above 0) leaks its light from under it: nothing over
+// its top edge or on its own face, more under its foot than at its sides,
+// and nothing past the leak's reach, so no closed line round it. A window
+// (lift under -0.4) lights its backlight inside itself, brighter along its
+// foot than at its top. A level, printed part lights a lamp beside it: all
+// of the light round that lamp, but for the part's own lamps in [ownLamps]
+// (a pilot lamp may brighten under focus).
+int _expectFocusLight(
+  Uint8List before,
+  Uint8List after,
+  int width,
+  Rect face,
+  ApplianceSurfaceDecoration decoration, {
+  TextDirection direction = TextDirection.ltr,
+  List<Rect> ownLamps = const [],
+  String name = '',
+}) {
+  var lit = 0;
+  if (decoration.lift > 0) {
+    var onTop = 0, onFace = 0, under = 0, beside = 0, past = 0;
+    final reach = Rect.fromLTRB(
+      face.left - 12,
+      face.top,
+      face.right + 12,
+      face.bottom + applianceLeakReach + 3 * applianceLeakBlur,
     );
-    if (!edge.inflate(1).contains(at) || inner.contains(at)) continue;
-    if (_contrast(before, after, i) < 1.5) continue;
-    final turn = ((at - edge.center).direction + math.pi) / (2 * math.pi);
-    sectors.add((turn * 24).floor() % 24);
+    // The plastic as it is moulded, round or pill-shaped corners and all,
+    // short of its anti-aliased edge.
+    final plastic =
+        (decoration.circle
+                ? RRect.fromRectAndRadius(
+                    face,
+                    Radius.circular(face.shortestSide / 2),
+                  )
+                : decoration.radius.toRRect(face))
+            .deflate(2);
+    for (var i = 0; i + 3 < before.length; i += 4) {
+      if (_moved(before, after, i) < 4) continue;
+      final at = _point(i, width);
+      lit++;
+      if (at.dy < face.top) {
+        onTop++;
+      } else if (plastic.contains(at)) {
+        onFace++;
+      } else if (at.dy > face.bottom) {
+        under++;
+      } else {
+        beside++;
+      }
+      if (!reach.contains(at)) past++;
+    }
+    expect(onTop, 0, reason: '$name: light over its top edge');
+    expect(onFace, 0, reason: '$name: light drawn on the key itself');
+    expect(under, greaterThan(beside), reason: '$name: light not at its foot');
+    expect(past, 0, reason: '$name: light past the leak');
+  } else if (decoration.lift < -0.4) {
+    var outside = 0;
+    var top = 0, foot = 0;
+    final band = face.height / 5;
+    for (var i = 0; i + 3 < before.length; i += 4) {
+      final d = _moved(before, after, i);
+      final at = _point(i, width);
+      if (at.dy >= face.top && at.dy < face.top + band) top += d;
+      if (at.dy > face.bottom - band && at.dy <= face.bottom) foot += d;
+      if (d < 4) continue;
+      lit++;
+      if (!face.inflate(1).contains(at)) outside++;
+    }
+    expect(outside, 0, reason: '$name: the backlight escaped its window');
+    expect(foot, greaterThan(top), reason: '$name: not brightest at its foot');
+  } else {
+    final lamp = applianceFocusLampAt(face, direction);
+    // The lamp's lens and its halo, blurred three times over.
+    const reach = applianceFocusLampSize / 2 + 3 + 3 * 3;
+    var astray = 0;
+    for (var i = 0; i + 3 < before.length; i += 4) {
+      if (_moved(before, after, i) < 4) continue;
+      final at = _point(i, width);
+      if (ownLamps.any((own) => own.inflate(1).contains(at))) continue;
+      lit++;
+      if ((at - lamp).distance > reach) astray++;
+    }
+    expect(astray, 0, reason: '$name: light away from its lamp');
   }
-  return sectors.length;
+  expect(lit, greaterThan(0), reason: '$name: no light');
+  return lit;
+}
+
+// How far the lens of each lamp in [lamps] (logical rects in the capture)
+// moved: a lamp that says on never brightens for focus.
+int _lampMoved(Uint8List before, Uint8List after, int width, List<Rect> lamps) {
+  var most = 0;
+  for (var i = 0; i + 3 < before.length; i += 4) {
+    final at = _point(i, width);
+    if (!lamps.any((lamp) => lamp.deflate(1).contains(at))) continue;
+    most = math.max(most, _moved(before, after, i));
+  }
+  return most;
 }
 
 void _traditionalFocus() {
@@ -172,52 +263,30 @@ void main() {
   };
   for (final brightness in Brightness.values) {
     for (final MapEntry(key: name, value: part) in parts.entries) {
-      testWidgets(
-        'a focused $name lights its fitted control by ${brightness.name}',
-        (tester) async {
-          _traditionalFocus();
-          await _show(tester, part, brightness: brightness);
-          final (before, width) = await _pixels(tester);
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await tester.pumpAndSettle();
-          final (after, _) = await _pixels(tester);
-          final origin = tester.getTopLeft(find.byKey(_frame));
-          final faces = _focusedFace();
-          final lamps = find.byType(ApplianceLamp);
-          final bounds = switch (name) {
-            // A lamp already lit: the lamp brightens and the part's own
-            // bezel lights.
-            'switch, on' || 'chip' || 'radio' || 'selector' => [
-              for (final el in lamps.evaluate())
-                tester.getRect(find.byWidget(el.widget)),
-              for (final el in faces.evaluate())
-                tester.getRect(find.byWidget(el.widget)),
-            ],
-            _ => [
-              tester.getRect(
-                faces.evaluate().isEmpty ? find.byWidget(part) : faces.first,
-              ),
-            ],
-          };
-          var lit = 0, outside = 0;
-          for (var i = 0; i < before.length; i += 4) {
-            if (!_changed(before, after, i)) continue;
-            final at =
-                origin +
-                Offset(
-                  ((i ~/ 4) % width + 0.5) / 2,
-                  ((i ~/ 4) ~/ width + 0.5) / 2,
-                );
-            if (bounds.any((rect) => rect.inflate(1).contains(at))) {
-              lit++;
-            } else {
-              outside++;
-            }
-          }
-          expect(lit, greaterThan(0), reason: 'The fitted light remained dark');
-          expect(outside, 0, reason: 'The light escaped its housing');
-        },
-      );
+      testWidgets('a focused $name shows its focus in its own light by '
+          '${brightness.name}', (tester) async {
+        _traditionalFocus();
+        await _show(tester, part, brightness: brightness);
+        final lamps = [
+          for (final lamp in find.byType(ApplianceLamp).evaluate())
+            tester.getRect(find.byWidget(lamp.widget)),
+        ];
+        final (before, width) = await _pixels(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final (after, _) = await _pixels(tester);
+        final origin = tester.getTopLeft(find.byKey(_frame));
+        final face = _focusedFace().first;
+        _expectFocusLight(
+          before,
+          after,
+          width,
+          tester.getRect(face).shift(-origin),
+          _decorationOf(tester, face),
+          ownLamps: [for (final lamp in lamps) lamp.shift(-origin)],
+          name: name,
+        );
+      });
     }
   }
 
@@ -272,7 +341,7 @@ void main() {
       ),
       ('link', ApplianceLink(const Text('Terms'), onPressed: () {}), 'Terms'),
     ]) {
-      testWidgets('a focused $name lights a plate clear of its words by '
+      testWidgets('a focused $name lights a lamp clear of its words by '
           '${brightness.name}', (tester) async {
         _traditionalFocus();
         await _show(tester, part, brightness: brightness);
@@ -281,29 +350,56 @@ void main() {
         await tester.pumpAndSettle();
         final (after, _) = await _pixels(tester);
         final origin = tester.getTopLeft(find.byKey(_frame));
-        final box = tester.getRect(_focusedFace().first).shift(-origin);
+        final face = _focusedFace().first;
+        final decoration = _decorationOf(tester, face);
+        // Printed on the panel, level with it: no plate, a lamp.
+        expect(decoration.lift, inInclusiveRange(-0.4, 0));
+        _expectFocusLight(
+          before,
+          after,
+          width,
+          tester.getRect(face).shift(-origin),
+          decoration,
+          name: name,
+        );
+        // The words' ink: what in their box stands off the face behind them
+        // (the box's corner, clear of the letters).
         final text = tester.getRect(find.text(words)).shift(-origin);
-        final reach =
-            ApplianceSpacing.tight + ApplianceMoulding.standard.focusWidth;
-        final plate = box.inflate(reach);
-        var lit = 0, onWords = 0;
+        final corner =
+            ((text.top * 2).ceil() * width + (text.left * 2).ceil() + 1) * 4;
+        final lamp = applianceFocusLampAt(
+          tester.getRect(face).shift(-origin),
+          TextDirection.ltr,
+        );
+        var onInk = 0, atLamp = 0, ink = 0;
         for (var i = 0; i + 3 < before.length; i += 4) {
-          final x = (i ~/ 4) % width / 2, y = (i ~/ 4) ~/ width / 2;
-          final at = Offset(x, y);
-          if (!_changed(before, after, i)) continue;
-          if (text.contains(at)) onWords++;
-          if (plate.inflate(1).contains(at)) lit++;
+          final at = _point(i, width);
+          if ((at - lamp).distance < applianceFocusLampSize / 2) {
+            atLamp = math.max(atLamp, _moved(before, after, i));
+          }
+          if (text.contains(at) && _apart(before, i, corner) > 48) {
+            ink++;
+            onInk = math.max(onInk, _moved(before, after, i));
+          }
         }
-        expect(onWords, 0, reason: 'the light crossed the words');
-        expect(lit, greaterThan(0));
+        expect(ink, greaterThan(0), reason: 'no words found');
+        // The lamp lights clear of the letters: at most a breath of its halo
+        // reaches their ink, a tenth of the light at its lens.
+        expect(
+          onInk * 10,
+          lessThan(atLamp),
+          reason:
+              'the light crossed the words ($onInk on them, $atLamp at '
+              'the lamp)',
+        );
       });
     }
   }
 
-  // A part whose lamp is already lit cannot show focus by brightening it, so
-  // its bezel lights from inside: all the way round, some of the bezel's
-  // pixels read at 1.5:1 or more against the same pixels at rest, and
-  // nothing changes outside the part.
+  // A part whose lamp is already lit cannot show focus by its lamp alone, so
+  // focus shows in the part's own light as well (a raised key's leak, a
+  // window's backlight, a printed part's lamp beside it), as it does where
+  // the lamp is dark.
   final lit = <String, Widget>{
     'chosen selector position': SizedBox(
       width: 320,
@@ -342,40 +438,36 @@ void main() {
   };
   for (final brightness in Brightness.values) {
     for (final MapEntry(key: name, value: part) in lit.entries) {
-      testWidgets('a focused $name lights its bezel by ${brightness.name}', (
-        tester,
-      ) async {
+      testWidgets('a focused $name shows its focus beside its lamp by '
+          '${brightness.name}', (tester) async {
         _traditionalFocus();
         await _show(tester, part, brightness: brightness);
+        final origin = tester.getTopLeft(find.byKey(_frame));
+        final lamps = [
+          for (final lamp in find.byType(ApplianceLamp).evaluate())
+            tester.getRect(find.byWidget(lamp.widget)).shift(-origin),
+        ];
         final (before, width) = await _pixels(tester);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
         final (after, _) = await _pixels(tester);
-        final origin = tester.getTopLeft(find.byKey(_frame));
-        final face = tester.getRect(_focusedFace().first).shift(-origin);
-        expect(
-          _litSectors(before, after, width, face),
-          24,
-          reason: 'The bezel did not light all the way round',
+        final face = _focusedFace().first;
+        _expectFocusLight(
+          before,
+          after,
+          width,
+          tester.getRect(face).shift(-origin),
+          _decorationOf(tester, face),
+          ownLamps: lamps,
+          name: name,
         );
-        var outside = 0;
-        for (var i = 0; i + 3 < before.length; i += 4) {
-          final at = Offset(
-            ((i ~/ 4) % width + 0.5) / 2,
-            ((i ~/ 4) ~/ width + 0.5) / 2,
-          );
-          if (!face.inflate(1).contains(at) && _changed(before, after, i)) {
-            outside++;
-          }
-        }
-        expect(outside, 0, reason: 'The light escaped the part');
       });
     }
   }
 
   // Beside a neighbour that is on or selected, each switch and chip in turn
-  // takes the focus: its bezel lights all the way round, and no lamp in the
-  // row changes, so focus is never read as on or selected.
+  // takes the focus: it shows in its own light, and no lamp in the row
+  // changes, so focus is never read as on or selected.
   final rows = <String, Widget>{
     'switches': Column(
       mainAxisSize: MainAxisSize.min,
@@ -408,8 +500,9 @@ void main() {
         final origin = tester.getTopLeft(find.byKey(_frame));
         final lamps = [
           for (final lamp in find.byType(ApplianceLamp).evaluate())
-            (lamp.renderObject! as RenderBox).localToGlobal(Offset.zero) &
-                (lamp.renderObject! as RenderBox).size,
+            ((lamp.renderObject! as RenderBox).localToGlobal(Offset.zero) &
+                    (lamp.renderObject! as RenderBox).size)
+                .shift(-origin),
         ];
         final parts = name == 'chips' ? 3 : 2;
         expect(lamps, hasLength(parts));
@@ -417,25 +510,21 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pumpAndSettle();
           final (focused, _) = await _pixels(tester);
-          for (var i = 0; i + 3 < rest.length; i += 4) {
-            final at =
-                origin +
-                Offset(
-                  ((i ~/ 4) % width + 0.5) / 2,
-                  ((i ~/ 4) ~/ width + 0.5) / 2,
-                );
-            if (!lamps.any((lamp) => lamp.inflate(1).contains(at))) continue;
-            expect(
-              _changed(rest, focused, i),
-              isFalse,
-              reason: 'Focus on $name $part changed a lamp',
-            );
-          }
-          final face = tester.getRect(_focusedFace().first).shift(-origin);
+          // A lamp's lens: a lit window round it may warm the panel beside
+          // the lamp, never the lamp.
           expect(
-            _litSectors(rest, focused, width, face),
-            24,
-            reason: 'The bezel of $name $part did not light all the way round',
+            _lampMoved(rest, focused, width, lamps),
+            lessThan(4),
+            reason: 'Focus on $name $part changed a lamp',
+          );
+          final face = _focusedFace().first;
+          _expectFocusLight(
+            rest,
+            focused,
+            width,
+            tester.getRect(face).shift(-origin),
+            _decorationOf(tester, face),
+            name: '$name $part',
           );
         }
       });

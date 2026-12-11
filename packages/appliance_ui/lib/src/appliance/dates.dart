@@ -622,7 +622,6 @@ class _PickerKeyState extends State<_PickerKey> {
           final f = layered.on(
             base.copyWith(
               foreground: enabled ? c.text : c.textDisabled,
-              edge: error ? c.danger : null,
               focus: states.contains(WidgetState.focused) && !open
                   ? c.focus
                   : c.focus.withValues(alpha: 0),
@@ -1317,8 +1316,7 @@ class ApplianceTimePicker extends StatelessWidget {
   final ApplianceStyle? style;
 
   /// What is wrong with the time, under the picker beside a red lamp, as a
-  /// text field shows it; the window's rim turns the danger red and each
-  /// figure says it is invalid. Null, the picker is not in error.
+  /// text field shows it; each figure says it is invalid. Null, the picker is not in error.
   final String? errorText;
 
   // The figures grow with the text up to 2x, as Material's time picker's
@@ -1367,7 +1365,7 @@ class ApplianceTimePicker extends StatelessWidget {
               c,
               fill: look.backgroundColor ?? c.display,
               radius: theme.radiusWell,
-            ).copyWith(edge: wrong ? c.danger : null),
+            ),
             colors: c,
           ),
         ),

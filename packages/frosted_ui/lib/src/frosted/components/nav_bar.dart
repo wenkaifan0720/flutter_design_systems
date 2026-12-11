@@ -364,12 +364,10 @@ class _SlidingSelection extends StatelessWidget {
       count: children.length,
       selected: cell < 0 ? null : cell,
       inset: const EdgeInsets.all(FrostedChromeMetrics.selectionInset),
-      // The chosen tab stands on the thickest, brightest glass in the bar,
-      // raised off it; on the media ground it is painted, as the band is.
+      // Under the chosen tab the bar's own glass is lit, level with it.
       pill: FrostedChosenPlate(
         radius: BorderRadius.circular(radius),
         shape: shape,
-        painted: solid,
       ),
       builder: (context, keys) => Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,

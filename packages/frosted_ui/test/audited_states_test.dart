@@ -370,21 +370,31 @@ void main() {
     expect(under.most, lessThan(32), reason: '$under');
   });
 
-  testWidgets('a faint dark rim half lit is nearly white, not grey', (
-    tester,
-  ) async {
-    await _show(tester, const SizedBox());
-    final t = FrostedTheme.of(tester.element(find.byType(SizedBox).last));
-    final half = frostedRimLight(t, const Color(0x14000000), .5);
-    expect(half.withValues(alpha: 1).computeLuminance(), greaterThan(.8));
-    expect(
-      frostedRimLight(t, const Color(0x14000000), 0),
-      const Color(0x14000000),
-    );
-    expect(
-      frostedRimLight(t, const Color(0x14000000), 1),
-      const Color(0xFFFFFFFF),
-    );
+  testWidgets('a faint dark rim lit catches a little more light, never a '
+      'grey line', (tester) async {
+    const rim = Color(0x14000000);
+    for (final brightness in Brightness.values) {
+      await _show(tester, const SizedBox(), brightness: brightness);
+      final t = FrostedTheme.of(tester.element(find.byType(SizedBox).last));
+      final day = brightness == Brightness.light;
+      expect(frostedRimLight(t, rim, 0), rim);
+      // Lit, it is white a little stronger than the rim at rest (0.4 more by
+      // day, 0.3 by night), never a hard white line.
+      final full = frostedRimLight(t, rim, 1);
+      expect(full.withValues(alpha: 1), const Color(0xFFFFFFFF));
+      expect(full.a, closeTo(rim.a + (day ? .4 : .3), 1e-3));
+      // Half lit, mixed as light is (by how much of each is there): mostly
+      // the light's white, not a grey half way from the rim's dark.
+      final half = frostedRimLight(t, rim, .5);
+      expect(half.withValues(alpha: 1).computeLuminance(), greaterThan(.6));
+      expect(half.a, closeTo((rim.a + full.a) / 2, 1e-3));
+      if (!day) {
+        // By night the light is held under .55: a rim already that bright
+        // keeps its own strength.
+        const bright = Color(0x99FFFFFF);
+        expect(frostedRimLight(t, bright, 1).a, closeTo(bright.a, 1e-3));
+      }
+    }
   });
 
   testWidgets('a slider says it takes the focus, and takes it from its node', (

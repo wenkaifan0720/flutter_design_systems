@@ -28,7 +28,8 @@ import 'shared/slot.dart';
 import 'shared/mound.dart';
 
 /// A row's surface in a clay list: bare clay; a pale coral dent when chosen;
-/// a low mound under the pointer, sunk under a press; a border under focus.
+/// a low mound under the pointer or the keys, sunk under a press; under the
+/// keys its rim catches the focus glow.
 ClaySurfaceDecoration _rowFace(
   ClayColors c,
   Set<WidgetState> states, {
@@ -499,7 +500,7 @@ class ClayDataTable<R> extends StatelessWidget {
 
 /// A scroll area: its own scroll bar, a white clay pill riding a soft
 /// groove, shown while it scrolls or the pointer is near; it takes the keys
-/// (arrows, Page Up and Down) once focused, rimmed then.
+/// (arrows, Page Up and Down) once focused, glowing then.
 ///
 /// ```dart
 /// ClayScrollArea(controller: controller, child: ListView(controller: controller, children: const [Text('Notes')]))
@@ -1225,7 +1226,7 @@ class ClaySwipeRow extends StatelessWidget {
                 ).copyWith(
                   press: pressed ? 1 : 0,
                   focus: details.states.contains(WidgetState.focused) ? 1 : 0,
-                  focusColor: ink,
+                  focusColor: c.focus,
                 ),
             child: Center(
               child: Column(

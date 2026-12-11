@@ -450,7 +450,14 @@ class FrostedButton extends StatelessWidget {
             edge: edge,
             edges: edges,
             sheen: t.colorScheme.buttonSheen,
-            shadows: s.lift((enabled ? t.shadows.button : const <BoxShadow>[])),
+            // On the page the ink act stands off it on its shadow; on a pane
+            // (a card, a dialog, a sheet, a bar) it is tinted into that glass,
+            // casting no shadow of its own on a sheet that already floats.
+            shadows: s.lift(
+              enabled && !FrostedOnGlass.of(context)
+                  ? t.shadows.button
+                  : const <BoxShadow>[],
+            ),
             child: content,
           ),
           _Face.glass => pane(child: content),

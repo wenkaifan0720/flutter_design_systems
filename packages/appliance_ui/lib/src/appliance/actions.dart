@@ -691,7 +691,6 @@ class ApplianceLink extends StatelessWidget {
               focus: states.contains(WidgetState.focused)
                   ? c.focus
                   : c.focus.withValues(alpha: 0),
-              focusReach: ApplianceSpacing.tight + theme.moulding.focusWidth,
             ),
             child: applianceSlot(
               label,

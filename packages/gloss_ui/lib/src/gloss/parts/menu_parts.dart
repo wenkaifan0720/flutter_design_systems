@@ -3,6 +3,8 @@
 /// stands on when it is highlighted, pressed or chosen.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../surface.dart';
@@ -63,12 +65,12 @@ GlossSurfaceDecoration glossRowPlate(
 
 /// A row's plate on the page or in a well (a list's row, a table's, a
 /// tree's, a disclosure's head), in [c], as [highlight] eases from rest (0) to
-/// under the pointer or the keys (1): an even pale glaze across the whole
-/// row, lit from above and lighter than the background round it, in light and
-/// dark mode, never a streak of light across part of it. As [keyed] eases to 1
-/// (the keys' row) its border lights in the gel's colour with the gel's glow at
-/// its foot, as a recessed field's does. Concentric with what holds it: its
-/// corner [radius], or its [corners].
+/// under the pointer (1): an even pale glaze across the whole row, lit from
+/// above and lighter than the background round it, in light and dark mode,
+/// never a streak of light across part of it. As [keyed] eases to 1 (the
+/// keys' row) the row takes the same glaze and the gel's jade light glows up
+/// from inside its foot, as a recessed field's does; its edge never lights.
+/// Concentric with what holds it: its corner [radius], or its [corners].
 GlossSurfaceDecoration glossRowGlaze(
   GlossColors c, {
   required double highlight,
@@ -77,16 +79,42 @@ GlossSurfaceDecoration glossRowGlaze(
   BorderRadius? corners,
 }) {
   final day = c.brightness == Brightness.light;
-  final shown = highlight.clamp(0.0, 1.0);
   final rim = keyed.clamp(0.0, 1.0);
+  final shown = math.max(highlight.clamp(0.0, 1.0), rim);
   Color glazed(Color color) => color.withValues(alpha: shown);
-  final glow = glossFocusGlow(c);
+  final glow = glossKeyedGlow(c);
   return GlossSurfaceDecoration(
     top: glazed(day ? const Color(0xFFF8FAFB) : const Color(0xFF383E45)),
     middle: glazed(day ? const Color(0xFFF2F5F7) : const Color(0xFF32373E)),
     bottom: glazed(day ? const Color(0xFFEDF0F3) : const Color(0xFF2D3238)),
-    edge: c.focus.withValues(alpha: c.focus.a * rim),
     glow: glow.withValues(alpha: glow.a * rim),
+    foreground: c.text,
+    radius: radius,
+    corners: corners,
+  );
+}
+
+/// The jade light that glows up from inside the foot of the row the keys
+/// are on: stronger than a focused well's ([glossFocusGlow]), as a row has no
+/// rim of its own to catch it.
+Color glossKeyedGlow(GlossColors c) =>
+    c.focus.withValues(alpha: c.brightness == Brightness.light ? 0.6 : 0.65);
+
+/// The floor of a well lit under the row chosen in it (a list's selected
+/// row, a table's, a sidebar's current place): a jade gel under the glaze,
+/// level with the well. It is the well's own floor, not a plate laid on it:
+/// no lift, no edge, no shadow. With the keys on it, its light glows up from
+/// its foot ([glossKeyedGlow]).
+GlossSurfaceDecoration glossLitFloor(
+  GlossColors c, {
+  double? radius,
+  BorderRadius? corners,
+}) {
+  final day = c.brightness == Brightness.light;
+  return GlossSurfaceDecoration(
+    top: day ? const Color(0xFFE5F5EE) : const Color(0xFF244639),
+    middle: day ? const Color(0xFFDDF2EA) : const Color(0xFF1F3F35),
+    bottom: day ? const Color(0xFFD4EDE2) : const Color(0xFF1A392F),
     foreground: c.text,
     radius: radius,
     corners: corners,

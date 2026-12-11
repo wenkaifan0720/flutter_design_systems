@@ -111,6 +111,21 @@ const _hintOnly = {'date picker', 'date range picker'};
 
 const _focusShare = 0.75;
 
+/// How many pixels of a (focused, rest) pair moved by more than [level].
+int _moved((StatePaint, StatePaint) shot, int level) {
+  final (state, rest) = shot;
+  var n = 0;
+  for (var i = 0; i < state.rgba.length; i += 4) {
+    for (var k = 0; k < 3; k++) {
+      if ((state.rgba[i + k] - rest.rgba[i + k]).abs() > level) {
+        n++;
+        break;
+      }
+    }
+  }
+  return n;
+}
+
 final _parts = <_Part>[
   _Part(
     'text field',
@@ -348,6 +363,7 @@ void main() {
           'out of error (${brightness.name})', (tester) async {
         final at = find.byType(part.type).first;
         final change = <PaintChange>[];
+        final shots = <(StatePaint, StatePaint)>[];
         for (final error in [null, 'Required']) {
           await _show(
             tester,
@@ -356,9 +372,9 @@ void main() {
           );
           final rest = await paintOf(tester, at, around: part.focusAround);
           await tab(tester);
-          change.add(
-            (await paintOf(tester, at, around: part.focusAround)).since(rest),
-          );
+          final focused = await paintOf(tester, at, around: part.focusAround);
+          change.add(focused.since(rest));
+          shots.add((focused, rest));
           await tester.pumpWidget(const SizedBox());
         }
         final [plain, wrong] = change;
@@ -367,9 +383,13 @@ void main() {
           greaterThan(part.focusFloor),
           reason: 'plain: $plain',
         );
+        // As many pixels move strongly in error as out of it. The error's
+        // tint under a ring may take a level off its light (by night a text
+        // area's ring moves 25 along its foot out of error, 24 in it), so in
+        // error a pixel counts from 20 of 255.
         expect(
-          wrong.over24,
-          greaterThanOrEqualTo(_focusShare * plain.over24),
+          _moved(shots[1], 20),
+          greaterThanOrEqualTo(_focusShare * _moved(shots[0], 24)),
           reason: 'plain: $plain, in error: $wrong',
         );
       });

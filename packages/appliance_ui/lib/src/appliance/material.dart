@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'shared/backlight.dart';
 import 'finish.dart';
 import 'shared/corners.dart';
 import 'theme.dart';
@@ -42,6 +43,10 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     this.circle = false,
     this.foreground = _clear,
     this.focus = _clear,
+    @Deprecated(
+      'Focus lights no plate round a part: a printed part lights a lamp '
+      'beside it. This has no effect.',
+    )
     this.focusReach = 0,
     this.edge = _clear,
     this.edgeWidth = 1.5,
@@ -149,10 +154,13 @@ class ApplianceSurfaceDecoration with Diagnosticable {
   /// unfocused. The bezel carries the color of its emitter.
   final Color focus;
 
-  /// How far beyond the surface its focus light stands: zero for a part with a
-  /// border of its own to light. A part with no surface (a printed legend, a link)
-  /// lights a plate this far beyond its text instead, so the light crosses
-  /// no letter.
+  /// Has no effect: focus lights no plate round a part. A raised part's light
+  /// leaks from under it, a window lights its backlight and a printed part
+  /// (a legend, a link) a lamp beside it, each crossing no letter.
+  @Deprecated(
+    'Focus lights no plate round a part: a printed part lights a lamp '
+    'beside it. This has no effect.',
+  )
   final double focusReach;
 
   /// A fine edge drawn over the surface's border (an error, high contrast); clear
@@ -210,6 +218,10 @@ class ApplianceSurfaceDecoration with Diagnosticable {
     bool? circle,
     Color? foreground,
     Color? focus,
+    @Deprecated(
+      'Focus lights no plate round a part: a printed part lights a lamp '
+      'beside it. This has no effect.',
+    )
     double? focusReach,
     Color? edge,
     double? edgeWidth,
@@ -436,6 +448,60 @@ class ApplianceSurfaceDecoration with Diagnosticable {
   }
 }
 
+/// What an Appliance part stands on ([ApplianceGroundScope]): parts are
+/// moulded from their host. On the housing a key stands proud and casts its
+/// shade; on a panel, a card or a lid it sits in a recess moulded into that
+/// panel, its parting line round it and no shade of its own; in a well it
+/// rests on the well's floor.
+enum ApplianceGround {
+  /// The housing, the default: a key casts its shade on it.
+  housing,
+
+  /// A faceplate, a card, a dialog's or a sheet's lid.
+  panel,
+
+  /// A well moulded into its host: a field, a display, a group's tray.
+  well,
+}
+
+/// Tells the Appliance parts below what they stand on. Appliance's panels,
+/// dialogs and sheets set [ApplianceGround.panel] for what they hold and
+/// every sunken surface sets [ApplianceGround.well]; put one round a host of
+/// your own. With none above, a part stands on the housing, at no cost.
+///
+/// ```dart
+/// ApplianceGroundScope(ground: ApplianceGround.panel, child: ApplianceButton(onPressed: () {}, child: const Text('Start')))
+/// ```
+class ApplianceGroundScope extends InheritedWidget {
+  /// [child] standing on [ground].
+  const ApplianceGroundScope({
+    super.key,
+    required this.ground,
+    required super.child,
+  });
+
+  /// What [child] stands on.
+  final ApplianceGround ground;
+
+  /// The ground [context] stands on: [ApplianceGround.housing] with no scope
+  /// above.
+  static ApplianceGround of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<ApplianceGroundScope>()
+          ?.ground ??
+      ApplianceGround.housing;
+
+  @override
+  bool updateShouldNotify(ApplianceGroundScope oldWidget) =>
+      oldWidget.ground != ground;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<ApplianceGround>('ground', ground));
+  }
+}
+
 /// A box that draws [child] on a part's surface, [decoration].
 ///
 /// [child] on a moulded [decoration]: the plastic, its depth's light and shade,
@@ -458,12 +524,23 @@ class ApplianceSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
-    final face = applianceCornerStyled(
+    var face = applianceCornerStyled(
       decoration.resolveCorners(theme, direction),
       theme,
     );
+    // On a panel a key sits in a recess moulded into it, up or pressed: the
+    // recess's walls round it, no shade of its own on the panel. An app's
+    // own shadows are kept.
+    final seated =
+        (face.lift > 0 || face.travel > 0) &&
+        face.shadows == null &&
+        !face.circle &&
+        ApplianceGroundScope.of(context) == ApplianceGround.panel;
+    if (seated && face.lift > 0) {
+      face = face.copyWith(shadows: const <BoxShadow>[]);
+    }
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    return CustomPaint(
+    final painted = CustomPaint(
       painter: _FacePainter(
         face,
         theme.colors,
@@ -482,10 +559,26 @@ class ApplianceSurface extends StatelessWidget {
                 data: IconThemeData(color: face.foreground),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(color: face.foreground),
-                  child: child!,
+                  // What stands in a sunken part rests on its floor.
+                  child: face.lift < 0
+                      ? ApplianceGroundScope(
+                          ground: ApplianceGround.well,
+                          child: child!,
+                        )
+                      : child!,
                 ),
               ),
             ),
+    );
+    if (!seated) return painted;
+    return CustomPaint(
+      painter: _SocketPainter(
+        face,
+        theme.colors,
+        direction,
+        theme.moulding.light,
+      ),
+      child: painted,
     );
   }
 
@@ -497,6 +590,53 @@ class ApplianceSurface extends StatelessWidget {
     );
   }
 }
+
+// The recess a key on a panel sits in: its walls just round the key, the
+// top one in the panel's shade and the bottom one catching the light.
+class _SocketPainter extends CustomPainter {
+  _SocketPainter(this.face, this.colors, this.direction, this.light);
+
+  final ApplianceSurfaceDecoration face;
+  final ApplianceColors colors;
+  final TextDirection direction;
+  final double light;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final own = face.borderRadius;
+    final key = own != null
+        ? applianceCornerRect(rect, own, direction)
+        : face.radius.toRRect(rect);
+    final wall = key.inflate(_socketWall);
+    final night = colors.brightness == Brightness.dark;
+    canvas.drawDRRect(
+      wall,
+      key,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            colors.shade.withValues(alpha: (night ? 0.55 : 0.2) * light),
+            colors.shade.withValues(alpha: (night ? 0.3 : 0.08) * light),
+            colors.seamLight.withValues(alpha: colors.seamLight.a * light),
+          ],
+          stops: const [0, 0.6, 1],
+        ).createShader(wall.outerRect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SocketPainter old) =>
+      old.face != face ||
+      old.colors != colors ||
+      old.direction != direction ||
+      old.light != light;
+}
+
+// How far a key's recess shows round it.
+const double _socketWall = 2;
 
 class _FacePainter extends CustomPainter {
   _FacePainter(
@@ -559,6 +699,7 @@ void paintApplianceSurface(
       colors,
       contrast,
       moulding,
+      textDirection,
     );
   }
   final own = decoration.borderRadius;
@@ -611,6 +752,26 @@ void paintApplianceSurface(
           ..color = shade.withValues(alpha: (night ? 0.35 : 0.16) * raised)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
       );
+  }
+
+  // Focused, a raised key's lamp light leaks softly from under it onto the
+  // housing, warm along its foot; the key covers the rest. A window (a
+  // field, a display, a well) lights its backlight; a printed part (a text
+  // key, a link, a crumb, a row, a cell) lights a lamp beside it. No line is
+  // drawn round any of them.
+  final leak = decoration.focus.a > 0 && raised > 0;
+  final window = decoration.lift < -0.4;
+  // The lamp's own light, warmed through the plastic, by day and by night.
+  final focusLight = decoration.focus.a <= 0
+      ? null
+      : applianceFocusLight(
+          decoration.focus,
+          decoration.top,
+          bottom: decoration.bottom,
+          color: decoration.foreground,
+        );
+  if (leak) {
+    paintApplianceLeak(canvas, r, focusLight!);
   }
 
   // A sunken part's lit lip, just under its bottom edge.
@@ -704,29 +865,17 @@ void paintApplianceSurface(
     );
   }
 
-  // The fitted bezel catches one warm line of light along its inside edge;
-  // round an edge (an error's, high contrast's) it lies just outside it, so
-  // both still show.
-  if (decoration.focus.a > 0) {
-    final light = applianceFocusLight(
-      decoration.focus,
-      decoration.top,
-      bottom: decoration.bottom,
-      color: decoration.foreground,
-    );
-    final w = moulding.focusWidth;
-    final plate = decoration.focusReach > 0
-        ? r.inflate(decoration.focusReach)
-        : edged
-        ? r.inflate(moulding.focusWidth)
-        : r;
-    canvas.drawRRect(
-      plate.deflate(w / 2),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w
-        ..color = light,
-    );
+  if (focusLight != null && !leak) {
+    if (window) {
+      paintApplianceBacklight(canvas, r, focusLight);
+    } else {
+      // A pilot lamp lit in the theme's lamp colour.
+      paintApplianceFocusLamp(
+        canvas,
+        applianceFocusLampAt(r.outerRect, textDirection),
+        colors.signal.withValues(alpha: decoration.focus.a),
+      );
+    }
   }
 }
 
@@ -741,6 +890,7 @@ void _paintShapedFace(
   ApplianceColors colors,
   bool contrast,
   ApplianceMoulding moulding,
+  TextDirection textDirection,
 ) {
   final night = colors.brightness == Brightness.dark;
   final shade = colors.shade;
@@ -792,6 +942,19 @@ void _paintShapedFace(
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
       );
   }
+  // Focused, a raised key's light leaks softly from under it onto the
+  // housing, as on a rounded face.
+  // The lamp's own light, warmed through the plastic, by day and by night.
+  final focusLight = decoration.focus.a <= 0
+      ? null
+      : applianceFocusLight(
+          decoration.focus,
+          decoration.top,
+          bottom: decoration.bottom,
+          color: decoration.foreground,
+        );
+  final leak = focusLight != null && raised > 0;
+  if (leak) paintApplianceLeakPath(canvas, outline, focusLight);
   if (sunk > 0) {
     canvas.drawPath(
       shifted(1),
@@ -856,22 +1019,6 @@ void _paintShapedFace(
     }
   }
   final edged = decoration.edge.a > 0 && decoration.edgeWidth > 0;
-  // The focus light inside an edge, so both still show: the band under the
-  // edge's, which the edge then covers.
-  if (decoration.focus.a > 0) {
-    final light = applianceFocusLight(
-      decoration.focus,
-      decoration.top,
-      bottom: decoration.bottom,
-      color: decoration.foreground,
-    );
-    final band = moulding.focusWidth + (edged ? decoration.edgeWidth : 0);
-    canvas
-      ..save()
-      ..clipPath(outline)
-      ..drawPath(outline, stroke(light, band * 2))
-      ..restore();
-  }
   if (edged) {
     // Inside the outline, as a rounded face's edge is.
     canvas
@@ -879,6 +1026,19 @@ void _paintShapedFace(
       ..clipPath(outline)
       ..drawPath(outline, stroke(decoration.edge, decoration.edgeWidth * 2))
       ..restore();
+  }
+  // Focused, a window lights its backlight and a printed part a lamp beside
+  // it, as on a rounded face.
+  if (focusLight != null && !leak) {
+    if (decoration.lift < -0.4) {
+      paintApplianceBacklightPath(canvas, outline, rect, focusLight);
+    } else {
+      paintApplianceFocusLamp(
+        canvas,
+        applianceFocusLampAt(rect, textDirection),
+        colors.signal.withValues(alpha: decoration.focus.a),
+      );
+    }
   }
 }
 

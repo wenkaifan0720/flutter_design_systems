@@ -20,10 +20,10 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 ///
 /// Drag the scale, or fling it and let it settle on a step. With the picker
 /// focused the arrow keys move a step, Page Up and Page Down [majorEvery]
-/// steps, Home and End to the ends, and the well takes a field's focus rim.
+/// steps, Home and End to the ends, and the well takes a field's focus glow.
 /// A screen reader hears a slider named [semanticLabel] with the value as
 /// [format] writes it ("68 kg"). Right to left the values grow to the left.
-/// Inside a field in error the well takes the danger rim and the value the
+/// Inside a field in error the well takes the danger tint and the value the
 /// danger colour.
 ///
 /// It spans the width it is given; its height follows the text size.

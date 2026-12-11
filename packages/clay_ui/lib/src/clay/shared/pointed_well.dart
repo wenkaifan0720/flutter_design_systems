@@ -14,7 +14,7 @@ import '../theme.dart';
 /// floor catches a little light, half of what a pressed part's does, and
 /// its lip three times its light: its shade has no darker clay to reach
 /// for, so the light carries the dent. A well the keys hold, or one in
-/// error, keeps its rim alone.
+/// error, keeps its glow or its tint alone.
 ClaySurfaceDecoration clayPointedWell(
   ClayColors c,
   ClaySurfaceDecoration well,

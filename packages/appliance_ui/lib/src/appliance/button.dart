@@ -338,7 +338,6 @@ ApplianceSurfaceDecoration _keyFace(
             ? c.text
             : c.signalText,
         focus: focus,
-        focusReach: ApplianceSpacing.tight + theme.moulding.focusWidth,
       );
     case _ButtonKind.key:
       if (disabled) {

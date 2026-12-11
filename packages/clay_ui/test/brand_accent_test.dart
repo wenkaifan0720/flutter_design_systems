@@ -1,8 +1,9 @@
 // ClayThemeData.from draws a brand's accent as given: the one key's colour
 // and what is on or chosen. The words on the key are Clay's ink or its
-// light, whichever stands further from it. Its text ink and the focus rim
-// are the accent's own hue at the tone of Clay's own accent ink, so its
-// words sit on the ground as Clay's coral words do, by day and by night.
+// light, whichever stands further from it. Its text ink is the accent's own
+// hue at the tone of Clay's own accent ink, so its words sit on the ground as
+// Clay's coral words do, by day and by night; its focus glow is the same hue
+// at the tone of Clay's own glow, a light.
 import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,14 +47,19 @@ void main() {
         );
       });
 
-      test('${brightness.name}, $name: its text ink and focus rim are its '
-          "hue at Clay's ink tone", () {
-        expect(c.focus, c.accentText);
+      test('${brightness.name}, $name: its text ink and focus glow are its '
+          "hue at Clay's ink and glow tones", () {
+        expect(
+          RawHct.fromColor(c.focus).tone,
+          closeTo(RawHct.fromColor(base.focus).tone, 1),
+        );
+        expect(c.focus.computeLuminance(), greaterThan(0.3), reason: 'a light');
         expect(
           RawHct.fromColor(c.accentText).tone,
           closeTo(RawHct.fromColor(base.accentText).tone, 1),
         );
         expect(_hueApart(c.accentText, accent), lessThan(2.5));
+        expect(_hueApart(c.focus, accent), lessThan(2.5));
       });
     }
   }

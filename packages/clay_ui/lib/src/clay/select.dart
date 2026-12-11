@@ -146,7 +146,7 @@ class ClaySelect<T> extends StatelessWidget {
         var face = enabled
             ? ClaySurfaceDecoration.raised(c, color: fill, radius: radius)
             : ClaySurfaceDecoration.flat(c, color: fill, radius: radius);
-        face = clayErrorRims(
+        face = clayErrorFace(
           face.copyWith(
             press: states.contains(WidgetState.pressed) || open ? 1 : 0,
             lift: states.contains(WidgetState.hovered) ? 0.6 : 0,

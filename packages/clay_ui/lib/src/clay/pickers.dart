@@ -88,7 +88,7 @@ ClaySurfaceDecoration _dayFace(
       elevation: 0.7,
       press: pressed ? 1 : 0,
       focus: focus,
-      focusColor: c.onColor(colour),
+      focusColor: c.focus,
     );
   }
   return clayMound(
@@ -768,7 +768,7 @@ class ClayDatePicker extends StatelessWidget {
   final DateTime? currentDate;
 
   /// This field's own style, over [ClayThemeData.datePickerStyle]: `fill`
-  /// the well, `edge` its focus border, `foreground` the date, `shape` its
+  /// the well, `edge` its focus glow, `foreground` the date, `shape` its
   /// corners.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -920,7 +920,7 @@ class ClayDateRangePicker extends StatelessWidget {
   final DateTime? currentDate;
 
   /// This field's own style, over [ClayThemeData.dateRangePickerStyle]:
-  /// `fill` the well, `edge` its focus border, `foreground` the span, `shape`
+  /// `fill` the well, `edge` its focus glow, `foreground` the span, `shape`
   /// its corners.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
@@ -1301,7 +1301,7 @@ class ClayTimePicker extends StatelessWidget {
   final String? semanticLabel;
 
   /// What is wrong, under it, as a text field shows it: the pill takes the
-  /// danger rim. Empty, the rim alone (the words stand elsewhere). A
+  /// danger tint. Empty, the tint alone (the words stand elsewhere). A
   /// [ClayFormField] round it does the same with its own error.
   final String? errorText;
 
@@ -1334,7 +1334,7 @@ class ClayTimePicker extends StatelessWidget {
     final h24 = MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false;
     final minutes = [for (var m = 0; m < 60; m += minuteInterval) m];
     final minuteAt = math.max(0, minutes.indexWhere((m) => m >= value.minute));
-    final pill = clayErrorRims(
+    final pill = clayErrorFace(
       _styledPill(theme, layered, _pill(c, const {}, layered.backgroundColor)),
       c,
       error: wrong,

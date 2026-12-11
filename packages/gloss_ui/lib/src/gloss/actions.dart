@@ -800,6 +800,7 @@ class GlossLink extends StatelessWidget {
         final layered = RawStyleOf([style, theme.linkStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
+        final hovered = states.contains(WidgetState.hovered);
         final ink =
             layered.foregroundColor ??
             (disabled
@@ -807,7 +808,6 @@ class GlossLink extends StatelessWidget {
                 : pressed
                 ? Color.lerp(c.jadeText, c.text, 0.45)!
                 : c.jadeText);
-        final clear = c.page.withValues(alpha: 0);
         // An app's corners for the light beneath the letters.
         final corners = glossCornersOf(
           theme,
@@ -815,42 +815,33 @@ class GlossLink extends StatelessWidget {
           RawCorner.extraSmall,
           Directionality.of(context),
         );
-        // The reflected light lies on the surface beneath the letters.
+        // Printed words on the porcelain: under the pointer or the keys the
+        // porcelain beneath them takes the row's pale glaze, and the keys'
+        // the gel's light glowing up from its foot; no edge lights.
         return RawTapTargetPadding(
-          child: GlossGlazeHighlight(
-            focused: states.contains(WidgetState.focused),
-            hovered: states.contains(WidgetState.hovered),
-            pressed: states.contains(WidgetState.pressed),
-            radius: glossCorner(theme, RawCorner.extraSmall, 8),
-            corners: corners,
-            tint: true,
-            child: AnimatedGlossSurface(
-              decoration: GlossSurfaceDecoration(
-                top: clear,
-                middle: clear,
-                bottom: clear,
-                foreground: ink,
-                radius: glossCorner(theme, RawCorner.extraSmall, 6),
-                corners: corners,
+          child: AnimatedGlossSurface(
+            decoration: glossRowGlaze(
+              c,
+              highlight: !disabled && (hovered || pressed) ? 1 : 0,
+              keyed: !disabled && states.contains(WidgetState.focused) ? 1 : 0,
+              radius: glossCorner(theme, RawCorner.extraSmall, 6),
+              corners: corners,
+            ).copyWith(foreground: ink),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: GlossMetrics.borderPadding,
+                vertical: 5,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: GlossMetrics.borderPadding,
-                  vertical: 5,
-                ),
-                child: glossContent(
-                  label,
-                  style: theme.textTheme.body
-                      .copyWith(
-                        color: ink,
-                        decoration: disabled ? null : TextDecoration.underline,
-                        decorationColor: ink.withValues(
-                          alpha: pressed ? 1 : 0.5,
-                        ),
-                        decorationThickness: pressed ? 2 : 1.2,
-                      )
-                      .merge(layered.textStyle),
-                ),
+              child: glossContent(
+                label,
+                style: theme.textTheme.body
+                    .copyWith(
+                      color: ink,
+                      decoration: disabled ? null : TextDecoration.underline,
+                      decorationColor: ink.withValues(alpha: pressed ? 1 : 0.5),
+                      decorationThickness: pressed ? 2 : 1.2,
+                    )
+                    .merge(layered.textStyle),
               ),
             ),
           ),

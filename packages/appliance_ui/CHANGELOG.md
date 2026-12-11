@@ -1,5 +1,17 @@
 ## 5.2.0
 
+- Focus draws no line round a part. A key's lamp light leaks softly from under it onto the housing, deepest along its
+  foot, in the lamp's own light by day and by night; a window (a field, a display, a well, a scroll area) lights its
+  backlight along its foot; a printed part (a text key, a link, a crumb, a list row, a table cell, a rating) lights a
+  pilot lamp beside it in the lamp colour; a page dot's light blooms round it. `ApplianceMoulding.focusWidth` and
+  `ApplianceSurfaceDecoration.focusReach` are deprecated: they have no effect.
+- Error no longer edges a control in red: the message says it beside the red lamp, and the field keeps its moulded
+  edge.
+- New `ApplianceGround` and `ApplianceGroundScope`: what a part stands on. `AppliancePanel` and the lids of dialogs
+  and sheets set `ApplianceGround.panel`, so a key on them sits in a recess moulded into the panel instead of casting
+  its own shade; a sunken part sets `ApplianceGround.well` for what it holds. With no scope a part stands on the
+  housing, as before.
+- A pointer passing over a part lights nothing: no hover glow on keys, fields or caps.
 - New `ApplianceAccordion<T>`: disclosures as the rows of one faceplate split by hairline seams, one or several open
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the rows, round the ends, Home and End to the first and the last;

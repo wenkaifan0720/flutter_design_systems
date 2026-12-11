@@ -39,7 +39,6 @@ ApplianceSurfaceDecoration _wellFace(
   final disabled = states.contains(WidgetState.disabled);
   return ApplianceSurfaceDecoration.well(c, radius: theme.radiusWell).copyWith(
     lift: disabled ? -0.5 : -1,
-    edge: error ? c.danger : null,
     focus: states.contains(WidgetState.focused)
         ? c.focus
         : c.focus.withValues(alpha: 0),
@@ -1131,8 +1130,7 @@ class ApplianceDropZone extends StatelessWidget {
   final bool active;
 
   /// What is wrong with the file, under the zone beside a red lamp, as a
-  /// text field shows it; the zone's rim turns the danger red and its key
-  /// says it is invalid. Null, the zone is not in error.
+  /// text field shows it; the zone's key says it is invalid. Null, the zone is not in error.
   final String? errorText;
 
   /// Its style, over [ApplianceThemeData.panelStyle]: fill (the tray).
@@ -1211,11 +1209,9 @@ class ApplianceDropZone extends StatelessWidget {
               )
               .copyWith(
                 lift: look.depth ?? -1.4,
-                edge: active
-                    ? c.signal
-                    : wrong
-                    ? c.danger
-                    : null,
+                // The zone's window lights its backlight while a file is
+                // over it or the keys are on it; an error is said by the
+                // message and its red lamp, no edge.
                 focus: active ? c.signal : c.signal.withValues(alpha: 0),
               ),
           look,

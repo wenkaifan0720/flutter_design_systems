@@ -77,13 +77,6 @@ class FrostedClearing extends InheritedWidget {
     required super.child,
     this.lit = 0,
     super.key,
-  }) : _claim = null;
-
-  const FrostedClearing._claimed(
-    this._claim, {
-    required this.level,
-    required this.lit,
-    required super.child,
   });
 
   /// How far the frost clears: 0 to 1.
@@ -93,9 +86,6 @@ class FrostedClearing extends InheritedWidget {
   /// focus and half under a pointer.
   final double lit;
 
-  // Set by the face that lights its own rim, so the part draws no second.
-  final _RimClaim? _claim;
-
   /// A pointer's clearing: lighter than the keyboard's.
   static const double hover = .45;
 
@@ -103,18 +93,14 @@ class FrostedClearing extends InheritedWidget {
   static double of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedClearing>()?.level ?? 0;
 
-  /// How far the rim of the part under [context] is highlighted, for a part that
-  /// draws its own rim; the part then draws it, and nothing else does.
-  static double litOf(BuildContext context) {
-    final clearing = context
-        .dependOnInheritedWidgetOfExactType<FrostedClearing>();
-    clearing?._claim?.taken = true;
-    return clearing?.lit ?? 0;
-  }
+  /// How far the rim of the part under [context] catches the light, for a
+  /// part that draws its own rim.
+  static double litOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrostedClearing>()?.lit ?? 0;
 
   @override
   bool updateShouldNotify(FrostedClearing old) =>
-      old.level != level || old.lit != lit || old._claim != _claim;
+      old.level != level || old.lit != lit;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -123,11 +109,6 @@ class FrostedClearing extends InheritedWidget {
       ..add(DoubleProperty('level', level))
       ..add(DoubleProperty('lit', lit));
   }
-}
-
-// Whether a part under a FrostedCleared lights its own rim.
-class _RimClaim {
-  bool taken = false;
 }
 
 /// How far the frost of the glass under [child] has formed: 1 whole, 0 none.
@@ -177,10 +158,11 @@ class FrostedClearingHeld extends InheritedWidget {
 /// [child] with its frost cleared to [level] (eased to it, a cut under
 /// Reduce Motion): what is behind its [outline], standing [insets] inside
 /// its box, clears ([FrostedClearPatch]), and unless [inside] its outermost
-/// surface clears too ([FrostedClearing]). While [lit], the part's own rim
-/// catches white light: the surface's rim when it has one, otherwise a hairline
-/// just inside [outline] ([frostedRimLight]). [FrostedFocusRing] places one;
-/// a row lit by its place in a menu places its own.
+/// surface clears too ([FrostedClearing]). While [lit], the rim the part's
+/// glass has catches a little more white light ([frostedRimLight]); a part
+/// with no rim of its own (a row, a link) takes the clearing alone, no line
+/// drawn round it. [FrostedFocusRing] places one; a row lit by its place in a
+/// menu places its own.
 class FrostedCleared extends StatelessWidget {
   /// Clears [child] to [level], its rim lit to [lit].
   const FrostedCleared({
@@ -309,9 +291,6 @@ class _PointerStep extends CustomPainter {
 }
 
 class _ClearedState extends State<_Cleared> {
-  // Whether a face under it lights its own rim; kept while it stands.
-  final _claim = _RimClaim();
-
   @override
   Widget build(BuildContext context) {
     final at = widget.insets;
@@ -338,15 +317,16 @@ class _ClearedState extends State<_Cleared> {
       clipBehavior: Clip.none,
       children: [
         // By day the keyboard's part rises a little: a close, faint shadow
-        // under it, outside its outline.
+        // under it, outside its outline. By night, under the keys only, the
+        // cleared glass glows on the dark behind it, as the ink act's does.
         placed(
           TweenAnimationBuilder<double>(
-            tween: Tween(end: t.isDark ? 0.0 : widget.lit),
+            tween: Tween(end: widget.lit),
             duration: motion.fast,
             curve: motion.curve,
             builder: (context, lift, _) => _Rise(
               outline: widget.outline,
-              shadows: frostedLift(t, lift),
+              shadows: t.isDark ? _nightGlow(lift) : frostedLift(t, lift),
               textDirection: Directionality.maybeOf(context),
             ),
           ),
@@ -364,8 +344,7 @@ class _ClearedState extends State<_Cleared> {
         if (widget.inside)
           FrostedClearing(level: 0, child: widget.child)
         else
-          FrostedClearing._claimed(
-            _claim,
+          FrostedClearing(
             level: widget.level,
             lit: widget.lit,
             child: widget.child,
@@ -389,119 +368,7 @@ class _ClearedState extends State<_Cleared> {
                   ),
           ),
         ),
-        // A part with no face of its own to light (a row, a check drawn as
-        // a disc): its rim, a hairline just inside its outline.
-        placed(
-          TweenAnimationBuilder<double>(
-            tween: Tween(end: widget.lit),
-            duration: motion.fast,
-            curve: motion.curve,
-            builder: (context, lit, _) => _RimLight(
-              outline: widget.outline,
-              claim: widget.inside ? null : _claim,
-              color: frostedRimLight(t, null, lit),
-              textDirection: Directionality.maybeOf(context),
-            ),
-          ),
-        ),
       ],
-    );
-  }
-}
-
-// A hairline of [color] just inside [outline], unless a face claimed it.
-// Its own render box, not a custom paint: it is light on a part, not a
-// face, and paints nothing at rest.
-class _RimLight extends LeafRenderObjectWidget {
-  const _RimLight({
-    required this.outline,
-    required this.claim,
-    required this.color,
-    required this.textDirection,
-  });
-
-  final ShapeBorder outline;
-  final _RimClaim? claim;
-  final Color color;
-  final TextDirection? textDirection;
-
-  @override
-  _RenderRimLight createRenderObject(BuildContext context) => _RenderRimLight(
-    outline: outline,
-    claim: claim,
-    color: color,
-    textDirection: textDirection,
-  );
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderRimLight box) => box
-    ..outline = outline
-    ..claim = claim
-    ..color = color
-    ..textDirection = textDirection;
-}
-
-class _RenderRimLight extends RenderBox {
-  _RenderRimLight({
-    required this._outline,
-    required this._claim,
-    required this._color,
-    required this._textDirection,
-  });
-
-  ShapeBorder _outline;
-  set outline(ShapeBorder v) {
-    if (v == _outline) return;
-    _outline = v;
-    markNeedsPaint();
-  }
-
-  _RimClaim? _claim;
-  set claim(_RimClaim? v) {
-    if (identical(v, _claim)) return;
-    _claim = v;
-    markNeedsPaint();
-  }
-
-  Color _color;
-  set color(Color v) {
-    if (v == _color) return;
-    _color = v;
-    markNeedsPaint();
-  }
-
-  TextDirection? _textDirection;
-  set textDirection(TextDirection? v) {
-    if (v == _textDirection) return;
-    _textDirection = v;
-    markNeedsPaint();
-  }
-
-  @override
-  bool get sizedByParent => true;
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    if (_color.a == 0 || (_claim?.taken ?? false)) return;
-    final box = offset & size;
-    context.canvas.drawPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addPath(
-          _outline.getOuterPath(box, textDirection: _textDirection),
-          Offset.zero,
-        )
-        ..addPath(
-          _outline.getOuterPath(
-            box.deflate(FrostedChromeMetrics.outline),
-            textDirection: _textDirection,
-          ),
-          Offset.zero,
-        ),
-      Paint()..color = _color,
     );
   }
 }
@@ -631,35 +498,44 @@ class _RenderRise extends RenderBox {
   }
 }
 
-// Whether a face of paint stands light: its colour, else its first
-// gradient's colours on average, mostly opaque and bright.
-bool _isLightPaint(Color? color, List<Gradient> gradients) {
-  final colors = color != null
-      ? [color]
-      : gradients.isEmpty
-      ? const <Color>[]
-      : gradients.first.colors;
-  if (colors.isEmpty) return false;
-  var alpha = 0.0, luminance = 0.0;
-  for (final c in colors) {
-    alpha += c.a;
-    luminance += c.withValues(alpha: 1).computeLuminance();
-  }
-  return alpha / colors.length >= .5 && luminance / colors.length > .5;
-}
-
 /// Whether [rim] is a part's dark boundary (a dark line, mostly opaque, as
 /// an empty check's ring is): white light over it would take the outline
 /// away, so a highlighted part keeps it and catches the light just inside it.
 bool frostedRimIsBoundary(Color rim) =>
     rim.a >= .5 && rim.withValues(alpha: 1).computeLuminance() < .3;
 
+// How strongly lit paint glass glows on the dark behind it.
+const double _litGlow = 0.45;
+
+// The light a resting pointer leaves on a part (FrostedFocusRing's).
+const double _pointerLit = 0.5;
+
+// By night the light a part lit by the keyboard casts on the dark behind it:
+// white, soft, outside its outline; none under a pointer's half light.
+List<BoxShadow> _nightGlow(double lit) {
+  final keys = ((lit - _pointerLit) / (1 - _pointerLit)).clamp(0.0, 1.0);
+  if (keys <= 0) return const [];
+  return [
+    BoxShadow(
+      color: const Color(0xFFFFFFFF).withValues(alpha: _litGlow * keys),
+      blurRadius: 12,
+      spreadRadius: 2,
+    ),
+  ];
+}
+
 /// The light a focused part's rim catches, at [lit] (0 to 1): its own [rim]
-/// brightened toward white, or white fading in where it has none. White in
-/// light mode; in dark mode a white a little softer, as the night glass's rims are.
+/// catching a little more white light, never turned into a hard white line:
+/// by day up to white, by night a little under half again of white over what
+/// it holds at rest. With no [rim], white fading in, softer by night.
 Color frostedRimLight(FrostedThemeData t, Color? rim, double lit) {
-  final light = t.isDark ? const Color(0xE6FFFFFF) : const Color(0xFFFFFFFF);
-  if (rim == null) return light.withValues(alpha: light.a * lit);
+  final white = t.isDark ? const Color(0xE6FFFFFF) : const Color(0xFFFFFFFF);
+  if (rim == null) return white.withValues(alpha: white.a * lit);
+  final light = const Color(0xFFFFFFFF).withValues(
+    alpha: t.isDark
+        ? math.max(rim.a, math.min(.55, rim.a + .3))
+        : math.max(rim.a, math.min(1.0, rim.a + .4)),
+  );
   // The light comes in over the rim: mixed as light is, by how much of each
   // is there, so a faint dark rim half lit is nearly white and never a grey
   // line between its own shade and the light.
@@ -1120,34 +996,28 @@ class FrostedGlass extends StatelessWidget {
         c.a > 0 &&
         c.a < 1 &&
         !FrostedOnGlass.of(context);
-    // Lit, its rim catches the light: the ring when it has one, else its
-    // edge, else a white ring fades in where the ring would stand. A rim
-    // that is the part's dark boundary stays, and the light comes in just
-    // inside it, so the part never loses its outline.
-    var (ringLit, edgeLit, glint) = (rim, edge, null as Color?);
+    // Lit, the rim it has catches a little more light: its ring when it has
+    // one, else its edge. A part with neither, or whose rim is its dark
+    // boundary (an empty check's), takes the clearing alone: no line is
+    // drawn where the glass has none.
+    var (ringLit, edgeLit) = (rim, edge);
+    var sheenLit = sheen ?? recipe?.sheen;
+    var glow = const <BoxShadow>[];
     if (lit > 0) {
-      final light = frostedRimLight(t, null, lit);
       if (rim != null) {
-        if (frostedRimIsBoundary(rim)) {
-          glint = light;
-        } else {
-          ringLit = frostedRimLight(t, rim, lit);
-        }
+        if (!frostedRimIsBoundary(rim)) ringLit = frostedRimLight(t, rim, lit);
       } else if (edge case final edge?) {
-        if (frostedRimIsBoundary(edge)) {
-          ringLit = light;
-        } else {
+        if (!frostedRimIsBoundary(edge)) {
           edgeLit = frostedRimLight(t, edge, lit);
         }
-      } else {
-        ringLit = light;
-        // By night a solid face of light paint (a main act turned white)
-        // takes the light into itself: the light stays on its rim and a line
-        // of the page's dark comes in just inside it, the day's light ring
-        // in a dark face with its colours swapped.
-        if (t.isDark && recipe == null && _isLightPaint(color, gradients)) {
-          glint = t.colorScheme.background.withValues(alpha: lit);
-        }
+      } else if (sheenLit != null && lit > _pointerLit) {
+        // Paint with no rim (the ink act), under the keyboard only (a
+        // pointer's half light leaves it be): the light it catches along its
+        // top brightens, and by night the lit glass glows on what is behind
+        // it.
+        final keys = (lit - _pointerLit) / (1 - _pointerLit);
+        sheenLit = frostedRimLight(t, sheenLit, keys);
+        if (t.isDark) glow = _nightGlow(lit);
       }
     }
     final motion = FrostedMotion.of(context);
@@ -1162,13 +1032,15 @@ class FrostedGlass extends StatelessWidget {
         gradients: gradients,
         wash: overlayColor,
         edge: edgeLit,
-        sheen: caught(sheen ?? recipe?.sheen),
+        sheen: caught(sheenLit),
         shade: recipe?.shade,
         ring: caught(ringLit),
-        glint: glint,
-        shadows: shadows.isEmpty && recipe != null && !onGlass
-            ? recipe.shadows
-            : shadows,
+        shadows: [
+          ...shadows.isEmpty && recipe != null && !onGlass
+              ? recipe.shadows
+              : shadows,
+          ...glow,
+        ],
       ),
       radius: corners,
       path: path,
@@ -1357,7 +1229,6 @@ class _FaceStyle {
     required this.sheen,
     required this.shade,
     required this.ring,
-    required this.glint,
     required this.shadows,
   });
 
@@ -1369,7 +1240,6 @@ class _FaceStyle {
   final Color? sheen;
   final Color? shade;
   final Color? ring;
-  final Color? glint;
   final List<BoxShadow> shadows;
 
   /// [a] at 0 to [b] at 1: a layer one side lacks fades in or out.
@@ -1390,7 +1260,6 @@ class _FaceStyle {
     sheen: Color.lerp(a.sheen, b.sheen, t),
     shade: Color.lerp(a.shade, b.shade, t),
     ring: Color.lerp(a.ring, b.ring, t),
-    glint: Color.lerp(a.glint, b.glint, t),
     shadows: BoxShadow.lerpList(a.shadows, b.shadows, t) ?? const [],
   );
 
@@ -1405,7 +1274,6 @@ class _FaceStyle {
       other.sheen == sheen &&
       other.shade == shade &&
       other.ring == ring &&
-      other.glint == glint &&
       _FacePainter._same(other.shadows, shadows);
 
   @override
@@ -1418,7 +1286,6 @@ class _FaceStyle {
     sheen,
     shade,
     ring,
-    glint,
     Object.hashAll(shadows),
   );
 }
@@ -1499,7 +1366,6 @@ class _FacePaintState extends AnimatedWidgetBaseState<_FacePaint> {
         sheen: s.sheen,
         shade: s.shade,
         ring: s.ring,
-        glint: s.glint,
         shadows: s.shadows,
         litFromAbove: widget.litFromAbove,
         rim: widget.rim,
@@ -1524,7 +1390,6 @@ class _FacePainter extends CustomPainter {
     required this.sheen,
     required this.shade,
     required this.ring,
-    required this.glint,
     required this.shadows,
     required this.litFromAbove,
     required this.rim,
@@ -1547,8 +1412,6 @@ class _FacePainter extends CustomPainter {
   final Color? shade;
   final Color? ring;
 
-  // The light just inside the ring while a dark ring is lit.
-  final Color? glint;
   final List<BoxShadow> shadows;
   final bool litFromAbove;
   final FrostedRim rim;
@@ -1667,16 +1530,6 @@ class _FacePainter extends CustomPainter {
         _rim(inRing, rect),
       );
     }
-    final lit = glint;
-    if (lit != null) {
-      canvas.drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRRect(inner.deflate(FrostedChromeMetrics.outline))
-          ..addRRect(inner.deflate(2 * FrostedChromeMetrics.outline)),
-        Paint()..color = lit,
-      );
-    }
     final line = edge;
     if (line != null) {
       canvas.drawPath(
@@ -1770,22 +1623,6 @@ class _FacePainter extends CustomPainter {
         _rim(inRing, rect),
       );
     }
-    final lit = glint;
-    if (lit != null) {
-      canvas.drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addPath(
-            pathIn(rect, width + FrostedChromeMetrics.outline),
-            Offset.zero,
-          )
-          ..addPath(
-            pathIn(rect, width + 2 * FrostedChromeMetrics.outline),
-            Offset.zero,
-          ),
-        Paint()..color = lit,
-      );
-    }
     final line = edge;
     if (line != null && width > 0) {
       canvas.drawPath(
@@ -1837,7 +1674,6 @@ class _FacePainter extends CustomPainter {
       old.sheen != sheen ||
       old.shade != shade ||
       old.ring != ring ||
-      old.glint != glint ||
       !_same(old.shadows, shadows) ||
       old.textDirection != textDirection ||
       old.litFromAbove != litFromAbove ||
