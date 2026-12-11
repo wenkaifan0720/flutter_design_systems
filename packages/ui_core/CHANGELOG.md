@@ -1,3 +1,18 @@
+## 3.5.0-dev.13
+
+### Added
+
+- `RawTextMagnifier.filterQuality`: how the lens samples the text it enlarges. Flutter's `RawMagnifier` hard-codes
+  `FilterQuality.high`, which smooths; `FilterQuality.none` keeps each pixel a sharp square, for a pixel-art lens. At
+  any other quality the lens is ui_core's own, built as `RawMagnifier` is (the same spot, scale, shape, border and
+  shadows). Defaults to `FilterQuality.high`, where the lens stays Flutter's `RawMagnifier`.
+
+### Fixed
+
+- `RawStatDetails.signedChange` put its sign after the figures in a right-to-left line ("25%−" in Arabic), in every
+  design system that shows it. A signed change is now set in a left-to-right isolate (U+2066 … U+2069), so it reads
+  "−25%" in either direction; the marks are invisible and the words around it keep their own direction.
+
 ## 3.5.0-dev.12
 
 ### Added
