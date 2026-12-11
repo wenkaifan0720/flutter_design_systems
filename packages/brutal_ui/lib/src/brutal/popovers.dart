@@ -729,3 +729,240 @@ Future<T?> showBrutalActionSheet<T>({
     ),
   ),
 );
+
+// ---------------------------------------------------------------------------
+// Tour
+// ---------------------------------------------------------------------------
+
+/// One step of a [BrutalTour]: the part it points at and what its card says.
+@immutable
+class BrutalTourStep {
+  /// A step pointing at [target]; with none its card stands in the middle of
+  /// the screen (a welcome, a last word).
+  const BrutalTourStep({
+    this.target,
+    required this.title,
+    required this.body,
+    this.media,
+    this.side = RawPopoverSide.below,
+    this.targetInteractive = false,
+  });
+
+  /// The key of the part the step points at; null: no part.
+  final GlobalKey? target;
+
+  /// What the step is about: its card's title, and the name a screen reader
+  /// hears with the step's place ("Search, Step 1 of 3").
+  final String title;
+
+  /// What the card says.
+  final String body;
+
+  /// A picture over the title; null: none.
+  final Widget? media;
+
+  /// The side of the target the card stands on; it flips to the other side
+  /// when that one lacks room.
+  final RawPopoverSide side;
+
+  /// Whether the target takes pointers through the spotlight.
+  final bool targetInteractive;
+}
+
+/// A tour: walks a person through a screen a step at a time, each part it points at cut out of the dim
+/// in a square spotlight ruled round like every box, and the popover's
+/// raised box beside it with the step's place, its title and words, and Skip,
+/// Back and Next as Brutal's text button, button and filled button.
+///
+/// [step] is the step shown, null for none: the page holds it, as a tab
+/// bar's index. Next moves on and finishes on the last step ([onFinish]),
+/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
+/// calls [onStepChanged] with the step to show, null when it ends. The
+/// target is scrolled into view and followed through scrolls and resizes;
+/// the card stands beside it on [BrutalTourStep.side], flipping when that
+/// side lacks room, mirrored right to left. Focus moves into the card on
+/// Next, Tab stays inside it, and returns to where it was when the tour
+/// ends; each step is announced with its title and its place, and the
+/// screen behind is hidden from a screen reader.
+///
+/// ```dart
+/// BrutalTour(steps: [BrutalTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
+/// ```
+class BrutalTour extends StatelessWidget {
+  /// A tour of [child] through [steps], at [step].
+  const BrutalTour({
+    super.key,
+    required this.steps,
+    required this.step,
+    required this.onStepChanged,
+    required this.child,
+    this.onFinish,
+    this.onSkip,
+  });
+
+  /// The steps, in order.
+  final List<BrutalTourStep> steps;
+
+  /// The step shown; null: no tour.
+  final int? step;
+
+  /// Called with the step to show next; null when the tour ends.
+  final ValueChanged<int?> onStepChanged;
+
+  /// Called when Done ends the tour on its last step.
+  final VoidCallback? onFinish;
+
+  /// Called when Skip or Escape ends the tour early.
+  final VoidCallback? onSkip;
+
+  /// The screen the tour walks.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    return RawTour(
+      steps: [
+        for (final s in steps)
+          RawTourStep(
+            target: s.target,
+            semanticLabel: s.title,
+            placement: RawPopoverPlacement(
+              side: s.side,
+              gap: BrutalSpacing.small,
+              margin: BrutalSpacing.small,
+            ),
+            padding: const EdgeInsets.all(BrutalSpacing.small),
+            radius: 0,
+            targetInteractive: s.targetInteractive,
+          ),
+      ],
+      step: step,
+      onStepChanged: onStepChanged,
+      onFinish: onFinish,
+      onSkip: onSkip,
+      barrierBuilder: (context, hole, radius) => Stack(
+        fit: StackFit.expand,
+        children: [
+          RawTourBarrier(hole: hole, radius: radius, color: c.scrim),
+          // The spotlight ruled round, as every box is.
+          if (hole != null)
+            Positioned.fromRect(
+              rect: hole,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: theme.ruleColor,
+                    width: theme.borderWidth,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+      cardBuilder: (context, tour) =>
+          _TourCard(step: steps[tour.step], tour: tour),
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<BrutalTourStep>('steps', steps))
+      ..add(IntProperty('step', step, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onStepChanged',
+          onStepChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onFinish', onFinish))
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onSkip', onSkip));
+  }
+}
+
+// The widest a tour's card stands.
+const double _tourWidth = 320;
+
+// A step's card: the popover's raised box, its rule and hard shadow, holding
+// the step's place, its title and words, and its buttons.
+class _TourCard extends StatelessWidget {
+  const _TourCard({required this.step, required this.tour});
+
+  final BrutalTourStep step;
+  final RawTourDetails tour;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tour.stepLabel,
+          style: theme.textTheme.caption.copyWith(color: c.textMuted),
+        ),
+        const SizedBox(height: BrutalSpacing.tight),
+        if (step.media case final media?) ...[
+          media,
+          const SizedBox(height: BrutalSpacing.small),
+        ],
+        Semantics(
+          header: true,
+          child: Text(
+            step.title,
+            style: theme.textTheme.title.copyWith(color: c.foreground),
+          ),
+        ),
+        const SizedBox(height: BrutalSpacing.tight),
+        Text(
+          step.body,
+          style: theme.textTheme.body.copyWith(color: c.foreground),
+        ),
+        const SizedBox(height: BrutalSpacing.regular),
+        // Skip (not on the last step), Back (from the second), and Next or
+        // Done, which takes the first focus. Keyed, so the focus stays on
+        // Next as Back appears before it.
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: BrutalSpacing.small,
+          runSpacing: BrutalSpacing.small,
+          children: [
+            if (!tour.isLast)
+              BrutalButton.text(
+                key: const ValueKey('skip'),
+                onPressed: tour.skip,
+                child: Text(words.tourSkipButtonLabel),
+              ),
+            if (tour.back case final back?)
+              BrutalButton(
+                key: const ValueKey('back'),
+                onPressed: back,
+                child: Text(words.backButtonTooltip),
+              ),
+            BrutalButton.filled(
+              key: const ValueKey('next'),
+              autofocus: true,
+              onPressed: tour.next,
+              child: Text(
+                tour.isLast ? words.doneButtonLabel : words.tourNextButtonLabel,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth < _tourWidth ? box.maxWidth : _tourWidth;
+        return _box(context, width, null, content);
+      },
+    );
+  }
+}

@@ -3,6 +3,11 @@
 - New `BrutalAccordion<T>`: disclosures in one ruled slab, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
+- New `BrutalTour` and `BrutalTourStep` on ui_core's `RawTour`: a step at a time, each part cut out of the dim in a
+  square spotlight ruled round as every box is, and the popover's raised box beside it (flipping when its side lacks
+  room, mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next or Done as a
+  text button, a button and the filled button. Next takes the first focus, Tab stays in the box, Escape skips and the
+  focus returns; each step is announced with its place.
 - New `BrutalRulerPicker`, `BrutalDialPicker` and `BrutalDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides its ticks in a ruled field under a
   block in the signal colour, the value in the headline's figures over it; a fling settles on a step. The dial bends
