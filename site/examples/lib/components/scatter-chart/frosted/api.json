@@ -1,3 +1,12 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "FrostedScatter",
+  "parameters": {
+    "series": "The data, FrostedChartSeries of FrostedChartPoint, each series' points in order along x.",
+    "semanticLabel": "Its name, said first: Age and weight.",
+    "formatX, formatY, valueFormat": "How the axes and the readout write the values.",
+    "height": "The plot's height, its axes' words included.",
+    "interaction": "Which touches and clicks pick a point: dragOnly leaves a tap to a card.",
+    "onShowTable": "Shows the points as a table (\"Show data table\").",
+    "marks": "Luminous dots in the category hues in a soft halo over a grid barely there; the picked point takes the end dot of Frosted's lines over a dashed rule."
+  }
 }

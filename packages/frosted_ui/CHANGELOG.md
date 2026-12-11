@@ -60,6 +60,16 @@
   both.
 - The keyboard's plate round a link's words takes the theme's smallest corner (6 in Frosted's own shapes); it was
   square.
+- New `FrostedGauge`: a reading on a glass tube bent to an arc, its track the glass's well in a hairline ring, filled
+  to the reading in iris under the tube's sheen; with an HTML meter's `low`/`high`/`optimum` the fill takes mint,
+  apricot or coral. One node to a screen reader. On ui_core's `RawGauge`.
+- New `FrostedHeatmap`: a rounded piece of glass to each cell, iris at one of five strengths (coral under zero), a
+  missing value the bare well; the picked cell fills in full with a glow and a ring of the page, and a pane of glass
+  reads it. One tab stop, the arrows between cells, Frosted's focus (the frost clears, the rim lights) while the keys
+  are on it. On ui_core's `RawHeatmap`.
+- New `FrostedScatter`: luminous dots in the category hues in a soft halo over a grid barely there; the picked point
+  takes the end dot of Frosted's lines over a dashed rule, and a pane of glass reads it. Nearest-point picking, Up and
+  Down between series. On ui_core's `RawChart`.
 
 ## 5.1.0
 

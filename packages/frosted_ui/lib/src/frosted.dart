@@ -26,7 +26,9 @@ export 'frosted/components/dialog/dialog.dart';
 export 'frosted/components/entry/entry.dart';
 export 'frosted/components/forms/forms.dart';
 export 'frosted/components/forms/settings.dart';
+export 'frosted/components/gauge/gauge.dart';
 export 'frosted/components/glass.dart' hide FrostedOnGlass, frostedOpaqueAt;
+export 'frosted/components/heatmap/heatmap.dart';
 export 'frosted/components/hold/hold.dart';
 export 'frosted/components/host.dart';
 export 'frosted/components/icon-button/round_button.dart'
@@ -49,6 +51,7 @@ export 'frosted/components/rail/rail.dart';
 export 'frosted/components/raise/raise.dart';
 export 'frosted/components/routes.dart';
 export 'frosted/components/screen.dart';
+export 'frosted/components/scatter/scatter.dart';
 export 'frosted/components/scroll/scroll.dart';
 export 'frosted/components/sheet.dart';
 export 'frosted/components/sheet_page.dart';

@@ -6,7 +6,8 @@
 /// [FrostedDayBars] of Dining out's month, of Savings' interest by month and
 /// of what went into the goals stacked, November's bills as a
 /// [FrostedStepsChart], and the [FrostedFan] of what leaves Everyday on its own,
-/// each flow a [FrostedFanEnd].
+/// each flow a [FrostedFanEnd]; and storage on a [FrostedGauge], commits
+/// by hour on a [FrostedHeatmap] and pets on a [FrostedScatter].
 library;
 
 import 'package:frosted_ui/frosted_ui.dart';
@@ -132,6 +133,9 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
       'Lisbon in May, saved and where it is headed',
       children: [kitSpecimenGoalChart()],
     ),
+    kitSection('Gauge', children: const [_Gauges()]),
+    kitSection('Heatmap', children: const [_Heat()]),
+    kitSection('Scatter', children: const [_Scatter()]),
   ],
 );
 
@@ -222,3 +226,75 @@ Widget kitSpecimenSparkline() => const Center(
     child: FrostedSparkline([3, 5, 4, 7, 6, 9], label: 'Saved each week'),
   ),
 );
+
+class _Gauges extends StatelessWidget {
+  const _Gauges();
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 24,
+    runSpacing: 16,
+    children: [
+      for (final used in const [40.0, 72.0, 92.0])
+        FrostedGauge(
+          value: used,
+          max: 100,
+          low: 60,
+          high: 85,
+          optimum: 0,
+          label: 'Storage',
+          valueFormat: const RawChartValueFormat(suffix: ' GB'),
+        ),
+    ],
+  );
+}
+
+class _Heat extends StatelessWidget {
+  const _Heat();
+
+  @override
+  Widget build(BuildContext context) => const FrostedHeatmap(
+    semanticLabel: 'Commits',
+    rowLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    columnLabels: ['9 AM', '11 AM', '1 PM', '3 PM', '5 PM'],
+    values: [
+      [4, 1, 2, 5, 3],
+      [0, 3, 1, 6, 2],
+      [2, 5, 3, 4, 1],
+      [1, 2, 0, 5, 4],
+      [3, 6, 2, 1, null],
+    ],
+  );
+}
+
+class _Scatter extends StatelessWidget {
+  const _Scatter();
+
+  @override
+  Widget build(BuildContext context) => const FrostedScatter(
+    semanticLabel: 'Age and weight',
+    series: [
+      RawChartSeries(
+        label: 'Cats',
+        points: [
+          RawChartPoint(1.2, 3.6),
+          RawChartPoint(2.6, 4.4),
+          RawChartPoint(4.1, 4.9),
+          RawChartPoint(6.5, 5.2),
+          RawChartPoint(9, 4.6),
+        ],
+      ),
+      RawChartSeries(
+        label: 'Dogs',
+        points: [
+          RawChartPoint(0.8, 8.5),
+          RawChartPoint(2, 21),
+          RawChartPoint(3.5, 18.4),
+          RawChartPoint(5.2, 27.3),
+          RawChartPoint(7.8, 24.1),
+          RawChartPoint(10.5, 19.6),
+        ],
+      ),
+    ],
+  );
+}
