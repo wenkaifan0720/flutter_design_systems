@@ -25,6 +25,7 @@ import 'overlays.dart' show showGlossSheet;
 import 'popovers.dart';
 import 'surface.dart';
 import 'parts/glyph.dart';
+import 'text_field.dart';
 import 'theme.dart';
 import 'words.dart';
 
@@ -1802,4 +1803,532 @@ class _TrackPainter extends CustomPainter {
   @override
   bool shouldRepaint(_TrackPainter old) =>
       old.channel != channel || old.color != color;
+}
+
+/// A day and a time in one field, as a meeting's start: the date picker's
+/// pressed well holding the day's and the time's figures, each typed in
+/// its place, and its pearl calendar bead at the end. The bead opens the
+/// date picker's panel (a sheet on a phone) holding the month, the time in
+/// a well of its own, and Cancel and OK: a day picked and a time typed stay
+/// a draft until OK (or Enter in the time) commits them together, and
+/// Escape or Cancel drops them.
+///
+/// Typed in the field, the value is sent once both the day and the time are
+/// whole: never the day alone. The figure the keys hold sits on a bead of
+/// jade gel, and the well lights jade from inside. In error the well takes
+/// the danger edge and [errorText] stands under it. Right to left the bead
+/// stands at the left; at large text sizes the time moves under the day.
+class GlossDateTimePicker extends StatelessWidget {
+  /// A style for this part, as the date picker's.
+  static final styleFrom = glossStyleFrom;
+
+  /// This date-time picker's style, over the theme's date picker style.
+  final GlossStyle? style;
+
+  /// A date-time picker at [value].
+  const GlossDateTimePicker({
+    this.style,
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.label,
+    this.labelText,
+    this.helper,
+    this.helperText,
+    this.error,
+    this.errorText,
+    this.currentDate,
+    this.initialTime,
+    this.alwaysUse24HourFormat,
+  });
+
+  /// The day and the time; null while none is chosen.
+  final DateTime? value;
+
+  /// Called with the day at the time once both are whole; null turns the
+  /// field off.
+  final ValueChanged<DateTime?>? onChanged;
+
+  /// The earliest day it takes.
+  final DateTime firstDate;
+
+  /// The latest day it takes.
+  final DateTime lastDate;
+
+  /// The field's label as text.
+  final String? labelText;
+
+  /// The field's label as a widget; wins over [labelText].
+  final Widget? label;
+
+  /// The help under the field as text.
+  final String? helperText;
+
+  /// The help under the field as a widget; wins over [helperText].
+  final Widget? helper;
+
+  /// What is wrong, under the field, as text.
+  final String? errorText;
+
+  /// What is wrong as a widget; wins over [errorText].
+  final Widget? error;
+
+  /// The day the calendar marks as today; null: the clock's.
+  final DateTime? currentDate;
+
+  /// The time the panel offers with a day while [value] is null; null
+  /// leaves it empty, so OK waits for one.
+  final RawTimeOfDay? initialTime;
+
+  /// Whether the time is written on a 24-hour clock; null: the platform's.
+  final bool? alwaysUse24HourFormat;
+
+  @override
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).datePickerStyle], const {}),
+    _buildPart,
+    decorate: false,
+    pad: false,
+    size: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final enabled = onChanged != null;
+    final wrong =
+        error != null ||
+        errorText != null ||
+        RawInputDecorator.isErrorOf(context);
+    final named = label == null ? labelText : glossLabelText(label!);
+    Widget field(VoidCallback? toggle, bool open) => RawInputDecorator(
+      labelText: named,
+      helperText: helper != null ? glossLabelText(helper!) : helperText,
+      errorText: error != null ? glossLabelText(error!) : errorText,
+      isError: wrong,
+      enabled: enabled,
+      // The figures are each their own node; the field names them.
+      mergeSemantics: false,
+      builder: (context, parts) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (label != null || labelText != null)
+            ExcludeSemantics(
+              child: label == null
+                  ? GlossFieldLabel(labelText!, enabled: enabled)
+                  : Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: GlossSpacing.small,
+                      ),
+                      child: glossContent(
+                        label!,
+                        style: glossFieldLabelStyle(
+                          GlossTheme.of(context),
+                          enabled: enabled,
+                        ),
+                      ),
+                    ),
+            ),
+          parts.control,
+          ExcludeSemantics(
+            child: GlossFieldMessage(
+              helper: helper,
+              error: error,
+              helperText: helperText,
+              errorText: errorText,
+            ),
+          ),
+        ],
+      ),
+      child: RawDateTimeField(
+        value: value,
+        onChanged: onChanged,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        alwaysUse24HourFormat: alwaysUse24HourFormat,
+        // The field round it reads the label once.
+        frameBuilder: (context, states, parts) => _dateTimeWell(
+          context,
+          {...states, if (open) WidgetState.focused},
+          parts,
+          error: wrong,
+          end: _CalendarBead(open: open, onPressed: enabled ? toggle : null),
+        ),
+        literalBuilder: _dateTimeLiteral,
+        separatorBuilder: (context) =>
+            const SizedBox(width: GlossSpacing.regular),
+        segmentBuilder: _dateTimeSegment,
+      ),
+    );
+    Widget panel({
+      required ValueChanged<DateTime> onCommit,
+      required VoidCallback onCancel,
+    }) => _DateTimePanel(
+      value: value,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      currentDate: currentDate,
+      initialTime: initialTime,
+      alwaysUse24HourFormat: alwaysUse24HourFormat,
+      onCommit: onCommit,
+      onCancel: onCancel,
+    );
+    if (enabled && MediaQuery.sizeOf(context).width < _sheetBelow) {
+      return _SheetDateTimeField(
+        field: field,
+        panel: (context) => panel(
+          onCommit: (when) => Navigator.of(context).pop(when),
+          onCancel: () => Navigator.of(context).pop(),
+        ),
+        onChanged: onChanged,
+      );
+    }
+    return RawPopover(
+      motion: RawMotion.spring(
+        dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
+      ),
+      semanticLabel: RawWidgetsLocalizations.of(context).datePickerHelpText,
+      // As the date picker's: below while below holds the whole panel, else
+      // above, clear of the label.
+      placement: const RawPopoverPlacement(
+        gap: GlossSpacing.small,
+        margin: GlossSpacing.small,
+        matchAnchorWidth: false,
+        fit: RawPopoverFit.whole,
+      ),
+      anchorBuilder: (context, anchor) => field(anchor.toggle, anchor.isOpen),
+      overlayBuilder: (context, info) => glossPanelArrival(
+        info,
+        _calendarPanel(
+          context,
+          info,
+          panel(
+            onCommit: (when) {
+              info.close();
+              onChanged?.call(when);
+            },
+            onCancel: info.close,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime?>?>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawTimeOfDay>(
+          'initialTime',
+          initialTime,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<bool>(
+          'alwaysUse24HourFormat',
+          alwaysUse24HourFormat,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<GlossStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// The month, the time in a well of its own, and Cancel and OK.
+class _DateTimePanel extends StatelessWidget {
+  const _DateTimePanel({
+    required this.value,
+    required this.firstDate,
+    required this.lastDate,
+    required this.currentDate,
+    required this.initialTime,
+    required this.alwaysUse24HourFormat,
+    required this.onCommit,
+    required this.onCancel,
+  });
+
+  final DateTime? value;
+  final DateTime firstDate;
+  final DateTime lastDate;
+  final DateTime? currentDate;
+  final RawTimeOfDay? initialTime;
+  final bool? alwaysUse24HourFormat;
+  final ValueChanged<DateTime> onCommit;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    return RawDateTimePicker(
+      initialValue: value,
+      initialTime: initialTime,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      currentDate: currentDate,
+      onCommit: onCommit,
+      onCancel: onCancel,
+      builder: (context, picker) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GlossCalendar(
+            firstDate: firstDate,
+            lastDate: lastDate,
+            selectedDate: picker.calendar.selectedDate,
+            currentDate: currentDate,
+            autofocus: true,
+            onDateChanged: picker.calendar.select,
+          ),
+          const SizedBox(height: GlossSpacing.medium),
+          // The well says its name; the drawn label is silent.
+          ExcludeSemantics(
+            child: GlossFieldLabel(words.timePickerInputHelpText),
+          ),
+          RawTimeField(
+            value: picker.time,
+            onChanged: picker.onTimeChanged,
+            onEditingComplete: picker.commit,
+            alwaysUse24HourFormat: alwaysUse24HourFormat,
+            semanticLabel: words.timePickerInputHelpText,
+            frameBuilder: (context, states, parts) =>
+                _dateTimeWell(context, states, parts, error: false),
+            literalBuilder: _dateTimeLiteral,
+            segmentBuilder: _dateTimeSegment,
+          ),
+          const SizedBox(height: GlossSpacing.medium),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: GlossSpacing.small,
+            runSpacing: GlossSpacing.small,
+            children: [
+              GlossButton(
+                onPressed: picker.cancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              GlossButton.filled(
+                onPressed: picker.commit,
+                child: Text(words.okButtonLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// A phone's date-time field: its bead opens the panel in a sheet.
+class _SheetDateTimeField extends StatefulWidget {
+  const _SheetDateTimeField({
+    required this.field,
+    required this.panel,
+    required this.onChanged,
+  });
+
+  final Widget Function(VoidCallback onPressed, bool open) field;
+  final WidgetBuilder panel;
+  final ValueChanged<DateTime?>? onChanged;
+
+  @override
+  State<_SheetDateTimeField> createState() => _SheetDateTimeFieldState();
+}
+
+class _SheetDateTimeFieldState extends State<_SheetDateTimeField> {
+  bool _open = false;
+
+  Future<void> _show() async {
+    setState(() => _open = true);
+    final picked = await showGlossSheet<DateTime>(
+      context: context,
+      title: Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
+      builder: (context) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _sheetMonthWidth),
+          child: _SheetMonth(child: widget.panel(context)),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _open = false);
+    if (picked != null) widget.onChanged?.call(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.field(_show, _open);
+}
+
+// The room either side of a figure, for its bead.
+const double _segmentRoom = 3;
+
+// The date picker's pressed well round the figures, lit jade from inside
+// while it holds the keys, and [end] (the calendar bead) at its end.
+Widget _dateTimeWell(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget parts, {
+  required bool error,
+  Widget? end,
+}) {
+  final theme = GlossTheme.of(context);
+  final c = theme.colors;
+  final enabled = !states.contains(WidgetState.disabled);
+  final keyed = states.contains(WidgetState.focused);
+  final well =
+      GlossSurfaceDecoration.well(
+        c,
+        radius: glossCorner(theme, RawCorner.small),
+      ).copyWith(
+        lift: enabled ? -1 : -0.45,
+        edge: error ? c.danger : (keyed ? c.focus : null),
+        glow: keyed && !error ? glossFocusGlow(c) : null,
+        focus: glossGlazeOf(c, states),
+      );
+  return ConstrainedBox(
+    constraints: BoxConstraints(minHeight: theme.controlHeight),
+    child: AnimatedGlossSurface(
+      decoration: well,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: GlossSpacing.regular - _segmentRoom,
+          end: end == null ? GlossSpacing.regular : 7,
+          top: 4,
+          bottom: 4,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: parts,
+              ),
+            ),
+            ?end,
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+// The field's calendar bead: the date picker's pearl, a button of its own.
+class _CalendarBead extends StatelessWidget {
+  const _CalendarBead({required this.open, required this.onPressed});
+
+  final bool open;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final bead = math.max(0.0, theme.controlHeight - 14);
+    return RawButton(
+      onPressed: onPressed,
+      semanticLabel: RawWidgetsLocalizations.of(context).datePickerHelpText,
+      expanded: open,
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) => SizedBox.square(
+        dimension: bead,
+        child: AnimatedGlossSurface(
+          decoration: onPressed == null
+              ? GlossSurfaceDecoration.pearlOff(c)
+              : GlossSurfaceDecoration.pearl(c).copyWith(
+                  travel: states.contains(WidgetState.pressed) || open ? 1 : 0,
+                  foreground: open ? c.jadeText : c.textSecondary,
+                  focus: glossGlazeOf(c, states),
+                ),
+          child: const Center(
+            child: GlossRoleIcon(LucideIcons.calendar, size: 18),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+TextStyle _dateTimeFigures(GlossThemeData theme) => theme.textTheme.body
+    .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+// What stands between two figures: a slash, a colon.
+Widget _dateTimeLiteral(BuildContext context, String literal) {
+  final theme = GlossTheme.of(context);
+  return Text(
+    literal,
+    style: _dateTimeFigures(theme).copyWith(color: theme.colors.textSecondary),
+  );
+}
+
+// A figure: on a bead of jade gel while the keys hold it, as everything lit
+// jade is on.
+Widget _dateTimeSegment(BuildContext context, RawDateSegmentDetails segment) {
+  final theme = GlossTheme.of(context);
+  final c = theme.colors;
+  final focused = segment.states.contains(WidgetState.focused);
+  final enabled = !segment.states.contains(WidgetState.disabled);
+  final gel = GlossSurfaceDecoration.gel(c, radius: 6);
+  final figure = Padding(
+    padding: const EdgeInsets.symmetric(horizontal: _segmentRoom, vertical: 2),
+    child: Text(
+      segment.text,
+      style: _dateTimeFigures(theme).copyWith(
+        color: !enabled
+            ? c.textDisabled
+            : focused
+            ? gel.foreground
+            : segment.isPlaceholder
+            ? c.textSecondary
+            : c.text,
+      ),
+    ),
+  );
+  // Each figure is the input's least target (a finger's under a finger),
+  // its bead tight round its figures.
+  final least = RawTapTargets.of(context).sizeOn();
+  return ConstrainedBox(
+    constraints: BoxConstraints(minWidth: least.width, minHeight: least.height),
+    child: Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: GlossSurface(
+        decoration: focused
+            ? gel
+            : GlossSurfaceDecoration.well(c, radius: 6).copyWith(
+                top: const Color(0x00000000),
+                middle: const Color(0x00000000),
+                bottom: const Color(0x00000000),
+                edge: const Color(0x00000000),
+                shade: const Color(0x00000000),
+                lens: 0,
+                lift: 0,
+              ),
+        child: figure,
+      ),
+    ),
+  );
 }

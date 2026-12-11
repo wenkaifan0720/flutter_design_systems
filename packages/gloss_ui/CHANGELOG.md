@@ -11,6 +11,15 @@
   point is picked, Up and Down go between series; its series are ui_core's `RawChartSeries` (exported). While the
   keyboard is on the heatmap or the scatter its well is edged in the focus jade and lit from its foot. Both take
   `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `GlossRulerPicker`, `GlossDialPicker` and `GlossDateTimePicker` on ui_core's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along the slider's pressed
+  well under a mark of its jade gel, fine ticks cut into the floor and a figure under each long one, the value over it in
+  the headline's figures; a fling settles on a step. The dial is the slider's groove bent into the gauge's open arc, its
+  gel filling to the value and its pearl bead riding the groove. Held by the keys the ruler's well lights jade from
+  inside and the dial's bead takes the jade reflection; in error the gel turns ruby and the value takes the danger ink.
+  The date-time picker types a day and a time in the date picker's well, the figure the keys hold on a jade bead, its
+  pearl calendar bead opening the month, the time and Cancel and OK on a porcelain panel (a sheet on a phone); a draft
+  is committed once.
 - New `GlossAccordion<T>`: disclosures in one glazed well, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
