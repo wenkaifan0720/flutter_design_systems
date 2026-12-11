@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -16,6 +17,7 @@ import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
+import 'containers.dart' show TermDisclosure, TermTable;
 
 /// [v] as a chart writes it, in the reader's digits and separators as the
 /// number field writes its value: whole where it is whole or ten and over,
@@ -187,6 +189,8 @@ class TermBarChart extends StatelessWidget {
     this.unit,
     this.semanticLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// Each bar's label and value.
@@ -208,16 +212,47 @@ class TermBarChart extends StatelessWidget {
   /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
+  /// Whether a disclosure under the chart opens its values as a table for
+  /// anyone; without it a screen reader's "Show data table" still opens it.
+  final bool showTableToggle;
+
+  /// The heading of the table's first column, the one that names each bar
+  /// (`service`); blank when null.
+  final String? labelHeader;
+
   // The names and the values grow with the reader's text to 1.3 times its
   // size, as Material's slider's value label does, so a phone's width
   // keeps both and the bars between them.
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 1.3,
-    child: Builder(builder: _bars),
-  );
+  Widget build(BuildContext context) {
+    final l = RawWidgetsLocalizations.of(context);
+    return _WithTable(
+      toggle: showTableToggle,
+      chart: (showTable) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Builder(builder: (context) => _bars(context, showTable)),
+      ),
+      table: () => RawChartTable(
+        series: [
+          RawChartSeries(
+            label: semanticLabel ?? unit ?? l.chartValueHeader,
+            points: [
+              for (final (i, (_, v)) in bars.indexed)
+                RawChartPoint(i.toDouble(), v),
+            ],
+          ),
+        ],
+        xAxis: RawChartXAxis.band,
+        categories: [for (final (label, _) in bars) label],
+        formatY: (v) => unit == null ? _num(l, v) : '${_num(l, v)} $unit',
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+    );
+  }
 
-  Widget _bars(BuildContext context) {
+  Widget _bars(BuildContext context, VoidCallback showTable) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.chart], const {});
@@ -237,6 +272,9 @@ class TermBarChart extends StatelessWidget {
         container: true,
         label: semanticLabel,
         explicitChildNodes: true,
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l.chartShowTableLabel): showTable,
+        },
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,6 +330,94 @@ class TermBarChart extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A chart with its values as a table under it, in a [TermDisclosure]
+/// titled "Show data table": shown when [toggle] asks for it or a screen
+/// reader's action opened it. The chart stays the column's first child
+/// either way, so opening the table keeps the point it was on.
+class _WithTable extends StatefulWidget {
+  const _WithTable({
+    required this.chart,
+    required this.table,
+    required this.toggle,
+  });
+
+  final Widget Function(VoidCallback showTable) chart;
+  final Widget Function() table;
+  final bool toggle;
+
+  @override
+  State<_WithTable> createState() => _WithTableState();
+}
+
+class _WithTableState extends State<_WithTable> {
+  var _open = false;
+
+  // Counts a screen reader's asks: the disclosure keeps its own open state,
+  // so an ask builds it afresh, open.
+  var _asked = 0;
+
+  void _show() => setState(() {
+    _open = true;
+    _asked++;
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.chart(_show),
+      if (widget.toggle || _open) ...[
+        SizedBox(height: context.termGrid.lineHeight),
+        TermDisclosure(
+          key: ValueKey(_asked),
+          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
+          initiallyExpanded: _open,
+          onExpansionChanged: (open) => setState(() => _open = open),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: widget.table(),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A cell of a chart's table, as [TermTable] sets one: a line of the grid
+/// each, the heads bold and dim over a rule, figures at the column's end,
+/// two cells between columns.
+Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
+  final theme = TermTheme.of(context);
+  final grid = context.termGrid;
+  final numeric = cell.column > 0;
+  return Container(
+    height: grid.lineHeight,
+    padding: EdgeInsetsDirectional.only(end: grid.cols(2)),
+    alignment: numeric
+        ? AlignmentDirectional.centerEnd
+        : AlignmentDirectional.centerStart,
+    decoration: cell.isHeader
+        ? BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: theme.rule,
+                width: termStrokeWidth(theme, grid),
+              ),
+            ),
+          )
+        : null,
+    child: Text(
+      cell.text,
+      maxLines: 1,
+      softWrap: false,
+      style: cell.isHeader
+          ? theme.boldStyle.copyWith(color: theme.dim)
+          : theme.textStyle,
+    ),
+  );
 }
 
 /// One line of a [TermLineChart] or [TermAreaChart].
@@ -355,6 +481,8 @@ class TermLineChart extends StatelessWidget {
     this.xLabels,
     this.semanticLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : fill = false;
 
   const TermLineChart._area({
@@ -365,6 +493,8 @@ class TermLineChart extends StatelessWidget {
     this.xLabels,
     this.semanticLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   }) : fill = true;
 
   /// The series.
@@ -399,8 +529,42 @@ class TermLineChart extends StatelessWidget {
   /// Whether the dots under each line are filled.
   final bool fill;
 
+  /// Whether a disclosure under the chart opens its values as a table for
+  /// anyone; without it a screen reader's "Show data table" still opens it.
+  final bool showTableToggle;
+
+  /// The heading of the table's first column, the one that names each
+  /// point (`day`); blank when null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) {
+    final l = RawWidgetsLocalizations.of(context);
+    return _WithTable(
+      toggle: showTableToggle,
+      chart: (showTable) =>
+          Builder(builder: (context) => _chart(context, showTable)),
+      table: () => RawChartTable(
+        series: [
+          for (final s in series)
+            RawChartSeries(
+              label: s.label,
+              points: [
+                for (final (i, v) in s.values.indexed)
+                  RawChartPoint(i.toDouble(), v),
+              ],
+            ),
+        ],
+        formatX: (x) => l.formatDecimal(x.round() + 1),
+        formatY: (y) => _num(l, y),
+        xHeader: labelHeader ?? '',
+        semanticLabel: semanticLabel,
+        cellBuilder: _tableCell,
+      ),
+    );
+  }
+
+  Widget _chart(BuildContext context, VoidCallback showTable) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final own = RawStyleOf([style, theme.components.chart], const {});
@@ -432,6 +596,7 @@ class TermLineChart extends StatelessWidget {
             child: SizedBox(
               width: axisWidth + plotWidth,
               child: RawChart(
+                onShowTable: showTable,
                 series: [
                   for (final s in series)
                     RawChartSeries(
@@ -467,12 +632,21 @@ class TermLineChart extends StatelessWidget {
                   final focused = chart.states.contains(WidgetState.focused);
                   final rule = own.sideColor ?? theme.rule;
                   final active = chart.active;
+                  // While the keys are on the chart, the point they are on
+                  // (before the first arrow, the first) has its column
+                  // shaded; its value is written once picked.
+                  final lit =
+                      active ??
+                      (focused && drawn.isNotEmpty && drawn.first.isNotEmpty
+                          ? const RawChartPointRef(0, 0)
+                          : null);
                   int? cell;
                   String? readout;
-                  if (active != null) {
-                    final at =
-                        chart.positionOf(active).dx - (rtl ? 0 : axisWidth);
+                  if (lit != null) {
+                    final at = chart.positionOf(lit).dx - (rtl ? 0 : axisWidth);
                     cell = (at / cw).floor().clamp(0, math.max(0, cols - 1));
+                  }
+                  if (active != null) {
                     final v = drawn[active.series][active.index];
                     readout =
                         '${series.length > 1 ? '${series[active.series].label} ' : ''}${_num(l, v)}';
@@ -667,6 +841,8 @@ class TermAreaChart extends StatelessWidget {
     this.xLabels,
     this.semanticLabel,
     this.style,
+    this.showTableToggle = false,
+    this.labelHeader,
   });
 
   /// The series.
@@ -697,6 +873,15 @@ class TermAreaChart extends StatelessWidget {
   /// and `alignment`.
   final TermStyle? style;
 
+  /// Whether a "Show data table" disclosure under the chart opens its values
+  /// as a table for anyone. A screen reader's "Show data table" opens the
+  /// table either way.
+  final bool showTableToggle;
+
+  /// The table's first column heading (what the rows are: "Month"); none when
+  /// null.
+  final String? labelHeader;
+
   @override
   Widget build(BuildContext context) => TermLineChart._area(
     series: series,
@@ -706,6 +891,8 @@ class TermAreaChart extends StatelessWidget {
     xLabels: xLabels,
     semanticLabel: semanticLabel,
     style: style,
+    showTableToggle: showTableToggle,
+    labelHeader: labelHeader,
   );
 }
 
