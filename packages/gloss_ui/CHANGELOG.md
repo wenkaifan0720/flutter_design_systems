@@ -12,6 +12,15 @@
   toolbar: one Tab stop, the arrows move within (mirrored right to left), Home and End go to the ends.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `GlossStat`: one figure on a porcelain card, the change an enamel tag with its arrow in success or danger
+  (whichever way a rise counts), a jade sparkline of its history; a figure too long for its card shrinks with its
+  baseline, so stats in a baseline row line up. One sentence to a screen reader; with `onPressed` the card is a button
+  that settles into the page. On ui_core 3.5.0's `RawStat`.
+- New `GlossMessageBubble`: a message on a glazed bead, theirs white pearl, yours the jade gel, close together within
+  a run; the sender over a run, the time and status (glyph and words) under it; a message that failed is rimmed in
+  the danger colour, says so and offers Try again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `GlossContextMenu`: `RawMenuEntry` rows on Gloss's porcelain menu panel, opened at the pointer on a long press,
+  a right click, Shift+F10 or the Menu key.
 
 ## 5.1.0
 

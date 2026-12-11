@@ -12,64 +12,68 @@ const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 Widget kitChartsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Charts',
-  sections: const [
-    KitSection(
-      title: 'Lines and areas',
-      children: [
-        _Narrow(
-          GlossLineChart(
-            semanticLabel: 'Meals cooked and planned this week',
-            labels: _days,
-            series: [
-              GlossSeries('Cooked', [2, 3, 1, 3, 2, 4, 3]),
-              GlossSeries('Planned', [3, 3, 2, 3, 3, 3, 2]),
+  sections: [
+    ...const [
+      KitSection(
+        title: 'Lines and areas',
+        children: [
+          _Narrow(
+            GlossLineChart(
+              semanticLabel: 'Meals cooked and planned this week',
+              labels: _days,
+              series: [
+                GlossSeries('Cooked', [2, 3, 1, 3, 2, 4, 3]),
+                GlossSeries('Planned', [3, 3, 2, 3, 3, 3, 2]),
+              ],
+            ),
+          ),
+          _Narrow(
+            GlossAreaChart(
+              semanticLabel: 'Recipes saved each day',
+              labels: _days,
+              series: [
+                GlossSeries('Saved', [4, 7, 5, 9, 6, 11, 8]),
+              ],
+            ),
+          ),
+        ],
+      ),
+      KitSection(
+        title: 'Bars',
+        children: [
+          _Narrow(
+            GlossBarChart(
+              semanticLabel: 'Minutes at the stove each day',
+              labels: _days,
+              series: [
+                GlossSeries('Minutes', [35, 50, 20, 45, 30, 90, 60]),
+              ],
+            ),
+          ),
+        ],
+      ),
+      KitSection(
+        title: 'A donut',
+        children: [
+          GlossPieChart(
+            semanticLabel: 'This month by course',
+            centerLabel: 'dinners',
+            slices: [
+              GlossSlice('Mains', 12),
+              GlossSlice('Sides', 6),
+              GlossSlice('Soups', 4),
+              GlossSlice('Puddings', 2),
             ],
           ),
-        ),
-        _Narrow(
-          GlossAreaChart(
-            semanticLabel: 'Recipes saved each day',
-            labels: _days,
-            series: [
-              GlossSeries('Saved', [4, 7, 5, 9, 6, 11, 8]),
-            ],
-          ),
-        ),
-      ],
-    ),
-    KitSection(
-      title: 'Bars',
-      children: [
-        _Narrow(
-          GlossBarChart(
-            semanticLabel: 'Minutes at the stove each day',
-            labels: _days,
-            series: [
-              GlossSeries('Minutes', [35, 50, 20, 45, 30, 90, 60]),
-            ],
-          ),
-        ),
-      ],
-    ),
-    KitSection(
-      title: 'A donut',
-      children: [
-        GlossPieChart(
-          semanticLabel: 'This month by course',
-          centerLabel: 'dinners',
-          slices: [
-            GlossSlice('Mains', 12),
-            GlossSlice('Sides', 6),
-            GlossSlice('Soups', 4),
-            GlossSlice('Puddings', 2),
-          ],
-        ),
-      ],
-    ),
-    KitSection(
-      title: 'A sparkline in a line of words',
-      children: [_SparkLine()],
-    ),
+        ],
+      ),
+      KitSection(
+        title: 'A sparkline in a line of words',
+        children: [_SparkLine()],
+      ),
+    ],
+    KitSection(title: 'Figures', children: [kitSpecimenStats()]),
+    KitSection(title: 'A conversation', children: [kitSpecimenMessages()]),
   ],
 );
 
@@ -112,4 +116,91 @@ class _SparkLine extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Two stats on one baseline, one with its history.
+Widget kitSpecimenStats() => const Row(
+  crossAxisAlignment: CrossAxisAlignment.baseline,
+  textBaseline: TextBaseline.alphabetic,
+  children: [
+    Expanded(
+      child: GlossStat(
+        label: 'Meals cooked',
+        value: '24',
+        change: '20%',
+        trend: RawStatTrend.up,
+        comparison: 'vs last week',
+        history: [14, 17, 16, 21, 20, 24],
+        historySummary: 'Rising over six weeks',
+      ),
+    ),
+    SizedBox(width: GlossSpacing.medium),
+    Expanded(
+      child: GlossStat(
+        label: 'Takeaways',
+        value: '2',
+        change: '1',
+        trend: RawStatTrend.down,
+        increaseIsPositive: false,
+        comparison: 'vs last week',
+      ),
+    ),
+  ],
+);
+
+/// A short thread, each message under its context menu; the last could not
+/// be sent.
+Widget kitSpecimenMessages() {
+  final thread = [
+    (
+      side: RawChatSide.incoming,
+      text: 'Is the risotto ready?',
+      status: null as RawChatStatus?,
+    ),
+    (
+      side: RawChatSide.outgoing,
+      text: 'Five more minutes.',
+      status: RawChatStatus.read as RawChatStatus?,
+    ),
+    (
+      side: RawChatSide.outgoing,
+      text: 'Set the table, please.',
+      status: RawChatStatus.failed as RawChatStatus?,
+    ),
+  ];
+  final positions = RawChatMessage.runPositionsOf(
+    thread,
+    senderOf: (m) => m.side == RawChatSide.incoming ? 'Ana' : null,
+    timeOf: (m) => DateTime(2026, 12, 10, 18),
+  );
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, m) in thread.indexed)
+        // The menu's long press and "Show menu" sit on the message's own node.
+        MergeSemantics(
+          child: GlossContextMenu(
+            entries: [
+              RawMenuEntry(label: 'Copy', onPressed: () {}),
+              RawMenuEntry(label: 'Reply', onPressed: () {}),
+              RawMenuEntry.divider(),
+              RawMenuEntry(
+                label: 'Delete',
+                onPressed: () {},
+                isDestructiveAction: true,
+              ),
+            ],
+            child: GlossMessageBubble(
+              side: m.side,
+              text: m.text,
+              position: positions[i],
+              sender: m.side == RawChatSide.incoming ? 'Ana' : null,
+              time: DateTime(2026, 12, 10, 18, i),
+              status: m.status,
+              onRetry: m.status == RawChatStatus.failed ? () {} : null,
+            ),
+          ),
+        ),
+    ],
+  );
 }

@@ -6,8 +6,10 @@ export 'gloss/actions.dart';
 export 'gloss/app.dart';
 export 'gloss/button.dart';
 export 'gloss/charts.dart';
+export 'gloss/chat.dart';
 export 'gloss/choices.dart';
 export 'gloss/collections.dart';
+export 'gloss/context_menu.dart';
 export 'gloss/display.dart' hide glossAccentPlate, glossSuccessPlate;
 export 'gloss/entry.dart';
 export 'gloss/feedback.dart' hide glossToneColor;
@@ -20,6 +22,7 @@ export 'gloss/palette_swatch.dart';
 export 'gloss/pickers.dart';
 export 'gloss/popovers.dart' hide glossPanelArrival;
 export 'gloss/select.dart';
+export 'gloss/stat.dart';
 export 'gloss/selection.dart';
 export 'gloss/surface.dart'
     hide
