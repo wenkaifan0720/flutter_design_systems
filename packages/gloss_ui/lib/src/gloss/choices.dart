@@ -1089,6 +1089,7 @@ class _SocketPainter extends CustomPainter {
       colors,
       error: error && !disabled,
       focused: socket.focus.a > 0.99,
+      deep: 2.5,
     );
     if (highContrast) socket = socket.copyWith(edge: colors.text);
     _fromStart(
