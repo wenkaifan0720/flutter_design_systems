@@ -3,6 +3,11 @@
 - `CarbonAccordion` takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple` and `collapsible`: a
   `CarbonDisclosure` given a `value` is one of its sections. Down and Up move between the headings, round the ends,
   Home and End to the first and the last. A disclosure without a value keeps its own state, as before.
+- New `CarbonTour` and `CarbonTourStep` on ui_core's `RawTour`: a step at a time, each part cut out of Carbon's
+  `overlay` in a square spotlight and the popover's plane beside it (flipping when its side lacks room, mirrored right
+  to left), holding the step's place in `label-01`, its title and words, and Skip, Back and Next or Done as small
+  ghost, secondary and primary buttons. Next takes the first focus, Tab stays in the plane, Escape skips and the focus
+  returns; each step is announced with its place.
 - New `CarbonRulerPicker`, `CarbonDialPicker` and `CarbonDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`; Carbon has none of them, so each is drawn from its
   slider and its fields. The ruler slides hairline ticks in a field under a 2 px mark in the slider's ink, the value
