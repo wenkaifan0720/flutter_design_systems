@@ -500,11 +500,14 @@ class LedgerSparkline extends StatelessWidget {
   Widget _chart(BuildContext context) {
     assert(values.length > 1);
     final t = context.ledgerTheme;
-    String p(double v) => format?.call(v) ?? v.toStringAsFixed(2);
+    final l = RawWidgetsLocalizations.of(context);
+    String p(double v) =>
+        format?.call(v) ?? l.formatDecimal(v, fractionDigits: 2);
     final up = values.last >= values.first;
     return Semantics(
       label: label,
-      value: 'from ${p(values.first)} to ${p(values.last)}',
+      // Its first and last values, in the reader's words and digits.
+      value: l.chartRangeLabel(p(values.first), p(values.last)),
       excludeSemantics: true,
       child: SizedBox(
         width: width,

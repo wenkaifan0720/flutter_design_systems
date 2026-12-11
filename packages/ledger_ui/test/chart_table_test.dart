@@ -217,4 +217,16 @@ void main() {
     expect(find.text('10'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets("a sparkline says its first and last values in the reader's "
+      'words', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _app(const LedgerSparkline(label: 'Balance', values: [3, 5, 4, 6, 8])),
+    );
+    await tester.pumpAndSettle();
+    final node = tester.getSemantics(find.bySemanticsLabel('Balance'));
+    expect(node.value, '3.00 to 8.00');
+    semantics.dispose();
+  });
 }
