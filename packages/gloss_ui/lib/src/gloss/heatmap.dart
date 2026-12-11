@@ -307,12 +307,24 @@ void _paintLabels(
       ..paint(canvas, Offset(x, rect.center.dy - words.height / 2))
       ..dispose();
   }
+  // Every column's name when they fit, else every second (third, ...) from
+  // the first, so the names that stand are evenly spaced.
+  final names = [
+    for (var col = 0; col < d.columns && col < columnLabels.length; col++)
+      _label(columnLabels[col], labels, d.textDirection, scaler),
+  ];
+  final pitch = d.columns < 2
+      ? double.infinity
+      : (d.cellRect(const RawHeatmapCell(0, 1)).center.dx -
+                d.cellRect(const RawHeatmapCell(0, 0)).center.dx)
+            .abs();
+  final widest = names.fold<double>(0, (w, n) => math.max(w, n.width));
+  final every = math.max(1, ((widest + GlossSpacing.small) / pitch).ceil());
+  final order = [for (var i = 0; i < names.length; i += every) i];
   var lastEdge = double.negativeInfinity;
-  final order = [for (var i = 0; i < d.columns; i++) i];
   for (final col in rtl ? order.reversed : order) {
-    if (col >= columnLabels.length) continue;
+    final words = names[col];
     final rect = d.cellRect(RawHeatmapCell(0, col));
-    final words = _label(columnLabels[col], labels, d.textDirection, scaler);
     final left = (rect.center.dx - words.width / 2)
         .clamp(0.0, math.max(0.0, d.size.width - words.width))
         .toDouble();
@@ -320,6 +332,8 @@ void _paintLabels(
       words.paint(canvas, Offset(left, d.grid.bottom + GlossSpacing.tight));
       lastEdge = left + words.width;
     }
+  }
+  for (final words in names) {
     words.dispose();
   }
 }
