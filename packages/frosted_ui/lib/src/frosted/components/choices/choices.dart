@@ -1740,34 +1740,38 @@ class _GroupCheckRow extends StatelessWidget {
           off: change == null,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: h),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: FrostedSpacing.s8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: FrostedSpacing.s8,
-                children: [
-                  // The check is the row's picture: the row is the control.
-                  ExcludeFocus(
-                    child: IgnorePointer(
-                      child: ExcludeSemantics(
-                        child: FrostedCheckbox(
-                          value: value,
-                          semanticLabel: label,
-                          tristate: true,
-                          error: wrong,
-                          style: style,
-                          onChanged: change == null ? null : (_) {},
-                        ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: FrostedSpacing.s8,
+              children: [
+                // The check is the row's picture: the row is the control.
+                ExcludeFocus(
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: FrostedCheckbox(
+                        value: value,
+                        semanticLabel: label,
+                        tristate: true,
+                        error: wrong,
+                        style: style,
+                        onChanged: change == null ? null : (_) {},
                       ),
                     ),
                   ),
-                  Flexible(child: Text(label, style: t.textTheme.titleMedium)),
-                ],
-              ),
+                ),
+                Flexible(child: Text(label, style: t.textTheme.titleMedium)),
+              ],
             ),
           ),
         ),
-        radius: t.corner(RawCorner.small, FrostedCorners.r10),
+        radius: t.corner(RawCorner.medium, FrostedChromeMetrics.rowMarkRadius),
+        // Lit as a list row is: the plate bleeds past the check and the
+        // words by the same step on both sides, the words on the group's
+        // keyline.
+        ringInsets: const EdgeInsets.symmetric(
+          horizontal: -FrostedChromeMetrics.rowMarkBleed,
+        ),
+        ringInside: true,
       ),
     );
   }

@@ -1,4 +1,4 @@
-/// Gloss's overlays: the dialog, the sheet and the toast.
+/// Gloss's overlays: the dialog, the sheet, the toast and the tour.
 library;
 
 import 'package:gloss_ui/gloss_ui.dart';
@@ -38,6 +38,11 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
       ],
     ),
     KitSection(title: 'Menus, popovers and tips', children: [_Anchored()]),
+    KitSection(
+      title: 'Tour',
+      note: 'A step at a time, each part lifted out of the dim beside a porcelain card.',
+      children: [_Tour()],
+    ),
   ],
 );
 
@@ -177,5 +182,53 @@ class _Anchored extends StatelessWidget {
         ),
       ),
     ],
+  );
+}
+
+// A tour of two keys and a last word: Take the tour starts it.
+class _Tour extends StatefulWidget {
+  const _Tour();
+
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  final _search = GlobalKey();
+  final _newTask = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => GlossTour(
+    steps: [
+      GlossTourStep(
+        target: _search,
+        title: 'Search',
+        body: 'Find any task by the words in it.',
+      ),
+      GlossTourStep(
+        target: _newTask,
+        title: 'New task',
+        body: 'Add a task to today; it lands at the top of the list.',
+      ),
+      const GlossTourStep(
+        title: 'All set',
+        body: 'Take the tour again from Help at any time.',
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        GlossButton(key: _search, onPressed: () {}, child: Text('Search')),
+        GlossButton(key: _newTask, onPressed: () {}, child: Text('New task')),
+        GlossButton.filled(
+          onPressed: () => setState(() => _step = 0),
+          child: Text('Take the tour'),
+        ),
+      ],
+    ),
   );
 }

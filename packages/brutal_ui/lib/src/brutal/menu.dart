@@ -561,3 +561,93 @@ class _MenuListState extends State<_MenuList> {
     );
   }
 }
+
+/// A menu at the pointer: a right click, a long press, or the keyboard's
+/// menu key (Shift+F10) on [child] opens [items] there, on Brutal's menu
+/// panel. Up and Down move through the rows, Enter runs one, Escape closes
+/// it and the focus goes back.
+///
+/// ```dart
+/// BrutalContextMenu(items: [BrutalMenuItem(label: Text('Copy'), onPressed: copy)], child: BrutalMessageBubble(side: RawChatSide.incoming, text: 'On my way'))
+/// ```
+class BrutalContextMenu extends StatelessWidget {
+  /// [items] for a menu at the pointer over [child].
+  const BrutalContextMenu({
+    super.key,
+    required this.items,
+    required this.child,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The commands, top to bottom.
+  final List<BrutalMenuItem> items;
+
+  /// What it is the menu of.
+  final Widget child;
+
+  /// What a screen reader calls the menu.
+  final String? semanticLabel;
+
+  /// Its style, over [BrutalThemeData.menuStyle] (see [BrutalMenu.style]).
+  final BrutalStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = BrutalTheme.of(context);
+    return RawContextMenu(
+      motion: RawMotion.spring(
+        dampingRatio: theme.motion.overlaySpring.dampingRatio,
+        stiffness: theme.motion.overlaySpring.stiffness,
+      ),
+      semanticLabel: semanticLabel,
+      menuChildren: [
+        for (final item in items)
+          RawMenuEntry(
+            label: brutalTextOf(item.label) ?? '',
+            labelWidget: item.label,
+            onPressed: item.onPressed,
+            shortcut: item.shortcutLabel(context),
+            data: item,
+            isDestructiveAction: item.isDestructiveAction,
+          ),
+      ],
+      itemBuilder: (context, entry, level, states) {
+        final item = entry.data as BrutalMenuItem?;
+        return BrutalMenuRow(
+          label: item?.label ?? Text(entry.label),
+          icon: item?.icon,
+          isDestructiveAction: entry.isDestructiveAction,
+          states: states,
+          trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
+          style: style,
+        );
+      },
+      surfaceBuilder: (context, info, rows) => FadeTransition(
+        opacity: info.animation,
+        child: BrutalMenuPanel(
+          maxHeight: info.maxSize.height - theme.shadowReach,
+          style: style,
+          children: rows,
+        ),
+      ),
+      // The whole child is its target, and the pointer says a menu is there.
+      child: MouseRegion(
+        cursor: SystemMouseCursors.contextMenu,
+        hitTestBehavior: HitTestBehavior.opaque,
+        child: child,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('items', items.length))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
+      );
+  }
+}

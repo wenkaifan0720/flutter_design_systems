@@ -3,6 +3,20 @@
 - `CarbonAccordion` takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple` and `collapsible`: a
   `CarbonDisclosure` given a `value` is one of its sections. Down and Up move between the headings, round the ends,
   Home and End to the first and the last. A disclosure without a value keeps its own state, as before.
+- New `CarbonTour` and `CarbonTourStep` on ui_core's `RawTour`: a step at a time, each part cut out of Carbon's
+  `overlay` in a square spotlight and the popover's plane beside it (flipping when its side lacks room, mirrored right
+  to left), holding the step's place in `label-01`, its title and words, and Skip, Back and Next or Done as small
+  ghost, secondary and primary buttons. Next takes the first focus, Tab stays in the plane, Escape skips and the focus
+  returns; each step is announced with its place.
+- New `CarbonRulerPicker`, `CarbonDialPicker` and `CarbonDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`; Carbon has none of them, so each is drawn from its
+  slider and its fields. The ruler slides hairline ticks in a field under a 2 px mark in the slider's ink, the value
+  in `heading-04` figures over it; a fling settles on a step. The dial bends the slider round an arc: a 4 px track, the
+  stretch to the value, the slider's thumb (14, 20 under a pointer or the keyboard's focus). Both are sliders to a
+  screen reader and step with the arrows, Page Up and Page Down, Home and End; inside a field in error they take
+  `support-error`. The date-time picker types a day and a time in one field (the time moves under the day where both do
+  not fit) and opens the calendar and Carbon's time input on one plane with Cancel and OK: OK, or Enter in the time,
+  commits both at once; Escape drops them.
 - New `value` and `headingLevel` on `CarbonDisclosure`.
 - New `CarbonCheckboxOptions<T>`: a box per option under one legend, with Carbon's indeterminate parent box over them
   (`selectAllLabel`), the options 24 in under it. `CarbonCheckboxGroup` still holds boxes you build; its legend names
@@ -11,6 +25,30 @@
   moving within (mirrored right to left), Home and End to the ends.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- `CarbonStat` builds on ui_core 3.5.0's `RawStat`; its API stays and gains `change`, `trend`,
+  `increaseIsPositive`, `comparison`, `history` (a sparkline), `historySummary`, `onPressed` (a clickable tile) and
+  `semanticLabel`/`semanticValue`. The change is Carbon's `arrow--up`/`arrow--down` in `support-success` or
+  `support-error` (whichever way a rise counts) beside the signed change; a figure too long for its card shrinks with
+  its baseline, so cards in a baseline row line up on their figures. Screen readers: a stat whose `label` and `value`
+  are `Text`s is now one node, its label the name and its value the figure, change and comparison as one sentence
+  ("Revenue", "$12,400, up 12%, vs last month"), where it read its texts merged before; a stat whose label or value is
+  another widget, without `semanticLabel`/`semanticValue`, reads as before. The figure is no longer cap-centred in
+  its line (by 1 px or so) so that its drawn baseline is the one the row lines up on.
+- New `CarbonMessageBubble`: a message as Carbon's AI chat sets one, square, theirs on `layer-01` edged in
+  `border-subtle-01`, yours on `layer-accent-01`, close together within a run; the sender in `label-01` over a run, the
+  time and status (Carbon's glyph and words) under it; a message that failed is edged in `support-error`, says "Not
+  sent" in `text-error` and offers a ghost Try again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `CarbonGauge`: Carbon Charts' semi gauge. A flat arc on `layer-accent-01`, square at its ends, filled to the
+  reading in the first categorical colour, the reading in `heading-05` tabular figures inside; with an HTML meter's
+  `low`/`high`/`optimum` the fill takes `support-success`, `support-warning` or `support-error`. One node to a
+  screen reader. On ui_core's `RawGauge`.
+- New `CarbonHeatmap`: Carbon Charts' heatmap. Square cells a hairline apart in steps of the first categorical colour
+  (toward the second under zero), an empty cell on `layer-accent-01`, a five-step legend; the picked cell takes a
+  2-pixel `text-primary` outline and Carbon's tooltip reads it. One tab stop, the arrows between cells, Carbon's focus
+  line round the chart while the keys are on it. On ui_core's `RawHeatmap`.
+- New `CarbonScatter`: Carbon Charts' scatter. Filled dots in the categorical palette on the `border-subtle-01`
+  grid with `border-strong-01` axes; the picked dot grows on a dashed ruler, the other series fade to 30%, and
+  Carbon's tooltip reads it. Nearest-point picking, Up and Down between series. On ui_core's `RawChart`.
 
 ## 5.1.0
 

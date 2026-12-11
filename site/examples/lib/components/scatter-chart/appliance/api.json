@@ -1,3 +1,12 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "ApplianceScatter",
+  "parameters": {
+    "series": "The data, ApplianceChartSeries of ApplianceChartPoint, each series' points in order along x.",
+    "semanticLabel": "Its name, said first: Age and weight.",
+    "formatX, formatY, valueFormat": "How the axes and the readout write the values.",
+    "height": "The plot's height, its axes' words included.",
+    "interaction": "Which touches and clicks pick a point: dragOnly leaves a tap to a card.",
+    "onShowTable": "Shows the points as a table (\"Show data table\").",
+    "marks": "Behind a display window's glass: the first series lit in the figure colour, the second in the ready lamp's green, further ones as rings; the picked point ringed in the display's signal on its cursor rule."
+  }
 }

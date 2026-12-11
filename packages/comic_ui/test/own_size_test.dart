@@ -68,6 +68,17 @@ final _fixed = <String, _Fixed>{
     () => const ComicSendButton(),
     faceWide: true,
   ),
+  // Its arc's box (168 wide, open at its foot) over the line of the scale's
+  // ends.
+  'ComicGauge': _Fixed(
+    const Size(168, 165.86),
+    () => const ComicGauge(value: .4),
+  ),
+  // Its square side; the scale's ends stand under the arc's inside it.
+  'ComicDialPicker': _Fixed(
+    const Size(220, 220),
+    () => const ComicDialPicker(value: 21, min: 10, max: 30, onChanged: null),
+  ),
   'ComicSparkline': _Fixed(
     const Size(96, 28),
     () => const ComicSparkline(
@@ -132,10 +143,14 @@ final _fills = <String, _Fill>{
 /// pieces inside a row of their own. `support.dart`'s `check` holds these at both widths in the other tests.
 const _flows = <String, String>{
   'ComicChart': 'the plot fills width; axis labels and legend stand outside its own height',
+  'ComicHeatmap': 'the grid fills width, its cells square; the names and the legend stand outside it',
+  'ComicRulerPicker': 'the scale fills width; it stands as tall as its readout, its ticks and their figures',
+  'ComicScatter': 'the plot fills width; axis labels and legend stand outside its own height',
   'ComicPageDots': 'a wrapping row of caption marks; with a callback, one control round them',
   'ComicPlated':
       'paints the hard print under the part it wraps, at that part\'s size',
   'ComicScreenScrim': 'the backdrop, painted to the page it covers',
+  'ComicTour': 'the screen it walks, at that screen\'s size; the dim and its inked spotlight paint over it',
   'ComicSkeleton': 'the placeholder fills available width when none is given',
   'ComicStars':
       'a row of small drawings, each its own size, standing at the start',

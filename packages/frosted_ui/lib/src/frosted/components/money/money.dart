@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawStat;
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
@@ -649,6 +650,12 @@ class FrostedPercent extends StatelessWidget {
   }
 }
 
+// The words of [words] when it is a plain [Text]; null for any other widget.
+String? _plainWords(Widget? words) => switch (words) {
+  Text(:final data?) => data,
+  _ => null,
+};
+
 /// How a set of [FrostedFigure]s is laid out in a [FrostedStats].
 enum FrostedStatVariant {
   /// One under the other with hairlines between, each figure at
@@ -719,6 +726,35 @@ class FrostedFigure extends StatelessWidget {
   Widget figure(BuildContext context, {required FrostedAmountSize size}) =>
       value ?? _amountAt(context, size);
 
+  /// [drawn] read as one stat: the [caption] as its name, then the figure
+  /// and, where it is drawn ([noted]), the [note], as RawStat reads one. A
+  /// caption, [value] or note other than plain words is read in turn, in
+  /// one container.
+  Widget _read(Widget drawn, {bool noted = true}) {
+    final name = _plainWords(caption);
+    final heard = switch (value) {
+      null => FrostedFormat.money(
+        amount,
+        sign: signed || flow == FrostedMoneyFlow.inflow,
+        cents: cents,
+      ),
+      FrostedPercent(:final percent) => '$percent%',
+      final other => _plainWords(other),
+    };
+    final footnote = noted ? _plainWords(note) : null;
+    if (name == null ||
+        heard == null ||
+        (noted && note != null && footnote == null)) {
+      return Semantics(container: true, child: drawn);
+    }
+    return RawStat(
+      label: name,
+      value: heard,
+      footnote: footnote,
+      builder: (_, _) => drawn,
+    );
+  }
+
   FrostedAmount _amountAt(BuildContext context, FrostedAmountSize size) =>
       FrostedAmount(
         amount,
@@ -747,9 +783,8 @@ class FrostedFigure extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
-    return Semantics(
-      container: true,
-      child: Column(
+    return _read(
+      Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: FrostedChromeMetrics.figureLineGap,
@@ -842,9 +877,8 @@ class FrostedStats extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   vertical: FrostedChromeMetrics.statInset,
                 ),
-                child: Semantics(
-                  container: true,
-                  child: Row(
+                child: f._read(
+                  Row(
                     spacing: FrostedChromeMetrics.statGap,
                     children: [
                       Expanded(
@@ -857,6 +891,7 @@ class FrostedStats extends StatelessWidget {
                       f.figure(context, size: FrostedAmountSize.large),
                     ],
                   ),
+                  noted: false,
                 ),
               ),
           ],
@@ -888,9 +923,8 @@ class FrostedStats extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: i == 0 ? null : BorderDirectional(start: hairline),
                 ),
-                child: Semantics(
-                  container: true,
-                  child: Column(
+                child: f._read(
+                  Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: FrostedChromeMetrics.statLineGapWide,
@@ -899,6 +933,7 @@ class FrostedStats extends StatelessWidget {
                       frostedText(context, f.caption, t.textTheme.labelMedium),
                     ],
                   ),
+                  noted: false,
                 ),
               ),
           ],
@@ -968,9 +1003,8 @@ class FrostedStats extends StatelessWidget {
                             ? null
                             : BorderDirectional(start: hairline),
                       ),
-                      child: Semantics(
-                        container: true,
-                        child: Column(
+                      child: f._read(
+                        Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: FrostedChromeMetrics.cardFigureLineGap,
@@ -1027,9 +1061,8 @@ class FrostedStats extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: i == 0 ? null : Border(top: hairline),
                 ),
-                child: Semantics(
-                  container: true,
-                  child: Row(
+                child: f._read(
+                  Row(
                     spacing: FrostedChromeMetrics.cardFigureGap,
                     children: [
                       Expanded(

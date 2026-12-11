@@ -3,6 +3,20 @@
 - New `BrutalAccordion<T>`: disclosures in one ruled slab, one or several open (`multiple`, `collapsible`), held by
   the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up move between the
   headings, round the ends, Home and End to the first and the last; each is a heading to a screen reader.
+- New `BrutalTour` and `BrutalTourStep` on ui_core's `RawTour`: a step at a time, each part cut out of the dim in a
+  square spotlight ruled round as every box is, and the popover's raised box beside it (flipping when its side lacks
+  room, mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next or Done as a
+  text button, a button and the filled button. Next takes the first focus, Tab stays in the box, Escape skips and the
+  focus returns; each step is announced with its place.
+- New `BrutalRulerPicker`, `BrutalDialPicker` and `BrutalDateTimePicker` on ui_core 3.5.0's `RawRulerPicker`,
+  `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides its ticks in a ruled field under a
+  block in the signal colour, the value in the headline's figures over it; a fling settles on a step. The dial bends
+  the slider round an arc: its ruled track on its hard shadow, inked to the value, and its square thumb, which sinks
+  while held. Both are sliders to a screen reader and step with the arrows, Page Up and Page Down, Home and End; inside
+  a field in error they take the danger colour. The date-time picker is the date picker's field with figures to type
+  (the one being typed turns over, ink for paper; the time moves under the day where both do not fit), and its calendar
+  cell opens the month, an Enter time field, Cancel and OK on one panel: OK, or Enter in the time, commits both at once;
+  Escape drops them.
 - New `BrutalCheckboxGroup<T>`: a box per option under one label, its help or error under them; `selectAllLabel` adds
   a box over the options, a bar while only some are checked. In error each box says it is invalid.
 - New `value` and `headingLevel` on `BrutalDisclosure`; `BrutalDisclosureGroup` keeps its look on the shared accordion
@@ -12,6 +26,28 @@
   a toolbar.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `BrutalStat`: one figure in a block, its name in capitals over it, the change a tag with an arrow and its
+  sign (signal yellow when good, danger when bad, plain when flat, whichever way a rise counts: `increaseIsPositive`),
+  the comparison quiet beside it, units set smaller on the figure's baseline (`valueParts`) and a square-barred
+  history under it. One sentence to a screen reader ("Revenue, $12,400, up 12%, vs last month"); `onPressed` makes it
+  one button saying the same. On ui_core 3.5.0's `RawStat`.
+- New `BrutalMessageBubble`: a square slab per message, yours in lead ink at the end, theirs on the surface at the
+  start, close together within a run (`RawChatMessage.runPositionsOf`), the sender over a run and its time and status
+  in words under it; a message that failed says so in danger and offers Try again, as a button and as an action. One
+  sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `BrutalContextMenu`: a menu of `BrutalMenuItem`s on a long press, a right click, Shift+F10 or the Menu key, on
+  ui_core's `RawContextMenu`.
+- New `BrutalGauge`: a reading on a heavy arc drawn as Brutal draws a bar: the surface ruled in the text colour at
+  the theme's rule width, on the hard shadow (mirrored right to left), filled to the reading in the blue block with a
+  rule where the fill ends; with an HTML meter's `low`/`high`/`optimum` the fill takes blue, the signal or the danger
+  block. One node to a screen reader. On ui_core's `RawGauge`.
+- New `BrutalHeatmap`: square cells sharing the text colour's rules, the grid on the hard shadow, five steps of the
+  blue block (pink under zero), a missing value crossed out on the paper; the picked cell turns to the signal and
+  lifts on its own shadow, and a ruled block reads it. One tab stop, the arrows between cells, the theme's focus mark
+  while the keys are on it. On ui_core's `RawHeatmap`.
+- New `BrutalScatter`: ruled square blocks in the series' colours over a dashed grid with heavy axes; the picked block
+  turns to the signal on its hard shadow over a dashed guide, and a ruled block reads it. Nearest-point picking, Up and
+  Down between series. On ui_core's `RawChart`.
 
 ## 5.1.0
 

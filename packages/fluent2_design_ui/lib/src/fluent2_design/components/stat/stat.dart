@@ -162,27 +162,42 @@ class Fluent2Stat extends StatelessWidget {
         ),
       ],
     );
-    // A figure is never cut: where it does not fit (a large text size, a
-    // narrow tile) it is drawn smaller, whole.
-    final number = FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: Text.rich(
-        TextSpan(
-          children: [
-            fluent2Span(context, value, style: figure),
-            if (unit != null)
-              fluent2Span(
-                context,
-                unit!,
-                before: ' ',
-                style: t.body1.c(t.textSecondary),
-              ),
-          ],
-        ),
-        maxLines: 1,
+    final figureText = Text.rich(
+      TextSpan(
+        children: [
+          fluent2Span(context, value, style: figure),
+          if (unit != null)
+            fluent2Span(
+              context,
+              unit!,
+              before: ' ',
+              style: t.body1.c(t.textSecondary),
+            ),
+        ],
       ),
+      maxLines: 1,
+      softWrap: false,
     );
+    // The words a screen reader hears; null where a part is not a [Text].
+    final heardLabel = fluent2PlainText(label);
+    final heardFigure = fluent2PlainText(value);
+    final heardValue = heardFigure == null
+        ? null
+        : [heardFigure, ?fluent2PlainText(unit)].join(' ');
+    final onRawStat = heardLabel != null && heardValue != null;
+    // A figure is never cut: where it does not fit (a large text size, a
+    // narrow tile) it is drawn smaller, whole, its baseline with it.
+    final number = onRawStat
+        ? RawStatValue(
+            fit: true,
+            alignment: AlignmentDirectional.centerStart,
+            child: figureText,
+          )
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: figureText,
+          );
     final badge = d == null
         ? null
         : Fluent2LabelBadge(
@@ -235,15 +250,35 @@ class Fluent2Stat extends StatelessWidget {
         ],
       ],
     );
-    final spoken = [
-      ?fluent2PlainText(label),
-      [?fluent2PlainText(value), ?fluent2PlainText(unit)].join(' '),
-      if (d != null) d.text,
-      if (caption != null) ?fluent2PlainText(caption),
-    ].join(', ');
-    if (!framed) {
-      return Semantics(label: spoken, excludeSemantics: true, child: body);
-    }
+    final caption0 = caption;
+    // One node: the label as its name, the figure, the change and the
+    // caption as its value (RawStat), where the label and figure have words.
+    final Widget content = onRawStat
+        ? RawStat(
+            label: heardLabel,
+            value: heardValue,
+            change: d == null ? null : _unsigned(d.text),
+            trend: d == null
+                ? null
+                : d.up
+                ? RawStatTrend.up
+                : RawStatTrend.down,
+            increaseIsPositive: d == null || d.isGood == d.up,
+            history: line,
+            footnote: caption0 == null ? null : fluent2PlainText(caption0),
+            builder: (context, _) => body,
+          )
+        : Semantics(
+            label: [
+              ?fluent2PlainText(label),
+              [?fluent2PlainText(value), ?fluent2PlainText(unit)].join(' '),
+              if (d != null) d.text,
+              if (caption0 != null) ?fluent2PlainText(caption0),
+            ].join(', '),
+            excludeSemantics: true,
+            child: body,
+          );
+    if (!framed) return content;
     // On Windows, WinUI's card ([fluent2WinCardFill]): no shadow.
     final windows = fluent2OnWindows(t);
     Widget card(Fluent2Press press) => Container(
@@ -277,24 +312,25 @@ class Fluent2Stat extends StatelessWidget {
                 t.shadows.shadow4,
               ),
       ),
-      child: body,
+      child: content,
     );
     final tap = onPressed;
-    if (tap == null) {
-      return Semantics(
-        label: spoken,
-        excludeSemantics: true,
-        child: card(Fluent2Press.rest),
-      );
-    }
-    return Fluent2Pressable(
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: tap,
-      semanticLabel: spoken,
-      builder: (context, states) => card(states.press),
+    if (tap == null) return card(Fluent2Press.rest);
+    // The card is a button that says the stat's sentence as its own.
+    return MergeSemantics(
+      child: Fluent2Pressable(
+        focusNode: focusNode,
+        autofocus: autofocus,
+        onPressed: tap,
+        excludeChild: false,
+        builder: (context, states) => card(states.press),
+      ),
     );
   }
+
+  // A change's words without their sign: RawStat says the direction.
+  static String _unsigned(String text) =>
+      text.replaceFirst(RegExp(r'^\s*[+\-−]\s*'), '');
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

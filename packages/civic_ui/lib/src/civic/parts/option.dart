@@ -235,7 +235,11 @@ class CivicOptionContent extends StatelessWidget {
         ),
       ),
     );
-    final card = _OnCard.of(context);
+    final place = _OnCard.placeOf(context);
+    final card = place != null;
+    // A lit row's hairlines stand aside: the row's fill spans the card while
+    // a hairline starts at the words, which would print a two-toned edge.
+    place?.tell(lit: !disabled && touch > 0);
     return ColoredBox(
       // On a card the whole row answers a pointer, as an app's row does.
       color: card && !disabled && touch > 0
@@ -342,30 +346,81 @@ class CivicOptionCard extends StatelessWidget {
       shape: t.shapeScheme.corners.border(RawCorner.medium),
       child: ColoredBox(
         color: t.background,
-        child: _OnCard(
-          child: CivicCardScope(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (i, child) in children.indexed) ...[
-                  if (i > 0)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: CivicSpacing.s16,
-                      ),
-                      child: SizedBox(
-                        height: 1,
-                        child: ColoredBox(color: t.hairline),
-                      ),
-                    ),
-                  child,
-                ],
-              ],
-            ),
-          ),
-        ),
+        child: CivicCardScope(child: _CardRows(children: children)),
       ),
+    );
+  }
+}
+
+// Which of a card's rows are lit, so the hairlines beside them stand aside.
+class _LitRows extends ChangeNotifier {
+  final _lit = <int>{};
+  bool _gone = false;
+
+  void report(int index, {required bool lit}) {
+    if (_gone) return;
+    if (lit ? _lit.add(index) : _lit.remove(index)) notifyListeners();
+  }
+
+  // Whether the hairline over the row at [index] meets a lit row.
+  bool meets(int index) => _lit.contains(index) || _lit.contains(index - 1);
+
+  @override
+  void dispose() {
+    _gone = true;
+    super.dispose();
+  }
+}
+
+class _CardRows extends StatefulWidget {
+  const _CardRows({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  State<_CardRows> createState() => _CardRowsState();
+}
+
+class _CardRowsState extends State<_CardRows> {
+  final _lit = _LitRows();
+
+  @override
+  void dispose() {
+    _lit.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, child) in widget.children.indexed) ...[
+          if (i > 0)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: CivicSpacing.s16,
+              ),
+              child: SizedBox(
+                height: 1,
+                child: ListenableBuilder(
+                  listenable: _lit,
+                  builder: (context, _) => ColoredBox(
+                    color: _lit.meets(i) ? const Color(0x00000000) : t.hairline,
+                  ),
+                ),
+              ),
+            ),
+          _OnCard(
+            key: child.key == null ? null : ValueKey<Key>(child.key!),
+            rows: _lit,
+            index: i,
+            child: child,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -392,13 +447,31 @@ class CivicCardScope extends InheritedWidget {
 }
 
 class _OnCard extends InheritedWidget {
-  const _OnCard({required super.child});
+  const _OnCard({
+    super.key,
+    required this.rows,
+    required this.index,
+    required super.child,
+  });
 
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_OnCard>() != null;
+  // The card's lit rows, and where this row stands among them.
+  final _LitRows rows;
+  final int index;
+
+  static _OnCard? placeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_OnCard>();
+
+  // Tells the card, after this frame, whether the row is lit.
+  void tell({required bool lit}) {
+    if (rows._lit.contains(index) == lit) return;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => rows.report(index, lit: lit),
+    );
+  }
 
   @override
-  bool updateShouldNotify(_OnCard oldWidget) => false;
+  bool updateShouldNotify(_OnCard oldWidget) =>
+      rows != oldWidget.rows || index != oldWidget.index;
 }
 
 class _MarkPainter extends CustomPainter {

@@ -1,5 +1,27 @@
 ## 5.2.0
 
+- New `CyberdeckGauge`, `CyberdeckHeatmap` and `CyberdeckScatter` on ui_core's `RawGauge`, `RawHeatmap` and
+  `RawChart` (nearest picking), in the HUD's language. The gauge is a ring of flat, square-ended segments, those up to
+  the reading lit in the fill (with `low`, `high`, `optimum`: success, warning, danger by zone), the reading in the
+  figures and the label in the deck's lettering; one screen-reader node, no focus. The heatmap sets each value as a flat
+  cell in a step of the first series' ink on a HUD panel, an empty cell as an empty slot, a legend of five steps; the
+  arrows move a cell at a time past empty ones, Home and End to a row's ends (with Control the grid's). The scatter sets
+  each point as the line chart's node, a shape per series, over dashed rules with solid axes and bracketed corners. The
+  picked cell or node lights in the focus colour, bracketed, and a block of it reads the value; the deck's brackets mark
+  the keys' place. Both take `interaction` (`dragOnly` leaves a tap to a card) and `onShowTable`.
+- New `CyberdeckTour` and `CyberdeckTourStep` on ui_core's `RawTour`: a step at a time, each part cut out of the dim
+  in a spotlight with a panel's cut corners, edged as a panel is, and the popover's cut panel beside it (flipping when
+  its side lacks room, mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next
+  or Done as a text button, a button and the primary button. Next takes the first focus, Tab stays in the panel,
+  Escape skips and the focus returns; each step is announced with its place.
+- New `CyberdeckRulerPicker`, `CyberdeckDialPicker` and `CyberdeckDateTimePicker` on ui_core 3.5.0's
+  `RawRulerPicker`, `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler slides a scale of vernier
+  ticks and mono figures in a cut well under a needle of the fill ink capped with the slider's diamond; a fling settles
+  on a step. The dial is the slider's rail bent round, its ticks outside it, to the slider's diamond thumb. Both are
+  sliders to a screen reader and step with the arrows, Page Up and Page Down, Home and End; the focus sets the pips;
+  inside a field in error they take the danger ink. The date-time picker types a day and a time in the time picker's
+  well (the time moves under the day where both do not fit); its calendar key opens a panel with the month, an Enter
+  time well, Cancel and OK: OK, or Enter in the time, commits both at once; Escape drops them.
 - New `CyberdeckAccordion<T>`: disclosures in one cut panel with 1 px rules between, one or several open (`multiple`,
   `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself (`initiallyExpanded`). Down and Up
   move between the headings, round the ends, Home and End to the first and the last; each is a heading to a screen
@@ -12,6 +34,18 @@
   to left), Home and End go to the ends.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `CyberdeckStat`: one figure on a cut card, its label in the caption's capitals, the figure in the condensed
+  figure face, the change a tag whose mark and text colour say good or bad news (whichever way a rise counts), a
+  sparkline of its history, the footnote a read-out; `hero` puts it on the hero card. A figure too long for its card
+  shrinks with its baseline, so stats in a baseline row line up. One sentence to a screen reader; with `onPressed` the
+  card is a button. On ui_core 3.5.0's `RawStat`.
+- New `CyberdeckMessageBubble`: a message on a flat cut block, theirs the surface on a rule, yours the fill text
+  colour, close together within a run; the sender over a run in capitals, the time and status (glyph and words) under
+  it as a read-out; a message that failed is edged in the danger text colour, says so and offers Try again. One
+  sentence to a screen reader. On ui_core's `RawChatMessage`.
+- `CyberdeckSparkline.interaction`: on a card that opens on a tap, `RawChartInteraction.hoverOnly` leaves the tap to
+  the card (ui_core 3.5.0).
+- `RawMenuEntry` is exported with `CyberdeckContextMenu`, which takes it.
 
 ## 5.1.0
 

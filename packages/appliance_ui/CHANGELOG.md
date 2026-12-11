@@ -4,6 +4,20 @@
   (`multiple`, `collapsible`), held by the caller (`expanded`, `onExpansionChanged`) or by itself
   (`initiallyExpanded`). Down and Up move between the rows, round the ends, Home and End to the first and the last;
   each row is a heading to a screen reader.
+- New `ApplianceTour` and `ApplianceTourStep` on ui_core's `RawTour`: a step at a time, each part lifted out of the
+  housing's dim in a spotlight with a trough's corners and the popover's raised plate beside it (flipping when its
+  side lacks room, mirrored right to left), holding the step's place, its title and words, and Skip, Back and Next or
+  Done as a text key, a key and the signal key. Next takes the first focus, Tab stays in the plate, Escape skips and
+  the focus returns; each step is announced with its place.
+- New `ApplianceRulerPicker`, `ApplianceDialPicker` and `ApplianceDateTimePicker` on ui_core 3.5.0's
+  `RawRulerPicker`, `RawDialPicker`, `RawDateTimeField` and `RawDateTimePicker`. The ruler is a radio's tuning scale:
+  ticks sliding in a moulded well under a signal-coloured needle, the value in the title's figures over it; a fling
+  settles on a step. The dial is a thermostat's: the slider's slot bent round, lit to a round moulded cap whose index
+  line points at the middle and lights under the keyboard's focus. Both are sliders to a screen reader and step with
+  the arrows, Page Up and Page Down, Home and End; inside a field in error they take the danger colour. The date-time
+  picker types a day and a time in the text field's well (the time moves under the day where both do not fit); its key
+  opens the month, an Enter time well, Cancel and OK on a plate, or a sheet on a phone as the date picker's does: OK,
+  or Enter in the time, commits both at once; Escape drops them.
 - New `ApplianceCheckboxGroup<T>`: a check per option under one label, each row a latching key beside its words, the
   help or the error beside the fault lamp. `selectAllLabel` adds a key over the options, a dash while only some are
   down. In error each key's rim turns the danger red and says it is invalid.
@@ -14,6 +28,26 @@
   strip.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- New `ApplianceStat`: one figure on a faceplate, its name printed over it as a caps legend, the figure in the
+  panel's readout window (units smaller and fainter on its baseline: `valueParts`), the change on a printed tag with
+  its arrow, sign and a lamp (the ready lamp when good, the danger lamp when bad, whichever way a rise counts:
+  `increaseIsPositive`), the comparison beside it and the history traced on the plate. One sentence to a screen
+  reader; `onPressed` makes the plate press like `AppliancePanel`'s. On ui_core 3.5.0's `RawStat`.
+- New `ApplianceMessageBubble`: a message on a small faceplate, theirs in the surface's plastic at the start, yours
+  in the signal's at the end, close together within a run, the sender's legend over a run and its time under it with
+  the status in words and a lamp (lit once read); a message that failed is edged in danger, says so and offers Try
+  again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
+- New `ApplianceGauge`: a reading on an arc behind a display window's glass (a pale LCD by day, smoked glass at
+  night), the arc a recessed slot lit to the reading in the display's figure colour; with an HTML meter's
+  `low`/`high`/`optimum` the lit part takes the display's signal a step from the good zone and the danger red two
+  steps from it. One node to a screen reader. On ui_core's `RawGauge`.
+- New `ApplianceHeatmap`: a recessed slot to each cell behind the glass, lit at one of five strengths (the ready
+  lamp's green under zero), a missing value unlit; the picked cell lights in the display's signal and a pane of the
+  glass reads it. One tab stop, the arrows between cells, the window's focus backlight while the keys are on it. On
+  ui_core's `RawHeatmap`.
+- New `ApplianceScatter`: points lit behind the glass (the figure colour, the ready lamp's green, then rings), the scale
+  printed faint with a solid baseline; the picked point ringed in the display's signal on its cursor rule. Nearest-point
+  picking, Up and Down between series. On ui_core's `RawChart`.
 
 ## 5.1.0
 

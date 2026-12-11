@@ -1,3 +1,17 @@
 {
-  "gap": "Placeholder: W14 draws this part in this look (looks 5.2.0)."
+  "widget": "CarbonStat",
+  "parameters": {
+    "label": "What the figure is: a Text (Revenue, Refunds, Focus time this week).",
+    "value": "The figure: a Text ($12,400); units smaller in a Text.rich (15h 45m).",
+    "change": "How much it moved, without a sign: 12%. The card draws the sign and Carbon's arrow.",
+    "trend": "Which way it moved: up, down or flat.",
+    "increaseIsPositive": "Whether a rise is good; false for Refunds, so its fall shows in support-success.",
+    "comparison": "The period it is compared with: vs last month.",
+    "history": "Recent values, drawn as a sparkline under the change; the card says the figure, not the history.",
+    "historySummary": "The history's gist for a screen reader: Rising over six months.",
+    "note": "A line under all.",
+    "semanticLabel": "The name a screen reader hears when label is not a Text.",
+    "semanticValue": "The figure a screen reader hears when value is not a Text.",
+    "onPressed": "Makes the card a clickable tile."
+  }
 }

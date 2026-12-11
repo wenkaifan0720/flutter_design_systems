@@ -188,6 +188,7 @@ class FrostedCleared extends StatelessWidget {
     required this.outline,
     required this.child,
     this.lit = 0,
+    this.pressed = false,
     this.insets = EdgeInsets.zero,
     this.inside = false,
     super.key,
@@ -195,6 +196,10 @@ class FrostedCleared extends StatelessWidget {
 
   /// How far: 0 to 1.
   final double level;
+
+  /// Whether a finger holds the part down (a row, which doesn't sink): the
+  /// face steps further toward the middle than under a pointer.
+  final bool pressed;
 
   /// How far the rim catches the light: 0 to 1, 1 for the keyboard's focus.
   final double lit;
@@ -215,6 +220,7 @@ class FrostedCleared extends StatelessWidget {
   Widget build(BuildContext context) => _Cleared(
     level: level,
     lit: lit,
+    pressed: pressed,
     outline: outline,
     insets: insets.resolve(Directionality.maybeOf(context)),
     inside: inside,
@@ -227,6 +233,7 @@ class FrostedCleared extends StatelessWidget {
     properties
       ..add(DoubleProperty('level', level))
       ..add(DoubleProperty('lit', lit))
+      ..add(FlagProperty('pressed', value: pressed, ifTrue: 'pressed'))
       ..add(DiagnosticsProperty<ShapeBorder>('outline', outline))
       ..add(DiagnosticsProperty<EdgeInsetsGeometry>('insets', insets))
       ..add(DiagnosticsProperty<bool>('inside', inside));
@@ -237,6 +244,7 @@ class _Cleared extends StatefulWidget {
   const _Cleared({
     required this.level,
     required this.lit,
+    required this.pressed,
     required this.outline,
     required this.insets,
     required this.inside,
@@ -245,6 +253,7 @@ class _Cleared extends StatefulWidget {
 
   final double level;
   final double lit;
+  final bool pressed;
   final ShapeBorder outline;
   final EdgeInsets insets;
   final bool inside;
@@ -262,6 +271,10 @@ const double _pointerStep = .06;
 // 1.25:1 against its face at rest (at .06 it stood at 1.15:1, too faint to
 // find). A dark face (the ink act) lightens by as much.
 const double _pointerStepDay = .11;
+
+// A row held down steps further than under a pointer, its words still over
+// 4.5:1 on the face.
+const double _pressedStep = 1.6;
 
 // Steps what is under [outline] toward the middle by [step]: light pixels
 // darken and dark pixels lighten by it, a mid grey stays. White laid by
@@ -307,8 +320,11 @@ class _ClearedState extends State<_Cleared> {
     // Under a pointer (the rim half lit) the face takes one step toward
     // the middle: white glass shades a little, dark glass and a solid dark
     // face lighten, so the step shows by day and by night.
-    final veil = widget.lit > 0 && widget.lit < 1
-        ? (t.isDark ? _pointerStep : _pointerStepDay)
+    final step = t.isDark ? _pointerStep : _pointerStepDay;
+    final veil = widget.pressed
+        ? step * _pressedStep
+        : widget.lit > 0 && widget.lit < 1
+        ? step
         : 0.0;
     Widget placed(Widget child) => Positioned(
       left: at.left,

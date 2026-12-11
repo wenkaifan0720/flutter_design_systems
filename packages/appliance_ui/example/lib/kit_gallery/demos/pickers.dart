@@ -6,11 +6,12 @@ import 'package:appliance_ui/appliance_ui.dart';
 import '../kit.dart';
 
 /// Pickers: wells that suggest, choices latched as keys, chips, the
-/// calendar and the date and time pickers, a tray for a file, a colour.
+/// calendar and the date and time pickers, a tray for a file, a colour; a
+/// day and a time in one well, a tuning scale and a thermostat dial.
 Widget kitPickersDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Pickers',
-  sections: const [_Pickers()],
+  sections: const [_Pickers(), _DateTime(), _Ruler(), _Dial()],
 );
 
 class _Pickers extends StatefulWidget {
@@ -214,6 +215,98 @@ class _PickersState extends State<_Pickers> {
             child: ApplianceColorPicker(controller: _colour, showAlpha: true),
           ),
         ],
+      ),
+    ],
+  );
+}
+
+class _DateTime extends StatefulWidget {
+  const _DateTime();
+
+  @override
+  State<_DateTime> createState() => _DateTimeState();
+}
+
+class _DateTimeState extends State<_DateTime> {
+  DateTime? _when = DateTime(2026, 11, 26, 9, 30);
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Date and time',
+    note: 'The day and the time typed in one well; its key opens the month, an Enter time well, Cancel and OK (a sheet on a phone).',
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: ApplianceDateTimePicker(
+          labelText: 'Call starts',
+          helperText: 'Calls last 30 minutes.',
+          errorText: _when == null ? 'Choose when the call starts.' : null,
+          value: _when,
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: DateTime(2026, 11, 19),
+          onChanged: (when) => setState(() => _when = when),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Ruler extends StatefulWidget {
+  const _Ruler();
+
+  @override
+  State<_Ruler> createState() => _RulerState();
+}
+
+class _RulerState extends State<_Ruler> {
+  double _kg = 68;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Ruler',
+    note: "A tuning scale slid in a moulded well under a signal-coloured needle, the value in the title's figures over it.",
+    children: [
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: ApplianceRulerPicker(
+          value: _kg,
+          min: 30,
+          max: 200,
+          semanticLabel: 'Weight',
+          format: (kg, words) => '${words.formatDecimal(kg)} kg',
+          onChanged: (kg) => setState(() => _kg = kg),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Dial extends StatefulWidget {
+  const _Dial();
+
+  @override
+  State<_Dial> createState() => _DialState();
+}
+
+class _DialState extends State<_Dial> {
+  double _degrees = 21;
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Dial',
+    note: "The slider's slot bent round as a thermostat's, lit to a round moulded cap whose index line points at the middle.",
+    children: [
+      Center(
+        child: ApplianceDialPicker(
+          value: _degrees,
+          min: 10,
+          max: 30,
+          step: 0.5,
+          label: 'Living room',
+          format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
+          onChanged: (degrees) => setState(() => _degrees = degrees),
+        ),
       ),
     ],
   );

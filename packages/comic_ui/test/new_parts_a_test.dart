@@ -5,6 +5,7 @@
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
@@ -486,6 +487,55 @@ void main() {
     ) async {
       await _pump(tester, _large(bar()), width: 320);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('the rules beside a lit heading', () {
+    // A lit plate reaches past the keyline while a rule runs between the
+    // keylines: the rules a lit heading meets stand aside, clear and at their
+    // width, so the plate's edges are even and nothing moves.
+    List<Color?> rules(WidgetTester tester) => [
+      for (final rule in tester.widgetList<ComicRuled>(
+        find.descendant(
+          of: find.byType(ComicAccordion<String>),
+          matching: find.byType(ComicRuled),
+        ),
+      ))
+        rule.style?.side?.resolve(const {})?.color,
+    ];
+
+    Future<TestGesture> hover(WidgetTester tester, String title) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(find.text(title)));
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+      return mouse;
+    }
+
+    testWidgets('a shut heading clears the rule over it and under it', (
+      tester,
+    ) async {
+      await _pump(tester, _accordion());
+      expect(rules(tester), [null, null, null]);
+      final size = tester.getSize(find.byType(ComicAccordion<String>));
+      final mouse = await hover(tester, 'Returns');
+      final lit = rules(tester);
+      expect(lit[0], isNull);
+      expect(lit[1]!.a, 0);
+      expect(lit[2]!.a, 0);
+      expect(tester.getSize(find.byType(ComicAccordion<String>)), size);
+      await mouse.moveTo(const Offset(1, 800));
+      await tester.pumpAndSettle();
+      expect(rules(tester), [null, null, null]);
+    });
+
+    testWidgets('an open heading clears only the rule over it', (tester) async {
+      await _pump(tester, _accordion(open: const {'Returns'}));
+      await hover(tester, 'Returns');
+      final lit = rules(tester);
+      expect(lit[0], isNull);
+      expect(lit[1]!.a, 0);
+      expect(lit[2], isNull);
     });
   });
 }

@@ -1673,6 +1673,7 @@ class ClaySparkline extends StatelessWidget {
     this.height = 40,
     this.formatValue,
     this.style,
+    this.interaction = RawChartInteraction.tapAndDrag,
   });
 
   /// The values, in order.
@@ -1697,6 +1698,10 @@ class ClaySparkline extends StatelessWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
 
+  /// What a touch or a click does: on a card that opens on a tap,
+  /// [RawChartInteraction.hoverOnly] leaves the tap to the card.
+  final RawChartInteraction interaction;
+
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
@@ -1713,6 +1718,7 @@ class ClaySparkline extends StatelessWidget {
           stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         ),
         semanticLabel: semanticLabel,
+        interaction: interaction,
         series: [
           RawChartSeries(
             label: semanticLabel,

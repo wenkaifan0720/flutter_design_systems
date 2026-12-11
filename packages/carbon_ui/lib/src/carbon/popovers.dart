@@ -13,7 +13,7 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/words.dart';
 import 'parts/menu.dart';
 import 'parts/styled.dart';
-import 'button.dart' show CarbonIconButton;
+import 'button.dart' show CarbonButton, CarbonIconButton;
 import 'layer.dart';
 import 'theme.dart';
 
@@ -909,4 +909,237 @@ class _TipCaret extends CustomPainter {
 
   @override
   bool shouldRepaint(_TipCaret old) => old.color != color || old.up != up;
+}
+
+// ---------------------------------------------------------------------------
+// Tour
+// ---------------------------------------------------------------------------
+
+/// One step of a [CarbonTour]: the part it points at and what its card says.
+///
+/// {@category Overlays}
+@immutable
+class CarbonTourStep {
+  /// A step pointing at [target]; with none its card stands in the middle of
+  /// the screen (a welcome, a last word).
+  const CarbonTourStep({
+    this.target,
+    required this.title,
+    required this.body,
+    this.media,
+    this.side = RawPopoverSide.below,
+    this.targetInteractive = false,
+  });
+
+  /// The key of the part the step points at; null: no part.
+  final GlobalKey? target;
+
+  /// What the step is about: its card's title, and the name a screen reader
+  /// hears with the step's place ("Search, Step 1 of 3").
+  final String title;
+
+  /// What the card says.
+  final String body;
+
+  /// A picture over the title; null: none.
+  final Widget? media;
+
+  /// The side of the target the card stands on; it flips to the other side
+  /// when that one lacks room.
+  final RawPopoverSide side;
+
+  /// Whether the target takes pointers through the spotlight.
+  final bool targetInteractive;
+}
+
+/// A tour: walks a person through a screen a step at a time, each part it points at cut out of the
+/// `overlay` in a square spotlight, and the popover's plane beside it with
+/// the step's place, its title and words, and Skip, Back and Next as
+/// Carbon's small ghost, secondary and primary buttons.
+///
+/// [step] is the step shown, null for none: the page holds it, as a tab
+/// bar's index. Next moves on and finishes on the last step ([onFinish]),
+/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
+/// calls [onStepChanged] with the step to show, null when it ends. The
+/// target is scrolled into view and followed through scrolls and resizes;
+/// the card stands beside it on [CarbonTourStep.side], flipping when that
+/// side lacks room, mirrored right to left. Focus moves into the card on
+/// Next, Tab stays inside it, and returns to where it was when the tour
+/// ends; each step is announced with its title and its place, and the
+/// screen behind is hidden from a screen reader.
+///
+/// ```dart
+/// CarbonTour(steps: [CarbonTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
+/// ```
+///
+/// {@category Overlays}
+class CarbonTour extends StatelessWidget {
+  /// A tour of [child] through [steps], at [step].
+  const CarbonTour({
+    super.key,
+    required this.steps,
+    required this.step,
+    required this.onStepChanged,
+    required this.child,
+    this.onFinish,
+    this.onSkip,
+  });
+
+  /// The steps, in order.
+  final List<CarbonTourStep> steps;
+
+  /// The step shown; null: no tour.
+  final int? step;
+
+  /// Called with the step to show next; null when the tour ends.
+  final ValueChanged<int?> onStepChanged;
+
+  /// Called when Done ends the tour on its last step.
+  final VoidCallback? onFinish;
+
+  /// Called when Skip or Escape ends the tour early.
+  final VoidCallback? onSkip;
+
+  /// The screen the tour walks.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CarbonTheme.of(context);
+    final c = theme.colors;
+    return RawTour(
+      steps: [
+        for (final s in steps)
+          RawTourStep(
+            target: s.target,
+            semanticLabel: s.title,
+            placement: RawPopoverPlacement(
+              side: s.side,
+              gap: CarbonSpacing.spacing03,
+              margin: CarbonSpacing.spacing03,
+            ),
+            padding: const EdgeInsets.all(CarbonSpacing.spacing03),
+            radius: 0,
+            targetInteractive: s.targetInteractive,
+          ),
+      ],
+      step: step,
+      onStepChanged: onStepChanged,
+      onFinish: onFinish,
+      onSkip: onSkip,
+      barrierBuilder: (context, hole, radius) =>
+          RawTourBarrier(hole: hole, radius: radius, color: c.overlay),
+      cardBuilder: (context, tour) =>
+          _TourCard(step: steps[tour.step], tour: tour),
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<CarbonTourStep>('steps', steps))
+      ..add(IntProperty('step', step, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onStepChanged',
+          onStepChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onFinish', onFinish))
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onSkip', onSkip));
+  }
+}
+
+// The widest a tour's card stands.
+const double _tourWidth = 320;
+
+// A step's card: the popover's plane (`layer-01`, its 2 px corners and drop
+// shadow) holding the step's place, its title and words, and its buttons.
+class _TourCard extends StatelessWidget {
+  const _TourCard({required this.step, required this.tour});
+
+  final CarbonTourStep step;
+  final RawTourDetails tour;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CarbonTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tour.stepLabel,
+          style: theme.textTheme.label01.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: CarbonSpacing.spacing02),
+        if (step.media case final media?) ...[
+          media,
+          const SizedBox(height: CarbonSpacing.spacing03),
+        ],
+        Semantics(
+          header: true,
+          child: Text(
+            step.title,
+            style: theme.textTheme.headingCompact02.copyWith(
+              color: c.textPrimary,
+            ),
+          ),
+        ),
+        const SizedBox(height: CarbonSpacing.spacing02),
+        Text(
+          step.body,
+          style: theme.textTheme.body01.copyWith(color: c.textPrimary),
+        ),
+        const SizedBox(height: CarbonSpacing.spacing05),
+        // Skip (not on the last step), Back (from the second), and Next or
+        // Done, which takes the first focus. Keyed, so the focus stays on
+        // Next as Back appears before it.
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: CarbonSpacing.spacing03,
+          runSpacing: CarbonSpacing.spacing03,
+          children: [
+            if (!tour.isLast)
+              CarbonButton.text(
+                key: const ValueKey('skip'),
+                small: true,
+                onPressed: tour.skip,
+                child: Text(words.tourSkipButtonLabel),
+              ),
+            if (tour.back case final back?)
+              CarbonButton(
+                key: const ValueKey('back'),
+                small: true,
+                onPressed: back,
+                child: Text(words.backButtonTooltip),
+              ),
+            CarbonButton.primary(
+              key: const ValueKey('next'),
+              small: true,
+              autofocus: true,
+              onPressed: tour.next,
+              child: Text(
+                tour.isLast ? words.doneButtonLabel : words.tourNextButtonLabel,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth < _tourWidth ? box.maxWidth : _tourWidth;
+        return _Card(
+          width: width,
+          style: RawStyleOf([theme.popoverStyle], const {}),
+          child: content,
+        );
+      },
+    );
+  }
 }

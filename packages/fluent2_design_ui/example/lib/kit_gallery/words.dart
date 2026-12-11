@@ -320,6 +320,12 @@ const Map<String, String> _arabic = {
   'November 2026': 'نوفمبر 2026',
   'New event': 'حدث جديد',
   'Filter': 'تصفية',
+  'Is the launch deck final?': 'هل عرض الإطلاق نهائي؟',
+  'Yes, it is in Files.': 'نعم، إنه في الملفات.',
+  'I added the budget slide.': 'أضفت شريحة الميزانية.',
+  'Kai': 'كاي',
+  'Copy': 'نسخ',
+  'Reply': 'رد',
 };
 
 /// Fluent 2's own words in Arabic: the ones a part shows or says on the

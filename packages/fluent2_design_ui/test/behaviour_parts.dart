@@ -57,6 +57,21 @@ final behaviourParts = <String, LawPart>{
   ),
   // With no callback a back goes back a page, as Flutter's BackButton.
   'Fluent2Back': LawPart((hit) => Fluent2Back(onPressed: hit), disables: false),
+  // It reports the cell it picks; Tab reaches it, the arrows move in it.
+  'Fluent2Heatmap': LawPart(
+    (hit) => Fluent2Heatmap(
+      semanticLabel: 'Commits',
+      rowLabels: const ['Mon'],
+      columnLabels: const ['9 AM', '11 AM'],
+      values: const [
+        [1, 2],
+      ],
+      onActiveCellChanged: lawOn(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'Fluent2MessageBar': LawPart(
     (hit) =>
         Fluent2MessageBar(body: const Text('A new version'), onDismiss: hit),
@@ -246,6 +261,22 @@ final behaviourParts = <String, LawPart>{
       child: const Fluent2TextFormField(labelText: 'Title'),
     ),
   ),
+  // It reports the point it picks; Tab reaches it, the arrows move in it.
+  'Fluent2Scatter': LawPart(
+    (hit) => Fluent2Scatter(
+      semanticLabel: 'Age and weight',
+      series: const [
+        RawChartSeries(
+          label: 'Cats',
+          points: [RawChartPoint(1, 3), RawChartPoint(2, 4)],
+        ),
+      ],
+      onActivePointChanged: lawOn(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
   'Fluent2TextFormField': lawText(
     (hit) => Fluent2TextFormField(labelText: 'Title', onChanged: lawOn(hit)),
   ),
@@ -374,6 +405,45 @@ final behaviourParts = <String, LawPart>{
     // With no onClose the dismiss pops the sheet's route, so it stays live.
     disables: false,
   ),
+  'Fluent2RulerPicker': LawPart(
+    (hit) => SizedBox(
+      width: 320,
+      child: Fluent2RulerPicker(
+        value: 68,
+        min: 30,
+        max: 200,
+        semanticLabel: 'Weight',
+        onChanged: lawOn(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'Fluent2DialPicker': LawPart(
+    (hit) => Fluent2DialPicker(
+      value: 21,
+      min: 10,
+      max: 30,
+      label: 'Living room',
+      onChanged: lawOn(hit),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  'Fluent2DateTimePicker': LawPart(
+    (hit) => SizedBox(
+      width: 360,
+      child: Fluent2DateTimePicker(
+        semanticLabel: 'Call starts',
+        value: DateTime(2026, 11, 12, 9),
+        firstDate: DateTime(2026, 11),
+        lastDate: DateTime(2026, 12, 31),
+        onChanged: lawOn(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+  ),
   'Fluent2Slider': LawPart(
     (hit) => Fluent2Slider(
       value: 40,
@@ -397,6 +467,15 @@ final behaviourParts = <String, LawPart>{
         if (hit != null) Fluent2SplitAction('Schedule', onPressed: hit),
       ],
       child: const Text('Publish'),
+    ),
+  ),
+  // Its press is the Try again button under a message that was not sent.
+  'Fluent2MessageBubble': LawPart(
+    (hit) => Fluent2MessageBubble(
+      side: RawChatSide.outgoing,
+      text: 'Draft',
+      status: RawChatStatus.failed,
+      onRetry: hit,
     ),
   ),
   'Fluent2Stat': LawPart(
@@ -460,6 +539,18 @@ final behaviourParts = <String, LawPart>{
       title: const Text('New'),
       body: const Text('A new place for files'),
       onPrimaryPressed: hit,
+    ),
+    disables: false,
+  ),
+  // Done ends the one step's tour.
+  'Fluent2Tour': LawPart(
+    (hit) => Fluent2Tour(
+      steps: const [
+        Fluent2TourStep(title: 'All set', body: 'Take the tour from Help.'),
+      ],
+      step: 0,
+      onStepChanged: (_) => hit?.call(),
+      child: const SizedBox(),
     ),
     disables: false,
   ),

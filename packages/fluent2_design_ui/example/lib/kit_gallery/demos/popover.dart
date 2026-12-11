@@ -1,8 +1,8 @@
 /// Fluent 2's Tooltip (live on icon-only commands, and its bubble drawn
 /// in place, normal and inverted, with and without the arrow), the
 /// Popover surface (Fluent 2's flyout) in its three appearances, opened
-/// from a control, and the TeachingPopover drawn in place and opened as
-/// a tour's step.
+/// from a control, the TeachingPopover drawn in place and opened at a
+/// control, and a tour of teaching popovers walking three steps.
 library;
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -56,6 +56,7 @@ Widget kitPopoverDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection('A tour step', children: [const _OpenTour()]),
+    kitSection('Tour', children: [const _Tour()]),
   ],
 );
 
@@ -225,6 +226,55 @@ class _OpenTour extends StatelessWidget {
         ),
         child: Text('New channel'),
       ),
+    ),
+  );
+}
+
+// A tour of two keys and a last word: Take the tour starts it.
+class _Tour extends StatefulWidget {
+  const _Tour();
+
+  @override
+  State<_Tour> createState() => _TourState();
+}
+
+class _TourState extends State<_Tour> {
+  final _search = GlobalKey();
+  final _newTask = GlobalKey();
+  int? _step;
+
+  @override
+  Widget build(BuildContext context) => Fluent2Tour(
+    steps: [
+      Fluent2TourStep(
+        target: _search,
+        title: 'Search',
+        body: 'Find any task by the words in it.',
+      ),
+      Fluent2TourStep(
+        target: _newTask,
+        title: 'New task',
+        body: 'Add a task to today; it lands at the top of the list.',
+      ),
+      const Fluent2TourStep(
+        title: 'All set',
+        body: 'Take the tour again from Help at any time.',
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) => setState(() => _step = step),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        Fluent2Button(key: _search, onPressed: () {}, child: Text('Search')),
+        Fluent2Button(key: _newTask, onPressed: () {}, child: Text('New task')),
+        Fluent2Button(
+          appearance: Fluent2ButtonAppearance.primary,
+          onPressed: () => setState(() => _step = 0),
+          child: Text('Take the tour'),
+        ),
+      ],
     ),
   );
 }

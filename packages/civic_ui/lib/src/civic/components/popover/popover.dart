@@ -12,6 +12,8 @@ import '../../parts/paint.dart';
 import '../../parts/style_slots.dart';
 import '../../parts/tip_hold.dart';
 import '../../theme.dart';
+import '../button/button.dart';
+import '../link/link.dart';
 
 /// A little more about something, on a panel beside the control [builder]
 /// paints: an explanation ("What counts as a visitor?"), a short form (a
@@ -200,5 +202,251 @@ class CivicPopover extends StatelessWidget {
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tour
+// ---------------------------------------------------------------------------
+
+/// One step of a [CivicTour]: the part it points at and what its card says.
+@immutable
+class CivicTourStep {
+  /// A step pointing at [target]; with none its card stands in the middle of
+  /// the screen (a welcome, a last word).
+  const CivicTourStep({
+    this.target,
+    required this.title,
+    required this.body,
+    this.media,
+    this.side = RawPopoverSide.below,
+    this.targetInteractive = false,
+  });
+
+  /// The key of the part the step points at; null: no part.
+  final GlobalKey? target;
+
+  /// What the step is about: its card's title, and the name a screen reader
+  /// hears with the step's place ("Search, Step 1 of 3").
+  final String title;
+
+  /// What the card says.
+  final String body;
+
+  /// A picture over the title; null: none.
+  final Widget? media;
+
+  /// The side of the target the card stands on; it flips to the other side
+  /// when that one lacks room.
+  final RawPopoverSide side;
+
+  /// Whether the target takes pointers through the spotlight.
+  final bool targetInteractive;
+}
+
+/// A tour: walks a person through a screen a step at a time, each part it points at lifted out of the dim
+/// in a spotlight with a panel's corners, and the popover's floating panel
+/// beside it with the step's place, its title and words, and Skip as a link,
+/// Back as a secondary button and Next as the button.
+///
+/// [step] is the step shown, null for none: the page holds it, as a tab
+/// bar's index. Next moves on and finishes on the last step ([onFinish]),
+/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
+/// calls [onStepChanged] with the step to show, null when it ends. The
+/// target is scrolled into view and followed through scrolls and resizes;
+/// the card stands beside it on [CivicTourStep.side], flipping when that
+/// side lacks room, mirrored right to left. Focus moves into the card on
+/// Next, Tab stays inside it, and returns to where it was when the tour
+/// ends; each step is announced with its title and its place, and the
+/// screen behind is hidden from a screen reader.
+///
+/// ```dart
+/// CivicTour(steps: [CivicTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
+/// ```
+class CivicTour extends StatelessWidget {
+  /// A tour of [child] through [steps], at [step].
+  const CivicTour({
+    super.key,
+    required this.steps,
+    required this.step,
+    required this.onStepChanged,
+    required this.child,
+    this.onFinish,
+    this.onSkip,
+  });
+
+  /// The steps, in order.
+  final List<CivicTourStep> steps;
+
+  /// The step shown; null: no tour.
+  final int? step;
+
+  /// Called with the step to show next; null when the tour ends.
+  final ValueChanged<int?> onStepChanged;
+
+  /// Called when Done ends the tour on its last step.
+  final VoidCallback? onFinish;
+
+  /// Called when Skip or Escape ends the tour early.
+  final VoidCallback? onSkip;
+
+  /// The screen the tour walks.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    return RawTour(
+      steps: [
+        for (final s in steps)
+          RawTourStep(
+            target: s.target,
+            semanticLabel: s.title,
+            placement: RawPopoverPlacement(
+              side: s.side,
+              gap: CivicSpacing.s8,
+              margin: CivicSpacing.s8,
+            ),
+            padding: const EdgeInsets.all(CivicSpacing.s8),
+            radius: t.shapeScheme.corners.small,
+            targetInteractive: s.targetInteractive,
+          ),
+      ],
+      step: step,
+      onStepChanged: onStepChanged,
+      onFinish: onFinish,
+      onSkip: onSkip,
+      barrierBuilder: (context, hole, radius) => RawTourBarrier(
+        hole: hole,
+        radius: radius,
+        // The dialog's scrim: by night black and deeper.
+        color: t.isDark
+            ? const Color(0xFF000000).withValues(alpha: 0.85)
+            : const Color(0xFF0C1116).withValues(alpha: 0.6),
+      ),
+      cardBuilder: (context, tour) =>
+          _TourCard(step: steps[tour.step], tour: tour),
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<CivicTourStep>('steps', steps))
+      ..add(IntProperty('step', step, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onStepChanged',
+          onStepChanged,
+        ),
+      )
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onFinish', onFinish))
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onSkip', onSkip));
+  }
+}
+
+// The widest a tour's card stands.
+const double _tourWidth = 320;
+
+// A step's card: the popover's floating panel (the page's surface, by night
+// the raised band, on a hairline and the soft shadow) holding the step's
+// place, its title and words, and its controls.
+class _TourCard extends StatelessWidget {
+  const _TourCard({required this.step, required this.tour});
+
+  final CivicTourStep step;
+  final RawTourDetails tour;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    final text = context.civicText;
+    final words = RawWidgetsLocalizations.of(context);
+    final so = RawStyleOf([t.popoverStyle], const {});
+    // By night what floats stands on the raised band.
+    final face = t.isDark ? t.surface : t.background;
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tour.stepLabel,
+          style: text.caption.copyWith(color: t.textSecondary),
+        ),
+        const SizedBox(height: CivicSpacing.s4),
+        if (step.media case final media?) ...[
+          media,
+          const SizedBox(height: CivicSpacing.s8),
+        ],
+        Semantics(
+          header: true,
+          child: Text(
+            step.title,
+            style: text.headingS.copyWith(color: t.textPrimary),
+          ),
+        ),
+        const SizedBox(height: CivicSpacing.s4),
+        Text(step.body, style: text.body.copyWith(color: t.textPrimary)),
+        const SizedBox(height: CivicSpacing.s16),
+        // Skip (not on the last step), Back (from the second), and Next or
+        // Done, which takes the first focus. Keyed, so the focus stays on
+        // Next as Back appears before it.
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: CivicSpacing.s8,
+          runSpacing: CivicSpacing.s8,
+          children: [
+            if (!tour.isLast)
+              CivicLink(
+                key: const ValueKey('skip'),
+                onPressed: tour.skip,
+                child: Text(words.tourSkipButtonLabel),
+              ),
+            if (tour.back case final back?)
+              CivicButton.secondary(
+                key: const ValueKey('back'),
+                onPressed: back,
+                child: Text(words.backButtonTooltip),
+              ),
+            CivicButton(
+              key: const ValueKey('next'),
+              autofocus: true,
+              onPressed: tour.next,
+              child: Text(
+                tour.isLast ? words.doneButtonLabel : words.tourNextButtonLabel,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth < _tourWidth ? box.maxWidth : _tourWidth;
+        return SizedBox(
+          width: width,
+          child: DecoratedBox(
+            decoration: civicFloating(
+              color: face,
+              hairline: t.floatingEdge,
+              dark: t.isDark,
+              shape: civicShape(t, so, RawCorner.small),
+            ),
+            child: CivicTheme(
+              data: t.copyWith(background: face),
+              child: Padding(
+                padding: const EdgeInsets.all(CivicSpacing.s16),
+                child: DefaultTextStyle(
+                  style: text.body.copyWith(color: t.textPrimary),
+                  child: content,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }

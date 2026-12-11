@@ -489,11 +489,18 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.bySemanticsLabel('Files shared, 1,284, +12%, vs last week'),
-        findsOneWidget,
-      );
-      await tester.tap(find.bySemanticsLabel('Storage used, 9.4 GB'));
+      // One node per stat: its label as the name, the figure, the change in
+      // words and the caption as the value.
+      final files = tester
+          .getSemantics(find.bySemanticsLabel('Files shared'))
+          .getSemanticsData();
+      expect(files.value, '1,284, up 12%, vs last week');
+      final storage = tester
+          .getSemantics(find.bySemanticsLabel('Storage used'))
+          .getSemanticsData();
+      expect(storage.value, '9.4 GB');
+      expect(storage.flagsCollection.isButton, isTrue);
+      await tester.tap(find.bySemanticsLabel('Storage used'));
       expect(opened, 1);
       expect(const Fluent2StatDelta('-3 h', up: false).isGood, isFalse);
       semantics.dispose();

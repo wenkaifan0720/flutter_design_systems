@@ -207,6 +207,7 @@ class CyberdeckSparkline extends StatelessWidget {
     this.width = 120,
     this.height = 36,
     this.color,
+    this.interaction = RawChartInteraction.tapAndDrag,
     this.style,
   });
 
@@ -224,6 +225,11 @@ class CyberdeckSparkline extends StatelessWidget {
 
   /// Optional stroke color override.
   final Color? color;
+
+  /// What reads a point out: a tap or a drag along it, the default; on a
+  /// card that is a button, [RawChartInteraction.hoverOnly], so a tap is the
+  /// card's.
+  final RawChartInteraction interaction;
 
   /// Overrides, over [CyberdeckThemeData.chartStyle]: `foreground` for the
   /// line (under [color]), `side` width for its stroke, `padding`.
@@ -258,6 +264,7 @@ class CyberdeckSparkline extends StatelessWidget {
         child: RawChart(
           series: series,
           semanticLabel: semanticLabel,
+          interaction: interaction,
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.all(CyberdeckSpacing.tight),
@@ -279,7 +286,14 @@ class CyberdeckSparkline extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(IntProperty('values', values.length));
+      ..add(IntProperty('values', values.length))
+      ..add(
+        EnumProperty<RawChartInteraction>(
+          'interaction',
+          interaction,
+          defaultValue: RawChartInteraction.tapAndDrag,
+        ),
+      );
   }
 }
 

@@ -5,6 +5,7 @@
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:civic_ui/civic_ui.dart';
@@ -481,6 +482,46 @@ void main() {
     ) async {
       await _pump(tester, _large(bar()), width: 320);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group("the hairlines beside a card's lit row", () {
+    // A lit row's fill spans the card while a hairline starts at the words:
+    // the hairlines a lit row meets stand aside, so its edges are even.
+    List<Color> hairlines(WidgetTester tester) => [
+      for (final box
+          in find
+              .descendant(
+                of: find.byType(CivicCheckboxGroup<String>),
+                matching: find.byType(ColoredBox),
+              )
+              .evaluate())
+        if (box.size?.height == 1) (box.widget as ColoredBox).color,
+    ];
+
+    testWidgets('stand aside while a pointer is on the row', (tester) async {
+      await _pump(
+        tester,
+        _group(
+          value: const {'Orders'},
+          selectAll: 'All alerts',
+          onChanged: (_) {},
+        ),
+      );
+      final rest = hairlines(tester);
+      expect(rest, hasLength(3));
+      expect(rest.every((c) => c.a > 0), isTrue);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(find.text('Messages')));
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+      final lit = hairlines(tester);
+      expect(lit[0].a, greaterThan(0));
+      expect(lit[1].a, 0);
+      expect(lit[2].a, 0);
+      await mouse.moveTo(const Offset(1, 800));
+      await tester.pumpAndSettle();
+      expect(hairlines(tester).every((c) => c.a > 0), isTrue);
     });
   });
 }
