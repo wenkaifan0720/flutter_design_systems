@@ -137,6 +137,15 @@ void _none() {}
 
 // Find the visible surface, including parts painted inside a larger tap target.
 (Rect, double?) _outline(WidgetTester tester, _Part part) {
+  // A link's glaze lies on the plate under its words.
+  if (part.type == GlossLink) {
+    final plate = find.descendant(
+      of: find.byType(GlossLink),
+      matching: find.byType(AnimatedGlossSurface),
+    );
+    final f = tester.widget<AnimatedGlossSurface>(plate.first).decoration;
+    return (tester.getRect(plate.first), f.corners?.topLeft.x ?? f.radius);
+  }
   bool lit(GlossSurfaceDecoration face) => face.focus.a > 0;
   final face = find.descendant(
     of: find.byKey(_frame),
@@ -498,7 +507,6 @@ void main() {
               if (brightness == Brightness.light &&
                   {
                     'text field',
-                    'list row',
                     'chip',
                     'tab',
                     'switch',

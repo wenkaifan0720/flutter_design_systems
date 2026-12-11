@@ -176,33 +176,30 @@ void main() {
         expect(outside, 0, reason: 'pixels moved outside the plate');
         _evenAcross(idle, lit, plate, 12, 'hovered');
 
-        // The keys' row: its rim lit in the gel's colour, its body as it
-        // stood.
+        // The keys' row: the same even glaze across the whole row, the gel's
+        // light glowing up from its foot, and no edge lit round it.
         await mouse.moveTo(const Offset(-10, -10));
         await _settle(tester);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await _settle(tester);
         final keyed = await _shot(tester);
+        _evenAcross(idle, keyed, plate, 12, 'keyed');
+        final middle = plate.center.dx.round();
         expect(
-          _covered(
-            idle,
-            keyed,
-            plate.left + 16,
-            plate.right - 16,
-            plate.top + 6,
-          ),
-          lessThanOrEqualTo(0.05),
-          reason: "the keys leave the row's body be",
+          lit.diff(keyed, middle, (plate.bottom - 3).round()),
+          greaterThan(6),
+          reason: "the gel's light at the keys' row's foot",
         );
-        var rim = 0, all = 0;
+        var lined = 0, all = 0;
         for (var y = plate.top + 12; y < plate.bottom - 12; y++) {
           all++;
-          if (idle.diff(keyed, (plate.left + 0.5).floor(), y.round()) > 30) {
-            rim++;
-          }
+          final edge = idle.diff(keyed, (plate.left + 0.5).floor(), y.round());
+          // Inside the plate, before its words start.
+          final body = idle.diff(keyed, (plate.left + 6).round(), y.round());
+          if (edge > body + 6) lined++;
         }
-        expect(rim / all, greaterThanOrEqualTo(0.9), reason: "the keys' rim");
+        expect(lined / all, lessThanOrEqualTo(0.05), reason: 'no edge lit');
       });
     }
 
