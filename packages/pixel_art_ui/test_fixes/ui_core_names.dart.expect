@@ -1,0 +1,16 @@
+// ui_core names an app reaches through pixel_art_ui alone, called as ui_core named them before its 3.x renames.
+// dart fix follows no re-export, so lib/fix_data/ui_core.yaml lists their fixes under pixel_art_ui's libraries.
+// ui_core_names.dart calls them as before `dart fix --apply`, ui_core_names.dart.expect as after.
+// ignore_for_file: unused_local_variable
+import 'package:pixel_art_ui/pixel_art_parts.dart';
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+void calls(RawTapTargets targets) {
+  final style = PixelStyle.from(
+    backgroundColor: const Color(0xFF4660E6),
+    foregroundColor: const Color(0xFFFFFFFF),
+    sideColor: const Color(0xFF1B1A3A),
+  );
+  final touch = targets.sizeFor(RawInput.touch);
+  final here = targets.sizeOn();
+}
