@@ -11,6 +11,19 @@
   moving within (mirrored right to left), Home and End to the ends.
 - On ui_core 3.5.0: the accordion, the checkbox group and the toolbar stand on its new `RawAccordion`,
   `RawCheckboxGroup` and `RawToolbar`, and a disclosure on `RawDisclosure`.
+- `CarbonStat` builds on ui_core 3.5.0's `RawStat`; its API stays and gains `change`, `trend`,
+  `increaseIsPositive`, `comparison`, `history` (a sparkline), `historySummary`, `onPressed` (a clickable tile) and
+  `semanticLabel`/`semanticValue`. The change is Carbon's `arrow--up`/`arrow--down` in `support-success` or
+  `support-error` (whichever way a rise counts) beside the signed change; a figure too long for its card shrinks with
+  its baseline, so cards in a baseline row line up on their figures. Screen readers: a stat whose `label` and `value`
+  are `Text`s is now one node, its label the name and its value the figure, change and comparison as one sentence
+  ("Revenue", "$12,400, up 12%, vs last month"), where it read its texts merged before; a stat whose label or value is
+  another widget, without `semanticLabel`/`semanticValue`, reads as before. The figure is no longer cap-centred in
+  its line (by 1 px or so) so that its drawn baseline is the one the row lines up on.
+- New `CarbonMessageBubble`: a message as Carbon's AI chat sets one, square, theirs on `layer-01` edged in
+  `border-subtle-01`, yours on `layer-accent-01`, close together within a run; the sender in `label-01` over a run, the
+  time and status (Carbon's glyph and words) under it; a message that failed is edged in `support-error`, says "Not
+  sent" in `text-error` and offers a ghost Try again. One sentence to a screen reader. On ui_core's `RawChatMessage`.
 
 ## 5.1.0
 

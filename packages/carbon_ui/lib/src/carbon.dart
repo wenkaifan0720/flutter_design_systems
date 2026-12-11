@@ -8,6 +8,7 @@ export 'carbon/actions.dart';
 export 'carbon/app.dart';
 export 'carbon/button.dart';
 export 'carbon/charts.dart';
+export 'carbon/chat.dart';
 export 'carbon/choices.dart';
 export 'carbon/collections.dart';
 export 'carbon/display.dart';
