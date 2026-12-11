@@ -1,3 +1,15 @@
+## 5.2.0
+
+- Chart bars are inked: a 2.5 contour in the outline colour on a 3 hard shadow, mirrored right to left, at most 44
+  wide; a lone series' picked bar fills in the primary; nought draws a stub.
+- A chart no longer pops whole under the keys: the point, bar or slice they are on (the first before an arrow) pops
+  off its print, or is ringed where the theme rings its stops, and its plate reads it.
+- `ComicPieChart` now picks: a pointer, a finger or the arrow keys pick a slice, which pulls out and reads in the
+  middle. New `semanticLabel` names it for a screen reader (by default its centre words and unit).
+- New `showTableToggle` and `labelHeader` on the charts and `ComicPieChart`: a "Show data table" `ComicDisclosure`
+  under the chart opens its values as a table drawn in the look's table style, with `labelHeader` over the first
+  column. A screen reader's "Show data table" action opens the same table whether or not the toggle is on.
+
 ## 5.1.0
 
 - The select in error takes the danger rim and prints its message in the danger tone, as every other Comic field does.

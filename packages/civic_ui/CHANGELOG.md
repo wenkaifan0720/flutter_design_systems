@@ -1,3 +1,10 @@
+## 5.2.0
+
+- Charts stand on a 2 base line; nought draws a 2 stub; the picked bar carries a 4 ink cap.
+- The ink edge and yellow focus ring go round the group, point or slice the keys are on (the first before an arrow),
+  with its readout, instead of round the whole chart. A screen reader's "Show data table" still opens the chart's own
+  fold.
+
 ## 5.1.0
 
 - Every part that takes input shows an error: in a field an app builds on ui_core's `RawInputDecorator`, a part in

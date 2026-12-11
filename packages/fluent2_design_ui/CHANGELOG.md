@@ -1,3 +1,15 @@
+## 5.2.0
+
+- Columns round all four corners (radiusSmall, at most half the height); nought draws a 2 stub.
+- Fluent's focus indicator moves from round the chart to round the point, slice or bar the keys are on (the first
+  before an arrow).
+- `Fluent2BarChart` without `onHighlight` now picks: a pointer, a finger or the arrow keys pick a bar, drawn full as a
+  highlighted one. A screen reader hears the chart's name, then each bar and its value.
+- New `showTableToggle` and `labelHeader` on `Fluent2LineChart`, `Fluent2AreaChart`, `Fluent2BarChart` and
+  `Fluent2PieChart`: a "Show data table" accordion under the chart opens its values as a table drawn in the look's
+  table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the same
+  table whether or not the toggle is on.
+
 ## 5.1.0
 
 - New `invalid` on `Fluent2Checkbox`, `Fluent2RadioGroup` and `Fluent2DateRangePicker`, as the other parts have: the

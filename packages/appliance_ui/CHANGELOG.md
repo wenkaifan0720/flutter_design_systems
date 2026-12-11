@@ -1,3 +1,15 @@
+## 5.2.0
+
+- Charts read in the display's ink: the series in the ink and the ready lamp (a softer step of each after them, still
+  3:1 on the glass), each bar in a slot the plot's height and a 2 stub for nought; the signal colour marks only the
+  picked bar, the cursor and the picked point.
+- Focus is on the mark: the keyboard's focus line circles the reading, the slots or the slice the keys are on (the
+  first before an arrow) instead of ringing the whole window.
+- New `showTableToggle` and `labelHeader` on `ApplianceLineChart`, `ApplianceAreaChart`, `ApplianceBarChart` and
+  `ApplianceDonutChart`: a "Show data table" disclosure under the chart opens its values as a table drawn in the
+  look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
+  same table whether or not the toggle is on.
+
 ## 5.1.0
 
 - Every part that takes input shows an error: a part in a field in error draws the red rim its text field takes

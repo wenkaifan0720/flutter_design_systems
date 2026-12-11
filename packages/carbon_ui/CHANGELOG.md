@@ -1,3 +1,13 @@
+## 5.2.0
+
+- Bars stand at most 16 wide, as Carbon Charts draws them.
+- Tab shows Carbon's 2 px focus line round the band, the marker or the slice the keys are on (the first before an
+  arrow), with its reading. Before, the chart's focus did not show.
+- New `showTableToggle` and `labelHeader` on `CarbonLineChart`, `CarbonAreaChart`, `CarbonBarChart` and
+  `CarbonPieChart`: a "Show data table" `CarbonDisclosure` under the chart opens its values as a table drawn in the
+  look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
+  same table whether or not the toggle is on.
+
 ## 5.1.0
 
 - Every part that takes input shows a field's error: a part in a `CarbonField` in error draws Carbon's invalid state

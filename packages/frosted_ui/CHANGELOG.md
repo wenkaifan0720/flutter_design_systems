@@ -1,3 +1,16 @@
+## 5.2.0
+
+- Bars are glass tubes: a track tube the plot's height with its ring and the fill a capsule in it with a sheen; the
+  picked bar carries a ring instead of dimming the rest.
+- The line, area and bar charts and `FrostedPieChart` now pick: a pointer, a finger or the arrow keys pick a point, a
+  tube or a slice, and a frosted slab beside it reads its figures. The keyboard's place wears Frosted's two-tone focus
+  ring round the picked tube, end dot or slice; a donut's hole reads the picked share. A screen reader steps through
+  the points.
+- New `showTableToggle` and `labelHeader` on `FrostedLineChart`, `FrostedAreaChart`, `FrostedBarChart` and
+  `FrostedPieChart`: a "Show data table" `FrostedDisclosure` under the chart opens its values as a table drawn in the
+  look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
+  same table whether or not the toggle is on.
+
 ## 5.1.0
 
 - New `errorText` on `FrostedNumberField`, `FrostedTimePicker`, `FrostedDatePicker` and `FrostedDateRangePicker`,

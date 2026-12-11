@@ -1,3 +1,16 @@
+## 5.2.0
+
+- Chart blocks take the block colours (blue, pink, lead, violet, signal) and stand on the theme's hard shadow,
+  mirrored right to left; the grid rules dash; line points are edged blocks; the pie casts the same shadow.
+- The line, area and bar charts and `BrutalPieChart` now pick: a pointer, a finger or the arrow keys pick a point, a
+  group or a slice, and its figures show on a Brutal surface beside it. A pointer's pick sits down on its shadow as a
+  pressed block does; the keyboard's stands up on a shadow cast in the focus colour (with the outline focus form, a
+  ruled ring). A screen reader steps through the points.
+- New `showTableToggle` and `labelHeader` on `BrutalLineChart`, `BrutalAreaChart`, `BrutalBarChart` and
+  `BrutalPieChart`: a "Show data table" `BrutalDisclosure` under the chart opens its values as a table drawn in the
+  look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
+  same table whether or not the toggle is on.
+
 ## 5.1.0
 
 - Every part that takes input shows an error: a part in a `BrutalFormField` in error draws its rule red as a text

@@ -1,3 +1,15 @@
+## 5.2.0
+
+- HUD charts: the first series in the fill with its edge, dashed rules and 8 corner brackets, labels in capitals where
+  the theme letters in capitals, the picked bar or point in the focus colour; columns 4 to 40 wide; nought draws a
+  stub.
+- Tab shows the deck's focus brackets round the bar or point the keys are on (the first before an arrow), and the
+  donut outlines its slice; the picked reading shows on a block of the focus colour at the plot's far top.
+- New `showTableToggle` and `labelHeader` on `CyberdeckLineChart`, `CyberdeckAreaChart`, `CyberdeckBarChart` and
+  `CyberdeckDonutChart`: a "Show data table" `CyberdeckDisclosure` under the chart opens its values as a table drawn
+  in the look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action
+  opens the same table whether or not the toggle is on.
+
 ## 5.1.0
 
 - The select, the date and date-range pickers, the input group, the number field and the time picker close their well
