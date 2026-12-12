@@ -325,7 +325,10 @@ class LedgerButton extends StatelessWidget {
           {...states, if (!live) WidgetState.disabled},
         );
         final least = so.minimumSize;
-        final tall = math.max(height, least?.height ?? 0);
+        final tall = ledgerGrownHeight(
+          context,
+          math.max(height, least?.height ?? 0),
+        );
         final room = so.padding(Directionality.of(context));
         // Under a pointer the act answers before it is pressed, in its own
         // ground ([LedgerOwnPointerAnswer]): a fill lifts a tenth toward its

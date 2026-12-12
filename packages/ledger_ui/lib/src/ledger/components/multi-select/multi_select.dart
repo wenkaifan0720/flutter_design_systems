@@ -166,7 +166,8 @@ class _LedgerMultiSelectState<T extends Object>
     );
     final floor = RawTapTargets.of(context).sizeOn();
     // A tag's run: the pill, or the floor where it is taller.
-    final row = math.max(floor.height, _Tag._pill);
+    final pill = _Tag._pillOf(context);
+    final row = math.max(floor.height, pill);
     final input = RawTagInput<T>(
       values: widget.values,
       // The pointer's mark (an underline) and the keyboard's (the double
@@ -229,7 +230,10 @@ class _LedgerMultiSelectState<T extends Object>
           constraints: so.sized(
             BoxConstraints(
               minWidth: double.infinity,
-              minHeight: LedgerTextField.heightOf(t),
+              minHeight: ledgerGrownHeight(
+                context,
+                LedgerTextField.heightOf(t),
+              ),
             ),
           ),
           // A pill taller than the floor (a pointer's) fills its run, so the
@@ -242,12 +246,17 @@ class _LedgerMultiSelectState<T extends Object>
             padding: EdgeInsets.symmetric(
               vertical: widget.values.isEmpty
                   ? 0
-                  : math.max(0, (LedgerTextField.heightOf(t) - row) / 2),
+                  : math.max(
+                      0,
+                      (ledgerGrownHeight(context, LedgerTextField.heightOf(t)) -
+                              row) /
+                          2,
+                    ),
             ),
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: LedgerSpacing.s6,
-              runSpacing: math.max(0, LedgerSpacing.s6 - (row - _Tag._pill)),
+              runSpacing: math.max(0, LedgerSpacing.s6 - (row - pill)),
               children: [
                 ...tags,
                 ConstrainedBox(
@@ -334,6 +343,7 @@ class _Tag extends StatelessWidget {
     final ink =
         so.foregroundColor ?? (enabled ? t.textPrimary : t.textTertiary);
     final remove = RawWidgetsLocalizations.of(context).deleteButtonTooltip;
+    final height = _pillOf(context);
     final pill = so.paper(
       BoxDecoration(
         color: t.surface,
@@ -341,13 +351,13 @@ class _Tag extends StatelessWidget {
           t,
           so,
           RawCorner.full,
-          BorderRadius.circular(_pill / 2),
+          BorderRadius.circular(height / 2),
         ),
         border: Border.all(color: focused ? t.textPrimary : t.border),
       ),
     );
     return SizedBox(
-      height: floor.height < _pill ? _pill : floor.height,
+      height: math.max(floor.height, height),
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [
@@ -356,7 +366,7 @@ class _Tag extends StatelessWidget {
             child: Center(
               child: AnimatedContainer(
                 duration: LedgerMotion.of(context).fastDuration,
-                height: _pill,
+                height: height,
                 decoration: pill,
               ),
             ),
@@ -397,6 +407,13 @@ class _Tag extends StatelessWidget {
       ),
     );
   }
+
+  // The pill's height, taller as its words grow.
+  static double _pillOf(BuildContext context) => RawControlBox.grownHeight(
+    context,
+    _pill,
+    context.ledgerTheme.meta.medium,
+  );
 
   static const double _pill = 28;
   static const double _pad = LedgerSpacing.s12;

@@ -600,7 +600,9 @@ class LedgerDateTimePicker extends StatelessWidget {
         builder: (context, parts) =>
             LedgerFieldFrame(parts: parts, line: parts.control, style: style),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: LedgerTextField.heightOf(t)),
+          constraints: BoxConstraints(
+            minHeight: ledgerGrownHeight(context, LedgerTextField.heightOf(t)),
+          ),
           child: Row(
             spacing: 6,
             children: [

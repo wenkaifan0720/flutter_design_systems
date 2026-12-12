@@ -1162,10 +1162,9 @@ class LedgerSearchField extends StatelessWidget {
       size: so.iconSize ?? LedgerChromeMetrics.searchGlyph,
       color: so.foregroundColor ?? t.textSecondary,
     );
+    final height = ledgerGrownHeight(context, LedgerChromeMetrics.searchHeight);
     Widget box(Widget child) => Container(
-      constraints: so.sized(
-        const BoxConstraints.tightFor(height: LedgerChromeMetrics.searchHeight),
-      ),
+      constraints: so.sized(BoxConstraints.tightFor(height: height)),
       padding:
           so.padding(Directionality.of(context)) ??
           EdgeInsetsDirectional.only(
@@ -1256,9 +1255,7 @@ class LedgerSearchField extends StatelessWidget {
         children: [
           Expanded(
             child: RawTapTargetPadding(
-              minSize:
-                  so.tapTargetSize ??
-                  const Size(0, LedgerChromeMetrics.searchHeight - 2),
+              minSize: so.tapTargetSize ?? Size(0, height - 2),
               child: Center(child: field),
             ),
           ),
@@ -2065,7 +2062,7 @@ class _StepperFieldState extends State<_StepperField> {
     // The figures typed as a text field's words, each as wide as the next.
     final words = LedgerTextField.textStyleOf(t)
         .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-    final height = LedgerTextField.heightOf(t);
+    final height = ledgerGrownHeight(context, LedgerTextField.heightOf(t));
     Widget ring(RawNumberFieldButtonDetails button) {
       final off = button.states.contains(WidgetState.disabled);
       final pressed = button.states.contains(WidgetState.pressed);

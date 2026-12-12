@@ -110,7 +110,10 @@ class LedgerSplitButton extends StatelessWidget {
     final height = so
         .sized(
           BoxConstraints(
-            minHeight: t.density.height(_height, least: floor.height),
+            minHeight: ledgerGrownHeight(
+              context,
+              t.density.height(_height, least: floor.height),
+            ),
           ),
         )
         .minHeight;
