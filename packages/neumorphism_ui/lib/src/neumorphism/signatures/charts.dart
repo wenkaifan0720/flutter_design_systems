@@ -88,64 +88,66 @@ class NeumorphicLegend extends StatelessWidget {
         look.corners != null ||
         look.borderRadius != null ||
         look.side != null;
-    return Wrap(
-      spacing: 18,
-      runSpacing: 6,
-      children: [
-        if (note != null)
-          Text(
-            note!,
-            style: t.textTheme.micro
-                .copyWith(fontWeight: FontWeight.w700)
-                .merge(look.textStyle)
-                .copyWith(color: look.foregroundColor),
-          ),
-        for (final k in items)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (k.kind == NeumorphicLegendSwatch.line)
-                // A piece of the plotted line, its ends round as the line's are: data, not a part's corner.
-                neumorphicOwnSize(
-                  width: 14,
-                  height: 10,
-                  child: CustomPaint(painter: _LineSwatch(c.pigment)),
-                )
-              else
-                Container(
-                  width: swatch.width,
-                  height: swatch.height,
-                  // A style's shape and side cut the swatch; else the look's dot.
-                  decoration: shaped
-                      ? ShapeDecoration(
-                          color: k.kind == NeumorphicLegendSwatch.live
-                              ? c.pigment
-                              : c.textSecondary,
-                          shape: neumorphicCut(
-                            context,
-                            look,
-                            const CircleBorder(),
-                          ).copyWith(side: look.side),
-                        )
-                      : BoxDecoration(
-                          color: k.kind == NeumorphicLegendSwatch.live
-                              ? c.pigment
-                              : c.textSecondary,
-                          shape: BoxShape.circle,
-                        ),
+    return RawChartBounds(
+      child: Wrap(
+        spacing: 18,
+        runSpacing: 6,
+        children: [
+          if (note != null)
+            Text(
+              note!,
+              style: t.textTheme.micro
+                  .copyWith(fontWeight: FontWeight.w700)
+                  .merge(look.textStyle)
+                  .copyWith(color: look.foregroundColor),
+            ),
+          for (final k in items)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (k.kind == NeumorphicLegendSwatch.line)
+                  // A piece of the plotted line, its ends round as the line's are: data, not a part's corner.
+                  neumorphicOwnSize(
+                    width: 14,
+                    height: 10,
+                    child: CustomPaint(painter: _LineSwatch(c.pigment)),
+                  )
+                else
+                  Container(
+                    width: swatch.width,
+                    height: swatch.height,
+                    // A style's shape and side cut the swatch; else the look's dot.
+                    decoration: shaped
+                        ? ShapeDecoration(
+                            color: k.kind == NeumorphicLegendSwatch.live
+                                ? c.pigment
+                                : c.textSecondary,
+                            shape: neumorphicCut(
+                              context,
+                              look,
+                              const CircleBorder(),
+                            ).copyWith(side: look.side),
+                          )
+                        : BoxDecoration(
+                            color: k.kind == NeumorphicLegendSwatch.live
+                                ? c.pigment
+                                : c.textSecondary,
+                            shape: BoxShape.circle,
+                          ),
+                  ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    k.label,
+                    style: t.textTheme.micro
+                        .merge(look.textStyle)
+                        .copyWith(color: look.foregroundColor),
+                  ),
                 ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  k.label,
-                  style: t.textTheme.micro
-                      .merge(look.textStyle)
-                      .copyWith(color: look.foregroundColor),
-                ),
-              ),
-            ],
-          ),
-      ],
+              ],
+            ),
+        ],
+      ),
     );
   }
 

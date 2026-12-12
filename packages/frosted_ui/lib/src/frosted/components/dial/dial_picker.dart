@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
+import '../../internal/arc_words.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/knob.dart';
@@ -193,34 +194,17 @@ class FrostedDialPicker extends StatelessWidget {
                       padding: const EdgeInsets.all(
                         reach + _thick + FrostedSpacing.s8,
                       ),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                d.label,
-                                maxLines: 1,
-                                style: type.stat.copyWith(
-                                  color: error
-                                      ? t.colorScheme.over
-                                      : t.colorScheme.textPrimary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              if (label case final words?)
-                                Text(
-                                  words,
-                                  maxLines: 1,
-                                  style: type.labelMedium.copyWith(
-                                    color: t.colorScheme.textSecondary,
-                                  ),
-                                ),
-                            ],
-                          ),
+                      child: FrostedArcWords(
+                        reading: d.label,
+                        readingStyle: type.stat.copyWith(
+                          color: error
+                              ? t.colorScheme.over
+                              : t.colorScheme.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        label: label,
+                        labelStyle: type.labelMedium.copyWith(
+                          color: t.colorScheme.textSecondary,
                         ),
                       ),
                     ),

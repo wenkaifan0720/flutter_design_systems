@@ -6,7 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../holds.dart' show NeumorphicDisclosure;
 import '../rows.dart' show NeumorphicRuled;
 import '../theme.dart';
-import 'part_layout.dart' show NeumorphicColumn, NeumorphicGrow;
+import 'part_layout.dart' show NeumorphicColumn, NeumorphicFill, NeumorphicGrow;
 
 /// A chart and, on request, its values as a table under it: a screen reader's "Show data table" opens it, and with
 /// [toggle] a disclosure under the chart opens and closes it for anyone. Once open, the disclosure stays to close it.
@@ -56,29 +56,36 @@ class _NeumorphicChartWithTableState extends State<NeumorphicChartWithTable> {
   @override
   Widget build(BuildContext context) {
     // The chart stays the column's first child, open or closed, so a screen
-    // reader's "Show data table" keeps its place on it.
-    return NeumorphicColumn(
-      gap: 8,
-      children: [
-        if (widget.grow)
-          NeumorphicGrow(
-            child: widget.chart(() => setState(() => _open = true)),
-          )
-        else
-          widget.chart(() => setState(() => _open = true)),
-        if (widget.toggle || _open)
-          NeumorphicDisclosure(
-            title: Text(
-              RawWidgetsLocalizations.of(context).chartShowTableLabel,
-            ),
-            expanded: _open,
-            onExpansionChanged: (open) => setState(() => _open = open),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: widget.table(),
-            ),
-          ),
-      ],
+    // reader's "Show data table" keeps its place on it. A row with no width
+    // to give gets the fill's lone width: a chart has none of its own.
+    return NeumorphicFill(
+      maxWidth: double.infinity,
+      child: RawChartBounds(
+        minWidth: 120,
+        child: NeumorphicColumn(
+          gap: 8,
+          children: [
+            if (widget.grow)
+              NeumorphicGrow(
+                child: widget.chart(() => setState(() => _open = true)),
+              )
+            else
+              widget.chart(() => setState(() => _open = true)),
+            if (widget.toggle || _open)
+              NeumorphicDisclosure(
+                title: Text(
+                  RawWidgetsLocalizations.of(context).chartShowTableLabel,
+                ),
+                expanded: _open,
+                onExpansionChanged: (open) => setState(() => _open = open),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: widget.table(),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

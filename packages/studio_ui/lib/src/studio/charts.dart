@@ -58,8 +58,9 @@ String _figure(RawWidgetsLocalizations words, double v) =>
     ? words.formatDecimal(v.toInt())
     : words.formatDecimal(v, fractionDigits: 1);
 
-// The glass's room round what is drawn on it.
-const _glassPadding = EdgeInsets.fromLTRB(
+// The glass's room round what is drawn on it: least beside the scale, at the
+// reading start.
+const _glassPadding = EdgeInsetsDirectional.fromSTEB(
   StudioSpacing.small,
   StudioSpacing.medium,
   StudioSpacing.medium,
@@ -117,7 +118,9 @@ class _Scope extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: height, child: chart(glass)),
+        Flexible(
+          child: SizedBox(height: height, child: chart(glass)),
+        ),
         if (legend.length > 1) ...[
           const SizedBox(height: StudioSpacing.small),
           ExcludeSemantics(
@@ -198,8 +201,8 @@ abstract class _AxesPainter extends CustomPainter {
   // Lit figures glow on a dark glass only: by day the glass is light.
   bool get _glows => colors.brightness == Brightness.dark;
 
-  /// The plot's room inside what is drawn: the scale's gutter at the left,
-  /// the steps' labels under it, as [plot] lays it out.
+  /// The plot's room inside what is drawn: the scale's gutter at the reading
+  /// start, the steps' labels under it, as [plot] lays it out.
   EdgeInsets insets() {
     const room = Size(100000, 100000);
     final r = plot(room, between: between);
@@ -322,12 +325,10 @@ abstract class _AxesPainter extends CustomPainter {
     final start = math.min(size.width, gutter + StudioSpacing.small);
     half = math.min(half, math.max(0.0, (size.width - start) / 2 - 1));
     final plotTop = math.min(size.height, labelHeight / 2);
-    return Rect.fromLTRB(
-      start + half,
-      plotTop,
-      size.width - half,
-      math.max(plotTop, size.height - under),
-    );
+    final foot = math.max(plotTop, size.height - under);
+    return direction == TextDirection.rtl
+        ? Rect.fromLTRB(half, plotTop, size.width - start - half, foot)
+        : Rect.fromLTRB(start + half, plotTop, size.width - half, foot);
   }
 
   void paintGrid(Canvas canvas, Size size, Rect r, {required bool between}) {
@@ -344,6 +345,10 @@ abstract class _AxesPainter extends CustomPainter {
       for (final tick in _ticks) _words(tick.label, color: c.onReadoutMuted),
     ];
     double yAt(int i) => r.bottom - r.height * _ticks[i].position;
+    // Each stands against the plot, at its reading start.
+    double besidePlot(TextPainter p) => direction == TextDirection.rtl
+        ? r.right + StudioSpacing.small
+        : r.left - StudioSpacing.small - p.width;
     for (var i = 0; i < _ticks.length; i++) {
       canvas.drawLine(Offset(r.left, yAt(i)), Offset(r.right, yAt(i)), line);
     }
@@ -352,7 +357,8 @@ abstract class _AxesPainter extends CustomPainter {
       for (var i = 0; i < figures.length; i += every) {
         final p = figures[i];
         final above = yAt(i) - p.height / 2;
-        if (r.left - StudioSpacing.small - p.width < 0 ||
+        if (besidePlot(p) < 0 ||
+            besidePlot(p) + p.width > size.width ||
             above < 0 ||
             above + p.height > floor) {
           return false;
@@ -364,10 +370,7 @@ abstract class _AxesPainter extends CustomPainter {
     if (rows != null) {
       for (var i = 0; i < figures.length; i += rows) {
         final p = figures[i];
-        p.paint(
-          canvas,
-          Offset(r.left - StudioSpacing.small - p.width, yAt(i) - p.height / 2),
-        );
+        p.paint(canvas, Offset(besidePlot(p), yAt(i) - p.height / 2));
       }
     }
     for (final p in figures) {
@@ -646,6 +649,31 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
+/// The words in a ring's hole: drawn smaller, whole, where the text size or
+/// a small chart would carry them onto the ring.
+class _InHole extends StatelessWidget {
+  const _InHole({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The square inside the hole.
+    final side = radius * math.sqrt2;
+    return SizedBox.square(
+      dimension: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: side * 1.5),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 /// A chart and, on request, its values as a table under it: a screen
 /// reader's "Show data table" opens it, and with [toggle] a disclosure under
 /// the chart opens and closes it for anyone. Once open, the disclosure stays
@@ -655,11 +683,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -676,41 +708,46 @@ class _WithTableState extends State<_WithTable> {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        widget.chart(
-          () => setState(() {
-            if (!_open) _asked++;
-            _open = true;
-          }),
-        ),
-        if (widget.toggle || _open) ...[
-          const SizedBox(height: StudioSpacing.small),
-          StudioDisclosure(
-            key: ValueKey(_asked),
-            title: Text(
-              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+    return RawChartBounds(
+      plotHeight: widget.height,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: widget.chart(
+              () => setState(() {
+                if (!_open) _asked++;
+                _open = true;
+              }),
             ),
-            initiallyExpanded: _open,
-            onExpansionChanged: (open) => setState(() => _open = open),
-            // The values on a display, as StudioTable shows rows.
-            child: StudioSurface(
-              decoration: c.displayDecoration.copyWith(
-                radius: theme.radiusDisplay,
+          ),
+          if (widget.toggle || _open) ...[
+            const SizedBox(height: StudioSpacing.small),
+            StudioDisclosure(
+              key: ValueKey(_asked),
+              title: Text(
+                RawWidgetsLocalizations.of(context).chartShowTableLabel,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(StudioMetrics.recessInset),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: widget.table(),
+              initiallyExpanded: _open,
+              onExpansionChanged: (open) => setState(() => _open = open),
+              // The values on a display, as StudioTable shows rows.
+              child: StudioSurface(
+                decoration: c.displayDecoration.copyWith(
+                  radius: theme.radiusDisplay,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(StudioMetrics.recessInset),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: widget.table(),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -813,6 +850,7 @@ Widget _axesChart(
       ),
   ];
   return _WithTable(
+    height: height,
     toggle: showTableToggle,
     table: () => RawChartTable(
       series: data,
@@ -839,12 +877,7 @@ Widget _axesChart(
         categories: between ? labels : null,
         formatX: step,
         formatY: (v) => _figure(words, v),
-        padding: EdgeInsets.fromLTRB(
-          _glassPadding.left + room.left,
-          _glassPadding.top + room.top,
-          _glassPadding.right + room.right,
-          _glassPadding.bottom + room.bottom,
-        ),
+        padding: _glassPadding.resolve(direction) + room,
         builder: (context, chart) => glass(
           CustomPaint(
             size: Size.infinite,
@@ -1274,32 +1307,37 @@ class StudioPieChart extends StatelessWidget {
                 lights: lights,
                 unlit: c.onReadout.withValues(alpha: 0.08),
                 glows: glows,
-                inset: _glassPadding.topLeft,
+                inset: _glassPadding
+                    .resolve(Directionality.of(context))
+                    .topLeft,
                 focus: pie.states.contains(WidgetState.focused)
                     ? c.focusRing
                     : null,
               ),
               child: Center(
                 child: ExcludeSemantics(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        pie.active == null
-                            ? centerLabel ?? _figure(words, total)
-                            : '${(pie.slices[pie.active!].share * 100).round()}%',
-                        style: figure,
-                      ),
-                      if (pie.active != null)
+                  child: _InHole(
+                    radius: pie.holeRadius,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
-                          slices[pie.active!].label.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.caption.copyWith(
-                            color: c.onReadout,
-                          ),
+                          pie.active == null
+                              ? centerLabel ?? _figure(words, total)
+                              : '${(pie.slices[pie.active!].share * 100).round()}%',
+                          style: figure,
                         ),
-                    ],
+                        if (pie.active != null)
+                          Text(
+                            slices[pie.active!].label.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.caption.copyWith(
+                              color: c.onReadout,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

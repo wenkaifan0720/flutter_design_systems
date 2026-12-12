@@ -196,34 +196,40 @@ class CivicHeatmap extends StatelessWidget {
       },
     );
     if (!showLegend) return heatmap;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heatmap,
-        const SizedBox(height: CivicSpacing.s8),
-        ExcludeSemantics(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: CivicSpacing.s8,
-            children: [
-              Text(written(lo), style: labels),
-              for (var i = 0; i < 5; i++)
-                SizedBox.square(
-                  dimension: 14,
-                  child: CustomPaint(
-                    painter: _StepPainter(
-                      colors: c,
-                      color: _stepColor(c, lo + (hi - lo) * i / 4, lo, hi),
-                      mirrored: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heatmap,
+          const SizedBox(height: CivicSpacing.s8),
+          ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CivicSpacing.s8,
+                children: [
+                  Text(written(lo), style: labels),
+                  for (var i = 0; i < 5; i++)
+                    SizedBox.square(
+                      dimension: 14,
+                      child: CustomPaint(
+                        painter: _StepPainter(
+                          colors: c,
+                          color: _stepColor(c, lo + (hi - lo) * i / 4, lo, hi),
+                          mirrored: direction == TextDirection.rtl,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              Text(written(hi), style: labels),
-            ],
+                  Text(written(hi), style: labels),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -368,12 +374,19 @@ Color _stepColor(CivicThemeData t, double value, double lo, double hi) {
   return Color.lerp(t.secondaryFill, t.action, 0.15 + 0.85 * f)!;
 }
 
-// Of the text colour and the page's, the one that reads on [fill].
-Color _inkOn(CivicThemeData t, Color fill) =>
-    RawPalette.contrastRatio(t.textPrimary, fill) >=
-        RawPalette.contrastRatio(t.background, fill)
-    ? t.textPrimary
-    : t.background;
+// Of the text colour and the page's, the one that reads better on [fill];
+// where neither reaches 4.5 to 1, as on the middle steps by night, white or
+// black, one of which always does.
+Color _inkOn(CivicThemeData t, Color fill) {
+  Color better(Color a, Color b) =>
+      RawPalette.contrastRatio(a, fill) >= RawPalette.contrastRatio(b, fill)
+      ? a
+      : b;
+  final own = better(t.textPrimary, t.background);
+  return RawPalette.contrastRatio(own, fill) >= 4.5
+      ? own
+      : better(const Color(0xFFFFFFFF), const Color(0xFF000000));
+}
 
 // The cells with their figures, the picked one's rule, and the labels.
 class _HeatPainter extends CustomPainter {
@@ -525,9 +538,10 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
   final Rect anchor;
   final double gap;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {

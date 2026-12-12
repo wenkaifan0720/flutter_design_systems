@@ -67,6 +67,21 @@
 - `ComicIconButton`'s `badge` writes its count in the reader's digits (١٢ in Arabic).
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `ComicFlow`: the total's burst stays inside the chart.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's reached row, a page indicator's
+  hovered dot.
+- `ComicRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- The label in a `ComicGauge` and a `ComicDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- In a right-to-left language the indent of a quiet `ComicKvRow` mirrors.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 
 ## 5.1.0
 

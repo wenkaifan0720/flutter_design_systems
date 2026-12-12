@@ -196,34 +196,40 @@ class GlossHeatmap extends StatelessWidget {
       },
     );
     if (!showLegend) return heatmap;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heatmap,
-        const SizedBox(height: GlossSpacing.small),
-        ExcludeSemantics(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: GlossSpacing.small,
-            children: [
-              Text(written(lo), style: labels),
-              for (var i = 0; i < 5; i++)
-                SizedBox.square(
-                  dimension: 14,
-                  child: CustomPaint(
-                    painter: _StepPainter(
-                      colors: c,
-                      color: _stepColor(c, lo + (hi - lo) * i / 4, lo, hi),
-                      mirrored: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heatmap,
+          const SizedBox(height: GlossSpacing.small),
+          ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: GlossSpacing.small,
+                children: [
+                  Text(written(lo), style: labels),
+                  for (var i = 0; i < 5; i++)
+                    SizedBox.square(
+                      dimension: 14,
+                      child: CustomPaint(
+                        painter: _StepPainter(
+                          colors: c,
+                          color: _stepColor(c, lo + (hi - lo) * i / 4, lo, hi),
+                          mirrored: direction == TextDirection.rtl,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              Text(written(hi), style: labels),
-            ],
+                  Text(written(hi), style: labels),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -487,9 +493,10 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
   final Rect anchor;
   final double gap;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {

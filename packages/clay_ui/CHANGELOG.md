@@ -63,6 +63,21 @@
 - `ClayHeatmap` names every second or third row where the reader's text is too large for them all, never one name over
   the next.
 - `ClayBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge. The words along the axes of a line or bar chart follow the
+  reader's text size.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's lit row.
+- `ClayRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `ClayGauge` and a `ClayDialPicker` keeps its own size however long it is: it wraps onto a second line
+  or ends in an ellipsis.
+- A `ClayTag` label wider than its line ends in an ellipsis; it ran past the edge.
+- In `ClayTour`'s card Skip stands on Next's centre line at large text too.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 
 ## 5.1.0
 

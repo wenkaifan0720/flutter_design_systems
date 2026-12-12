@@ -4,6 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -2959,7 +2960,11 @@ class _DotsControlState extends State<_DotsControl> {
       MouseRegion(
         cursor: WidgetStateMouseCursor.adaptiveClickable,
         onEnter: (event) => _point(event.position),
-        onHover: (event) => _point(event.position),
+        // Not a finger's hover: the web sends one as a finger lifts, and no
+        // exit follows it.
+        onHover: (event) {
+          if (event.kind != PointerDeviceKind.touch) _point(event.position);
+        },
         onExit: (_) => _point(null),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,

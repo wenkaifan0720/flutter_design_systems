@@ -76,6 +76,26 @@
   where they don't all fit, never one over the next.
 - Counts on `LedgerTabs`, `LedgerChip`, `LedgerBadge`, `LedgerBell` and `LedgerSearchEntry` are written and read in
   the reader's digits (١٢ in Arabic).
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `LedgerMonthBars` with no bracket and no marks fills its plot, where it kept about 60 px empty over the bars; the
+  name of a chart's topmost line stays inside the chart.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's marked row.
+- `LedgerRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- A `LedgerChip`, `LedgerPill`, `LedgerTag` or `LedgerMoreLink` label wider than its line ends in an ellipsis; it ran
+  past the edge.
+- A `LedgerDisclosure`'s `note` shares the line with the title and wraps when it is long; a long note ran past the edge
+  and pressed the title into a column one letter wide.
+- `LedgerGauge`'s `paceLabel`, `startLabel`, `budgetLabel` and `endLabel` stay on the row, clear of each other, and end
+  in an ellipsis when they are long.
+- In a right-to-left language `LedgerComposer`'s padding and `LedgerWatermark`'s place mirror.
+
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 ## 5.1.0
 
 - A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe

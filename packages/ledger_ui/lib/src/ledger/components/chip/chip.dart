@@ -145,9 +145,17 @@ class LedgerChip extends StatelessWidget {
                         size: so.iconSize ?? LedgerIconSize.i14,
                         color: s.foregroundColor,
                       ),
-                    ledgerCapCenter(
-                      words,
-                      ledgerText(label, softWrap: false, style: words),
+                    Flexible(
+                      child: ledgerCapCenter(
+                        words,
+                        ledgerText(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: words,
+                        ),
+                      ),
                     ),
                     if (count != null)
                       ledgerCapCenter(

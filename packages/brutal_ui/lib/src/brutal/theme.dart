@@ -2023,7 +2023,8 @@ class BrutalTheme extends StatelessWidget {
   }
 }
 
-class _InheritedBrutalTheme extends InheritedTheme {
+class _InheritedBrutalTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedBrutalTheme({required this.theme, required super.child});
 
   final BrutalTheme theme;

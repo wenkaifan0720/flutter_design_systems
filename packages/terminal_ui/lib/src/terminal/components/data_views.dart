@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -128,73 +129,79 @@ class TermGauge extends StatelessWidget {
           RawMeterZone.suboptimal => theme.warning,
           RawMeterZone.critical => theme.danger,
         };
-        return LayoutBuilder(
-          builder: (context, box) {
-            final cells = box.hasBoundedWidth
-                ? math.max(1, math.min(cols, grid.colsIn(box.maxWidth)))
-                : cols;
-            return SizedBox(
-              width: grid.cols(cells),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    spacing: grid.cellWidth,
-                    children: [
-                      if (label != null) Text(label, style: theme.dimStyle),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('[', style: theme.dimStyle),
-                          Text(
-                            format == null
-                                ? words.formatPercent(gauge.fraction)
-                                : gauge.valueLabel,
-                            style: theme.boldStyle.copyWith(color: ink),
-                          ),
-                          Text(']', style: theme.dimStyle),
-                        ],
-                      ),
-                    ],
-                  ),
-                  CustomPaint(
-                    size: Size(grid.cols(cells), grid.lineHeight),
-                    painter: TermBlocksPainter(
-                      glyphs: theme.bars,
-                      glyphStyle: theme.textStyle,
-                      grid: grid,
-                      value: gauge.fraction,
-                      color: ink,
-                      track: theme.rule,
-                      textDirection: Directionality.of(context),
+        return RawChartBounds(
+          // The brackets and a few figures between them, at any text size.
+          minWidth: grid.cols(6),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final cells = box.hasBoundedWidth
+                  ? math.max(1, math.min(cols, grid.colsIn(box.maxWidth)))
+                  : cols;
+              return SizedBox(
+                width: grid.cols(cells),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: grid.cellWidth,
+                      children: [
+                        if (label != null) Text(label, style: theme.dimStyle),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('[', style: theme.dimStyle),
+                            Flexible(
+                              child: Text(
+                                format == null
+                                    ? words.formatPercent(gauge.fraction)
+                                    : gauge.valueLabel,
+                                style: theme.boldStyle.copyWith(color: ink),
+                              ),
+                            ),
+                            Text(']', style: theme.dimStyle),
+                          ],
+                        ),
+                      ],
                     ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          ends.$1,
-                          style: theme.dimStyle,
-                          maxLines: 1,
-                          overflow: TextOverflow.clip,
-                        ),
+                    CustomPaint(
+                      size: Size(grid.cols(cells), grid.lineHeight),
+                      painter: TermBlocksPainter(
+                        glyphs: theme.bars,
+                        glyphStyle: theme.textStyle,
+                        grid: grid,
+                        value: gauge.fraction,
+                        color: ink,
+                        track: theme.rule,
+                        textDirection: Directionality.of(context),
                       ),
-                      Flexible(
-                        child: Text(
-                          ends.$2,
-                          style: theme.dimStyle,
-                          maxLines: 1,
-                          overflow: TextOverflow.clip,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            ends.$1,
+                            style: theme.dimStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.clip,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
+                        Flexible(
+                          child: Text(
+                            ends.$2,
+                            style: theme.dimStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.clip,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         );
       },
     );
@@ -430,35 +437,37 @@ class TermHeatmap extends StatelessWidget {
       ),
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.label),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _TermRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: rowGutter),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.label),
+                  CustomPaint(
+                    size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
+                    painter: _TermRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
-                ),
-                Text(say(most), style: ink.label),
-              ],
+                  Text(say(most), style: ink.label),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -838,34 +847,44 @@ class TermScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _TermKeyPainter(ink, s),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.label)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      minWidth: context.termGrid.cols(8),
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CustomPaint(
+                              size: Size(
+                                ink.grid.cellWidth,
+                                ink.grid.lineHeight,
+                              ),
+                              painter: _TermKeyPainter(ink, s),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.label),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -989,7 +1008,7 @@ class _TermKeyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      ink.paintMark(canvas, size.center(Offset.zero), series, picked: false);
+      ink.drawMark(canvas, size.center(Offset.zero), series);
 
   @override
   bool shouldRepaint(_TermKeyPainter old) =>
@@ -1252,17 +1271,15 @@ class _TermDataInk {
       ..drawLine(Offset(start, plot.top), Offset(start, plot.bottom), rule);
   }
 
-  // A braille dot per point in the series' ink: one dot, then two side by
-  // side, then two stacked, so a series reads apart without its ink. The
-  // picked one a block cell, as the cursor stands on a cell.
+  // A mark of a cell's weight per point, in the series' ink, on the braille
+  // dots' places: [drawMark]. The picked one a block cell, as the cursor
+  // stands on a cell.
   void paintMark(
     Canvas canvas,
     Offset centre,
     int series, {
     required bool picked,
   }) {
-    final ink = _ink(series);
-    final at = _dot(centre);
     if (picked) {
       final cell = Rect.fromLTWH(
         (centre.dx / grid.cellWidth).floor() * grid.cellWidth,
@@ -1270,16 +1287,39 @@ class _TermDataInk {
         grid.cellWidth,
         grid.lineHeight,
       );
-      canvas.drawRect(cell, Paint()..color = ink);
+      canvas.drawRect(cell, Paint()..color = _ink(series));
       return;
     }
-    final dot = Paint()..color = ink;
-    canvas.drawCircle(at, _dotRadius, dot);
+    drawMark(canvas, _dot(centre), series);
+  }
+
+  // A half block, then a full braille cell, then an open half block, so a
+  // series reads apart without its ink, and none as a rule's small dots.
+  void drawMark(Canvas canvas, Offset at, int series) {
+    final ink = Paint()..color = _ink(series);
+    final across = grid.cellWidth, down = grid.lineHeight;
+    final block = Rect.fromCenter(center: at, width: across, height: down / 2);
     switch (series % 3) {
+      case 0:
+        canvas.drawRect(block, ink);
       case 1:
-        canvas.drawCircle(at + Offset(grid.cellWidth / 2, 0), _dotRadius, dot);
+        for (final x in const [-1, 1]) {
+          for (final y in const [-3, -1, 1, 3]) {
+            canvas.drawCircle(
+              at + Offset(x * across / 4, y * down / 8),
+              across * .18,
+              ink,
+            );
+          }
+        }
       case 2:
-        canvas.drawCircle(at + Offset(0, grid.lineHeight / 4), _dotRadius, dot);
+        final stroke = across * .2;
+        canvas.drawRect(
+          block.deflate(stroke / 2),
+          ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke,
+        );
     }
   }
 

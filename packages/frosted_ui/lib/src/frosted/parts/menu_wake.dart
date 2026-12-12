@@ -138,7 +138,11 @@ class _FrostedMenuWakeState extends State<FrostedMenuWake> {
   @override
   Widget build(BuildContext context) => MouseRegion(
     opaque: false,
-    onHover: (_) => _point(),
+    // Not a finger's hover: the web sends one as a finger lifts, and no
+    // exit follows it.
+    onHover: (e) {
+      if (e.kind != PointerDeviceKind.touch) _point();
+    },
     child: Focus(
       canRequestFocus: false,
       skipTraversal: true,

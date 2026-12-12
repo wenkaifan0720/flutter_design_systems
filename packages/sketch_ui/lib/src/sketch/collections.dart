@@ -32,10 +32,12 @@ Color? _rowWash(
   bool selected = false,
 }) {
   if (states.contains(WidgetState.disabled)) return null;
-  if (states.contains(WidgetState.pressed)) return c.pressOverlay;
-  if (selected) return SketchColors.mix(c.accent, 0.12, c.surface);
-  if (states.contains(WidgetState.hovered)) return c.hoverOverlay;
-  return null;
+  final chosen = selected ? SketchColors.mix(c.accent, 0.12, c.surface) : null;
+  // The pointer's and a press's wash over the chosen row's, which stays.
+  final over = sketchChoiceOverlay(c, states);
+  return chosen == null || over == null
+      ? over ?? chosen
+      : Color.alphaBlend(over, chosen);
 }
 
 Widget _rule(SketchColors c, int seed, {double indent = 0, RawStyleOf? style}) {

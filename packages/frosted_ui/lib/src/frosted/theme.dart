@@ -5784,7 +5784,8 @@ class FrostedTheme extends StatelessWidget {
 
 /// The [FrostedTheme] in the tree, found by its lookups and carried over to
 /// a captured subtree (a route, an overlay) by [InheritedTheme.capture].
-class _FrostedScope extends InheritedTheme {
+class _FrostedScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _FrostedScope({required this.theme, required super.child});
 
   final FrostedTheme theme;

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../parts/cap.dart';
 import '../../parts/error_field.dart';
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
@@ -1645,11 +1646,8 @@ Widget _dateTimeGlass(
   required bool error,
   Widget? end,
 }) {
-  final t = context.frostedTheme;
   return ConstrainedBox(
-    constraints: layers.constraintsOr(
-      t.controlHeights.atDensity(t.density).medium,
-    ),
+    constraints: layers.constraintsOr(frostedFieldHeight(context)),
     child: FrostedWell(
       layers: layers,
       focused: states.contains(WidgetState.focused),

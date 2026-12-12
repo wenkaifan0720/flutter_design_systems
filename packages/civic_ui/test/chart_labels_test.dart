@@ -3,6 +3,7 @@
 // and in both reading directions; a long series name stays inside its key;
 // and a font that arrives after the first layout moves the words to where a
 // fresh layout puts them.
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -93,27 +94,27 @@ final _charts = <String, Widget Function()>{
   'line chart': () => CivicLineChart(
     title: const Text('Times'),
     labels: _names,
-    series: [
-      const CivicChartSeries(_long, _first),
-      const CivicChartSeries('Workshopreihe', _second),
+    series: const [
+      CivicChartSeries(_long, _first),
+      CivicChartSeries('Workshopreihe', _second),
     ],
     valueLabel: _time,
   ),
   'area chart': () => CivicAreaChart(
     title: const Text('Times'),
     labels: _names,
-    series: [
-      const CivicChartSeries(_long, _first),
-      const CivicChartSeries('Workshopreihe', _second),
+    series: const [
+      CivicChartSeries(_long, _first),
+      CivicChartSeries('Workshopreihe', _second),
     ],
     valueLabel: _time,
   ),
   'bar chart': () => CivicBarChart(
     title: const Text('Times'),
     labels: _names,
-    series: [
-      const CivicChartSeries(_long, _first),
-      const CivicChartSeries('Workshopreihe', _second),
+    series: const [
+      CivicChartSeries(_long, _first),
+      CivicChartSeries('Workshopreihe', _second),
     ],
     valueLabel: _time,
   ),
@@ -123,9 +124,22 @@ final _charts = <String, Widget Function()>{
   ),
 };
 
-/// The charts called [names] in a column, 326 wide: a card on a phone.
-Widget _page(
-  Iterable<String> names, {
+/// The charts with no names along an axis.
+final _others = <String, Widget Function()>{
+  'sparkline': () => const CivicSparkline(label: 'Trend', values: _first),
+  'gauge': () => const CivicGauge(
+    value: 95,
+    max: 140,
+    low: 40,
+    high: 120,
+    label: _long,
+    valueFormat: _TimeFormat(),
+  ),
+};
+
+/// [child] in the app, at [scale] times the text.
+Widget _host(
+  Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
 }) => CivicApp(
@@ -134,22 +148,30 @@ Widget _page(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(scale)),
-      child: Directionality(
-        textDirection: direction,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                for (final name in names)
-                  RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
-              ],
-            ),
-          ),
-        ),
+      child: Directionality(textDirection: direction, child: child),
+    ),
+  ),
+);
+
+/// The charts called [names] in a column, 326 wide: a card on a phone.
+Widget _page(
+  Iterable<String> names, {
+  TextDirection direction = TextDirection.ltr,
+  double scale = 1,
+}) => _host(
+  SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          for (final name in names)
+            RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
+        ],
       ),
     ),
   ),
+  direction: direction,
+  scale: scale,
 );
 
 Future<void> _settle(WidgetTester tester) async {
@@ -320,4 +342,178 @@ void main() {
       }
     });
   }
+
+  testWidgets("a heatmap's figures read on every step, day and night", (
+    tester,
+  ) async {
+    await tester.runAsync(civicLoadFonts);
+    for (final (name, theme) in [
+      ('day', CivicThemeData.light()),
+      ('night', CivicThemeData.dark()),
+    ]) {
+      for (var step = 0; step <= 8; step++) {
+        await tester.pumpWidget(
+          CivicApp(
+            key: UniqueKey(),
+            theme: theme,
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: RepaintBoundary(
+                key: const ValueKey('step'),
+                child: SizedBox(
+                  width: 120,
+                  child: CivicHeatmap(
+                    semanticLabel: 'Step',
+                    rowLabels: const [''],
+                    columnLabels: const [''],
+                    values: [
+                      [step.toDouble()],
+                    ],
+                    min: 0,
+                    max: 8,
+                    showLegend: false,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await _settle(tester);
+        final contrast = await tester.runAsync(() async {
+          final image = await tester
+              .renderObject<RenderRepaintBoundary>(
+                find.byKey(const ValueKey('step')),
+              )
+              .toImage(pixelRatio: 4);
+          final bytes = (await image.toByteData())!;
+          Color at(int x, int y) {
+            final i = (y * image.width + x) * 4;
+            return Color.fromARGB(
+              255,
+              bytes.getUint8(i),
+              bytes.getUint8(i + 1),
+              bytes.getUint8(i + 2),
+            );
+          }
+
+          // The figure's strongest pixel, on its cell's fill beside it.
+          final (x, y) = (image.width ~/ 2, image.height ~/ 3);
+          final fill = at(x - 80, y);
+          var most = 1.0;
+          for (var dx = -60; dx <= 60; dx++) {
+            for (var dy = -60; dy <= 60; dy++) {
+              final ink = at(x + dx, y + dy);
+              most = math.max(most, RawPalette.contrastRatio(ink, fill));
+            }
+          }
+          image.dispose();
+          return most;
+        });
+        expect(contrast, greaterThanOrEqualTo(4.5), reason: '$step by $name');
+      }
+    }
+  });
+
+  // Its shadows and glows aside: they fall on what stands round it.
+  group('paints inside its box:', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets(name, (tester) async {
+        await tester.runAsync(civicLoadFonts);
+        const round = 40.0;
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            _host(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
+                  child: RepaintBoundary(
+                    key: const ValueKey('round'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(round),
+                      child: SizedBox(width: 310, child: chart()),
+                    ),
+                  ),
+                ),
+              ),
+              direction: direction,
+            ),
+          );
+          await _settle(tester);
+          final outside = await tester.runAsync(() async {
+            final boundary = tester.renderObject<RenderRepaintBoundary>(
+              find.byKey(const ValueKey('round')),
+            );
+            final box = (Offset.zero & boundary.size).deflate(round);
+            final image = await boundary.toImage();
+            final bytes = await image.toByteData();
+            var most = 0.0;
+            for (var y = 0; y < image.height; y++) {
+              for (var x = 0; x < image.width; x++) {
+                if (bytes!.getUint8((y * image.width + x) * 4 + 3) < 128) {
+                  continue;
+                }
+                for (final out in [
+                  box.left - x,
+                  box.top - y,
+                  x + 1 - box.right,
+                  y + 1 - box.bottom,
+                ]) {
+                  if (out > most) most = out;
+                }
+              }
+            }
+            image.dispose();
+            return most;
+          });
+          // A pixel for the edge's antialiasing.
+          expect(outside, lessThan(1.6), reason: direction.name);
+        }
+      });
+    }
+  });
+
+  group('in a box of any size, down to nothing,', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets('the $name draws what fits', (tester) async {
+        for (final scale in const [1.0, 3.0]) {
+          for (final side in const [0.0, 1.0, 8.0, 24.0, 48.0, 64.0, 80.0]) {
+            for (final (width, height) in [
+              (side, null),
+              (326.0, side),
+              (side, side),
+            ]) {
+              final box = SizedBox(
+                width: width,
+                height: height,
+                child: chart(),
+              );
+              await tester.pumpWidget(
+                _host(
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: height == null
+                        ? SingleChildScrollView(child: box)
+                        : box,
+                  ),
+                  scale: scale,
+                ),
+              );
+              await tester.pump(const Duration(seconds: 1));
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$width by $height at $scale times the text',
+              );
+            }
+          }
+        }
+      });
+    }
+  });
 }

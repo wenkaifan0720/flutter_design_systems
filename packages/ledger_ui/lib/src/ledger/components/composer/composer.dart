@@ -238,12 +238,14 @@ class _LedgerComposerState extends State<LedgerComposer> {
           );
           final pad =
               so.padding(direction) ??
-              EdgeInsets.only(
-                left: widget.onAttachPressed == null ? _pad : _padAttach - room,
-                right: _padEnd - room,
+              EdgeInsetsDirectional.only(
+                start: widget.onAttachPressed == null
+                    ? _pad
+                    : _padAttach - room,
+                end: _padEnd - room,
                 top: _padEnd - room,
                 bottom: _padEnd - room,
-              );
+              ).resolve(direction);
           final inner = assistant || !box.maxHeight.isFinite
               ? null
               : math.max(0.0, box.maxHeight - pad.vertical);
@@ -321,7 +323,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
               child: Padding(
                 padding:
                     so.padding(direction) ??
-                    const EdgeInsets.fromLTRB(
+                    const EdgeInsetsDirectional.fromSTEB(
                       _slipPad,
                       _slipPad,
                       _slipFoot,

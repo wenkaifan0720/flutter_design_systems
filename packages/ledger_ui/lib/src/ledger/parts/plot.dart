@@ -196,7 +196,9 @@ class _LabelLayout extends MultiChildLayoutDelegate {
         i,
         Offset(
           mirror ? size.width - x - s.width : x,
-          l.top + l.shift.dy * s.height,
+          // A name over the topmost line stays inside the plot, its paper
+          // breaking the line.
+          math.max(0, l.top + l.shift.dy * s.height),
         ),
       );
     }

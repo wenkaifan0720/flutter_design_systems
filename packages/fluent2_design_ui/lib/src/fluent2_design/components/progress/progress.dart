@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawChartBounds;
 
 import '../../localizations.dart';
 import '../../parts/well.dart';
@@ -499,56 +500,56 @@ class Fluent2SegmentBar extends StatelessWidget {
       excludeSemantics: true,
       child: !legend
           ? bar
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                bar,
-                SizedBox(height: t.spacing.s),
-                Wrap(
-                  spacing: t.spacing.l,
-                  runSpacing: t.spacing.xs,
-                  children: [
-                    for (final (i, s) in segments.indexed)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: t.spacing.sNudge,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: colors[i],
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          Flexible(
-                            child: Text.rich(
-                              TextSpan(
-                                children: [
-                                  fluent2Span(
-                                    context,
-                                    s.labelWidget ?? Text(s.label),
-                                    style: t.caption1.c(t.textSecondary),
-                                    after: ' ',
-                                  ),
-                                  TextSpan(
-                                    text: _amount(s),
-                                    style: t.caption1Strong
-                                        .figuresIn(t)
-                                        .c(t.textPrimary),
-                                  ),
-                                ],
+          : RawChartBounds(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  bar,
+                  SizedBox(height: t.spacing.s),
+                  Wrap(
+                    spacing: t.spacing.l,
+                    runSpacing: t.spacing.xs,
+                    children: [
+                      for (final (i, s) in segments.indexed)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: t.spacing.sNudge,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: colors[i],
+                                shape: BoxShape.circle,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ],
+                            Flexible(
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    fluent2Span(
+                                      context,
+                                      s.labelWidget ?? Text(s.label),
+                                      style: t.caption1.c(t.textSecondary),
+                                      after: ' ',
+                                    ),
+                                    TextSpan(
+                                      text: _amount(s),
+                                      style: t.caption1Strong
+                                          .figuresIn(t)
+                                          .c(t.textPrimary),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
     );
   }

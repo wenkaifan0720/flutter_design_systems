@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'arc_words.dart';
 import 'shared/chart_marks.dart';
 import 'shared/pointer_rule.dart';
 import 'shared/state_rule.dart';
@@ -172,34 +173,19 @@ class BrutalDialPicker extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.all(size / 2 - radius * 0.62),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            d.label,
-                            maxLines: 1,
-                            style: type.headline.copyWith(
-                              fontFeatures: figures,
-                              color: !enabled
-                                  ? c.disabled
-                                  : error
-                                  ? c.danger
-                                  : c.foreground,
-                            ),
-                          ),
-                          if (label case final words?)
-                            Text(
-                              words,
-                              maxLines: 1,
-                              style: type.label.copyWith(
-                                color: enabled ? c.foreground : c.disabled,
-                              ),
-                            ),
-                        ],
-                      ),
+                  child: BrutalArcWords(
+                    reading: d.label,
+                    readingStyle: type.headline.copyWith(
+                      fontFeatures: figures,
+                      color: !enabled
+                          ? c.disabled
+                          : error
+                          ? c.danger
+                          : c.foreground,
+                    ),
+                    label: label,
+                    labelStyle: type.label.copyWith(
+                      color: enabled ? c.foreground : c.disabled,
                     ),
                   ),
                 ),

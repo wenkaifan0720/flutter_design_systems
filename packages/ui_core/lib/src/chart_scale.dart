@@ -179,13 +179,25 @@ class RawLinearScale extends RawScale {
       );
     }
     if (lo == hi) {
-      lo -= 1;
-      hi += 1;
+      // One is lost in a value with no room for units: a thousandth there.
+      final by = lo.abs() < 1e15 ? 1.0 : lo.abs() / 1000;
+      lo = math.max(-double.maxFinite, lo - by);
+      hi = math.min(double.maxFinite, hi + by);
     }
     if (divisions != null) {
       final range = hi - lo;
+      // Wider than a double holds: the data's own ends.
+      if (range > double.maxFinite / 10) {
+        return RawLinearScale(
+          min: lo,
+          max: hi,
+          start: start,
+          end: end,
+          divisions: divisions,
+        );
+      }
       final unit = math
-          .pow(10, (math.log(range) / math.ln10).floor())
+          .pow(10.0, (math.log(range) / math.ln10).floor())
           .toDouble();
       final span = const [1.0, 2.0, 2.5, 5.0, 10.0]
           .map((factor) => factor * unit)
@@ -213,9 +225,14 @@ class RawLinearScale extends RawScale {
     for (var i = 0; i < 10; i++) {
       final step = _tickStep(lo, hi, tickCount);
       if (step == last) break;
-      final digits = decimal.decimalsOf(step);
-      lo = decimal.roundTo((lo / step).floorToDouble() * step, digits);
-      hi = decimal.roundTo((hi / step).ceilToDouble() * step, digits);
+      lo = math.max(
+        -double.maxFinite,
+        _onStep((lo / step).floorToDouble() * step, step),
+      );
+      hi = math.min(
+        double.maxFinite,
+        _onStep((hi / step).ceilToDouble() * step, step),
+      );
       last = step;
     }
     return RawLinearScale(min: lo, max: hi, start: start, end: end);
@@ -234,13 +251,20 @@ class RawLinearScale extends RawScale {
   @override
   double map(double value) {
     if (max == min) return (start + end) / 2;
-    return start + (value - min) / (max - min) * (end - start);
+    final span = max - min;
+    // Halves where the span passes the largest double.
+    final share = span.isFinite
+        ? (value - min) / span
+        : (value / 2 - min / 2) / (max / 2 - min / 2);
+    return start + share * (end - start);
   }
 
   @override
   double invert(double position) {
     if (end == start) return min;
-    return min + (position - start) / (end - start) * (max - min);
+    final share = (position - start) / (end - start);
+    final span = max - min;
+    return span.isFinite ? min + share * span : min * (1 - share) + max * share;
   }
 
   @override
@@ -259,14 +283,25 @@ class RawLinearScale extends RawScale {
       ];
     }
     if (divisions case final n?) {
-      final step = (max - min) / n;
+      final span = max - min;
+      final step = span.isFinite ? span / n : max / n - min / n;
       final digits = math.min(
         math.max(decimal.decimalsOf(min), decimal.decimalsOf(step)),
-        math.max(0, -(math.log(step) / math.ln10).floor()) + 2,
+        math.max(
+              0,
+              -(math.log(math.max(step, double.minPositive)) / math.ln10)
+                  .floor(),
+            ) +
+            2,
       );
       return [
         for (var i = 0; i <= n; i++)
-          if (i == n ? max : min + i * step case final value)
+          if (i == n
+                  ? max
+                  : span.isFinite
+                  ? min + i * step
+                  : min * (1 - i / n) + max * (i / n)
+              case final value)
             RawScaleTick(
               value: value,
               position: map(value),
@@ -281,7 +316,7 @@ class RawLinearScale extends RawScale {
     final last = (max / step + 1e-9).floor();
     return [
       for (var i = first; i <= last; i++)
-        if (decimal.roundTo(i * step, digits) case final value)
+        if (_onStep(i * step, step) case final value)
           RawScaleTick(
             value: value,
             position: map(value),
@@ -295,12 +330,22 @@ class RawLinearScale extends RawScale {
   String toString() => 'RawLinearScale($min–$max → $start–$end)';
 }
 
+// A multiple of [step] with no more decimals than it has (0.3, not
+// 0.30000000000000004); as it is for a step finer than decimals are counted.
+double _onStep(double value, double step) =>
+    step < 1e-9 ? value : decimal.roundTo(value, decimal.decimalsOf(step));
+
 // A 1, 2 or 5 × 10ⁿ step giving about [count] ticks from [lo] to [hi]
 // (d3's tickStep).
 double _tickStep(double lo, double hi, int count) {
-  final raw = (hi - lo) / math.max(1, count);
+  final n = math.max(1, count);
+  final span = hi - lo;
+  final raw = span.isFinite ? span / n : hi / n - lo / n;
+  // Too near 0 to part in steps.
+  if (raw <= 0) return span;
   final power = (math.log(raw) / math.ln10).floor();
-  final unit = math.pow(10, power).toDouble();
+  // A double's power: 10¹⁹ is past the largest int.
+  final unit = math.pow(10.0, power).toDouble();
   final error = raw / unit;
   final factor = error >= 7.071
       ? 10

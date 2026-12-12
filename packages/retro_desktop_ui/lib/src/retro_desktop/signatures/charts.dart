@@ -631,7 +631,7 @@ class RetroDesktopMonthGrid extends StatelessWidget
               child: SizedBox(
                 height: height,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
                     RetroDesktopSpacing.s6,
                     RetroDesktopSpacing.s4,
                     RetroDesktopSpacing.s4 + RetroDesktopSpacing.px,
@@ -643,7 +643,11 @@ class RetroDesktopMonthGrid extends StatelessWidget
                     children: [
                       Transform.translate(
                         offset: Offset(
-                          marks?.overdue == true && !now ? -3 : 0,
+                          marks?.overdue != true || now
+                              ? 0
+                              : Directionality.of(context) == TextDirection.rtl
+                              ? 3
+                              : -3,
                           0,
                         ),
                         child: day,
@@ -668,8 +672,8 @@ class RetroDesktopMonthGrid extends StatelessWidget
                             ),
                             if (marks.icon != null)
                               Padding(
-                                padding: const EdgeInsets.only(
-                                  left: RetroDesktopSpacing.s2,
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: RetroDesktopSpacing.s2,
                                 ),
                                 child: retroDesktopGlyph(
                                   marks.icon,
@@ -1693,153 +1697,157 @@ class RetroDesktopHourStrip extends StatelessWidget
     }
     final skyH = t.desk ? 168.0 : 72.0;
     final lineH = t.desk ? 44.0 : 36.0;
-    return RetroDesktopWell(
-      style: style,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final fit = math.max(1, (box.maxWidth / 22).floor());
-          final shown = hours.take(fit).toList();
-          final n = shown.length;
-          double edge(int index) => (index * box.maxWidth / n)
-              .roundToDouble()
-              .clamp(0.0, box.maxWidth);
-          final widths = [for (var i = 0; i < n; i++) edge(i + 1) - edge(i)];
-          final nowW = widths.first;
-          Widget column(int i, Widget Function(RetroDesktopHour) cell) =>
-              SizedBox(width: widths[i], child: cell(shown[i]));
-          // The drawn rows (the sky, the stepped line) run in reading order with the rows of words: mirrored in
-          // right-to-left, where they ran left to right under right-to-left headers.
-          final rtl = Directionality.of(context) == TextDirection.rtl;
-          return RetroDesktopPixelPaint(
-            painter: _NowCell(c, skyH + 1, width: nowW, rtl: rtl),
-            child: RetroDesktopPixelPaint(
-              painter: _NowFrame(c, width: nowW, top: skyH, rtl: rtl),
-              foreground: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // The sky turns itself in right to left.
-                  RetroDesktopPixelSky(
-                    kinds: [for (final h in shown) h.kind],
-                    shares: [for (final h in shown) h.share],
-                    height: skyH,
-                    art: art,
-                  ),
-                  SizedBox(height: 1, child: ColoredBox(color: c.outline)),
-                  Row(
-                    children: [
-                      for (var i = 0; i < n; i++)
-                        column(
-                          i,
-                          (h) => Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: RetroDesktopSpacing.s8,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  h.label,
-                                  style: t.textTheme.pixel(
-                                    t.desk ? 18 : (i == 0 ? 14 : 16),
-                                    16,
-                                    color: c.textSecondary,
+    return RawChartBounds(
+      child: RetroDesktopWell(
+        style: style,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final fit = math.max(1, (box.maxWidth / 22).floor());
+            final shown = hours.take(fit).toList();
+            final n = shown.length;
+            double edge(int index) => (index * box.maxWidth / n)
+                .roundToDouble()
+                .clamp(0.0, box.maxWidth);
+            final widths = [for (var i = 0; i < n; i++) edge(i + 1) - edge(i)];
+            final nowW = widths.first;
+            Widget column(int i, Widget Function(RetroDesktopHour) cell) =>
+                SizedBox(width: widths[i], child: cell(shown[i]));
+            // The drawn rows (the sky, the stepped line) run in reading order with the rows of words: mirrored in
+            // right-to-left, where they ran left to right under right-to-left headers.
+            final rtl = Directionality.of(context) == TextDirection.rtl;
+            return RetroDesktopPixelPaint(
+              painter: _NowCell(c, skyH + 1, width: nowW, rtl: rtl),
+              child: RetroDesktopPixelPaint(
+                painter: _NowFrame(c, width: nowW, top: skyH, rtl: rtl),
+                foreground: true,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // The sky turns itself in right to left.
+                    RetroDesktopPixelSky(
+                      kinds: [for (final h in shown) h.kind],
+                      shares: [for (final h in shown) h.share],
+                      height: skyH,
+                      art: art,
+                    ),
+                    SizedBox(height: 1, child: ColoredBox(color: c.outline)),
+                    Row(
+                      children: [
+                        for (var i = 0; i < n; i++)
+                          column(
+                            i,
+                            (h) => Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: RetroDesktopSpacing.s8,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    h.label,
+                                    style: t.textTheme.pixel(
+                                      t.desk ? 18 : (i == 0 ? 14 : 16),
+                                      16,
+                                      color: c.textSecondary,
+                                    ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.clip,
                                   ),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.clip,
-                                ),
-                                const SizedBox(height: RetroDesktopSpacing.s6),
-                                retroDesktopGlyph(
-                                  h.icon,
-                                  size: t.desk ? 22 : 18,
-                                  color: c.text,
-                                ),
-                              ],
+                                  const SizedBox(
+                                    height: RetroDesktopSpacing.s6,
+                                  ),
+                                  retroDesktopGlyph(
+                                    h.icon,
+                                    size: t.desk ? 22 : 18,
+                                    color: c.text,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
+                      ],
+                    ),
+                    SizedBox(
+                      height: lineH,
+                      child: Transform.flip(
+                        flipX: rtl,
+                        child: RetroDesktopPixelPaint(
+                          painter: _StepLinePainter(c.text, [
+                            for (final h in shown) h.value,
+                          ], widths),
                         ),
-                    ],
-                  ),
-                  SizedBox(
-                    height: lineH,
-                    child: Transform.flip(
-                      flipX: rtl,
-                      child: RetroDesktopPixelPaint(
-                        painter: _StepLinePainter(c.text, [
-                          for (final h in shown) h.value,
-                        ], widths),
                       ),
                     ),
-                  ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < n; i++)
-                        column(
-                          i,
-                          (h) => Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              0,
-                              RetroDesktopSpacing.s4,
-                              0,
-                              RetroDesktopSpacing.s6,
-                            ),
-                            child: Text(
-                              h.reading,
-                              textAlign: TextAlign.center,
-                              style: t.desk
-                                  ? t.textTheme.pixel(24, 22)
-                                  : t.textTheme.pixel(18, 16),
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.clip,
+                    Row(
+                      children: [
+                        for (var i = 0; i < n; i++)
+                          column(
+                            i,
+                            (h) => Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                0,
+                                RetroDesktopSpacing.s4,
+                                0,
+                                RetroDesktopSpacing.s6,
+                              ),
+                              child: Text(
+                                h.reading,
+                                textAlign: TextAlign.center,
+                                style: t.desk
+                                    ? t.textTheme.pixel(24, 22)
+                                    : t.textTheme.pixel(18, 16),
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.clip,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < n; i++)
-                        column(
-                          i,
-                          (h) => Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: RetroDesktopSpacing.s8,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _ShareBar(share: h.share, now: i == 0),
-                                const SizedBox(
-                                  height:
-                                      RetroDesktopSpacing.s2 +
-                                      RetroDesktopSpacing.px,
-                                ),
-                                Text(
-                                  h.shareLabel ??
-                                      '${(h.share * 100).round()}${t.desk ? '%' : ''}',
-                                  style: t.textTheme.mono(
-                                    t.desk ? 12 : 11,
-                                    16,
-                                    color: c.textSecondary,
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        for (var i = 0; i < n; i++)
+                          column(
+                            i,
+                            (h) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: RetroDesktopSpacing.s8,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _ShareBar(share: h.share, now: i == 0),
+                                  const SizedBox(
+                                    height:
+                                        RetroDesktopSpacing.s2 +
+                                        RetroDesktopSpacing.px,
                                   ),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.clip,
-                                ),
-                              ],
+                                  Text(
+                                    h.shareLabel ??
+                                        '${(h.share * 100).round()}${t.desk ? '%' : ''}',
+                                    style: t.textTheme.mono(
+                                      t.desk ? 12 : 11,
+                                      16,
+                                      color: c.textSecondary,
+                                    ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.clip,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -2646,6 +2654,17 @@ class RetroDesktopHatchBars extends StatelessWidget
     }
     // Grown with the reader's text only: a long value at the plain size keeps the plain column.
     axisW = math.min(axisW, math.max(22.0, scaler.scale(22)));
+    // Both ends of the axis and as many values between as stand clear of each
+    // other, an even step apart (four stood over 120 px at three times the
+    // text).
+    final steps = math.max(1, axis.length - 1);
+    var axisStep = 1;
+    while (axisStep < steps &&
+        (steps % axisStep != 0 ||
+            (steps / axisStep + 1) * scaler.scale(16) >
+                height + scaler.scale(12))) {
+      axisStep++;
+    }
     final labelsH = math.max(12.0, scaler.scale(16) - 4);
     // A note stands over its bar: with a named top close over the bar, the
     // well grows at its top by what the note's line reaches over the plot (at
@@ -2670,7 +2689,7 @@ class RetroDesktopHatchBars extends StatelessWidget
     Widget chartOf(VoidCallback showTable) => RetroDesktopWell(
       style: style,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           RetroDesktopSpacing.s8,
           12 + over,
           RetroDesktopSpacing.s10,
@@ -2689,15 +2708,16 @@ class RetroDesktopHatchBars extends StatelessWidget
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      for (final a in axis)
-                        ExcludeSemantics(
-                          child: Text(
-                            a,
-                            style: axisStyle,
-                            maxLines: 1,
-                            softWrap: false,
+                      for (final (i, a) in axis.indexed)
+                        if (i % axisStep == 0)
+                          ExcludeSemantics(
+                            child: Text(
+                              a,
+                              style: axisStyle,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
                           ),
-                        ),
                     ],
                   ),
                 ),
@@ -3610,8 +3630,10 @@ class RetroDesktopScaleBar extends StatelessWidget {
     final scale = RetroDesktopColumn(
       gap: 4,
       children: [
-        SizedBox(
-          height: sizes.constrainHeight(18),
+        Container(
+          // The marker stands out over the bar.
+          padding: const EdgeInsets.only(top: 4),
+          height: 4 + sizes.constrainHeight(18),
           child: RetroDesktopPixelPaint(
             painter: _ScalePainter(
               c,
@@ -3868,8 +3890,10 @@ class RetroDesktopSpanBar extends StatelessWidget {
     return RetroDesktopColumn(
       gap: 4,
       children: [
-        SizedBox(
-          height: 16,
+        Container(
+          // The marker stands out over the bar.
+          padding: const EdgeInsets.only(top: 4),
+          height: 20,
           child: RetroDesktopPixelPaint(
             painter: _SpanPainter(
               c,

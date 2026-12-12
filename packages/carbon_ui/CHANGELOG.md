@@ -60,6 +60,19 @@
   and a long series name takes a second line in the key.
 - `CarbonHeatmap` names every second or third row where the reader's text is too large for them all, never one name
   over the next.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `CarbonRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `CarbonGauge` and a `CarbonDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
+- A chosen `CarbonListTile`, menu or list-box option, or `CarbonDataTable` row takes Carbon's `layer-selected-hover`
+  (`background-selected-hover` in a table) under a pointer, the keys or a press. A list row and an option
+  took the plain hover wash, so the chosen one looked like any other, and a chosen table row did not answer the pointer.
 
 ## 5.1.0
 

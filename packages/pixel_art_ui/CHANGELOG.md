@@ -13,3 +13,5 @@
   (from GNU Unifont) for combining marks, Hebrew, Arabic and Thai, on the same grid; other scripts (Chinese, Japanese,
   Korean among them) fall back to the platform's fonts, or to an app's own faces through
   `PixelTextTheme.apply(fontFamilyFallback:)`. Pixelarticons' icons as 12 x 12 bitmaps.
+- On the web, where the font for a script the package doesn't bundle (Chinese, Japanese, Korean) arrives after the first
+  frame, every part that measures its words measures them again as it comes.

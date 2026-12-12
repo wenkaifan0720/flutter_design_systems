@@ -959,60 +959,18 @@ class TermMotion with Diagnosticable {
   }
 }
 
-class _TermScope extends InheritedTheme {
-  const _TermScope({
-    required this.data,
-    required this.fonts,
-    required super.child,
-  });
+class _TermScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
+  const _TermScope({required this.data, required super.child});
 
   final TermThemeData data;
-
-  // How many times the platform's fonts have changed under this theme.
-  final int fonts;
 
   @override
   Widget wrap(BuildContext context, Widget child) =>
-      _TermScope(data: data, fonts: fonts, child: child);
+      _TermScope(data: data, child: child);
 
   @override
-  bool updateShouldNotify(_TermScope oldWidget) =>
-      oldWidget.data != data || oldWidget.fonts != fonts;
-}
-
-// The theme's scope, given again when the platform's fonts change (the web
-// fetches a script's face once a word needs it), so what measured words in
-// the face before it came (TermGrid.widthOf) measures them again.
-class _TermFonts extends StatefulWidget {
-  const _TermFonts({required this.data, required this.child});
-
-  final TermThemeData data;
-  final Widget child;
-
-  @override
-  State<_TermFonts> createState() => _TermFontsState();
-}
-
-class _TermFontsState extends State<_TermFonts> {
-  var _fonts = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    PaintingBinding.instance.systemFonts.addListener(_changed);
-  }
-
-  @override
-  void dispose() {
-    PaintingBinding.instance.systemFonts.removeListener(_changed);
-    super.dispose();
-  }
-
-  void _changed() => setState(() => _fonts++);
-
-  @override
-  Widget build(BuildContext context) =>
-      _TermScope(data: widget.data, fonts: _fonts, child: widget.child);
+  bool updateShouldNotify(_TermScope oldWidget) => oldWidget.data != data;
 }
 
 /// Puts Terminal's look over [child]: its theme, the grid grown by the
@@ -1068,7 +1026,7 @@ class TermTheme extends StatelessWidget {
     // everything below as one factor, so a word, its cell and its line
     // grow together and the lattice holds.
     final factor = scaler == null ? 1.0 : scaler.scale(base) / base;
-    Widget result = _TermFonts(
+    Widget result = _TermScope(
       data: data,
       child: RawTapTargetScope(
         targets:

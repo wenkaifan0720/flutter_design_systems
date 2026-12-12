@@ -393,55 +393,181 @@ class Fluent2BarChart extends StatelessWidget {
     final strut = StrutStyle.fromTextStyle(t.caption1, forceStrutHeight: true);
     final pick = onHighlight;
     final direction = Directionality.of(context);
-    int valueLines(double width) {
-      for (final b in bars) {
-        // Set as the widest a value is drawn: strong, with tabular figures.
-        final painter = TextPainter(
-          text: TextSpan(
-            text: _shown(context, b),
-            style: t.caption1Strong.figuresIn(t),
-          ),
+    final rtl = direction == TextDirection.rtl;
+    // As wide as [words] are ever drawn: strong, figures in even widths.
+    TextPainter measured(String words, {double max = double.infinity}) =>
+        TextPainter(
+          text: TextSpan(text: words, style: t.caption1Strong.figuresIn(t)),
           textDirection: direction,
           textScaler: scaler,
           locale: Localizations.maybeLocaleOf(context),
-          maxLines: 1,
-        )..layout();
-        final wide = painter.width > width;
-        painter.dispose();
-        if (wide) return 2;
-      }
-      return 1;
-    }
+          maxLines: 2,
+        )..layout(maxWidth: max);
 
-    // The bar drawn full (the rest at a tint) is the one picked, else the
-    // [highlight]ed one; [ring] the one the keys are on.
-    Widget column(int i, int? full, int? ring) {
-      final b = bars[i];
-      final lit = full == i;
-      final rest = full == null ? color : color.withValues(alpha: 0.4);
-      return LayoutBuilder(
-        builder: (context, box) {
-          // A value too wide for its column (a length in Arabic on a phone)
-          // takes a second line, whole; every column then keeps two lines
-          // for its value, so the bars stand on one scale.
-          final lines = valueLines(box.maxWidth);
-          final room = math.max(0.0, box.maxHeight - line * (lines + 1) - 12);
-          final h = top <= 0 ? 0.0 : room * math.max(0, b.value) / top;
-          final width = math.min(24.0, box.maxWidth * 0.6);
+    // The bars drawn in a box: the one drawn full (the rest at a tint) is the
+    // one picked, else the [highlight]ed one; [ring] the one the keys are on.
+    Widget row(int? full, int? ring) => LayoutBuilder(
+      builder: (context, box) {
+        final n = math.max(1, bars.length);
+        final slot = box.maxWidth / n;
+        final bar = math.min(24.0, slot * 0.6);
+
+        // Where each bar's words may stand, in pixels from the reading start:
+        // centred on it and held inside the chart.
+        (double, double) span(int i, double width) {
+          final left = math.max(
+            0.0,
+            math.min(slot * (i + 0.5) - width / 2, box.maxWidth - width),
+          );
+          return (left, left + width);
+        }
+
+        bool apart((double, double) a, (double, double) b, double gap) =>
+            a.$2 + gap <= b.$1 || b.$2 + gap <= a.$1;
+
+        // The names as Fluent's charts keep them: 10 clear of each other,
+        // from the last back, at an even beat; none is cut. The full bar's
+        // is always there, over any it would touch.
+        final names = [
+          for (final (i, b) in bars.indexed)
+            () {
+              final p = measured(b.label);
+              final at = span(i, p.width);
+              p.dispose();
+              return at;
+            }(),
+        ];
+        Set<int> every(int k) => {
+          for (var i = bars.length - 1; i >= 0; i -= k) i,
+        };
+        var beat = 1;
+        bool clear(Set<int> kept) {
+          int? last;
+          for (final i in kept) {
+            if (last != null && !apart(names[i], names[last], 10)) return false;
+            last = i;
+          }
+          return true;
+        }
+
+        while (beat < n && !clear(every(beat))) {
+          beat++;
+        }
+        final named = every(beat);
+        if (full != null && full >= 0 && full < bars.length) {
+          named
+            ..removeWhere((i) => !apart(names[i], names[full], 10))
+            ..add(full);
+        }
+
+        // Whether every value stands over its own bar, on one line or (a
+        // length in Arabic on a phone) on two while the bars keep 48.
+        var lines = 1;
+        for (final b in bars) {
+          final p = measured(_shown(context, b), max: slot);
+          if (p.didExceedMaxLines || p.minIntrinsicWidth > slot) {
+            lines = 0;
+          } else if (lines > 0 && p.computeLineMetrics().length > 1) {
+            lines = 2;
+          }
+          p.dispose();
+          if (lines == 0) break;
+        }
+        if (lines == 2 && box.maxHeight - line * 3 - 12 < 48) lines = 0;
+        // Fluent's bars under 16 wide carry no values.
+        final bare = bar < 16;
+        if (bare) lines = 0;
+
+        final room = math.max(
+          0.0,
+          box.maxHeight - line * (math.max(1, lines) + 1) - 12,
+        );
+        double tall(int i) => math.max(
+          2,
+          top <= 0 ? 0.0 : room * math.max(0, bars[i].value) / top,
+        );
+
+        // Where they don't all fit, the values that stand clear of the bars
+        // beside them and of each other, the tallest first; the full bar's
+        // is always there, lifted over its neighbours. How far over its bar
+        // each stands.
+        final lifts = <int, double>{};
+        if (lines == 0) {
+          final placed = <((double, double), double)>[];
+          final order = [for (var i = 0; i < bars.length; i++) i]
+            ..sort((a, b) => bars[b].value.compareTo(bars[a].value));
+          if (full != null && order.remove(full)) order.insert(0, full);
+          for (final i in order) {
+            if (bare && i != full) continue;
+            final p = measured(_shown(context, bars[i]));
+            final at = span(i, p.width);
+            p.dispose();
+            var foot = tall(i);
+            for (var j = 0; j < bars.length; j++) {
+              final (from, to) = (slot * (j + 0.5), bar / 2);
+              if (j != i && !apart(at, (from - to, from + to), 2)) {
+                foot = math.max(foot, tall(j));
+              }
+            }
+            if (i != full &&
+                (foot > tall(i) ||
+                    placed.any(
+                      (p) =>
+                          !apart(at, p.$1, t.spacing.sNudge) &&
+                          (foot - p.$2).abs() < line,
+                    ))) {
+              continue;
+            }
+            placed.add((at, foot));
+            lifts[i] = foot - tall(i);
+          }
+        }
+
+        // Words over more than their own bar's room, held inside the chart.
+        Widget wide(int i, String words, TextStyle style) => SizedBox(
+          height: line,
+          child: CustomSingleChildLayout(
+            delegate: _OverSlot(
+              before: slot * (rtl ? n - 1 - i : i),
+              after: slot * (rtl ? i : n - 1 - i),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                words,
+                maxLines: 1,
+                softWrap: false,
+                strutStyle: strut,
+                style: style,
+              ),
+            ),
+          ),
+        );
+
+        Widget column(int i) {
+          final b = bars[i];
+          final lit = full == i;
+          final rest = full == null ? color : color.withValues(alpha: 0.4);
+          final h = tall(i);
+          final figures = lit
+              ? t.caption1Strong.figuresIn(t).c(t.textPrimary)
+              : t.caption1.figuresIn(t).c(t.textSecondary);
           return Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text(
-                _shown(context, b),
-                maxLines: lines,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                strutStyle: strut,
-                style: lit
-                    ? t.caption1Strong.figuresIn(t).c(t.textPrimary)
-                    : t.caption1.figuresIn(t).c(t.textSecondary),
-              ),
-              SizedBox(height: t.spacing.xs),
+              if (lines > 0) ...[
+                Text(
+                  _shown(context, b),
+                  maxLines: lines,
+                  textAlign: TextAlign.center,
+                  strutStyle: strut,
+                  style: figures,
+                ),
+                SizedBox(height: t.spacing.xs),
+              ] else if (lifts[i] case final lift?) ...[
+                wide(i, _shown(context, b), figures),
+                SizedBox(height: t.spacing.xs + lift),
+              ],
               // A column with Fluent's small corner all round; nought a
               // 2 px stub on the base line, told from a value missing.
               CustomPaint(
@@ -450,18 +576,18 @@ class Fluent2BarChart extends StatelessWidget {
                 // strokeFocus1.
                 foregroundPainter: ring == i
                     ? _FocusRing(
-                        radius: math.min(t.radiusSmall, math.max(h, 2) / 2),
+                        radius: math.min(t.radiusSmall, h / 2),
                         outer: t.colors.strokeFocus2,
                         inner: t.colors.strokeFocus1,
                       )
                     : null,
                 child: Container(
-                  width: width,
-                  height: math.max(h, 2),
+                  width: bar,
+                  height: h,
                   decoration: BoxDecoration(
                     color: full == null || lit ? color : rest,
                     borderRadius: BorderRadius.circular(
-                      math.min(t.radiusSmall, math.max(h, 2) / 2),
+                      math.min(t.radiusSmall, h / 2),
                     ),
                   ),
                 ),
@@ -474,37 +600,38 @@ class Fluent2BarChart extends StatelessWidget {
                 ),
               ),
               SizedBox(height: t.spacing.sNudge),
-              Text(
-                b.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                strutStyle: strut,
-                style: lit
-                    ? t.caption1Strong.c(t.textPrimary)
-                    : t.caption1.c(t.textTertiary),
-              ),
+              if (named.contains(i))
+                wide(
+                  i,
+                  b.label,
+                  lit
+                      ? t.caption1Strong.c(t.textPrimary)
+                      : t.caption1.c(t.textTertiary),
+                )
+              else
+                SizedBox(height: line),
             ],
           );
-        },
-      );
-    }
+        }
 
-    Widget row(int? full, int? ring) => Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < bars.length; i++)
-          Expanded(
-            child: pick == null
-                ? column(i, full, ring)
-                : Fluent2Pressable(
-                    onPressed: () => pick(i),
-                    semanticLabel: bars[i].label,
-                    value: _text(context, bars[i]),
-                    selected: highlight == i,
-                    child: column(i, full, ring),
-                  ),
-          ),
-      ],
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < bars.length; i++)
+              Expanded(
+                child: pick == null
+                    ? column(i)
+                    : Fluent2Pressable(
+                        onPressed: () => pick(i),
+                        semanticLabel: bars[i].label,
+                        value: _text(context, bars[i]),
+                        selected: highlight == i,
+                        child: column(i),
+                      ),
+              ),
+          ],
+        );
+      },
     );
     final data = [
       RawChartSeries(
@@ -523,7 +650,11 @@ class Fluent2BarChart extends StatelessWidget {
       return fluent2Figure(context, v);
     }
 
+    // Its words and, over them, something of its bars.
+    final least = line * 2 + 12 + 24;
     return Fluent2ChartTableFrame(
+      height: math.max(height, least),
+      minHeight: least,
       toggle: showTableToggle,
       table: () => RawChartTable(
         series: data,
@@ -535,7 +666,7 @@ class Fluent2BarChart extends StatelessWidget {
         cellBuilder: fluent2ChartTableCell,
       ),
       chart: (showTable) => SizedBox(
-        height: height,
+        height: math.max(height, least),
         child: pick == null
             // ui_core's chart picks a bar (under a pointer or a finger, the
             // keys) and says it: the picked bar is drawn full, as a
@@ -599,6 +730,38 @@ class Fluent2BarChart extends StatelessWidget {
       ..add(DoubleProperty('height', height, defaultValue: 160))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
+}
+
+/// Words wider than their bar's slot, centred on it and held inside the
+/// chart: [before] and [after] are the room beside the slot, left and right.
+class _OverSlot extends SingleChildLayoutDelegate {
+  const _OverSlot({required this.before, required this.after});
+
+  final double before;
+  final double after;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(
+        maxWidth: before + constraints.maxWidth + after,
+        maxHeight: constraints.maxHeight,
+      );
+
+  @override
+  Offset getPositionForChild(Size size, Size child) => Offset(
+    math.max(
+      -before,
+      math.min(
+        (size.width - child.width) / 2,
+        size.width + after - child.width,
+      ),
+    ),
+    (size.height - child.height) / 2,
+  );
+
+  @override
+  bool shouldRelayout(_OverSlot old) =>
+      old.before != before || old.after != after;
 }
 
 /// Fluent's focus indicator round a box: a 1 stroke of [inner] on its edge

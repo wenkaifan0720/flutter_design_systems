@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -130,29 +131,22 @@ class ExpressiveGauge extends StatelessWidget {
       valueFormat: valueFormat,
       semanticLabel: semanticLabel ?? label,
       semanticValue: semanticValue,
-      builder: (context, gauge) => SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: _ExpressiveGaugePainter(gauge, ink, scaler, ends),
-          child: Padding(
-            padding: ink.gaugeInner(size),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      format == null
-                          ? words.formatPercent(gauge.fraction)
-                          : gauge.valueLabel,
-                      style: ink.readingOf(gauge),
-                      maxLines: 1,
-                    ),
-                    if (label != null)
-                      Text(label, style: ink.caption, maxLines: 1),
-                  ],
-                ),
+      builder: (context, gauge) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _ExpressiveGaugePainter(gauge, ink, scaler, ends),
+            child: Padding(
+              padding: ink.gaugeInner(size),
+              child: _ExpressiveArcWords(
+                reading: format == null
+                    ? words.formatPercent(gauge.fraction)
+                    : gauge.valueLabel,
+                readingStyle: ink.readingOf(gauge),
+                label: label,
+                labelStyle: ink.caption,
               ),
             ),
           ),
@@ -186,6 +180,120 @@ class ExpressiveGauge extends StatelessWidget {
   }
 }
 
+// The reading in the middle of an arc over what it measures. The reading
+// shrinks to stay inside the arc, the label never under its own size: a long
+// one wraps onto a second line where there is room for it and ends in an
+// ellipsis.
+class _ExpressiveArcWords extends StatelessWidget {
+  const _ExpressiveArcWords({
+    required this.reading,
+    required this.readingStyle,
+    required this.label,
+    required this.labelStyle,
+  });
+
+  // The value, written.
+  final String reading;
+
+  // The reading's style.
+  final TextStyle readingStyle;
+
+  // What it measures; null, the reading alone.
+  final String? label;
+
+  // The label's style.
+  final TextStyle labelStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final number = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(reading, maxLines: 1, style: readingStyle),
+    );
+    final label = this.label;
+    if (label == null) return Center(child: number);
+    final ambient = DefaultTextStyle.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    Size sizeOf(
+      String text,
+      TextStyle style,
+      TextScaler scaler, {
+      int lines = 1,
+      double width = double.infinity,
+    }) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: ambient.style.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: lines,
+        textHeightBehavior:
+            DefaultTextHeightBehavior.maybeOf(context) ??
+            ambient.textHeightBehavior,
+      )..layout(maxWidth: width);
+      final size = painter.size;
+      painter.dispose();
+      return size;
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = box.biggest;
+        // The label grows with the reader's text while its longest word fits
+        // and a line of it leaves the reading half the room.
+        final line = sizeOf(label, labelStyle, TextScaler.noScaling).height;
+        final word = label
+            .split(' ')
+            .map((w) => sizeOf(w, labelStyle, TextScaler.noScaling).width)
+            .reduce(math.max);
+        final grown = scaler.clamp(
+          maxScaleFactor: math.max(
+            1,
+            math.min(room.height / 2 / line, room.width / word),
+          ),
+        );
+        final one = sizeOf(label, labelStyle, grown);
+        final two = sizeOf(
+          label,
+          labelStyle,
+          grown,
+          lines: 2,
+          width: room.width,
+        ).height;
+        final figure = sizeOf(reading, readingStyle, scaler);
+        final tall = figure.height * math.min(1, room.width / figure.width);
+        final wraps =
+            one.width > room.width &&
+            word <= room.width &&
+            room.height - two >= math.min(tall, room.height * 0.4);
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: math.max(
+                    0,
+                    room.height - (wraps ? two : one.height),
+                  ),
+                ),
+                child: number,
+              ),
+              Text(
+                label,
+                maxLines: wraps ? 2 : 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                textScaler: grown,
+                style: labelStyle,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _ExpressiveGaugePainter extends CustomPainter {
   _ExpressiveGaugePainter(this.gauge, this.ink, this.scaler, this.ends);
 
@@ -202,16 +310,32 @@ class _ExpressiveGaugePainter extends CustomPainter {
     // The scale's ends, written under the arc's ends.
     final centre = size.center(Offset.zero);
     final radius = ink.gaugeRadius(size);
-    for (final (value, written) in [
-      (gauge.min, ends.$1),
-      (gauge.max, ends.$2),
+    // Both at one size: large text that would run the two into each other is
+    // drawn as large as fits, each in its half of the box.
+    final texts = [
+      for (final written in [ends.$1, ends.$2])
+        TextPainter(
+          text: TextSpan(text: written, style: ink.figure),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout(),
+    ];
+    final half = (size.width - ink.gap) / 2;
+    final widest = math.max(texts[0].width, texts[1].width);
+    if (widest > half) {
+      final own = ink.figure.fontSize ?? 14;
+      final fit = TextScaler.linear(scaler.scale(own) / own * half / widest);
+      for (final text in texts) {
+        text
+          ..textScaler = fit
+          ..layout();
+      }
+    }
+    for (final (value, text) in [
+      (gauge.min, texts[0]),
+      (gauge.max, texts[1]),
     ]) {
-      final text = TextPainter(
-        text: TextSpan(text: written, style: ink.figure),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
       final end =
           centre + RawGaugeDetails.offsetOf(gauge.angleOf(value), radius);
       final at = Offset(
@@ -222,8 +346,9 @@ class _ExpressiveGaugePainter extends CustomPainter {
         ),
         math.min(end.dy + ink.gap, size.height - text.height),
       );
-      text.paint(canvas, at);
-      text.dispose();
+      text
+        ..paint(canvas, at)
+        ..dispose();
     }
   }
 
@@ -438,35 +563,37 @@ class ExpressiveHeatmap extends StatelessWidget {
       },
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.label),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _ExpressiveRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: rowGutter),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.label),
+                  CustomPaint(
+                    size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
+                    painter: _ExpressiveRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
-                ),
-                Text(say(most), style: ink.label),
-              ],
+                  Text(say(most), style: ink.label),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -840,34 +967,40 @@ class ExpressiveScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _ExpressiveKeyPainter(ink, s),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.label)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CustomPaint(
+                              size: Size.square(ink.markRadius * 2 + 4),
+                              painter: _ExpressiveKeyPainter(ink, s),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.label),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -1370,20 +1503,26 @@ class _ExpressiveDataInk {
                   ),
                   const SizedBox(width: ExpressiveSpacing.s6),
                 ],
-                if (name.isNotEmpty) ...[
-                  Text(
-                    name,
-                    style: theme.type.bodyMedium.copyWith(
-                      color: c.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(width: ExpressiveSpacing.s8),
-                ],
-                Text(
-                  value,
-                  style: theme.type.bodyMediumEmphasized.copyWith(
-                    color: c.onSurface,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                Flexible(
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: ExpressiveSpacing.s8,
+                    children: [
+                      if (name.isNotEmpty)
+                        Text(
+                          name,
+                          style: theme.type.bodyMedium.copyWith(
+                            color: c.onSurfaceVariant,
+                          ),
+                        ),
+                      Text(
+                        value,
+                        style: theme.type.bodyMediumEmphasized.copyWith(
+                          color: c.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

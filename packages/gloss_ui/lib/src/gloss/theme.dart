@@ -2325,7 +2325,8 @@ class GlossTheme extends StatelessWidget {
   }
 }
 
-class _InheritedGlossTheme extends InheritedTheme {
+class _InheritedGlossTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedGlossTheme({required this.theme, required super.child});
 
   final GlossTheme theme;

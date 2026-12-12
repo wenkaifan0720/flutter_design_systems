@@ -2629,7 +2629,8 @@ class KeycapTheme extends StatelessWidget {
   }
 }
 
-class _InheritedKeycapTheme extends InheritedTheme {
+class _InheritedKeycapTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedKeycapTheme({required this.theme, required super.child});
 
   final KeycapTheme theme;

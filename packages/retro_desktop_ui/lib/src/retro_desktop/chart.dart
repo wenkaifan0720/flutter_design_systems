@@ -192,57 +192,63 @@ class _ChartState extends State<RetroDesktopChart> {
     final labels = widget.labels;
     String name(int i) => i < labels.length ? labels[i] : '${i + 1}';
     final donut = widget.kind == RetroDesktopChartType.donut;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The chart stays the column's first child, open or closed, so a
-        // screen reader's "Show data table" keeps its place on it.
-        chart,
-        if (widget.showTableToggle || _open) ...[
-          const SizedBox(height: RetroDesktopSpacing.s8),
-          RetroDesktopDisclosure(
-            title: Text(
-              RawWidgetsLocalizations.of(context).chartShowTableLabel,
-            ),
-            expanded: _open,
-            onExpansionChanged: (open) => setState(() => _open = open),
-            // The values in a well, as RetroDesktopTable sets its rows.
-            child: RetroDesktopWell(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: donut
-                    ? RawChartTable.slices(
-                        slices: [
-                          for (final (i, v)
-                              in (widget.series.isEmpty
-                                      ? const <double?>[]
-                                      : widget.series.first.values)
-                                  .indexed)
-                            RawPieSlice(
-                              label: name(i),
-                              value: v != null && v.isFinite && v > 0 ? v : 0,
-                            ),
-                        ],
-                        formatValue: widget.format,
-                        xHeader: widget.labelHeader ?? '',
-                        semanticLabel: widget.semanticLabel,
-                        cellBuilder: retroDesktopChartTableCell,
-                      )
-                    : RawChartTable(
-                        series: _data,
-                        xAxis: RawChartXAxis.band,
-                        categories: [for (var i = 0; i < _count; i++) name(i)],
-                        formatY: widget.format,
-                        xHeader: widget.labelHeader ?? '',
-                        semanticLabel: widget.semanticLabel,
-                        cellBuilder: retroDesktopChartTableCell,
-                      ),
+    return RawChartBounds(
+      plotHeight: widget.height,
+      minWidth: 120,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The chart stays the column's first child, open or closed, so a
+          // screen reader's "Show data table" keeps its place on it.
+          Flexible(child: chart),
+          if (widget.showTableToggle || _open) ...[
+            const SizedBox(height: RetroDesktopSpacing.s8),
+            RetroDesktopDisclosure(
+              title: Text(
+                RawWidgetsLocalizations.of(context).chartShowTableLabel,
+              ),
+              expanded: _open,
+              onExpansionChanged: (open) => setState(() => _open = open),
+              // The values in a well, as RetroDesktopTable sets its rows.
+              child: RetroDesktopWell(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: donut
+                      ? RawChartTable.slices(
+                          slices: [
+                            for (final (i, v)
+                                in (widget.series.isEmpty
+                                        ? const <double?>[]
+                                        : widget.series.first.values)
+                                    .indexed)
+                              RawPieSlice(
+                                label: name(i),
+                                value: v != null && v.isFinite && v > 0 ? v : 0,
+                              ),
+                          ],
+                          formatValue: widget.format,
+                          xHeader: widget.labelHeader ?? '',
+                          semanticLabel: widget.semanticLabel,
+                          cellBuilder: retroDesktopChartTableCell,
+                        )
+                      : RawChartTable(
+                          series: _data,
+                          xAxis: RawChartXAxis.band,
+                          categories: [
+                            for (var i = 0; i < _count; i++) name(i),
+                          ],
+                          formatY: widget.format,
+                          xHeader: widget.labelHeader ?? '',
+                          semanticLabel: widget.semanticLabel,
+                          cellBuilder: retroDesktopChartTableCell,
+                        ),
+                ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -602,103 +608,109 @@ class _ChartState extends State<RetroDesktopChart> {
       tp.dispose();
     }
     gutter = math.min(gutter, math.max(72.0, most));
-    final body = Column(
+    Widget bodyIn(double gutter) => Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: widget.height,
-          child: donut
-              ? Center(child: AspectRatio(aspectRatio: 1, child: plot))
-              // With nothing to scale, no gutter: the plate takes the column.
-              : empty || widget.loading
-              ? plot
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: gutter,
-                      child: LayoutBuilder(
-                        builder: (context, box) {
-                          // Each value level with its gridline (the
-                          // plot's lines run 1 px inside its box), the
-                          // end ones held inside the gutter; a value whose
-                          // words would meet those of the one below it is
-                          // left unnamed, counted from the foot, so large
-                          // text never stacks two values on each other.
-                          final line =
-                              MediaQuery.textScalerOf(context)
-                                  .scale(note.fontSize ?? 12) *
-                              (note.height ?? 1.3);
-                          final inset = math.min(
-                            pad,
-                            math.max(0.0, box.maxHeight - 2) / 4,
-                          );
-                          final span = math.max(
-                            0.0,
-                            box.maxHeight - 2 - 2 * inset,
-                          );
-                          // How far down the plot a value stands, as
-                          // the painter reckons it (a range too wide
-                          // to subtract is taken by its magnitude).
-                          final range = high - low;
-                          final magnitude = math.max(low.abs(), high.abs());
-                          double down(double v) => range.isFinite
-                              ? (high - v) / range
-                              : (high / magnitude - v / magnitude) /
-                                    (high / magnitude - low / magnitude);
-                          final room = math.max(0.0, box.maxHeight - line);
-                          double top(double v) =>
-                              (1 + inset + span * down(v) - line / 2).clamp(
-                                0.0,
-                                room,
-                              );
-                          // One stride from the foot (every value, every
-                          // second, every third…): the first whose names
-                          // all stand clear of each other, so the named
-                          // values keep an even step.
-                          var named = <double, double>{};
-                          for (var every = 1; every <= ticks.length; every++) {
-                            final pick = <double, double>{};
-                            var clear = true;
-                            var limit = double.infinity;
-                            for (var i = 0; i < ticks.length; i += every) {
-                              final at = top(ticks[i]);
-                              if (at + line > limit) {
-                                clear = false;
-                                break;
+        Flexible(
+          child: SizedBox(
+            height: widget.height,
+            child: donut
+                ? Center(child: AspectRatio(aspectRatio: 1, child: plot))
+                // With nothing to scale, no gutter: the plate takes the column.
+                : empty || widget.loading
+                ? plot
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        width: gutter,
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            // Each value level with its gridline (the
+                            // plot's lines run 1 px inside its box), the
+                            // end ones held inside the gutter; a value whose
+                            // words would meet those of the one below it is
+                            // left unnamed, counted from the foot, so large
+                            // text never stacks two values on each other.
+                            final line =
+                                MediaQuery.textScalerOf(context)
+                                    .scale(note.fontSize ?? 12) *
+                                (note.height ?? 1.3);
+                            final inset = math.min(
+                              pad,
+                              math.max(0.0, box.maxHeight - 2) / 4,
+                            );
+                            final span = math.max(
+                              0.0,
+                              box.maxHeight - 2 - 2 * inset,
+                            );
+                            // How far down the plot a value stands, as
+                            // the painter reckons it (a range too wide
+                            // to subtract is taken by its magnitude).
+                            final range = high - low;
+                            final magnitude = math.max(low.abs(), high.abs());
+                            double down(double v) => range.isFinite
+                                ? (high - v) / range
+                                : (high / magnitude - v / magnitude) /
+                                      (high / magnitude - low / magnitude);
+                            final room = math.max(0.0, box.maxHeight - line);
+                            double top(double v) =>
+                                (1 + inset + span * down(v) - line / 2).clamp(
+                                  0.0,
+                                  room,
+                                );
+                            // One stride from the foot (every value, every
+                            // second, every third…): the first whose names
+                            // all stand clear of each other, so the named
+                            // values keep an even step.
+                            var named = <double, double>{};
+                            for (
+                              var every = 1;
+                              every <= ticks.length;
+                              every++
+                            ) {
+                              final pick = <double, double>{};
+                              var clear = true;
+                              var limit = double.infinity;
+                              for (var i = 0; i < ticks.length; i += every) {
+                                final at = top(ticks[i]);
+                                if (at + line > limit) {
+                                  clear = false;
+                                  break;
+                                }
+                                pick[ticks[i]] = at;
+                                limit = at - 2;
                               }
-                              pick[ticks[i]] = at;
-                              limit = at - 2;
+                              named = pick;
+                              if (clear) break;
                             }
-                            named = pick;
-                            if (clear) break;
-                          }
-                          return Stack(
-                            children: [
-                              for (final MapEntry(key: v, value: top)
-                                  in named.entries)
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  top: top,
-                                  child: Text(
-                                    fmt(v),
-                                    style: note,
-                                    textAlign: TextAlign.end,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                            return Stack(
+                              children: [
+                                for (final MapEntry(key: v, value: top)
+                                    in named.entries)
+                                  Positioned(
+                                    left: 0,
+                                    right: 0,
+                                    top: top,
+                                    child: Text(
+                                      fmt(v),
+                                      style: note,
+                                      textAlign: TextAlign.end,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                ),
-                            ],
-                          );
-                        },
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: RetroDesktopSpacing.s8),
-                    Expanded(child: plot),
-                  ],
-                ),
+                      const SizedBox(width: RetroDesktopSpacing.s8),
+                      Expanded(child: plot),
+                    ],
+                  ),
+          ),
         ),
         if (labels.isNotEmpty && !donut && !empty && !widget.loading)
           Padding(
@@ -783,6 +795,14 @@ class _ChartState extends State<RetroDesktopChart> {
         ],
       ],
     );
+    // The values take no more than half the chart from its plot; a ring has
+    // none beside it.
+    final body = donut
+        ? bodyIn(0)
+        : LayoutBuilder(
+            builder: (context, box) =>
+                bodyIn(math.min(gutter, box.maxWidth / 2)),
+          );
     // Quiet, the chart says its state alone; with data, the plot's own node
     // says it (the scale, the names and the legend are drawn words only).
     if (quiet) {

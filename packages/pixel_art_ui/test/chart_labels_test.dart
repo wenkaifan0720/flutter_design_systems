@@ -95,27 +95,27 @@ final _charts = <String, Widget Function()>{
   'line chart': () => PixelLineChart(
     semanticLabel: 'Times',
     labels: _names,
-    series: [
-      const PixelChartSeries(_long, _first),
-      const PixelChartSeries('Workshopreihe', _second),
+    series: const [
+      PixelChartSeries(_long, _first),
+      PixelChartSeries('Workshopreihe', _second),
     ],
     valueFormat: const _TimeFormat(),
   ),
   'area chart': () => PixelAreaChart(
     semanticLabel: 'Times',
     labels: _names,
-    series: [
-      const PixelChartSeries(_long, _first),
-      const PixelChartSeries('Workshopreihe', _second),
+    series: const [
+      PixelChartSeries(_long, _first),
+      PixelChartSeries('Workshopreihe', _second),
     ],
     valueFormat: const _TimeFormat(),
   ),
   'bar chart': () => PixelBarChart(
     semanticLabel: 'Times',
     labels: _names,
-    series: [
-      const PixelChartSeries(_long, _first),
-      const PixelChartSeries('Workshopreihe', _second),
+    series: const [
+      PixelChartSeries(_long, _first),
+      PixelChartSeries('Workshopreihe', _second),
     ],
     valueFormat: const _TimeFormat(),
   ),
@@ -125,9 +125,23 @@ final _charts = <String, Widget Function()>{
   ),
 };
 
-/// The charts called [names] in a column, 326 wide: a card on a phone.
-Widget _page(
-  Iterable<String> names, {
+/// The charts with no names along an axis.
+final _others = <String, Widget Function()>{
+  'sparkline': () =>
+      const PixelSparkline(values: _first, semanticLabel: 'Trend'),
+  'gauge': () => const PixelGauge(
+    value: 95,
+    max: 140,
+    low: 40,
+    high: 120,
+    label: _long,
+    valueFormat: _TimeFormat(),
+  ),
+};
+
+/// [child] in the app, at [scale] times the text.
+Widget _host(
+  Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
 }) => PixelApp(
@@ -136,22 +150,30 @@ Widget _page(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(scale)),
-      child: Directionality(
-        textDirection: direction,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                for (final name in names)
-                  RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
-              ],
-            ),
-          ),
-        ),
+      child: Directionality(textDirection: direction, child: child),
+    ),
+  ),
+);
+
+/// The charts called [names] in a column, 326 wide: a card on a phone.
+Widget _page(
+  Iterable<String> names, {
+  TextDirection direction = TextDirection.ltr,
+  double scale = 1,
+}) => _host(
+  SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          for (final name in names)
+            RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
+        ],
       ),
     ),
   ),
+  direction: direction,
+  scale: scale,
 );
 
 Future<void> _settle(WidgetTester tester) async {
@@ -322,4 +344,169 @@ void main() {
       }
     });
   }
+
+  testWidgets("a scatter's x values and every summary are the app's to word", (
+    tester,
+  ) async {
+    await tester.runAsync(pixelLoadFonts);
+    await tester.pumpWidget(
+      _host(
+        const SingleChildScrollView(
+          child: Column(
+            children: [
+              PixelScatterChart(
+                semanticLabel: 'Times',
+                semanticSummary: 'Longer work, longer rest',
+                formatX: _time,
+                series: [
+                  PixelScatterSeries('One', [(60, 1), (120, 2), (180, 4)]),
+                ],
+              ),
+              PixelHeatmap(
+                semanticLabel: 'Hours',
+                semanticSummary: 'Busiest on Monday',
+                rowLabels: ['Mon'],
+                columnLabels: ['9', '10'],
+                values: [
+                  [1, 2],
+                ],
+              ),
+              PixelLineChart(
+                semanticLabel: 'Trend',
+                semanticSummary: 'Up all week',
+                labels: ['Mon', 'Tue'],
+                series: [
+                  PixelChartSeries('One', [1, 2]),
+                ],
+              ),
+              PixelDonutChart(
+                semanticLabel: 'Parts',
+                semanticSummary: 'Mostly one',
+                slices: [PixelChartSlice('One', 9), PixelChartSlice('Two', 1)],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await _settle(tester);
+    for (final summary in [
+      'Longer work, longer rest',
+      'Busiest on Monday',
+      'Up all week',
+      'Mostly one',
+    ]) {
+      expect(
+        find.semantics.byPredicate(
+          (node) => '${node.label} ${node.value}'.contains(summary),
+        ),
+        findsAtLeast(1),
+        reason: summary,
+      );
+    }
+    expect(find.textContaining(RegExp(r'\d h')), findsAtLeast(2));
+  });
+
+  // Its shadows and glows aside: they fall on what stands round it.
+  group('paints inside its box:', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets(name, (tester) async {
+        await tester.runAsync(pixelLoadFonts);
+        const round = 40.0;
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            _host(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
+                  child: RepaintBoundary(
+                    key: const ValueKey('round'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(round),
+                      child: SizedBox(width: 310, child: chart()),
+                    ),
+                  ),
+                ),
+              ),
+              direction: direction,
+            ),
+          );
+          await _settle(tester);
+          final outside = await tester.runAsync(() async {
+            final boundary = tester.renderObject<RenderRepaintBoundary>(
+              find.byKey(const ValueKey('round')),
+            );
+            final box = (Offset.zero & boundary.size).deflate(round);
+            final image = await boundary.toImage();
+            final bytes = await image.toByteData();
+            var most = 0.0;
+            for (var y = 0; y < image.height; y++) {
+              for (var x = 0; x < image.width; x++) {
+                if (bytes!.getUint8((y * image.width + x) * 4 + 3) < 128) {
+                  continue;
+                }
+                for (final out in [
+                  box.left - x,
+                  box.top - y,
+                  x + 1 - box.right,
+                  y + 1 - box.bottom,
+                ]) {
+                  if (out > most) most = out;
+                }
+              }
+            }
+            image.dispose();
+            return most;
+          });
+          // A pixel for the edge's antialiasing.
+          expect(outside, lessThan(1.6), reason: direction.name);
+        }
+      });
+    }
+  });
+
+  group('in a box of any size, down to nothing,', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets('the $name draws what fits', (tester) async {
+        for (final scale in const [1.0, 3.0]) {
+          for (final side in const [0.0, 1.0, 8.0, 24.0, 48.0, 64.0, 80.0]) {
+            for (final (width, height) in [
+              (side, null),
+              (326.0, side),
+              (side, side),
+            ]) {
+              final box = SizedBox(
+                width: width,
+                height: height,
+                child: chart(),
+              );
+              await tester.pumpWidget(
+                _host(
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: height == null
+                        ? SingleChildScrollView(child: box)
+                        : box,
+                  ),
+                  scale: scale,
+                ),
+              );
+              await tester.pump(const Duration(seconds: 1));
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$width by $height at $scale times the text',
+              );
+            }
+          }
+        }
+      });
+    }
+  });
 }

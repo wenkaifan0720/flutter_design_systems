@@ -128,12 +128,32 @@ class MinimalBarChart extends StatelessWidget {
             );
     }
 
+    // The names' line under the bars.
+    final scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: maxLabelScale);
+    var line = 0.0;
+    if (names != null) {
+      for (final on in const [false, true]) {
+        final tp = TextPainter(
+          text: TextSpan(text: 'Mg', style: nameStyle(on)),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        line = math.max(line, tp.height);
+        tp.dispose();
+      }
+    }
+    final under = names == null ? 0.0 : MinimalSpacing.s4 + line;
+    final whole = (height + under).ceilToDouble();
+
     // Bar [i]'s column and its name; [on] the bar in the full text colour,
     // [ringed] the one the keys are on, ringed 2 px out in the focus ring.
     Widget cell(
       int i,
       ({double? start, double column, double width}) name, {
       required bool on,
+      required double tall,
       bool ringed = false,
     }) {
       final v = values[i];
@@ -141,13 +161,13 @@ class MinimalBarChart extends StatelessWidget {
       final ink = bs.backgroundColor ?? (on ? t.foreground : t.textTertiary);
       final fraction = (v / scale).clamp(0.0, 1.0);
       final column = SizedBox(
-        height: height,
+        height: tall,
         child: LayoutBuilder(
           builder: (context, box) {
             final face = Container(
               width: math.min(maxBarWidth, box.maxWidth * 0.6),
               // A zero draws nothing over the baseline: no bar, no stub.
-              height: v > 0 ? math.max(fraction * height, 2) : 0,
+              height: v > 0 ? math.max(fraction * tall, 2) : 0,
               decoration: bs.shaped
                   ? minimalFrame(bs.outline(t, RawCorner.none), fill: ink)
                   : BoxDecoration(
@@ -231,6 +251,8 @@ class MinimalBarChart extends StatelessWidget {
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           final column = box.maxWidth / math.max(1, values.length);
+          // In a box too short for both, the bars give way to their names.
+          final tall = math.max(0.0, math.min(height, box.maxHeight - under));
           final places = _namePlaces(
             context,
             [
@@ -248,7 +270,13 @@ class MinimalBarChart extends StatelessWidget {
                 Expanded(
                   child: (wrap ?? (_, c) => c)(
                     i,
-                    cell(i, places[i], on: i == lit, ringed: i == ringed),
+                    cell(
+                      i,
+                      places[i],
+                      on: i == lit,
+                      tall: tall,
+                      ringed: i == ringed,
+                    ),
                   ),
                 ),
             ],
@@ -275,12 +303,17 @@ class MinimalBarChart extends StatelessWidget {
       cellBuilder: minimalChartTableCell,
     );
     if (values.isEmpty) {
-      return Semantics(container: true, label: semanticLabel, child: row(rest));
+      return Semantics(
+        container: true,
+        label: semanticLabel,
+        child: RawChartBounds(plotHeight: whole, child: row(rest)),
+      );
     }
     if (tap != null) {
       // Each bar a control that reports its index: the page reads the one
       // it keeps out as [highlight].
       return MinimalChartWithTable(
+        height: whole,
         toggle: showTableToggle,
         table: table,
         chart: (showTable) => Semantics(
@@ -307,27 +340,12 @@ class MinimalBarChart extends StatelessWidget {
     // tap, the arrow keys once it has focus) and says it; the picked bar
     // takes the full text colour, its value in a card over it. The plot is
     // as tall as the bars and their names.
-    final scaler = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: maxLabelScale);
-    var line = 0.0;
-    if (names != null) {
-      for (final on in const [false, true]) {
-        final tp = TextPainter(
-          text: TextSpan(text: 'Mg', style: nameStyle(on)),
-          textDirection: Directionality.of(context),
-          textScaler: scaler,
-          maxLines: 1,
-        )..layout();
-        line = math.max(line, tp.height);
-        tp.dispose();
-      }
-    }
-    final whole = height + (names == null ? 0 : MinimalSpacing.s4 + line);
     return MinimalChartWithTable(
+      height: whole,
       toggle: showTableToggle,
       table: table,
       chart: (showTable) => SizedBox(
-        height: whole.ceilToDouble(),
+        height: whole,
         child: _FocusShown(
           builder: (shown) => RawChart(
             onShowTable: showTable,

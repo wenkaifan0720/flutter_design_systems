@@ -510,6 +510,7 @@ class CivicChartFrame extends StatefulWidget {
     this.summary,
     this.legend,
     this.tableLabel,
+    this.height = 0,
   });
 
   /// The chart's name.
@@ -530,6 +531,10 @@ class CivicChartFrame extends StatefulWidget {
   /// The fold's words; null: "Show data table" in the reader's language.
   final String? tableLabel;
 
+  /// The plot's height, which gives way in a short box; 0, the default, for
+  /// a chart that keeps its size (a pie).
+  final double height;
+
   @override
   State<CivicChartFrame> createState() => _CivicChartFrameState();
 }
@@ -549,39 +554,44 @@ class _CivicChartFrameState extends State<CivicChartFrame> {
     final text = context.civicText;
     final summary = widget.summary;
     final legend = widget.legend;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // The chart says its name itself; this is its caption to the eye.
-        ExcludeSemantics(
-          child: civicText(
-            widget.title,
-            text.headingS.copyWith(color: t.textPrimary),
+    return RawChartBounds(
+      plotHeight: widget
+          .height, // A sample beside its name has its room at any text size.
+      minWidth: 120,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // The chart says its name itself; this is its caption to the eye.
+          ExcludeSemantics(
+            child: civicText(
+              widget.title,
+              text.headingS.copyWith(color: t.textPrimary),
+            ),
           ),
-        ),
-        if (summary != null) ...[
-          const SizedBox(height: CivicSpacing.s4),
-          civicText(summary, text.body.copyWith(color: t.textSecondary)),
-        ],
-        if (legend != null) ...[
+          if (summary != null) ...[
+            const SizedBox(height: CivicSpacing.s4),
+            civicText(summary, text.body.copyWith(color: t.textSecondary)),
+          ],
+          if (legend != null) ...[
+            const SizedBox(height: CivicSpacing.s16),
+            legend,
+          ],
           const SizedBox(height: CivicSpacing.s16),
-          legend,
-        ],
-        const SizedBox(height: CivicSpacing.s16),
-        widget.chart(_showTable),
-        const SizedBox(height: CivicSpacing.s16),
-        CivicDetails(
-          key: ValueKey(_opened),
-          title: Text(
-            widget.tableLabel ??
-                RawWidgetsLocalizations.of(context).chartShowTableLabel,
+          Flexible(child: widget.chart(_showTable)),
+          const SizedBox(height: CivicSpacing.s16),
+          CivicDetails(
+            key: ValueKey(_opened),
+            title: Text(
+              widget.tableLabel ??
+                  RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            initiallyExpanded: _open,
+            onExpansionChanged: (open) => _open = open,
+            child: widget.table,
           ),
-          initiallyExpanded: _open,
-          onExpansionChanged: (open) => _open = open,
-          child: widget.table,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -585,8 +585,12 @@ class LedgerWatermark extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         wide
-            ? Positioned(top: _deskTop, left: _deskLeft, child: art)
-            : Positioned(top: _phoneTop, right: _phoneRight, child: art),
+            ? PositionedDirectional(
+                top: _deskTop,
+                start: _deskStart,
+                child: art,
+              )
+            : PositionedDirectional(top: _phoneTop, end: _phoneEnd, child: art),
       ],
     );
   }
@@ -596,7 +600,7 @@ class LedgerWatermark extends StatelessWidget {
   static const double _phoneOpacity = .36;
   static const double _deskOpacity = .42;
   static const double _phoneTop = -10;
-  static const double _phoneRight = -150;
+  static const double _phoneEnd = -150;
   static const double _deskTop = 156;
-  static const double _deskLeft = 476;
+  static const double _deskStart = 476;
 }

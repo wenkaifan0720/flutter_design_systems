@@ -403,7 +403,7 @@ void main() {
       expect(tester.takeException(), isNull);
       final node = tester.getSemantics(find.byType(RawChart));
       expect(node.label, contains('W 150'));
-      expect(node.label, contains('Goal: 8000'));
+      expect(node.label, contains('Goal: 8,000'));
       semantics.dispose();
     });
   });

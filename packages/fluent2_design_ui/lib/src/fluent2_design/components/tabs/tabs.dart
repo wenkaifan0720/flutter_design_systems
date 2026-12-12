@@ -415,22 +415,27 @@ class _Fluent2TabListState extends State<Fluent2TabList>
         final capped = fit > 1 && fit < reader;
         return MediaQuery.withClampedTextScaling(
           maxScaleFactor: fit,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.hardEdge,
-            // Capped to fit, the row stands in its room: a face's own
-            // rounding past the measure is drawn smaller whole, never cut at
-            // the edge.
-            child: capped
-                ? SizedBox(
-                    width: box.maxWidth,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: bar,
-                    ),
-                  )
-                : bar,
+          // No scrollbar over the labels, as Material's TabBar.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.hardEdge,
+              // Capped to fit, the row stands in its room: a face's own
+              // rounding past the measure is drawn smaller whole, never cut at
+              // the edge.
+              child: capped
+                  ? SizedBox(
+                      width: box.maxWidth,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: bar,
+                      ),
+                    )
+                  : bar,
+            ),
           ),
         );
       },

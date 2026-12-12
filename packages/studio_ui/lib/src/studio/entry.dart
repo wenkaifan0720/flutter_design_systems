@@ -9,6 +9,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1332,7 +1333,11 @@ class _OpenedListState extends State<_OpenedList> {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-    onHover: (_) => _move(),
+    // Not a finger's hover: the web sends one as a finger lifts, and no
+    // exit follows it.
+    onHover: (e) {
+      if (e.kind != PointerDeviceKind.touch) _move();
+    },
     child: _Moved(moved: _moved, child: widget.child),
   );
 }

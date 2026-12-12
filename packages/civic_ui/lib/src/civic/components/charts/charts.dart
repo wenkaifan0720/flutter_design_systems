@@ -512,6 +512,7 @@ class _Cartesian extends StatelessWidget {
     return civicWidthOf(
       so,
       CivicChartFrame(
+        height: tall,
         title: title,
         summary: summary,
         legend: series.length > 1
@@ -1121,9 +1122,10 @@ class CivicSparkline extends StatelessWidget {
       container: true,
       label: said,
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      // The value drops under a line it doesn't fit beside.
+      child: Wrap(
         spacing: CivicSpacing.s8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           CustomPaint(
             size: Size(width, tall),
@@ -1135,16 +1137,14 @@ class CivicSparkline extends StatelessWidget {
             ),
           ),
           if (words.isNotEmpty)
-            Flexible(
-              child: Text(
-                words,
-                style: context.civicText.label
-                    .copyWith(
-                      color: t.textPrimary,
-                      fontFeatures: const [ui.FontFeature.tabularFigures()],
-                    )
-                    .merge(so.textStyle),
-              ),
+            Text(
+              words,
+              style: context.civicText.label
+                  .copyWith(
+                    color: t.textPrimary,
+                    fontFeatures: const [ui.FontFeature.tabularFigures()],
+                  )
+                  .merge(so.textStyle),
             ),
         ],
       ),

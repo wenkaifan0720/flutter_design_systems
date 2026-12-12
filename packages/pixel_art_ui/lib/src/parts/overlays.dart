@@ -1488,30 +1488,41 @@ class _TourCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            pixelLabel(
-              Text(details.stepLabel),
-              style: theme.textTheme.caption,
-              color: c.textMuted,
-            ),
-            const PixelGapY(2),
-            Semantics(
-              header: true,
-              child: pixelLabel(
-                step.title,
-                style: look.text(theme.textTheme.title),
-                color: look.words(c.text),
-                maxLines: null,
+            // In a short window the words scroll, the keys stay in view.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    pixelLabel(
+                      Text(details.stepLabel),
+                      style: theme.textTheme.caption,
+                      color: c.textMuted,
+                    ),
+                    const PixelGapY(2),
+                    Semantics(
+                      header: true,
+                      child: pixelLabel(
+                        step.title,
+                        style: look.text(theme.textTheme.title),
+                        color: look.words(c.text),
+                        maxLines: null,
+                      ),
+                    ),
+                    if (body != null) ...[
+                      const PixelGapY(3),
+                      pixelLabel(
+                        body,
+                        style: theme.textTheme.body,
+                        color: c.textMuted,
+                        maxLines: null,
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
-            if (body != null) ...[
-              const PixelGapY(3),
-              pixelLabel(
-                body,
-                style: theme.textTheme.body,
-                color: c.textMuted,
-                maxLines: null,
-              ),
-            ],
             const PixelGapY(6),
             Wrap(
               alignment: WrapAlignment.end,

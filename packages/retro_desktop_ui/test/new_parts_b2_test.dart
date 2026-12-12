@@ -205,8 +205,8 @@ void main() {
       final box = tester.getRect(find.byType(RawHeatmap));
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
-      // The last column's bottom cell, Fri 2 PM.
-      await mouse.moveTo(box.topRight + Offset(-4, box.height * 0.6));
+      // The last column's bottom cell, Fri 2 PM, inside the well's margin.
+      await mouse.moveTo(box.topRight + Offset(-10, box.height * 0.6));
       await tester.pumpAndSettle();
       expect(find.textContaining(', 2 PM'), findsOneWidget);
       await mouse.removePointer();

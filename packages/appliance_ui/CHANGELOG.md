@@ -74,6 +74,20 @@
   the key; it ran past the card.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `ApplianceRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
+  two numbers meet, and draws each one whole.
+- The label in an `ApplianceGauge` and an `ApplianceDialPicker` keeps its own size however long it is: it wraps onto a
+  second line or ends in an ellipsis.
+- An `ApplianceChip` label wider than its line ends in an ellipsis; it ran past the edge.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
+- An `ApplianceAvatar` as an `ApplianceListTile`'s `leading` stands at its own size, up to 40; it was squeezed into the
+  24 px slot of a glyph and its initials ran past the disc. A glyph keeps its slot. An avatar given a smaller place
+  draws its initials smaller with it.
 
 ## 5.1.0
 

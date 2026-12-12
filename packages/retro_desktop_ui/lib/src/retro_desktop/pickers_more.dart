@@ -780,8 +780,13 @@ Widget _monthHead(
 const double _dayGap = 4;
 
 // The widest of a month's day numbers in [style] at the plain text size, by
-// locale and style: measured once, not in each of the month's 42 cells.
-final Map<(String, TextStyle), double> _dayWidths = {};
+// locale and style: measured once, not in each of the month's 42 cells, and
+// again in a font that arrives.
+final Map<(String, TextStyle), double> _dayWidths = () {
+  final widths = <(String, TextStyle), double>{};
+  PaintingBinding.instance.systemFonts.addListener(widths.clear);
+  return widths;
+}();
 
 double _widestDay(BuildContext context, TextStyle style) {
   final words = RawWidgetsLocalizations.of(context);

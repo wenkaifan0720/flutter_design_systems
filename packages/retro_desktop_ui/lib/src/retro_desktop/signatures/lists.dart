@@ -1090,19 +1090,12 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
   /// end. Pass the figure formatted, with its currency.
   final (String, String)? due;
 
-  // Measured again when a font arrives: on the web a script's fallback font loads after the first frame, and a head
-  // measured without it ("עותקים", Copies) was cut to an ellipsis once it drew.
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
     context,
     component: RetroDesktopTheme.of(context).tableTheme,
     style: style,
-    child: _bare(context),
-  );
-
-  Widget _bare(BuildContext context) => ListenableBuilder(
-    listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _build(context),
+    child: Builder(builder: _build),
   );
 
   Widget _build(BuildContext context) {
@@ -1986,136 +1979,142 @@ class RetroDesktopTreeBars extends StatelessWidget {
       return w;
     }
 
-    return LayoutBuilder(
-      builder: (context, box) {
-        var valueW = 58.0;
-        for (final r in rows) {
-          valueW = math.max(valueW, widthOf(r.value, value).ceilToDouble());
-        }
-        if (total != null) {
-          valueW = math.max(valueW, widthOf(total!, bold).ceilToDouble());
-        }
-        valueW = math.min(valueW, box.maxWidth * .34);
-        final nameW = math.min(104.0, box.maxWidth * .4);
-        Widget row(
-          String name,
-          String figure,
-          double? share,
-          int level,
-          bool? open, {
-          bool sum = false,
-        }) {
-          return Row(
-            children: [
-              SizedBox(
-                width: nameW,
-                child: Row(
-                  children: [
-                    SizedBox(width: level > 0 ? 14 : 0),
-                    if (level == 0) ...[
-                      if (open != null)
-                        RetroDesktopTriangleMark(
-                          open
-                              ? AxisDirection.down
-                              : (rtl
-                                    ? AxisDirection.left
-                                    : AxisDirection.right),
-                          size: 9,
-                        )
-                      else
+    return RawChartBounds(
+      minWidth: 120,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          var valueW = 58.0;
+          for (final r in rows) {
+            valueW = math.max(valueW, widthOf(r.value, value).ceilToDouble());
+          }
+          if (total != null) {
+            valueW = math.max(valueW, widthOf(total!, bold).ceilToDouble());
+          }
+          valueW = math.min(valueW, box.maxWidth * .34);
+          final nameW = math.min(104.0, box.maxWidth * .4);
+          Widget row(
+            String name,
+            String figure,
+            double? share,
+            int level,
+            bool? open, {
+            bool sum = false,
+          }) {
+            return Row(
+              children: [
+                SizedBox(
+                  width: nameW,
+                  child: Row(
+                    children: [
+                      SizedBox(width: level > 0 ? 14 : 0),
+                      if (level == 0) ...[
+                        if (open != null)
+                          RetroDesktopTriangleMark(
+                            open
+                                ? AxisDirection.down
+                                : (rtl
+                                      ? AxisDirection.left
+                                      : AxisDirection.right),
+                            size: 9,
+                          )
+                        else
+                          const SizedBox(
+                            width:
+                                RetroDesktopSpacing.s8 + RetroDesktopSpacing.px,
+                          ),
                         const SizedBox(
                           width:
-                              RetroDesktopSpacing.s8 + RetroDesktopSpacing.px,
+                              RetroDesktopSpacing.s4 + RetroDesktopSpacing.px,
                         ),
-                      const SizedBox(
-                        width: RetroDesktopSpacing.s4 + RetroDesktopSpacing.px,
+                      ],
+                      Expanded(
+                        child: Text(
+                          name,
+                          style: level > 0
+                              ? t.textTheme.text(12, 16, color: c.textSecondary)
+                              : t.textTheme.text(
+                                  12,
+                                  16,
+                                  weight: sum
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
+                                ),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: level > 0
-                            ? t.textTheme.text(12, 16, color: c.textSecondary)
-                            : t.textTheme.text(
-                                12,
-                                16,
-                                weight: sum ? FontWeight.w700 : FontWeight.w600,
-                              ),
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: RetroDesktopSpacing.s8),
-              Expanded(
-                child: share == null
-                    ? const SizedBox.shrink()
-                    : SizedBox(
-                        height: 9,
-                        child: RetroDesktopPixelPaint(
-                          painter: _HatchTrack(
-                            c,
-                            share,
-                            t.shapes.full,
-                            rtl: rtl,
+                const SizedBox(width: RetroDesktopSpacing.s8),
+                Expanded(
+                  child: share == null
+                      ? const SizedBox.shrink()
+                      : SizedBox(
+                          height: 9,
+                          child: RetroDesktopPixelPaint(
+                            painter: _HatchTrack(
+                              c,
+                              share,
+                              t.shapes.full,
+                              rtl: rtl,
+                            ),
                           ),
                         ),
-                      ),
-              ),
-              const SizedBox(width: RetroDesktopSpacing.s8),
-              SizedBox(
-                width: valueW,
-                child: Text(
-                  figure,
-                  textAlign: TextAlign.end,
-                  style: sum ? bold : value,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
+                const SizedBox(width: RetroDesktopSpacing.s8),
+                SizedBox(
+                  width: valueW,
+                  child: Text(
+                    figure,
+                    textAlign: TextAlign.end,
+                    style: sum ? bold : value,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            );
+          }
+
+          return RetroDesktopColumn(
+            gap: 4,
+            children: [
+              if (rows.isNotEmpty)
+                _picking(
+                  context,
+                  RetroDesktopColumn(
+                    gap: 4,
+                    children: [
+                      for (final r in rows)
+                        row(r.name, r.value, r.share, r.level, r.isExpanded),
+                    ],
+                  ),
+                ),
+              if (total != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: RetroDesktopSpacing.s2),
+                  child: RetroDesktopColumn(
+                    gap: 3,
+                    children: [
+                      const RetroDesktopDivider.etched(),
+                      row(
+                        retroDesktopPlainText(totalName) ?? '',
+                        total!,
+                        null,
+                        0,
+                        null,
+                        sum: true,
+                      ),
+                    ],
+                  ),
+                ),
             ],
           );
-        }
-
-        return RetroDesktopColumn(
-          gap: 4,
-          children: [
-            if (rows.isNotEmpty)
-              _picking(
-                context,
-                RetroDesktopColumn(
-                  gap: 4,
-                  children: [
-                    for (final r in rows)
-                      row(r.name, r.value, r.share, r.level, r.isExpanded),
-                  ],
-                ),
-              ),
-            if (total != null)
-              Padding(
-                padding: const EdgeInsets.only(top: RetroDesktopSpacing.s2),
-                child: RetroDesktopColumn(
-                  gap: 3,
-                  children: [
-                    const RetroDesktopDivider.etched(),
-                    row(
-                      retroDesktopPlainText(totalName) ?? '',
-                      total!,
-                      null,
-                      0,
-                      null,
-                      sum: true,
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
+        },
+      ),
     );
   }
 

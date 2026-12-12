@@ -664,45 +664,48 @@ class _SeriesChartState extends State<_SeriesChart> {
     final room = so.paddingIn(context);
     // The chart stays the column's first rows whether its table shows or
     // not, so opening the table keeps the reading it was on.
-    final whole2 = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ?legend,
-        node,
-        if (n > 0 && !widget.loading && (widget.showTableToggle || _open))
-          minimalChartTable(
-            context,
-            open: _open,
-            onChanged: (open) => setState(() => _open = open),
-            table: RawChartTable(
-              series: [
-                for (final s in widget.series)
-                  RawChartSeries(
-                    label: s.name,
-                    points: [
-                      for (var i = 0; i < s.values.length; i++)
-                        RawChartPoint(i.toDouble(), s.values[i]),
-                    ],
-                  ),
-              ],
-              xAxis: RawChartXAxis.band,
-              categories: [
-                for (var i = 0; i < n; i++)
-                  widget.labels != null && i < widget.labels!.length
-                      ? widget.labels![i]
-                      : '${i + 1}',
-              ],
-              formatY: widget.format,
-              valueFormat: minimalChartValues,
-              xHeader: widget.labelHeader ?? '',
-              semanticLabel:
-                  widget.semanticLabel ??
-                  [for (final s in widget.series) s.name].join(', '),
-              cellBuilder: minimalChartTableCell,
+    final whole2 = RawChartBounds(
+      plotHeight: whole,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?legend,
+          Flexible(child: node),
+          if (n > 0 && !widget.loading && (widget.showTableToggle || _open))
+            minimalChartTable(
+              context,
+              open: _open,
+              onChanged: (open) => setState(() => _open = open),
+              table: RawChartTable(
+                series: [
+                  for (final s in widget.series)
+                    RawChartSeries(
+                      label: s.name,
+                      points: [
+                        for (var i = 0; i < s.values.length; i++)
+                          RawChartPoint(i.toDouble(), s.values[i]),
+                      ],
+                    ),
+                ],
+                xAxis: RawChartXAxis.band,
+                categories: [
+                  for (var i = 0; i < n; i++)
+                    widget.labels != null && i < widget.labels!.length
+                        ? widget.labels![i]
+                        : '${i + 1}',
+                ],
+                formatY: widget.format,
+                valueFormat: minimalChartValues,
+                xHeader: widget.labelHeader ?? '',
+                semanticLabel:
+                    widget.semanticLabel ??
+                    [for (final s in widget.series) s.name].join(', '),
+                cellBuilder: minimalChartTableCell,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
     return room == null ? whole2 : Padding(padding: room, child: whole2);
   }
@@ -1316,26 +1319,29 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                   ),
                   child: Center(
                     child: ExcludeSemantics(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            picked == null
-                                ? widget.centerValue ?? format(total)
-                                : share(picked.value),
-                            style: so.text(
-                              t.figure,
-                              so.foregroundColor ?? t.foreground,
-                            ),
-                          ),
-                          if (picked != null || widget.centerLabel != null)
+                      child: _InHole(
+                        radius: pie.holeRadius,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              picked?.label ?? widget.centerLabel!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.caption.c(t.mutedForeground),
+                              picked == null
+                                  ? widget.centerValue ?? format(total)
+                                  : share(picked.value),
+                              style: so.text(
+                                t.figure,
+                                so.foregroundColor ?? t.foreground,
+                              ),
                             ),
-                        ],
+                            if (picked != null || widget.centerLabel != null)
+                              Text(
+                                picked?.label ?? widget.centerLabel!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.caption.c(t.mutedForeground),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1347,7 +1353,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
       );
     }
     final legend = widget.legend && total > 0 && !widget.loading
-        ? ExcludeSemantics(
+        ? (double room) => ExcludeSemantics(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1372,8 +1378,6 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                           child: minimalCapLabel(
                             Text(
                               widget.slices[i].label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style:
                                   (i == at ? t.bodySmall.medium : t.bodySmall)
                                       .c(t.foreground),
@@ -1381,20 +1385,31 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
                           ),
                         ),
                         const SizedBox.square(dimension: MinimalSpacing.s16),
-                        minimalCapLabel(
-                          Text(
-                            format(widget.slices[i].value),
-                            style: t.countFigure.c(t.foreground),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 44,
-                          child: minimalCapLabel(
-                            Text(
-                              share(widget.slices[i].value),
-                              textAlign: TextAlign.end,
-                              style: t.countFigure.c(t.mutedForeground),
-                            ),
+                        // The figures take what they need, up to half the row: past that, at large text, the share stands under its
+                        // value and the name keeps the other half.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: room / 2),
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            children: [
+                              minimalCapLabel(
+                                Text(
+                                  format(widget.slices[i].value),
+                                  style: t.countFigure.c(t.foreground),
+                                ),
+                              ),
+                              SizedBox(
+                                width: MediaQuery.textScalerOf(context)
+                                    .scale(44),
+                                child: minimalCapLabel(
+                                  Text(
+                                    share(widget.slices[i].value),
+                                    textAlign: TextAlign.end,
+                                    style: t.countFigure.c(t.mutedForeground),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -1426,7 +1441,14 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
         // stands just past the labels instead of out at the far edge.
         final held = ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _legendWidth),
-          child: IntrinsicWidth(child: legend),
+          child: IntrinsicWidth(
+            child: legend(
+              math.min(
+                _legendWidth,
+                wide ? box.maxWidth - size - MinimalSpacing.s24 : box.maxWidth,
+              ),
+            ),
+          ),
         );
         return wide
             ? Row(
@@ -1449,33 +1471,61 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
     );
     // The chart stays the column's first row whether its table shows or
     // not, so opening the table keeps the reading it was on.
-    final body = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        if (total > 0 && !widget.loading && (widget.showTableToggle || _open))
-          minimalChartTable(
-            context,
-            open: _open,
-            onChanged: (open) => setState(() => _open = open),
-            table: RawChartTable.slices(
-              slices: [
-                for (final s in widget.slices)
-                  RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
-              ],
-              formatValue: format,
-              xHeader: widget.labelHeader ?? '',
-              semanticLabel:
-                  widget.semanticLabel ??
-                  widget.centerLabel ??
-                  [for (final s in widget.slices) s.label].join(', '),
-              cellBuilder: minimalChartTableCell,
+    final body = RawChartBounds(
+      minWidth: 120,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          chart,
+          if (total > 0 && !widget.loading && (widget.showTableToggle || _open))
+            minimalChartTable(
+              context,
+              open: _open,
+              onChanged: (open) => setState(() => _open = open),
+              table: RawChartTable.slices(
+                slices: [
+                  for (final s in widget.slices)
+                    RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
+                ],
+                formatValue: format,
+                xHeader: widget.labelHeader ?? '',
+                semanticLabel:
+                    widget.semanticLabel ??
+                    widget.centerLabel ??
+                    [for (final s in widget.slices) s.label].join(', '),
+                cellBuilder: minimalChartTableCell,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
     return room == null ? body : Padding(padding: room, child: body);
+  }
+}
+
+/// The words in a ring's hole: drawn smaller, whole, where the text size or
+/// a small chart would carry them onto the ring.
+class _InHole extends StatelessWidget {
+  const _InHole({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The square inside the hole.
+    final side = radius * math.sqrt2;
+    return SizedBox.square(
+      dimension: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: side * 1.5),
+          child: child,
+        ),
+      ),
+    );
   }
 }
 

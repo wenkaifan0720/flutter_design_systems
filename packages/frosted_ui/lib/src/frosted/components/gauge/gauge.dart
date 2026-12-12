@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
+import '../../internal/arc_words.dart';
 import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -120,9 +121,8 @@ class FrostedGauge extends StatelessWidget {
         // The tube and its ring inside the box.
         final radius = size / 2 - thick / 2 - FrostedChromeMetrics.outline;
         final drop = radius * math.sin(math.pi / 4);
-        final endWidth = thick * 3;
-        // The ends shrink by one measure (the wider's), so neither reads
-        // larger than the other.
+        // The ends take their own width, up to half the gauge's each; past it
+        // both shrink by one measure (the wider's), so neither reads larger.
         var endText = 0.0;
         for (final end in [min, max]) {
           final painter = TextPainter(
@@ -134,93 +134,88 @@ class FrostedGauge extends StatelessWidget {
           endText = math.max(endText, painter.width.ceilToDouble());
           painter.dispose();
         }
+        final endWidth = math.min(
+          math.max(thick * 3, endText),
+          (size - _endGap) / 2,
+        );
         final endInset = math.max(0.0, size / 2 - drop - endWidth / 2);
-        return SizedBox(
-          width: size,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: size,
-                height: size / 2 + drop + thick / 2 + 2,
-                child: CustomPaint(
-                  painter: _GaugePainter(
-                    details: d,
-                    colors: c,
-                    fill: fill,
-                    thick: thick,
-                    radius: radius,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      thick * 2,
-                      size / 2 - radius * 0.45,
-                      thick * 2,
-                      0,
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: size,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: size,
+                  height: size / 2 + drop + thick / 2 + 2,
+                  child: CustomPaint(
+                    painter: _GaugePainter(
+                      details: d,
+                      colors: c,
+                      fill: fill,
+                      thick: thick,
+                      radius: radius,
                     ),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        height: radius * 0.9,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                d.valueLabel,
-                                maxLines: 1,
-                                style: type.stat.copyWith(
-                                  color: t.colorScheme.textPrimary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              if (label case final words?)
-                                Text(
-                                  words,
-                                  maxLines: 1,
-                                  style: type.labelMedium.copyWith(
-                                    color: t.colorScheme.textSecondary,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        thick * 2,
+                        size / 2 - radius * 0.45,
+                        thick * 2,
+                        0,
                       ),
-                    ),
-                  ),
-                ),
-              ),
-              // The scale's ends under the arc's: the least where the arc
-              // starts (the reading start), the greatest where it ends.
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: endInset),
-                child: Row(
-                  children: [
-                    for (final (i, end) in [min, max].indexed) ...[
-                      if (i == 1) const Spacer(),
-                      SizedBox(
-                        width: endWidth,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SizedBox(
-                            width: endText,
-                            child: Text(
-                              written(end),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              style: quiet,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          height: radius * 0.9,
+                          child: FrostedArcWords(
+                            reading: d.valueLabel,
+                            readingStyle: type.stat.copyWith(
+                              color: t.colorScheme.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                            label: label,
+                            labelStyle: type.labelMedium.copyWith(
+                              color: t.colorScheme.textSecondary,
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                // The scale's ends under the arc's: the least where the arc
+                // starts (the reading start), the greatest where it ends.
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: endInset),
+                  child: Row(
+                    children: [
+                      for (final (i, end) in [min, max].indexed) ...[
+                        if (i == 1) const Spacer(),
+                        SizedBox(
+                          width: endWidth,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SizedBox(
+                              width: endText,
+                              child: Text(
+                                written(end),
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                style: quiet,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -325,3 +320,6 @@ class _GaugePainter extends CustomPainter {
       old.thick != thick ||
       old.radius != radius;
 }
+
+// The least room between the scale's two ends.
+const double _endGap = 4;

@@ -4,6 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/physics.dart' show SpringSimulation;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -1655,8 +1656,11 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
           opacity: alpha.clamp(0.0, 1.0),
           child: MouseRegion(
             // The pointer moving, not an item appearing under it, lights
-            // an item.
-            onHover: (_) => _pointerOver(i),
+            // an item; not a finger's hover: the web sends one as a finger
+            // lifts, and no exit follows it.
+            onHover: (event) {
+              if (event.kind != PointerDeviceKind.touch) _pointerOver(i);
+            },
             onExit: (_) {
               if (_pointerOn == i) setState(() => _pointerOn = null);
             },

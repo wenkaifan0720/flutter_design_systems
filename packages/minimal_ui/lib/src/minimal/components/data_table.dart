@@ -268,6 +268,13 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The theme says so when a font has arrived, which no part of the key shows.
+    _measuredFor = null;
+  }
+
+  @override
   void dispose() {
     _table.dispose();
     super.dispose();

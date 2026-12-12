@@ -18,6 +18,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
 import 'kit.dart';
+import 'title_line.dart';
 
 MouseCursor _cursor(List<PixelStyle?> layers) =>
     WidgetStateMouseCursor.resolveWith(
@@ -166,6 +167,12 @@ class PixelDisclosure extends StatelessWidget {
           final room =
               look.artPadding(grid, Directionality.of(context)) ??
               (left: 3, top: 3, right: 3, bottom: 3);
+          final words = pixelLabel(
+            title,
+            style: look.text(theme.textTheme.label),
+            color: ink,
+            maxLines: 2,
+          );
           return PixelFocusMark(
             shown: states.contains(WidgetState.focused),
             gap: -2,
@@ -195,22 +202,19 @@ class PixelDisclosure extends StatelessWidget {
                       const PixelGapX(3),
                       if (lead != null) ...[lead, const PixelGapX(3)],
                       Expanded(
-                        child: pixelLabel(
-                          title,
-                          style: look.text(theme.textTheme.label),
-                          color: ink,
-                          maxLines: 2,
-                        ),
+                        child: trail == null
+                            ? words
+                            : PixelTitleLine(
+                                gap: grid.art(3),
+                                title: words,
+                                end: DefaultTextStyle.merge(
+                                  style: theme.textTheme.caption.copyWith(
+                                    color: off ? c.textFaint : c.textMuted,
+                                  ),
+                                  child: trail,
+                                ),
+                              ),
                       ),
-                      if (trail != null) ...[
-                        const PixelGapX(3),
-                        DefaultTextStyle.merge(
-                          style: theme.textTheme.caption.copyWith(
-                            color: off ? c.textFaint : c.textMuted,
-                          ),
-                          child: trail,
-                        ),
-                      ],
                     ],
                   ),
                 ),

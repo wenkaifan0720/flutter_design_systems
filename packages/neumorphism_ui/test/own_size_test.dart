@@ -209,6 +209,8 @@ const _flows = <String, String>{
   'NeumorphicPushGroup': 'its buttons stand in shares of its column',
   'NeumorphicShareBars': 'bars the width of their column',
   'NeumorphicLegend': 'a wrap of swatches and words',
+  'NeumorphicChartWithTable':
+      'the chart and its table the width of their column',
   // Each of these paints its relief, rail or focus lift to the box its contents make.
   'NeumorphicTimeline': 'its rail paints the height of each stop, words beside',
   'NeumorphicMeter': 'a groove the width of its column',

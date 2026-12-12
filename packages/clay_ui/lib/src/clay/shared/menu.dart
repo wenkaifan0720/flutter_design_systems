@@ -3,6 +3,7 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -211,7 +212,11 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
     final isChosen = widget.hasChosen && e.value == widget.chosen;
     return MouseRegion(
       onEnter: (_) => _point(i),
-      onHover: (_) => _point(i),
+      // Not a finger's hover: the web sends one as a finger lifts, and no
+      // exit follows it.
+      onHover: (e) {
+        if (e.kind != PointerDeviceKind.touch) _point(i);
+      },
       child: RawButton(
         focusNode: _nodes[i],
         onPressed: e.enabled ? () => widget.onChosen(e.value) : null,

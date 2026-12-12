@@ -95,6 +95,36 @@ app opens each the same way in every design system, and each lerps with the them
 - its parts' styles, a `RawStyle` per component theme;
 - its own tokens and an app's, `RawThemeExtension`s in a `RawThemeExtensions`, found by type.
 
+The inherited widget that carries the theme mixes in `RawRebuildWhenSystemFontsChangeMixin`. On the web, the font for a
+script the app does not bundle (Arabic, Japanese) arrives after the first frame: a `Text` lays out again by itself, but a
+part that measured its words with a `TextPainter` as it built keeps the old width, and so does a box sized to its text (an
+`IntrinsicWidth`, a table's column: flutter/flutter#195134). With the mixin, every part that reads the theme builds again
+as the font arrives and everything under it lays out again, once for each change of the fonts and never in between:
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+/// Carries Ink's text style to its parts, and has them measure their words
+/// again when a font arrives.
+class InkScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
+  const InkScope({super.key, required this.label, required super.child});
+
+  final TextStyle label;
+
+  static TextStyle of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<InkScope>()!.label;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      InkScope(label: label, child: child);
+
+  @override
+  bool updateShouldNotify(InkScope oldWidget) => label != oldWidget.label;
+}
+```
+
 A preset is code an app copies, never a constructor of ui_core's: a design system's docs write each preset out, and an app
 pastes it and changes what it likes. Untouched, a design system draws as it is designed; nothing in ui_core holds a value an
 app gives to the design system's ranges.

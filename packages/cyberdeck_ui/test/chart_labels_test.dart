@@ -3,6 +3,7 @@
 // and in both reading directions; a long series name stays inside its key;
 // and a font that arrives after the first layout moves the words to where a
 // fresh layout puts them.
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -127,9 +128,23 @@ final _charts = <String, Widget Function()>{
   ),
 };
 
-/// The charts called [names] in a column, 326 wide: a card on a phone.
-Widget _page(
-  Iterable<String> names, {
+/// The charts with no names along an axis.
+final _others = <String, Widget Function()>{
+  'sparkline': () =>
+      const CyberdeckSparkline(values: _first, semanticLabel: 'Trend'),
+  'gauge': () => const CyberdeckGauge(
+    value: 95,
+    max: 140,
+    low: 40,
+    high: 120,
+    label: _long,
+    valueFormat: _TimeFormat(),
+  ),
+};
+
+/// [child] in the app, at [scale] times the text.
+Widget _host(
+  Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
 }) => CyberdeckApp(
@@ -138,22 +153,30 @@ Widget _page(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(scale)),
-      child: Directionality(
-        textDirection: direction,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                for (final name in names)
-                  RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
-              ],
-            ),
-          ),
-        ),
+      child: Directionality(textDirection: direction, child: child),
+    ),
+  ),
+);
+
+/// The charts called [names] in a column, 326 wide: a card on a phone.
+Widget _page(
+  Iterable<String> names, {
+  TextDirection direction = TextDirection.ltr,
+  double scale = 1,
+}) => _host(
+  SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          for (final name in names)
+            RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
+        ],
       ),
     ),
   ),
+  direction: direction,
+  scale: scale,
 );
 
 Future<void> _settle(WidgetTester tester) async {
@@ -324,4 +347,158 @@ void main() {
       }
     });
   }
+
+  for (final name in const ['line chart', 'area chart', 'bar chart']) {
+    testWidgets('$name: every word grows with the reader\'s text', (
+      tester,
+    ) async {
+      await tester.runAsync(cyberdeckLoadFonts);
+      final smallest = <double>[];
+      for (final scale in const [1.0, 2.0]) {
+        await tester.pumpWidget(_page([name], scale: scale));
+        await _settle(tester);
+        smallest.add(
+          [for (final words in _wordsOf(tester, name)) words.bounds.height]
+              .reduce(math.min),
+        );
+      }
+      expect(smallest.last, greaterThan(smallest.first * 1.7));
+    });
+  }
+
+  testWidgets('large names stay clear of the plate\'s sides', (tester) async {
+    await tester.runAsync(cyberdeckLoadFonts);
+    const categories = ['20m', '40m', '1h', '1h 20m', '1h 40m', '2h', '2h 20m'];
+    for (final width in const [300.0, 318.0, 340.0, 480.0]) {
+      await tester.pumpWidget(
+        _host(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              key: const ValueKey('bars'),
+              width: width,
+              child: CyberdeckBarChart(
+                semanticLabel: 'Times',
+                categories: categories,
+                series: _lines,
+              ),
+            ),
+          ),
+          scale: 2,
+        ),
+      );
+      await _settle(tester);
+      for (final words in _wordsOf(tester, 'bars')) {
+        expect(words.bounds.left, greaterThanOrEqualTo(4), reason: '$width');
+        expect(
+          words.bounds.right,
+          lessThanOrEqualTo(width - 4),
+          reason: '$width',
+        );
+      }
+    }
+  });
+
+  // Its shadows and glows aside: they fall on what stands round it.
+  group('paints inside its box:', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets(name, (tester) async {
+        await tester.runAsync(cyberdeckLoadFonts);
+        const round = 40.0;
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            _host(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
+                  child: RepaintBoundary(
+                    key: const ValueKey('round'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(round),
+                      child: SizedBox(width: 310, child: chart()),
+                    ),
+                  ),
+                ),
+              ),
+              direction: direction,
+            ),
+          );
+          await _settle(tester);
+          final outside = await tester.runAsync(() async {
+            final boundary = tester.renderObject<RenderRepaintBoundary>(
+              find.byKey(const ValueKey('round')),
+            );
+            final box = (Offset.zero & boundary.size).deflate(round);
+            final image = await boundary.toImage();
+            final bytes = await image.toByteData();
+            var most = 0.0;
+            for (var y = 0; y < image.height; y++) {
+              for (var x = 0; x < image.width; x++) {
+                if (bytes!.getUint8((y * image.width + x) * 4 + 3) < 128) {
+                  continue;
+                }
+                for (final out in [
+                  box.left - x,
+                  box.top - y,
+                  x + 1 - box.right,
+                  y + 1 - box.bottom,
+                ]) {
+                  if (out > most) most = out;
+                }
+              }
+            }
+            image.dispose();
+            return most;
+          });
+          // A pixel for the edge's antialiasing.
+          expect(outside, lessThan(1.6), reason: direction.name);
+        }
+      });
+    }
+  });
+
+  group('in a box of any size, down to nothing,', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets('the $name draws what fits', (tester) async {
+        for (final scale in const [1.0, 3.0]) {
+          for (final side in const [0.0, 1.0, 8.0, 24.0, 48.0, 64.0, 80.0]) {
+            for (final (width, height) in [
+              (side, null),
+              (326.0, side),
+              (side, side),
+            ]) {
+              final box = SizedBox(
+                width: width,
+                height: height,
+                child: chart(),
+              );
+              await tester.pumpWidget(
+                _host(
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: height == null
+                        ? SingleChildScrollView(child: box)
+                        : box,
+                  ),
+                  scale: scale,
+                ),
+              );
+              await tester.pump(const Duration(seconds: 1));
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$width by $height at $scale times the text',
+              );
+            }
+          }
+        }
+      });
+    }
+  });
 }

@@ -201,46 +201,52 @@ class CarbonScatter extends StatelessWidget {
         },
       ),
     );
-    if (series.length < 2) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        const SizedBox(height: CarbonSpacing.spacing04),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: CarbonSpacing.spacing05,
-            runSpacing: CarbonSpacing.spacing03,
-            children: [
-              for (final (i, s) in series.indexed)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CarbonSpacing.spacing03,
-                  children: [
-                    SizedBox.square(
-                      dimension: 14,
-                      child: CustomPaint(
-                        painter: _DotPainter(
-                          colors: c,
-                          color: palette[i],
-                          shape: i,
-                          mirrored: direction == TextDirection.rtl,
+    return RawChartBounds(
+      plotHeight: height,
+      child: series.length < 2
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                const SizedBox(height: CarbonSpacing.spacing04),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: CarbonSpacing.spacing05,
+                    runSpacing: CarbonSpacing.spacing03,
+                    children: [
+                      for (final (i, s) in series.indexed)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: CarbonSpacing.spacing03,
+                          children: [
+                            SizedBox.square(
+                              dimension: 14,
+                              child: CustomPaint(
+                                painter: _DotPainter(
+                                  colors: c,
+                                  color: palette[i],
+                                  shape: i,
+                                  mirrored: direction == TextDirection.rtl,
+                                ),
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                s.label,
+                                style: type.helperText01.copyWith(
+                                  color: c.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                    Flexible(
-                      child: Text(
-                        s.label,
-                        style: type.helperText01.copyWith(color: c.textPrimary),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -489,9 +495,10 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
   final Offset anchor;
   final double gap;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -550,20 +557,24 @@ class _Readout extends StatelessWidget {
               SizedBox.square(dimension: 10, child: ColoredBox(color: color)),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(
-                  name,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.helperText01.copyWith(
-                    color: c.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: CarbonSpacing.spacing03),
-              Text(
-                value,
-                style: theme.textTheme.headingCompact01.copyWith(
-                  color: c.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: CarbonSpacing.spacing03,
+                  children: [
+                    Text(
+                      name,
+                      style: theme.textTheme.helperText01.copyWith(
+                        color: c.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      value,
+                      style: theme.textTheme.headingCompact01.copyWith(
+                        color: c.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

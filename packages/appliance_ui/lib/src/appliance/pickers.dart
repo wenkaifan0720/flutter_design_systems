@@ -971,16 +971,23 @@ class ApplianceChip extends StatelessWidget {
               ),
               const SizedBox(width: ApplianceSpacing.small),
             ],
-            applianceSlot(
-              label,
-              layered.text(
-                theme.textTheme.secondary.copyWith(color: face.foreground),
+            Flexible(
+              child: applianceSlot(
+                label,
+                layered.text(
+                  theme.textTheme.secondary.copyWith(color: face.foreground),
+                ),
+                (words, style) => RawCapCenter(
+                  capHeightFactor: theme.capHeightFactor,
+                  child: Text(
+                    words,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
+                ),
+                maxLines: 1,
               ),
-              (words, style) => RawCapCenter(
-                capHeightFactor: theme.capHeightFactor,
-                child: Text(words, maxLines: 1, style: style),
-              ),
-              maxLines: 1,
             ),
             if (onDeleted != null) ...[
               const SizedBox(width: ApplianceSpacing.tight),

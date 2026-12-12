@@ -13,6 +13,11 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   `RawDisclosure` under it joins, one that keeps its own state too, so a design system's disclosures in a group get
   the arrows from a `RawAccordion` round them. Each move is a `RawRovingFocusIntent` an `Actions` round the
   accordion overrides.
+- `RawRebuildWhenSystemFontsChangeMixin`: mixed into a design system's theme scope (an `InheritedTheme`, any
+  `InheritedWidget`), what reads the theme builds again when a font arrives and everything under it lays out again, so
+  every part that measures its words takes their width in that font. One line on the theme instead of a listener in each
+  part; once for each change of the fonts and nothing between. The widgets' counterpart of Flutter's
+  `RelayoutWhenSystemFontsChangeMixin`.
 - `RawDisclosure.headingLevel`: the header's level as a heading (1 to 6), as the page's outline places it; on the
   web, the `<h3>` round each header's button.
 - `RawCheckboxGroup`: a set of checkboxes over options, any number checked, controlled or not, with a parent
@@ -26,7 +31,8 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   arrow past its ends, and Home and End, on to the toolbar. A screen reader hears a named group.
 - `RawToolbarOverflow`: lays a toolbar's controls in a line while they fit and folds the last into the control
   `overflowBuilder` builds (a "More" that opens a menu of them), as Fluent 2's toolbar does; measured, so labels
-  fold as the text grows; a separator never ends the line; right to left the overflow control stands at the left.
+  fold as the text grows; a separator never ends the line; right to left the overflow control stands at the left. Each
+  control is told the room the line has, so a button with a widest width of its own does not wrap where its label fits.
 - `RawTour`: a guided walk over a screen. Each `RawTourStep` points at a widget's `GlobalKey` (or none, for a card in
   the middle); the screen dims but for a spotlight round the target (`RawTourBarrier`, or `barrierBuilder`) and the
   card goes beside it on the step's `RawPopoverPlacement` side, flipped when its side lacks room, held inside the
@@ -119,6 +125,9 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   `FilterQuality.high`, which smooths; `FilterQuality.none` keeps each pixel a sharp square, for a pixel-art lens. At
   any other quality the lens is ui_core's own, built as `RawMagnifier` is (the same spot, scale, shape, border and
   shadows). Defaults to `FilterQuality.high`, where the lens stays Flutter's `RawMagnifier`.
+- `RawChartBounds`: keeps a chart inside the box it is given, whatever its size. With the room the chart wants nothing
+  changes; with less height its plot gets shorter first, and what still does not fit is cut at the edge with no
+  overflow error, down to a box of no size. Every design system here stands its charts in one.
 
 ### Fixed
 
@@ -135,9 +144,29 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawChart`, `RawPieChart` and `RawHeatmap` build again when a font arrives, as a `Text` does, so `yLabelGutter` and
   a builder that measures its words take their new widths. On the web, where a font can arrive after the first frame,
   a gutter kept the fallback font's width until the chart's next rebuild.
+- What sizes itself to its text (an `IntrinsicWidth` round a menu, a table's column, an `IntrinsicHeight` round a row)
+  kept the old font's size when a font arrived after the first frame, and a rebuild didn't cure it: Flutter keeps the
+  measure (flutter/flutter#195134). Under a theme with `RawRebuildWhenSystemFontsChangeMixin` it takes the new size.
+- A `RawSwipeActions` row standing open kept its place when `actionExtent` changed under it (larger text, a font that
+  arrives), so its actions were cut short or left a gap. It now moves with them.
 - `RawLitEdge(inside: false)` drew its rim inside the outline on the web (CanvasKit and skwasm), over the part itself:
   the clip that keeps it outside came back without its hole. It is now one even-odd path, cut on every renderer. Every
   release since 2.0.0 had this fault.
+- A scatter chart (`RawChartXAxis.linear` with points picked by the nearest) kept a point whose value fell on a round
+  number on the very edge of its plot, half its mark outside. Its scales now leave a little room past such an extreme,
+  as they already did for the others.
+- `RawLinearScale`, and so every chart, threw for values past about 10¹⁹ and for a single value a step of 1 is lost
+  in. It now scales, ticks and maps any finite values.
+- On a touch screen in a web build, the browser's pointerleave after each lift reaches Flutter as a hover of kind
+  touch, and no exit ever follows it. A touched toast stack paused its time for good, a chart picked the point under a
+  lifted finger and kept it (`RawChart`, `RawPieChart`, `RawHeatmap`), a rating kept the touched preview, and a command
+  palette, a list of options and a menu moved their highlight to the touched row. A touch's hover moves none of them now.
+- `RawStatDetails.signedChange` (the change a `RawStat` shows with its sign) put the sign of a change worded in a
+  right-to-left language at the left end, after its words. The sign now stands at the right, before the first word; a
+  change in figures alone keeps its sign on the left.
+- A `RawTabBar` that scrolls sideways (`isScrollable`) takes no scrollbar, as Material's `TabBar`: on a desktop the
+  bar of the app's `ScrollBehavior` lay over the labels each time a chosen tab was scrolled into view. A vertical strip
+  keeps it.
 
 ## 3.4.0
 

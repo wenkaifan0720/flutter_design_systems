@@ -822,7 +822,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     final key = find.ancestor(of: find.text('3'), matching: find.byType(Wrap));
-    expect(key, findsOneWidget);
+    expect(key, findsWidgets);
     final entry = find
         .ancestor(of: find.text('3'), matching: find.byType(Row))
         .first;

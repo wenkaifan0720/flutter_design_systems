@@ -1648,7 +1648,8 @@ class ApplianceTheme extends StatelessWidget {
   }
 }
 
-class _InheritedApplianceTheme extends InheritedTheme {
+class _InheritedApplianceTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedApplianceTheme({required this.theme, required super.child});
 
   final ApplianceTheme theme;

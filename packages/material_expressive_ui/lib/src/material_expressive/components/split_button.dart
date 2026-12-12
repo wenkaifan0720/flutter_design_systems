@@ -4,6 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1613,7 +1614,13 @@ class _MenuLayerState extends State<_MenuLayer> {
         child: CustomSingleChildLayout(
           delegate: _MenuPlacement(widget.anchor, Directionality.of(context)),
           child: MouseRegion(
-            onHover: (event) => _pointer = event.position,
+            // Not a finger's hover: the web sends one as a finger lifts, and no
+            // exit follows it.
+            onHover: (event) {
+              if (event.kind != PointerDeviceKind.touch) {
+                _pointer = event.position;
+              }
+            },
             child: Focus(
               canRequestFocus: false,
               skipTraversal: true,

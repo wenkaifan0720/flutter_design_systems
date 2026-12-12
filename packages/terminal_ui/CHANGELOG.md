@@ -83,6 +83,29 @@
 - On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
   ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
   on every renderer. Every release since 2.0.0 had this fault.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `TermScatterChart`: each point, and each series' mark in the key, fills a cell of the grid (a half block, a braille
+  cell, an open block), where it was a dot no bigger than the ones its rules are drawn with.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
+- `TermRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- A `TermDialPicker`'s label ends in an ellipsis inside the ring when it is long; it ran over the ring. The value and
+  the ends of its scale stand clear of each other.
+- A `TermTag` or `TermChip` label wider than its line ends in an ellipsis; it ran past the edge.
+- `TermPane`'s frame closes at the foot of its box; with content that was no whole number of lines tall it stopped
+  short of it.
+- `TermSectionHeader`'s `trailing` words take up to half the line and end in an ellipsis; long ones ran past the edge.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web: what takes
+  its size from its text (a table's column, a box as wide as its words) follows the font that arrives after the first
+  frame, as the cell grid already did.
+- On a chosen `TermListTile`'s inverse bar every colour reads: a ticked `TermCheckbox` in its `action` stood at 2.5:1 in
+  the light theme, its brackets too under a pointer. The accent and the status colours take the nearest tone of their
+  own that reads as text on the bar, in every palette, and what stands in `leading` and `trailing` (a `TermTag`, say)
+  turns with the row as its `action` does.
+- On a desktop, a `TermTabBar` longer than its room draws no scrollbar over its labels; half a line high, it hid them
+  for a moment each time a chosen tab was scrolled into view. A `TermToolbar` draws none either.
 
 ## 5.1.0
 

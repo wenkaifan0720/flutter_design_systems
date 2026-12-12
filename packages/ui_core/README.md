@@ -106,6 +106,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
 | Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
+| A theme whose parts measure their words again when a font arrives (on the web, after the first frame) | `RawRebuildWhenSystemFontsChangeMixin` | `RelayoutWhenSystemFontsChangeMixin` |
 | The platform the parts behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
 | A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
 | Overlay padding (a design system's chrome a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
@@ -128,7 +129,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Tour (a spotlight and a card per step over a screen; focus, Escape, step n of m) | `RawTour`, `RawTourStep`, `RawTourBarrier` | (none) |
 | Number field | `RawNumberField` | `TextField` with `keyboardType: number` |
 | Rating | `RawRating` | (none) |
-| Charts (picked by pointer and keys, across or down as bars in rows; `RawChartInteraction` leaves a card's taps to the card) | `RawChart`, `RawPieChart`, `RawChartTable`; `RawLinearScale`, `RawTimeScale`, `RawBandScale` | (none) |
+| Charts (picked by pointer and keys, across or down as bars in rows; `RawChartInteraction` leaves a card's taps to the card) | `RawChart`, `RawPieChart`, `RawChartTable`, `RawChartBounds`; `RawLinearScale`, `RawTimeScale`, `RawBandScale` | (none) |
 | Heatmap (a grid of values as colour, picked by pointer and keys) | `RawHeatmap` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |

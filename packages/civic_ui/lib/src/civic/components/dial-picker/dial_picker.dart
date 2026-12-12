@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../material.dart';
+import '../../parts/arc_words.dart';
 import '../../parts/slider_parts.dart';
 import '../../theme.dart';
 
@@ -138,9 +139,11 @@ class CivicDialPicker extends StatelessWidget {
           return Positioned(
             left: x.dx - width / 2,
             top: x.dy + thumb.width / 2 + CivicSpacing.s4,
+            bottom: 0,
             width: width,
             child: FittedBox(
               fit: BoxFit.scaleDown,
+              alignment: Alignment.topCenter,
               child: Text(written(v), maxLines: 1, style: quiet),
             ),
           );
@@ -172,36 +175,19 @@ class CivicDialPicker extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.all(size / 2 - radius * 0.62),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            d.label,
-                            maxLines: 1,
-                            style: text.headingL.copyWith(
-                              fontFeatures: figures,
-                              color: !enabled
-                                  ? t.textDisabled
-                                  : error
-                                  ? t.danger
-                                  : t.textPrimary,
-                            ),
-                          ),
-                          if (label case final words?)
-                            Text(
-                              words,
-                              maxLines: 1,
-                              style: text.body.copyWith(
-                                color: enabled
-                                    ? t.textSecondary
-                                    : t.textDisabled,
-                              ),
-                            ),
-                        ],
-                      ),
+                  child: CivicArcWords(
+                    reading: d.label,
+                    readingStyle: text.headingL.copyWith(
+                      fontFeatures: figures,
+                      color: !enabled
+                          ? t.textDisabled
+                          : error
+                          ? t.danger
+                          : t.textPrimary,
+                    ),
+                    label: label,
+                    labelStyle: text.body.copyWith(
+                      color: enabled ? t.textSecondary : t.textDisabled,
                     ),
                   ),
                 ),

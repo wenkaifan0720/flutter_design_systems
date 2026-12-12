@@ -78,6 +78,28 @@
   key.
 - The names along a line, area or bar chart's foot keep a space between them, the last one included, and its scale
   has room for a value as long as "2 h 20 min".
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- The values beside a line, area or bar chart take at most half its width, and the axis of `RetroDesktopHatchBars`
+  names as many values as stand clear of each other at the reader's text size.
+- `RetroDesktopHeatmap`: the frame round the grid ends at the chart's own edge, where it reached 6 px past it; the
+  markers of `RetroDesktopScaleBar` and `RetroDesktopSpanBar` stand inside the part.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
+- Right to left, a month's day marks and the bars' well keep their spacing on the mirrored side.
+- `RetroDesktopRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
+  two numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- The label in a `RetroDesktopGauge` and a `RetroDesktopDialPicker` keeps its own size however long it is: it wraps
+  onto a second line or ends in an ellipsis, and the two ends of the scale are written at one size.
+- A `RetroDesktopTag` label wider than its line ends in an ellipsis; it ran past the edge.
+- `RetroDesktopRulerPicker`'s well is drawn inside its own box.
+- In a right-to-left language `RetroDesktopTaskRow`'s padding mirrors.
+- A `RetroDesktopTabBar` whose tabs have come to fit (a wider window, a font that arrived) drops its arrows. They
+  stayed until the tabs fitted beside them too.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 
 ## 5.1.0
 

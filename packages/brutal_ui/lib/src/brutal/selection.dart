@@ -630,22 +630,29 @@ class BrutalChip extends StatelessWidget {
                       ),
                       const SizedBox(width: BrutalSpacing.small),
                     ],
-                    brutalSlot(
-                      label,
-                      layered
-                          .text(
-                            theme.textTheme.label.copyWith(
-                              fontSize: 14,
-                              height: 20 / 14,
-                            ),
-                          )
-                          .copyWith(color: words),
-                      (w, s) => RawCapCenter(
-                        capHeightFactor: BrutalTheme.of(context)
-                            .capHeightFactor,
-                        child: Text(w, maxLines: 1, style: s),
+                    Flexible(
+                      child: brutalSlot(
+                        label,
+                        layered
+                            .text(
+                              theme.textTheme.label.copyWith(
+                                fontSize: 14,
+                                height: 20 / 14,
+                              ),
+                            )
+                            .copyWith(color: words),
+                        (w, s) => RawCapCenter(
+                          capHeightFactor: BrutalTheme.of(context)
+                              .capHeightFactor,
+                          child: Text(
+                            w,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: s,
+                          ),
+                        ),
+                        maxLines: 1,
                       ),
-                      maxLines: 1,
                     ),
                   ],
                 ),

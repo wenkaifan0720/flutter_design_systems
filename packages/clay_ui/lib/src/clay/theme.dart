@@ -2577,7 +2577,8 @@ class ClayTheme extends StatelessWidget {
   }
 }
 
-class _InheritedClayTheme extends InheritedTheme {
+class _InheritedClayTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedClayTheme({required this.theme, required super.child});
 
   final ClayTheme theme;

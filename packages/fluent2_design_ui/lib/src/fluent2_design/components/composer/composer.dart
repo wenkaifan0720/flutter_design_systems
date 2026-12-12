@@ -279,7 +279,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
         textNode: true,
         minHeight: 0,
         radius: t.radiusXLarge,
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           t.spacing.m,
           t.spacing.m,
           t.spacing.s,

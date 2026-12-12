@@ -149,14 +149,17 @@ class SketchTag extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 5),
-                    RawCapCenter(
-                      capHeightFactor: theme.textTheme.handCapHeightFactor,
-                      child: sketchSlotText(
-                        label,
-                        maxLines: 1,
-                        style: theme.textTheme.labelSmall
-                            .merge(layered.textStyle)
-                            .copyWith(color: words),
+                    Flexible(
+                      child: RawCapCenter(
+                        capHeightFactor: theme.textTheme.handCapHeightFactor,
+                        child: sketchSlotText(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall
+                              .merge(layered.textStyle)
+                              .copyWith(color: words),
+                        ),
                       ),
                     ),
                   ],

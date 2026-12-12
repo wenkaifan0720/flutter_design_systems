@@ -91,6 +91,23 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - A long series name takes a second line in every chart's key; it ran past the chart.
 - `StudioBadge` is read out with its count in the reader's digits (١٢ in Arabic).
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `StudioHeatmap` and `StudioScatterChart`: the display's glass ends at the chart's own edge, where it reached 8 px
+  past it on every side.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a select's option taking the keys, a suggestion
+  list's pointer mode.
+- Right to left, a line, area or bar chart's scale stands at the right, where reading starts.
+- `StudioRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `StudioGauge` keeps its own size however long it is: it wraps onto a second line or ends in an
+  ellipsis, and the two ends of the scale are written at one size.
+- `StudioChip` grows with the reader's text, and a label wider than its line ends in an ellipsis; it ran past the edge.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 
 ## 5.1.0
 

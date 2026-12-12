@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawChart,
+        RawChartBounds,
         RawChartInteraction,
         RawChartPoint,
         RawChartSeries,
@@ -333,15 +334,17 @@ class ExpressiveChartAxis {
     return <double>[for (var i = 0; i <= count; i++) min + step * i];
   }
 
-  /// How [value] reads on this axis: as many decimals as the step needs.
-  String format(double value) {
+  /// How [value] reads on this axis: as many decimals as the step needs, in
+  /// [words]' digits and separators when given.
+  String format(double value, [RawWidgetsLocalizations? words]) {
     var decimals = 0;
     var scaled = step;
     while (decimals < 3 && (scaled - scaled.roundToDouble()).abs() > 1e-6) {
       decimals++;
       scaled *= 10;
     }
-    return value.toStringAsFixed(decimals);
+    return words?.formatDecimal(value, fractionDigits: decimals) ??
+        value.toStringAsFixed(decimals);
   }
 
   @override
@@ -668,16 +671,24 @@ class ExpressiveChart extends StatelessWidget {
       ? b
       : <double>[for (var i = 0; i < b.length; i++) a[i] + (b[i] - a[i]) * t];
 
-  static String _number(double value) => value == value.roundToDouble()
-      ? value.round().toString()
-      : value.toStringAsFixed(1);
+  // A value in the reader's digits and separators, to one decimal.
+  static String Function(double value) _numberIn(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    return (value) => words.formatDecimal(
+      value,
+      fractionDigits: value == value.roundToDouble() ? 0 : 1,
+    );
+  }
 
   bool get _empty => kind == ExpressiveChartType.paired
       ? first!.points.isEmpty && second!.points.isEmpty
       : points.isEmpty;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      RawChartBounds(plotAspectRatio: aspectRatio, child: _build(context));
+
+  Widget _build(BuildContext context) {
     if (loading) return _buildLoading(context);
     if (_empty) return _buildEmpty(context);
     // A sparkline (no labels) is decoration and has no table.
@@ -702,13 +713,14 @@ class ExpressiveChart extends StatelessWidget {
   /// for each place along the axis and a column for each series.
   Widget _table(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
+    final number = _numberIn(context);
     if (kind == ExpressiveChartType.donut) {
       return RawChartTable.slices(
         slices: <RawPieSlice>[
           for (final p in points)
             RawPieSlice(label: p.label, value: math.max(0, p.value)),
         ],
-        formatValue: _number,
+        formatValue: number,
         xHeader: labelHeader ?? '',
         semanticLabel: semanticLabel,
         cellBuilder: _tableCell,
@@ -739,9 +751,9 @@ class ExpressiveChart extends StatelessWidget {
             if ((p.at ?? i.toDouble()) == x) return p.label;
           }
         }
-        return _number(x);
+        return number(x);
       },
-      formatY: _number,
+      formatY: number,
       xHeader: labelHeader ?? '',
       semanticLabel: semanticLabel,
       cellBuilder: _tableCell,
@@ -828,9 +840,11 @@ class ExpressiveChart extends StatelessWidget {
     final typography = visual.textStyle?.resolve(states);
     final parts = _partColors(theme, points);
     final total = points.fold<double>(0, (a, p) => a + math.max(0, p.value));
+    final words = RawWidgetsLocalizations.of(context);
+    final number = _numberIn(context);
     String share(ExpressiveChartPoint p) => total <= 0
-        ? _number(p.value)
-        : '${_number(p.value)} (${(p.value / total * 100).round()}%)';
+        ? number(p.value)
+        : '${number(p.value)} (${words.formatPercent(p.value / total)})';
     final legendStyle = theme.type.bodySmall
         .merge(typography)
         .copyWith(color: colors.onSurfaceVariant);
@@ -864,7 +878,7 @@ class ExpressiveChart extends StatelessWidget {
             ],
             padding: const EdgeInsets.all(_ringGrow),
             holeRadius: 1 - _ringBand,
-            formatValue: _number,
+            formatValue: number,
             builder: (context, pie) {
               final at = pie.active;
               final picked = at == null || at >= points.length
@@ -881,19 +895,22 @@ class ExpressiveChart extends StatelessWidget {
                 ),
                 child: Center(
                   child: ExcludeSemantics(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (picked != null) ...<Widget>[
-                          Text(share(picked), maxLines: 1, style: middle),
-                          Text(picked.label, maxLines: 1, style: under),
-                        ] else ...<Widget>[
-                          if (centerValue case final value?)
-                            Text(value, maxLines: 1, style: middle),
-                          if (centerLabel case final words?)
-                            Text(words, maxLines: 1, style: under),
+                    child: _InHole(
+                      radius: pie.holeRadius,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (picked != null) ...<Widget>[
+                            Text(share(picked), maxLines: 1, style: middle),
+                            Text(picked.label, maxLines: 1, style: under),
+                          ] else ...<Widget>[
+                            if (centerValue case final value?)
+                              Text(value, maxLines: 1, style: middle),
+                            if (centerLabel case final words?)
+                              Text(words, maxLines: 1, style: under),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -963,11 +980,11 @@ class ExpressiveChart extends StatelessWidget {
     const states = <WidgetState>{};
     final ink = visual.foregroundColor?.resolve(states);
     final typography = visual.textStyle?.resolve(states);
+    final number = _numberIn(context);
     final values = <double>[for (final point in points) point.value];
     final summary = <String>[
-      points.map((p) => '${p.label} ${_number(p.value)}').join(', '),
-      if (target case final target?)
-        '${target.label}: ${_number(target.value)}',
+      points.map((p) => '${p.label} ${number(p.value)}').join(', '),
+      if (target case final target?) '${target.label}: ${number(target.value)}',
     ].join('; ');
     final gap = points.length > 12
         ? ExpressiveSpacing.s2
@@ -1007,7 +1024,7 @@ class ExpressiveChart extends StatelessWidget {
           ],
           xAxis: RawChartXAxis.band,
           categories: <String>[for (final p in points) p.label],
-          formatY: _number,
+          formatY: number,
           builder: (context, chart) {
             final picked = chart.active?.index;
             final focused = chart.states.contains(WidgetState.focused);
@@ -1046,7 +1063,7 @@ class ExpressiveChart extends StatelessWidget {
                   if (tooltip && picked != null && picked < points.length)
                     _ValuePill(
                       words:
-                          '${points[picked].label} · ${_number(points[picked].value)}',
+                          '${points[picked].label} · ${number(points[picked].value)}',
                       centre: _ChartPainter.centreOf(
                         picked,
                         points.length,
@@ -1078,7 +1095,7 @@ class ExpressiveChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: ExpressiveSpacing.s8,
           children: <Widget>[
-            plot(pick),
+            Flexible(child: plot(pick)),
             ExcludeSemantics(
               child: _FootNames(
                 names: <String>[for (final p in points) p.label],
@@ -1115,30 +1132,29 @@ class ExpressiveChart extends StatelessWidget {
       ? <List<ExpressiveChartPoint>>[first!.points, second!.points]
       : <List<ExpressiveChartPoint>>[points];
 
-  String _semantics(ExpressiveChartAxis axis, {bool own = true}) {
+  String _semantics(String Function(double value) say, {bool own = true}) {
     if (semanticLabel case final label? when own) return label;
     if (kind != ExpressiveChartType.paired) {
       return <String>[
-        points.map((p) => '${p.label} ${axis.format(p.value)}').join(', '),
+        points.map((p) => '${p.label} ${say(p.value)}').join(', '),
         if (band case final band?)
-          '${band.label}: ${axis.format(band.low)} to ${axis.format(band.high)}',
-        if (target case final target?)
-          '${target.label}: ${axis.format(target.value)}',
+          '${band.label}: ${say(band.low)} to ${say(band.high)}',
+        if (target case final target?) '${target.label}: ${say(target.value)}',
       ].join('; ');
     }
     String describe(ExpressiveChartSeries series) {
       final values = series.points.map((p) => p.value);
       if (values.isEmpty) return '${series.label}: no points';
       return '${series.label}: ${values.length} points, '
-          '${axis.format(values.reduce(math.min))} to '
-          '${axis.format(values.reduce(math.max))}';
+          '${say(values.reduce(math.min))} to '
+          '${say(values.reduce(math.max))}';
     }
 
     return <String>[
       describe(first!),
       describe(second!),
       if (band case final band?)
-        '${band.label}: ${axis.format(band.low)} to ${axis.format(band.high)}',
+        '${band.label}: ${say(band.low)} to ${say(band.high)}',
       ?emptyLabel,
     ].join('; ');
   }
@@ -1160,6 +1176,8 @@ class ExpressiveChart extends StatelessWidget {
       if (band case final band?) ...<double>[band.low, band.high],
       if (target case final target?) target.value,
     ]);
+    final reader = RawWidgetsLocalizations.of(context);
+    String say(double value) => axis.format(value, reader);
     // x positions: a point's `at`, else its index.
     final xs = <List<double>>[
       for (final s in series)
@@ -1223,6 +1241,7 @@ class ExpressiveChart extends StatelessWidget {
         ),
         lines: lines,
         axis: axis,
+        reader: reader,
         span: extent,
         ticks: candidates,
         labels: labels,
@@ -1268,10 +1287,10 @@ class ExpressiveChart extends StatelessWidget {
         ),
       );
     } else {
-      final summary = _semantics(axis, own: false);
+      final summary = _semantics(say, own: false);
       String words(int s, int i) {
         final point = series[s][i];
-        final value = '${point.label} · ${axis.format(point.value)}';
+        final value = '${point.label} · ${say(point.value)}';
         if (!paired) return value;
         return '${(s == 0 ? first! : second!).label}, $value';
       }
@@ -1321,9 +1340,9 @@ class ExpressiveChart extends StatelessWidget {
                       if ((s[i].at ?? i.toDouble()) == x) return s[i].label;
                     }
                   }
-                  return axis.format(x);
+                  return say(x);
                 },
-                formatY: axis.format,
+                formatY: say,
                 yIncludesZero: false,
                 padding: EdgeInsets.fromLTRB(
                   math.max(0, from),
@@ -1378,7 +1397,7 @@ class ExpressiveChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ExpressiveSpacing.s8,
         children: <Widget>[
-          plot,
+          Flexible(child: plot),
           ExcludeSemantics(
             child: Wrap(
               spacing: ExpressiveSpacing.s16,
@@ -1571,7 +1590,7 @@ class _WithTableState extends State<_WithTable> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        chart,
+        Flexible(child: chart),
         if (widget.toggle || _open) ...<Widget>[
           const SizedBox(height: ExpressiveSpacing.s8),
           ExpressiveDisclosure(
@@ -1629,6 +1648,31 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
 
 const double _ringBand = 0.26;
 const double _ringGrow = ExpressiveSpacing.s6;
+
+/// The words in a ring's hole: drawn smaller, whole, where the text size or
+/// a small chart would carry them onto the ring.
+class _InHole extends StatelessWidget {
+  const _InHole({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The square inside the hole.
+    final side = radius * math.sqrt2;
+    return SizedBox.square(
+      dimension: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: side * 1.5),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
 
 /// A donut's ring as ui_core lays it out: one round-capped arc per part,
 /// 4dp apart, from 12 o'clock the way the reader reads; the picked part's
@@ -1868,7 +1912,11 @@ class _ChartPainter extends CustomPainter {
     final count = values.length;
     final column = math.min(_barMost, math.max(0.0, size.width / count - gap));
     double centre(int i) => centreOf(i, count, size.width, gap, direction);
-    double height(double v) => (v.clamp(0, top) / top) * size.height;
+    // A line at its peak stays inside, its stroke and its marker with it.
+    final most = kind == ExpressiveChartType.bar
+        ? size.height
+        : math.max(0.0, size.height - stroke * 2);
+    double height(double v) => (v.clamp(0, top) / top) * most;
     Rect? marked;
 
     canvas.drawLine(
@@ -2256,6 +2304,7 @@ class _ScaledChartPainter extends CustomPainter {
   _ScaledChartPainter({
     required this.lines,
     required this.axis,
+    required this.reader,
     required this.span,
     required this.ticks,
     required this.labels,
@@ -2304,6 +2353,9 @@ class _ScaledChartPainter extends CustomPainter {
 
   final List<_Line> lines;
   final ExpressiveChartAxis axis;
+
+  /// The reader's digits and separators, for [axis]'s values.
+  final RawWidgetsLocalizations reader;
   final double span;
   final List<ExpressiveChartTick> ticks;
   final ExpressiveChartLabels labels;
@@ -2406,7 +2458,7 @@ class _ScaledChartPainter extends CustomPainter {
       );
     } else {
       yLabels.addAll(<TextPainter>[
-        for (final v in gridValues) _label(axis.format(v)),
+        for (final v in gridValues) _label(axis.format(v, reader)),
       ]);
       final gutter =
           yLabels.map((p) => p.width).reduce(math.max) + ExpressiveSpacing.s8;
@@ -2763,6 +2815,7 @@ class _ScaledChartPainter extends CustomPainter {
   bool shouldRepaint(_ScaledChartPainter old) =>
       !listEquals(old.lines, lines) ||
       old.axis != axis ||
+      old.reader != reader ||
       old.span != span ||
       !listEquals(old.ticks, ticks) ||
       old.labels != labels ||
@@ -2792,7 +2845,6 @@ class _ScaledChartPainter extends CustomPainter {
       old.pillStyle != pillStyle;
 }
 
-/// A legend entry: the series' own mark beside its name.
 /// The names under a plot, each centred in its column on one line: every one,
 /// or every second, third... when they are wider than their columns, held
 /// inside the row's sides, so none is cut or runs into the next.
@@ -2820,11 +2872,10 @@ class _FootNames extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     // The names are measured again when a font arrives.
     listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => LayoutBuilder(builder: _names),
+    builder: (context, _) => _measured(context),
   );
 
-  Widget _names(BuildContext context, BoxConstraints box) {
-    final column = box.maxWidth / math.max(1, names.length);
+  Widget _measured(BuildContext context) {
     var height = 0.0;
     final widths = <double>[];
     for (final name in names) {
@@ -2838,6 +2889,16 @@ class _FootNames extends StatelessWidget {
       height = math.max(height, text.height);
       text.dispose();
     }
+    // Its height stands without its width, so the chart answers a row that
+    // asks its tiles how tall they are.
+    return SizedBox(
+      height: height,
+      child: LayoutBuilder(builder: (_, box) => _names(box.maxWidth, widths)),
+    );
+  }
+
+  Widget _names(double width, List<double> widths) {
+    final column = width / math.max(1, names.length);
     Text text(int i) => Text(
       names[i],
       textAlign: TextAlign.center,
@@ -2855,7 +2916,7 @@ class _FootNames extends StatelessWidget {
     final starts = [
       for (final (i, w) in widths.indexed)
         ((i + 0.5) * column - w / 2)
-            .clamp(0.0, math.max(0.0, box.maxWidth - w))
+            .clamp(0.0, math.max(0.0, width - w))
             .toDouble(),
     ];
     List<int> every(int step) => [
@@ -2878,19 +2939,17 @@ class _FootNames extends StatelessWidget {
     while (step < names.length && !clear(every(step))) {
       step++;
     }
-    return SizedBox(
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (final i in every(step))
-            PositionedDirectional(start: starts[i], top: 0, child: text(i)),
-        ],
-      ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final i in every(step))
+          PositionedDirectional(start: starts[i], top: 0, child: text(i)),
+      ],
     );
   }
 }
 
+/// A legend entry: the series' own mark beside its name.
 class _LegendEntry extends StatelessWidget {
   const _LegendEntry({
     required this.label,
@@ -3606,12 +3665,13 @@ class ExpressiveSparkline extends StatelessWidget {
     );
     final label = semanticLabel;
     if (label == null) return line;
+    final number = ExpressiveChart._numberIn(context);
     // Named, the line is one node: its name, then its values first to last.
     return Semantics(
       container: true,
       label: label,
       value: points
-          .map((p) => '${p.label} ${ExpressiveChart._number(p.value)}')
+          .map((p) => '${p.label} ${number(p.value)}')
           .join(RawWidgetsLocalizations.of(context).listSeparator),
       child: line,
     );

@@ -77,6 +77,32 @@ void main() {
     });
   }
 
+  testWidgets('tabs that come to fit drop their arrows, though they would not '
+      'fit beside them', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> at(double width) async {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pumpWidget(retroDesktopApp(_tabs(), width: width));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    // The width the tabs take, with the 16 a side round them.
+    await at(1440);
+    final fits =
+        (tester.getRect(find.text('5')).right -
+                tester.getRect(find.byType(RetroDesktopTabBar)).left)
+            .ceilToDouble() +
+        48;
+
+    await at(fits - 40);
+    expect(_arrow('Later tabs'), findsOneWidget);
+    await at(fits);
+    expect(_arrow('Later tabs'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tabs that fit show no arrows', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;

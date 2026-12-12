@@ -73,12 +73,9 @@ class TermTag extends StatelessWidget {
     final ground = focused
         ? theme.accent
         : own.backgroundColor ??
-              Color.alphaBlend(
-                (tone == TermTone.neutral ? theme.rule : ink).withValues(
-                  alpha: tone == TermTone.neutral ? 0.45 : 0.18,
-                ),
-                theme.background,
-              );
+              (tone == TermTone.neutral
+                  ? termNeutralTagGround(theme.rule, theme.background)
+                  : termTagGround(ink, theme.background));
     final words = focused ? theme.onAccent : ink;
     final padding = own.padding(Directionality.of(context));
     final sized = termSizes(own);
@@ -97,11 +94,16 @@ class TermTag extends StatelessWidget {
           ),
           SizedBox(width: cw),
         ],
-        termLabel(
-          context,
-          label,
-          style: theme.textStyle.merge(own.textStyle).copyWith(color: words),
-          iconSize: own.iconSize,
+        Flexible(
+          child: termLabel(
+            context,
+            label,
+            style: theme.textStyle.merge(own.textStyle).copyWith(color: words),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            iconSize: own.iconSize,
+          ),
         ),
         if (onDeleted == null && padding == null) SizedBox(width: cw),
       ],
@@ -170,7 +172,13 @@ class TermTag extends StatelessWidget {
     return Semantics(
       container: true,
       label: termTextOf(label),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [tag, remove]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: tag),
+          remove,
+        ],
+      ),
     );
   }
 
@@ -320,6 +328,7 @@ class TermChip extends StatelessWidget {
                             : '  $said  ',
                         maxLines: 1,
                         softWrap: false,
+                        overflow: TextOverflow.ellipsis,
                         style: wordStyle,
                       ),
                       // A widget: the same cells around it.
@@ -330,11 +339,16 @@ class TermChip extends StatelessWidget {
                             selected ? ' ${context.termGlyphs.check} ' : '  ',
                             style: wordStyle,
                           ),
-                          termLabel(
-                            context,
-                            label,
-                            style: wordStyle,
-                            iconSize: own.iconSize,
+                          Flexible(
+                            child: termLabel(
+                              context,
+                              label,
+                              style: wordStyle,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              iconSize: own.iconSize,
+                            ),
                           ),
                           SizedBox(width: grid.cols(selected ? 1 : 2)),
                         ],

@@ -1129,6 +1129,16 @@ final Map<String, DocExample> _examples = {
     ],
     builder: (context, pie) => CustomPaint(size: pie.size),
   ),
+  'RawChartBounds': (context) => RawChartBounds(
+    plotHeight: 240,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: SizedBox(height: 240, child: revenuePlot)),
+        const Text('Revenue'),
+      ],
+    ),
+  ),
   'RawChartTable': (context) => RawChartTable(
     xHeader: 'Month',
     series: const [
@@ -1722,6 +1732,7 @@ Future<void> _capHeightFactorOf() async {
 }
 
 /// [RawMotion]'s example: a look's motion tokens.
+Widget get revenuePlot => const Placeholder();
 const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
 const fade = RawMotion.timed(duration: Duration(milliseconds: 150));
 final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
@@ -1730,6 +1741,25 @@ final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
 const relief = RawStyleSlot<double>('demo.relief');
 const raised = RawStyle(slots: {relief: WidgetStatePropertyAll(2.0)});
 final depth = const RawStyleOf([raised], {}).slot(relief);
+
+/// [RawRebuildWhenSystemFontsChangeMixin]'s example: a theme whose parts
+/// measure their words again when a font arrives.
+class BrandTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
+  const BrandTheme({super.key, required this.label, required super.child});
+
+  final TextStyle label;
+
+  static BrandTheme of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BrandTheme>()!;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      BrandTheme(label: label, child: child);
+
+  @override
+  bool updateShouldNotify(BrandTheme oldWidget) => label != oldWidget.label;
+}
 
 /// [RawThemeExtension]'s example: a look's own token on its theme, held and
 /// read back.

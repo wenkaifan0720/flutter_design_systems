@@ -260,13 +260,17 @@ class _FrostedTabBarState extends State<FrostedTabBar>
     return FrostedBleed(
       reach: _stripReach,
       across: across,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(
-          horizontal: across,
-          vertical: _stripReach,
+      // No scrollbar over the labels, as Material's TabBar.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(
+            horizontal: across,
+            vertical: _stripReach,
+          ),
+          child: bar,
         ),
-        child: bar,
       ),
     );
   }

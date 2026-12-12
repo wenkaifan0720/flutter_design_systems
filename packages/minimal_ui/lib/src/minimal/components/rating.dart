@@ -268,7 +268,10 @@ class _MinimalRatingState extends State<MinimalRating> {
               onPointerMove: _pointerMove,
               onPointerUp: (e) => _pointerUp(e, cell),
               onPointerCancel: (_) => _pointerCancel(),
-              onPointerHover: (_) {
+              // Not a finger's hover: the web sends one as a finger lifts, and no
+              // exit follows it.
+              onPointerHover: (event) {
+                if (event.kind == PointerDeviceKind.touch) return;
                 if (_clicked) setState(() => _clicked = false);
               },
               child: DecoratedBox(

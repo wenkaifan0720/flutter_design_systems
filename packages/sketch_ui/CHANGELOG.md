@@ -77,6 +77,23 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - The room beside a chart's scale grows with its values ("2 h 40 min"), the scale names every second value at large
   text, and a long series name takes a second line in every chart's key; they ran past the chart or over each other.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `SketchRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `SketchGauge` and a `SketchDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis, and the two ends of the scale are written at one size.
+- A `SketchTag` label wider than its line ends in an ellipsis; it ran past the edge. A `SketchChip`'s does too; it
+  faded, and in a right-to-left language the fade hid its first words.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
+- `SketchAppBar` grows with its title: at 200% text, and in a tall script such as Arabic, the title stood on the pencil
+  line and touched the window's edge. It now keeps 8 above and below its line; at the normal text size the bar is as
+  tall as it was. The name at the head of `SketchSideNavigation` grows the same way and stays level with it.
+- A pointer or a press over a chosen `SketchListTile` or `SketchDataTable` row lies over the choice's wash. In
+  a list it replaced it, so the chosen row looked like any other, and a chosen table row did not answer the pointer.
 
 ## 5.1.0
 

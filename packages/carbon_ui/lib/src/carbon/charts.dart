@@ -473,20 +473,26 @@ class _Readout extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.helperText01.copyWith(
-                          color: c.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: CarbonSpacing.spacing03),
-                    Text(
-                      value,
-                      style: theme.textTheme.headingCompact01.copyWith(
-                        color: c.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: CarbonSpacing.spacing03,
+                        children: [
+                          Text(
+                            label,
+                            style: theme.textTheme.helperText01.copyWith(
+                              color: c.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            value,
+                            style: theme.textTheme.headingCompact01.copyWith(
+                              color: c.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -604,6 +610,7 @@ class _Cartesian extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _WithTable(
+    height: height,
     toggle: showTableToggle,
     table: () => RawChartTable(
       series: series,
@@ -723,7 +730,7 @@ class _Cartesian extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        chart,
+        Flexible(child: chart),
         const SizedBox(height: CarbonSpacing.spacing04),
         _Legend(
           style: rest,
@@ -1470,11 +1477,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -1488,30 +1499,37 @@ class _WithTableState extends State<_WithTable> {
   var _asked = 0;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(
-        () => setState(() {
-          _open = true;
-          _asked++;
-        }),
-      ),
-      if (widget.toggle || _open) ...[
-        const SizedBox(height: CarbonSpacing.spacing03),
-        CarbonDisclosure(
-          key: ValueKey(_asked),
-          initiallyOpen: _open,
-          onOpenChanged: (open) => _open = open,
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+  Widget build(BuildContext context) => RawChartBounds(
+    plotHeight: widget.height,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: widget.chart(
+            () => setState(() {
+              _open = true;
+              _asked++;
+            }),
           ),
         ),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: CarbonSpacing.spacing03),
+          CarbonDisclosure(
+            key: ValueKey(_asked),
+            initiallyOpen: _open,
+            onOpenChanged: (open) => _open = open,
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
+          ),
+        ],
       ],
-    ],
+    ),
   );
 }
 

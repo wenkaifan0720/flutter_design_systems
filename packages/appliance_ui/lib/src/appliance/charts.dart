@@ -282,18 +282,21 @@ class _SeriesChartState extends State<_SeriesChart> {
           widget.emptyLabel ??
           RawWidgetsLocalizations.of(context).emptyValueLabel;
       // Nothing to pick: the window says why.
-      return Semantics(
-        container: true,
-        label: widget.loading
-            ? widget.semanticLabel
-            : '${widget.semanticLabel}, $emptyLabel',
-        child: _Window(
-          height: widget.height,
-          focused: false,
-          style: widget.style,
-          child: ExcludeSemantics(
-            excluding: !widget.loading,
-            child: _Idle(loading: widget.loading, emptyLabel: emptyLabel),
+      return RawChartBounds(
+        plotHeight: widget.height,
+        child: Semantics(
+          container: true,
+          label: widget.loading
+              ? widget.semanticLabel
+              : '${widget.semanticLabel}, $emptyLabel',
+          child: _Window(
+            height: widget.height,
+            focused: false,
+            style: widget.style,
+            child: ExcludeSemantics(
+              excluding: !widget.loading,
+              child: _Idle(loading: widget.loading, emptyLabel: emptyLabel),
+            ),
           ),
         ),
       );
@@ -403,6 +406,7 @@ class _SeriesChartState extends State<_SeriesChart> {
       },
     );
     return _WithTable(
+      height: widget.height,
       toggle: widget.showTableToggle,
       table: () => RawChartTable(
         series: data,
@@ -419,11 +423,13 @@ class _SeriesChartState extends State<_SeriesChart> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Window(
-            height: widget.height,
-            focused: false,
-            style: widget.style,
-            child: chartOf(showTable),
+          Flexible(
+            child: _Window(
+              height: widget.height,
+              focused: false,
+              style: widget.style,
+              child: chartOf(showTable),
+            ),
           ),
           if (widget.series.length > 1) ...[
             const SizedBox(height: ApplianceSpacing.small),
@@ -452,11 +458,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -466,24 +476,29 @@ class _WithTableState extends State<_WithTable> {
   var _open = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(() => setState(() => _open = true)),
-      if (widget.toggle || _open) ...[
-        const SizedBox(height: ApplianceSpacing.small),
-        ApplianceDisclosure(
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          open: _open,
-          onChanged: (open) => setState(() => _open = open),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+  Widget build(BuildContext context) => RawChartBounds(
+    plotHeight: widget.height,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(child: widget.chart(() => setState(() => _open = true))),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: ApplianceSpacing.small),
+          ApplianceDisclosure(
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            open: _open,
+            onChanged: (open) => setState(() => _open = open),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
           ),
-        ),
+        ],
       ],
-    ],
+    ),
   );
 }
 
@@ -577,11 +592,13 @@ class _Readout extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: ApplianceSpacing.tight),
-                Text(
-                  lines.length > 1 ? '$label  $value' : value,
-                  style: t.secondary.copyWith(
-                    color: c.onDisplay,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                Flexible(
+                  child: Text(
+                    lines.length > 1 ? '$label  $value' : value,
+                    style: t.secondary.copyWith(
+                      color: c.onDisplay,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ],
@@ -1311,20 +1328,31 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
                 focus: keys ? c.focus : null,
               ),
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      a == null ? _text(_total) : _share(widget.slices[a].$2),
-                      style: look.text(t.figure.copyWith(color: c.onDisplay)),
+                // Inside the hole, whatever the text size.
+                child: SizedBox.square(
+                  dimension: pie.holeRadius * math.sqrt2,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          a == null
+                              ? _text(_total)
+                              : _share(widget.slices[a].$2),
+                          style: look.text(
+                            t.figure.copyWith(color: c.onDisplay),
+                          ),
+                        ),
+                        Text(
+                          a == null
+                              ? ApplianceLocalizations.of(context).totalLabel
+                              : widget.slices[a].$1,
+                          style: t.legend.copyWith(color: _faint(c, 0.65)),
+                        ),
+                      ],
                     ),
-                    Text(
-                      a == null
-                          ? ApplianceLocalizations.of(context).totalLabel
-                          : widget.slices[a].$1,
-                      style: t.legend.copyWith(color: _faint(c, 0.65)),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             );
@@ -1361,27 +1389,35 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
                         children: [
                           ApplianceLamp(lit: true, color: colours[i], size: 8),
                           const SizedBox(width: ApplianceSpacing.small),
+                          // The figures drop under a name they don't fit beside.
                           Flexible(
-                            child: Text(
-                              label,
-                              style: look.text(
-                                t.secondary.copyWith(
-                                  color: c.text,
-                                  fontWeight: at == i ? FontWeight.w600 : null,
+                            child: Wrap(
+                              spacing: ApplianceSpacing.small,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  label,
+                                  style: look.text(
+                                    t.secondary.copyWith(
+                                      color: c.text,
+                                      fontWeight: at == i
+                                          ? FontWeight.w600
+                                          : null,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: ApplianceSpacing.small),
-                          Text(
-                            '${_text(value)} · ${_share(value)}',
-                            style: look.text(
-                              t.secondary.copyWith(
-                                color: c.textMuted,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
+                                Text(
+                                  '${_text(value)} · ${_share(value)}',
+                                  style: look.text(
+                                    t.secondary.copyWith(
+                                      color: c.textMuted,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],

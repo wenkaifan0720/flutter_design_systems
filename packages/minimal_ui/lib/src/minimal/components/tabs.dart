@@ -455,28 +455,33 @@ class _MinimalTabBarState extends State<MinimalTabBar>
               clipper: const _StripClip(),
               child: MinimalEdgeFade(
                 reach: _reach,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: inset,
-                  clipBehavior: Clip.none,
-                  // The tabs keep their own widths: in the scroll's unbounded
-                  // width, ui_core's bar shares none out.
-                  child: RawTabBar(
-                    // The arrow, as over every Minimal control but a link.
-                    mouseCursor: SystemMouseCursors.basic,
-                    controller: _controller,
-                    tabs: [
-                      for (var i = 0; i < tabs.length; i++)
-                        RawTab(
-                          // A count is heard with its name, as it is seen.
-                          label: counts?[i] == null
-                              ? minimalSlotText(tabs[i]) ?? ''
-                              : '${minimalSlotText(tabs[i]) ?? ''}\n${RawWidgetsLocalizations.of(context).formatDecimal(counts![i]!)}',
-                          enabled: enabled,
-                        ),
-                    ],
-                    tabBuilder: (context, design, details) =>
-                        tab(design, details),
+                // No scrollbar over the labels, as Material's TabBar.
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: inset,
+                    clipBehavior: Clip.none,
+                    // The tabs keep their own widths: in the scroll's unbounded
+                    // width, ui_core's bar shares none out.
+                    child: RawTabBar(
+                      // The arrow, as over every Minimal control but a link.
+                      mouseCursor: SystemMouseCursors.basic,
+                      controller: _controller,
+                      tabs: [
+                        for (var i = 0; i < tabs.length; i++)
+                          RawTab(
+                            // A count is heard with its name, as it is seen.
+                            label: counts?[i] == null
+                                ? minimalSlotText(tabs[i]) ?? ''
+                                : '${minimalSlotText(tabs[i]) ?? ''}\n${RawWidgetsLocalizations.of(context).formatDecimal(counts![i]!)}',
+                            enabled: enabled,
+                          ),
+                      ],
+                      tabBuilder: (context, design, details) =>
+                          tab(design, details),
+                    ),
                   ),
                 ),
               ),

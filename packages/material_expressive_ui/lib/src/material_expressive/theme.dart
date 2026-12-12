@@ -2279,7 +2279,8 @@ class ExpressiveSystemBarColor {
 /// a route or overlay that captures themes carries over. [wrap] mounts the
 /// theme and its typefaces, and no render object of its own: the scope's text colour, selection colours and tap targets are themes
 /// captured on their own.
-class _ExpressiveThemeMount extends InheritedTheme {
+class _ExpressiveThemeMount extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _ExpressiveThemeMount({required this.data, required super.child});
 
   final ExpressiveThemeData data;
