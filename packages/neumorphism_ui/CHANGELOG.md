@@ -11,7 +11,8 @@
   checked. Built on ui_core's `RawCheckboxGroup` and `RawInputDecorator`.
 - New `NeumorphicToolbar`: the controls that act on one thing on one line, one Tab stop. Left and Right (mirrored
   right to left) move between the controls, Home and End go to the ends, a turned-off control is passed over and a
-  text field keeps its own arrows. `overflowBuilder` folds what does not fit into a More control. Built on ui_core's
+  text field keeps its own arrows. `overflowBuilder` folds what does not fit into a More control, and a button's label
+  stands on one line where the line has room for it. Built on ui_core's
   `RawToolbar`.
 - A `NeumorphicDisclosure` head's raised slab (hover, focus, press) stands 14 past the title and the chevron on each
   side, as far as above and below them; the title and the chevron stay on the column's keylines and the rule over the
@@ -91,6 +92,8 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- On a desktop, a `NeumorphicTabBar` or another row of cells longer than its room draws no scrollbar over its labels;
+  the fade at its ends says it scrolls.
 
 ## 5.1.0
 

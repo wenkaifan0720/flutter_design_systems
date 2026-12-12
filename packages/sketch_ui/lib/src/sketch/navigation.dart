@@ -23,6 +23,14 @@ import 'theme.dart';
 // stands in a band as tall, so its words sit on the bar title's line.
 const double _deskBarHeight = 68;
 
+// The room a bar's title keeps over and under its line: at the normal text
+// size the bar's own height holds it, and a line too tall for that height (a
+// reader's larger text, a tall script) grows the bar rather than stand on its
+// pencil line.
+const EdgeInsets _titleRoom = EdgeInsets.symmetric(
+  vertical: SketchSpacing.small,
+);
+
 /// A page's top bar: a back key (or [leading]), the page's [title] in the
 /// hand and its [actions], over a pencil line. On a [SketchScreen] its
 /// title, its keys and its [bottom] keep to the page's column
@@ -160,22 +168,25 @@ class SketchAppBar extends StatelessWidget {
                                 ? const SizedBox()
                                 : Semantics(
                                     header: true,
-                                    child: RawCapCenter(
-                                      capHeightFactor:
-                                          theme.textTheme.handCapHeightFactor,
-                                      child: sketchSlotText(
-                                        title!,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style:
-                                            (wide
-                                                    ? theme.textTheme.headline
-                                                    : theme.textTheme.title)
-                                                .merge(layered.textStyle)
-                                                .copyWith(
-                                                  color:
-                                                      layered.foregroundColor,
-                                                ),
+                                    child: Padding(
+                                      padding: _titleRoom,
+                                      child: RawCapCenter(
+                                        capHeightFactor:
+                                            theme.textTheme.handCapHeightFactor,
+                                        child: sketchSlotText(
+                                          title!,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style:
+                                              (wide
+                                                      ? theme.textTheme.headline
+                                                      : theme.textTheme.title)
+                                                  .merge(layered.textStyle)
+                                                  .copyWith(
+                                                    color:
+                                                        layered.foregroundColor,
+                                                  ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -846,10 +857,13 @@ class SketchSideNavigation extends StatelessWidget {
                             alignment: AlignmentDirectional.centerStart,
                             child: DefaultTextStyle(
                               style: theme.textTheme.headline,
-                              child: RawCapCenter(
-                                capHeightFactor:
-                                    theme.textTheme.handCapHeightFactor,
-                                child: header!,
+                              child: Padding(
+                                padding: _titleRoom,
+                                child: RawCapCenter(
+                                  capHeightFactor:
+                                      theme.textTheme.handCapHeightFactor,
+                                  child: header!,
+                                ),
                               ),
                             ),
                           ),

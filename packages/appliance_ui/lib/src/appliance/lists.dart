@@ -502,7 +502,8 @@ class ApplianceListTile extends StatelessWidget {
   /// A supporting line under the title.
   final Widget? subtitle;
 
-  /// A glyph at the start, 20 px.
+  /// A glyph at the start, 20 px, or an [ApplianceAvatar] (40, its default,
+  /// at most).
   final Widget? leading;
 
   /// What stands at the end: a [Text] is a value, printed muted on one line
@@ -538,6 +539,20 @@ class ApplianceListTile extends StatelessWidget {
 
   /// How far a pressed row's key stands in from the plate's edges.
   static const double keyInset = 4;
+
+  // The room [leading] takes: 24 for a glyph up to 40 for an avatar, both
+  // growing with the words beside it, as the glyph and the avatar do.
+  static BoxConstraints _leadingSlot(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final least = scaler.scale(24);
+    final most = scaler.scale(40);
+    return BoxConstraints(
+      minWidth: least,
+      minHeight: least,
+      maxWidth: most,
+      maxHeight: most,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -651,10 +666,16 @@ class ApplianceListTile extends StatelessWidget {
                                     .scale(layered.iconSize ?? 20),
                                 color: disabled ? c.textDisabled : c.textMuted,
                               ),
-                              child: SizedBox.square(
-                                dimension: MediaQuery.textScalerOf(context)
-                                    .scale(24),
-                                child: Center(child: leading),
+                              // A glyph stands in a 24 px slot; an avatar
+                              // at its own size, up to the 40 it takes
+                              // beside words.
+                              child: ConstrainedBox(
+                                constraints: _leadingSlot(context),
+                                child: Center(
+                                  widthFactor: 1,
+                                  heightFactor: 1,
+                                  child: leading,
+                                ),
                               ),
                             ),
                           ),

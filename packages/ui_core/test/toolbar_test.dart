@@ -355,6 +355,43 @@ void main() {
       ),
     );
 
+    for (final direction in Axis.values) {
+      testWidgets('a control is told the room of a ${direction.name} line', (
+        tester,
+      ) async {
+        final told = <BoxConstraints>[];
+        await tester.pumpWidget(
+          harness(
+            Center(
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: RawToolbar(
+                  semanticLabel: 'Editing',
+                  orientation: direction,
+                  child: RawToolbarOverflow(
+                    direction: direction,
+                    overflowBuilder: (context, hidden) => const SizedBox(),
+                    children: [
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          told.add(constraints);
+                          return const SizedBox(width: 60, height: 32);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        // At most the line, so a button of the design system's own cap knows
+        // the room there is; never at least it.
+        expect(told.last, const BoxConstraints(maxWidth: 400, maxHeight: 300));
+      });
+    }
+
     testWidgets('all fit: no overflow control', (tester) async {
       final seen = <List<int>>[];
       await tester.pumpWidget(harness(Center(child: overflow(seen: seen))));

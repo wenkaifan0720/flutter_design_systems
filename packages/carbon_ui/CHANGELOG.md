@@ -70,6 +70,9 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- A chosen `CarbonListTile`, menu or list-box option, or `CarbonDataTable` row takes Carbon's `layer-selected-hover`
+  (`background-selected-hover` in a table) under a pointer, the keys or a press. A list row and an option
+  took the plain hover wash, so the chosen one looked like any other, and a chosen table row did not answer the pointer.
 
 ## 5.1.0
 

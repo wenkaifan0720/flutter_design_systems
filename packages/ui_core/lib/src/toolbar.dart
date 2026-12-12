@@ -565,12 +565,6 @@ class _RenderOverflowLine extends RenderBox
   double _main(Size size) => _horizontal ? size.width : size.height;
   double _cross(Size size) => _horizontal ? size.height : size.width;
 
-  // Each child at its own size along the line, the line's cross extent at
-  // most across it.
-  BoxConstraints _loose(BoxConstraints constraints) => _horizontal
-      ? BoxConstraints(maxHeight: constraints.maxHeight)
-      : BoxConstraints(maxWidth: constraints.maxWidth);
-
   // How many children fit in [room], an overflow control [more] long at the
   // end when they do not all fit.
   int _fit(List<double> extents, double more, double room) {
@@ -600,7 +594,10 @@ class _RenderOverflowLine extends RenderBox
     if (children.isEmpty) return constraints.smallest;
     final more = children.last;
     final items = children.sublist(0, children.length - 1);
-    final loose = _loose(constraints);
+    // Each child at its own size, told the room the line has: with no widest
+    // width a button of the design system's own cap wraps in a line with room
+    // to spare.
+    final loose = constraints.loosen();
     Size lay(RenderBox child) => dry
         ? child.getDryLayout(loose)
         : (child..layout(loose, parentUsesSize: true)).size;

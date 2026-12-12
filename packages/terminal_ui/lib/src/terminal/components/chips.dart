@@ -73,12 +73,9 @@ class TermTag extends StatelessWidget {
     final ground = focused
         ? theme.accent
         : own.backgroundColor ??
-              Color.alphaBlend(
-                (tone == TermTone.neutral ? theme.rule : ink).withValues(
-                  alpha: tone == TermTone.neutral ? 0.45 : 0.18,
-                ),
-                theme.background,
-              );
+              (tone == TermTone.neutral
+                  ? termNeutralTagGround(theme.rule, theme.background)
+                  : termTagGround(ink, theme.background));
     final words = focused ? theme.onAccent : ink;
     final padding = own.padding(Directionality.of(context));
     final sized = termSizes(own);

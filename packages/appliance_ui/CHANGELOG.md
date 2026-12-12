@@ -85,6 +85,9 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- An `ApplianceAvatar` as an `ApplianceListTile`'s `leading` stands at its own size, up to 40; it was squeezed into the
+  24 px slot of a glyph and its initials ran past the disc. A glyph keeps its slot. An avatar given a smaller place
+  draws its initials smaller with it.
 
 ## 5.1.0
 

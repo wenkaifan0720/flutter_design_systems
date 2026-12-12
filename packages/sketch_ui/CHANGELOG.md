@@ -89,6 +89,11 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- `SketchAppBar` grows with its title: at 200% text, and in a tall script such as Arabic, the title stood on the pencil
+  line and touched the window's edge. It now keeps 8 above and below its line; at the normal text size the bar is as
+  tall as it was. The name at the head of `SketchSideNavigation` grows the same way and stays level with it.
+- A pointer or a press over a chosen `SketchListTile` or `SketchDataTable` row lies over the choice's wash. In
+  a list it replaced it, so the chosen row looked like any other, and a chosen table row did not answer the pointer.
 
 ## 5.1.0
 

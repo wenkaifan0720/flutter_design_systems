@@ -45,9 +45,15 @@ Color? _rowWash(
   bool selected = false,
 }) {
   if (states.contains(WidgetState.disabled)) return null;
-  if (states.contains(WidgetState.pressed)) return c.backgroundActive;
-  if (selected) return c.backgroundSelected;
-  if (states.contains(WidgetState.hovered)) return c.backgroundHover;
+  final pressed = states.contains(WidgetState.pressed);
+  final hovered = states.contains(WidgetState.hovered);
+  if (selected) {
+    return hovered || pressed
+        ? c.backgroundSelectedHover
+        : c.backgroundSelected;
+  }
+  if (pressed) return c.backgroundActive;
+  if (hovered) return c.backgroundHover;
   return null;
 }
 

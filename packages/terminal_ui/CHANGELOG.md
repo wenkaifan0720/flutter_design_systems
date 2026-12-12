@@ -100,6 +100,12 @@
 - Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web: what takes
   its size from its text (a table's column, a box as wide as its words) follows the font that arrives after the first
   frame, as the cell grid already did.
+- On a chosen `TermListTile`'s inverse bar every colour reads: a ticked `TermCheckbox` in its `action` stood at 2.5:1 in
+  the light theme, its brackets too under a pointer. The accent and the status colours take the nearest tone of their
+  own that reads as text on the bar, in every palette, and what stands in `leading` and `trailing` (a `TermTag`, say)
+  turns with the row as its `action` does.
+- On a desktop, a `TermTabBar` longer than its room draws no scrollbar over its labels; half a line high, it hid them
+  for a moment each time a chosen tab was scrolled into view. A `TermToolbar` draws none either.
 
 ## 5.1.0
 

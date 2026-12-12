@@ -1135,6 +1135,14 @@ class _RawTabBarState extends State<RawTabBar>
         controller: _scroll,
         child: bar,
       );
+      if (widget.direction == Axis.horizontal) {
+        // As Material's TabBar: a strip takes no scrollbar, which would lie
+        // over the tabs' labels each time a chosen tab is scrolled into view.
+        bar = ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: bar,
+        );
+      }
       if (_fitsViewport) {
         bar = _TabViewport(
           fit: _fit,

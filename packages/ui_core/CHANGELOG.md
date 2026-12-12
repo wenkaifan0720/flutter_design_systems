@@ -31,7 +31,8 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   arrow past its ends, and Home and End, on to the toolbar. A screen reader hears a named group.
 - `RawToolbarOverflow`: lays a toolbar's controls in a line while they fit and folds the last into the control
   `overflowBuilder` builds (a "More" that opens a menu of them), as Fluent 2's toolbar does; measured, so labels
-  fold as the text grows; a separator never ends the line; right to left the overflow control stands at the left.
+  fold as the text grows; a separator never ends the line; right to left the overflow control stands at the left. Each
+  control is told the room the line has, so a button with a widest width of its own does not wrap where its label fits.
 - `RawTour`: a guided walk over a screen. Each `RawTourStep` points at a widget's `GlobalKey` (or none, for a card in
   the middle); the screen dims but for a spotlight round the target (`RawTourBarrier`, or `barrierBuilder`) and the
   card goes beside it on the step's `RawPopoverPlacement` side, flipped when its side lacks room, held inside the
@@ -163,6 +164,9 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawStatDetails.signedChange` (the change a `RawStat` shows with its sign) put the sign of a change worded in a
   right-to-left language at the left end, after its words. The sign now stands at the right, before the first word; a
   change in figures alone keeps its sign on the left.
+- A `RawTabBar` that scrolls sideways (`isScrollable`) takes no scrollbar, as Material's `TabBar`: on a desktop the
+  bar of the app's `ScrollBehavior` lay over the labels each time a chosen tab was scrolled into view. A vertical strip
+  keeps it.
 
 ## 3.4.0
 
