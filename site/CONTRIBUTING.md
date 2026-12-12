@@ -1,11 +1,11 @@
 # Contributing a component
 
-Keep the entire contribution in `site/examples/lib/components/<component>/`. The site discovers those folders, generates the navigation in checklist order, and compiles each example into its look’s deferred library. Two people adding different components can commit their folders independently.
+Keep the entire contribution in `site/examples/lib/components/<component>/`. The site discovers those folders, generates the navigation in `order` with one heading per group, and compiles each example into its look’s deferred library. Two people adding different components can commit their folders independently.
 
 ## Add the page
 
-1. Pick the component’s row in `RawInventoryRow.all` in `site/packages/ui_core_inventory/lib/src/inventory.dart`, the site’s component checklist. The first row is 1. Use its group and a short kebab-case folder name, which becomes the page URL.
-2. Add `component.json` with the row number, group, page title and examples in reading order. The example key becomes the link and Flutter route. For instance, this is the Button page’s manifest.
+1. Pick the component’s group, one of `RawInventoryRow.groups` in `site/packages/ui_core_inventory/lib/src/inventory.dart` (Actions, Inputs, Navigation, Containers, Overlays, Feedback, Charts), and a short kebab-case folder name, which becomes the page URL.
+2. Add `component.json` with its place in the navigation, group, page title and examples in reading order. The place (`order`, from 1) puts the component beside its kin inside its group: a picker with the pickers. Move the components after it down one. The build fails when a group comes back after another, which would give it a second heading. The example key becomes the link and Flutter route. For instance, this is the Button page’s manifest.
 
    ```json
    {

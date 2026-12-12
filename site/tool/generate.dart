@@ -188,6 +188,20 @@ Map<String, Component> discoverComponents() {
   }
   if (entries.isEmpty) throw StateError('No components in ${root.path}');
   entries.sort((a, b) => a.order.compareTo(b.order));
+  // The navigation heads each run of a group once: a group that comes back
+  // after another would get a second heading, its parts split from their kin.
+  final passed = <String>{};
+  var current = '';
+  for (final component in entries) {
+    if (component.group == current) continue;
+    if (!passed.add(component.group)) {
+      throw StateError(
+        '${component.slug} comes back to ${component.group} after another '
+        'group: number it among the ${component.group} rows',
+      );
+    }
+    current = component.group;
+  }
   return {for (final component in entries) component.slug: component};
 }
 
