@@ -39,10 +39,14 @@ extension _Today on _WorkspaceState {
         key: const ValueKey('today-view-tasks'),
         onPressed: () => go(Place.tasks),
       ),
-      child: data(
-        () => list(const ValueKey('today-plan'), [
-          for (final (i, task) in tasks.indexed) _planRow(task, first: i == 0),
-        ], w.noTasksToday),
+      child: KeyedSubtree(
+        key: planSpot,
+        child: data(
+          () => list(const ValueKey('today-plan'), [
+            for (final (i, task) in tasks.indexed)
+              _planRow(task, first: i == 0),
+          ], w.noTasksToday),
+        ),
       ),
     );
     final blocks = RetroDesktopWindow(
@@ -237,11 +241,17 @@ extension _Today on _WorkspaceState {
       final wide = box.maxWidth / scale >= 560;
       const gap = RetroDesktopSpacing.s16;
       final timerWidth = wide ? (box.maxWidth - gap) * 4 / 11 : box.maxWidth;
-      final timer = _stopwatch(timerWidth, grow: wide);
-      final summary = _week(
-        week,
-        grow: wide,
-        width: wide ? (box.maxWidth - gap) * 7 / 11 : box.maxWidth,
+      final timer = KeyedSubtree(
+        key: timerSpot,
+        child: _stopwatch(timerWidth, grow: wide),
+      );
+      final summary = KeyedSubtree(
+        key: weekSpot,
+        child: _week(
+          week,
+          grow: wide,
+          width: wide ? (box.maxWidth - gap) * 7 / 11 : box.maxWidth,
+        ),
       );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

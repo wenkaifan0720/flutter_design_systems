@@ -93,16 +93,7 @@ extension _Tasks on _WorkspaceState {
               ),
             ],
           ),
-          if (c.selecting)
-            Wrap(
-              spacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(w.selected(c.selected.length), style: theme.body1.strong),
-                icon(Fluent2Icons.checkmark, w.selectAll, c.selectResults),
-                if (c.selected.isNotEmpty) actions(c.selected, w.actions),
-              ],
-            ),
+          if (c.selecting) _selectionBar(),
           data(
             () => tasks.isEmpty
                 ? Fluent2EmptyState(
@@ -152,68 +143,118 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
+  /// Whether every one of these tasks is done, so that the command reopens them.
+  bool _allDone(Set<String> ids) =>
+      ids.isNotEmpty &&
+      c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+
+  /// How many rows are picked, over the commands on them, which are off while
+  /// none is.
+  Widget _selectionBar() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              w.selected(c.selected.length),
+              style: theme.body1.strong,
+            ),
+          ),
+          Fluent2Button(
+            appearance: Fluent2ButtonAppearance.subtle,
+            onPressed: c.selectResults,
+            child: Text(w.selectAll),
+          ),
+        ],
+      ),
+      Fluent2Toolbar(
+        semanticLabel: w.actions,
+        items: [
+          for (final item in _items(c.selected))
+            Fluent2ToolbarItem.button(
+              icon: item.icon!,
+              label: item.label,
+              showLabel: true,
+              onPressed: c.selected.isEmpty
+                  ? null
+                  : () => _act(item.value, c.selected),
+            ),
+        ],
+      ),
+    ],
+  );
+
+  List<Fluent2MenuItem<String>> _items(Set<String> ids) => [
+    Fluent2MenuItem(
+      'done',
+      _allDone(ids) ? w.reopen : w.complete,
+      icon: const Icon(Fluent2Icons.checkmarkCircle),
+    ),
+    Fluent2MenuItem('move', w.move, icon: const Icon(Fluent2Icons.folder)),
+    Fluent2MenuItem(
+      'delete',
+      w.delete,
+      icon: const Icon(Fluent2Icons.delete),
+      danger: true,
+    ),
+  ];
+
   Widget actions(Set<String> ids, String name) => Builder(
     builder: (anchor) => icon(Fluent2Icons.moreHorizontal, name, () async {
-      final done = c.data.tasks
-          .where((t) => ids.contains(t.id))
-          .every((t) => t.done);
       final act = await showFluent2Menu<String>(
         context,
         anchor: anchor,
         semanticLabel: name,
-        items: [
-          Fluent2MenuItem(
-            'done',
-            done ? w.reopen : w.complete,
-            icon: Icon(Fluent2Icons.checkmarkCircle),
-          ),
-          Fluent2MenuItem('move', w.move, icon: Icon(Fluent2Icons.folder)),
-          Fluent2MenuItem(
-            'delete',
-            w.delete,
-            icon: Icon(Fluent2Icons.delete),
-            danger: true,
-          ),
-        ],
+        items: _items(ids),
       );
-      if (act == null || !mounted) return;
-      if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
-      if (!mounted) return;
-      switch (act) {
-        case 'done':
-          c.changeTasks(ids, done: !done);
-        case 'move':
-          final dest = await showFluent2ActionSheet<String>(
-            context,
-            title: w.move,
-            cancelLabel: w.cancel,
-            actions: [
-              for (final p in projects)
-                Fluent2ActionSheetAction(
-                  p.id,
-                  w.text(p.name),
-                  icon: Icon(Fluent2Icons.folder),
-                ),
-            ],
-          );
-          if (mounted && dest != null) c.changeTasks(ids, project: dest);
-        case 'delete':
-          final deleted = c.deleteTasks(ids);
-          showFluent2Toast(
-            context,
-            w.deleted,
-            actionLabel: w.undo,
-            onAction: () => c.undoDelete(deleted),
-          );
-      }
+      if (act != null && mounted) await _act(act, ids);
     }),
   );
+
+  Future<void> _act(String act, Set<String> ids) async {
+    if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
+    if (!mounted) return;
+    switch (act) {
+      case 'done':
+        c.changeTasks(ids, done: !_allDone(ids));
+      case 'move':
+        final dest = await showFluent2ActionSheet<String>(
+          context,
+          title: w.move,
+          cancelLabel: w.cancel,
+          actions: [
+            for (final p in projects)
+              Fluent2ActionSheetAction(
+                p.id,
+                w.text(p.name),
+                icon: const Icon(Fluent2Icons.folder),
+              ),
+          ],
+        );
+        if (mounted && dest != null) c.changeTasks(ids, project: dest);
+      case 'delete':
+        final deleted = c.deleteTasks(ids);
+        showFluent2Toast(
+          context,
+          w.deleted,
+          actionLabel: w.undo,
+          onAction: () => c.undoDelete(deleted),
+        );
+    }
+  }
+
   Future<void> filters() async {
     final f = c.filters;
     var status = f.status,
         sort = f.sort,
-        project = f.project,
-        person = f.assignee;
+        chosen = f.projects,
+        people = f.assignees;
     await _drawer<void>(
       context,
       (ctx) => StatefulBuilder(
@@ -232,8 +273,8 @@ extension _Tasks on _WorkspaceState {
               onPressed: () {
                 c.filter((f) {
                   f.status = status;
-                  f.project = project;
-                  f.assignee = person;
+                  f.projects = chosen;
+                  f.assignees = people;
                   f.sort = sort;
                 });
                 Navigator.pop(ctx);
@@ -257,29 +298,6 @@ extension _Tasks on _WorkspaceState {
                 ),
               ),
               Fluent2FormField(
-                labelText: w.project,
-                child: Fluent2Select(
-                  value: project,
-                  options: [
-                    Fluent2Option('', w.all),
-                    for (final p in projects)
-                      Fluent2Option(p.id, w.text(p.name)),
-                  ],
-                  onChanged: (v) => set(() => project = v),
-                ),
-              ),
-              Fluent2FormField(
-                labelText: w.assignee,
-                child: Fluent2Select(
-                  value: person,
-                  options: [
-                    Fluent2Option('', w.all),
-                    for (final p in team) Fluent2Option(p.id, w.text(p.name)),
-                  ],
-                  onChanged: (v) => set(() => person = v),
-                ),
-              ),
-              Fluent2FormField(
                 labelText: w.sort,
                 child: Fluent2Select(
                   value: sort,
@@ -289,6 +307,20 @@ extension _Tasks on _WorkspaceState {
                   ],
                   onChanged: (v) => set(() => sort = v),
                 ),
+              ),
+              Fluent2CheckboxGroup<String>(
+                labelText: w.project,
+                options: [for (final p in projects) p.id],
+                labelOf: c.projectName,
+                value: chosen,
+                onChanged: (v) => set(() => chosen = v),
+              ),
+              Fluent2CheckboxGroup<String>(
+                labelText: w.assignee,
+                options: [for (final p in team) p.id],
+                labelOf: c.personName,
+                value: people,
+                onChanged: (v) => set(() => people = v),
               ),
             ],
           ),

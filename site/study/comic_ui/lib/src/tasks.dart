@@ -97,16 +97,7 @@ extension _Tasks on _WorkspaceState {
                     ),
                   ],
                 ),
-                if (c.selecting)
-                  Wrap(
-                    spacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(w.selected(c.selected.length)),
-                      icon(ComicGlyphs.check, w.selectAll, c.selectResults),
-                      if (c.selected.isNotEmpty) actions(c.selected, w.actions),
-                    ],
-                  ),
+                if (c.selecting) _selectionBar(),
               ],
             ),
           ),
@@ -192,57 +183,102 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
-  Widget actions(Set<String> ids, String name) {
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
-    return ComicMenuAnchor<String>(
-      items: [
-        ComicMenuItem(
-          'done',
-          done ? w.reopen : w.complete,
-          icon: Icon(ComicGlyphs.check),
+  /// Whether every one of these tasks is done, so that the command reopens them.
+  bool _allDone(Set<String> ids) =>
+      ids.isNotEmpty &&
+      c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+
+  /// How many rows are picked, over the commands on them, which are off while
+  /// none is.
+  Widget _selectionBar() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(w.selected(c.selected.length)),
+          ),
+          ComicButton.text(
+            onPressed: c.selectResults,
+            child: Text(w.selectAll),
+          ),
+        ],
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ComicButtonGroup(
+          semanticLabel: w.actions,
+          items: [
+            for (final item in _items(c.selected))
+              ComicButtonGroupItem(
+                item.label,
+                icon: item.icon,
+                iconOnly: true,
+                onPressed: c.selected.isEmpty
+                    ? null
+                    : () => _act(item.value, c.selected),
+              ),
+          ],
         ),
-        ComicMenuItem('move', w.move, icon: Icon(ComicGlyphs.forward)),
-        ComicMenuItem('delete', w.delete, icon: Icon(ComicGlyphs.delete)),
-      ],
-      builder: (ctx, show) => icon(ComicGlyphs.more, name, show),
-      onSelected: (op) async {
-        if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
-        if (!mounted) return;
-        switch (op) {
-          case 'done':
-            c.changeTasks(ids, done: !done);
-          case 'move':
-            final dest = await showComicActionSheet<String>(
-              context,
-              title: Text(w.move),
-              cancelLabel: w.cancel,
-              actions: [
-                for (final p in projects)
-                  ComicSheetAction(w.text(p.name), value: p.id),
-              ],
-            );
-            if (dest != null && mounted) c.changeTasks(ids, project: dest);
-          case 'delete':
-            final deleted = c.deleteTasks(ids);
-            showComicSnackBar(
-              context,
-              w.deleted,
-              actionLabel: w.undo,
-              onAction: () => c.undoDelete(deleted),
-            );
-        }
-      },
-    );
+      ),
+    ],
+  );
+
+  List<ComicMenuItem<String>> _items(Set<String> ids) => [
+    ComicMenuItem(
+      'done',
+      _allDone(ids) ? w.reopen : w.complete,
+      icon: const Icon(ComicGlyphs.check),
+    ),
+    ComicMenuItem('move', w.move, icon: const Icon(LucideIcons.folder)),
+    ComicMenuItem('delete', w.delete, icon: const Icon(ComicGlyphs.delete)),
+  ];
+
+  Widget actions(Set<String> ids, String name) => ComicMenuAnchor<String>(
+    items: _items(ids),
+    builder: (ctx, show) => icon(ComicGlyphs.more, name, show),
+    onSelected: (act) => _act(act, ids),
+  );
+
+  Future<void> _act(String act, Set<String> ids) async {
+    if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
+    if (!mounted) return;
+    switch (act) {
+      case 'done':
+        c.changeTasks(ids, done: !_allDone(ids));
+      case 'move':
+        final dest = await showComicActionSheet<String>(
+          context,
+          title: Text(w.move),
+          cancelLabel: w.cancel,
+          actions: [
+            for (final p in projects)
+              ComicSheetAction(w.text(p.name), value: p.id),
+          ],
+        );
+        if (dest != null && mounted) c.changeTasks(ids, project: dest);
+      case 'delete':
+        final deleted = c.deleteTasks(ids);
+        showComicSnackBar(
+          context,
+          w.deleted,
+          actionLabel: w.undo,
+          onAction: () => c.undoDelete(deleted),
+        );
+    }
   }
 
   Future<void> filters() async {
     final f = c.filters;
     var status = f.status,
         sort = f.sort,
-        project = f.project,
-        person = f.assignee;
+        chosen = f.projects,
+        people = f.assignees;
     await _raise<void>(
       context,
       (ctx) => StatefulBuilder(
@@ -264,8 +300,8 @@ extension _Tasks on _WorkspaceState {
                 c.filter((f) {
                   f.status = status;
                   f.sort = sort;
-                  f.project = project;
-                  f.assignee = person;
+                  f.projects = chosen;
+                  f.assignees = people;
                 });
                 Navigator.pop(ctx);
               },
@@ -307,36 +343,6 @@ extension _Tasks on _WorkspaceState {
                         width: width,
                         child: MergeSemantics(
                           child: ComicSelect(
-                            labelText: w.project,
-                            value: project,
-                            options: [
-                              ComicSelectOption('', w.all),
-                              for (final p in projects)
-                                ComicSelectOption(p.id, w.text(p.name)),
-                            ],
-                            onChanged: (v) => set(() => project = v),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: MergeSemantics(
-                          child: ComicSelect(
-                            labelText: w.assignee,
-                            value: person,
-                            options: [
-                              ComicSelectOption('', w.all),
-                              for (final p in team)
-                                ComicSelectOption(p.id, w.text(p.name)),
-                            ],
-                            onChanged: (v) => set(() => person = v),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: MergeSemantics(
-                          child: ComicSelect(
                             labelText: w.sort,
                             value: sort,
                             options: [
@@ -345,6 +351,26 @@ extension _Tasks on _WorkspaceState {
                             ],
                             onChanged: (v) => set(() => sort = v),
                           ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: width,
+                        child: ComicCheckboxGroup<String>(
+                          label: Text(w.project),
+                          options: [for (final p in projects) p.id],
+                          labelOf: c.projectName,
+                          value: chosen,
+                          onChanged: (v) => set(() => chosen = v),
+                        ),
+                      ),
+                      SizedBox(
+                        width: width,
+                        child: ComicCheckboxGroup<String>(
+                          label: Text(w.assignee),
+                          options: [for (final p in team) p.id],
+                          labelOf: c.personName,
+                          value: people,
+                          onChanged: (v) => set(() => people = v),
                         ),
                       ),
                     ],

@@ -6,11 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart'
     show
         ExpressiveBarChart,
+        ExpressiveCard,
+        ExpressiveCardColors,
         ExpressiveDialog,
         ExpressiveDockedDatePicker,
         ExpressiveFilledButton,
         ExpressiveIconButton,
         ExpressiveSelect,
+        ExpressiveThemeContext,
         ExpressiveThemeData,
         ExpressiveTooltip;
 import 'package:stint_core/stint_core.dart';
@@ -289,21 +292,17 @@ void main() {
         await tap(find.text(value).hitTestable().last);
       }
 
-      await choose(w.project, 'Open studio');
-      await choose(w.assignee, 'Maya Reed');
       await choose(w.sort, w.title);
+      for (final choice in ['Open studio', 'Maya Reed']) {
+        await tap(find.text(choice).hitTestable().last);
+      }
       await tap(find.text(w.apply));
       expect(find.text('2 tasks'), findsOneWidget);
       await tap(find.text(w.select));
       await tap(find.text('Label the display shelves'));
       await tap(find.text('Proof the studio map'));
       expect(find.text('2 selected'), findsOneWidget);
-      await tap(
-        find.byWidgetPredicate(
-          (v) => v is ExpressiveIconButton && v.semanticLabel == w.actions,
-        ),
-      );
-      await tap(find.text(w.delete));
+      await tap(find.bySemanticsLabel(w.delete));
       expect(repo.snapshot.tasks, hasLength(38));
       await tap(find.text(w.undo));
       expect(repo.snapshot.tasks, hasLength(40));
@@ -520,13 +519,13 @@ void main() {
             ),
           );
           final chart = find.byType(ExpressiveBarChart);
-          final card = tester
-              .widgetList<Container>(
-                find.ancestor(of: chart, matching: find.byType(Container)),
-              )
-              .map((c) => c.decoration)
-              .whereType<BoxDecoration>()
-              .firstWhere((d) => d.color != null);
+          final card = tester.widget<ExpressiveCard>(
+            find.ancestor(of: chart, matching: find.byType(ExpressiveCard)),
+          );
+          final ground = ExpressiveCardColors.of(
+            card.variant,
+            tester.element(chart).expressiveTheme.colors,
+          ).container;
           // The caption, each day's reading and each day's name.
           final words = find.descendant(
             of: find.ancestor(of: chart, matching: find.byType(Column)).first,
@@ -537,7 +536,7 @@ void main() {
             final paragraph = element.renderObject! as RenderParagraph;
             final ink = paragraph.text.style!.color!;
             expect(
-              RawPalette.contrastRatio(ink, card.color!),
+              RawPalette.contrastRatio(ink, ground),
               greaterThanOrEqualTo(4.5),
               reason:
                   '$accent, ${appearance.name}: '

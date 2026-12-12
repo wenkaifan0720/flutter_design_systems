@@ -21,6 +21,12 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -107,8 +113,13 @@ class _WorkspaceState extends State<_Workspace> {
     color: Fluent2AvatarColor.colorful,
     size: size,
   );
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette({List<Task>? timerTasks}) {
-    if (!c.signedIn || deciding) return;
+    if (!c.signedIn || deciding || c.tourStep != null) return;
     final picking = timerTasks != null;
     final title = picking
         ? (c.data.timer == null ? w.startTimer : w.switchTask)
@@ -205,6 +216,11 @@ class _WorkspaceState extends State<_Workspace> {
                   data: Fluent2Icons.calendarAdd,
                   onPressed: addTime,
                 ),
+                RawCommand(
+                  label: w.takeTour,
+                  data: Fluent2Icons.questionCircle,
+                  onPressed: takeTour,
+                ),
                 if (c.draft != null)
                   RawCommand(
                     label: w.save,
@@ -288,195 +304,217 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      return ColoredBox(
-        color: theme.background,
-        child: RawAdaptiveShell(
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
-          destinations: [
-            for (final p in Place.values)
-              RawNavigationDestination(
-                label: w.place(p),
-                icon: Icon(_places[p.index]),
-              ),
-          ],
-          destinationBuilder: (ctx, item, d) {
-            final side = d.mode == RawNavigationMode.sidebar;
-            final phone = d.mode == RawNavigationMode.bar;
-            final active = d.states.contains(WidgetState.selected);
-            final glyph = Icon(
-              active
-                  ? _activePlaces[_places.indexOf((item.icon as Icon).icon!)]
-                  : (item.icon as Icon).icon,
-              size: 21,
-              color: active ? theme.accentText : theme.textSecondary,
-            );
-            final label = Text(
-              item.label,
-              style: (phone ? theme.caption1 : theme.body1).copyWith(
-                color: theme.textPrimary,
-                fontWeight: active ? FontWeight.w600 : null,
-              ),
-              textAlign: phone ? TextAlign.center : null,
-            );
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
-              padding: EdgeInsets.symmetric(
-                horizontal: side ? 12 : 2,
-                vertical: phone ? 5 : 10,
-              ),
-              decoration: BoxDecoration(
-                color: active
-                    ? theme.colors.neutralBackground3Selected
-                    : d.states.contains(WidgetState.hovered)
-                    ? theme.colors.subtleBackgroundHover
-                    : null,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                  color: d.states.contains(WidgetState.focused)
-                      ? theme.focus
-                      : const Color(0x00000000),
-                  width: 2,
+      return Fluent2Tour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            Fluent2TourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              body: w.tour[i].$2,
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: ColoredBox(
+          color: theme.background,
+          child: RawAdaptiveShell(
+            selectedIndex: c.place.index,
+            onDestinationSelected: (i) => go(Place.values[i]),
+            showNavigation: c.draft == null,
+            destinations: [
+              for (final p in Place.values)
+                RawNavigationDestination(
+                  label: w.place(p),
+                  icon: Icon(_places[p.index]),
                 ),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  if (side)
-                    Row(
-                      spacing: 12,
-                      children: [
-                        glyph,
-                        Expanded(child: label),
-                      ],
-                    )
-                  else
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 3,
-                      children: [glyph, if (phone) label],
-                    ),
-                  if (active && !phone)
-                    PositionedDirectional(
-                      start: side ? -10 : 0,
-                      top: 2,
-                      bottom: 2,
-                      child: Container(
-                        width: 3,
-                        decoration: BoxDecoration(
-                          color: theme.accent,
-                          borderRadius: BorderRadius.circular(3),
+            ],
+            destinationBuilder: (ctx, item, d) {
+              final side = d.mode == RawNavigationMode.sidebar;
+              final phone = d.mode == RawNavigationMode.bar;
+              final active = d.states.contains(WidgetState.selected);
+              final glyph = Icon(
+                active
+                    ? _activePlaces[_places.indexOf((item.icon as Icon).icon!)]
+                    : (item.icon as Icon).icon,
+                size: 21,
+                color: active ? theme.accentText : theme.textSecondary,
+              );
+              final label = Text(
+                item.label,
+                style: (phone ? theme.caption1 : theme.body1).copyWith(
+                  color: theme.textPrimary,
+                  fontWeight: active ? FontWeight.w600 : null,
+                ),
+                textAlign: phone ? TextAlign.center : null,
+              );
+              return Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+                padding: EdgeInsets.symmetric(
+                  horizontal: side ? 12 : 2,
+                  vertical: phone ? 5 : 10,
+                ),
+                decoration: BoxDecoration(
+                  color: active
+                      ? theme.colors.neutralBackground3Selected
+                      : d.states.contains(WidgetState.hovered)
+                      ? theme.colors.subtleBackgroundHover
+                      : null,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: d.states.contains(WidgetState.focused)
+                        ? theme.focus
+                        : const Color(0x00000000),
+                    width: 2,
+                  ),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    if (side)
+                      Row(
+                        spacing: 12,
+                        children: [
+                          glyph,
+                          Expanded(child: label),
+                        ],
+                      )
+                    else
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 3,
+                        children: [glyph, if (phone) label],
+                      ),
+                    if (active && !phone)
+                      PositionedDirectional(
+                        start: side ? -10 : 0,
+                        top: 2,
+                        bottom: 2,
+                        child: Container(
+                          width: 3,
+                          decoration: BoxDecoration(
+                            color: theme.accent,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
                         ),
                       ),
+                  ],
+                ),
+              );
+            },
+            navigationBuilder: (ctx, nav) {
+              final side = nav.mode == RawNavigationMode.sidebar;
+              if (nav.mode == RawNavigationMode.bar) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: theme.colors.neutralBackground2,
+                    border: Border(top: BorderSide(color: theme.border)),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Row(
+                      children: [
+                        for (final p in Place.values)
+                          Expanded(
+                            flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
+                                ? (TextPainter.computeWidth(
+                                            text: TextSpan(
+                                              text: w.place(p),
+                                              style: theme.caption1.strong,
+                                            ),
+                                            textDirection: Directionality.of(
+                                              ctx,
+                                            ),
+                                            textScaler: MediaQuery.textScalerOf(
+                                              ctx,
+                                            ),
+                                          ) +
+                                          16)
+                                      .ceil()
+                                : 1,
+                            child: nav.destinations[p.index],
+                          ),
+                      ],
                     ),
-                ],
-              ),
-            );
-          },
-          navigationBuilder: (ctx, nav) {
-            final side = nav.mode == RawNavigationMode.sidebar;
-            if (nav.mode == RawNavigationMode.bar) {
+                  ),
+                );
+              }
               return Container(
+                width: side
+                    ? (MediaQuery.textScalerOf(ctx).scale(1) > 1.4 ? 270 : 226)
+                    : 64,
                 decoration: BoxDecoration(
-                  color: theme.colors.neutralBackground2,
-                  border: Border(top: BorderSide(color: theme.border)),
+                  color: theme.colors.neutralBackground3,
+                  border: BorderDirectional(
+                    end: BorderSide(color: theme.border),
+                  ),
                 ),
                 child: SafeArea(
-                  top: false,
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final p in Place.values)
-                        Expanded(
-                          flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
-                              ? (TextPainter.computeWidth(
-                                          text: TextSpan(
-                                            text: w.place(p),
-                                            style: theme.caption1.strong,
-                                          ),
-                                          textDirection: Directionality.of(ctx),
-                                          textScaler: MediaQuery.textScalerOf(
-                                            ctx,
-                                          ),
-                                        ) +
-                                        16)
-                                    .ceil()
-                              : 1,
-                          child: nav.destinations[p.index],
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          side ? 18 : 8,
+                          20,
+                          8,
+                          16,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: side
+                              ? MainAxisAlignment.start
+                              : MainAxisAlignment.center,
+                          spacing: 10,
+                          children: [
+                            Fluent2IconTile(
+                              Icon(Fluent2Icons.taskListLtrFilled),
+                              size: 32,
+                            ),
+                            if (side)
+                              Flexible(
+                                child: Text('Stint', style: theme.subtitle1),
+                              ),
+                          ],
+                        ),
+                      ),
+                      ...nav.destinations,
+                      const Spacer(),
+                      if (side)
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Fluent2ListItem(
+                            title: Text(c.personName('maya')),
+                            subtitle: Text(w.teamName),
+                            leading: _personAvatar(
+                              team.firstWhere((p) => p.id == 'maya'),
+                            ),
+                          ),
+                        )
+                      else if (c.place != Place.today)
+                        Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: commands,
                         ),
                     ],
                   ),
                 ),
               );
-            }
-            return Container(
-              width: side
-                  ? (MediaQuery.textScalerOf(ctx).scale(1) > 1.4 ? 270 : 226)
-                  : 64,
-              decoration: BoxDecoration(
-                color: theme.colors.neutralBackground3,
-                border: BorderDirectional(end: BorderSide(color: theme.border)),
-              ),
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        side ? 18 : 8,
-                        20,
-                        8,
-                        16,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: side
-                            ? MainAxisAlignment.start
-                            : MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Fluent2IconTile(
-                            Icon(Fluent2Icons.taskListLtrFilled),
-                            size: 32,
-                          ),
-                          if (side)
-                            Flexible(
-                              child: Text('Stint', style: theme.subtitle1),
-                            ),
-                        ],
-                      ),
-                    ),
-                    ...nav.destinations,
-                    const Spacer(),
-                    if (side)
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Fluent2ListItem(
-                          title: Text(c.personName('maya')),
-                          subtitle: Text(w.teamName),
-                          leading: _personAvatar(
-                            team.firstWhere((p) => p.id == 'maya'),
-                          ),
-                        ),
-                      )
-                    else if (c.place != Place.today)
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: commands,
-                      ),
-                  ],
-                ),
-              ),
-            );
-          },
-          body: Semantics(
-            container: true,
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.time => time(),
-              Place.settings => settings(),
             },
+            body: Semantics(
+              container: true,
+              child: switch (c.place) {
+                Place.today => today(),
+                Place.tasks => tasks(),
+                Place.time => time(),
+                Place.settings => settings(),
+              },
+            ),
           ),
         ),
       );
@@ -581,29 +619,6 @@ Fluent2Hue _hue(String project) => switch (project) {
   'guide' => Fluent2Hue.darkGreen,
   _ => Fluent2Hue.grape,
 };
-
-class _DeskColumns extends StatelessWidget {
-  const _DeskColumns({required this.first, required this.second});
-  final Widget first, second;
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (ctx, b) =>
-        b.maxWidth > 740 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1, 1.3)
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 20,
-            children: [
-              Expanded(flex: 6, child: first),
-              Expanded(flex: 5, child: second),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 18,
-            children: [first, second],
-          ),
-  );
-}
 
 Widget _tip(String message, Widget child) =>
     Fluent2Tooltip(message: message, child: child);

@@ -29,6 +29,66 @@ class _EditorState extends State<_Editor> {
     super.dispose();
   }
 
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
+      return ExpressiveEmptyState(
+        icon: const Icon(ExpressiveSymbols.comment),
+        title: Text(w.noComments),
+      );
+    }
+
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      day: (_, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: context.expressiveTheme.type.labelMedium.copyWith(
+          color: context.expressiveTheme.colors.onSurfaceVariant,
+        ),
+      ),
+      bubble: (_, item) => ExpressiveMessageBubble(
+        text: Text(w.text(item.comment.text)),
+        side: item.comment.person == 'maya'
+            ? ExpressiveMessageSide.outgoing
+            : ExpressiveMessageSide.incoming,
+        position: ExpressiveMessagePosition.values.byName(item.position.name),
+        author: Text(c.personName(item.comment.person)),
+        time: item.comment.at,
+        status: ExpressiveMessageStatus.values
+            .asNameMap()[item.comment.status?.name],
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 8,
+      children: [
+        Expanded(
+          child: ExpressiveTextArea(
+            controller: text,
+            rounded: true,
+            hintText: w.writeComment,
+            semanticLabel: w.writeComment,
+            minLines: 1,
+            maxLines: 4,
+          ),
+        ),
+        ExpressiveTooltip.plain(
+          message: Text(w.send),
+          child: ExpressiveIconButton.filled(
+            const Icon(ExpressiveSymbols.send),
+            semanticLabel: w.send,
+            onPressed: send,
+          ),
+        ),
+      ],
+    ),
+  );
+
   Future<void> close() async {
     if (await studio.mayLeave() && mounted) c.openTask(null);
   }
@@ -42,6 +102,11 @@ class _EditorState extends State<_Editor> {
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
+          final thread = c.thread(d.task.id);
+          final commenting = c.taskView == TaskView.comments;
+          // A wide page's foot is only as long as a key, so there the field stands
+          // under the thread.
+          final wide = MediaQuery.sizeOf(context).width >= 600;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           return PopScope<Object?>(
@@ -58,6 +123,7 @@ class _EditorState extends State<_Editor> {
                   close,
                 ),
               ),
+              footer: commenting && !wide ? _writeComment() : null,
               body: Align(
                 alignment: AlignmentDirectional.topStart,
                 child: ConstrainedBox(
@@ -66,140 +132,161 @@ class _EditorState extends State<_Editor> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16,
                     children: [
-                      ExpressiveText(
-                        t.id,
-                        role: ExpressiveTextRole.label,
-                        color: context.expressiveTheme.colors.primary,
-                      ),
-                      ExpressiveTextField(
-                        labelText: w.title,
-                        controller: title,
-                        errorText: errors['title'],
-                        onChanged: (v) => d.title(v, w.language),
-                      ),
-                      ExpressiveTextArea(
-                        labelText: w.notes,
-                        controller: notes,
-                        onChanged: (v) => d.notes(v, w.language),
-                      ),
-                      ExpressiveCombobox<String>(
-                        labelText: w.project,
-                        semanticLabel: w.project,
-                        leading: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
-                            ? null
-                            : const ExpressiveIcon(ExpressiveSymbols.folder),
-                        controller: project,
-                        options: [
-                          for (final p in projects)
-                            ExpressiveSelectOption(p.id, w.text(p.name)),
+                      ExpressiveTabBar(
+                        selectedIndex: c.taskView.index,
+                        onChanged: (i) => c.showTask(TaskView.values[i]),
+                        tabs: [
+                          ExpressiveTab(label: Text(w.details)),
+                          ExpressiveTab(
+                            label: Text(w.commentsTab(thread.length)),
+                          ),
                         ],
-                        errorText: errors['project'],
-                        onSelected: (o) => d.edit(t.copyWith(project: o.value)),
                       ),
-                      ExpressiveCombobox<String>(
-                        labelText: w.assignee,
-                        hintText: w.selectPerson,
-                        semanticLabel: w.assignee,
-                        leading: const ExpressiveIcon(ExpressiveSymbols.person),
-                        controller: assignee,
-                        options: [
-                          for (final p in team)
-                            ExpressiveSelectOption(p.id, c.personName(p.id)),
-                        ],
-                        errorText: errors['assignee'],
-                        emptyBuilder: (_) => Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Text(w.noPeople),
+                      if (commenting) ...[
+                        _comments(),
+                        if (wide) _writeComment(),
+                      ] else ...[
+                        ExpressiveText(
+                          t.id,
+                          role: ExpressiveTextRole.label,
+                          color: context.expressiveTheme.colors.primary,
                         ),
-                        onSelected: (o) =>
-                            d.edit(t.copyWith(assignee: o.value)),
-                      ),
-                      _DateLine(
-                        label: w.due,
-                        calendarLabel: w.calendar,
-                        value: d.dueIncomplete ? null : t.due,
-                        fallback: t.due,
-                        onChanged: d.setDue,
-                        error: errors['due'],
-                      ),
-                      _Heading(w.estimate),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: ExpressiveNumberField(
-                          labelText: w.estimate,
-                          value: t.estimate,
-                          min: 5,
-                          max: 480,
-                          step: 5,
-                          format: w.number,
-                          onChanged: (v) => d.edit(t.copyWith(estimate: v)),
+                        ExpressiveTextField(
+                          labelText: w.title,
+                          controller: title,
+                          errorText: errors['title'],
+                          onChanged: (v) => d.title(v, w.language),
                         ),
-                      ),
-                      _Heading(w.priority),
-                      ExpressiveSegmentedButton(
-                        value: t.priority,
-                        segments: [
-                          for (final p in Priority.values)
-                            ExpressiveButtonSegment(p, Text(w.priorityName(p))),
-                        ],
-                        onChanged: (v) => d.edit(t.copyWith(priority: v)),
-                      ),
-                      _Heading(w.labels),
-                      RawChipGroup(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final l in Label.values)
-                            ExpressiveChip.filter(
-                              Text(w.labelName(l)),
-                              selected: t.labels.contains(l),
-                              onPressed: () => d.toggle(l),
-                            ),
-                        ],
-                      ),
-                      ExpressiveListSection(
-                        children: [
-                          ExpressiveCheckboxRow(
-                            label: Text(w.done),
-                            value: t.done,
-                            onChanged: (v) => d.edit(t.copyWith(done: v)),
+                        ExpressiveTextArea(
+                          labelText: w.notes,
+                          controller: notes,
+                          onChanged: (v) => d.notes(v, w.language),
+                        ),
+                        ExpressiveCombobox<String>(
+                          labelText: w.project,
+                          semanticLabel: w.project,
+                          leading: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
+                              ? null
+                              : const ExpressiveIcon(ExpressiveSymbols.folder),
+                          controller: project,
+                          options: [
+                            for (final p in projects)
+                              ExpressiveSelectOption(p.id, w.text(p.name)),
+                          ],
+                          errorText: errors['project'],
+                          onSelected: (o) =>
+                              d.edit(t.copyWith(project: o.value)),
+                        ),
+                        ExpressiveCombobox<String>(
+                          labelText: w.assignee,
+                          hintText: w.selectPerson,
+                          semanticLabel: w.assignee,
+                          leading: const ExpressiveIcon(
+                            ExpressiveSymbols.person,
                           ),
-                          ExpressiveSwitchRow(
-                            label: Text(w.reminder),
-                            value: t.reminder,
-                            onChanged: (v) => d.edit(t.copyWith(reminder: v)),
+                          controller: assignee,
+                          options: [
+                            for (final p in team)
+                              ExpressiveSelectOption(p.id, c.personName(p.id)),
+                          ],
+                          errorText: errors['assignee'],
+                          emptyBuilder: (_) => Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(w.noPeople),
                           ),
-                          if (t.reminder)
-                            _ClockLine(
-                              label: w.reminderTime,
-                              value: t.reminderMinute,
-                              words: w,
-                              onChanged: (v) =>
-                                  d.edit(t.copyWith(reminderMinute: v)),
-                            ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: ExpressiveTooltip.plain(
-                              message: Text(
-                                '${w.save}  ${studio.shortcut(LogicalKeyboardKey.keyS)}',
+                          onSelected: (o) =>
+                              d.edit(t.copyWith(assignee: o.value)),
+                        ),
+                        _DateLine(
+                          label: w.due,
+                          calendarLabel: w.calendar,
+                          value: d.dueIncomplete ? null : t.due,
+                          fallback: t.due,
+                          onChanged: d.setDue,
+                          error: errors['due'],
+                        ),
+                        _Heading(w.estimate),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: ExpressiveNumberField(
+                            labelText: w.estimate,
+                            value: t.estimate,
+                            min: 5,
+                            max: 480,
+                            step: 5,
+                            format: w.number,
+                            onChanged: (v) => d.edit(t.copyWith(estimate: v)),
+                          ),
+                        ),
+                        _Heading(w.priority),
+                        ExpressiveSegmentedButton(
+                          value: t.priority,
+                          segments: [
+                            for (final p in Priority.values)
+                              ExpressiveButtonSegment(
+                                p,
+                                Text(w.priorityName(p)),
                               ),
-                              child: ExpressiveFilledButton(
-                                icon: Icon(ExpressiveSymbols.check),
-                                onPressed: d.dirty ? studio.save : null,
-                                child: Text(w.save),
+                          ],
+                          onChanged: (v) => d.edit(t.copyWith(priority: v)),
+                        ),
+                        _Heading(w.labels),
+                        RawChipGroup(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final l in Label.values)
+                              ExpressiveChip.filter(
+                                Text(w.labelName(l)),
+                                selected: t.labels.contains(l),
+                                onPressed: () => d.toggle(l),
+                              ),
+                          ],
+                        ),
+                        ExpressiveListSection(
+                          children: [
+                            ExpressiveCheckboxRow(
+                              label: Text(w.done),
+                              value: t.done,
+                              onChanged: (v) => d.edit(t.copyWith(done: v)),
+                            ),
+                            ExpressiveSwitchRow(
+                              label: Text(w.reminder),
+                              value: t.reminder,
+                              onChanged: (v) => d.edit(t.copyWith(reminder: v)),
+                            ),
+                            if (t.reminder)
+                              _ClockLine(
+                                label: w.reminderTime,
+                                value: t.reminderMinute,
+                                words: w,
+                                onChanged: (v) =>
+                                    d.edit(t.copyWith(reminderMinute: v)),
+                              ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: ExpressiveTooltip.plain(
+                                message: Text(
+                                  '${w.save}  ${studio.shortcut(LogicalKeyboardKey.keyS)}',
+                                ),
+                                child: ExpressiveFilledButton(
+                                  icon: Icon(ExpressiveSymbols.check),
+                                  onPressed: d.dirty ? studio.save : null,
+                                  child: Text(w.save),
+                                ),
                               ),
                             ),
-                          ),
-                          // Beside the list, Save scrolled to the end stands
-                          // above the pane's snack bar (72 with its margins).
-                          const ToastClearance(band: 72, after: 8),
-                        ],
-                      ),
+                            // Beside the list, Save scrolled to the end stands
+                            // above the pane's snack bar (72 with its margins).
+                            const ToastClearance(band: 72, after: 8),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -211,28 +298,6 @@ class _EditorState extends State<_Editor> {
     },
   );
 }
-
-Future<DateTime?> _pickDate(
-  BuildContext context,
-  String label,
-  DateTime date, {
-  required String cancel,
-}) => _raise<DateTime>(
-  context,
-  cancel: cancel,
-  (ctx) => _Sheet(
-    title: label,
-    children: [
-      ExpressiveCalendar(
-        value: date,
-        currentDate: studyToday,
-        firstDate: DateTime(2020),
-        lastDate: DateTime(2040, 12, 31),
-        onChanged: (day) => Navigator.pop(ctx, day),
-      ),
-    ],
-  ),
-);
 
 class _DateLine extends StatelessWidget {
   const _DateLine({

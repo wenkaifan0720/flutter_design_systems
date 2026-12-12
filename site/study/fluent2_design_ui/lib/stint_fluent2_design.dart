@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:fluent2_design_ui/fluent2_design_parts.dart'
     show Fluent2MenuRowSurface, fluent2Initials;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -14,6 +16,7 @@ part 'src/tasks.dart';
 part 'src/detail.dart';
 part 'src/localizations.dart';
 part 'src/time_settings.dart';
+part 'src/report.dart';
 
 Future<Widget> openStintFluent2Design(StintLaunch launch) async {
   await loadStintFluent2Fonts();

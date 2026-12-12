@@ -2,156 +2,229 @@ part of '../stint_fluent2_design.dart';
 
 extension _TimeAndSettings on _WorkspaceState {
   Widget time() {
-    final week = c.week, entries = c.entriesFor(week);
-    final days = entries.map((e) => e.date).toSet();
+    final view = c.timeView;
+    final tabs = Fluent2TabList(
+      semanticLabel: w.time,
+      selectedIndex: view.index,
+      onChanged: (i) => c.showTime(TimeView.values[i]),
+      tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+    );
     return Fluent2Scaffold(
       topBar: Fluent2AppBar(title: Text(w.time), actions: [commands]),
       body: data(
-        () => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 18,
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 500),
-                child: Row(
-                  children: [
-                    icon(
-                      // The arrows point away from the week, in either
-                      // direction: the glyphs turn with the text direction
-                      // themselves (matchTextDirection), so they are named
-                      // once; swapped here as well, in Arabic they pointed in.
-                      Fluent2Icons.chevronLeft,
-                      w.previousWeek,
-                      () => c.shiftWeek(-1),
-                    ),
-                    Expanded(
-                      child: Semantics(
-                        label: w.weekRange(week),
-                        excludeSemantics: true,
-                        child: LayoutBuilder(
-                          builder: (ctx, box) {
-                            final style = theme.subtitle1;
-                            final full = w.weekRange(week);
-                            final width = TextPainter.computeWidth(
-                              text: TextSpan(text: full, style: style),
-                              textDirection: Directionality.of(ctx),
-                              textScaler: MediaQuery.textScalerOf(ctx),
-                            );
-                            return Text(
-                              width <= box.maxWidth
-                                  ? full
-                                  : w.weekRange(week, compact: true),
-                              style: style,
-                              textAlign: TextAlign.center,
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    icon(
-                      Fluent2Icons.chevronRight,
-                      w.nextWeek,
-                      () => c.shiftWeek(1),
-                    ),
-                  ],
-                ),
+        () => LayoutBuilder(
+          builder: (_, box) {
+            final wide = box.maxWidth >= 760;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 18,
+              children: [
+                if (wide)
+                  Row(
+                    spacing: 24,
+                    children: [
+                      Expanded(child: tabs),
+                      SizedBox(width: 280, child: _weekSwitcher()),
+                    ],
+                  )
+                else ...[
+                  tabs,
+                  _weekSwitcher(),
+                ],
+                switch (view) {
+                  TimeView.timesheet => _timesheet(wide: wide),
+                  TimeView.report => _report(
+                    half: wide ? (box.maxWidth - 18) / 2 : null,
+                  ),
+                },
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _weekSwitcher() {
+    final range = w.weekRange(c.week);
+    return Row(
+      spacing: 8,
+      children: [
+        icon(Fluent2Icons.chevronLeft, w.previousWeek, () => c.shiftWeek(-1)),
+        Expanded(
+          child: Semantics(
+            label: range,
+            child: ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (ctx, box) {
+                  final style = theme.body1Strong;
+                  final width = TextPainter.computeWidth(
+                    text: TextSpan(text: range, style: style),
+                    textDirection: Directionality.of(ctx),
+                    textScaler: MediaQuery.textScalerOf(ctx),
+                  );
+                  final compact = w.weekRange(c.week, compact: true);
+                  return Text(
+                    width <= box.maxWidth
+                        ? range
+                        : compact.replaceFirst(' – ', ' –\n'),
+                    style: style,
+                    textAlign: TextAlign.center,
+                  );
+                },
               ),
             ),
-            _DeskColumns(
-              first: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
+          ),
+        ),
+        icon(Fluent2Icons.chevronRight, w.nextWeek, () => c.shiftWeek(1)),
+      ],
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the page is [wide], else one
+  /// under the other.
+  Widget _sides(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 18,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 18,
+          children: [leading, trailing],
+        );
+
+  Widget _timesheet({required bool wide}) => _sides(
+    _weekReadout(),
+    _entryDays(wide: wide),
+    wide: wide,
+    flex: (2, 3),
+  );
+
+  /// The week's readout: its hours against their target, its chart, and the
+  /// primary key to log more.
+  Widget _weekReadout() {
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final gauge = Fluent2Gauge(
+      value: hours,
+      max: full,
+      label: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 160 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(w.weekTarget, style: theme.caption1.c(theme.textSecondary)),
+        Text(w.duration(target), style: theme.subtitle1),
+        Text(
+          w.toTarget(total, target),
+          style: theme.caption1.c(theme.textSecondary),
+        ),
+      ],
+    );
+    return Fluent2Card(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            if (scale > 1.4) ...[
+              Center(child: gauge),
+              goal,
+            ] else
+              Row(
+                spacing: 18,
                 children: [
-                  Fluent2Card(
-                    children: [
-                      Fluent2CardHeader(
-                        header: Text(w.weekTotal),
-                        image: const Fluent2IconTile(Icon(Fluent2Icons.clock)),
-                      ),
-                      Text(
-                        w.duration(c.totalMinutes(week)),
-                        style: theme.title1,
-                      ),
-                      // An empty week has nothing to chart: its total says
-                      // 0h and Time entries says so below.
-                      if (entries.isNotEmpty) chart(week),
-                      Fluent2CardFooter(
-                        children: [
-                          Fluent2Button(
-                            appearance: Fluent2ButtonAppearance.primary,
-                            icon: Icon(Fluent2Icons.add),
-                            onPressed: addTime,
-                            child: Text(w.addEntry),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Fluent2ListSection(
-                    title: Text(w.byProject),
-                    rows: [
-                      for (final p in projects)
-                        Fluent2ListItem(
-                          title: Text(w.text(p.name)),
-                          leading: Fluent2IconTile(
-                            Icon(Fluent2Icons.folderFilled),
-                            hue: _hue(p.id),
-                            size: 28,
-                          ),
-                          subtitle: Text(
-                            w.duration(
-                              entries
-                                  .where((e) => e.project == p.id)
-                                  .fold<int>(
-                                    0,
-                                    (sum, e) => sum + e.end - e.start,
-                                  ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                  gauge,
+                  Expanded(child: goal),
                 ],
               ),
-              second: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
-                children: [
-                  Fluent2SectionHeader(Text(w.entries)),
-                  if (entries.isEmpty)
-                    Fluent2EmptyState(
-                      title: Text(w.noEntries),
-                      icon: Icon(Fluent2Icons.clock),
-                    ),
-                  for (final date in days)
-                    Fluent2ListGroup(
-                      title: Text(
-                        '${w.weekday(date)}${w.dot}${w.shortDate(date)}',
-                      ),
-                      children: [
-                        for (final e in entries.where((e) => e.date == date))
-                          Fluent2ListItem(
-                            title: Text(w.text(e.note)),
-                            subtitle: Text(
-                              '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                            ),
-                            value: Text(w.duration(e.end - e.start)),
-                            leading: Fluent2IconTile(
-                              Icon(Fluent2Icons.clock),
-                              hue: _hue(e.project),
-                              size: 28,
-                            ),
-                          ),
-                      ],
-                    ),
-                ],
+            // An empty week has nothing to chart; the empty state beside it
+            // says so instead.
+            if (total > 0) chart(c.week),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Fluent2Button(
+                appearance: Fluent2ButtonAppearance.primary,
+                icon: const Icon(Fluent2Icons.add),
+                onPressed: addTime,
+                child: Text(w.addEntry),
               ),
             ),
           ],
         ),
-      ),
+      ],
+    );
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) {
+      return Fluent2EmptyState(
+        title: Text(w.noEntries),
+        icon: const Icon(Fluent2Icons.clock),
+      );
+    }
+    final open = c.openDays(week, all: wide);
+    return Fluent2Accordion(
+      multiple: true,
+      expanded: open,
+      onExpansionChanged: (day, unfolded) => c.unfoldDays(week, {
+        for (final worked in c.daysWorked(week))
+          if (worked == day ? unfolded : open.contains(worked)) worked,
+      }),
+      items: [
+        for (final day in c.daysWorked(week))
+          Fluent2AccordionItem(
+            value: day,
+            title: w.dayHeading(day),
+            titleWidget: Text.rich(
+              TextSpan(
+                text: w.dayHeading(day),
+                children: [
+                  TextSpan(
+                    text:
+                        '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                    style: TextStyle(color: theme.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final e in entries.where((e) => e.date == day))
+                  Fluent2ListItem(
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
+                    value: Text(w.duration(e.end - e.start)),
+                    leading: Fluent2IconTile(
+                      const Icon(Fluent2Icons.clock),
+                      hue: _hue(e.project),
+                      size: 28,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -240,6 +313,22 @@ extension _TimeAndSettings on _WorkspaceState {
                   ),
                 ],
               ),
+              Fluent2FormSection(
+                title: Text(w.weekTarget),
+                children: [
+                  Fluent2RulerPicker(
+                    value: prefs.weekTarget / 60,
+                    min: 5,
+                    max: 60,
+                    majorEvery: 5,
+                    format: (hours, _) => w.duration((hours * 60).round()),
+                    semanticLabel: w.weekTarget,
+                    onChanged: (hours) => prefs.update(
+                      () => prefs.weekTarget = (hours * 60).round(),
+                    ),
+                  ),
+                ],
+              ),
               Fluent2ListGroup(
                 title: Text(w.about),
                 children: [
@@ -315,30 +404,29 @@ class _EntryState extends State<_Entry> {
         child: Fluent2FormSection(
           children: [
             Fluent2FormField(
-              labelText: w.date,
-              child: Fluent2DatePicker(
-                value: d.date,
-                onChanged: (v) => d.update(() => d.date = calendarDay(v)),
+              labelText: w.starts,
+              validationMessage: errors['start'],
+              validationState: errors['start'] == null
+                  ? null
+                  : Fluent2ValidationState.error,
+              child: Fluent2DateTimePicker(
+                semanticLabel: w.starts,
+                value: d.startsAt,
+                firstDate: DateTime(2020),
+                lastDate: DateTime(2040, 12, 31),
                 today: studyToday,
-                format: w.shortDate,
+                invalid: errors['start'] != null,
+                onChanged: d.setStart,
               ),
             ),
             Fluent2FormField(
-              labelText: w.start,
-              child: _ClockField(
-                label: w.start,
-                value: d.start,
-                onChanged: (v) => d.update(() => d.start = v),
-              ),
-            ),
-            Fluent2FormField(
-              labelText: w.end,
+              labelText: w.ends,
               validationMessage: errors['end'],
               validationState: errors['end'] == null
                   ? null
                   : Fluent2ValidationState.error,
               child: _ClockField(
-                label: w.end,
+                label: w.ends,
                 value: d.end,
                 onChanged: (v) => d.update(() => d.end = v),
               ),

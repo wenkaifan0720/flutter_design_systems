@@ -70,6 +70,7 @@ extension _Tasks on _WorkspaceState {
           commandKey,
         ],
       ),
+      floating: c.selecting ? _selectionTools() : null,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -101,15 +102,7 @@ extension _Tasks on _WorkspaceState {
             ],
           ),
           if (c.selecting)
-            Wrap(
-              spacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(w.selected(c.selected.length)),
-                icon(ExpressiveSymbols.checklist, w.selectAll, c.selectResults),
-                if (c.selected.isNotEmpty) _actions(c.selected, w.actions),
-              ],
-            )
+            _selectionBar()
           // No count over a list that failed to load or is loading.
           else if (c.state == DataState.ready)
             ExpressiveText(
@@ -185,78 +178,118 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
-  Widget _actions(Set<String> ids, String name) {
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
+  /// How many rows are picked; the commands on them float over the list's end.
+  Widget _selectionBar() => Wrap(
+    spacing: 8,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Semantics(liveRegion: true, child: Text(w.selected(c.selected.length))),
+      ExpressiveTextButton(
+        onPressed: c.selectResults,
+        child: Text(w.selectAll),
+      ),
+    ],
+  );
+
+  Widget _selectionTools() => ExpressiveFloatingToolbar(
+    semanticLabel: w.actions,
+    kind: ExpressiveToolbarKind.vibrant,
+    children: [
+      for (final act in _acts(c.selected))
+        ExpressiveTooltip.plain(
+          message: Text(act.name),
+          child: ExpressiveIconButton(
+            Icon(act.glyph),
+            semanticLabel: act.name,
+            onPressed: c.selected.isEmpty ? null : act.run,
+          ),
+        ),
+    ],
+  );
+
+  /// What can be done to these tasks, in a row's menu and the selection's
+  /// toolbar alike.
+  List<({String name, IconData glyph, VoidCallback run})> _acts(
+    Set<String> ids,
+  ) {
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
     Future<void> act(VoidCallback perform) async {
       if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
       if (mounted) perform();
     }
 
-    return ExpressiveMenu(
-      label: name,
-      builder: (ctx, menu) => icon(ExpressiveSymbols.moreVert, name, menu.open),
-      entries: [
-        ExpressiveMenuItem(
-          Text(done ? w.reopen : w.complete),
-          icon: Icon(ExpressiveSymbols.checkCircle),
-          onPressed: () => act(() => c.changeTasks(ids, done: !done)),
-        ),
-        ExpressiveMenuItem(
-          Text(w.move),
-          icon: Icon(ExpressiveSymbols.folder),
-          onPressed: () async {
-            final project = await _raise<String>(
-              context,
-              cancel: w.cancel,
-              (ctx) => _Sheet(
-                title: w.move,
-                children: [
-                  ExpressiveListSection(
-                    children: [
-                      for (final p in projects)
-                        ExpressiveListTile(
-                          title: Text(w.text(p.name)),
-                          leading: const ExpressiveIcon(
-                            ExpressiveSymbols.folder,
-                          ),
-                          onTap: () => Navigator.pop(ctx, p.id),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-            if (project != null && mounted) {
-              await act(() => c.changeTasks(ids, project: project));
-            }
-          },
-        ),
-        ExpressiveMenuItem(
-          Text(w.delete),
-          icon: Icon(ExpressiveSymbols.delete),
-          onPressed: () => act(() {
-            final deleted = c.deleteTasks(ids);
-            showExpressiveSnackBar(
-              notices.forList(context),
-              w.deleted,
-              actionLabel: w.undo,
-              duration: ExpressiveSnackBarDuration.long,
-              onAction: () => c.undoDelete(deleted),
-            );
-          }),
-        ),
-      ],
-    );
+    return [
+      (
+        name: done ? w.reopen : w.complete,
+        glyph: ExpressiveSymbols.checkCircle,
+        run: () => act(() => c.changeTasks(ids, done: !done)),
+      ),
+      (
+        name: w.move,
+        glyph: ExpressiveSymbols.folder,
+        run: () async {
+          final project = await _raise<String>(
+            context,
+            cancel: w.cancel,
+            (ctx) => _Sheet(
+              title: w.move,
+              children: [
+                ExpressiveListSection(
+                  children: [
+                    for (final p in projects)
+                      ExpressiveListTile(
+                        title: Text(w.text(p.name)),
+                        leading: const ExpressiveIcon(ExpressiveSymbols.folder),
+                        onTap: () => Navigator.pop(ctx, p.id),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          );
+          if (project != null && mounted) {
+            await act(() => c.changeTasks(ids, project: project));
+          }
+        },
+      ),
+      (
+        name: w.delete,
+        glyph: ExpressiveSymbols.delete,
+        run: () => act(() {
+          final deleted = c.deleteTasks(ids);
+          showExpressiveSnackBar(
+            notices.forList(context),
+            w.deleted,
+            actionLabel: w.undo,
+            duration: ExpressiveSnackBarDuration.long,
+            onAction: () => c.undoDelete(deleted),
+          );
+        }),
+      ),
+    ];
   }
+
+  Widget _actions(Set<String> ids, String name) => ExpressiveMenu(
+    label: name,
+    builder: (ctx, menu) => icon(ExpressiveSymbols.moreVert, name, menu.open),
+    entries: [
+      for (final act in _acts(ids))
+        ExpressiveMenuItem(
+          Text(act.name),
+          icon: Icon(act.glyph),
+          onPressed: act.run,
+        ),
+    ],
+  );
 
   Future<void> _filters() async {
     final f = c.filters;
     var status = f.status,
         sort = f.sort,
-        project = f.project,
-        person = f.assignee;
+        chosen = f.projects,
+        people = f.assignees;
     await _raise<void>(
       context,
       cancel: w.cancel,
@@ -289,32 +322,6 @@ extension _Tasks on _WorkspaceState {
                     SizedBox(
                       width: width,
                       child: ExpressiveSelect(
-                        labelText: w.project,
-                        value: project,
-                        options: [
-                          ExpressiveSelectOption('', w.all),
-                          for (final p in projects)
-                            ExpressiveSelectOption(p.id, w.text(p.name)),
-                        ],
-                        onChanged: (v) => set(() => project = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ExpressiveSelect(
-                        labelText: w.assignee,
-                        value: person,
-                        options: [
-                          ExpressiveSelectOption('', w.all),
-                          for (final p in team)
-                            ExpressiveSelectOption(p.id, w.text(p.name)),
-                        ],
-                        onChanged: (v) => set(() => person = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ExpressiveSelect(
                         labelText: w.sort,
                         value: sort,
                         options: [
@@ -322,6 +329,26 @@ extension _Tasks on _WorkspaceState {
                             ExpressiveSelectOption(s, w.sortName(s)),
                         ],
                         onChanged: (v) => set(() => sort = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: ExpressiveCheckboxGroup<String>(
+                        labelText: w.project,
+                        options: [for (final p in projects) p.id],
+                        labelOf: c.projectName,
+                        value: chosen,
+                        onChanged: (v) => set(() => chosen = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: ExpressiveCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: people,
+                        onChanged: (v) => set(() => people = v),
                       ),
                     ),
                   ],
@@ -338,8 +365,8 @@ extension _Tasks on _WorkspaceState {
                     c.filter((v) {
                       v.status = status;
                       v.sort = sort;
-                      v.project = project;
-                      v.assignee = person;
+                      v.projects = chosen;
+                      v.assignees = people;
                     });
                     Navigator.pop(ctx);
                   },

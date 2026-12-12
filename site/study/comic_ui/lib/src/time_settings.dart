@@ -2,118 +2,215 @@ part of '../stint_comic.dart';
 
 extension _TimeAndSettings on _WorkspaceState {
   Widget time() {
-    final week = c.week,
-        entries = c.entriesFor(week),
-        dates = entries.map((e) => e.date).toSet();
+    final view = c.timeView;
+    final tabs = ComicTabBar(
+      semanticLabel: w.time,
+      selectedIndex: view.index,
+      onTap: (i) => c.showTime(TimeView.values[i]),
+      tabs: [for (final v in TimeView.values) w.timeView(v)],
+    );
     return ComicScaffold(
       topBar: ComicAppBar(title: Text(w.time), actions: [commands]),
       body: data(
-        () => ComicSections(
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
-                child: Row(
-                  children: [
-                    icon(
-                      // The arrows point away from the week, in either direction.
-                      w.arabic ? ComicGlyphs.arrowRight : ComicGlyphs.arrowLeft,
-                      w.previousWeek,
-                      () => c.shiftWeek(-1),
-                    ),
-                    Expanded(
-                      child: Semantics(
-                        label: w.weekRange(week),
-                        excludeSemantics: true,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: LayoutBuilder(
-                            builder: (ctx, b) {
-                              final full = w.weekRange(week),
-                                  style = t.type.title;
-                              final size = TextPainter.computeWidth(
-                                text: TextSpan(text: full, style: style),
-                                textDirection: Directionality.of(ctx),
-                                textScaler: MediaQuery.textScalerOf(ctx),
-                              );
-                              return Text(
-                                size <= b.maxWidth
-                                    ? full
-                                    : w.weekRange(week, compact: true),
-                                style: style,
-                                textAlign: TextAlign.center,
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                    icon(
-                      w.arabic ? ComicGlyphs.arrowLeft : ComicGlyphs.arrowRight,
-                      w.nextWeek,
-                      () => c.shiftWeek(1),
-                    ),
-                  ],
-                ),
+        () => LayoutBuilder(
+          builder: (_, box) {
+            final wide = box.maxWidth >= 760;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                if (wide)
+                  Row(
+                    spacing: 24,
+                    children: [
+                      Expanded(child: tabs),
+                      SizedBox(width: 280, child: _weekSwitcher()),
+                    ],
+                  )
+                else ...[
+                  tabs,
+                  _weekSwitcher(),
+                ],
+                switch (view) {
+                  TimeView.timesheet => _timesheet(wide: wide),
+                  TimeView.report => _report(
+                    half: wide ? (box.maxWidth - 12) / 2 : null,
+                  ),
+                },
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _weekSwitcher() {
+    final range = w.weekRange(c.week);
+    return Row(
+      spacing: 8,
+      children: [
+        icon(ComicGlyphs.chevronLeft, w.previousWeek, () => c.shiftWeek(-1)),
+        Expanded(
+          child: Semantics(
+            label: range,
+            child: ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (ctx, box) {
+                  final style = t.type.title;
+                  final width = TextPainter.computeWidth(
+                    text: TextSpan(text: range, style: style),
+                    textDirection: Directionality.of(ctx),
+                    textScaler: MediaQuery.textScalerOf(ctx),
+                  );
+                  final compact = w.weekRange(c.week, compact: true);
+                  return Text(
+                    width <= box.maxWidth
+                        ? range
+                        : compact.replaceFirst(' – ', ' –\n'),
+                    style: style,
+                    textAlign: TextAlign.center,
+                  );
+                },
               ),
             ),
-            _Strip(
-              first: ComicPanel(
-                caption: Text(w.weekTotal),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 10,
-                  children: [
-                    Text(w.duration(c.totalMinutes(week)), style: t.type.panel),
-                    chart(week),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ComicButton.filled(
-                        icon: Icon(ComicGlyphs.add),
-                        onPressed: addTime,
-                        child: Text(w.addEntry),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              second: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
+          ),
+        ),
+        icon(ComicGlyphs.chevronRight, w.nextWeek, () => c.shiftWeek(1)),
+      ],
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the page is [wide], else one
+  /// under the other.
+  Widget _sides(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [leading, trailing],
+        );
+
+  Widget _timesheet({required bool wide}) => _sides(
+    _weekReadout(),
+    _entryDays(wide: wide),
+    wide: wide,
+    flex: (2, 3),
+  );
+
+  /// The week's readout: its hours against their target, its chart, and the
+  /// primary key to log more.
+  Widget _weekReadout() {
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final gauge = ComicGauge(
+      value: hours,
+      max: full,
+      semanticLabel: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 160 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(w.weekTarget, style: t.type.label),
+        Text(w.duration(target), style: t.type.title),
+        Text(w.toTarget(total, target), style: t.type.meta),
+      ],
+    );
+    return ComicPanel(
+      caption: Text(w.weekTotal),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          if (scale > 1.4) ...[
+            Center(child: gauge),
+            goal,
+          ] else
+            Row(
+              spacing: 12,
+              children: [
+                gauge,
+                Expanded(child: goal),
+              ],
+            ),
+          // An empty week has nothing to chart; the empty state beside it
+          // says so instead.
+          if (total > 0) chart(c.week),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ComicButton.filled(
+              icon: const Icon(ComicGlyphs.add),
+              onPressed: addTime,
+              child: Text(w.addEntry),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) {
+      return ComicPanel(child: ComicEmptyState(title: Text(w.noEntries)));
+    }
+    return ComicAccordion<DateTime>(
+      expanded: c.openDays(week, all: wide),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
+      children: [
+        for (final day in c.daysWorked(week))
+          ComicDisclosure(
+            value: day,
+            title: Text.rich(
+              TextSpan(
+                text: w.dayHeading(day),
                 children: [
-                  ComicSectionHeader(Text(w.entries)),
-                  if (entries.isEmpty)
-                    ComicPanel(
-                      child: ComicEmptyState(title: Text(w.noEntries)),
+                  TextSpan(
+                    text:
+                        '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                    style: TextStyle(
+                      color: t.colors.textSecondary,
+                      fontWeight: FontWeight.w400,
                     ),
-                  for (final day in dates)
-                    ComicPanel(
-                      caption: Text(
-                        '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, e)
-                              in entries.where((e) => e.date == day).indexed)
-                            ComicListTile(
-                              title: Text(w.text(e.note)),
-                              subtitle: Text(
-                                '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                              ),
-                              note: Text(w.duration(e.end - e.start)),
-                              isFirst: i == 0,
-                            ),
-                        ],
-                      ),
-                    ),
+                  ),
                 ],
               ),
             ),
-          ],
-        ),
-      ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, e)
+                    in entries.where((e) => e.date == day).indexed)
+                  ComicListTile(
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
+                    trailing: Text(w.duration(e.end - e.start)),
+                    isFirst: i == 0,
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -204,39 +301,59 @@ extension _TimeAndSettings on _WorkspaceState {
                 ],
               ),
             ),
-            second: ComicPanel(
-              caption: Text(w.about),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
-                  Text(w.aboutDetail, style: t.type.body),
-                  ComicButton(
-                    icon: Icon(ComicGlyphs.signOut),
-                    onPressed: () async {
-                      final yes = await showComicDialog<bool>(
-                        context,
-                        builder: (ctx) => ComicDialog(
-                          title: Text(w.signOut),
-                          message: Text(w.signOutMessage),
-                          actions: [
-                            ComicButton(
-                              child: Text(w.cancel),
-                              onPressed: () => Navigator.pop(ctx, false),
-                            ),
-                            ComicButton.filled(
-                              child: Text(w.signOut),
-                              onPressed: () => Navigator.pop(ctx, true),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (yes == true && mounted) c.signIn(false);
-                    },
-                    child: Text(w.signOut),
+            second: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                ComicPanel(
+                  caption: Text(w.weekTarget),
+                  child: ComicRulerPicker(
+                    value: prefs.weekTarget / 60,
+                    min: 5,
+                    max: 60,
+                    majorEvery: 5,
+                    format: (hours, _) => w.duration((hours * 60).round()),
+                    semanticLabel: w.weekTarget,
+                    onChanged: (hours) => prefs.update(
+                      () => prefs.weekTarget = (hours * 60).round(),
+                    ),
                   ),
-                ],
-              ),
+                ),
+                ComicPanel(
+                  caption: Text(w.about),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 12,
+                    children: [
+                      Text(w.aboutDetail, style: t.type.body),
+                      ComicButton(
+                        icon: Icon(ComicGlyphs.signOut),
+                        onPressed: () async {
+                          final yes = await showComicDialog<bool>(
+                            context,
+                            builder: (ctx) => ComicDialog(
+                              title: Text(w.signOut),
+                              message: Text(w.signOutMessage),
+                              actions: [
+                                ComicButton(
+                                  child: Text(w.cancel),
+                                  onPressed: () => Navigator.pop(ctx, false),
+                                ),
+                                ComicButton.filled(
+                                  child: Text(w.signOut),
+                                  onPressed: () => Navigator.pop(ctx, true),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (yes == true && mounted) c.signIn(false);
+                        },
+                        child: Text(w.signOut),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -285,31 +402,17 @@ class _EntryState extends State<_Entry> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            _InkRow(
-              title: w.date,
-              subtitle: w.shortDate(d.date),
-              first: true,
-              leading: const Icon(ComicGlyphs.calendar),
-              onPressed: () async {
-                final date = await _pickDay(
-                  ctx,
-                  value: d.date,
-                  title: w.date,
-                  cancel: w.cancel,
-                );
-                if (mounted && date != null) {
-                  d.update(() => d.date = calendarDay(date));
-                }
-              },
+            ComicDateTimePicker(
+              labelText: w.starts,
+              value: d.startsAt,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2040, 12, 31),
+              currentDate: studyToday,
+              errorText: errors['start'],
+              onChanged: d.setStart,
             ),
             _ClockLine(
-              label: w.start,
-              value: d.start,
-              w: w,
-              onChanged: (v) => d.update(() => d.start = v),
-            ),
-            _ClockLine(
-              label: w.end,
+              label: w.ends,
               value: d.end,
               w: w,
               onChanged: (v) => d.update(() => d.end = v),

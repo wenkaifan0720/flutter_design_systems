@@ -318,21 +318,17 @@ void main() {
         await tap(lettered(value).hitTestable().last);
       }
 
-      await choose(w.project, 'Open studio');
-      await choose(w.assignee, 'Maya Reed');
       await choose(w.sort, w.title);
+      for (final choice in ['Open studio', 'Maya Reed']) {
+        await tap(lettered(choice).hitTestable().last);
+      }
       await tap(lettered(w.apply));
       expect(lettered('2 tasks'), findsOneWidget);
       await tap(lettered(w.select));
       await tap(lettered('Label the display shelves'));
       await tap(lettered('Proof the studio map'));
       expect(lettered('2 selected'), findsOneWidget);
-      await tap(
-        find.byWidgetPredicate(
-          (v) => v is ComicIconButton && v.semanticLabel == w.actions,
-        ),
-      );
-      await tap(lettered(w.delete));
+      await tap(find.bySemanticsLabel(w.delete));
       expect(repo.snapshot.tasks, hasLength(38));
       await tap(lettered(w.undo));
       expect(repo.snapshot.tasks, hasLength(40));

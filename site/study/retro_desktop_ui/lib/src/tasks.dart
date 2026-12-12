@@ -86,6 +86,7 @@ extension _TaskDesk on _WorkspaceState {
       window: RetroDesktopWindow(
         title: Text(w.tasks),
         icon: Icon(RetroDesktopGlyphs.folder),
+        toolbar: c.selecting ? _selectionTools() : null,
         child: data(
           () => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -158,16 +159,17 @@ extension _TaskDesk on _WorkspaceState {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      c.selecting
-                          ? w.selected(selected.length)
-                          : w.totalTasks(rows.length),
-                      style: desk.textTheme.sub,
+                    child: Semantics(
+                      liveRegion: c.selecting,
+                      child: Text(
+                        c.selecting
+                            ? w.selected(selected.length)
+                            : w.totalTasks(rows.length),
+                        style: desk.textTheme.sub,
+                      ),
                     ),
                   ),
-                  if (c.selecting)
-                    rowMenu(selected, w.actions)
-                  else
+                  if (!c.selecting)
                     _ToolButton(
                       RetroDesktopGlyphs.refresh,
                       label: w.refresh,
@@ -248,6 +250,36 @@ extension _TaskDesk on _WorkspaceState {
     );
   }
 
+  /// The commands on the picked rows, under the window's title; off while none
+  /// is.
+  Widget _selectionTools() => RetroDesktopToolbar(
+    semanticLabel: w.actions,
+    children: [
+      for (final item in _items(c.selected))
+        RetroDesktopButton(
+          Text(item.label),
+          onPressed: c.selected.isEmpty
+              ? null
+              : () => _act(item.value, Set.of(c.selected)),
+        ),
+    ],
+  );
+
+  bool _allDone(Set<String> ids) =>
+      ids.isNotEmpty &&
+      c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+
+  // Words alone: the menu's mark column holds a check for a chosen row, so
+  // Mark done's check glyph there read as done already.
+  List<RetroDesktopMenuItem<_TaskAction>> _items(Set<String> ids) => [
+    RetroDesktopMenuItem(
+      _TaskAction.done,
+      _allDone(ids) ? w.reopen : w.complete,
+    ),
+    RetroDesktopMenuItem(_TaskAction.move, w.move),
+    RetroDesktopMenuItem(_TaskAction.delete, w.delete),
+  ];
+
   Widget rowMenu(Set<String> ids, String label) => Builder(
     builder: (anchor) => _ToolButton(
       LucideIcons.ellipsis,
@@ -258,27 +290,21 @@ extension _TaskDesk on _WorkspaceState {
 
   Future<void> taskActions(BuildContext anchor, Set<String> ids) async {
     final box = anchor.findRenderObject() as RenderBox;
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
     final action = await showRetroDesktopMenu<_TaskAction>(
       anchor,
       anchor: box.localToGlobal(Offset.zero) & box.size,
       label: w.actions,
-      // Words alone: the menu's mark column holds a check for a chosen row,
-      // so Mark done's check glyph there read as done already.
-      items: [
-        RetroDesktopMenuItem(_TaskAction.done, done ? w.reopen : w.complete),
-        RetroDesktopMenuItem(_TaskAction.move, w.move),
-        RetroDesktopMenuItem(_TaskAction.delete, w.delete),
-      ],
+      items: _items(ids),
     );
-    if (action == null || !mounted) return;
+    if (action != null && mounted) await _act(action, ids);
+  }
+
+  Future<void> _act(_TaskAction action, Set<String> ids) async {
     if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
     if (!mounted) return;
     switch (action) {
       case _TaskAction.done:
-        c.changeTasks(ids, done: !done);
+        c.changeTasks(ids, done: !_allDone(ids));
       case _TaskAction.delete:
         final removed = c.deleteTasks(ids);
         showRetroDesktopSnackBar(
@@ -311,8 +337,8 @@ extension _TaskDesk on _WorkspaceState {
     final f = c.filters;
     var status = f.status,
         sort = f.sort,
-        project = f.project,
-        assignee = f.assignee;
+        chosen = f.projects,
+        people = f.assignees;
     await showRetroDesktopBottomSheet<void>(
       context,
       builder: (sheet) => Align(
@@ -340,8 +366,8 @@ extension _TaskDesk on _WorkspaceState {
                     c.filter((f) {
                       f.status = status;
                       f.sort = sort;
-                      f.project = project;
-                      f.assignee = assignee;
+                      f.projects = chosen;
+                      f.assignees = people;
                     });
                     Navigator.pop(sheet);
                   },
@@ -379,32 +405,6 @@ extension _TaskDesk on _WorkspaceState {
                           SizedBox(
                             width: width,
                             child: RetroDesktopSelect(
-                              labelText: w.project,
-                              value: project,
-                              options: [
-                                RetroDesktopOption('', w.all),
-                                for (final p in projects)
-                                  RetroDesktopOption(p.id, w.text(p.name)),
-                              ],
-                              onChanged: (v) => change(() => project = v),
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: RetroDesktopSelect(
-                              labelText: w.assignee,
-                              value: assignee,
-                              options: [
-                                RetroDesktopOption('', w.all),
-                                for (final p in team)
-                                  RetroDesktopOption(p.id, w.text(p.name)),
-                              ],
-                              onChanged: (v) => change(() => assignee = v),
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: RetroDesktopSelect(
                               labelText: w.sort,
                               value: sort,
                               options: [
@@ -412,6 +412,26 @@ extension _TaskDesk on _WorkspaceState {
                                   RetroDesktopOption(s, w.sortName(s)),
                               ],
                               onChanged: (v) => change(() => sort = v),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width,
+                            child: RetroDesktopCheckboxGroup<String>(
+                              labelText: w.project,
+                              options: [for (final p in projects) p.id],
+                              labelOf: c.projectName,
+                              value: chosen,
+                              onChanged: (v) => change(() => chosen = v),
+                            ),
+                          ),
+                          SizedBox(
+                            width: width,
+                            child: RetroDesktopCheckboxGroup<String>(
+                              labelText: w.assignee,
+                              options: [for (final p in team) p.id],
+                              labelOf: c.personName,
+                              value: people,
+                              onChanged: (v) => change(() => people = v),
                             ),
                           ),
                         ],

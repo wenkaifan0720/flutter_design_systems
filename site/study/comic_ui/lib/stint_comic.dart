@@ -4,6 +4,7 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -15,6 +16,7 @@ part 'src/tasks.dart';
 part 'src/detail.dart';
 part 'src/localizations.dart';
 part 'src/time_settings.dart';
+part 'src/report.dart';
 
 Future<Widget> openStintComic(StintLaunch launch) async {
   await comicLoadFonts();

@@ -7,7 +7,13 @@ extension _Today on _WorkspaceState {
   Widget today() {
     final week = mondayOf(studyToday);
     return ComicScaffold(
-      topBar: ComicAppBar(title: Text(w.today), actions: [commands]),
+      topBar: ComicAppBar(
+        title: Text(w.today),
+        actions: [
+          icon(ComicGlyphs.info, w.takeTour, takeTour),
+          KeyedSubtree(key: commandSpot, child: commands),
+        ],
+      ),
       body: data(() {
         final across = t.window != RawWindowSizeClass.compact;
         final gutter = across ? 16.0 : 10.0;
@@ -167,7 +173,10 @@ extension _Today on _WorkspaceState {
               key: const ValueKey('today-hero'),
               spans: spans,
               phone: ComicTierLayout.stack,
-              children: [_timerPanel(), _weekPanel(week)],
+              children: [
+                KeyedSubtree(key: timerSpot, child: _timerPanel()),
+                KeyedSubtree(key: weekSpot, child: _weekPanel(week)),
+              ],
             ),
             // Below the splash, from 840 wide, two columns that start and end
             // on one line: the day's plan, its blocks and the team; what comes
@@ -177,7 +186,13 @@ extension _Today on _WorkspaceState {
             if (t.window.index < RawWindowSizeClass.expanded.index)
               ComicColumn(
                 gap: gutter,
-                children: [plan, blocks, later, people, feed],
+                children: [
+                  KeyedSubtree(key: planSpot, child: plan),
+                  blocks,
+                  later,
+                  people,
+                  feed,
+                ],
               )
             else
               ComicTier(
@@ -187,7 +202,7 @@ extension _Today on _WorkspaceState {
                   ComicColumn(
                     gap: gutter,
                     children: [
-                      plan,
+                      KeyedSubtree(key: planSpot, child: plan),
                       blocks,
                       ComicGrow(child: people),
                     ],

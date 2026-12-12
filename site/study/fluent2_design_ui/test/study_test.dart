@@ -289,21 +289,19 @@ void main() {
         await tap(find.text(value).hitTestable().last);
       }
 
-      await choose(w.project, 'Open studio');
-      await choose(w.assignee, 'Maya Reed');
       await choose(w.sort, w.title);
+      for (final choice in ['Open studio', 'Maya Reed']) {
+        await tap(find.text(choice).hitTestable().last);
+      }
       await tap(find.text(w.apply));
       expect(find.text('2 tasks'), findsOneWidget);
       await tap(find.text(w.select));
       await tap(find.text('Label the display shelves'));
       await tap(find.text('Proof the studio map'));
       expect(find.text('2 selected'), findsOneWidget);
-      await tap(
-        find.byWidgetPredicate(
-          (v) => v is Fluent2IconButton && v.semanticLabel == w.actions,
-        ),
-      );
-      await tap(find.text(w.delete));
+      // The list's pane has no room for every command; the rest are under More.
+      await tap(find.bySemanticsLabel(w.more).hitTestable().last);
+      await tap(find.text(w.delete).hitTestable().last);
       expect(repo.snapshot.tasks, hasLength(38));
       await tap(find.text(w.undo));
       expect(repo.snapshot.tasks, hasLength(40));

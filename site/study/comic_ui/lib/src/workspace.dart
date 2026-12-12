@@ -15,6 +15,12 @@ class _WorkspaceState extends State<_Workspace> {
       taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -82,7 +88,7 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
-  Widget icon(IconData glyph, String label, VoidCallback press) => _tip(
+  Widget icon(IconData glyph, String label, VoidCallback? press) => _tip(
     label,
     ComicIconButton(Icon(glyph), semanticLabel: label, onPressed: press),
   );
@@ -91,8 +97,13 @@ class _WorkspaceState extends State<_Workspace> {
     '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
     palette,
   );
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette() {
-    if (!c.signedIn || deciding) return;
+    if (!c.signedIn || deciding || c.tourStep != null) return;
     showComicCommand(
       context,
       hintText: w.findCommand,
@@ -108,6 +119,11 @@ class _WorkspaceState extends State<_Workspace> {
           label: w.addEntry,
           data: ComicGlyphs.plus,
           onPressed: addTime,
+        ),
+        RawCommand(
+          label: w.takeTour,
+          data: ComicGlyphs.info,
+          onPressed: takeTour,
         ),
         if (c.draft != null)
           RawCommand(
@@ -161,167 +177,191 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final col = t.colors;
-      return ColoredBox(
-        color: col.background,
-        child: RawAdaptiveShell(
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
-          destinations: [
-            for (final p in Place.values)
-              RawNavigationDestination(
-                label: w.place(p),
-                icon: Icon(_glyphs[p.index]),
-              ),
-          ],
-          destinationBuilder: (ctx, item, d) {
-            final selected = d.states.contains(WidgetState.selected),
-                side = d.mode == RawNavigationMode.sidebar,
-                phone = d.mode == RawNavigationMode.bar;
-            final fill = selected
-                ? col.caption
-                : d.states.contains(WidgetState.hovered)
-                ? col.inset
-                : col.card;
-            final ink = selected ? col.onCaption : col.text;
-            final glyph = IconTheme(
-              data: IconThemeData(size: 22, color: ink),
-              child: item.icon,
-            );
-            final letters = Text(
-              item.label,
-              style: (side ? t.type.title : t.type.label).copyWith(color: ink),
-              textAlign: side ? TextAlign.start : TextAlign.center,
-            );
-            return Container(
-              margin: const EdgeInsets.all(3),
-              padding: EdgeInsets.symmetric(
-                horizontal: side ? 9 : 2,
-                vertical: phone ? 5 : 9,
-              ),
-              decoration: BoxDecoration(
-                color: fill,
-                border: Border.all(
-                  width: 2,
-                  color: d.states.contains(WidgetState.focused)
-                      ? col.primaryText
-                      : selected
-                      ? col.outline
-                      : fill,
+      return ComicTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            ComicTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              body: w.tour[i].$2,
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: ColoredBox(
+          color: col.background,
+          child: RawAdaptiveShell(
+            selectedIndex: c.place.index,
+            onDestinationSelected: (i) => go(Place.values[i]),
+            showNavigation: c.draft == null,
+            destinations: [
+              for (final p in Place.values)
+                RawNavigationDestination(
+                  label: w.place(p),
+                  icon: Icon(_glyphs[p.index]),
                 ),
-              ),
-              child: side
-                  ? Row(
-                      spacing: 10,
-                      children: [
-                        glyph,
-                        Expanded(child: letters),
-                      ],
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 2,
-                      children: [
-                        glyph,
-                        // One word per tab: a long one ("Einstellungen")
-                        // shrinks to its cell instead of breaking mid-word.
-                        if (phone)
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              item.label,
-                              maxLines: 1,
-                              style: t.type.label.copyWith(color: ink),
+            ],
+            destinationBuilder: (ctx, item, d) {
+              final selected = d.states.contains(WidgetState.selected),
+                  side = d.mode == RawNavigationMode.sidebar,
+                  phone = d.mode == RawNavigationMode.bar;
+              final fill = selected
+                  ? col.caption
+                  : d.states.contains(WidgetState.hovered)
+                  ? col.inset
+                  : col.card;
+              final ink = selected ? col.onCaption : col.text;
+              final glyph = IconTheme(
+                data: IconThemeData(size: 22, color: ink),
+                child: item.icon,
+              );
+              final letters = Text(
+                item.label,
+                style: (side ? t.type.title : t.type.label).copyWith(
+                  color: ink,
+                ),
+                textAlign: side ? TextAlign.start : TextAlign.center,
+              );
+              return Container(
+                margin: const EdgeInsets.all(3),
+                padding: EdgeInsets.symmetric(
+                  horizontal: side ? 9 : 2,
+                  vertical: phone ? 5 : 9,
+                ),
+                decoration: BoxDecoration(
+                  color: fill,
+                  border: Border.all(
+                    width: 2,
+                    color: d.states.contains(WidgetState.focused)
+                        ? col.primaryText
+                        : selected
+                        ? col.outline
+                        : fill,
+                  ),
+                ),
+                child: side
+                    ? Row(
+                        spacing: 10,
+                        children: [
+                          glyph,
+                          Expanded(child: letters),
+                        ],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 2,
+                        children: [
+                          glyph,
+                          // One word per tab: a long one ("Einstellungen")
+                          // shrinks to its cell instead of breaking mid-word.
+                          if (phone)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                item.label,
+                                maxLines: 1,
+                                style: t.type.label.copyWith(color: ink),
+                              ),
                             ),
+                        ],
+                      ),
+              );
+            },
+            navigationBuilder: (ctx, nav) {
+              final side = nav.mode == RawNavigationMode.sidebar;
+              if (nav.mode == RawNavigationMode.bar) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: col.card,
+                    border: Border(
+                      top: BorderSide(color: col.outline, width: 2),
+                    ),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Row(
+                      children: [
+                        for (final p in Place.values)
+                          Expanded(
+                            flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
+                                ? (TextPainter.computeWidth(
+                                            text: TextSpan(
+                                              text: w.place(p),
+                                              style: t.type.label,
+                                            ),
+                                            textDirection: Directionality.of(
+                                              ctx,
+                                            ),
+                                            textScaler: MediaQuery.textScalerOf(
+                                              ctx,
+                                            ),
+                                          ) +
+                                          15)
+                                      .ceil()
+                                : 1,
+                            child: nav.destinations[p.index],
                           ),
                       ],
                     ),
-            );
-          },
-          navigationBuilder: (ctx, nav) {
-            final side = nav.mode == RawNavigationMode.sidebar;
-            if (nav.mode == RawNavigationMode.bar) {
+                  ),
+                );
+              }
               return Container(
+                width: side
+                    ? (MediaQuery.textScalerOf(ctx).scale(1) > 1.4 ? 264 : 210)
+                    : 66,
                 decoration: BoxDecoration(
                   color: col.card,
-                  border: Border(top: BorderSide(color: col.outline, width: 2)),
+                  border: BorderDirectional(
+                    end: BorderSide(color: col.outline, width: 2),
+                  ),
                 ),
                 child: SafeArea(
-                  top: false,
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final p in Place.values)
-                        Expanded(
-                          flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
-                              ? (TextPainter.computeWidth(
-                                          text: TextSpan(
-                                            text: w.place(p),
-                                            style: t.type.label,
-                                          ),
-                                          textDirection: Directionality.of(ctx),
-                                          textScaler: MediaQuery.textScalerOf(
-                                            ctx,
-                                          ),
-                                        ) +
-                                        15)
-                                    .ceil()
-                              : 1,
-                          child: nav.destinations[p.index],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 18,
                         ),
+                        child: side
+                            ? ComicLetters('Stint', style: t.type.panel)
+                            : Icon(
+                                ComicGlyphs.circleCheck,
+                                color: col.primaryText,
+                                size: 30,
+                              ),
+                      ),
+                      ...nav.destinations,
+                      const Spacer(),
+                      if (side)
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: ComicIndicia(Text(w.teamName)),
+                        )
+                      else
+                        commands,
                     ],
                   ),
                 ),
               );
-            }
-            return Container(
-              width: side
-                  ? (MediaQuery.textScalerOf(ctx).scale(1) > 1.4 ? 264 : 210)
-                  : 66,
-              decoration: BoxDecoration(
-                color: col.card,
-                border: BorderDirectional(
-                  end: BorderSide(color: col.outline, width: 2),
-                ),
-              ),
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 18,
-                      ),
-                      child: side
-                          ? ComicLetters('Stint', style: t.type.panel)
-                          : Icon(
-                              ComicGlyphs.circleCheck,
-                              color: col.primaryText,
-                              size: 30,
-                            ),
-                    ),
-                    ...nav.destinations,
-                    const Spacer(),
-                    if (side)
-                      Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: ComicIndicia(Text(w.teamName)),
-                      )
-                    else
-                      commands,
-                  ],
-                ),
-              ),
-            );
-          },
-          body: Semantics(
-            container: true,
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.time => time(),
-              Place.settings => settings(),
             },
+            body: Semantics(
+              container: true,
+              child: switch (c.place) {
+                Place.today => today(),
+                Place.tasks => tasks(),
+                Place.time => time(),
+                Place.settings => settings(),
+              },
+            ),
           ),
         ),
       );

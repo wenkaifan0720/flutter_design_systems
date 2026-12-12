@@ -2,7 +2,13 @@ part of '../stint_material_expressive.dart';
 
 extension _Today on _WorkspaceState {
   Widget today() => ExpressiveScaffold(
-    topBar: ExpressiveAppBar(title: Text(w.today), actions: [commandKey]),
+    topBar: ExpressiveAppBar(
+      title: Text(w.today),
+      actions: [
+        icon(ExpressiveSymbols.help, w.takeTour, takeTour),
+        KeyedSubtree(key: commandSpot, child: commandKey),
+      ],
+    ),
     body: data(
       () => LayoutBuilder(
         builder: (ctx, box) {
@@ -212,8 +218,8 @@ extension _Today on _WorkspaceState {
                 ExpressiveListTile(title: Text(w.noActivity)),
             ]),
           );
-          final hero = _focusPanel();
-          final week = _weekPanel();
+          final hero = KeyedSubtree(key: timerSpot, child: _focusPanel());
+          final week = KeyedSubtree(key: weekSpot, child: _weekPanel());
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 20,
@@ -256,7 +262,7 @@ extension _Today on _WorkspaceState {
                 // Levelled only while the plan has rows: an empty plan's
                 // two lines would stretch into a slab beside the team.
                 _Columns(
-                  first: sections.first,
+                  first: KeyedSubtree(key: planSpot, child: sections.first),
                   second: people,
                   breakpoint: 0,
                   matchHeight: plan.isNotEmpty,
@@ -269,7 +275,7 @@ extension _Today on _WorkspaceState {
               ] else ...[
                 hero,
                 week,
-                sections.first,
+                KeyedSubtree(key: planSpot, child: sections.first),
                 sections[1],
                 people,
                 feed,

@@ -2,7 +2,13 @@ part of '../stint_fluent2_design.dart';
 
 extension _Today on _WorkspaceState {
   Widget today() => Fluent2Scaffold(
-    topBar: Fluent2AppBar(title: Text(w.today), actions: [commands]),
+    topBar: Fluent2AppBar(
+      title: Text(w.today),
+      actions: [
+        icon(Fluent2Icons.questionCircle, w.takeTour, takeTour),
+        KeyedSubtree(key: commandSpot, child: commands),
+      ],
+    ),
     body: data(
       () => LayoutBuilder(
         builder: (ctx, box) {
@@ -193,7 +199,8 @@ extension _Today on _WorkspaceState {
             spacing: 18,
             children: sections,
           );
-          final timer = _session(), week = _weeklyLedger();
+          final timer = KeyedSubtree(key: timerSpot, child: _session()),
+              week = KeyedSubtree(key: weekSpot, child: _weeklyLedger());
           final effectiveWidth =
               box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1);
           final sections = stack([
@@ -209,7 +216,10 @@ extension _Today on _WorkspaceState {
                 children: [
                   TableRow(
                     children: [
-                      _pairedList(agenda, 'plan'),
+                      KeyedSubtree(
+                        key: planSpot,
+                        child: _pairedList(agenda, 'plan'),
+                      ),
                       const SizedBox(),
                       _pairedList(people, 'team'),
                     ],
@@ -225,7 +235,7 @@ extension _Today on _WorkspaceState {
                 ],
               ),
             ] else ...[
-              agenda,
+              KeyedSubtree(key: planSpot, child: agenda),
               sessions,
               people,
               feed,

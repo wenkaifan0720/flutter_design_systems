@@ -19,6 +19,12 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -99,8 +105,13 @@ class _WorkspaceState extends State<_Workspace> {
           palette,
         );
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette({List<Task>? timerTasks}) {
-    if (!c.signedIn || deciding) return;
+    if (!c.signedIn || deciding || c.tourStep != null) return;
     final picking = timerTasks != null;
     final title = picking
         ? (c.data.timer == null ? w.startTimer : w.switchTask)
@@ -193,6 +204,11 @@ class _WorkspaceState extends State<_Workspace> {
                   data: ExpressiveSymbols.add,
                   onPressed: addTime,
                 ),
+                RawCommand(
+                  label: w.takeTour,
+                  data: ExpressiveSymbols.help,
+                  onPressed: takeTour,
+                ),
                 if (c.draft != null)
                   RawCommand(
                     label: w.save,
@@ -271,180 +287,203 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      return ColoredBox(
-        color: theme.colors.surface,
-        child: RawAdaptiveShell(
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
-          destinations: [
-            for (final p in Place.values)
-              RawNavigationDestination(
-                label: w.place(p),
-                icon: Icon(_symbols[p.index]),
-              ),
-          ],
-          destinationBuilder: (ctx, item, d) {
-            final side = d.mode == RawNavigationMode.sidebar,
-                selected = d.states.contains(WidgetState.selected);
-            final col = theme.colors;
-            final ink = selected
-                ? col.onSecondaryContainer
-                : col.onSurfaceVariant;
-            final shape = StadiumBorder(
-              side: d.states.contains(WidgetState.focused)
-                  ? BorderSide(color: col.secondary, width: 3)
-                  : BorderSide.none,
-            );
-            final glyph = ExpressiveIcon(
-              (item.icon as Icon).icon!,
-              selected: selected,
-              color: ink,
-              size: 24,
-            );
-            final indicator = ShapeDecoration(
-              shape: shape,
-              color: theme.stateLayers.composite(
-                selected ? col.secondaryContainer : col.surfaceContainerLow,
-                ink,
-                d.states,
-              ),
-            );
-            if (side) {
-              return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14),
-                decoration: indicator,
-                child: Row(
-                  spacing: 12,
+      return ExpressiveTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            ExpressiveTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              description: Text(w.tour[i].$2),
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: ColoredBox(
+          color: theme.colors.surface,
+          child: RawAdaptiveShell(
+            selectedIndex: c.place.index,
+            onDestinationSelected: (i) => go(Place.values[i]),
+            showNavigation: c.draft == null,
+            destinations: [
+              for (final p in Place.values)
+                RawNavigationDestination(
+                  label: w.place(p),
+                  icon: Icon(_symbols[p.index]),
+                ),
+            ],
+            destinationBuilder: (ctx, item, d) {
+              final side = d.mode == RawNavigationMode.sidebar,
+                  selected = d.states.contains(WidgetState.selected);
+              final col = theme.colors;
+              final ink = selected
+                  ? col.onSecondaryContainer
+                  : col.onSurfaceVariant;
+              final shape = StadiumBorder(
+                side: d.states.contains(WidgetState.focused)
+                    ? BorderSide(color: col.secondary, width: 3)
+                    : BorderSide.none,
+              );
+              final glyph = ExpressiveIcon(
+                (item.icon as Icon).icon!,
+                selected: selected,
+                color: ink,
+                size: 24,
+              );
+              final indicator = ShapeDecoration(
+                shape: shape,
+                color: theme.stateLayers.composite(
+                  selected ? col.secondaryContainer : col.surfaceContainerLow,
+                  ink,
+                  d.states,
+                ),
+              );
+              if (side) {
+                return Container(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 3,
+                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14),
+                  decoration: indicator,
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      glyph,
+                      Expanded(
+                        child: ExpressiveText(
+                          item.label,
+                          role: ExpressiveTextRole.label,
+                          size: ExpressiveTextSize.large,
+                          emphasized: selected,
+                          color: ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 3,
                   children: [
-                    glyph,
-                    Expanded(
-                      child: ExpressiveText(
+                    Container(
+                      width: 56,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: indicator,
+                      child: glyph,
+                    ),
+                    if (d.mode == RawNavigationMode.bar)
+                      ExpressiveText(
                         item.label,
                         role: ExpressiveTextRole.label,
-                        size: ExpressiveTextSize.large,
                         emphasized: selected,
                         color: ink,
+                        textAlign: TextAlign.center,
                       ),
-                    ),
                   ],
                 ),
               );
-            }
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 3,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: indicator,
-                    child: glyph,
-                  ),
-                  if (d.mode == RawNavigationMode.bar)
-                    ExpressiveText(
-                      item.label,
-                      role: ExpressiveTextRole.label,
-                      emphasized: selected,
-                      color: ink,
-                      textAlign: TextAlign.center,
+            },
+            navigationBuilder: (ctx, nav) {
+              final side = nav.mode == RawNavigationMode.sidebar;
+              if (nav.mode == RawNavigationMode.bar) {
+                return ColoredBox(
+                  color: theme.colors.surfaceContainerLow,
+                  child: SafeArea(
+                    top: false,
+                    child: Row(
+                      children: [
+                        for (final p in Place.values)
+                          Expanded(
+                            flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
+                                ? (TextPainter.computeWidth(
+                                            text: TextSpan(
+                                              text: w.place(p),
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                            textDirection: Directionality.of(
+                                              ctx,
+                                            ),
+                                            textScaler: MediaQuery.textScalerOf(
+                                              ctx,
+                                            ),
+                                          ) +
+                                          18)
+                                      .ceil()
+                                : 1,
+                            child: nav.destinations[p.index],
+                          ),
+                      ],
                     ),
-                ],
-              ),
-            );
-          },
-          navigationBuilder: (ctx, nav) {
-            final side = nav.mode == RawNavigationMode.sidebar;
-            if (nav.mode == RawNavigationMode.bar) {
-              return ColoredBox(
+                  ),
+                );
+              }
+              return Container(
+                width: side ? 228 : 80,
                 color: theme.colors.surfaceContainerLow,
                 child: SafeArea(
-                  top: false,
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final p in Place.values)
-                        Expanded(
-                          flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
-                              ? (TextPainter.computeWidth(
-                                          text: TextSpan(
-                                            text: w.place(p),
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                          textDirection: Directionality.of(ctx),
-                                          textScaler: MediaQuery.textScalerOf(
-                                            ctx,
-                                          ),
-                                        ) +
-                                        18)
-                                    .ceil()
-                              : 1,
-                          child: nav.destinations[p.index],
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          side ? 22 : 10,
+                          24,
+                          10,
+                          22,
                         ),
+                        child: Row(
+                          mainAxisAlignment: side
+                              ? MainAxisAlignment.start
+                              : MainAxisAlignment.center,
+                          spacing: 10,
+                          children: [
+                            _Mark(
+                              size: 36,
+                              color: theme.colors.primary,
+                              child: ExpressiveIcon(
+                                ExpressiveSymbols.schedule,
+                                color: theme.colors.onPrimary,
+                                size: 22,
+                              ),
+                            ),
+                            if (side)
+                              const Flexible(
+                                child: ExpressiveText(
+                                  'Stint',
+                                  role: ExpressiveTextRole.title,
+                                  size: ExpressiveTextSize.large,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      ...nav.destinations,
                     ],
                   ),
                 ),
               );
-            }
-            return Container(
-              width: side ? 228 : 80,
-              color: theme.colors.surfaceContainerLow,
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        side ? 22 : 10,
-                        24,
-                        10,
-                        22,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: side
-                            ? MainAxisAlignment.start
-                            : MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          _Mark(
-                            size: 36,
-                            color: theme.colors.primary,
-                            child: ExpressiveIcon(
-                              ExpressiveSymbols.schedule,
-                              color: theme.colors.onPrimary,
-                              size: 22,
-                            ),
-                          ),
-                          if (side)
-                            const Flexible(
-                              child: ExpressiveText(
-                                'Stint',
-                                role: ExpressiveTextRole.title,
-                                size: ExpressiveTextSize.large,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    ...nav.destinations,
-                  ],
-                ),
-              ),
-            );
-          },
-          body: Semantics(
-            container: true,
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.time => time(),
-              Place.settings => settings(),
             },
+            body: Semantics(
+              container: true,
+              child: switch (c.place) {
+                Place.today => today(),
+                Place.tasks => tasks(),
+                Place.time => time(),
+                Place.settings => settings(),
+              },
+            ),
           ),
         ),
       );

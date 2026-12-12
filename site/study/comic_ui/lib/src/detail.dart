@@ -21,6 +21,54 @@ class _EditorState extends State<_Editor> {
     super.dispose();
   }
 
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
+      return ComicPanel(child: ComicEmptyState(title: Text(w.noComments)));
+    }
+
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      day: (_, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: context.comicTheme.type.meta,
+      ),
+      bubble: (_, item) => ComicMessageBubble(
+        text: w.text(item.comment.text),
+        side: item.comment.person == 'maya'
+            ? RawChatSide.outgoing
+            : RawChatSide.incoming,
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 8,
+      children: [
+        Expanded(
+          child: ComicTextField(
+            controller: text,
+            labelText: w.writeComment,
+            hintText: w.writeComment,
+            showLabel: false,
+            nameOnly: true,
+            minLines: 1,
+            maxLines: 4,
+          ),
+        ),
+        studio.icon(ComicGlyphs.send, w.send, send),
+      ],
+    ),
+  );
+
   Future<void> close() async {
     if (await studio.mayLeave() && mounted) c.openTask(null);
   }
@@ -34,6 +82,11 @@ class _EditorState extends State<_Editor> {
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
+          final thread = c.thread(d.task.id);
+          final commenting = c.taskView == TaskView.comments;
+          // A wide page's foot is only as long as a key, so there the field stands
+          // under the thread.
+          final wide = MediaQuery.sizeOf(context).width >= 600;
           final t = d.task,
               err = d.submitted ? d.errors(w) : const <String, String>{};
           return PopScope<Object?>(
@@ -46,166 +99,183 @@ class _EditorState extends State<_Editor> {
                 title: Text(w.taskDetail),
                 leading: studio.icon(ComicGlyphs.back, w.back, close),
               ),
+              footer: commenting && !wide ? _writeComment() : null,
               body: Align(
                 alignment: AlignmentDirectional.topStart,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 740),
                   child: ComicSections(
                     children: [
-                      ComicPanel(
-                        caption: Text(t.id),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 14,
-                          children: [
-                            _RequiredField(
-                              submitted: d.submitted,
-                              label: w.title,
-                              controller: title,
-                              error: err['title'],
-                              onChanged: (v) => d.title(v, w.language),
-                            ),
-                            ComicTextArea(
-                              labelText: w.notes,
-                              minLines: 4,
-                              maxLines:
-                                  MediaQuery.textScalerOf(ctx).scale(1) > 1.5
-                                  ? 10
-                                  : 4,
-                              controller: notes,
-                              onChanged: (v) => d.notes(v, w.language),
-                            ),
-                            // One kind of field beside Assignee, which has
-                            // to be searchable: Comic's select ends in a
-                            // chevron, its combobox in none.
-                            ComicCombobox<String>(
-                              labelText: w.project,
-                              initialValue: c.projectName(t.project),
-                              options: [for (final p in projects) p.id],
-                              search: _offer(
-                                [for (final p in projects) p.id],
-                                c.projectName,
-                                c.projectName(t.project),
-                              ),
-                              displayStringForOption: c.projectName,
-                              onSelected: (id) =>
-                                  d.edit(t.copyWith(project: id)),
-                            ),
-                            ComicCombobox<String>(
-                              labelText: w.assignee,
-                              hintText: w.selectPerson,
-                              initialValue: c.personName(t.assignee),
-                              options: [for (final p in team) p.id],
-                              search: _offer(
-                                [for (final p in team) p.id],
-                                c.personName,
-                                c.personName(t.assignee),
-                              ),
-                              displayStringForOption: c.personName,
-                              onSelected: (id) =>
-                                  d.edit(t.copyWith(assignee: id)),
-                            ),
-                          ],
-                        ),
+                      ComicTabBar(
+                        semanticLabel: w.taskDetail,
+                        selectedIndex: c.taskView.index,
+                        onTap: (i) => c.showTask(TaskView.values[i]),
+                        tabs: [w.details, w.commentsTab(thread.length)],
                       ),
-                      ComicPanel(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 12,
-                          children: [
-                            ComicLabel(Text(w.due)),
-                            _DateLine(
-                              w: w,
-                              value: d.dueIncomplete ? null : t.due,
-                              fallback: t.due,
-                              onChanged: d.setDue,
-                            ),
-                            if (err['due'] case final error?)
-                              Semantics(liveRegion: true, child: Text(error)),
-                            ComicLabel(Text(w.estimate)),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: ComicNumberField(
-                                value: t.estimate,
-                                min: 5,
-                                max: 480,
-                                step: 5,
-                                format: w.number,
-                                lessLabel: w.adjust(
-                                  w.estimate,
-                                  increase: false,
+                      if (commenting) ...[
+                        _comments(),
+                        if (wide) _writeComment(),
+                      ] else ...[
+                        ComicPanel(
+                          caption: Text(t.id),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 14,
+                            children: [
+                              _RequiredField(
+                                submitted: d.submitted,
+                                label: w.title,
+                                controller: title,
+                                error: err['title'],
+                                onChanged: (v) => d.title(v, w.language),
+                              ),
+                              ComicTextArea(
+                                labelText: w.notes,
+                                minLines: 4,
+                                maxLines:
+                                    MediaQuery.textScalerOf(ctx).scale(1) > 1.5
+                                    ? 10
+                                    : 4,
+                                controller: notes,
+                                onChanged: (v) => d.notes(v, w.language),
+                              ),
+                              // One kind of field beside Assignee, which has
+                              // to be searchable: Comic's select ends in a
+                              // chevron, its combobox in none.
+                              ComicCombobox<String>(
+                                labelText: w.project,
+                                initialValue: c.projectName(t.project),
+                                options: [for (final p in projects) p.id],
+                                search: _offer(
+                                  [for (final p in projects) p.id],
+                                  c.projectName,
+                                  c.projectName(t.project),
                                 ),
-                                moreLabel: w.adjust(w.estimate, increase: true),
-                                onChanged: (v) =>
-                                    d.edit(t.copyWith(estimate: v)),
+                                displayStringForOption: c.projectName,
+                                onSelected: (id) =>
+                                    d.edit(t.copyWith(project: id)),
                               ),
-                            ),
-                            ComicLabel(Text(w.priority)),
-                            ComicSegmentedButton(
-                              semanticLabel: w.priority,
-                              segments: [
-                                for (final p in Priority.values)
-                                  ComicButtonSegment(p, w.priorityName(p)),
-                              ],
-                              value: t.priority,
-                              onChanged: (v) => d.edit(t.copyWith(priority: v)),
-                            ),
-                            ComicLabel(Text(w.labels)),
-                            RawChipGroup(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final l in Label.values)
-                                  ComicChip.filter(
-                                    Text(w.labelName(l)),
-                                    selected: t.labels.contains(l),
-                                    onSelected: (_) => d.toggle(l),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      ComicPanel(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ComicCheckRow(
-                              label: Text(w.done),
-                              value: t.done,
-                              onChanged: (v) => d.edit(t.copyWith(done: v)),
-                            ),
-                            ComicSwitchRow(
-                              label: Text(w.reminder),
-                              value: t.reminder,
-                              onChanged: (v) => d.edit(t.copyWith(reminder: v)),
-                            ),
-                            if (t.reminder)
-                              _ClockLine(
-                                label: w.reminderTime,
-                                value: t.reminderMinute,
-                                w: w,
-                                onChanged: (v) =>
-                                    d.edit(t.copyWith(reminderMinute: v)),
+                              ComicCombobox<String>(
+                                labelText: w.assignee,
+                                hintText: w.selectPerson,
+                                initialValue: c.personName(t.assignee),
+                                options: [for (final p in team) p.id],
+                                search: _offer(
+                                  [for (final p in team) p.id],
+                                  c.personName,
+                                  c.personName(t.assignee),
+                                ),
+                                displayStringForOption: c.personName,
+                                onSelected: (id) =>
+                                    d.edit(t.copyWith(assignee: id)),
                               ),
-                          ],
-                        ),
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: _tip(
-                          '${w.save}  ${studio.shortcut(LogicalKeyboardKey.keyS)}',
-                          ComicButton.filled(
-                            icon: Icon(ComicGlyphs.check),
-                            onPressed: () {
-                              if (c.saveTask()) {
-                                showComicSnackBar(context, w.saved);
-                              }
-                            },
-                            child: Text(w.save),
+                            ],
                           ),
                         ),
-                      ),
+                        ComicPanel(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 12,
+                            children: [
+                              ComicLabel(Text(w.due)),
+                              _DateLine(
+                                w: w,
+                                value: d.dueIncomplete ? null : t.due,
+                                fallback: t.due,
+                                onChanged: d.setDue,
+                              ),
+                              if (err['due'] case final error?)
+                                Semantics(liveRegion: true, child: Text(error)),
+                              ComicLabel(Text(w.estimate)),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: ComicNumberField(
+                                  value: t.estimate,
+                                  min: 5,
+                                  max: 480,
+                                  step: 5,
+                                  format: w.number,
+                                  lessLabel: w.adjust(
+                                    w.estimate,
+                                    increase: false,
+                                  ),
+                                  moreLabel: w.adjust(
+                                    w.estimate,
+                                    increase: true,
+                                  ),
+                                  onChanged: (v) =>
+                                      d.edit(t.copyWith(estimate: v)),
+                                ),
+                              ),
+                              ComicLabel(Text(w.priority)),
+                              ComicSegmentedButton(
+                                semanticLabel: w.priority,
+                                segments: [
+                                  for (final p in Priority.values)
+                                    ComicButtonSegment(p, w.priorityName(p)),
+                                ],
+                                value: t.priority,
+                                onChanged: (v) =>
+                                    d.edit(t.copyWith(priority: v)),
+                              ),
+                              ComicLabel(Text(w.labels)),
+                              RawChipGroup(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final l in Label.values)
+                                    ComicChip.filter(
+                                      Text(w.labelName(l)),
+                                      selected: t.labels.contains(l),
+                                      onSelected: (_) => d.toggle(l),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        ComicPanel(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ComicCheckRow(
+                                label: Text(w.done),
+                                value: t.done,
+                                onChanged: (v) => d.edit(t.copyWith(done: v)),
+                              ),
+                              ComicSwitchRow(
+                                label: Text(w.reminder),
+                                value: t.reminder,
+                                onChanged: (v) =>
+                                    d.edit(t.copyWith(reminder: v)),
+                              ),
+                              if (t.reminder)
+                                _ClockLine(
+                                  label: w.reminderTime,
+                                  value: t.reminderMinute,
+                                  w: w,
+                                  onChanged: (v) =>
+                                      d.edit(t.copyWith(reminderMinute: v)),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _tip(
+                            '${w.save}  ${studio.shortcut(LogicalKeyboardKey.keyS)}',
+                            ComicButton.filled(
+                              icon: Icon(ComicGlyphs.check),
+                              onPressed: () {
+                                if (c.saveTask()) {
+                                  showComicSnackBar(context, w.saved);
+                                }
+                              },
+                              child: Text(w.save),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
