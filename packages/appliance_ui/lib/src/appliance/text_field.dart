@@ -418,7 +418,10 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
       ),
       colors: theme.colors,
     );
-    final height = layered.minimumSize?.height ?? theme.controlHeight;
+    final height = applianceGrownHeight(
+      context,
+      layered.minimumSize?.height ?? theme.controlHeight,
+    );
     Widget frame(Widget entry) {
       final Widget editable = RawTextEntryBox(
         minHeight: height,
