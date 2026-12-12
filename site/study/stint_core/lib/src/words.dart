@@ -869,7 +869,7 @@ class StintWords {
     'ggü. der Vorwoche',
   );
   String get averageDay =>
-      _w('Average day', 'متوسط اليوم', '1日の平均', 'Tagesdurchschnitt');
+      _w('Average day', 'متوسط اليوم', '1日の平均', 'Tagesschnitt');
 
   /// What an average day is taken over.
   String overDays(int days) => _w(
