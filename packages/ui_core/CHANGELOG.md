@@ -135,7 +135,7 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawChart`, `RawPieChart` and `RawHeatmap` build again when a font arrives, as a `Text` does, so `yLabelGutter` and
   a builder that measures its words take their new widths. On the web, where a font can arrive after the first frame,
   a gutter kept the fallback font's width until the chart's next rebuild.
-- `RawLitEdge(inside: false)` drew its rim inside the outline on the web (CanvasKit and skwasm), over the part's face:
+- `RawLitEdge(inside: false)` drew its rim inside the outline on the web (CanvasKit and skwasm), over the part itself:
   the clip that keeps it outside came back without its hole. It is now one even-odd path, cut on every renderer. Every
   release since 2.0.0 had this fault.
 
