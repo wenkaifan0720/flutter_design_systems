@@ -685,83 +685,89 @@ class _ComicChartState extends State<ComicChart> {
     // A chart is a stop in the tab order (the arrows read its points); the point or bar the keys are on pops. Its
     // words are its one node's, ui_core's chart's (its label, its summary, a step
     // per point): the labels and the key under the plot are not read again.
-    return comicSized(
-      look,
-      // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
-      LayoutBuilder(
-        builder: (context, room) {
-          var end = endIn(room.maxWidth);
-          final named = labelled
-              ? _XLabels.pick(
-                  context,
-                  widget.labels,
-                  xStyle,
-                  bars: widget._bars,
-                  count: slots,
-                  width: room.maxWidth - start - end,
-                )
-              : const <int>[];
-          // With the last label left out, the plot keeps that room.
-          if (!named.contains(lastPoint)) end = 0;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (room.maxHeight.isFinite)
-                Flexible(child: plot(end))
-              else
-                plot(end),
-              if (labelled)
-                ExcludeSemantics(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(start: start, end: end),
-                    child: _XLabels(
-                      labels: widget.labels,
-                      named: named,
-                      bars: widget._bars,
-                      count: slots,
-                      style: xStyle,
+    return RawChartBounds(
+      plotHeight: widget.height,
+      child: comicSized(
+        look,
+        // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
+        LayoutBuilder(
+          builder: (context, room) {
+            var end = endIn(room.maxWidth);
+            final named = labelled
+                ? _XLabels.pick(
+                    context,
+                    widget.labels,
+                    xStyle,
+                    bars: widget._bars,
+                    count: slots,
+                    width: room.maxWidth - start - end,
+                  )
+                : const <int>[];
+            // With the last label left out, the plot keeps that room.
+            if (!named.contains(lastPoint)) end = 0;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (room.maxHeight.isFinite)
+                  Flexible(child: plot(end))
+                else
+                  plot(end),
+                if (labelled)
+                  ExcludeSemantics(
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: start,
+                        end: end,
+                      ),
+                      child: _XLabels(
+                        labels: widget.labels,
+                        named: named,
+                        bars: widget._bars,
+                        count: slots,
+                        style: xStyle,
+                      ),
                     ),
                   ),
-                ),
-              if (!widget.loading && !nothing) ...[
-                const SizedBox(height: ComicSpace.close),
-                ExcludeSemantics(
-                  child: Wrap(
-                    spacing: ComicSpace.near,
-                    runSpacing: ComicSpace.close,
-                    children: [
-                      for (final (i, s) in widget.series.indexed)
-                        entry(c.series[i % c.series.length], s.label),
-                      // The band keys its own fill, as a series keys its ink.
-                      if (widget.band?.label != null)
-                        entry(c.currentUserBackground, widget.band!.label!),
-                    ],
+                if (!widget.loading && !nothing) ...[
+                  const SizedBox(height: ComicSpace.close),
+                  ExcludeSemantics(
+                    child: Wrap(
+                      spacing: ComicSpace.near,
+                      runSpacing: ComicSpace.close,
+                      children: [
+                        for (final (i, s) in widget.series.indexed)
+                          entry(c.series[i % c.series.length], s.label),
+                        // The band keys its own fill, as a series keys its ink.
+                        if (widget.band?.label != null)
+                          entry(c.currentUserBackground, widget.band!.label!),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-              if (!widget.loading &&
-                  !nothing &&
-                  (widget.showTableToggle || _open)) ...[
-                const SizedBox(height: ComicSpace.close),
-                ComicChartTableDisclosure(
-                  open: _open,
-                  onChanged: (open) => setState(() => _open = open),
-                  table: RawChartTable(
-                    series: data,
-                    xAxis: RawChartXAxis.band,
-                    categories: [for (var i = 0; i < slots; i++) slotName(i)],
-                    formatX: (x) => slotName(x.round()),
-                    valueFormat: valueFormat,
-                    xHeader: widget.labelHeader ?? '',
-                    semanticLabel: widget.semanticLabel,
-                    cellBuilder: comicChartTableCell,
+                ],
+                if (!widget.loading &&
+                    !nothing &&
+                    (widget.showTableToggle || _open)) ...[
+                  const SizedBox(height: ComicSpace.close),
+                  ComicChartTableDisclosure(
+                    open: _open,
+                    onChanged: (open) => setState(() => _open = open),
+                    table: RawChartTable(
+                      series: data,
+                      xAxis: RawChartXAxis.band,
+                      categories: [for (var i = 0; i < slots; i++) slotName(i)],
+                      formatX: (x) => slotName(x.round()),
+                      valueFormat: valueFormat,
+                      xHeader: widget.labelHeader ?? '',
+                      semanticLabel: widget.semanticLabel,
+                      cellBuilder: comicChartTableCell,
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -1012,7 +1018,10 @@ class _ChartInk extends CustomPainter {
           canvas,
           Offset(
             rtl ? plot.right + 6 : plot.left - 6 - label.width,
-            (yy - label.height / 2).clamp(0, size.height - label.height),
+            (yy - label.height / 2).clamp(
+              0,
+              math.max(0, size.height - label.height),
+            ),
           ),
         );
         label.dispose();

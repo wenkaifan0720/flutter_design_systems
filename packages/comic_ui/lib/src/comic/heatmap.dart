@@ -202,35 +202,41 @@ class ComicHeatmap extends StatelessWidget {
       },
     );
     if (!showLegend) return heatmap;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        heatmap,
-        const SizedBox(height: ComicSpace.close),
-        ExcludeSemantics(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: ComicSpace.close,
-            children: [
-              Text(written(lo), style: labels),
-              for (var i = 0; i < 5; i++)
-                SizedBox.square(
-                  dimension: 14,
-                  child: CustomPaint(
-                    painter: _StepPainter(
-                      colors: c,
-                      step: _step(c, lo + (hi - lo) * i / 4, lo, hi),
-                      screen: t.screen,
-                      dpr: MediaQuery.devicePixelRatioOf(context),
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          heatmap,
+          const SizedBox(height: ComicSpace.close),
+          ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: ComicSpace.close,
+                children: [
+                  Text(written(lo), style: labels),
+                  for (var i = 0; i < 5; i++)
+                    SizedBox.square(
+                      dimension: 14,
+                      child: CustomPaint(
+                        painter: _StepPainter(
+                          colors: c,
+                          step: _step(c, lo + (hi - lo) * i / 4, lo, hi),
+                          screen: t.screen,
+                          dpr: MediaQuery.devicePixelRatioOf(context),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              Text(written(hi), style: labels),
-            ],
+                  Text(written(hi), style: labels),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -560,9 +566,10 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
   final Rect anchor;
   final double gap;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {

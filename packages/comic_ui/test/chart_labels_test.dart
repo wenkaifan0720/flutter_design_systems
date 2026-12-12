@@ -92,18 +92,18 @@ final _charts = <String, Widget Function()>{
   'line chart': () => ComicLineChart(
     semanticLabel: 'Times',
     labels: _names,
-    series: [
-      const ComicChartSeries(_long, _first),
-      const ComicChartSeries('Workshopreihe', _second),
+    series: const [
+      ComicChartSeries(_long, _first),
+      ComicChartSeries('Workshopreihe', _second),
     ],
     valueFormat: const _TimeFormat(),
   ),
   'bar chart': () => ComicChart(
     semanticLabel: 'Times',
     labels: _names,
-    series: [
-      const ComicChartSeries('Open studio', _first),
-      const ComicChartSeries('Workshopreihe', _second),
+    series: const [
+      ComicChartSeries('Open studio', _first),
+      ComicChartSeries('Workshopreihe', _second),
     ],
     type: ComicChartType.bar,
     valueFormat: const _TimeFormat(),
@@ -118,9 +118,66 @@ final _charts = <String, Widget Function()>{
   ),
 };
 
-/// The charts called [names] in a column, 326 wide: a card on a phone.
-Widget _page(
-  Iterable<String> names, {
+/// The charts with no names along an axis.
+final _others = <String, Widget Function()>{
+  'sparkline': () =>
+      const ComicSparkline(values: _first, semanticLabel: 'Trend'),
+  'gauge': () => const ComicGauge(
+    value: 95,
+    max: 140,
+    low: 40,
+    high: 120,
+    label: _long,
+    valueFormat: _TimeFormat(),
+  ),
+  'comic bar': () =>
+      const ComicBar(value: 2, of: 6, label: _long, figure: '2 of 6'),
+  'bar list': () => const ComicBarList(
+    entries: [
+      ComicBarEntry(_long, 12, figure: '12 h'),
+      ComicBarEntry('Ana', 4),
+    ],
+  ),
+  'tally': () => const ComicTally(
+    question: 'Where to eat?',
+    of: 8,
+    options: [
+      ComicVote('Ramen', count: 5, isLeading: true),
+      ComicVote(_long, count: 2, note: 'A note that is longer'),
+    ],
+    waiting: '3 to go',
+    yours: 'You voted',
+  ),
+  'flow': () => const ComicFlow(
+    from: [ComicFlowFrom(_long, 40), ComicFlowFrom('Ana', 25)],
+    into: 'Pot',
+    intoFigure: '65',
+  ),
+  'shares': () => const ComicShares(
+    parts: [
+      ComicShare(_long, 60, figure: '60%', note: 'Most of it'),
+      ComicShare('B', 40),
+    ],
+    scaleStart: '0',
+    scaleEnd: '100',
+    scaleNote: 'Share of the week',
+  ),
+  'units': () => ComicUnits([
+    for (final (i, c) in _names.indexed) ComicUnitColumn(c, i + 1),
+  ]),
+  'segments': () => const ComicSegments(
+    [30, 5, 60],
+    long: 2,
+    scaleStart: '0',
+    scaleEnd: '95',
+    scaleNote: 'Minutes',
+  ),
+  'cells': () => const ComicProgressCells(total: 12, completed: 5, started: 2),
+};
+
+/// [child] in the app, at [scale] times the text.
+Widget _host(
+  Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
 }) => ComicApp(
@@ -129,22 +186,30 @@ Widget _page(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(scale)),
-      child: Directionality(
-        textDirection: direction,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                for (final name in names)
-                  RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
-              ],
-            ),
-          ),
-        ),
+      child: Directionality(textDirection: direction, child: child),
+    ),
+  ),
+);
+
+/// The charts called [names] in a column, 326 wide: a card on a phone.
+Widget _page(
+  Iterable<String> names, {
+  TextDirection direction = TextDirection.ltr,
+  double scale = 1,
+}) => _host(
+  SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          for (final name in names)
+            RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
+        ],
       ),
     ),
   ),
+  direction: direction,
+  scale: scale,
 );
 
 Future<void> _settle(WidgetTester tester) async {
@@ -315,4 +380,46 @@ void main() {
       }
     });
   }
+
+  group('in a box of any size, down to nothing,', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets('the $name draws what fits', (tester) async {
+        for (final scale in const [1.0, 3.0]) {
+          for (final side in const [0.0, 1.0, 8.0, 24.0, 48.0, 64.0, 80.0]) {
+            for (final (width, height) in [
+              (side, null),
+              (326.0, side),
+              (side, side),
+            ]) {
+              final box = SizedBox(
+                width: width,
+                height: height,
+                child: chart(),
+              );
+              await tester.pumpWidget(
+                _host(
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: height == null
+                        ? SingleChildScrollView(child: box)
+                        : box,
+                  ),
+                  scale: scale,
+                ),
+              );
+              await tester.pump(const Duration(seconds: 1));
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$width by $height at $scale times the text',
+              );
+            }
+          }
+        }
+      });
+    }
+  });
 }

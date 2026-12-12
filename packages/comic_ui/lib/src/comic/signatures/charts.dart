@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawChartTable, RawCorner, RawPieChart, RawPieSlice;
+    show RawChartBounds, RawChartTable, RawCorner, RawPieChart, RawPieSlice;
 
 import '../balloons.dart';
 import '../parts/geometry.dart';
@@ -195,15 +195,16 @@ class ComicBar extends StatelessWidget {
       final count = figure ?? '$value';
       return LimitedBox(
         maxWidth: 240,
-        child: MergeSemantics(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+        child: RawChartBounds(
+          child: MergeSemantics(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ComicFitRow(
+                  fill: 0,
+                  children: [
+                    Text(
                       label!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -217,28 +218,27 @@ class ComicBar extends StatelessWidget {
                         look,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: ComicSpace.close),
-                  Text(
-                    count,
-                    textAlign: TextAlign.end,
-                    textDirection: _startsRightToLeft(count)
-                        ? TextDirection.rtl
-                        : TextDirection.ltr,
-                    style: comicTextStyle(t.type.data, look),
-                  ),
-                ],
-              ),
-              const SizedBox(height: ComicSpace.close),
-              ComicBar(
-                style: style,
-                value: value,
-                of: of,
-                fill: fill,
-                height: height,
-                stamp: stamp,
-              ),
-            ],
+                    Text(
+                      count,
+                      textAlign: TextAlign.end,
+                      textDirection: _startsRightToLeft(count)
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                      style: comicTextStyle(t.type.data, look),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ComicSpace.close),
+                ComicBar(
+                  style: style,
+                  value: value,
+                  of: of,
+                  fill: fill,
+                  height: height,
+                  stamp: stamp,
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -400,78 +400,87 @@ class ComicBarList extends StatelessWidget {
       figureWidth = math.max(figureWidth, painter.width.ceilToDouble());
       painter.dispose();
     }
-    return ComicColumn(
-      children: [
-        for (final e in entries)
-          Padding(
-            padding:
-                look.padding(Directionality.of(context)) ??
-                EdgeInsets.symmetric(
-                  vertical: t.desk ? ComicSpace.close : ComicSpace.tight,
-                ),
-            child: Row(
-              children: [
-                if (hasHead) ...[
-                  SizedBox(width: t.desk ? 30 : 28, child: e.leading),
-                  const SizedBox(width: ComicSpace.close),
-                ],
-                SizedBox(
-                  width: labelWidth ?? (t.desk ? 60 : 52),
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          e.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: comicTextStyle(
-                            t.type.text(
-                              14,
-                              1.2,
-                              weight: FontWeight.w700,
-                              color: e.isCurrentUser
-                                  ? t.colors.primaryText
-                                  : t.colors.text,
+    return RawChartBounds(
+      // The columns beside the bars, and something of the bars.
+      minWidth:
+          (hasHead ? 30 + ComicSpace.close : 0) +
+          (labelWidth ?? (t.desk ? 60 : 52)) +
+          figureWidth +
+          2 * ComicSpace.close +
+          48,
+      child: ComicColumn(
+        children: [
+          for (final e in entries)
+            Padding(
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  EdgeInsets.symmetric(
+                    vertical: t.desk ? ComicSpace.close : ComicSpace.tight,
+                  ),
+              child: Row(
+                children: [
+                  if (hasHead) ...[
+                    SizedBox(width: t.desk ? 30 : 28, child: e.leading),
+                    const SizedBox(width: ComicSpace.close),
+                  ],
+                  SizedBox(
+                    width: labelWidth ?? (t.desk ? 60 : 52),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            e.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: comicTextStyle(
+                              t.type.text(
+                                14,
+                                1.2,
+                                weight: FontWeight.w700,
+                                color: e.isCurrentUser
+                                    ? t.colors.primaryText
+                                    : t.colors.text,
+                              ),
+                              look,
                             ),
-                            look,
                           ),
                         ),
-                      ),
-                      if (e.suffix != null) ...[
-                        const SizedBox(width: ComicSpace.fine),
-                        e.suffix!,
+                        if (e.suffix != null) ...[
+                          const SizedBox(width: ComicSpace.fine),
+                          e.suffix!,
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: ComicSpace.close),
-                Expanded(
-                  child: ComicBar(
-                    style: style,
-                    value: e.value,
-                    of: whole,
-                    height: 18,
-                    fill: e.isCurrentUser
-                        ? ComicBarFill.currentUser
-                        : e.isLeading
-                        ? ComicBarFill.leading
-                        : ComicBarFill.dots,
+                  const SizedBox(width: ComicSpace.close),
+                  Expanded(
+                    child: ComicBar(
+                      style: style,
+                      value: e.value,
+                      of: whole,
+                      height: 18,
+                      fill: e.isCurrentUser
+                          ? ComicBarFill.currentUser
+                          : e.isLeading
+                          ? ComicBarFill.leading
+                          : ComicBarFill.dots,
+                    ),
                   ),
-                ),
-                const SizedBox(width: ComicSpace.close),
-                SizedBox(
-                  width: figureWidth,
-                  child: Text(
-                    e.figure ?? '${e.value}',
-                    textAlign: TextAlign.end,
-                    maxLines: 1,
-                    style: comicTextStyle(t.type.data, look),
+                  const SizedBox(width: ComicSpace.close),
+                  SizedBox(
+                    width: figureWidth,
+                    child: Text(
+                      e.figure ?? '${e.value}',
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      style: comicTextStyle(t.type.data, look),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -576,99 +585,106 @@ class ComicTally extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
-    return comicSized(
-      look,
-      ComicColumn(
-        children: [
-          if (question != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: ComicSpace.tight),
-              child: ComicLetters(
-                question!,
-                style: comicDisplayFor(question!, t.type.question),
-              ),
-            ),
-          if (subtitle != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: ComicSpace.near),
-              child: Text(
-                subtitle!,
-                style: comicTextStyle(
-                  t.type.text(
-                    14,
-                    1.35,
-                    weight: FontWeight.w600,
-                    color: c.textSecondary,
-                  ),
-                  look,
+    return RawChartBounds(
+      // The voters' column beside each bar, and something of the bar.
+      minWidth: options.any((o) => o.people.isNotEmpty) ? 200 : 96,
+      child: comicSized(
+        look,
+        ComicColumn(
+          children: [
+            if (question != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: ComicSpace.tight),
+                child: ComicLetters(
+                  question!,
+                  style: comicDisplayFor(question!, t.type.question),
                 ),
               ),
-            ),
-          for (var i = 0; i < options.length; i++)
-            ComicGrow(
-              child: _Option(
-                options[i],
-                of,
-                first: i == 0 && (question != null || subtitle == null),
-                people: options.any((o) => o.people.isNotEmpty),
-              ),
-            ),
-          if (waiting != null || yours != null)
-            Container(
-              padding: const EdgeInsets.only(top: ComicSpace.near),
-              decoration: BoxDecoration(
-                border: Border(
-                  top:
-                      look.side ??
-                      BorderSide(color: look.sideColor ?? c.divider, width: 2),
+            if (subtitle != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: ComicSpace.near),
+                child: Text(
+                  subtitle!,
+                  style: comicTextStyle(
+                    t.type.text(
+                      14,
+                      1.35,
+                      weight: FontWeight.w600,
+                      color: c.textSecondary,
+                    ),
+                    look,
+                  ),
                 ),
               ),
-              // The note takes what the answer leaves it, and the answer stays whole on its line.
-              child: ComicFitRow(
-                fill: waitingPeople.isEmpty ? 0 : 1,
-                gap: 10,
-                fillShare: .4,
-                children: [
-                  if (waitingPeople.isNotEmpty)
-                    ComicPeople(waitingPeople, max: 3),
-                  Text(
-                    waiting ?? '',
-                    style: comicTextStyle(t.type.small, look),
+            for (var i = 0; i < options.length; i++)
+              ComicGrow(
+                child: _Option(
+                  options[i],
+                  of,
+                  first: i == 0 && (question != null || subtitle == null),
+                  people: options.any((o) => o.people.isNotEmpty),
+                ),
+              ),
+            if (waiting != null || yours != null)
+              Container(
+                padding: const EdgeInsets.only(top: ComicSpace.near),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top:
+                        look.side ??
+                        BorderSide(
+                          color: look.sideColor ?? c.divider,
+                          width: 2,
+                        ),
                   ),
-                  if (yours != null)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (yoursIcon != null) ...[
-                          ComicGlyphBox(
-                            yoursIcon!,
-                            size: 14,
-                            color: c.primaryText,
-                            applyTextScaling: true,
-                          ),
-                          const SizedBox(width: ComicSpace.nib),
-                        ],
-                        Flexible(
-                          child: Text(
-                            yours!.toUpperCase(),
-                            style: comicTextStyle(
-                              t.type.text(
-                                12,
-                                1.3,
-                                weight: FontWeight.w800,
-                                tracking: .05,
-                                color: c.primaryText,
+                ),
+                // The note takes what the answer leaves it, and the answer stays whole on its line.
+                child: ComicFitRow(
+                  fill: waitingPeople.isEmpty ? 0 : 1,
+                  gap: 10,
+                  fillShare: .4,
+                  children: [
+                    if (waitingPeople.isNotEmpty)
+                      ComicPeople(waitingPeople, max: 3),
+                    Text(
+                      waiting ?? '',
+                      style: comicTextStyle(t.type.small, look),
+                    ),
+                    if (yours != null)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (yoursIcon != null) ...[
+                            ComicGlyphBox(
+                              yoursIcon!,
+                              size: 14,
+                              color: c.primaryText,
+                              applyTextScaling: true,
+                            ),
+                            const SizedBox(width: ComicSpace.nib),
+                          ],
+                          Flexible(
+                            child: Text(
+                              yours!.toUpperCase(),
+                              style: comicTextStyle(
+                                t.type.text(
+                                  12,
+                                  1.3,
+                                  weight: FontWeight.w800,
+                                  tracking: .05,
+                                  color: c.primaryText,
+                                ),
+                                look,
                               ),
-                              look,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                ],
+                        ],
+                      ),
+                  ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -992,114 +1008,118 @@ class ComicFlow extends StatelessWidget {
         math.max(18, textHeight(into, destinationStyle)) +
         (intoFigure == null ? 0.0 : popH);
     final height = math.max(rowsHeight, rightHeight);
-    return comicSized(
-      look,
-      _ThreeCells(
-        leftWidth: t.desk ? 130 : 112,
-        rightWidth: t.desk ? 110 : 92,
-        height: height,
-        left: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < from.length; i++)
-              SizedBox(
-                height: rows[i].$1,
-                child: Row(
-                  children: [
-                    if (from[i].person != null) ...[
-                      from[i].person!,
-                      const SizedBox(width: ComicSpace.close),
-                    ],
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            from[i].name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: nameStyle,
-                          ),
-                          Text(
-                            from[i].figure ?? '${from[i].amount}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: comicTextStyle(
-                              t.type.data.copyWith(
-                                color: from[i].isCurrentUser
-                                    ? c.primaryText
-                                    : c.text,
-                              ),
-                              look,
+    return RawChartBounds(
+      // The names at each side, and something of the ribbons.
+      minWidth: t.desk ? 288 : 252,
+      child: comicSized(
+        look,
+        _ThreeCells(
+          leftWidth: t.desk ? 130 : 112,
+          rightWidth: t.desk ? 110 : 92,
+          height: height,
+          left: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < from.length; i++)
+                SizedBox(
+                  height: rows[i].$1,
+                  child: Row(
+                    children: [
+                      if (from[i].person != null) ...[
+                        from[i].person!,
+                        const SizedBox(width: ComicSpace.close),
+                      ],
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              from[i].name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: nameStyle,
                             ),
-                          ),
-                        ],
+                            Text(
+                              from[i].figure ?? '${from[i].amount}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: comicTextStyle(
+                                t.type.data.copyWith(
+                                  color: from[i].isCurrentUser
+                                      ? c.primaryText
+                                      : c.text,
+                                ),
+                                look,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          middle: CustomPaint(
+            painter: _FlowArt(
+              rows: rows,
+              stack: stack,
+              fill: c.shade,
+              you: c.primary,
+              line: (look.sideColor ?? look.side?.color ?? c.nightLine),
+              mine: [for (final f in from) f.isCurrentUser],
+              rtl: rtl,
+            ),
+          ),
+          right: Row(
+            children: [
+              // The ribbons' end stands on a bar on a desktop; a phone hasn't the room.
+              if (t.desk) ...[
+                Container(
+                  width: 14,
+                  height: math.max(stack, 1),
+                  color: (look.sideColor ?? look.side?.color ?? c.nightLine),
+                ),
+                const SizedBox(width: ComicSpace.close),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (intoPerson != null) ...[
+                      intoPerson!,
+                      const SizedBox(height: ComicSpace.tight),
+                    ],
+                    Text(
+                      into,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: destinationStyle,
                     ),
+                    if (intoFigure != null)
+                      SizedBox(
+                        height: popH,
+                        // The figure is wider than its column on purpose: the burst stands over the ribbons' end.
+                        child: OverflowBox(
+                          maxWidth: popW,
+                          maxHeight: popH,
+                          child: ComicPop(
+                            intoFigure!,
+                            width: popW,
+                            height: popH,
+                            size: figureSize,
+                            seed: 14,
+                            plate: true,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
-          ],
-        ),
-        middle: CustomPaint(
-          painter: _FlowArt(
-            rows: rows,
-            stack: stack,
-            fill: c.shade,
-            you: c.primary,
-            line: (look.sideColor ?? look.side?.color ?? c.nightLine),
-            mine: [for (final f in from) f.isCurrentUser],
-            rtl: rtl,
-          ),
-        ),
-        right: Row(
-          children: [
-            // The ribbons' end stands on a bar on a desktop; a phone hasn't the room.
-            if (t.desk) ...[
-              Container(
-                width: 14,
-                height: math.max(stack, 1),
-                color: (look.sideColor ?? look.side?.color ?? c.nightLine),
-              ),
-              const SizedBox(width: ComicSpace.close),
             ],
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (intoPerson != null) ...[
-                    intoPerson!,
-                    const SizedBox(height: ComicSpace.tight),
-                  ],
-                  Text(
-                    into,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: destinationStyle,
-                  ),
-                  if (intoFigure != null)
-                    SizedBox(
-                      height: popH,
-                      // The figure is wider than its column on purpose: the burst stands over the ribbons' end.
-                      child: OverflowBox(
-                        maxWidth: popW,
-                        maxHeight: popH,
-                        child: ComicPop(
-                          intoFigure!,
-                          width: popW,
-                          height: popH,
-                          size: figureSize,
-                          seed: 14,
-                          plate: true,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1353,94 +1373,102 @@ class ComicShares extends StatelessWidget {
       ),
       look,
     );
-    return comicSized(
-      look,
-      ComicColumn(
-        children: [
-          SizedBox(
-            height: 54,
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final share = total <= 0 ? 0.0 : parts.first.amount / total;
-                return Stack(
-                  clipBehavior: Clip.none,
-                  fit: StackFit.expand,
-                  children: [
-                    CustomPaint(
-                      painter: _SharesPainter(
-                        parts,
-                        c,
-                        dpr,
-                        Directionality.of(context) == TextDirection.rtl,
-                        t.screen,
-                      ),
-                    ),
-                    if (stamp != null)
-                      PositionedDirectional(
-                        start: 3,
-                        width: math.max(0.0, (box.maxWidth - 6) * share),
-                        top: 0,
-                        bottom: 0,
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: ComicStamp(stamp!),
-                          ),
+    return RawChartBounds(
+      minWidth: 96,
+      child: comicSized(
+        look,
+        ComicColumn(
+          children: [
+            SizedBox(
+              height: 54,
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final share = total <= 0 ? 0.0 : parts.first.amount / total;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    fit: StackFit.expand,
+                    children: [
+                      CustomPaint(
+                        painter: _SharesPainter(
+                          parts,
+                          c,
+                          dpr,
+                          Directionality.of(context) == TextDirection.rtl,
+                          t.screen,
                         ),
                       ),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (scaleStart != null || scaleEnd != null || scaleNote != null)
-            Padding(
-              padding: const EdgeInsets.only(top: ComicSpace.close),
-              // The scale's words grow at most 1.3 times with the reader's text. With no note between them, the start
-              // takes what the end leaves, never less than its longest word, so each wraps only between words.
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: comicScaleLabelsMost,
-                child: scaleNote == null
-                    ? ComicFitRow(
-                        fill: 0,
-                        children: [
-                          Text(scaleStart ?? '', style: scaleStyle),
-                          Text(
-                            scaleEnd ?? '',
-                            style: scaleStyle,
-                            textAlign: TextAlign.end,
+                      if (stamp != null)
+                        PositionedDirectional(
+                          start: 3,
+                          width: math.max(0.0, (box.maxWidth - 6) * share),
+                          top: 0,
+                          bottom: 0,
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: ComicStamp(stamp!),
+                            ),
                           ),
-                        ],
-                      )
-                    : ComicFitRow(
-                        fill: 1,
-                        fillShare: .34,
-                        children: [
-                          Text(scaleStart ?? '', style: scaleStyle),
-                          Text(
-                            scaleNote!,
-                            style: scaleStyle,
-                            textAlign: TextAlign.center,
-                          ),
-                          Text(
-                            scaleEnd ?? '',
-                            style: scaleStyle,
-                            textAlign: TextAlign.end,
-                          ),
-                        ],
-                      ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
-          const SizedBox(height: ComicSpace.near),
-          for (var i = 0; i < parts.length; i++)
-            _KeyRow(
-              parts[i],
-              first: i == 0,
-              swatch: CustomPaint(
-                painter: _SwatchPainter(_shareInk(parts, i), c, dpr, t.screen),
+            if (scaleStart != null || scaleEnd != null || scaleNote != null)
+              Padding(
+                padding: const EdgeInsets.only(top: ComicSpace.close),
+                // The scale's words grow at most 1.3 times with the reader's text. With no note between them, the start
+                // takes what the end leaves, never less than its longest word, so each wraps only between words.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: comicScaleLabelsMost,
+                  child: scaleNote == null
+                      ? ComicFitRow(
+                          fill: 0,
+                          children: [
+                            Text(scaleStart ?? '', style: scaleStyle),
+                            Text(
+                              scaleEnd ?? '',
+                              style: scaleStyle,
+                              textAlign: TextAlign.end,
+                            ),
+                          ],
+                        )
+                      : ComicFitRow(
+                          fill: 1,
+                          fillShare: .34,
+                          children: [
+                            Text(scaleStart ?? '', style: scaleStyle),
+                            Text(
+                              scaleNote!,
+                              style: scaleStyle,
+                              textAlign: TextAlign.center,
+                            ),
+                            Text(
+                              scaleEnd ?? '',
+                              style: scaleStyle,
+                              textAlign: TextAlign.end,
+                            ),
+                          ],
+                        ),
+                ),
               ),
-            ),
-        ],
+            const SizedBox(height: ComicSpace.near),
+            for (var i = 0; i < parts.length; i++)
+              _KeyRow(
+                parts[i],
+                first: i == 0,
+                swatch: CustomPaint(
+                  painter: _SwatchPainter(
+                    _shareInk(parts, i),
+                    c,
+                    dpr,
+                    t.screen,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1475,33 +1503,30 @@ class _KeyRow extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
-        child: Row(
+        child: ComicFitRow(
+          fill: 1,
           children: [
             SizedBox(width: 18, height: 18, child: swatch),
-            const SizedBox(width: ComicSpace.close),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  part.label,
+                  style: t.type.text(14, 1.25, weight: FontWeight.w700),
+                ),
+                if (part.note != null)
                   Text(
-                    part.label,
-                    style: t.type.text(14, 1.25, weight: FontWeight.w700),
-                  ),
-                  if (part.note != null)
-                    Text(
-                      part.note!,
-                      style: t.type.text(
-                        12,
-                        1.3,
-                        weight: FontWeight.w600,
-                        color: c.textSecondary,
-                      ),
+                    part.note!,
+                    style: t.type.text(
+                      12,
+                      1.3,
+                      weight: FontWeight.w600,
+                      color: c.textSecondary,
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
-            const SizedBox(width: ComicSpace.close),
             Text(part.figure ?? '${part.amount}', style: t.type.number(24)),
           ],
         ),
@@ -1605,66 +1630,69 @@ class ComicUnits extends StatelessWidget {
       ),
       look,
     );
-    return comicSized(
-      look,
-      ComicEqualRow(
-        flex: List.filled(columns.length, 1),
-        gap: t.desk ? 8 : 4,
-        children: [
-          for (final col in columns)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  height: tall,
-                  child: ClipRect(
-                    child: OverflowBox(
-                      alignment: Alignment.bottomCenter,
-                      minHeight: 0,
-                      maxHeight: double.infinity,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var i = 0; i < col.count; i++) ...[
-                            if (i > 0) SizedBox(height: gapBetween),
-                            SizedBox(
-                              height: unit,
-                              child: CustomPaint(
-                                painter: _UnitPainter(
-                                  col.now ? c.caption : c.shadeTint,
-                                  col.now ? c.lampDot : c.shade,
-                                  (look.sideColor ??
-                                      look.side?.color ??
-                                      c.nightLine),
-                                  dpr,
-                                  t.screen,
+    return RawChartBounds(
+      minWidth: columns.length * 16,
+      child: comicSized(
+        look,
+        ComicEqualRow(
+          flex: List.filled(columns.length, 1),
+          gap: t.desk ? 8 : 4,
+          children: [
+            for (final col in columns)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: tall,
+                    child: ClipRect(
+                      child: OverflowBox(
+                        alignment: Alignment.bottomCenter,
+                        minHeight: 0,
+                        maxHeight: double.infinity,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < col.count; i++) ...[
+                              if (i > 0) SizedBox(height: gapBetween),
+                              SizedBox(
+                                height: unit,
+                                child: CustomPaint(
+                                  painter: _UnitPainter(
+                                    col.now ? c.caption : c.shadeTint,
+                                    col.now ? c.lampDot : c.shade,
+                                    (look.sideColor ??
+                                        look.side?.color ??
+                                        c.nightLine),
+                                    dpr,
+                                    t.screen,
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: ComicSpace.tight),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    col.label.toUpperCase(),
-                    maxLines: 1,
-                    style: label,
+                  const SizedBox(height: ComicSpace.tight),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      col.label.toUpperCase(),
+                      maxLines: 1,
+                      style: label,
+                    ),
                   ),
-                ),
-                Text(
-                  '${col.count}',
-                  textAlign: TextAlign.center,
-                  style: comicTextStyle(t.type.data, look),
-                ),
-              ],
-            ),
-        ],
+                  Text(
+                    '${col.count}',
+                    textAlign: TextAlign.center,
+                    style: comicTextStyle(t.type.data, look),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -2053,7 +2081,8 @@ class ComicPieChart extends StatelessWidget {
           for (var i = 0; i < slices.length; i++)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: ComicSpace.tight),
-              child: Row(
+              child: ComicFitRow(
+                fill: 1,
                 children: [
                   Container(
                     width: 16,
@@ -2077,24 +2106,28 @@ class ComicPieChart extends StatelessWidget {
                           ),
                     ),
                   ),
-                  const SizedBox(width: ComicSpace.close),
-                  Expanded(child: Text(slices[i].label, style: labelStyle)),
-                  const SizedBox(width: ComicSpace.close),
-                  Text(
-                    slices[i].figure ?? '${slices[i].amount}',
-                    style: comicTextStyle(t.type.data, look),
-                  ),
-                  if (slices[i].share != null) ...[
-                    const SizedBox(width: ComicSpace.tight),
-                    SizedBox(
-                      width: shareWidth,
-                      child: Text(
-                        slices[i].share!,
-                        textAlign: TextAlign.end,
-                        style: shareStyle,
+                  Text(slices[i].label, style: labelStyle),
+                  // The share drops under a figure it doesn't fit beside.
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: ComicSpace.tight,
+                    children: [
+                      Text(
+                        slices[i].figure ?? '${slices[i].amount}',
+                        style: comicTextStyle(t.type.data, look),
                       ),
-                    ),
-                  ],
+                      if (slices[i].share != null)
+                        SizedBox(
+                          width: shareWidth,
+                          child: Text(
+                            slices[i].share!,
+                            textAlign: TextAlign.end,
+                            style: shareStyle,
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -2257,155 +2290,165 @@ class ComicSegments extends StatelessWidget {
       return w;
     }
 
-    return comicSized(
-      look,
-      LayoutBuilder(
-        builder: (context, box) {
-          // The bar's border and padding take 3 + 3 each side; the blocks share the rest by their amounts, as the Row lays them.
-          final inner = math.max(0.0, box.maxWidth - 12);
-          final widths = [for (final f in flex) inner * f / flexSum];
-          final fits = [
-            for (var i = 0; i < amounts.length; i++)
-              widths[i] - (i == 0 ? 0 : _rule) >=
-                  widthOf(_label(i), inBar(i)) + 2 * labelPadding,
-          ];
-          // A number left out of the bar goes to the key under it, with the
-          // block's own swatch and amount, so it is read in order rather than
-          // found loose under a sliver.
-          final left = [
-            for (var i = 0; i < amounts.length; i++)
-              if (!fits[i]) i,
-          ];
-          String amount(num a) =>
-              a == a.roundToDouble() ? a.round().toString() : a.toString();
-          return ComicColumn(
-            children: [
-              Container(
-                margin: const EdgeInsets.only(
-                  top: ComicSpace.tight,
-                  bottom: ComicSpace.close,
-                ),
-                height: 30,
-                decoration: ShapeDecoration(
-                  color: (look.backgroundColor ?? c.inactive),
-                  shape:
-                      comicShapeOr(
-                        look,
-                        ComicTheme.of(context).shapes.capsule,
-                        ComicTheme.of(context),
-                        RawCorner.extraSmall,
-                      ).copyWith(
-                        side: BorderSide(
-                          color:
-                              (look.sideColor ??
-                              look.side?.color ??
-                              c.nightLine),
-                          width: 3,
-                        ),
-                      ),
-                ),
-                child: Padding(
-                  padding:
-                      look.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(ComicSpace.nib),
-                  // The parts sit inside the track's own outline, concentric with it.
-                  child: ClipPath(
-                    clipper: ShapeBorderClipper(
-                      shape: comicInsetShape(
+    return RawChartBounds(
+      minWidth: 96,
+      child: comicSized(
+        look,
+        LayoutBuilder(
+          builder: (context, box) {
+            // The bar's border and padding take 3 + 3 each side; the blocks share the rest by their amounts, as the Row lays them.
+            final inner = math.max(0.0, box.maxWidth - 12);
+            final widths = [for (final f in flex) inner * f / flexSum];
+            final fits = [
+              for (var i = 0; i < amounts.length; i++)
+                widths[i] - (i == 0 ? 0 : _rule) >=
+                    widthOf(_label(i), inBar(i)) + 2 * labelPadding,
+            ];
+            // A number left out of the bar goes to the key under it, with the
+            // block's own swatch and amount, so it is read in order rather than
+            // found loose under a sliver.
+            final left = [
+              for (var i = 0; i < amounts.length; i++)
+                if (!fits[i]) i,
+            ];
+            String amount(num a) =>
+                a == a.roundToDouble() ? a.round().toString() : a.toString();
+            return ComicColumn(
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(
+                    top: ComicSpace.tight,
+                    bottom: ComicSpace.close,
+                  ),
+                  height: 30,
+                  decoration: ShapeDecoration(
+                    color: (look.backgroundColor ?? c.inactive),
+                    shape:
                         comicShapeOr(
                           look,
                           ComicTheme.of(context).shapes.capsule,
                           ComicTheme.of(context),
                           RawCorner.extraSmall,
+                        ).copyWith(
+                          side: BorderSide(
+                            color:
+                                (look.sideColor ??
+                                look.side?.color ??
+                                c.nightLine),
+                            width: 3,
+                          ),
                         ),
-                        6,
+                  ),
+                  child: Padding(
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsets.all(ComicSpace.nib),
+                    // The parts sit inside the track's own outline, concentric with it.
+                    child: ClipPath(
+                      clipper: ShapeBorderClipper(
+                        shape: comicInsetShape(
+                          comicShapeOr(
+                            look,
+                            ComicTheme.of(context).shapes.capsule,
+                            ComicTheme.of(context),
+                            RawCorner.extraSmall,
+                          ),
+                          6,
+                        ),
+                        textDirection: Directionality.of(context),
                       ),
-                      textDirection: Directionality.of(context),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < amounts.length; i++)
-                          Expanded(
-                            flex: flex[i],
-                            child: _Segment(
-                              lit: i == long,
-                              first: i == 0,
-                              label: fits[i] ? _label(i) : null,
-                              style: inBar(i),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < amounts.length; i++)
+                            Expanded(
+                              flex: flex[i],
+                              child: _Segment(
+                                lit: i == long,
+                                first: i == 0,
+                                label: fits[i] ? _label(i) : null,
+                                style: inBar(i),
+                              ),
                             ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (scaleStart != null || scaleEnd != null || scaleNote != null)
+                  ComicFitRow(
+                    fill: 1,
+                    fillShare: .34,
+                    children: [
+                      Text(scaleStart ?? '', style: scale),
+                      Text(
+                        scaleNote ?? '',
+                        style: scale,
+                        textAlign: TextAlign.center,
+                      ),
+                      Text(
+                        scaleEnd ?? '',
+                        style: scale,
+                        textAlign: TextAlign.end,
+                      ),
+                    ],
+                  ),
+                // The key comes after the scale, which belongs to the bar's ends.
+                if (left.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: ComicSpace.close),
+                    child: Wrap(
+                      spacing: ComicSpace.gap,
+                      runSpacing: ComicSpace.close,
+                      children: [
+                        for (final i in left)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 12,
+                                height: 12,
+                                decoration: ShapeDecoration(
+                                  color: i == long
+                                      ? c.caption
+                                      : (look.backgroundColor ?? c.inactive),
+                                  shape:
+                                      comicShapeOr(
+                                        look,
+                                        t.shapes.small,
+                                        t,
+                                        RawCorner.small,
+                                      ).copyWith(
+                                        side: BorderSide(
+                                          color:
+                                              (look.sideColor ??
+                                              look.side?.color ??
+                                              c.nightLine),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: ComicSpace.close),
+                              Flexible(
+                                child: Wrap(
+                                  spacing: ComicSpace.close,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(_label(i), style: under),
+                                    Text(amount(amounts[i]), style: scale),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                       ],
                     ),
                   ),
-                ),
-              ),
-              if (scaleStart != null || scaleEnd != null || scaleNote != null)
-                ComicFitRow(
-                  fill: 1,
-                  fillShare: .34,
-                  children: [
-                    Text(scaleStart ?? '', style: scale),
-                    Text(
-                      scaleNote ?? '',
-                      style: scale,
-                      textAlign: TextAlign.center,
-                    ),
-                    Text(
-                      scaleEnd ?? '',
-                      style: scale,
-                      textAlign: TextAlign.end,
-                    ),
-                  ],
-                ),
-              // The key comes after the scale, which belongs to the bar's ends.
-              if (left.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: ComicSpace.close),
-                  child: Wrap(
-                    spacing: ComicSpace.gap,
-                    runSpacing: ComicSpace.close,
-                    children: [
-                      for (final i in left)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: ShapeDecoration(
-                                color: i == long
-                                    ? c.caption
-                                    : (look.backgroundColor ?? c.inactive),
-                                shape:
-                                    comicShapeOr(
-                                      look,
-                                      t.shapes.small,
-                                      t,
-                                      RawCorner.small,
-                                    ).copyWith(
-                                      side: BorderSide(
-                                        color:
-                                            (look.sideColor ??
-                                            look.side?.color ??
-                                            c.nightLine),
-                                        width: 1.5,
-                                      ),
-                                    ),
-                              ),
-                            ),
-                            const SizedBox(width: ComicSpace.close),
-                            Text(_label(i), maxLines: 1, style: under),
-                            const SizedBox(width: ComicSpace.close),
-                            Text(amount(amounts[i]), maxLines: 1, style: scale),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -2530,45 +2573,53 @@ class ComicProgressCells extends StatelessWidget {
       RawCorner.small,
     );
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-    return ComicEqualRow(
-      flex: List.filled(total, 1),
-      gap: 4,
-      children: [
-        for (var i = 0; i < total; i++)
-          Container(
-            height: 16,
-            decoration: ShapeDecoration(
-              shape: cell.copyWith(
-                side:
-                    look.side ??
-                    BorderSide(color: look.sideColor ?? c.nightLine, width: 2),
-              ),
-            ),
-            child: Padding(
-              padding:
-                  look.padding(Directionality.of(context)) ??
-                  const EdgeInsets.all(ComicSpace.fine),
-              child: ClipPath(
-                clipper: ShapeBorderClipper(
-                  shape: comicInsetShape(cell, 4),
-                  textDirection: Directionality.of(context),
+    return RawChartBounds(
+      minWidth: total * 12,
+      child: ComicEqualRow(
+        flex: List.filled(total, 1),
+        gap: 4,
+        children: [
+          for (var i = 0; i < total; i++)
+            Container(
+              height: 16,
+              decoration: ShapeDecoration(
+                shape: cell.copyWith(
+                  side:
+                      look.side ??
+                      BorderSide(
+                        color: look.sideColor ?? c.nightLine,
+                        width: 2,
+                      ),
                 ),
-                child: CustomPaint(
-                  painter: _CellPainter(
-                    i < completed
-                        ? look.backgroundColor ?? c.caption
-                        : i < completed + started
-                        ? c.shadeTint
-                        : c.inactive,
-                    i >= completed && i < completed + started ? c.shade : null,
-                    dpr,
-                    ComicTheme.of(context).screen,
+              ),
+              child: Padding(
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(ComicSpace.fine),
+                child: ClipPath(
+                  clipper: ShapeBorderClipper(
+                    shape: comicInsetShape(cell, 4),
+                    textDirection: Directionality.of(context),
+                  ),
+                  child: CustomPaint(
+                    painter: _CellPainter(
+                      i < completed
+                          ? look.backgroundColor ?? c.caption
+                          : i < completed + started
+                          ? c.shadeTint
+                          : c.inactive,
+                      i >= completed && i < completed + started
+                          ? c.shade
+                          : null,
+                      dpr,
+                      ComicTheme.of(context).screen,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 

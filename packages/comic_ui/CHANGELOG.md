@@ -67,6 +67,8 @@
 - `ComicIconButton`'s `badge` writes its count in the reader's digits (١٢ in Arabic).
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
 
 ## 5.1.0
 

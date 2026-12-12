@@ -164,20 +164,22 @@ class _ComicChartTableFrameState extends State<ComicChartTableFrame> {
   var _open = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(() => setState(() => _open = true)),
-      if (widget.toggle || _open) ...[
-        const SizedBox(height: ComicSpace.close),
-        ComicChartTableDisclosure(
-          open: _open,
-          onChanged: (open) => setState(() => _open = open),
-          table: widget.table(),
-        ),
+  Widget build(BuildContext context) => RawChartBounds(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        widget.chart(() => setState(() => _open = true)),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: ComicSpace.close),
+          ComicChartTableDisclosure(
+            open: _open,
+            onChanged: (open) => setState(() => _open = open),
+            table: widget.table(),
+          ),
+        ],
       ],
-    ],
+    ),
   );
 }
 
