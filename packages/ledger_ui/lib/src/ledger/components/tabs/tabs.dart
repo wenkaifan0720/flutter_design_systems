@@ -154,7 +154,7 @@ class _LedgerTabsState extends State<LedgerTabs> with TickerProviderStateMixin {
               RawTab(
                 label: switch (widget.counts?[i]) {
                   final count? =>
-                    '${ledgerTextOf(widget.tabs[i]) ?? ''}, $count',
+                    '${ledgerTextOf(widget.tabs[i]) ?? ''}, ${RawWidgetsLocalizations.of(context).formatDecimal(count)}',
                   null => ledgerTextOf(widget.tabs[i]) ?? '',
                 },
                 enabled: widget.onSelected != null,
@@ -306,7 +306,8 @@ class _Tab extends StatelessWidget {
                       ledgerCapCenter(
                         t.meta,
                         Text(
-                          '$count',
+                          RawWidgetsLocalizations.of(context)
+                              .formatDecimal(count!),
                           style: t.meta.line(16).colored(t.textTertiary),
                         ),
                       ),

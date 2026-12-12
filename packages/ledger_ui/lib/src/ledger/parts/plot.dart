@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -445,27 +447,121 @@ class LedgerMonthKeys extends StatelessWidget {
       // up into one word.
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: LedgerPlot.labelTextScale,
-        child: Row(
-          children: [
-            for (var i = 0; i < keys.length; i++)
-              Expanded(
-                child: Text(
-                  keys[i],
-                  textAlign: TextAlign.center,
-                  softWrap: false,
-                  style: i == now
-                      ? base.medium.colored(t.pace)
-                      : i == end
-                      ? base.medium.colored(t.textPrimary)
-                      : base,
-                ),
-              ),
-            if (gutter > 0) SizedBox(width: gutter),
-          ],
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(end: gutter),
+          child: _FootNames(
+            names: keys,
+            styleOf: (i) => i == now
+                ? base.medium.colored(t.pace)
+                : i == end
+                ? base.medium.colored(t.textPrimary)
+                : base,
+            measure: base.medium,
+            keep: now ?? end ?? 0,
+          ),
         ),
       ),
     );
   }
 
   static const double _top = 8;
+}
+
+/// The names under a plot, each centred in its column on one line: every one,
+/// or every second, third... when they are wider than their columns, held
+/// inside the row's sides, so none is cut or runs into the next.
+class _FootNames extends StatelessWidget {
+  const _FootNames({
+    required this.names,
+    required this.styleOf,
+    required this.measure,
+    this.keep = 0,
+  });
+
+  final List<String> names;
+  final TextStyle Function(int index) styleOf;
+
+  /// The widest of the names' styles, which sets how many stand.
+  final TextStyle measure;
+
+  /// The space between two names, and at a lone name's sides.
+  static const double gap = LedgerSpacing.s4;
+
+  /// The name that always stands: the thinning counts from it.
+  final int keep;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The names are measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => LayoutBuilder(builder: _names),
+  );
+
+  Widget _names(BuildContext context, BoxConstraints box) {
+    final column = box.maxWidth / math.max(1, names.length);
+    var height = 0.0;
+    final widths = <double>[];
+    for (final name in names) {
+      final text = TextPainter(
+        text: TextSpan(text: name, style: measure),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      widths.add(text.width);
+      height = math.max(height, text.height);
+      text.dispose();
+    }
+    Text text(int i) => Text(
+      names[i],
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      softWrap: false,
+      style: styleOf(i),
+    );
+    if (widths.every((w) => w + gap <= column)) {
+      return Row(
+        children: [
+          for (var i = 0; i < names.length; i++) Expanded(child: text(i)),
+        ],
+      );
+    }
+    final starts = [
+      for (final (i, w) in widths.indexed)
+        ((i + 0.5) * column - w / 2)
+            .clamp(0.0, math.max(0.0, box.maxWidth - w))
+            .toDouble(),
+    ];
+    // A month with no key takes no turn.
+    final named = [
+      for (final (i, name) in names.indexed)
+        if (name.isNotEmpty) i,
+    ];
+    final from = math.max(0, named.indexOf(keep));
+    List<int> every(int step) => [
+      for (var j = from % step; j < named.length; j += step) named[j],
+    ];
+    bool clear(List<int> shown) {
+      for (var j = 1; j < shown.length; j++) {
+        final (a, b) = (shown[j - 1], shown[j]);
+        if (starts[a] + widths[a] + gap > starts[b]) return false;
+      }
+      return true;
+    }
+
+    var step = 1;
+    while (step < named.length && !clear(every(step))) {
+      step++;
+    }
+    return SizedBox(
+      height: height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final i in every(step))
+            PositionedDirectional(start: starts[i], top: 0, child: text(i)),
+        ],
+      ),
+    );
+  }
 }

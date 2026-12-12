@@ -70,6 +70,12 @@
   tour ends; a screen reader hears the card as a dialog named by its title and step ("Search, Step 1 of 3") and
   nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's `RawTour`; `RawPopoverSide` is
   exported with the parts.
+- `LedgerScatterChart` and `LedgerHeatmap` name as many ticks, columns and rows as fit with space between them,
+  evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
+- The months under `LedgerNetWorthChart`, `LedgerMonthBars` and `LedgerGoalChart` thin out evenly from the current one
+  where they don't all fit, never one over the next.
+- Counts on `LedgerTabs`, `LedgerChip`, `LedgerBadge`, `LedgerBell` and `LedgerSearchEntry` are written and read in
+  the reader's digits (١٢ in Arabic).
 ## 5.1.0
 
 - A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe
