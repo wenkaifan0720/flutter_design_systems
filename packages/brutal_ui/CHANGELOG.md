@@ -63,6 +63,11 @@
 - `BrutalBadge` writes its count in the reader's digits (١٢ in Arabic).
 - A scatter chart or a heatmap measures its words again when a font arrives, so on the web the names beside its scale
   stay inside the card from the first load.
+- `BrutalRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `BrutalGauge` and a `BrutalDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- A `BrutalChip` label wider than its line ends in an ellipsis; it ran past the edge.
 
 ## 5.1.0
 
