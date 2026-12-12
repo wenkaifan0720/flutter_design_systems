@@ -387,3 +387,39 @@ class RenderStintPair extends RenderBox
     }
   }
 }
+
+/// [children] as equal columns of one height while each can be [minWidth]
+/// wide at the reader's text size, else one under the other.
+class StintColumns extends StatelessWidget {
+  const StintColumns({
+    super.key,
+    required this.children,
+    required this.minWidth,
+    this.spacing = 8,
+  });
+
+  final List<Widget> children;
+  final double minWidth, spacing;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final column =
+          (box.maxWidth - spacing * (children.length - 1)) / children.length;
+      if (column < MediaQuery.textScalerOf(context).scale(minWidth)) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: spacing,
+          children: children,
+        );
+      }
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: spacing,
+          children: [for (final child in children) Expanded(child: child)],
+        ),
+      );
+    },
+  );
+}

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawChatRunPosition;
 
@@ -14,7 +15,6 @@ class TaskThread extends StatefulWidget {
     required this.task,
     required this.day,
     required this.bubble,
-    required this.motion,
     this.gaps = (run: 4, turn: 12, day: 20),
   });
 
@@ -27,9 +27,6 @@ class TaskThread extends StatefulWidget {
   final Widget Function(BuildContext context, String name) day;
 
   final Widget Function(BuildContext context, ThreadComment comment) bubble;
-
-  /// How long the scroll to a new comment takes.
-  final Duration motion;
 
   /// Between comments of one run, before another teammate's, and before a
   /// day's line.
@@ -56,7 +53,9 @@ class _TaskThreadState extends State<TaskThread> {
         Scrollable.ensureVisible(
           comment,
           alignment: 1,
-          duration: widget.motion,
+          duration: MediaQuery.disableAnimationsOf(comment)
+              ? Duration.zero
+              : const Duration(milliseconds: 240),
         );
       }
     });
@@ -97,4 +96,70 @@ class _TaskThreadState extends State<TaskThread> {
       ],
     );
   }
+}
+
+/// A comment being written: [builder] lays out the look's own field and its
+/// Send key, whose callback is null while there is nothing to send. Enter
+/// sends and Shift+Enter starts a line; what was sent leaves the field, which
+/// keeps the focus.
+class CommentField extends StatefulWidget {
+  const CommentField({super.key, required this.onSend, required this.builder});
+
+  final ValueChanged<String> onSend;
+  final Widget Function(
+    BuildContext context,
+    TextEditingController text,
+    VoidCallback? send,
+  )
+  builder;
+
+  @override
+  State<CommentField> createState() => _CommentFieldState();
+}
+
+class _CommentFieldState extends State<CommentField> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    final comment = _text.text.trim();
+    _text.clear();
+    widget.onSend(comment);
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    final enter =
+        event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter;
+    // Enter also ends a word being composed, as Japanese is typed: that one
+    // stays with the input method.
+    if (!enter ||
+        event is KeyUpEvent ||
+        HardwareKeyboard.instance.isShiftPressed ||
+        _text.value.composing.isValid) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent && _text.text.trim().isNotEmpty) _send();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: _onKey,
+    child: ValueListenableBuilder(
+      valueListenable: _text,
+      builder: (context, value, _) => widget.builder(
+        context,
+        _text,
+        value.text.trim().isEmpty ? null : _send,
+      ),
+    ),
+  );
 }

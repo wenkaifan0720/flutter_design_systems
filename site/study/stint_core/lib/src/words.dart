@@ -909,6 +909,10 @@ class StintWords {
   /// The tab over an open task's fields, beside [comments].
   String get details => _w('Details', 'التفاصيل', '詳細', 'Details');
   String get comments => _w('Comments', 'التعليقات', 'コメント', 'Kommentare');
+
+  /// [comments] on a tab that says how many there are.
+  String commentsTab(int count) =>
+      count == 0 ? comments : '$comments (${number(count)})';
   String get writeComment =>
       _w('Write a comment', 'اكتب تعليقًا', 'コメントを書く', 'Kommentar schreiben');
   String get send => _w('Send', 'إرسال', '送信', 'Senden');

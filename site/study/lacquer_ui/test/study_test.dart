@@ -286,14 +286,12 @@ void main() {
       final repo = StintRepository();
       await launch(tester, const StintLaunch(place: Place.tasks), repo: repo);
       await press(tester, key('Filters (1)'));
-      for (final choice in [
-        ('Status', 'Open'),
-        ('Project', 'Open studio'),
-        ('Assignee', 'Maya Reed'),
-        ('Sort by', 'Title'),
-      ]) {
+      for (final choice in [('Status', 'Open'), ('Sort by', 'Title')]) {
         await press(tester, selectField(choice.$1));
         await press(tester, say(choice.$2).hitTestable().last);
+      }
+      for (final choice in ['Open studio', 'Maya Reed']) {
+        await press(tester, say(choice).hitTestable().last);
       }
       await press(tester, key('Apply'));
       final rows = find.byType(LacquerSwipeRow);
@@ -309,7 +307,8 @@ void main() {
       for (final title in titles) {
         await press(tester, say(title));
       }
-      await press(tester, ball('Task actions · 2 selected'));
+      // The list's pane has room for one command; the rest are under More.
+      await press(tester, ball('More'));
       await press(tester, say('Delete').hitTestable().last);
       expect(repo.snapshot.tasks.length, 38);
       await press(tester, say('Undo').hitTestable().last);

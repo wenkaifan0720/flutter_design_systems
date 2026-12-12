@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/services.dart';
 import 'package:lacquer_ui/lacquer_parts.dart' show LacquerCheckIndicator;
 import 'package:lacquer_ui/lacquer_ui.dart';
@@ -12,6 +14,7 @@ part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
+part 'src/report.dart';
 
 /// Opens the standalone app and the documentation site's embed with the same
 /// bundled faces.
@@ -83,6 +86,8 @@ class _StintLacquerState extends State<StintLacquer> {
           settings: settings,
           child: MediaQuery(
             data: MediaQuery.of(ctx).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
               textScaler: settings.scale == null
                   ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(settings.scale!),

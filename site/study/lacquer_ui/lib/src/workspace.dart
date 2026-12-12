@@ -17,6 +17,12 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -88,8 +94,13 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette() {
-    if (!c.signedIn || deciding) return;
+    if (!c.signedIn || deciding || c.tourStep != null) return;
     showLacquerCommandPalette(
       context,
       hintText: w.findCommand,
@@ -97,6 +108,7 @@ class _WorkspaceState extends State<_Workspace> {
         for (final p in Place.values)
           LacquerCommand(label: Text(w.place(p)), onPressed: () => go(p)),
         LacquerCommand(label: Text(w.addEntry), onPressed: addTime),
+        LacquerCommand(label: Text(w.takeTour), onPressed: takeTour),
         if (c.draft != null)
           LacquerCommand(
             label: Text(w.save),
@@ -174,36 +186,54 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      return LacquerScaffold(
-        destinations: [
-          for (final p in Place.values)
-            LacquerDestination(
-              icon: Icon(_places[p.index]),
-              label: Text(w.place(p)),
+      return LacquerTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            LacquerTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              description: Text(w.tour[i].$2),
             ),
         ],
-        selectedIndex: c.place.index,
-        onDestinationSelected: (i) => go(Place.values[i]),
-        showNavigation: c.draft == null,
-        header: const _StintMark(),
-        // The side column's foot: the account.
-        sideFooter: Semantics(
-          button: true,
-          label: '${w.account}, ${c.personName('maya')}',
-          excludeSemantics: true,
-          child: LacquerListTile(
-            leading: _Avatar(id: 'maya', name: c.personName('maya')),
-            title: Text(c.personName('maya')),
-            subtitle: Text(w.teamName),
-            onTap: () => go(Place.settings),
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: LacquerScaffold(
+          destinations: [
+            for (final p in Place.values)
+              LacquerDestination(
+                icon: Icon(_places[p.index]),
+                label: Text(w.place(p)),
+              ),
+          ],
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
+          showNavigation: c.draft == null,
+          header: const _StintMark(),
+          // The side column's foot: the account.
+          sideFooter: Semantics(
+            button: true,
+            label: '${w.account}, ${c.personName('maya')}',
+            excludeSemantics: true,
+            child: LacquerListTile(
+              leading: _Avatar(id: 'maya', name: c.personName('maya')),
+              title: Text(c.personName('maya')),
+              subtitle: Text(w.teamName),
+              onTap: () => go(Place.settings),
+            ),
           ),
+          body: switch (c.place) {
+            Place.today => today(),
+            Place.tasks => tasks(),
+            Place.time => time(),
+            Place.settings => settings(),
+          },
         ),
-        body: switch (c.place) {
-          Place.today => today(),
-          Place.tasks => tasks(),
-          Place.time => time(),
-          Place.settings => settings(),
-        },
       );
     },
   );

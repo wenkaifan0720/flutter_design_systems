@@ -39,7 +39,6 @@ class _EditorState extends State<_TaskEditor> {
     return TaskThread(
       model: c,
       task: widget.id,
-      motion: MinimalMotion.of(context).base,
       day: (_, name) => Text(
         name,
         textAlign: TextAlign.center,

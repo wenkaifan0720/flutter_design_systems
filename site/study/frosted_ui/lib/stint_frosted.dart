@@ -102,6 +102,8 @@ class _StintFrostedState extends State<StintFrosted> {
           settings: s,
           child: MediaQuery(
             data: MediaQuery.of(ctx).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
               textScaler: s.scale == null
                   ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(s.scale!),

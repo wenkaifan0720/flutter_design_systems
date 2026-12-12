@@ -15,116 +15,14 @@ extension _TimeAndSettings on _WorkspaceState {
   );
 
   Widget time() {
-    final week = c.week;
-    final days = List.generate(7, (i) => addDays(week, i));
-    final entries = c.entriesFor(week);
-    final range = w.weekRange(week);
-    final type = theme.textTheme, colors = theme.colors;
-    // The week's readout: its switcher, its total in big figures, its chart
-    // on a card, and the primary key to log more.
-    final summary = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: LacquerSpacing.medium,
-      children: [
-        Row(
-          spacing: LacquerSpacing.small,
-          children: [
-            glyphKey(
-              LucideIcons.chevronLeftDir,
-              w.previousWeek,
-              () => c.shiftWeek(-1),
-            ),
-            Expanded(
-              child: Semantics(
-                label: range,
-                child: ExcludeSemantics(
-                  child: LayoutBuilder(
-                    builder: (ctx, box) {
-                      final style = type.label;
-                      final width = TextPainter.computeWidth(
-                        text: TextSpan(text: range, style: style),
-                        textDirection: Directionality.of(ctx),
-                        textScaler: MediaQuery.textScalerOf(ctx),
-                      );
-                      final compact = w.weekRange(week, compact: true);
-                      return Text(
-                        width <= box.maxWidth
-                            ? range
-                            : compact.replaceFirst(' – ', ' –\n'),
-                        style: style,
-                        textAlign: TextAlign.center,
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-            glyphKey(
-              LucideIcons.chevronRightDir,
-              w.nextWeek,
-              () => c.shiftWeek(1),
-            ),
-          ],
-        ),
-        const LacquerDivider(),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: LacquerSpacing.tight,
-          children: [
-            Text(
-              w.weekTotal.toUpperCase(),
-              style: type.label.copyWith(color: colors.textMuted),
-            ),
-            Text(
-              w.duration(c.totalMinutes(week)),
-              style: type.display.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        // An empty week has nothing to chart; the empty state beside it
-        // says so instead.
-        if (entries.isNotEmpty) weekChart(week),
-        LacquerButton.primary(
-          icon: const Icon(LucideIcons.plus),
-          onPressed: addTime,
-          child: Text(w.addEntry),
-        ),
-      ],
-    );
-    final ledger = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: LacquerSpacing.large,
-      children: [
-        if (entries.isEmpty)
-          LacquerStatusView(
-            status: LacquerStatus.empty,
-            icon: Icon(LucideIcons.clock),
-            title: Text(w.noEntries),
-          ),
-        for (final day in days.reversed)
-          if (entries.where((e) => e.date == day).toList() case final list
-              when list.isNotEmpty)
-            _group('${w.weekday(day)}${w.dot}${w.shortDate(day)}', [
-              for (final e in list)
-                (rule) => LacquerListTile(
-                  leading: _Lead(child: _ProjectMark(project: e.project)),
-                  title: Text(w.text(e.note)),
-                  subtitle: Text(
-                    '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                  ),
-                  // The duration in the reading face's figures: the look's
-                  // figure face is its 38 display numerals.
-                  trailing: Text(
-                    w.duration(e.end - e.start),
-                    style: type.body.copyWith(
-                      color: colors.text,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-            ]),
+    final view = c.timeView;
+    final tabs = LacquerTabBar<TimeView>(
+      semanticLabel: w.time,
+      value: view,
+      onChanged: c.showTime,
+      tabs: [
+        for (final v in TimeView.values)
+          LacquerSegment(value: v, label: Text(w.timeView(v))),
       ],
     );
     return LacquerScreen(
@@ -132,22 +30,207 @@ extension _TimeAndSettings on _WorkspaceState {
       maxWidth: _measure,
       body: dataBody(
         () => LayoutBuilder(
-          builder: (_, box) => box.maxWidth >= 760
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: LacquerSpacing.extraLarge,
-                  children: [
-                    Expanded(flex: 2, child: summary),
-                    Expanded(flex: 3, child: ledger),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: LacquerSpacing.large,
-                  children: [summary, ledger],
-                ),
+          builder: (_, box) {
+            final wide = box.maxWidth >= 760;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: LacquerSpacing.large,
+              children: [
+                if (wide)
+                  Row(
+                    spacing: LacquerSpacing.extraLarge,
+                    children: [
+                      Expanded(child: tabs),
+                      SizedBox(width: 280, child: _weekSwitcher()),
+                    ],
+                  )
+                else ...[
+                  tabs,
+                  _weekSwitcher(),
+                ],
+                switch (view) {
+                  TimeView.timesheet => _timesheet(wide: wide),
+                  TimeView.report => _report(
+                    half: wide
+                        ? (box.maxWidth - LacquerSpacing.large) / 2
+                        : null,
+                  ),
+                },
+              ],
+            );
+          },
         ),
       ),
+    );
+  }
+
+  Widget _weekSwitcher() {
+    final range = w.weekRange(c.week);
+    return Row(
+      spacing: LacquerSpacing.small,
+      children: [
+        glyphKey(
+          LucideIcons.chevronLeftDir,
+          w.previousWeek,
+          () => c.shiftWeek(-1),
+        ),
+        Expanded(
+          child: Semantics(
+            label: range,
+            child: ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (ctx, box) {
+                  final style = theme.textTheme.label;
+                  final width = TextPainter.computeWidth(
+                    text: TextSpan(text: range, style: style),
+                    textDirection: Directionality.of(ctx),
+                    textScaler: MediaQuery.textScalerOf(ctx),
+                  );
+                  final compact = w.weekRange(c.week, compact: true);
+                  return Text(
+                    width <= box.maxWidth
+                        ? range
+                        : compact.replaceFirst(' – ', ' –\n'),
+                    style: style,
+                    textAlign: TextAlign.center,
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        glyphKey(LucideIcons.chevronRightDir, w.nextWeek, () => c.shiftWeek(1)),
+      ],
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the page is [wide], else one
+  /// under the other.
+  Widget _sides(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: LacquerSpacing.large,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: LacquerSpacing.large,
+          children: [leading, trailing],
+        );
+
+  Widget _timesheet({required bool wide}) => _sides(
+    _weekCard(),
+    _entryDays(wide: wide),
+    wide: wide,
+    flex: (2, 3),
+  );
+
+  /// The week's readout: its hours against their target, its chart, and the
+  /// primary key to log more.
+  Widget _weekCard() {
+    final type = theme.textTheme, colors = theme.colors;
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final gauge = LacquerGauge(
+      value: hours,
+      max: full,
+      label: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 160 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: LacquerSpacing.tight,
+      children: [
+        Text(
+          w.weekTarget.toUpperCase(),
+          style: type.label.copyWith(color: colors.textMuted),
+        ),
+        Text(w.duration(target), style: type.heading),
+        Text(w.toTarget(total, target), style: type.secondary),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: LacquerSpacing.medium,
+      children: [
+        if (scale > 1.4) ...[
+          Center(child: gauge),
+          goal,
+        ] else
+          Row(
+            spacing: LacquerSpacing.large,
+            children: [
+              gauge,
+              Expanded(child: goal),
+            ],
+          ),
+        // An empty week has nothing to chart; the empty state beside it
+        // says so instead.
+        if (total > 0) weekChart(c.week),
+        LacquerButton.primary(
+          icon: const Icon(LucideIcons.plus),
+          onPressed: addTime,
+          child: Text(w.addEntry),
+        ),
+      ],
+    );
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final type = theme.textTheme, colors = theme.colors;
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) {
+      return LacquerStatusView(
+        status: LacquerStatus.empty,
+        icon: Icon(LucideIcons.clock),
+        title: Text(w.noEntries),
+      );
+    }
+    return LacquerAccordion<DateTime>(
+      expanded: c.openDays(week, all: wide),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
+      children: [
+        for (final day in c.daysWorked(week))
+          LacquerDisclosure(
+            value: day,
+            title: Text(w.dayHeading(day)),
+            subtitle: Text(w.duration(c.dailyMinutes(week)[day.weekday - 1])),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final e in entries.where((e) => e.date == day))
+                  LacquerListTile(
+                    leading: _Lead(child: _ProjectMark(project: e.project)),
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
+                    // The duration in the reading face's figures: the look's
+                    // figure face is its 38 display numerals.
+                    trailing: Text(
+                      w.duration(e.end - e.start),
+                      style: type.body.copyWith(
+                        color: colors.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -299,6 +382,22 @@ extension _TimeAndSettings on _WorkspaceState {
         onChanged: (v) => p.update(() => p.compact = v),
       ),
     ]);
+    final target = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LacquerSectionHeader(Text(w.weekTarget)),
+        LacquerRulerPicker(
+          value: p.weekTarget / 60,
+          min: 5,
+          max: 60,
+          majorEvery: 5,
+          valueFormat: w.hoursFormat,
+          semanticLabel: w.weekTarget,
+          onChanged: (hours) =>
+              p.update(() => p.weekTarget = (hours * 60).round()),
+        ),
+      ],
+    );
     final mac = stintCommandKey;
     Widget keys(String key) => Semantics(
       label: mac ? 'Command $key' : 'Control $key',
@@ -336,7 +435,7 @@ extension _TimeAndSettings on _WorkspaceState {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: LacquerSpacing.large,
-                      children: [account, about],
+                      children: [account, target, about],
                     ),
                   ),
                   Expanded(
@@ -354,6 +453,7 @@ extension _TimeAndSettings on _WorkspaceState {
                 children: [
                   account,
                   prefs,
+                  target,
                   // A phone has no keyboard to press them on.
                   if (MediaQuery.sizeOf(context).width >= 600) shortcuts,
                   about,
@@ -436,25 +536,20 @@ class _EntrySheetState extends State<_EntrySheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: LacquerSpacing.regular,
         children: [
-          LacquerDatePicker(
-            currentDate: studyToday,
-            labelText: w.date,
-            value: d.date,
+          LacquerDateTimePicker(
+            labelText: w.starts,
+            value: d.startsAt,
             firstDate: DateTime(2020),
             lastDate: DateTime(2040, 12, 31),
-            onChanged: (v) => d.update(() => d.date = calendarDay(v)),
+            currentDate: studyToday,
+            errorText: errors['start'],
+            onChanged: d.setStart,
           ),
           LacquerListGroup(
             children: [
               _ClockRow(
                 words: w,
-                label: w.start,
-                minute: d.start,
-                onChanged: (v) => d.update(() => d.start = v),
-              ),
-              _ClockRow(
-                words: w,
-                label: w.end,
+                label: w.ends,
                 minute: d.end,
                 rule: false,
                 onChanged: (v) => d.update(() => d.end = v),

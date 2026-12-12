@@ -58,6 +58,8 @@ class _AppState extends State<StintMaterial> {
           settings: s,
           child: MediaQuery(
             data: MediaQuery.of(context).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
               textScaler: s.scale == null
                   ? MediaQuery.textScalerOf(context)
                   : TextScaler.linear(s.scale!),

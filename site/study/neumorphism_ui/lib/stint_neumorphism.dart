@@ -98,6 +98,8 @@ class _StintNeumorphismState extends State<StintNeumorphism> {
           settings: settings,
           child: MediaQuery(
             data: MediaQuery.of(ctx).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
               textScaler: settings.scale == null
                   ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(settings.scale!),

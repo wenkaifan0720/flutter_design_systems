@@ -58,6 +58,8 @@ class _StintPixelArtState extends State<StintPixelArt> {
       // above the app.
       return MediaQuery(
         data: MediaQuery.of(context).copyWith(
+          // Stint writes its times on the 24-hour clock.
+          alwaysUse24HourFormat: true,
           textScaler: settings.scale == null
               ? MediaQuery.textScalerOf(context)
               : TextScaler.linear(settings.scale!),
