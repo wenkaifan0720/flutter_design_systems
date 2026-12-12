@@ -349,7 +349,18 @@ abstract class _AxesPainter extends CustomPainter {
     final lit = c.light.withValues(
       alpha: c.brightness == Brightness.dark ? 0.08 : 0.7,
     );
-    for (final tick in d.yTicks) {
+    // A value's name every step, or every second or third step where a line
+    // of words is taller than that.
+    final ticks = d.yTicks;
+    final line = labelStyle.fontSize! * (labelStyle.height ?? 1.3);
+    final every = ticks.length < 2
+        ? 1
+        : math.max(
+            1,
+            (line / math.max(1, (ticks[1].position - ticks[0].position).abs()))
+                .ceil(),
+          );
+    for (final (i, tick) in ticks.indexed) {
       final y = tick.position.roundToDouble() + 0.5;
       canvas
         ..drawLine(
@@ -366,6 +377,7 @@ abstract class _AxesPainter extends CustomPainter {
             ..color = lit
             ..strokeWidth = 1,
         );
+      if (i % every != 0) continue;
       final words = _label(tick.label, labelStyle, direction);
       final x = rtl ? plot.right + 8 : plot.left - 8 - words.width;
       words
@@ -377,10 +389,9 @@ abstract class _AxesPainter extends CustomPainter {
     var lastEdge = double.negativeInfinity;
     for (final tick in rtl ? xs.reversed : xs) {
       final words = _label(tick.label, labelStyle, direction);
-      final left = (tick.position - words.width / 2).clamp(
-        0.0,
-        d.size.width - words.width,
-      );
+      final left = (tick.position - words.width / 2)
+          .clamp(0.0, math.max(0.0, d.size.width - words.width))
+          .toDouble();
       if (left >= lastEdge + 8) {
         words.paint(canvas, Offset(left, plot.bottom + 8));
         lastEdge = left + words.width;
@@ -612,9 +623,10 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
   final Offset anchor;
   final double gap;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -779,11 +791,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -793,24 +809,29 @@ class _WithTableState extends State<_WithTable> {
   var _open = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(() => setState(() => _open = true)),
-      if (widget.toggle || _open) ...[
-        const SizedBox(height: ClaySpacing.medium),
-        ClayDisclosure(
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          expanded: _open,
-          onExpansionChanged: (open) => setState(() => _open = open),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+  Widget build(BuildContext context) => RawChartBounds(
+    plotHeight: widget.height,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(child: widget.chart(() => setState(() => _open = true))),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: ClaySpacing.medium),
+          ClayDisclosure(
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            expanded: _open,
+            onExpansionChanged: (open) => setState(() => _open = open),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
           ),
-        ),
+        ],
       ],
-    ],
+    ),
   );
 }
 
@@ -899,6 +920,7 @@ class _Cartesian extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _WithTable(
+    height: layered.sizeOf(Size(double.infinity, height)).height,
     toggle: showTableToggle,
     table: () => RawChartTable(
       series: series,
@@ -918,12 +940,20 @@ class _Cartesian extends StatelessWidget {
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
-    final labels = theme.textTheme.caption
+    final words = theme.textTheme.caption
         .copyWith(
           color: labelColor ?? c.textSecondary,
           fontFeatures: const [FontFeature.tabularFigures()],
         )
         .merge(layered.textStyle);
+    // The axes' words at the reader's text size, and the room they take.
+    final labels = words.copyWith(
+      fontSize: MediaQuery.textScalerOf(context).scale(words.fontSize!),
+    );
+    final grown = math.max(
+      0.0,
+      (labels.fontSize! - words.fontSize!) * (words.height ?? 1.3),
+    );
     final size = layered.sizeOf(Size(double.infinity, height));
     final room =
         (layered.padding(direction) ??
@@ -933,7 +963,8 @@ class _Cartesian extends StatelessWidget {
                   ClaySpacing.medium,
                   ClaySpacing.extraLarge,
                 ))
-            .resolve(direction);
+            .resolve(direction) +
+        EdgeInsets.only(top: grown / 2, bottom: grown);
     final chart = SizedBox(
       width: size.width.isFinite ? size.width : null,
       height: size.height,
@@ -1011,7 +1042,7 @@ class _Cartesian extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        chart,
+        Flexible(child: chart),
         const SizedBox(height: ClaySpacing.medium),
         _Legend(
           entries: [for (final (i, s) in series.indexed) (palette[i], s.label)],

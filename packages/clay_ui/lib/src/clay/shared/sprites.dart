@@ -42,6 +42,8 @@ bool clayIsRound(Size size, double radius) =>
 /// [path]: a stadium or a circle when [radius] reaches half the shorter
 /// side, a rounded superellipse otherwise.
 void clayAddShape(Path path, Rect rect, double radius) {
+  // Nothing of a part squeezed to no size (a band in a chart dragged shut).
+  if (rect.isEmpty) return;
   // A part's corner less one inset can fall below zero on a square scheme.
   radius = math.max(0, radius);
   if (clayIsRound(rect.size, radius)) {
@@ -60,6 +62,7 @@ void clayAddShape(Path path, Rect rect, double radius) {
 
 /// Fills the outline of a part filling [rect] with corners of [radius].
 void clayDrawShape(Canvas canvas, Rect rect, double radius, Paint paint) {
+  if (rect.isEmpty) return;
   radius = math.max(0, radius);
   if (clayIsRound(rect.size, radius)) {
     canvas.drawRRect(
