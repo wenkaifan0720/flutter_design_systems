@@ -589,11 +589,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -603,25 +607,30 @@ class _WithTableState extends State<_WithTable> {
   var _open = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(() => setState(() => _open = true)),
-      if (widget.toggle || _open) ...[
-        const SizedBox(height: CyberdeckSpacing.small),
-        CyberdeckDisclosure(
-          // Opened by a screen reader's action, it opens again as built.
-          key: ValueKey(_open),
-          initiallyExpanded: _open,
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+  Widget build(BuildContext context) => RawChartBounds(
+    plotHeight: widget.height,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(child: widget.chart(() => setState(() => _open = true))),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: CyberdeckSpacing.small),
+          CyberdeckDisclosure(
+            // Opened by a screen reader's action, it opens again as built.
+            key: ValueKey(_open),
+            initiallyExpanded: _open,
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
           ),
-        ),
+        ],
       ],
-    ],
+    ),
   );
 }
 
@@ -681,6 +690,7 @@ class _DeckCartesianChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _WithTable(
+    height: height,
     toggle: showTableToggle,
     table: () => RawChartTable(
       series: series,
@@ -710,6 +720,32 @@ class _DeckCartesianChart extends StatelessWidget {
       borderRadius: layered.borderRadius,
     );
     final inks = _seriesPalette(c);
+    final words = cyberdeckTextOf(
+      theme.textTheme.mono.copyWith(
+        fontSize: 11,
+        color: layered.foregroundColor ?? c.textMuted,
+      ),
+      layered.textStyle,
+    );
+    // The axes' words at the reader's text size, and the room they take.
+    final labels = words.copyWith(
+      fontSize: MediaQuery.textScalerOf(context).scale(words.fontSize!),
+    );
+    final grown = math.max(
+      0.0,
+      (labels.fontSize! - words.fontSize!) * (words.height ?? 1.3),
+    );
+    final direction = Directionality.of(context);
+    final room =
+        (layered.padding(direction) ??
+                const EdgeInsetsDirectional.fromSTEB(
+                  44,
+                  CyberdeckSpacing.regular,
+                  CyberdeckSpacing.regular,
+                  28,
+                ))
+            .resolve(direction) +
+        EdgeInsets.only(top: grown / 2, bottom: grown);
     return cyberdeckSized(
       layered,
       DecoratedBox(
@@ -736,14 +772,18 @@ class _DeckCartesianChart extends StatelessWidget {
             categories: categories,
             // The value axis stands at the reading start: on the right in a
             // right-to-left app, where the x scale runs from the right too.
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                const EdgeInsetsDirectional.fromSTEB(
-                  44,
-                  CyberdeckSpacing.regular,
-                  CyberdeckSpacing.regular,
-                  28,
-                ),
+            padding: room,
+            // Values wider than the padding's room take what more they need.
+            yLabelGutter: (ticks) => math.max(
+              0,
+              RawScaleTick.widestLabel(
+                    ticks,
+                    style: labels,
+                    textDirection: direction,
+                  ) +
+                  12 -
+                  (direction == TextDirection.rtl ? room.right : room.left),
+            ),
             builder: (context, details) => CustomPaint(
               size: details.size,
               painter: _CartesianPainter(
@@ -771,13 +811,7 @@ class _DeckCartesianChart extends StatelessWidget {
                 capitals: theme.textTheme.lettering.capitals,
                 ruleColor: c.rule,
                 axisColor: c.edge,
-                labelStyle: cyberdeckTextOf(
-                  theme.textTheme.mono.copyWith(
-                    fontSize: 11,
-                    color: layered.foregroundColor ?? c.textMuted,
-                  ),
-                  layered.textStyle,
-                ),
+                labelStyle: labels,
                 categories: categories,
                 mode: mode,
               ),
@@ -913,7 +947,18 @@ class _CartesianPainter extends CustomPainter {
     final rtl = details.textDirection == TextDirection.rtl;
     final axisX = rtl ? area.right : area.left;
 
-    for (final tick in details.yTicks) {
+    // A value's name every step, or every second or third step where a line
+    // of words is taller than that.
+    final ticks = details.yTicks;
+    final line = labelStyle.fontSize! * (labelStyle.height ?? 1.3);
+    final every = ticks.length < 2
+        ? 1
+        : math.max(
+            1,
+            (line / math.max(1, (ticks[1].position - ticks[0].position).abs()))
+                .ceil(),
+          );
+    for (final (i, tick) in ticks.indexed) {
       final y = details.y.map(tick.value);
       // The HUD's rules dashed, under the solid axes.
       for (var x = area.left; x < area.right; x += 10) {
@@ -923,6 +968,7 @@ class _CartesianPainter extends CustomPainter {
           gridPaint,
         );
       }
+      if (i % every != 0) continue;
       _drawLabel(
         canvas,
         tick.label,
@@ -1155,12 +1201,16 @@ class _CartesianPainter extends CustomPainter {
         style: labelStyle.copyWith(color: onPicked),
       ),
       textDirection: details.textDirection,
-    )..layout();
+    );
     try {
       const pad = 4.0;
+      // Inside the chart: what doesn't fit on a line wraps.
+      tp.layout(maxWidth: math.max(0, details.size.width - pad * 2));
       final w = tp.width + pad * 2;
       final h = tp.height + pad * 2;
-      final left = x > area.center.dx ? area.left + 6 : area.right - 6 - w;
+      final left = (x > area.center.dx ? area.left + 6 : area.right - 6 - w)
+          .clamp(0.0, math.max(0.0, details.size.width - w))
+          .toDouble();
       final box = Rect.fromLTWH(left, area.top + 4, w, h);
       canvas.drawRect(box, Paint()..color = picked);
       tp.paint(canvas, box.topLeft + const Offset(pad, pad));

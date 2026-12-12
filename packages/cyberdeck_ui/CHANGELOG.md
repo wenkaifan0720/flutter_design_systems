@@ -59,6 +59,9 @@
   the chart; `CyberdeckHeatmap`'s row names do the same at large text. A long slice name takes a second line in
   `CyberdeckDonutChart`'s key.
 - `CyberdeckBadge` writes its count in the reader's digits (١٢ in Arabic).
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge. The words along the axes of a line, area or bar chart follow
+  the reader's text size.
 
 ## 5.1.0
 
