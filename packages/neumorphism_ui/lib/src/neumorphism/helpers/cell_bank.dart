@@ -368,7 +368,10 @@ class NeumorphicCellBank extends StatelessWidget {
         if (scroll && width > available + .5) {
           // Room inside the scroll's clip for the bank's own cast; the clip fades out at an end with more cells
           // beyond it, so the bank reads as going on (cut square, its last tab read as gone).
-          return _FadedScroll(child: bankBody);
+          return _FadedScroll(
+            shown: (cellWidth * selected, cellWidth * (selected + 1)),
+            child: bankBody,
+          );
         }
         return Align(
           alignment: AlignmentDirectional.topStart,
@@ -746,11 +749,16 @@ class _FadedScroll extends StatefulWidget {
   /// Scrolls [child] sideways inside [padding].
   const _FadedScroll({
     this.padding = const EdgeInsets.all(8),
+    this.shown,
     required this.child,
   });
 
   /// Space inside the scroll's clip round [child] (a bank's own cast).
   final EdgeInsets padding;
+
+  /// The run of [child] kept in view (a bank's chosen cell), from its start
+  /// edge; null: none.
+  final (double, double)? shown;
 
   /// What scrolls.
   final Widget child;
@@ -759,8 +767,39 @@ class _FadedScroll extends StatefulWidget {
 }
 
 class _FadedScrollState extends State<_FadedScroll> {
+  static const double _fade = 32;
+
   final _scroll = ScrollController();
   var _before = false, _after = true;
+  double? _room;
+
+  // Brings the shown run into view, the least way that stands it clear of the faded ends; one wider than that shows
+  // its start.
+  void _show({bool jump = false}) {
+    final shown = widget.shown;
+    if (!mounted || shown == null || !_scroll.hasClients) return;
+    final p = _scroll.position;
+    final start = widget.padding.left + shown.$1 - _fade;
+    final end = widget.padding.left + shown.$2 + _fade - p.viewportDimension;
+    final to = (end <= start ? p.pixels.clamp(end, start) : start)
+        .clamp(p.minScrollExtent, p.maxScrollExtent)
+        .toDouble();
+    if ((to - p.pixels).abs() < .5) return;
+    final motion = NeumorphicMotion.of(context);
+    if (jump || motion.move == Duration.zero) {
+      p.jumpTo(to);
+    } else {
+      p.animateTo(to, duration: motion.move, curve: motion.standard);
+    }
+  }
+
+  @override
+  void didUpdateWidget(_FadedScroll old) {
+    super.didUpdateWidget(old);
+    if (widget.shown != old.shown) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _show());
+    }
+  }
 
   void _edges() {
     if (!_scroll.hasClients) return;
@@ -795,12 +834,11 @@ class _FadedScrollState extends State<_FadedScroll> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Ends on the screen: in a right-to-left page the scroll's start is at the right.
     final left = rtl ? _after : _before, right = rtl ? _before : _after;
-    const fade = 32.0;
     return ShaderMask(
       blendMode: BlendMode.dstIn,
       shaderCallback: (rect) {
         final w = rect.width <= 0 ? 1.0 : rect.width;
-        final edge = (fade / w).clamp(0.0, .5);
+        final edge = (_fade / w).clamp(0.0, .5);
         return LinearGradient(
           colors: [
             Color(left ? 0x00000000 : 0xFF000000),
@@ -812,7 +850,13 @@ class _FadedScrollState extends State<_FadedScroll> {
         ).createShader(rect);
       },
       child: NotificationListener<ScrollMetricsNotification>(
-        onNotification: (_) {
+        onNotification: (note) {
+          // It opened, or was given another width: at once.
+          final room = note.metrics.viewportDimension;
+          if (room != _room) {
+            _room = room;
+            _show(jump: true);
+          }
           _edges();
           return false;
         },

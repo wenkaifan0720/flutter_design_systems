@@ -155,15 +155,18 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
       color: selected ? t.colors.pigmentTextOnTint : t.colors.text,
       fontWeight: FontWeight.w600,
     );
-    var least = 64.0;
+    // A cell's least width, and the width that shows every label whole, which the cells take where the column has it.
+    var least = 64.0, own = 64.0;
     for (final tab in widget.tabs) {
       final painter = TextPainter(
         text: TextSpan(text: neumorphicStringOf(tab) ?? '', style: words(true)),
         textDirection: dir,
         textScaler: scaler,
         maxLines: 1,
-      )..layout(maxWidth: 240);
-      least = math.max(least, painter.width + padding.horizontal + 2);
+      )..layout();
+      final around = padding.horizontal + 2;
+      least = math.max(least, math.min(painter.width, 240) + around);
+      own = math.max(own, painter.width + around);
       painter.dispose();
     }
     final semanticLabel =
@@ -223,7 +226,7 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
       selected: widget.selectedIndex,
       minCellWidth: least,
       scroll: true,
-      naturalWidth: widget.tabs.length * least,
+      naturalWidth: widget.tabs.length * own,
       contentHeight: (cellWidth) {
         final painter = TextPainter(
           text: TextSpan(text: 'Ag', style: words(true)),
@@ -247,7 +250,9 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
         tabBuilder: (context, tab, details) => cell(
           details.index,
           _KeptInView(
-            focused: details.states.contains(WidgetState.focused),
+            focused:
+                details.index != widget.selectedIndex &&
+                details.states.contains(WidgetState.focused),
             child: face(details.index, {
               ...details.states,
               if (off) WidgetState.disabled,
@@ -302,9 +307,9 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
   }
 }
 
-// A tab the keys reach is kept wholly in view where the bar scrolls: ui_core's bar scrolls only a strip of its own,
-// and the bank keeps its faded scroll. Only that scroll moves, and the least way (ui_core's `_reveal`): the page
-// around the bar stays where it is.
+// A tab the keys reach and the page does not choose is kept wholly in view where the bar scrolls: the bank's faded
+// scroll shows only its chosen tab. Only that scroll moves, and the least way (ui_core's `_reveal`): the page around
+// the bar stays where it is.
 class _KeptInView extends StatefulWidget {
   const _KeptInView({required this.focused, required this.child});
 

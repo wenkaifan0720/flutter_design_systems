@@ -54,16 +54,21 @@ class NeumorphicToolbar extends StatelessWidget {
       child: overflow == null
           ? _ShadowsOut(
               direction: direction,
-              child: SingleChildScrollView(
-                scrollDirection: direction,
-                // The controls' light and shade reach past the line: they
-                // are cut only at the line's ends, and only while it scrolls.
-                clipBehavior: Clip.none,
-                child: Flex(
-                  direction: direction,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 12,
-                  children: children,
+              // No scrollbar over the controls, as over a strip of tabs.
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: SingleChildScrollView(
+                  scrollDirection: direction,
+                  // The controls' light and shade reach past the line: they
+                  // are cut only at the line's ends, and only while it scrolls.
+                  clipBehavior: Clip.none,
+                  child: Flex(
+                    direction: direction,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 12,
+                    children: children,
+                  ),
                 ),
               ),
             )

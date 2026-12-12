@@ -94,6 +94,11 @@
   again as the font arrives, once, and nothing is added to other frames.
 - On a desktop, a `NeumorphicTabBar` or another row of cells longer than its room draws no scrollbar over its labels;
   the fade at its ends says it scrolls.
+- On a desktop, a `NeumorphicToolbar` longer than its room scrolls with no scrollbar over its controls.
+- A `NeumorphicTabBar` that scrolls opens with the chosen cell in view, clear of the row's faded ends, and keeps it
+  there as the choice moves and in a window made narrower.
+- A `NeumorphicTabBar` as wide as its labels need shows each whole where the window has room; at large text a long one
+  ended in an ellipsis beside free room.
 
 ## 5.1.0
 
