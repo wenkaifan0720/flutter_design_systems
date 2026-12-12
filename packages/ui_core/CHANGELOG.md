@@ -167,6 +167,12 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - A `RawTabBar` that scrolls sideways (`isScrollable`) takes no scrollbar, as Material's `TabBar`: on a desktop the
   bar of the app's `ScrollBehavior` lay over the labels each time a chosen tab was scrolled into view. A vertical strip
   keeps it.
+- `RawToolbar`: the control an arrow, Home or End lands on comes into view where the toolbar scrolls; the focus could go
+  to one scrolled out of sight.
+- A `RawTabBar` that scrolls (`isScrollable`) opens with its selected tab in view, and a row keeps it there as its
+  width changes. Without `scrollInsets` it opened on its first tabs, whichever was selected.
+- A row of `RawTabBar` tabs that fill, given only a least width (in a horizontal scroll view), shares it by need:
+  evenly, but a tab wider than its even share keeps its own width and the others share what it leaves.
 
 ## 3.4.0
 

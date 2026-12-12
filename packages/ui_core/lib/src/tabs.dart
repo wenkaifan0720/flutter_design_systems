@@ -839,7 +839,10 @@ class RawTabBar extends StatefulWidget {
   /// box). It takes no hits either way.
   final DecorationPosition indicatorPosition;
 
-  /// Whether the tabs keep their own widths and the bar scrolls.
+  /// Whether the tabs keep their own widths and the bar scrolls, opening with
+  /// the selected tab in view. Otherwise a row's tabs share its width evenly;
+  /// given only a least width (in a scroll view of the caller's), they share
+  /// it by need, none narrower than its own.
   final bool isScrollable;
 
   /// Room kept clear at the left and right edges of a scrollable horizontal
@@ -961,9 +964,7 @@ class _RawTabBarState extends State<RawTabBar>
   bool _revealPending = false;
 
   bool get _fitsViewport =>
-      widget.isScrollable &&
-      widget.direction == Axis.horizontal &&
-      widget.scrollInsets != null;
+      widget.isScrollable && widget.direction == Axis.horizontal;
 
   RawTabController get _controller => widget.controller;
 
@@ -972,6 +973,8 @@ class _RawTabBarState extends State<RawTabBar>
     super.initState();
     _shown = _controller.index;
     _controller.addListener(_changed);
+    // The bar opens with the selected tab in view.
+    if (widget.isScrollable) _fitted();
   }
 
   @override
@@ -1146,7 +1149,7 @@ class _RawTabBarState extends State<RawTabBar>
       if (_fitsViewport) {
         bar = _TabViewport(
           fit: _fit,
-          insets: widget.scrollInsets!.resolve(Directionality.of(context)),
+          insets: widget.scrollInsets?.resolve(Directionality.of(context)),
           onFitted: _fitted,
           child: bar,
         );
@@ -1200,7 +1203,8 @@ class _TabFit {
 
 // A scrollable strip in the width it is given. While its tabs (more than
 // one) overrun that width, the strip scrolls inside [insets], each tab at most
-// as wide as the room between them; a strip that fits keeps the whole width.
+// as wide as the room between them; a strip that fits keeps the whole width,
+// and one with no insets keeps its tabs' own widths.
 // Fitted in its own layout, so no frame shows a strip unfitted. [onFitted]
 // runs whenever the fit changes, the first layout included.
 class _TabViewport extends SingleChildRenderObjectWidget {
@@ -1212,7 +1216,7 @@ class _TabViewport extends SingleChildRenderObjectWidget {
   });
 
   final _TabFit fit;
-  final EdgeInsets insets;
+  final EdgeInsets? insets;
   final VoidCallback onFitted;
 
   @override
@@ -1245,8 +1249,8 @@ class _RenderTabViewport extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  EdgeInsets _insets;
-  set insets(EdgeInsets value) {
+  EdgeInsets? _insets;
+  set insets(EdgeInsets? value) {
     if (value == _insets) return;
     _insets = value;
     markNeedsLayout();
@@ -1275,12 +1279,13 @@ class _RenderTabViewport extends RenderShiftedBox {
     }
     final width = constraints.hasBoundedWidth ? constraints.maxWidth : null;
     final strip = _fit.strip;
+    final insets = _insets;
     void layOut() {
       final scrolls = _overruns && (strip?.tabCount ?? 0) > 1;
-      final room = scrolls
-          ? EdgeInsets.only(left: _insets.left, right: _insets.right)
+      final room = scrolls && insets != null
+          ? EdgeInsets.only(left: insets.left, right: insets.right)
           : EdgeInsets.zero;
-      final limit = _overruns && width != null
+      final limit = _overruns && width != null && insets != null
           ? math.max(0.0, width - room.horizontal)
           : null;
       if (strip != null && strip.limit != limit) {
@@ -1310,10 +1315,11 @@ class _RenderTabViewport extends RenderShiftedBox {
 }
 
 // The tabs in a row (or a column), then the indicator: tabs share a bounded
-// row's width when [fill], else keep their own; every face as tall as the
-// tallest (as wide as the widest, in a column), a touch target larger than
-// its face the hit area round it. No tab is held at a size, so a tab that
-// grows (its words larger, or renamed) lays the strip out again.
+// row's width when [fill] (one given only a least width, by need), else keep
+// their own; every face as tall as the tallest (as wide as the widest, in a
+// column), a touch target larger than its face the hit area round it. A tab
+// that grows (its words larger, or renamed) lays the strip out again, unless
+// its share holds it at a width.
 class _TabStrip extends MultiChildRenderObjectWidget {
   const _TabStrip({
     required this.direction,
@@ -1508,6 +1514,16 @@ class _RenderTabStrip extends RenderBox
       measured.add(identical(c, run) ? natural : measure(tab, c));
     }
     if (!dry) _naturalWidth = total;
+    // Tabs that fill share a least width by need.
+    if (horizontal && fill && each == null && constraints.minWidth > 0) {
+      final shares = _shares([
+        for (final size in measured) size.width,
+      ], constraints.minWidth);
+      for (var i = 0; i < n; i++) {
+        runs[i] = run.copyWith(minWidth: shares[i], maxWidth: shares[i]);
+        measured[i] = measure(tabs[i], runs[i]);
+      }
+    }
     // Dry, a tab's face is taken for the whole tab.
     final faces = dry
         ? [for (final size in measured) Offset.zero & size]
@@ -1549,6 +1565,30 @@ class _RenderTabStrip extends RenderBox
       at += size.height;
     }
     return (rects, Size(width, constraints.constrainHeight(at)));
+  }
+
+  // [room] shared among tabs [own] wide: evenly, but a tab wider than its even
+  // share keeps its own width and the others share what it leaves. Tabs that
+  // overrun the room all keep their own.
+  static List<double> _shares(List<double> own, double room) {
+    final shares = [...own];
+    final open = [for (var i = 0; i < own.length; i++) i];
+    var left = room;
+    while (open.isNotEmpty) {
+      final even = left / open.length;
+      final wide = open.where((i) => own[i] > even).toSet();
+      if (wide.isEmpty) {
+        for (final i in open) {
+          shares[i] = even;
+        }
+        break;
+      }
+      for (final i in wide) {
+        left -= own[i];
+      }
+      open.removeWhere(wide.contains);
+    }
+    return shares;
   }
 
   // Each tab's face, in the tab's own space, read in a layout
