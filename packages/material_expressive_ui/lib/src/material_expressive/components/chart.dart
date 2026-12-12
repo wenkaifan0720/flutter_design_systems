@@ -685,13 +685,8 @@ class ExpressiveChart extends StatelessWidget {
       : points.isEmpty;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => RawChartBounds(
-      // The plot's height at this width, which gives way in a shorter box.
-      plotHeight: box.hasBoundedWidth ? box.maxWidth / aspectRatio : 0,
-      child: _build(context),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      RawChartBounds(plotAspectRatio: aspectRatio, child: _build(context));
 
   Widget _build(BuildContext context) {
     if (loading) return _buildLoading(context);
@@ -2850,7 +2845,6 @@ class _ScaledChartPainter extends CustomPainter {
       old.pillStyle != pillStyle;
 }
 
-/// A legend entry: the series' own mark beside its name.
 /// The names under a plot, each centred in its column on one line: every one,
 /// or every second, third... when they are wider than their columns, held
 /// inside the row's sides, so none is cut or runs into the next.
@@ -2878,11 +2872,10 @@ class _FootNames extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     // The names are measured again when a font arrives.
     listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => LayoutBuilder(builder: _names),
+    builder: (context, _) => _measured(context),
   );
 
-  Widget _names(BuildContext context, BoxConstraints box) {
-    final column = box.maxWidth / math.max(1, names.length);
+  Widget _measured(BuildContext context) {
     var height = 0.0;
     final widths = <double>[];
     for (final name in names) {
@@ -2896,6 +2889,16 @@ class _FootNames extends StatelessWidget {
       height = math.max(height, text.height);
       text.dispose();
     }
+    // Its height stands without its width, so the chart answers a row that
+    // asks its tiles how tall they are.
+    return SizedBox(
+      height: height,
+      child: LayoutBuilder(builder: (_, box) => _names(box.maxWidth, widths)),
+    );
+  }
+
+  Widget _names(double width, List<double> widths) {
+    final column = width / math.max(1, names.length);
     Text text(int i) => Text(
       names[i],
       textAlign: TextAlign.center,
@@ -2913,7 +2916,7 @@ class _FootNames extends StatelessWidget {
     final starts = [
       for (final (i, w) in widths.indexed)
         ((i + 0.5) * column - w / 2)
-            .clamp(0.0, math.max(0.0, box.maxWidth - w))
+            .clamp(0.0, math.max(0.0, width - w))
             .toDouble(),
     ];
     List<int> every(int step) => [
@@ -2936,19 +2939,17 @@ class _FootNames extends StatelessWidget {
     while (step < names.length && !clear(every(step))) {
       step++;
     }
-    return SizedBox(
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (final i in every(step))
-            PositionedDirectional(start: starts[i], top: 0, child: text(i)),
-        ],
-      ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final i in every(step))
+          PositionedDirectional(start: starts[i], top: 0, child: text(i)),
+      ],
     );
   }
 }
 
+/// A legend entry: the series' own mark beside its name.
 class _LegendEntry extends StatelessWidget {
   const _LegendEntry({
     required this.label,

@@ -795,10 +795,14 @@ class _ChartState extends State<RetroDesktopChart> {
         ],
       ],
     );
-    // The values take no more than half the chart from its plot.
-    final body = LayoutBuilder(
-      builder: (context, box) => bodyIn(math.min(gutter, box.maxWidth / 2)),
-    );
+    // The values take no more than half the chart from its plot; a ring has
+    // none beside it.
+    final body = donut
+        ? bodyIn(0)
+        : LayoutBuilder(
+            builder: (context, box) =>
+                bodyIn(math.min(gutter, box.maxWidth / 2)),
+          );
     // Quiet, the chart says its state alone; with data, the plot's own node
     // says it (the scale, the names and the legend are drawn words only).
     if (quiet) {

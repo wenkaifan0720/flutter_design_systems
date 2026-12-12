@@ -71,6 +71,34 @@ void main() {
       );
     });
 
+    testWidgets('a plot as tall as its width makes it gives way too', (
+      tester,
+    ) async {
+      const chart = RawChartBounds(
+        plotAspectRatio: 1.5,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: AspectRatio(
+                aspectRatio: 1.5,
+                child: SizedBox.expand(key: _plot),
+              ),
+            ),
+            SizedBox(key: _key, height: 40),
+          ],
+        ),
+      );
+      await _pump(tester, chart, width: 300);
+      expect(tester.getSize(find.byType(RawChartBounds)), const Size(300, 240));
+      await _pump(tester, chart, width: 300, height: 180);
+      expect(tester.getSize(find.byKey(_plot)).height, 140);
+      expect(tester.getBottomLeft(find.byKey(_key)).dy, 180);
+      await _pump(tester, chart, width: 300, height: 100);
+      expect(tester.getSize(find.byKey(_plot)).height, 96);
+    });
+
     testWidgets('narrow, it keeps the reading start', (tester) async {
       for (final direction in TextDirection.values) {
         await _pump(tester, _chart(), width: 10, direction: direction);

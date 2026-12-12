@@ -20,6 +20,10 @@ import 'package:flutter/widgets.dart';
 /// and cut too, so a swatch beside a name never has to fit 3 pixels. A box
 /// with no width or no height draws nothing.
 ///
+/// Short of room, the child is laid out twice: first with all the height it
+/// wants, then with the box's. A [LayoutBuilder] in it builds the same
+/// widgets for both, or their state, such as a focused point, is lost.
+///
 /// ```dart
 /// RawChartBounds(
 ///   plotHeight: 240,
@@ -39,16 +43,22 @@ class RawChartBounds extends SingleChildRenderObjectWidget {
   const RawChartBounds({
     super.key,
     this.plotHeight = 0,
+    this.plotAspectRatio,
     this.minPlotHeight = 96,
     this.minWidth = 48,
     required Widget super.child,
   }) : assert(plotHeight >= 0),
+       assert(plotAspectRatio == null || plotAspectRatio > 0),
        assert(minPlotHeight >= 0),
        assert(minWidth >= 0);
 
   /// The height of the plot in [child], a [Flexible] there; 0, the default,
   /// for a child none of whose parts give way.
   final double plotHeight;
+
+  /// The plot's width over its height, for a plot as tall as its width makes
+  /// it (an [AspectRatio]); null, the default, for one of [plotHeight].
+  final double? plotAspectRatio;
 
   /// The least the plot shrinks to before the child is cut.
   final double minPlotHeight;
@@ -58,7 +68,9 @@ class RawChartBounds extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderChartBounds(
-    give: math.max(0, plotHeight - minPlotHeight),
+    plotHeight: plotHeight,
+    plotAspectRatio: plotAspectRatio,
+    minPlotHeight: minPlotHeight,
     minWidth: minWidth,
     textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
   );
@@ -66,7 +78,9 @@ class RawChartBounds extends SingleChildRenderObjectWidget {
   @override
   void updateRenderObject(BuildContext context, RenderBox renderObject) {
     (renderObject as _RenderChartBounds)
-      ..give = math.max(0, plotHeight - minPlotHeight)
+      ..plotHeight = plotHeight
+      ..plotAspectRatio = plotAspectRatio
+      ..minPlotHeight = minPlotHeight
       ..minWidth = minWidth
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
   }
@@ -76,6 +90,9 @@ class RawChartBounds extends SingleChildRenderObjectWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('plotHeight', plotHeight, defaultValue: 0.0))
+      ..add(
+        DoubleProperty('plotAspectRatio', plotAspectRatio, defaultValue: null),
+      )
       ..add(DoubleProperty('minPlotHeight', minPlotHeight, defaultValue: 96.0))
       ..add(DoubleProperty('minWidth', minWidth, defaultValue: 48.0));
   }
@@ -83,15 +100,31 @@ class RawChartBounds extends SingleChildRenderObjectWidget {
 
 class _RenderChartBounds extends RenderShiftedBox {
   _RenderChartBounds({
-    required this._give,
+    required this._plotHeight,
+    required this._plotAspectRatio,
+    required this._minPlotHeight,
     required this._minWidth,
     required this._textDirection,
   }) : super(null);
 
-  double _give;
-  set give(double value) {
-    if (value == _give) return;
-    _give = value;
+  double _plotHeight;
+  set plotHeight(double value) {
+    if (value == _plotHeight) return;
+    _plotHeight = value;
+    markNeedsLayout();
+  }
+
+  double? _plotAspectRatio;
+  set plotAspectRatio(double? value) {
+    if (value == _plotAspectRatio) return;
+    _plotAspectRatio = value;
+    markNeedsLayout();
+  }
+
+  double _minPlotHeight;
+  set minPlotHeight(double value) {
+    if (value == _minPlotHeight) return;
+    _minPlotHeight = value;
     markNeedsLayout();
   }
 
@@ -119,9 +152,16 @@ class _RenderChartBounds extends RenderShiftedBox {
     );
   }
 
-  // The child's constraints once its own [height] doesn't fit.
-  BoxConstraints _shorter(BoxConstraints c, double height) => _free(c)
-      .copyWith(minHeight: 0, maxHeight: math.max(c.maxHeight, height - _give));
+  // How much shorter the plot gets before the child is cut.
+  double _give(BoxConstraints c) {
+    final ratio = _plotAspectRatio;
+    final plot = ratio == null
+        ? _plotHeight
+        : c.hasBoundedWidth
+        ? math.max(c.maxWidth, _minWidth) / ratio
+        : 0.0;
+    return math.max(0, plot - _minPlotHeight);
+  }
 
   // The constraints to lay the child out again in, given the [height] it
   // takes with all it wants: its own when it fits, as without this widget
@@ -132,7 +172,11 @@ class _RenderChartBounds extends RenderShiftedBox {
     if (height <= c.maxHeight + precisionErrorTolerance) {
       return c.maxWidth < _minWidth ? null : c;
     }
-    return _give > 0 ? _shorter(c, height) : null;
+    final give = _give(c);
+    if (give == 0) return null;
+    return _free(
+      c,
+    ).copyWith(minHeight: 0, maxHeight: math.max(c.maxHeight, height - give));
   }
 
   @override

@@ -130,6 +130,8 @@ class TermGauge extends StatelessWidget {
           RawMeterZone.critical => theme.danger,
         };
         return RawChartBounds(
+          // The brackets and a few figures between them, at any text size.
+          minWidth: grid.cols(6),
           child: LayoutBuilder(
             builder: (context, box) {
               final cells = box.hasBoundedWidth
@@ -145,20 +147,20 @@ class TermGauge extends StatelessWidget {
                       spacing: grid.cellWidth,
                       children: [
                         if (label != null) Text(label, style: theme.dimStyle),
-                        Text.rich(
-                          TextSpan(
-                            style: theme.dimStyle,
-                            children: [
-                              const TextSpan(text: '['),
-                              TextSpan(
-                                text: format == null
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('[', style: theme.dimStyle),
+                            Flexible(
+                              child: Text(
+                                format == null
                                     ? words.formatPercent(gauge.fraction)
                                     : gauge.valueLabel,
                                 style: theme.boldStyle.copyWith(color: ink),
                               ),
-                              const TextSpan(text: ']'),
-                            ],
-                          ),
+                            ),
+                            Text(']', style: theme.dimStyle),
+                          ],
                         ),
                       ],
                     ),

@@ -849,7 +849,17 @@ class _XYPainter extends CustomPainter {
       frostedPaintGrid(canvas, [y(math.max(lo, 0))], plot.width, chart.grid);
     }
     canvas.restore();
-    for (final g in range.grid) {
+    // A value's name every line, or every second or third line where names
+    // at the reader's text size would stand on each other.
+    final probe = _text('0', note);
+    final line = probe.height;
+    probe.dispose();
+    final pitch = gridYs.length < 2
+        ? double.infinity
+        : (gridYs[1] - gridYs[0]).abs();
+    final every = pitch <= 0 ? gridYs.length : (line * 1.1 / pitch).ceil();
+    for (final (i, g) in range.grid.indexed) {
+      if (i % math.max(1, every) != 0) continue;
       final tp = _text(format(g), note);
       tp
         ..paint(

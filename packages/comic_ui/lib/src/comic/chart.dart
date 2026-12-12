@@ -709,10 +709,7 @@ class _ComicChartState extends State<ComicChart> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (room.maxHeight.isFinite)
-                  Flexible(child: plot(end))
-                else
-                  plot(end),
+                Flexible(child: plot(end)),
                 if (labelled)
                   ExcludeSemantics(
                     child: Padding(

@@ -8,7 +8,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'ink.dart' show ComicScreen;
-import 'layout.dart' show comicOwnSize;
 import 'parts/arc_words.dart';
 import 'parts/lettering.dart' show comicDisplayFor;
 import 'theme.dart';
@@ -141,8 +140,8 @@ class ComicGauge extends StatelessWidget {
         final endInset = math.max(0.0, size / 2 - drop - endWidth / 2);
         return FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.topCenter,
-          child: comicOwnSize(
+          alignment: AlignmentDirectional.topStart,
+          child: SizedBox(
             width: size,
             child: Column(
               mainAxisSize: MainAxisSize.min,
