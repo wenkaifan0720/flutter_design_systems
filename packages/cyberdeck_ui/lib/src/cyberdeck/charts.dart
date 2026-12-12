@@ -531,15 +531,17 @@ class CyberdeckDonutChart extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: CyberdeckSpacing.small),
-                          Text(
-                            '${slice.label.toUpperCase()}  '
-                            '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
-                            style: cyberdeckTextOf(
-                              theme.textTheme.mono.copyWith(
-                                fontSize: 12,
-                                color: layered.foregroundColor ?? c.text,
+                          Flexible(
+                            child: Text(
+                              '${slice.label.toUpperCase()}  '
+                              '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
+                              style: cyberdeckTextOf(
+                                theme.textTheme.mono.copyWith(
+                                  fontSize: 12,
+                                  color: layered.foregroundColor ?? c.text,
+                                ),
+                                layered.textStyle,
                               ),
-                              layered.textStyle,
                             ),
                           ),
                         ],
@@ -835,26 +837,60 @@ class _CartesianPainter extends CustomPainter {
   final List<String>? categories;
   final _ChartMode mode;
 
+  TextPainter _layLabel(String text) => TextPainter(
+    text: TextSpan(
+      text: capitals ? text.toUpperCase() : text,
+      style: labelStyle,
+    ),
+    textDirection: details.textDirection,
+    maxLines: 1,
+  )..layout();
+
+  /// The (name, centre) pairs [names] along the plot's foot, held inside
+  /// [width]: every one, or every second, third... from the first, the most
+  /// that stand apart.
+  void _drawNames(Canvas canvas, List<(String, double)> names, double width) {
+    final texts = [for (final (name, _) in names) _layLabel(name)];
+    final lefts = [
+      for (final (i, (_, centre)) in names.indexed)
+        (centre - texts[i].width / 2)
+            .clamp(0.0, math.max(0.0, width - texts[i].width))
+            .toDouble(),
+    ];
+    bool clear(int every) {
+      for (var i = every; i < names.length; i += every) {
+        final (a, b) = lefts[i - every] <= lefts[i]
+            ? (i - every, i)
+            : (i, i - every);
+        if (lefts[a] + texts[a].width + CyberdeckSpacing.small > lefts[b]) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    var every = 1;
+    while (!clear(every)) {
+      every++;
+    }
+    for (var i = 0; i < names.length; i += every) {
+      texts[i].paint(canvas, Offset(lefts[i], details.plotArea.bottom + 6));
+    }
+    for (final text in texts) {
+      text.dispose();
+    }
+  }
+
   void _drawLabel(
     Canvas canvas,
     String text,
     Offset anchor, {
     bool rightAlign = false,
-    bool centerX = false,
     bool centerY = false,
   }) {
-    final tp = TextPainter(
-      text: TextSpan(
-        text: capitals ? text.toUpperCase() : text,
-        style: labelStyle,
-      ),
-      textDirection: details.textDirection,
-      maxLines: 1,
-    )..layout();
+    final tp = _layLabel(text);
     try {
-      final dx = rightAlign
-          ? anchor.dx - tp.width
-          : (centerX ? anchor.dx - tp.width / 2 : anchor.dx);
+      final dx = rightAlign ? anchor.dx - tp.width : anchor.dx;
       final dy = centerY ? anchor.dy - tp.height / 2 : anchor.dy;
       tp.paint(canvas, Offset(dx, dy));
     } finally {
@@ -941,15 +977,17 @@ class _CartesianPainter extends CustomPainter {
       // The first point's slot at the reading start.
       double slotCentre(int i) =>
           rtl ? area.right - slotW * (i + 0.5) : area.left + slotW * (i + 0.5);
-      for (var i = 0; i < pCount; i++) {
-        final cx = slotCentre(i);
-        final cat = categories != null && i < categories!.length
-            ? categories![i]
-            : (i < details.xTicks.length
-                  ? details.xTicks[i].label
-                  : '${i + 1}');
-        _drawLabel(canvas, cat, Offset(cx, area.bottom + 6), centerX: true);
-      }
+      _drawNames(canvas, [
+        for (var i = 0; i < pCount; i++)
+          (
+            categories != null && i < categories!.length
+                ? categories![i]
+                : (i < details.xTicks.length
+                      ? details.xTicks[i].label
+                      : '${i + 1}'),
+            slotCentre(i),
+          ),
+      ], size.width);
       final active = at;
       final edge = Paint()
         ..color = bodyEdge
@@ -1002,26 +1040,12 @@ class _CartesianPainter extends CustomPainter {
       return area.left + xPad + frac * usableW;
     }
 
-    if (categories != null && categories!.isNotEmpty) {
-      for (var i = 0; i < categories!.length; i++) {
-        final cx = mapX(i.toDouble());
-        _drawLabel(
-          canvas,
-          categories![i],
-          Offset(cx, area.bottom + 6),
-          centerX: true,
-        );
-      }
-    } else {
-      for (final tick in details.xTicks) {
-        _drawLabel(
-          canvas,
-          tick.label,
-          Offset(mapX(tick.value), area.bottom + 6),
-          centerX: true,
-        );
-      }
-    }
+    _drawNames(canvas, [
+      if (categories != null && categories!.isNotEmpty)
+        for (final (i, name) in categories!.indexed) (name, mapX(i.toDouble()))
+      else
+        for (final tick in details.xTicks) (tick.label, mapX(tick.value)),
+    ], size.width);
 
     (double, int)? readAt;
     for (var s = 0; s < details.series.length; s++) {

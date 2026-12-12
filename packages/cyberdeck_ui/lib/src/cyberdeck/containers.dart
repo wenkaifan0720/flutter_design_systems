@@ -1977,7 +1977,9 @@ class CyberdeckBadge extends StatelessWidget {
       CyberdeckTagTone.warning => (c.surface, c.warning, c.warning),
       CyberdeckTagTone.neutral => (c.surface, c.text, c.edge),
     };
-    final text = label ?? Text('${count ?? 0}');
+    final text =
+        label ??
+        Text(RawWidgetsLocalizations.of(context).formatDecimal(count ?? 0));
     return cyberdeckSized(
       layered,
       DecoratedBox(
