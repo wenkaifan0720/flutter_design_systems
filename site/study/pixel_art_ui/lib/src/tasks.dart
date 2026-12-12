@@ -459,36 +459,31 @@ extension _Tasks on _WorkspaceState {
                   );
                 },
               ),
-              const PixelGapY(8),
-              Wrap(
-                spacing: grid.art(4),
-                runSpacing: grid.art(3),
-                children: [
-                  PixelButton.primary(
-                    onPressed: () {
-                      c.filter((f) {
-                        f.status = status;
-                        f.sort = sort;
-                        f.project = project;
-                        f.assignee = assignee;
-                      });
-                      Navigator.pop(ctx);
-                    },
-                    child: Text(w.apply),
-                  ),
-                  PixelButton.text(
-                    onPressed: () {
-                      reset();
-                      Navigator.pop(ctx);
-                    },
-                    child: Text(w.reset),
-                  ),
-                ],
-              ),
             ],
           );
         },
       ),
+      actions: (close) => [
+        PixelButton.text(
+          onPressed: () {
+            reset();
+            close();
+          },
+          child: Text(w.reset),
+        ),
+        PixelButton.primary(
+          onPressed: () {
+            c.filter((f) {
+              f.status = status;
+              f.sort = sort;
+              f.project = project;
+              f.assignee = assignee;
+            });
+            close();
+          },
+          child: Text(w.apply),
+        ),
+      ],
     );
   }
 }
@@ -584,31 +579,43 @@ class _Band extends StatelessWidget {
 
 /// A short task sheet (Filters, Move, Add entry): on a phone Pixel's sheet
 /// from the foot; from 600 px a dialog in the middle of the window, as Sign
-/// out is.
+/// out is. [actions] (the main one last, each given `close`) stand at its
+/// end, where Pixel puts a sheet's footer and a dialog's actions; a dialog
+/// adds Cancel before the main one.
 Future<T?> _raise<T>({
   required BuildContext context,
   required String title,
   required String cancel,
   required WidgetBuilder builder,
+  List<Widget> Function(void Function([T? result]) close)? actions,
 }) {
   if (MediaQuery.sizeOf(context).width < 600) {
+    final root = Navigator.of(context, rootNavigator: true);
     return showPixelBottomSheet<T>(
       context: context,
       title: Text(title),
       builder: builder,
+      footer: actions?.call(([result]) => root.pop(result)) ?? const [],
     );
   }
   return showPixelDialog<T>(
     context: context,
-    builder: (ctx) => PixelDialog(
-      title: Text(title),
-      content: builder(ctx),
-      actions: [
-        PixelButton.text(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(cancel),
-        ),
-      ],
-    ),
+    builder: (ctx) {
+      final own =
+          actions?.call(([result]) => Navigator.pop(ctx, result)) ??
+          const <Widget>[];
+      return PixelDialog(
+        title: Text(title),
+        content: builder(ctx),
+        actions: [
+          if (own.length > 1) ...own.take(own.length - 1),
+          PixelButton.text(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(cancel),
+          ),
+          if (own.isNotEmpty) own.last,
+        ],
+      );
+    },
   );
 }

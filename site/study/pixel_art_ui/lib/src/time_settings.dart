@@ -151,11 +151,21 @@ extension _TimeAndSettings on _WorkspaceState {
   }
 
   Future<void> addTime() async {
+    final entry = GlobalKey<_EntrySheetState>();
     final saved = await _raise<bool>(
       context: context,
       cancel: w.cancel,
       title: w.addEntry,
-      builder: (_) => _EntrySheet(c),
+      builder: (_) => _EntrySheet(c, key: entry),
+      actions: (close) => [
+        PixelButton.primary(
+          icon: const PixelIcon(PixelIcons.add),
+          onPressed: () {
+            if (entry.currentState?.add() ?? false) close(true);
+          },
+          child: Text(w.addEntry),
+        ),
+      ],
     );
     if (saved == true && mounted) showPixelToast(context, Text(w.entrySaved));
   }
@@ -196,17 +206,24 @@ extension _TimeAndSettings on _WorkspaceState {
       style: theme.textTheme.label.copyWith(color: theme.colors.textMuted),
     ),
     onTap: () async {
+      var picked = value;
       final chosen = await _raise<T>(
         context: context,
         cancel: w.cancel,
         title: label,
         builder: (_) => _Pick<T>(
           label: label,
-          apply: w.apply,
           options: options,
           labelOf: labelOf,
           initial: value,
+          onChanged: (v) => picked = v,
         ),
+        actions: (close) => [
+          PixelButton.primary(
+            onPressed: () => close(picked),
+            child: Text(w.apply),
+          ),
+        ],
       );
       if (chosen != null && mounted) onChanged(chosen);
     },
@@ -325,19 +342,21 @@ extension _TimeAndSettings on _WorkspaceState {
   }
 }
 
-/// A preference's choices as radio buttons, and Apply under them.
+/// A preference's choices as radio buttons; Apply stands in the sheet's
+/// footer or the dialog's actions.
 class _Pick<T> extends StatefulWidget {
   const _Pick({
     required this.label,
-    required this.apply,
     required this.options,
     required this.labelOf,
     required this.initial,
+    required this.onChanged,
   });
-  final String label, apply;
+  final String label;
   final List<T> options;
   final String Function(T) labelOf;
   final T initial;
+  final ValueChanged<T> onChanged;
 
   @override
   State<_Pick<T>> createState() => _PickState<T>();
@@ -347,41 +366,33 @@ class _PickState<T> extends State<_Pick<T>> {
   late T chosen = widget.initial;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Semantics(
-        container: true,
-        label: widget.label,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, option) in widget.options.indexed) ...[
-              if (i > 0) const PixelGapY(3),
-              PixelRadio<T>(
-                value: option,
-                groupValue: chosen,
-                label: Text(widget.labelOf(option)),
-                onChanged: (v) {
-                  if (v != null) setState(() => chosen = v);
-                },
-              ),
-            ],
-          ],
-        ),
-      ),
-      const PixelGapY(8),
-      PixelButton.primary(
-        onPressed: () => Navigator.pop(context, chosen),
-        child: Text(widget.apply),
-      ),
-    ],
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: widget.label,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, option) in widget.options.indexed) ...[
+          if (i > 0) const PixelGapY(3),
+          PixelRadio<T>(
+            value: option,
+            groupValue: chosen,
+            label: Text(widget.labelOf(option)),
+            onChanged: (v) {
+              if (v == null) return;
+              setState(() => chosen = v);
+              widget.onChanged(v);
+            },
+          ),
+        ],
+      ],
+    ),
   );
 }
 
 class _EntrySheet extends StatefulWidget {
-  const _EntrySheet(this.model);
+  const _EntrySheet(this.model, {super.key});
   final StintController model;
   @override
   State<_EntrySheet> createState() => _EntrySheetState();
@@ -397,6 +408,9 @@ class _EntrySheetState extends State<_EntrySheet> {
     d.dispose();
     super.dispose();
   }
+
+  /// Adds the entry when it is whole; else its errors show.
+  bool add() => widget.model.addEntry(d);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -480,14 +494,6 @@ class _EntrySheetState extends State<_EntrySheet> {
             minLines: 2,
             maxLines: 5,
             onChanged: (v) => d.update(() => d.note = v),
-          ),
-          const PixelGapY(8),
-          PixelButton.primary(
-            icon: const PixelIcon(PixelIcons.add),
-            onPressed: () {
-              if (c.addEntry(d)) Navigator.pop(ctx, true);
-            },
-            child: Text(w.addEntry),
           ),
         ],
       );
