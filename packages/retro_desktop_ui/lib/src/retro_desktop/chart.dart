@@ -586,9 +586,9 @@ class _ChartState extends State<RetroDesktopChart> {
     // The gutter is as wide as its widest value as the reader's locale lays it out (its words, digits and faces), so
     // that value starts on the chart's start edge, the keyline the words and buttons above and below it stand on (a
     // 60 px floor left "4h" 44 px in). It grows with the reader's text up
-    // to 60 scaled (twice the text cut "30 GB" to "30…"); a value longer than that still ends in an ellipsis rather
-    // than push the plot out.
-    final most = MediaQuery.textScalerOf(context).scale(60);
+    // to 72 scaled (room for "2 h 20 min"); a value longer than that still ends in an ellipsis rather than push the
+    // plot out.
+    final most = MediaQuery.textScalerOf(context).scale(72);
     var gutter = 0.0;
     for (final v in ticks) {
       final tp = TextPainter(
@@ -601,7 +601,7 @@ class _ChartState extends State<RetroDesktopChart> {
       gutter = math.max(gutter, tp.width.ceilToDouble() + 1);
       tp.dispose();
     }
-    gutter = math.min(gutter, math.max(60.0, most));
+    gutter = math.min(gutter, math.max(72.0, most));
     final body = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -706,8 +706,8 @@ class _ChartState extends State<RetroDesktopChart> {
               start: gutter + 8,
               top: RetroDesktopSpacing.s4,
             ),
-            // Each name whole, on one line under its column; where the widest is wider than a column, every
-            // second (or third…) one is named, so no word breaks inside itself.
+            // Each name whole, on one line under its column; where they would meet, every second (or third…)
+            // one is named, so no word breaks inside itself.
             child: LayoutBuilder(
               builder: (context, box) {
                 final painters = [
@@ -720,10 +720,9 @@ class _ChartState extends State<RetroDesktopChart> {
                       maxLines: 1,
                     )..layout(),
                 ];
-                final widest = painters.fold(
-                  0.0,
-                  (w, p) => math.max(w, p.width.ceilToDouble()),
-                );
+                final widths = [
+                  for (final p in painters) p.width.ceilToDouble(),
+                ];
                 final tall = painters.fold(
                   0.0,
                   (h, p) => math.max(h, p.height.ceilToDouble()),
@@ -732,9 +731,28 @@ class _ChartState extends State<RetroDesktopChart> {
                   p.dispose();
                 }
                 final column = box.maxWidth / labels.length;
-                final every = column <= 0
-                    ? labels.length
-                    : math.max(1, ((widest + 6) / column).ceil());
+                // Centred on its column, held off the plot's far end (it may reach into the gutter).
+                double start(int i) => math.max(
+                  -60,
+                  math.min(
+                    (i + .5) * column - widths[i] / 2,
+                    box.maxWidth - widths[i],
+                  ),
+                );
+                bool clear(int every) {
+                  for (var i = every; i < labels.length; i += every) {
+                    final before = i - every;
+                    if (start(before) + widths[before] + 6 > start(i)) {
+                      return false;
+                    }
+                  }
+                  return true;
+                }
+
+                var every = 1;
+                while (!clear(every)) {
+                  every++;
+                }
                 return SizedBox(
                   height: tall,
                   child: Stack(
@@ -743,15 +761,8 @@ class _ChartState extends State<RetroDesktopChart> {
                       for (var i = 0; i < labels.length; i += every)
                         PositionedDirectional(
                           top: 0,
-                          width: widest,
-                          // Centred on its column, held off the plot's far end (it may reach into the gutter).
-                          start: math.max(
-                            -60,
-                            math.min(
-                              (i + .5) * column - widest / 2,
-                              box.maxWidth - widest,
-                            ),
-                          ),
+                          width: widths[i],
+                          start: start(i),
                           child: Text(
                             labels[i],
                             textAlign: TextAlign.center,

@@ -73,6 +73,11 @@
   `RawTour`; `RawPopoverSide` is exported with the parts.
 - The calendar's month head keeps its words whole at large text: "December" over "2026", never a word broken across
   two lines.
+- `RetroDesktopScatterChart` and `RetroDesktopHeatmap` name as many ticks, columns and rows as fit with space between
+  them, evenly, at any text size and in either reading direction, and a long series name takes a second line in the
+  key.
+- The names along a line, area or bar chart's foot keep a space between them, the last one included, and its scale
+  has room for a value as long as "2 h 20 min".
 
 ## 5.1.0
 
