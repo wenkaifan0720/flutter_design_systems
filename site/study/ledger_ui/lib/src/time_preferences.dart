@@ -109,6 +109,9 @@ extension _TimesAndPreferences on _BookState {
   /// The week's entries, a fold for each day worked.
   Widget _entryDays({required bool all}) {
     final week = c.week, entries = c.entriesFor(week);
+    final large = largeText(context);
+    String logged(DateTime day) =>
+        w.duration(c.dailyMinutes(week)[day.weekday - 1]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -128,8 +131,14 @@ extension _TimesAndPreferences on _BookState {
               for (final day in c.daysWorked(week))
                 LedgerDisclosure(
                   value: day,
-                  title: Text(w.dayHeading(day)),
-                  note: Text(w.duration(c.dailyMinutes(week)[day.weekday - 1])),
+                  // The rule is drawn close under a line: two need room.
+                  title: Padding(
+                    padding: EdgeInsets.symmetric(vertical: large ? 10 : 0),
+                    child: Text(
+                      [w.dayHeading(day), if (large) logged(day)].join('\n'),
+                    ),
+                  ),
+                  note: large ? null : Text(logged(day)),
                   child: LedgerRows(
                     children: [
                       for (final e in entries.where((e) => e.date == day))

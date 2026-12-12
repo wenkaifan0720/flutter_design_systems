@@ -272,7 +272,8 @@ extension _Tasks on _WorkspaceState {
                 ),
         ),
       ),
-      title: Text(w.text(t.title)),
+      // Large text wraps a task's name rather than lose its end.
+      title: Text(w.text(t.title), maxLines: large ? 4 : null),
       subtitle: Text(
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),

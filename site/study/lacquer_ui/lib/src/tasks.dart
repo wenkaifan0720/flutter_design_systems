@@ -72,7 +72,7 @@ extension _Tasks on _WorkspaceState {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final topBar = LacquerAppBar(
-      title: Text(w.tasks),
+      title: StintTitle(w.tasks),
       actions: [glyphKey(LucideIcons.refreshCw, w.refresh, c.refresh), command],
     );
     Widget chip(String label, VoidCallback clear) => LacquerChip(

@@ -36,6 +36,29 @@ class WeekReadings {
   final bool compact;
 }
 
+/// Whether the reader's text is large enough that what stands at a row's end,
+/// a length or a tag, goes under the row's words: beside them it leaves a
+/// phone's column too narrow for a long word.
+bool largeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+
+/// A page's one-word name on one line: set smaller where the reader's text
+/// size would break the word ('Zeiterfassung' beside a bar's buttons).
+class StintTitle extends StatelessWidget {
+  /// [name] in the bar's own title style.
+  const StintTitle(this.name, {super.key});
+
+  /// The page's name.
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(name, softWrap: false),
+  );
+}
+
 /// How wide [text] sets on one line in [style] (merged over the ambient text
 /// style) at the reader's text size: the line's own width, which on the web
 /// can exceed the paragraph's intrinsic width where a line runs through

@@ -392,7 +392,8 @@ class _WorkspaceState extends State<_Workspace> {
     lights: true,
     topBar: title == w.greeting
         ? FrostedAppBar.greeting(
-            title: Text(title),
+            // Large type gives the reader's name a line of its own.
+            title: Text(title, maxLines: 4),
             subtitle: stintText(caption),
             actions: actions ?? [command],
           )
@@ -459,22 +460,27 @@ class _RecordRow extends StatelessWidget {
   final String title, meta;
   final Widget leading;
 
-  /// The figure at the row's end: an entry's length.
+  /// The figure at the row's end, or under its words in large type: an
+  /// entry's length.
   final String? end;
   final bool selected;
   final VoidCallback? onPressed;
   @override
-  Widget build(BuildContext context) => FrostedListTile(
-    title: Text(title),
-    meta: Text(meta),
-    leading: leading,
-    trailing: end == null
-        ? null
-        : Text(end!, style: FrostedTheme.of(context).textTheme.bodyMedium),
-    selected: selected,
-    titleLines: 8,
-    onPressed: onPressed,
-  );
+  Widget build(BuildContext context) {
+    final folds = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    return FrostedListTile(
+      title: Text(title),
+      // Large type wraps the line rather than lose its date.
+      meta: Text([meta, if (folds) ?end].join('\n'), maxLines: 5),
+      leading: leading,
+      trailing: end == null || folds
+          ? null
+          : Text(end!, style: FrostedTheme.of(context).textTheme.bodyMedium),
+      selected: selected,
+      titleLines: 8,
+      onPressed: onPressed,
+    );
+  }
 }
 
 class _IconAct extends StatelessWidget {

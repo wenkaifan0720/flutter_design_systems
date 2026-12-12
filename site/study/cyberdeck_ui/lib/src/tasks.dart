@@ -260,8 +260,8 @@ extension _Tasks on _WorkspaceState {
               )
             : _Avatar(id: t.assignee, name: c.personName(t.assignee)),
       ),
-      // A task's name may take a second line rather than lose its end.
-      title: Text(w.text(t.title), maxLines: 2),
+      // A task's name wraps rather than lose its end.
+      title: Text(w.text(t.title), maxLines: 4),
       subtitle: Text(
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),

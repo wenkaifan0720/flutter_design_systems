@@ -10,7 +10,7 @@ extension _Timesheet on _WorkspaceState {
       tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
     );
     return NeumorphicScaffold(
-      topBar: NeumorphicAppBar(title: Text(w.time), actions: [command]),
+      topBar: NeumorphicAppBar(title: StintTitle(w.time), actions: [command]),
       body: data(
         () => LayoutBuilder(
           builder: (_, box) {
@@ -370,7 +370,10 @@ extension _Timesheet on _WorkspaceState {
       children: [Text(w.aboutDetail, style: plaster.textTheme.body)],
     );
     return NeumorphicScaffold(
-      topBar: NeumorphicAppBar(title: Text(w.settings), actions: [command]),
+      topBar: NeumorphicAppBar(
+        title: StintTitle(w.settings),
+        actions: [command],
+      ),
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 700
             ? Row(

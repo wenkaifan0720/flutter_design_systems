@@ -534,6 +534,12 @@ extension _ConsoleToday on _ConsoleState {
               style: ink.dimStyle,
               slot: slot - grid.cellWidth,
             );
+            // Large text: not even h:mm fits a column, so each day is a line.
+            if (readings.labels.any(
+              (d) => textWidth(ctx, d, ink.dimStyle) > slot,
+            )) {
+              return bars(week);
+            }
             Widget row(
               List<Widget> cells, {
               CrossAxisAlignment align = CrossAxisAlignment.end,

@@ -192,6 +192,7 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget _entryDays({required bool wide}) {
     final colors = theme.colors;
     final week = c.week, entries = c.entriesFor(week);
+    final large = largeText(context);
     if (entries.isEmpty) {
       return SketchStatusView(
         status: SketchStatus.empty,
@@ -212,7 +213,7 @@ extension _TimeAndSettings on _WorkspaceState {
                 children: [
                   TextSpan(
                     text:
-                        '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                        '${large ? '\n' : w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
                     style: TextStyle(
                       color: colors.textMuted,
                       fontWeight: FontWeight.w400,

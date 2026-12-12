@@ -169,6 +169,7 @@ extension _TimeAndSettings on _WorkspaceState {
   /// The week's entries, a section for each day with its total.
   Widget _entryDays({required bool wide}) {
     final week = c.week, entries = c.entriesFor(week);
+    final large = largeText(context);
     if (entries.isEmpty) {
       return ComicPanel(child: ComicEmptyState(title: Text(w.noEntries)));
     }
@@ -185,7 +186,7 @@ extension _TimeAndSettings on _WorkspaceState {
                 children: [
                   TextSpan(
                     text:
-                        '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                        '${large ? '\n' : w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
                     style: TextStyle(
                       color: t.colors.textSecondary,
                       fontWeight: FontWeight.w400,
@@ -202,9 +203,9 @@ extension _TimeAndSettings on _WorkspaceState {
                   ComicListTile(
                     title: Text(w.text(e.note)),
                     subtitle: Text(
-                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
-                    trailing: Text(w.duration(e.end - e.start)),
+                    trailing: large ? null : Text(w.duration(e.end - e.start)),
                     isFirst: i == 0,
                   ),
               ],

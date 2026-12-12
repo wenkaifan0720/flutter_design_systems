@@ -26,7 +26,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ],
     );
     return LacquerScreen(
-      topBar: LacquerAppBar(title: Text(w.time), actions: [command]),
+      topBar: LacquerAppBar(title: StintTitle(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
         () => LayoutBuilder(
@@ -191,6 +191,7 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget _entryDays({required bool wide}) {
     final type = theme.textTheme, colors = theme.colors;
     final week = c.week, entries = c.entriesFor(week);
+    final large = largeText(context);
     if (entries.isEmpty) {
       return LacquerStatusView(
         status: LacquerStatus.empty,
@@ -215,17 +216,21 @@ extension _TimeAndSettings on _WorkspaceState {
                     leading: _Lead(child: _ProjectMark(project: e.project)),
                     title: Text(w.text(e.note)),
                     subtitle: Text(
-                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
                     // The duration in the reading face's figures: the look's
                     // figure face is its 38 display numerals.
-                    trailing: Text(
-                      w.duration(e.end - e.start),
-                      style: type.body.copyWith(
-                        color: colors.text,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
+                    trailing: large
+                        ? null
+                        : Text(
+                            w.duration(e.end - e.start),
+                            style: type.body.copyWith(
+                              color: colors.text,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
                   ),
               ],
             ),
@@ -440,7 +445,7 @@ extension _TimeAndSettings on _WorkspaceState {
       ),
     ]);
     return LacquerScreen(
-      topBar: LacquerAppBar(title: Text(w.settings), actions: [command]),
+      topBar: LacquerAppBar(title: StintTitle(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760

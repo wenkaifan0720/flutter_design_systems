@@ -194,6 +194,7 @@ extension _TimeAndSettings on _WorkspaceState {
   Widget _entryDays({required bool wide}) {
     final type = theme.textTheme, colors = theme.colors;
     final week = c.week, entries = c.entriesFor(week);
+    final large = largeText(context);
     if (entries.isEmpty) {
       return CarbonStatusView(
         status: CarbonStatus.empty,
@@ -214,7 +215,7 @@ extension _TimeAndSettings on _WorkspaceState {
                 children: [
                   TextSpan(
                     text:
-                        '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                        '${large ? '\n' : w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
                     style: TextStyle(
                       color: colors.textSecondary,
                       fontWeight: FontWeight.w400,
@@ -231,15 +232,19 @@ extension _TimeAndSettings on _WorkspaceState {
                     leading: _Lead(child: _ProjectMark(project: e.project)),
                     title: Text(w.text(e.note)),
                     subtitle: Text(
-                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
-                    trailing: Text(
-                      w.duration(e.end - e.start),
-                      style: type.body01.copyWith(
-                        color: colors.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
+                    trailing: large
+                        ? null
+                        : Text(
+                            w.duration(e.end - e.start),
+                            style: type.body01.copyWith(
+                              color: colors.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
                   ),
               ],
             ),

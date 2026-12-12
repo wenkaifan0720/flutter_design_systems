@@ -77,7 +77,7 @@ extension _TaskDesk on _WorkspaceState {
     final rows = c.visible;
     final matches = c.filters.active && c.data.tasks.isNotEmpty;
     final topBar = NeumorphicAppBar(
-      title: Text(w.tasks),
+      title: StintTitle(w.tasks),
       actions: [
         NeumorphicIconButton(
           Icon(LucideIcons.refreshCw),

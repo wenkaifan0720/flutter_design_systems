@@ -6,8 +6,12 @@ part of '../stint_frosted.dart';
 // project marks, monograms, the timeline's dots and the one icon share a
 // centre down a tile and across the page.
 
-/// The leading slot every Today list stands on, and the gap after it.
-const double _slot = 32, _slotGap = 12;
+/// The gap after the leading slot every Today list stands on.
+const double _slotGap = 12;
+
+/// The leading slot's width, grown with the text as the marks in it are.
+double _slotOf(BuildContext context) =>
+    32 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2);
 
 /// The columns of the wide page: the timer and the plan on the start side.
 const _columns = [6, 5];
@@ -742,7 +746,7 @@ class _Line extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: _slot,
+              width: _slotOf(context),
               child: Center(child: lead),
             ),
             const SizedBox(width: _slotGap),
@@ -886,6 +890,7 @@ class _Timeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme, type = t.textTheme;
     const dot = 10.0;
+    final slot = _slotOf(context);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -910,6 +915,7 @@ class _Timeline extends StatelessWidget {
                   excludeSemantics: true,
                   child: CustomPaint(
                     painter: _RailPainter(
+                      slot: slot,
                       line: t.colorScheme.border,
                       above: i > 0,
                       below: i < stops.length - 1,
@@ -923,7 +929,7 @@ class _Timeline extends StatelessWidget {
                         child: Row(
                           children: [
                             SizedBox(
-                              width: _slot,
+                              width: slot,
                               child: Center(
                                 child: SizedBox.square(
                                   key: ValueKey('today-$section-lead-$i'),
@@ -999,7 +1005,7 @@ bool _timesUnder(
     return size;
   }
 
-  final words = width - _slot - _slotGap;
+  final words = width - _slotOf(context) - _slotGap;
   return rows.any(
     (row) => measure(row.$1, title) + 12 + measure(row.$2, time) > words,
   );
@@ -1007,6 +1013,7 @@ bool _timesUnder(
 
 class _RailPainter extends CustomPainter {
   const _RailPainter({
+    required this.slot,
     required this.line,
     required this.above,
     required this.below,
@@ -1015,11 +1022,11 @@ class _RailPainter extends CustomPainter {
   });
   final Color line;
   final bool above, below, rtl;
-  final double clear;
+  final double slot, clear;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final x = (rtl ? size.width - _slot / 2 : _slot / 2).roundToDouble() + .5;
+    final x = (rtl ? size.width - slot / 2 : slot / 2).roundToDouble() + .5;
     final mid = size.height / 2;
     final paint = Paint()
       ..color = line
@@ -1032,6 +1039,7 @@ class _RailPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RailPainter old) =>
+      old.slot != slot ||
       old.line != line ||
       old.above != above ||
       old.below != below ||

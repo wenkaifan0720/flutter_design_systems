@@ -722,6 +722,29 @@ class _PlanRow extends StatelessWidget {
               Icon(mark, key: lead, size: 22, color: t.colors.text),
             ],
           );
+    final large = largeText(context);
+    // The task the timer runs on carries the timer's own caption: the
+    // narrator's yellow box, its words in ink, never more than a third of
+    // the row. Large text sets it under the project, so the title keeps the
+    // row.
+    final caption = running == null
+        ? null
+        : ConstrainedBox(
+            key: const ValueKey('today-plan-running'),
+            constraints: BoxConstraints(
+              maxWidth: large
+                  ? double.infinity
+                  : MediaQuery.sizeOf(context).width / 3,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ComicTag(
+                Text(running!),
+                tone: ComicSpeaker.narrator,
+                icon: Icon(ComicGlyphs.time),
+              ),
+            ),
+          );
     final face = Padding(
       padding: EdgeInsets.only(top: first ? 2 : 11, bottom: 11),
       child: Row(
@@ -744,29 +767,17 @@ class _PlanRow extends StatelessWidget {
                   child: Text(title),
                 ),
                 if (subtitle case final line?) Text(line, style: t.type.meta),
+                if (large && caption != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: ComicSpace.close),
+                    child: caption,
+                  ),
               ],
             ),
           ),
-          // The task the timer runs on carries the timer's own caption: the
-          // narrator's yellow box, its words in ink.
-          if (running != null) ...[
+          if (!large && caption != null) ...[
             const SizedBox(width: ComicSpace.close),
-            // On a phone with large text it gives way to the title, never
-            // more than a third of the row.
-            ConstrainedBox(
-              key: const ValueKey('today-plan-running'),
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width / 3,
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: ComicTag(
-                  Text(running!),
-                  tone: ComicSpeaker.narrator,
-                  icon: Icon(ComicGlyphs.time),
-                ),
-              ),
-            ),
+            caption,
           ],
         ],
       ),

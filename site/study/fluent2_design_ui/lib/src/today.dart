@@ -756,6 +756,30 @@ class _WorkRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final ink = checked == true ? t.textSecondary : t.textPrimary;
+    final large = largeText(context);
+    // The task the timer runs on says so at the row's end, as Fluent marks a
+    // status: a brand-tinted badge with the clock, never more than a third of
+    // the row. Large text sets it under the words, so they keep the row.
+    final badge = runningLabel == null
+        ? null
+        : ExcludeSemantics(
+            key: const ValueKey('today-plan-running'),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: large
+                    ? double.infinity
+                    : MediaQuery.sizeOf(context).width / 3,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Fluent2LabelBadge(
+                  label: Text(runningLabel!),
+                  icon: Icon(Fluent2Icons.clock),
+                  appearance: Fluent2BadgeAppearance.tint,
+                ),
+              ),
+            ),
+          );
     // A paired list gives its last row the height left in the card. The icon
     // and text stay one centred group there, like the rows above them.
     final face = Stack(
@@ -829,30 +853,15 @@ class _WorkRow extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 5),
                         child: timeRange,
                       ),
+                    if (large && badge != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: badge,
+                      ),
                   ],
                 ),
               ),
-              // The task the timer runs on says so at the row's end, as
-              // Fluent marks a status: a brand-tinted badge with the clock.
-              if (runningLabel case final label?)
-                ExcludeSemantics(
-                  key: const ValueKey('today-plan-running'),
-                  // On a phone with large text it gives way to the title,
-                  // never more than a third of the row.
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.sizeOf(context).width / 3,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Fluent2LabelBadge(
-                        label: Text(label),
-                        icon: Icon(Fluent2Icons.clock),
-                        appearance: Fluent2BadgeAppearance.tint,
-                      ),
-                    ),
-                  ),
-                ),
+              if (!large && badge != null) badge,
             ],
           ),
         ),

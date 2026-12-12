@@ -215,6 +215,27 @@ extension _Today on _StudioState {
     final theme = context.brutalTheme, colors = theme.colors;
     final name = w.text(task.title), project = c.projectName(task.project);
     final running = c.data.timer?.taskId == task.id;
+    final large = largeText(context);
+    // The task the timer runs on says so at its end, as Brutal labels a
+    // state: a tag set in paper on ink, never more than a third of the row.
+    // Large text sets it under the project, so the title keeps the row.
+    final tag = running
+        ? ConstrainedBox(
+            key: const ValueKey('today-plan-running'),
+            constraints: BoxConstraints(
+              maxWidth: large
+                  ? double.infinity
+                  : MediaQuery.sizeOf(context).width / 3,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: BrutalTag(
+                Text(w.runningTimer),
+                tone: BrutalTagTone.strong,
+              ),
+            ),
+          )
+        : null;
     return RawButton(
       key: ValueKey('plan-${task.id}'),
       checked: task.done,
@@ -228,25 +249,14 @@ extension _Today on _StudioState {
         final ticked = task.done != depressed;
         return BrutalListTile(
           title: Text(name),
-          subtitle: Text(project),
-          // The task the timer runs on says so at its end, as Brutal labels
-          // a state: a tag set in paper on ink. On a phone with large text
-          // it gives way to the title, never more than a third of the row.
-          trailing: running
-              ? ConstrainedBox(
-                  key: const ValueKey('today-plan-running'),
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width / 3,
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: BrutalTag(
-                      Text(w.runningTimer),
-                      tone: BrutalTagTone.strong,
-                    ),
-                  ),
+          subtitle: large && tag != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [Text(project), tag],
                 )
-              : null,
+              : Text(project),
+          trailing: large ? null : tag,
           style: BrutalStyle(
             textStyle: WidgetStatePropertyAll(
               TextStyle(

@@ -756,44 +756,51 @@ extension _Today on _WorkspaceState {
   Widget _planRow(Task task, {required bool first}) {
     final title = w.text(task.title), done = task.done;
     final running = c.data.timer?.taskId == task.id;
+    final large = largeText(context);
+    // The task the timer runs on says so at the row's end, as the desk labels
+    // a state: a tag with the clock glyph and its words, never more than a
+    // third of the row. Large text says it in words under the project, so the
+    // title keeps the row.
+    final tag = running && !large
+        ? Padding(
+            key: const ValueKey('today-plan-running'),
+            // The tile's own inset, as the rows beside it end.
+            padding: const EdgeInsetsDirectional.only(
+              end: RetroDesktopSpacing.s10,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width / 3,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: RetroDesktopTag(
+                  Text(w.runningTimer),
+                  icon: Icon(RetroDesktopGlyphs.time),
+                ),
+              ),
+            ),
+          )
+        : null;
     return MergeSemantics(
       child: Semantics(
         checked: done,
         child: RetroDesktopListTile(
           key: ValueKey('plan-${task.id}'),
           title: Text(title),
-          subtitle: Text(c.projectName(task.project)),
+          subtitle: Text(
+            [
+              c.projectName(task.project),
+              if (running && large) w.runningTimer,
+            ].join('\n'),
+          ),
           semanticLabel: [
             title,
             c.projectName(task.project),
             if (running) w.runningTimer,
           ].join(', '),
           isFirst: first,
-          // The task the timer runs on says so at the row's end, as the desk
-          // labels a state: a tag with the clock glyph and its words.
-          // On a phone with large text it gives way to the title, never more
-          // than a third of the row.
-          trailing: running
-              ? Padding(
-                  key: const ValueKey('today-plan-running'),
-                  // The tile's own inset, as the rows beside it end.
-                  padding: const EdgeInsetsDirectional.only(
-                    end: RetroDesktopSpacing.s10,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.sizeOf(context).width / 3,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: RetroDesktopTag(
-                        Text(w.runningTimer),
-                        icon: Icon(RetroDesktopGlyphs.time),
-                      ),
-                    ),
-                  ),
-                )
-              : null,
+          trailing: tag,
           onPressed: () => c.changeTasks([task.id], done: !done),
           leading: ExcludeFocus(
             child: IgnorePointer(

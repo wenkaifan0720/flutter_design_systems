@@ -302,8 +302,9 @@ extension _Tasks on _WorkspaceState {
             : KeycapAvatar(name: c.personName(t.assignee), size: 36),
       ),
       title: Text(w.text(t.title)),
-      // A task's name may take a second line rather than lose its end.
-      maxTitleLines: 2,
+      // A task's name and date wrap rather than lose their ends.
+      maxTitleLines: 4,
+      maxSubtitleLines: 3,
       subtitle: Text(
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),

@@ -175,6 +175,7 @@ extension _TimesheetAndSettings on _WorkspaceState {
   /// The week's entries, a section for each day with its total.
   Widget _entryDays({required bool wide}) {
     final week = c.week, entries = c.entriesFor(week);
+    final large = largeText(context);
     if (entries.isEmpty) return ApplianceEmptyState(title: Text(w.noEntries));
     return ApplianceAccordion<DateTime>(
       expanded: c.openDays(week, all: wide),
@@ -192,9 +193,9 @@ extension _TimesheetAndSettings on _WorkspaceState {
                   ApplianceListTile(
                     title: Text(w.text(e.note)),
                     subtitle: Text(
-                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
-                    trailing: Text(w.duration(e.end - e.start)),
+                    trailing: large ? null : Text(w.duration(e.end - e.start)),
                   ),
               ],
             ),

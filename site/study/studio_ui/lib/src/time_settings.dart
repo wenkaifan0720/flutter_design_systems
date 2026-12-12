@@ -209,6 +209,7 @@ extension _TimeConsole on _WorkspaceState {
   /// The week's entries, a section for each day with its total.
   Widget _entryDays({required bool wide}) {
     final week = c.week, entries = c.entriesFor(week);
+    final large = largeText(context);
     // The status view is a pane of glass of its own: one pane, not one set in
     // a display.
     if (entries.isEmpty) {
@@ -234,9 +235,11 @@ extension _TimeConsole on _WorkspaceState {
                   StudioListTile(
                     title: Text(w.text(e.note)),
                     subtitle: Text(
-                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
-                    trailingText: Text(w.duration(e.end - e.start)),
+                    trailingText: large
+                        ? null
+                        : Text(w.duration(e.end - e.start)),
                     showChevron: false,
                   ),
               ],

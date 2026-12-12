@@ -172,6 +172,9 @@ extension _Timesheet on _Desk {
       week,
       all: MediaQuery.sizeOf(context).width >= 1000,
     );
+    final large = largeText(context);
+    Text length(int minutes, Color? color) =>
+        Text(w.duration(minutes), style: style?.copyWith(color: color));
     return ExpansionPanelList(
       elevation: 0,
       expandedHeaderPadding: EdgeInsets.zero,
@@ -186,30 +189,31 @@ extension _Timesheet on _Desk {
             canTapOnHeader: true,
             isExpanded: open.contains(day),
             backgroundColor: theme.colorScheme.surfaceContainerLow,
-            headerBuilder: (_, _) => ListTile(
-              title: Text(w.dayHeading(day)),
-              trailing: Text(
-                w.duration(c.dailyMinutes(week)[day.weekday - 1]),
-                style: style,
-              ),
-            ),
+            headerBuilder: (_, _) {
+              final logged = length(
+                c.dailyMinutes(week)[day.weekday - 1],
+                null,
+              );
+              return ListTile(
+                title: Text(w.dayHeading(day)),
+                subtitle: large ? logged : null,
+                trailing: large ? null : logged,
+              );
+            },
             body: Column(
               children: [
                 for (final e in entries.where((e) => e.date == day))
                   ListTile(
                     title: Text(w.text(e.note)),
                     subtitle: Text(
-                      '${w.clock(e.start)} – ${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                      '${w.clock(e.start)} – ${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
                     // The entry's hours in the label style a figure takes
                     // (M3's trailing text is the row's smallest; the hours
                     // are its key).
-                    trailing: Text(
-                      w.duration(e.end - e.start),
-                      style: style?.copyWith(
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
+                    trailing: large
+                        ? null
+                        : length(e.end - e.start, theme.colorScheme.onSurface),
                   ),
               ],
             ),

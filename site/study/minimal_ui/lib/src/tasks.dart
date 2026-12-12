@@ -230,7 +230,8 @@ extension _TaskList on _WorkspaceState {
       semanticLabel: w.actions,
       items: _items(ids),
       child: MinimalListTile(
-        title: Text(w.text(t.title)),
+        // Large text wraps a task's name rather than lose its end.
+        title: Text(w.text(t.title), maxLines: largeText(context) ? 4 : null),
         subtitle: Text(
           '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
         ),

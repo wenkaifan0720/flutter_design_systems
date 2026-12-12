@@ -8,60 +8,79 @@ class _WeekChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = c.words, totals = c.dailyMinutes(week);
     final max = totals.fold(1, (a, b) => a > b ? a : b);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (final (i, total) in totals.indexed)
-          Expanded(
-            child: Semantics(
-              label: w.shortDate(addDays(week, i)),
-              value: w.duration(total),
-              child: ExcludeSemantics(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      w.duration(total),
-                      textAlign: TextAlign.center,
-                      style: CupertinoTheme.of(context)
-                          .textTheme
-                          .tabLabelTextStyle
-                          .copyWith(
-                            color: CupertinoColors.label.resolveFrom(context),
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    SizedBox(
-                      height: 52,
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Container(
-                          height: total == 0 ? 1 : 52 * total / max,
-                          width: 16,
-                          decoration: BoxDecoration(
-                            color: total == 0
-                                ? CupertinoColors.systemGrey4.resolveFrom(
-                                    context,
-                                  )
-                                : CupertinoTheme.of(context).primaryColor,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
+    final label = CupertinoTheme.of(context).textTheme.tabLabelTextStyle;
+    final figure = label.copyWith(
+      color: CupertinoColors.label.resolveFrom(context),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        // One form for the week: each day's hours in full where every one
+        // fits over its bar, else all as h:mm under a caption naming them.
+        final readings = WeekReadings.fit(
+          context,
+          words: w,
+          minutes: totals,
+          style: figure,
+          slot: box.maxWidth / totals.length - 2,
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            if (readings.compact)
+              ExcludeSemantics(child: Text(w.logged, style: label)),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final (i, total) in totals.indexed)
+                  Expanded(
+                    child: Semantics(
+                      label: w.shortDate(addDays(week, i)),
+                      value: w.duration(total),
+                      child: ExcludeSemantics(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              readings.labels[i],
+                              textAlign: TextAlign.center,
+                              style: figure,
+                            ),
+                            const SizedBox(height: 4),
+                            SizedBox(
+                              height: 52,
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Container(
+                                  height: total == 0 ? 1 : 52 * total / max,
+                                  width: 16,
+                                  decoration: BoxDecoration(
+                                    color: total == 0
+                                        ? CupertinoColors.systemGrey4
+                                              .resolveFrom(context)
+                                        : CupertinoTheme.of(context)
+                                              .primaryColor,
+                                    borderRadius: BorderRadius.circular(3),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              w.weekdayShort(addDays(week, i)),
+                              style: label,
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      w.weekdayShort(addDays(week, i)),
-                      style: CupertinoTheme.of(context)
-                          .textTheme
-                          .tabLabelTextStyle,
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+              ],
             ),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
@@ -119,6 +138,7 @@ Future<DateTime?> _pick(
 extension _Time on _Desk {
   Widget time() {
     final week = c.week, entries = c.entriesFor(week), rtl = w.arabic;
+    final large = largeText(context);
     return groupedOverview(
       summary: [
         Padding(
@@ -184,9 +204,14 @@ extension _Time on _Desk {
         for (final day in c.daysWorked(week))
           CupertinoListSection.insetGrouped(
             hasLeading: false,
-            header: Row(
+            header: Flex(
+              direction: large ? Axis.vertical : Axis.horizontal,
+              crossAxisAlignment: large
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+              mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
               children: [
-                Expanded(child: Text(w.dayHeading(day))),
+                Expanded(flex: large ? 0 : 1, child: Text(w.dayHeading(day))),
                 Text(
                   w.duration(c.dailyMinutes(week)[day.weekday - 1]),
                   style: CupertinoTheme.of(context).textTheme.textStyle
@@ -202,9 +227,11 @@ extension _Time on _Desk {
                 _RowTile(
                   title: Text(w.text(e.note)),
                   subtitle: Text(
-                    '${w.clock(e.start)} – ${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    '${w.clock(e.start)} – ${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                   ),
-                  additionalInfo: Text(w.duration(e.end - e.start)),
+                  additionalInfo: large
+                      ? null
+                      : Text(w.duration(e.end - e.start)),
                 ),
             ],
           ),
