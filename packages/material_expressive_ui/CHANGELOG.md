@@ -71,6 +71,9 @@
 - The names under an area, bar or line chart thin out evenly where they don't all fit, the highlighted one always
   kept, and a paired chart's scale names every second value at large text; they stood over each other.
 - `ExpressiveBadge.count` writes its count in the reader's digits (١٢ in Arabic).
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's lit row, a FAB menu's item, a
+  carousel's hovered page and the split button's menu.
 - `ExpressiveRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
   two numbers meet, and draws each one whole.
 - The label in an `ExpressiveGauge` and an `ExpressiveDialPicker` keeps its own size however long it is: it wraps onto

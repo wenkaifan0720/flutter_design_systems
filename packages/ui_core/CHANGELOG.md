@@ -138,6 +138,10 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawLitEdge(inside: false)` drew its rim inside the outline on the web (CanvasKit and skwasm), over the part itself:
   the clip that keeps it outside came back without its hole. It is now one even-odd path, cut on every renderer. Every
   release since 2.0.0 had this fault.
+- On a touch screen in a web build, the browser's pointerleave after each lift reaches Flutter as a hover of kind
+  touch, and no exit ever follows it. A touched toast stack paused its time for good, a chart picked the point under a
+  lifted finger and kept it (`RawChart`, `RawPieChart`, `RawHeatmap`), a rating kept the touched preview, and a command
+  palette, a list of options and a menu moved their highlight to the touched row. A touch's hover moves none of them now.
 - `RawStatDetails.signedChange` (the change a `RawStat` shows with its sign) put the sign of a change worded in a
   right-to-left language at the left end, after its words. The sign now stands at the right, before the first word; a
   change in figures alone keeps its sign on the left.

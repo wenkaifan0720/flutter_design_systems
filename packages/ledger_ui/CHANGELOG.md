@@ -76,6 +76,8 @@
   where they don't all fit, never one over the next.
 - Counts on `LedgerTabs`, `LedgerChip`, `LedgerBadge`, `LedgerBell` and `LedgerSearchEntry` are written and read in
   the reader's digits (١٢ in Arabic).
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's marked row.
 - `LedgerRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
   numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
 - A `LedgerChip`, `LedgerPill`, `LedgerTag` or `LedgerMoreLink` label wider than its line ends in an ellipsis; it ran

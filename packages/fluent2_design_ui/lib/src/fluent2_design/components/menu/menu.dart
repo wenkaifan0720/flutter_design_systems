@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -637,7 +638,13 @@ class Fluent2MenuRowSurface extends StatelessWidget {
       ? row
       : MouseRegion(
           opaque: false,
-          onHover: (_) => lead.pointed(Focus.maybeOf(context)),
+          // Not a finger's hover: the web sends one as a finger lifts, and no
+          // exit follows it.
+          onHover: (e) {
+            if (e.kind != PointerDeviceKind.touch) {
+              lead.pointed(Focus.maybeOf(context));
+            }
+          },
           child: row,
         );
 

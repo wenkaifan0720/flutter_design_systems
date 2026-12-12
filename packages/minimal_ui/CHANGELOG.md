@@ -83,6 +83,8 @@
   digits (١٢ in Arabic).
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a rating's hover after a press.
 - `MinimalRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
   numbers meet, and draws each one whole.
 - The label in a `MinimalGauge` and a `MinimalDialPicker` keeps its own size however long it is: it wraps onto a second

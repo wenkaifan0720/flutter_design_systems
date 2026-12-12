@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -508,8 +509,11 @@ class _StudioMenuListState<T> extends State<StudioMenuList<T>> {
               children: [
                 for (final (i, item) in items.indexed)
                   MouseRegion(
+                    // Not a finger's hover: the web sends one as a finger lifts, and no
+                    // exit follows it.
                     onHover: item.enabled
-                        ? (_) {
+                        ? (event) {
+                            if (event.kind == PointerDeviceKind.touch) return;
                             if (!_nodes[i].hasPrimaryFocus) {
                               _nodes[i].requestFocus();
                             }

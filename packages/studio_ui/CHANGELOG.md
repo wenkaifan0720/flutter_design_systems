@@ -91,6 +91,9 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - A long series name takes a second line in every chart's key; it ran past the chart.
 - `StudioBadge` is read out with its count in the reader's digits (١٢ in Arabic).
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a select's option taking the keys, a suggestion
+  list's pointer mode.
 - `StudioRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
   numbers meet, and draws each one whole.
 - The label in a `StudioGauge` keeps its own size however long it is: it wraps onto a second line or ends in an

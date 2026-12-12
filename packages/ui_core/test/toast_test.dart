@@ -351,6 +351,23 @@ void main() {
     expect(find.text('hover'), findsNothing);
   });
 
+  testWidgets('a finger lifting off the stack on the web leaves its time '
+      'running', (tester) async {
+    await tester.pumpWidget(_app());
+    final handle = _toaster.show(const RawToast(message: 'touched'));
+    await tester.pumpAndSettle();
+    var closed = false;
+    unawaited(handle.closed.then((_) => closed = true));
+
+    final at = tester.getCenter(find.text('touched'));
+    await tester.tapAt(at);
+    await fingerLifts(tester, at);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(closed, isTrue);
+    expect(find.text('touched'), findsNothing);
+  });
+
   testWidgets('F6 jumps to the newest toast, focus pauses it, Escape '
       'dismisses it and focus goes back', (tester) async {
     final field = FocusNode(debugLabel: 'field');

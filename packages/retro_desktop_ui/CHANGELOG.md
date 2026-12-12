@@ -78,6 +78,8 @@
   key.
 - The names along a line, area or bar chart's foot keep a space between them, the last one included, and its scale
   has room for a value as long as "2 h 20 min".
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
 - `RetroDesktopRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
   two numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
 - The label in a `RetroDesktopGauge` and a `RetroDesktopDialPicker` keeps its own size however long it is: it wraps

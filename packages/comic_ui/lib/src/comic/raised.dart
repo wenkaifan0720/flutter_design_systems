@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart'
     show RenderMergeSemantics, SemanticsConfiguration, SemanticsNode;
 import 'package:flutter/services.dart';
@@ -1133,7 +1134,11 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
           for (var i = 0; i < widget.items.length; i++)
             MouseRegion(
               onEnter: (_) => _reach(i),
-              onHover: (_) => _reach(i),
+              // Not a finger's hover: the web sends one as a finger lifts, and no
+              // exit follows it.
+              onHover: (e) {
+                if (e.kind != PointerDeviceKind.touch) _reach(i);
+              },
               child: ComicPressable(
                 look: look,
                 focusNode: _nodes[i],

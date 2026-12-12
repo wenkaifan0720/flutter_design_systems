@@ -772,6 +772,9 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
           child: MouseRegion(
             onEnter: (_) => setState(() => _hovered = true),
             onHover: (event) {
+              // Not a finger's hover: the web sends one as a finger lifts, and no
+              // exit follows it.
+              if (event.kind == PointerDeviceKind.touch) return;
               if (!_held) pick(event.localPosition, PointerDeviceKind.mouse);
             },
             onExit: (_) {
