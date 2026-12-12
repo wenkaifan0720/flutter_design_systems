@@ -2,67 +2,172 @@ part of '../stint_gloss.dart';
 
 extension _TimeAndSettings on _WorkspaceState {
   Widget time() {
-    final week = c.week;
-    final days = List.generate(7, (i) => addDays(week, i));
-    final entries = c.entriesFor(week);
-    final range = w.weekRange(week);
-    final summary = GlossCard(
+    final view = c.timeView;
+    final tabs = GlossTabBar(
+      selectedIndex: view.index,
+      onTap: (i) => c.showTime(TimeView.values[i]),
+      tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+    );
+    return GlossScreen(
+      topBar: GlossTopBar(title: Text(w.time), actions: [command]),
+      // On a desk, Today's margins: the page starts on the strip title's
+      // line (the screen's own column began 28 px past it).
+      fullBleed: _desk,
+      body: _underStrip(
+        dataBody(
+          () => LayoutBuilder(
+            builder: (_, box) {
+              final wide = box.maxWidth >= 760;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: GlossSpacing.large,
+                children: [
+                  if (wide)
+                    Row(
+                      spacing: GlossSpacing.extraLarge,
+                      children: [
+                        Expanded(child: tabs),
+                        SizedBox(width: 280, child: _weekSwitcher()),
+                      ],
+                    )
+                  else ...[
+                    tabs,
+                    _weekSwitcher(),
+                  ],
+                  switch (view) {
+                    TimeView.timesheet => _timesheet(wide: wide),
+                    TimeView.report => _report(
+                      half: wide
+                          ? (box.maxWidth - GlossSpacing.large) / 2
+                          : null,
+                    ),
+                  },
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _weekSwitcher() {
+    final range = w.weekRange(c.week);
+    return Row(
+      spacing: GlossSpacing.small,
+      children: [
+        GlossIconButton(
+          tooltip: w.previousWeek,
+          icon: const Icon(LucideIcons.chevronLeftDir),
+          onPressed: () => c.shiftWeek(-1),
+        ),
+        Expanded(
+          child: Semantics(
+            label: range,
+            child: ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (ctx, box) {
+                  final style = theme.textTheme.label;
+                  final width = TextPainter.computeWidth(
+                    text: TextSpan(text: range, style: style),
+                    textDirection: Directionality.of(ctx),
+                    textScaler: MediaQuery.textScalerOf(ctx),
+                  );
+                  final compact = w.weekRange(c.week, compact: true);
+                  return Text(
+                    width <= box.maxWidth
+                        ? range
+                        : compact.replaceFirst(' – ', ' –\n'),
+                    style: style,
+                    textAlign: TextAlign.center,
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        GlossIconButton(
+          tooltip: w.nextWeek,
+          icon: const Icon(LucideIcons.chevronRightDir),
+          onPressed: () => c.shiftWeek(1),
+        ),
+      ],
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the page is [wide], else one
+  /// under the other.
+  Widget _sides(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: GlossSpacing.large,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: GlossSpacing.large,
+          children: [leading, trailing],
+        );
+
+  Widget _timesheet({required bool wide}) => _sides(
+    _weekReadout(),
+    _entryDays(wide: wide),
+    wide: wide,
+    flex: (2, 3),
+  );
+
+  /// The week's readout: its hours against their target, its chart, and the
+  /// jade key to log more.
+  Widget _weekReadout() {
+    final type = theme.textTheme;
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final gauge = GlossGauge(
+      value: hours,
+      max: full,
+      label: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 160 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: GlossSpacing.tight,
+      children: [
+        Text(w.weekTarget, style: type.label),
+        Text(w.duration(target), style: type.title),
+        Text(w.toTarget(total, target), style: type.secondary),
+      ],
+    );
+    return GlossCard(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: GlossSpacing.medium,
         children: [
-          Row(
-            spacing: 8,
-            children: [
-              GlossIconButton(
-                tooltip: w.previousWeek,
-                icon: const Icon(LucideIcons.chevronLeftDir),
-                onPressed: () => c.shiftWeek(-1),
-              ),
-              Expanded(
-                child: Semantics(
-                  label: range,
-                  child: ExcludeSemantics(
-                    child: LayoutBuilder(
-                      builder: (ctx, box) {
-                        final style = theme.textTheme.label;
-                        final width = TextPainter.computeWidth(
-                          text: TextSpan(text: range, style: style),
-                          textDirection: Directionality.of(ctx),
-                          textScaler: MediaQuery.textScalerOf(ctx),
-                        );
-                        final compact = w.weekRange(week, compact: true);
-                        return Text(
-                          width <= box.maxWidth
-                              ? range
-                              : compact.replaceFirst(' – ', ' –\n'),
-                          style: style,
-                          textAlign: TextAlign.center,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-              GlossIconButton(
-                tooltip: w.nextWeek,
-                icon: const Icon(LucideIcons.chevronRightDir),
-                onPressed: () => c.shiftWeek(1),
-              ),
-            ],
-          ),
-          const GlossEngravedLine(),
-          Text(w.weekTotal, style: theme.textTheme.label),
-          Text(
-            w.duration(c.totalMinutes(week)),
-            style: theme.textTheme.display.copyWith(
-              color: theme.colors.jadeText,
+          if (scale > 1.4) ...[
+            Center(child: gauge),
+            goal,
+          ] else
+            Row(
+              spacing: GlossSpacing.large,
+              children: [
+                gauge,
+                Expanded(child: goal),
+              ],
             ),
-          ),
-          // An empty week has nothing to chart: Gloss's axis would count
-          // 0 to 1 in tenths with no unit. The empty state says so instead.
-          if (entries.isNotEmpty) weekChart(week),
+          // An empty week has nothing to chart; the empty state beside it
+          // says so instead.
+          if (total > 0) weekChart(c.week),
           GlossButton.filled(
             icon: const Icon(LucideIcons.plus, size: 16),
             onPressed: addTime,
@@ -71,21 +176,43 @@ extension _TimeAndSettings on _WorkspaceState {
         ],
       ),
     );
-    final ledger = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final colors = theme.colors;
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) {
+      return GlossStateView(
+        state: GlossState.empty,
+        icon: const Icon(LucideIcons.clock),
+        title: Text(w.noEntries),
+      );
+    }
+    return GlossAccordion<DateTime>(
+      expanded: c.openDays(week, all: wide),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
       children: [
-        if (entries.isEmpty)
-          GlossStateView(
-            state: GlossState.empty,
-            title: Text(w.noEntries),
-            icon: const Icon(LucideIcons.clock),
-          ),
-        for (final day in days.reversed)
-          if (entries.any((e) => e.date == day))
-            GlossWell(
-              header: '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
-              dividerIndent: 0,
+        for (final day in c.daysWorked(week))
+          GlossDisclosure(
+            value: day,
+            title: Text.rich(
+              TextSpan(
+                text: w.dayHeading(day),
+                children: [
+                  TextSpan(
+                    text:
+                        '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final e in entries.where((e) => e.date == day))
                   GlossListTile(
@@ -97,33 +224,8 @@ extension _TimeAndSettings on _WorkspaceState {
                   ),
               ],
             ),
-      ],
-    );
-    return GlossScreen(
-      topBar: GlossTopBar(title: Text(w.time), actions: [command]),
-      // On a desk, Today's margins: the page starts on the strip title's
-      // line (the screen's own column began 28 px past it).
-      fullBleed: _desk,
-      body: _underStrip(
-        dataBody(
-          () => LayoutBuilder(
-            builder: (_, box) => box.maxWidth >= 760
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 24,
-                    children: [
-                      Expanded(flex: 2, child: summary),
-                      Expanded(flex: 3, child: ledger),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 18,
-                    children: [summary, ledger],
-                  ),
           ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -242,6 +344,23 @@ extension _TimeAndSettings on _WorkspaceState {
         ),
       ],
     );
+    final target = GlossWell(
+      header: w.weekTarget,
+      children: [
+        field(
+          GlossRulerPicker(
+            value: p.weekTarget / 60,
+            min: 5,
+            max: 60,
+            majorEvery: 5,
+            format: (hours, _) => w.duration((hours * 60).round()),
+            semanticLabel: w.weekTarget,
+            onChanged: (hours) =>
+                p.update(() => p.weekTarget = (hours * 60).round()),
+          ),
+        ),
+      ],
+    );
     final about = GlossWell(
       header: w.about,
       children: [
@@ -266,7 +385,7 @@ extension _TimeAndSettings on _WorkspaceState {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 18,
-                        children: [account, about],
+                        children: [account, target, about],
                       ),
                     ),
                     Expanded(flex: 3, child: prefs),
@@ -275,7 +394,7 @@ extension _TimeAndSettings on _WorkspaceState {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 18,
-                  children: [account, prefs, about],
+                  children: [account, prefs, target, about],
                 ),
         ),
       ),
@@ -312,26 +431,21 @@ class _EntrySheetState extends State<_EntrySheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          GlossDatePicker(
-            labelText: w.date,
-            value: d.date,
+          GlossDateTimePicker(
+            labelText: w.starts,
+            value: d.startsAt,
             firstDate: DateTime(2020),
             lastDate: DateTime(2040, 12, 31),
             currentDate: studyToday,
-            onChanged: (v) => d.update(() => d.date = calendarDay(v)),
+            errorText: errors['start'],
+            onChanged: d.setStart,
           ),
           GlossWell(
             dividerIndent: 0,
             children: [
               _ClockRow(
                 words: w,
-                label: w.start,
-                minute: d.start,
-                onChanged: (v) => d.update(() => d.start = v),
-              ),
-              _ClockRow(
-                words: w,
-                label: w.end,
+                label: w.ends,
                 minute: d.end,
                 onChanged: (v) => d.update(() => d.end = v),
               ),

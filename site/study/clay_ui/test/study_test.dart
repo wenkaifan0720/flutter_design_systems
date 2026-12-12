@@ -284,14 +284,12 @@ void main() {
       final repo = StintRepository();
       await launch(tester, const StintLaunch(place: Place.tasks), repo: repo);
       await press(tester, find.widgetWithText(ClayButton, 'Filters (1)'));
-      for (final choice in [
-        ('Status', 'Open'),
-        ('Project', 'Open studio'),
-        ('Assignee', 'Maya Reed'),
-        ('Sort by', 'Title'),
-      ]) {
+      for (final choice in [('Status', 'Open'), ('Sort by', 'Title')]) {
         await press(tester, selectField(choice.$1));
         await press(tester, find.text(choice.$2).hitTestable().last);
+      }
+      for (final choice in ['Open studio', 'Maya Reed']) {
+        await press(tester, find.text(choice).hitTestable().last);
       }
       await press(tester, find.widgetWithText(ClayButton, 'Apply'));
       final rows = find.byType(ClaySwipeRow);
@@ -307,8 +305,7 @@ void main() {
       for (final title in titles) {
         await press(tester, find.text(title));
       }
-      await press(tester, ball('Task actions · 2 selected'));
-      await press(tester, find.text('Delete').hitTestable().last);
+      await press(tester, find.bySemanticsLabel('Delete'));
       expect(repo.snapshot.tasks.length, 38);
       await press(tester, find.text('Undo').hitTestable().last);
       expect(repo.snapshot.tasks.length, 40);

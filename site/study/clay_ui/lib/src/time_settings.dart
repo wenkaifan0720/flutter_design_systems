@@ -2,73 +2,174 @@ part of '../stint_clay.dart';
 
 extension _TimeAndSettings on _WorkspaceState {
   Widget time() {
-    final week = c.week;
-    final days = List.generate(7, (i) => addDays(week, i));
-    final entries = c.entriesFor(week);
-    final range = w.weekRange(week);
-    final summary = ClayCard(
+    final view = c.timeView;
+    final tabs = ClayTabBar(
+      selectedIndex: view.index,
+      onTap: (i) => c.showTime(TimeView.values[i]),
+      tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+    );
+    return ClayScreen(
+      topBar: ClayTopBar(title: Text(w.time), actions: [command]),
+      fullBleed: _desk,
+      body: _underBar(
+        dataBody(
+          () => LayoutBuilder(
+            builder: (_, box) {
+              final wide = box.maxWidth >= 760;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: ClaySpacing.large,
+                children: [
+                  if (wide)
+                    Row(
+                      spacing: ClaySpacing.extraLarge,
+                      children: [
+                        Expanded(child: tabs),
+                        SizedBox(width: 280, child: _weekSwitcher()),
+                      ],
+                    )
+                  else ...[
+                    tabs,
+                    _weekSwitcher(),
+                  ],
+                  switch (view) {
+                    TimeView.timesheet => _timesheet(wide: wide),
+                    TimeView.report => _report(
+                      half: wide
+                          ? (box.maxWidth - ClaySpacing.large) / 2
+                          : null,
+                    ),
+                  },
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _weekSwitcher() {
+    final range = w.weekRange(c.week);
+    return Row(
+      spacing: ClaySpacing.small,
+      children: [
+        ClayIconButton(
+          tooltip: w.previousWeek,
+          icon: const Icon(LucideIcons.chevronLeftDir),
+          onPressed: () => c.shiftWeek(-1),
+        ),
+        Expanded(
+          child: Semantics(
+            label: range,
+            child: ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (ctx, box) {
+                  final style = theme.textTheme.label.copyWith(
+                    color: theme.colors.text,
+                  );
+                  final width = TextPainter.computeWidth(
+                    text: TextSpan(text: range, style: style),
+                    textDirection: Directionality.of(ctx),
+                    textScaler: MediaQuery.textScalerOf(ctx),
+                  );
+                  final compact = w.weekRange(c.week, compact: true);
+                  return Text(
+                    width <= box.maxWidth
+                        ? range
+                        : compact.replaceFirst(' – ', ' –\n'),
+                    style: style,
+                    textAlign: TextAlign.center,
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        ClayIconButton(
+          tooltip: w.nextWeek,
+          icon: const Icon(LucideIcons.chevronRightDir),
+          onPressed: () => c.shiftWeek(1),
+        ),
+      ],
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the page is [wide], else one
+  /// under the other.
+  Widget _sides(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: ClaySpacing.large,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: ClaySpacing.large,
+          children: [leading, trailing],
+        );
+
+  Widget _timesheet({required bool wide}) => _sides(
+    _weekReadout(),
+    _entryDays(wide: wide),
+    wide: wide,
+    flex: (2, 3),
+  );
+
+  /// The week's readout: its hours against their target, its chart, and the
+  /// filled key to log more.
+  Widget _weekReadout() {
+    final type = theme.textTheme, colors = theme.colors;
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final gauge = ClayGauge(
+      value: hours,
+      max: full,
+      label: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 160 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: ClaySpacing.tight,
+      children: [
+        Text(
+          w.weekTarget,
+          style: type.label.copyWith(color: colors.textSecondary),
+        ),
+        Text(w.duration(target), style: type.title),
+        Text(w.toTarget(total, target), style: type.secondary),
+      ],
+    );
+    return ClayCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ClaySpacing.medium,
         children: [
-          Row(
-            spacing: ClaySpacing.small,
-            children: [
-              ClayIconButton(
-                tooltip: w.previousWeek,
-                icon: const Icon(LucideIcons.chevronLeftDir),
-                onPressed: () => c.shiftWeek(-1),
-              ),
-              Expanded(
-                child: Semantics(
-                  label: range,
-                  child: ExcludeSemantics(
-                    child: LayoutBuilder(
-                      builder: (ctx, box) {
-                        final style = theme.textTheme.label.copyWith(
-                          color: theme.colors.text,
-                        );
-                        final width = TextPainter.computeWidth(
-                          text: TextSpan(text: range, style: style),
-                          textDirection: Directionality.of(ctx),
-                          textScaler: MediaQuery.textScalerOf(ctx),
-                        );
-                        final compact = w.weekRange(week, compact: true);
-                        return Text(
-                          width <= box.maxWidth
-                              ? range
-                              : compact.replaceFirst(' – ', ' –\n'),
-                          style: style,
-                          textAlign: TextAlign.center,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-              ClayIconButton(
-                tooltip: w.nextWeek,
-                icon: const Icon(LucideIcons.chevronRightDir),
-                onPressed: () => c.shiftWeek(1),
-              ),
-            ],
-          ),
-          const ClayGroove(),
-          Text(
-            w.weekTotal,
-            style: theme.textTheme.label.copyWith(
-              color: theme.colors.textSecondary,
+          if (scale > 1.4) ...[
+            Center(child: gauge),
+            goal,
+          ] else
+            Row(
+              spacing: ClaySpacing.large,
+              children: [
+                gauge,
+                Expanded(child: goal),
+              ],
             ),
-          ),
-          Text(
-            w.duration(c.totalMinutes(week)),
-            style: theme.textTheme.display.copyWith(
-              color: theme.colors.accentText,
-            ),
-          ),
           // An empty week has nothing to chart; the empty state beside it
           // says so instead.
-          if (entries.isNotEmpty) weekChart(week),
+          if (total > 0) weekChart(c.week),
           ClayButton.filled(
             icon: const Icon(LucideIcons.plus),
             onPressed: addTime,
@@ -77,22 +178,45 @@ extension _TimeAndSettings on _WorkspaceState {
         ],
       ),
     );
-    final ledger = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: ClaySpacing.large,
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final colors = theme.colors;
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) {
+      return ClayCard(
+        child: ClayStateView(
+          state: ClayState.empty,
+          icon: const Icon(LucideIcons.clock),
+          title: Text(w.noEntries),
+        ),
+      );
+    }
+    return ClayAccordion<DateTime>(
+      expanded: c.openDays(week, all: wide),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
       children: [
-        if (entries.isEmpty)
-          ClayCard(
-            child: ClayStateView(
-              state: ClayState.empty,
-              title: Text(w.noEntries),
-              icon: Icon(LucideIcons.clock),
+        for (final day in c.daysWorked(week))
+          ClayDisclosure(
+            value: day,
+            title: Text.rich(
+              TextSpan(
+                text: w.dayHeading(day),
+                children: [
+                  TextSpan(
+                    text:
+                        '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                    style: TextStyle(
+                      color: colors.textSecondary,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        for (final day in days.reversed)
-          if (entries.any((e) => e.date == day))
-            ClayGroup(
-              header: Text('${w.weekday(day)}${w.dot}${w.shortDate(day)}'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final e in entries.where((e) => e.date == day))
                   ClayListTile(
@@ -104,31 +228,8 @@ extension _TimeAndSettings on _WorkspaceState {
                   ),
               ],
             ),
-      ],
-    );
-    return ClayScreen(
-      topBar: ClayTopBar(title: Text(w.time), actions: [command]),
-      fullBleed: _desk,
-      body: _underBar(
-        dataBody(
-          () => LayoutBuilder(
-            builder: (_, box) => box.maxWidth >= 760
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: ClaySpacing.large,
-                    children: [
-                      Expanded(flex: 2, child: summary),
-                      Expanded(flex: 3, child: ledger),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: ClaySpacing.large,
-                    children: [summary, ledger],
-                  ),
           ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -283,6 +384,23 @@ extension _TimeAndSettings on _WorkspaceState {
         ),
       ],
     );
+    final target = ClayGroup(
+      header: Text(w.weekTarget),
+      children: [
+        field(
+          ClayRulerPicker(
+            value: p.weekTarget / 60,
+            min: 5,
+            max: 60,
+            majorEvery: 5,
+            format: (hours, _) => w.duration((hours * 60).round()),
+            semanticLabel: w.weekTarget,
+            onChanged: (hours) =>
+                p.update(() => p.weekTarget = (hours * 60).round()),
+          ),
+        ),
+      ],
+    );
     final about = ClayGroup(
       header: Text(w.about),
       children: [
@@ -307,7 +425,7 @@ extension _TimeAndSettings on _WorkspaceState {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: ClaySpacing.large,
-                        children: [account, about],
+                        children: [account, target, about],
                       ),
                     ),
                     Expanded(flex: 3, child: prefs),
@@ -316,7 +434,7 @@ extension _TimeAndSettings on _WorkspaceState {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: ClaySpacing.large,
-                  children: [account, prefs, about],
+                  children: [account, prefs, target, about],
                 ),
         ),
       ),
@@ -354,25 +472,20 @@ class _EntrySheetState extends State<_EntrySheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ClaySpacing.regular,
         children: [
-          ClayDatePicker(
-            labelText: w.date,
-            value: d.date,
+          ClayDateTimePicker(
+            labelText: w.starts,
+            value: d.startsAt,
             firstDate: DateTime(2020),
             lastDate: DateTime(2040, 12, 31),
             currentDate: studyToday,
-            onChanged: (v) => d.update(() => d.date = calendarDay(v)),
+            errorText: errors['start'],
+            onChanged: d.setStart,
           ),
           ClayGroup(
             children: [
               _ClockRow(
                 words: w,
-                label: w.start,
-                minute: d.start,
-                onChanged: (v) => d.update(() => d.start = v),
-              ),
-              _ClockRow(
-                words: w,
-                label: w.end,
+                label: w.ends,
                 minute: d.end,
                 onChanged: (v) => d.update(() => d.end = v),
               ),

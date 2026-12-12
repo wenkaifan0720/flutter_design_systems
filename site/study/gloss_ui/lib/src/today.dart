@@ -12,7 +12,17 @@ extension _Today on _WorkspaceState {
       MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
 
   Widget today() => GlossScreen(
-    topBar: GlossTopBar(title: Text(w.today), actions: [command]),
+    topBar: GlossTopBar(
+      title: Text(w.today),
+      actions: [
+        GlossIconButton(
+          tooltip: w.takeTour,
+          icon: const Icon(LucideIcons.circleQuestionMark),
+          onPressed: takeTour,
+        ),
+        KeyedSubtree(key: commandSpot, child: command),
+      ],
+    ),
     fullBleed: _desk,
     body: _underStrip(
       dataBody(
@@ -174,8 +184,8 @@ extension _Today on _WorkspaceState {
               spacing: GlossSpacing.large,
               children: items,
             );
-            final timer = _timerCard();
-            final week = _weekCard();
+            final timer = KeyedSubtree(key: timerSpot, child: _timerCard());
+            final week = KeyedSubtree(key: weekSpot, child: _weekCard());
             return sections([
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +224,7 @@ extension _Today on _WorkspaceState {
               ] else ...[
                 timer,
                 week,
-                FocusTraversalGroup(child: plan),
+                FocusTraversalGroup(key: planSpot, child: plan),
                 blocks,
                 people,
                 feed,
@@ -314,7 +324,7 @@ extension _Today on _WorkspaceState {
           GlossSectionHeader(child: Text(second.header!)),
         ),
         row(
-          FocusTraversalGroup(child: floor(first)),
+          FocusTraversalGroup(key: planSpot, child: floor(first)),
           floor(second),
           level: together,
         ),

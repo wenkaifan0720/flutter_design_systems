@@ -12,7 +12,17 @@ extension _Today on _WorkspaceState {
       MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
 
   Widget today() => ClayScreen(
-    topBar: ClayTopBar(title: Text(w.today), actions: [command]),
+    topBar: ClayTopBar(
+      title: Text(w.today),
+      actions: [
+        ClayIconButton(
+          tooltip: w.takeTour,
+          icon: const Icon(LucideIcons.circleQuestionMark),
+          onPressed: takeTour,
+        ),
+        KeyedSubtree(key: commandSpot, child: command),
+      ],
+    ),
     fullBleed: _desk,
     body: _underBar(
       dataBody(
@@ -144,8 +154,8 @@ extension _Today on _WorkspaceState {
               spacing: ClaySpacing.large,
               children: items,
             );
-            final timer = _timerCard();
-            final week = _weekCard();
+            final timer = KeyedSubtree(key: timerSpot, child: _timerCard());
+            final week = KeyedSubtree(key: weekSpot, child: _weekCard());
             return sections([
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +199,7 @@ extension _Today on _WorkspaceState {
               ] else ...[
                 timer,
                 week,
-                FocusTraversalGroup(child: plan),
+                FocusTraversalGroup(key: planSpot, child: plan),
                 blocks,
                 people,
                 feed,
@@ -256,7 +266,7 @@ extension _Today on _WorkspaceState {
           ClaySectionHeader(Text(second.header)),
         ),
         row(
-          FocusTraversalGroup(child: first.slab(context)),
+          FocusTraversalGroup(key: planSpot, child: first.slab(context)),
           second.slab(context),
           level: together,
         ),

@@ -127,39 +127,23 @@ extension _Tasks on _WorkspaceState {
                 selected: true,
                 onSelected: (_) => c.filter((f) => f.status = TaskStatus.all),
               ),
-            if (f.project.isNotEmpty)
+            for (final id in f.projects)
               ClayChip(
-                label: Text(c.projectName(f.project)),
+                label: Text(c.projectName(id)),
                 selected: true,
-                onSelected: (_) => c.filter((f) => f.project = ''),
+                onSelected: (_) =>
+                    c.filter((f) => f.projects = f.projects.difference({id})),
               ),
-            if (f.assignee.isNotEmpty)
+            for (final id in f.assignees)
               ClayChip(
-                label: Text(c.personName(f.assignee)),
+                label: Text(c.personName(id)),
                 selected: true,
-                onSelected: (_) => c.filter((f) => f.assignee = ''),
+                onSelected: (_) =>
+                    c.filter((f) => f.assignees = f.assignees.difference({id})),
               ),
           ],
         ),
-      if (c.selecting)
-        RawChipGroup(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ClayTag(
-              Text(w.selected(c.selected.length)),
-              tone: ClayTagTone.accent,
-            ),
-            ClayIconButton(
-              tooltip: w.selectAll,
-              icon: const Icon(LucideIcons.listChecks),
-              onPressed: c.selectResults,
-            ),
-            if (c.selected.isNotEmpty)
-              actions(c.selected, w.selected(c.selected.length)),
-          ],
-        ),
+      if (c.selecting) _selectionBar(),
     ];
     final empty = ClayCard(
       child: ClayStateView(
@@ -251,6 +235,52 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
+  /// How many rows are picked, over the commands on them, which are off while
+  /// none is.
+  Widget _selectionBar() {
+    final items = _items(c.selected);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: ClaySpacing.small,
+      children: [
+        Wrap(
+          spacing: ClaySpacing.small,
+          runSpacing: ClaySpacing.small,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: ClayTag(
+                Text(w.selected(c.selected.length)),
+                tone: ClayTagTone.accent,
+              ),
+            ),
+            ClayIconButton(
+              tooltip: w.selectAll,
+              icon: const Icon(LucideIcons.listChecks),
+              onPressed: c.selectResults,
+            ),
+          ],
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ClayButtonGroup(
+            semanticLabel: w.actions,
+            iconsOnly: true,
+            items: [
+              for (final item in items)
+                ClayButtonGroupItem(
+                  icon: item.icon,
+                  label: item.label,
+                  onPressed: c.selected.isEmpty ? null : item.onPressed,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _taskRow(Task t) {
     final ids = {t.id};
     final selected = c.selecting
@@ -312,31 +342,35 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
+  List<ClayMenuItem> _items(Set<String> ids) {
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+    return [
+      ClayMenuItem(
+        label: Text(done ? w.reopen : w.complete),
+        icon: Icon(done ? LucideIcons.rotateCcw : LucideIcons.check),
+        onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
+      ),
+      ClayMenuItem(
+        label: Text(w.move),
+        icon: Icon(LucideIcons.folderInput),
+        onPressed: () => move(ids),
+      ),
+      ClayMenuItem(
+        label: Text(w.delete),
+        icon: Icon(LucideIcons.trash2),
+        isDestructiveAction: true,
+        onPressed: () => remove(ids),
+      ),
+    ];
+  }
+
   Widget actions(Set<String> ids, String label) {
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
     return ClayMenu(
       alignEnd: true,
       semanticLabel: w.actions,
-      items: [
-        ClayMenuItem(
-          label: Text(done ? w.reopen : w.complete),
-          icon: Icon(done ? LucideIcons.rotateCcw : LucideIcons.check),
-          onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
-        ),
-        ClayMenuItem(
-          label: Text(w.move),
-          icon: Icon(LucideIcons.folderInput),
-          onPressed: () => move(ids),
-        ),
-        ClayMenuItem(
-          label: Text(w.delete),
-          icon: Icon(LucideIcons.trash2),
-          isDestructiveAction: true,
-          onPressed: () => remove(ids),
-        ),
-      ],
+      items: _items(ids),
       builder: (_, toggle, _) => ClayIconButton.plain(
         tooltip: '${w.actions}${w.dot}$label',
         icon: const Icon(LucideIcons.ellipsis),
@@ -387,7 +421,7 @@ extension _Tasks on _WorkspaceState {
   Future<void> filterSheet() async {
     final f = c.filters;
     var status = f.status, sort = f.sort;
-    var project = f.project, assignee = f.assignee;
+    var chosen = f.projects, people = f.assignees;
     await _raise<void>(
       context: context,
       cancel: w.cancel,
@@ -403,11 +437,11 @@ extension _Tasks on _WorkspaceState {
                 final paired =
                     MediaQuery.sizeOf(ctx).width >= 600 &&
                     box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
-                const gap = ClaySpacing.regular;
+                const gap = ClaySpacing.large;
                 final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
                 return Wrap(
                   spacing: gap,
-                  runSpacing: gap,
+                  runSpacing: ClaySpacing.regular,
                   children: [
                     SizedBox(
                       width: width,
@@ -427,38 +461,6 @@ extension _Tasks on _WorkspaceState {
                     SizedBox(
                       width: width,
                       child: ClaySelect(
-                        labelText: w.project,
-                        value: project,
-                        items: [
-                          ClaySelectItem(value: '', label: Text(w.all)),
-                          for (final p in projects)
-                            ClaySelectItem(
-                              value: p.id,
-                              label: Text(w.text(p.name)),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => project = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ClaySelect(
-                        labelText: w.assignee,
-                        value: assignee,
-                        items: [
-                          ClaySelectItem(value: '', label: Text(w.all)),
-                          for (final p in team)
-                            ClaySelectItem(
-                              value: p.id,
-                              label: Text(w.text(p.name)),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => assignee = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ClaySelect(
                         labelText: w.sort,
                         value: sort,
                         items: [
@@ -469,6 +471,26 @@ extension _Tasks on _WorkspaceState {
                             ),
                         ],
                         onChanged: (v) => change(() => sort = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: ClayCheckboxGroup<String>(
+                        labelText: w.project,
+                        options: [for (final p in projects) p.id],
+                        labelOf: c.projectName,
+                        value: chosen,
+                        onChanged: (v) => change(() => chosen = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: ClayCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: people,
+                        onChanged: (v) => change(() => people = v),
                       ),
                     ),
                   ],
@@ -485,8 +507,8 @@ extension _Tasks on _WorkspaceState {
                     c.filter((f) {
                       f.status = status;
                       f.sort = sort;
-                      f.project = project;
-                      f.assignee = assignee;
+                      f.projects = chosen;
+                      f.assignees = people;
                     });
                     Navigator.pop(ctx);
                   },
@@ -618,14 +640,14 @@ Future<T?> _raise<T>({
     return showClayBottomSheet<T>(
       context: context,
       title: title,
-      builder: builder,
+      builder: (ctx) => SingleChildScrollView(child: builder(ctx)),
     );
   }
   return showClayDialog<T>(
     context: context,
     builder: (ctx) => ClayDialog(
       title: Text(title),
-      content: builder(ctx),
+      content: SingleChildScrollView(child: builder(ctx)),
       actions: [
         ClayDialogAction(
           label: Text(cancel),

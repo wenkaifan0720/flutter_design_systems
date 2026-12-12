@@ -12,7 +12,13 @@ extension _Today on _WorkspaceState {
       MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
 
   Widget today() => KeycapScreen(
-    topBar: KeycapAppBar(title: Text(w.today), actions: [command]),
+    topBar: KeycapAppBar(
+      title: Text(w.today),
+      actions: [
+        glyphKey(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
+        KeyedSubtree(key: commandSpot, child: command),
+      ],
+    ),
     maxWidth: _measure,
     body: dataBody(
       () => LayoutBuilder(
@@ -146,8 +152,8 @@ extension _Today on _WorkspaceState {
             spacing: KeycapSpacing.large,
             children: items,
           );
-          final timer = _timerCard();
-          final week = _weekCard();
+          final timer = KeyedSubtree(key: timerSpot, child: _timerCard());
+          final week = KeyedSubtree(key: weekSpot, child: _weekCard());
           return sections([
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +191,7 @@ extension _Today on _WorkspaceState {
             ] else ...[
               timer,
               week,
-              FocusTraversalGroup(child: plan),
+              FocusTraversalGroup(key: planSpot, child: plan),
               blocks,
               people,
               feed,
@@ -222,7 +228,7 @@ extension _Today on _WorkspaceState {
           KeycapSectionHeader(Text(second.header)),
         ),
         row(
-          FocusTraversalGroup(child: first.well()),
+          FocusTraversalGroup(key: planSpot, child: first.well()),
           second.well(),
           level: together,
         ),

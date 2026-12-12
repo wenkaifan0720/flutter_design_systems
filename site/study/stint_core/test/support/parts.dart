@@ -81,7 +81,8 @@ void checkParts({
   ]) => find.semantics.byPredicate((node) {
     if (node.isMergedIntoParent) return false;
     final data = node.getSemanticsData();
-    final said = data.label.trim();
+    // An icon key may be named by its tooltip alone, as Material's is.
+    final said = (data.label.isEmpty ? data.tooltip : data.label).trim();
     return data.hasAction(action) &&
         (label is String ? said == label : said.contains(label));
   }, describeMatch: (_) => 'control "$label"');
@@ -294,6 +295,19 @@ void checkParts({
     expect(words(tester), contains('On the map now.'));
     await tap(tester, starting(w.details));
     expect(words(tester), contains(w.save));
+  });
+
+  testWidgets('the field for a comment is as wide as a line of it', (
+    tester,
+  ) async {
+    for (final width in [390.0, 820.0, 1440.0]) {
+      await open(tester, 'page=comments', width: width);
+      expect(
+        tester.getSize(find.byType(EditableText).last).width,
+        greaterThan(220),
+        reason: '$width',
+      );
+    }
   });
 
   testWidgets('a task with no comments says so', (tester) async {

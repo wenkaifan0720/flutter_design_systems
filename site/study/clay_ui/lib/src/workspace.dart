@@ -17,6 +17,12 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -88,8 +94,13 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette() {
-    if (!c.signedIn || deciding) return;
+    if (!c.signedIn || deciding || c.tourStep != null) return;
     showClayCommandPalette(
       context,
       hintText: w.findCommand,
@@ -104,6 +115,11 @@ class _WorkspaceState extends State<_Workspace> {
           label: w.addEntry,
           icon: Icon(LucideIcons.plus),
           onPressed: addTime,
+        ),
+        ClayCommand(
+          label: w.takeTour,
+          icon: Icon(LucideIcons.circleQuestionMark),
+          onPressed: takeTour,
         ),
         if (c.draft != null)
           ClayCommand(
@@ -180,76 +196,94 @@ class _WorkspaceState extends State<_Workspace> {
       }
       final width = MediaQuery.sizeOf(ctx).width;
       final desk = width >= ClayMetrics.sidebarBreakpoint;
-      return ClayScaffold(
-        destinations: [
-          for (final p in Place.values)
-            ClayDestination(
-              icon: Icon(_places[p.index]),
-              label: Text(w.place(p)),
+      return ClayTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            ClayTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              body: w.tour[i].$2,
             ),
         ],
-        selectedIndex: c.place.index,
-        onDestinationSelected: (i) => go(Place.values[i]),
-        showNavigation: c.draft == null,
-        brand: _StintMark(withName: desk),
-        // Clay's one action is the coral ball at the dock's end (on a desk,
-        // the coral key under the mark): a new time entry, from any place.
-        action: desk
-            ? LayoutBuilder(
-                builder: (ctx, box) {
-                  // The key's words keep to one line: where the plus and
-                  // the words together outgrow the side bar (German), the
-                  // words stand alone.
-                  final theme = ClayTheme.of(ctx);
-                  final room =
-                      box.maxWidth -
-                      theme.density
-                          .padding(
-                            const EdgeInsets.symmetric(
-                              horizontal: ClaySpacing.large,
-                            ),
-                          )
-                          .horizontal;
-                  final words = textWidth(
-                    ctx,
-                    w.addEntry,
-                    theme.textTheme.label.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontVariations: clayWeight(FontWeight.w600),
-                    ),
-                  );
-                  return ClayButton.filled(
-                    icon: words + 20 + ClaySpacing.small <= room
-                        ? const Icon(LucideIcons.plus)
-                        : null,
-                    onPressed: addTime,
-                    child: Text(w.addEntry),
-                  );
-                },
-              )
-            : ClayIconButton.filled(
-                tooltip: w.addEntry,
-                icon: const Icon(LucideIcons.plus),
-                onPressed: addTime,
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: ClayScaffold(
+          destinations: [
+            for (final p in Place.values)
+              ClayDestination(
+                icon: Icon(_places[p.index]),
+                label: Text(w.place(p)),
               ),
-        sideFooter: ClayGroup(
-          children: [
-            ClayListTile(
-              leading: ClayAvatar(name: c.personName('maya'), size: 36),
-              title: Text(c.personName('maya')),
-              subtitle: Text(w.teamName),
-              showChevron: false,
-              semanticLabel: '${w.account}, ${c.personName('maya')}',
-              onTap: () => go(Place.settings),
-            ),
           ],
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
+          showNavigation: c.draft == null,
+          brand: _StintMark(withName: desk),
+          // Clay's one action is the coral ball at the dock's end (on a desk,
+          // the coral key under the mark): a new time entry, from any place.
+          action: desk
+              ? LayoutBuilder(
+                  builder: (ctx, box) {
+                    // The key's words keep to one line: where the plus and
+                    // the words together outgrow the side bar (German), the
+                    // words stand alone.
+                    final theme = ClayTheme.of(ctx);
+                    final room =
+                        box.maxWidth -
+                        theme.density
+                            .padding(
+                              const EdgeInsets.symmetric(
+                                horizontal: ClaySpacing.large,
+                              ),
+                            )
+                            .horizontal;
+                    final words = textWidth(
+                      ctx,
+                      w.addEntry,
+                      theme.textTheme.label.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontVariations: clayWeight(FontWeight.w600),
+                      ),
+                    );
+                    return ClayButton.filled(
+                      icon: words + 20 + ClaySpacing.small <= room
+                          ? const Icon(LucideIcons.plus)
+                          : null,
+                      onPressed: addTime,
+                      child: Text(w.addEntry),
+                    );
+                  },
+                )
+              : ClayIconButton.filled(
+                  tooltip: w.addEntry,
+                  icon: const Icon(LucideIcons.plus),
+                  onPressed: addTime,
+                ),
+          sideFooter: ClayGroup(
+            children: [
+              ClayListTile(
+                leading: ClayAvatar(name: c.personName('maya'), size: 36),
+                title: Text(c.personName('maya')),
+                subtitle: Text(w.teamName),
+                showChevron: false,
+                semanticLabel: '${w.account}, ${c.personName('maya')}',
+                onTap: () => go(Place.settings),
+              ),
+            ],
+          ),
+          body: switch (c.place) {
+            Place.today => today(),
+            Place.tasks => tasks(),
+            Place.time => time(),
+            Place.settings => settings(),
+          },
         ),
-        body: switch (c.place) {
-          Place.today => today(),
-          Place.tasks => tasks(),
-          Place.time => time(),
-          Place.settings => settings(),
-        },
       );
     },
   );

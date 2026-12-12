@@ -17,6 +17,12 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -84,8 +90,13 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette() {
-    if (!c.signedIn || deciding) return;
+    if (!c.signedIn || deciding || c.tourStep != null) return;
     showGlossCommandPalette(
       context,
       hintText: w.findCommand,
@@ -100,6 +111,11 @@ class _WorkspaceState extends State<_Workspace> {
           label: Text(w.addEntry),
           icon: Icon(LucideIcons.plus),
           onPressed: addTime,
+        ),
+        GlossCommand(
+          label: Text(w.takeTour),
+          icon: Icon(LucideIcons.circleQuestionMark),
+          onPressed: takeTour,
         ),
         if (c.draft != null)
           GlossCommand(
@@ -164,205 +180,222 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final width = MediaQuery.sizeOf(ctx).width;
-      return RawAdaptiveShell(
-        mode: width < GlossMetrics.railBreakpoint
-            ? RawNavigationMode.bar
-            : width < GlossMetrics.sidebarBreakpoint
-            ? RawNavigationMode.rail
-            : RawNavigationMode.sidebar,
-        showNavigation: c.draft == null,
-        destinations: [
-          for (final p in Place.values)
-            RawNavigationDestination(
-              label: w.place(p),
-              icon: Icon(_places[p.index]),
+      return GlossTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            GlossTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              body: w.tour[i].$2,
             ),
         ],
-        selectedIndex: c.place.index,
-        onDestinationSelected: (i) => go(Place.values[i]),
-        destinationBuilder: (context, item, details) {
-          final side = details.mode == RawNavigationMode.sidebar;
-          final rail = details.mode == RawNavigationMode.rail;
-          final states = details.states;
-          final selected = states.contains(WidgetState.selected);
-          final colors = theme.colors;
-          final ink = selected
-              ? side && colors.brightness == Brightness.dark
-                    ? colors.text
-                    : colors.jadeText
-              : colors.textSecondary;
-          final glyph = IconTheme(
-            data: IconThemeData(size: 20, color: ink),
-            child: item.icon,
-          );
-          // Words on the bar's chrome are letterpressed, as the package's
-          // own bottom bar presses its labels.
-          final label = Text(
-            item.label,
-            style: glossLetterpress(
-              (side ? theme.textTheme.label : theme.textTheme.caption).copyWith(
-                color: ink,
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: RawAdaptiveShell(
+          mode: width < GlossMetrics.railBreakpoint
+              ? RawNavigationMode.bar
+              : width < GlossMetrics.sidebarBreakpoint
+              ? RawNavigationMode.rail
+              : RawNavigationMode.sidebar,
+          showNavigation: c.draft == null,
+          destinations: [
+            for (final p in Place.values)
+              RawNavigationDestination(
+                label: w.place(p),
+                icon: Icon(_places[p.index]),
               ),
-              colors,
-            ),
-            textAlign: side ? TextAlign.start : TextAlign.center,
-          );
-          // As the package's sidebar does: the current place is the panel's
-          // floor lit, a jade gel level with it, and a row under the pointer
-          // takes the pale glaze; neither is a plate set on the panel.
-          final face = !side
-              ? GlossSurfaceDecoration.well(colors, radius: 14)
-              : selected
-              ? glossLitFloor(colors, radius: 12)
-              : glossRowGlaze(colors, highlight: 1, radius: 12);
-          final clear = colors.page.withValues(alpha: 0);
-          final active =
-              selected ||
-              states.contains(WidgetState.pressed) ||
-              states.contains(WidgetState.hovered);
-          final surface =
-              (active
-                      ? face
-                      : GlossSurfaceDecoration(
-                          top: clear,
-                          middle: clear,
-                          bottom: clear,
-                          foreground: ink,
-                          radius: 14,
-                        ))
-                  .copyWith(
-                    focus: glossFocusOf(
-                      colors,
-                      focused: states.contains(WidgetState.focused),
-                    ),
-                  );
-          final tile = Padding(
-            padding: const EdgeInsets.all(3),
-            child: GlossSurface(
-              decoration: surface,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: side ? 12 : 1,
-                  vertical: side ? 10 : 6,
-                ),
-                child: side
-                    ? Row(
-                        spacing: 12,
-                        children: [
-                          glyph,
-                          Expanded(child: label),
-                        ],
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 2,
-                        children: [glyph, if (!rail) label],
+          ],
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
+          destinationBuilder: (context, item, details) {
+            final side = details.mode == RawNavigationMode.sidebar;
+            final rail = details.mode == RawNavigationMode.rail;
+            final states = details.states;
+            final selected = states.contains(WidgetState.selected);
+            final colors = theme.colors;
+            final ink = selected
+                ? side && colors.brightness == Brightness.dark
+                      ? colors.text
+                      : colors.jadeText
+                : colors.textSecondary;
+            final glyph = IconTheme(
+              data: IconThemeData(size: 20, color: ink),
+              child: item.icon,
+            );
+            // Words on the bar's chrome are letterpressed, as the package's
+            // own bottom bar presses its labels.
+            final label = Text(
+              item.label,
+              style: glossLetterpress(
+                (side ? theme.textTheme.label : theme.textTheme.caption)
+                    .copyWith(color: ink),
+                colors,
+              ),
+              textAlign: side ? TextAlign.start : TextAlign.center,
+            );
+            // As the package's sidebar does: the current place is the panel's
+            // floor lit, a jade gel level with it, and a row under the pointer
+            // takes the pale glaze; neither is a plate set on the panel.
+            final face = !side
+                ? GlossSurfaceDecoration.well(colors, radius: 14)
+                : selected
+                ? glossLitFloor(colors, radius: 12)
+                : glossRowGlaze(colors, highlight: 1, radius: 12);
+            final clear = colors.page.withValues(alpha: 0);
+            final active =
+                selected ||
+                states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.hovered);
+            final surface =
+                (active
+                        ? face
+                        : GlossSurfaceDecoration(
+                            top: clear,
+                            middle: clear,
+                            bottom: clear,
+                            foreground: ink,
+                            radius: 14,
+                          ))
+                    .copyWith(
+                      focus: glossFocusOf(
+                        colors,
+                        focused: states.contains(WidgetState.focused),
                       ),
-              ),
-            ),
-          );
-          return rail ? GlossTooltip(message: item.label, child: tile) : tile;
-        },
-        navigationBuilder: (context, nav) {
-          if (nav.mode == RawNavigationMode.bar) {
-            final style = theme.textTheme.caption;
-            // Each place's slot is its label plus breathing room. When every
-            // slot fits a quarter of the bar the four sit in equal quarters;
-            // only a label too long for one (200% text) widens its own.
-            final slots = [
-              for (final p in Place.values)
-                (TextPainter.computeWidth(
-                          text: TextSpan(text: w.place(p), style: style),
-                          textDirection: Directionality.of(context),
-                          textScaler: MediaQuery.textScalerOf(context),
-                        ) +
-                        18)
-                    .ceil(),
-            ];
-            final quarter = (MediaQuery.sizeOf(context).width - 8) / 4;
-            final even = slots.every((slot) => slot <= quarter);
-            return GlossBar(
-              edge: AxisDirection.up,
-              child: SafeArea(
-                top: false,
+                    );
+            final tile = Padding(
+              padding: const EdgeInsets.all(3),
+              child: GlossSurface(
+                decoration: surface,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: side ? 12 : 1,
+                    vertical: side ? 10 : 6,
                   ),
-                  child: Row(
-                    children: [
-                      for (final p in Place.values)
-                        Expanded(
-                          flex: even ? 1 : slots[p.index],
-                          child: nav.destinations[p.index],
+                  child: side
+                      ? Row(
+                          spacing: 12,
+                          children: [
+                            glyph,
+                            Expanded(child: label),
+                          ],
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 2,
+                          children: [glyph, if (!rail) label],
                         ),
-                    ],
+                ),
+              ),
+            );
+            return rail ? GlossTooltip(message: item.label, child: tile) : tile;
+          },
+          navigationBuilder: (context, nav) {
+            if (nav.mode == RawNavigationMode.bar) {
+              final style = theme.textTheme.caption;
+              // Each place's slot is its label plus breathing room. When every
+              // slot fits a quarter of the bar the four sit in equal quarters;
+              // only a label too long for one (200% text) widens its own.
+              final slots = [
+                for (final p in Place.values)
+                  (TextPainter.computeWidth(
+                            text: TextSpan(text: w.place(p), style: style),
+                            textDirection: Directionality.of(context),
+                            textScaler: MediaQuery.textScalerOf(context),
+                          ) +
+                          18)
+                      .ceil(),
+              ];
+              final quarter = (MediaQuery.sizeOf(context).width - 8) / 4;
+              final even = slots.every((slot) => slot <= quarter);
+              return GlossBar(
+                edge: AxisDirection.up,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
+                    ),
+                    child: Row(
+                      children: [
+                        for (final p in Place.values)
+                          Expanded(
+                            flex: even ? 1 : slots[p.index],
+                            child: nav.destinations[p.index],
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+            final side = nav.mode == RawNavigationMode.sidebar;
+            return SizedBox(
+              width: side ? 240 : 68,
+              child: GlossBar(
+                // GlossBar reads a side edge in reading order and mirrors it
+                // itself: right is the rail's trailing edge, against the page,
+                // in Arabic too.
+                edge: AxisDirection.right,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          height: GlossTopBar.height,
+                          // The sidebar's wordmark starts on the places' icon
+                          // line, 3 px around each plate and 12 px inside it;
+                          // the rail's mark sits on its centre line.
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: side ? 15 : 8,
+                              end: 8,
+                            ),
+                            child: Align(
+                              alignment: side
+                                  ? AlignmentDirectional.centerStart
+                                  : Alignment.center,
+                              child: side
+                                  ? Text(
+                                      'Stint',
+                                      style: glossLetterpress(
+                                        theme.textTheme.title,
+                                        theme.colors,
+                                      ),
+                                    )
+                                  : Icon(
+                                      LucideIcons.timer,
+                                      color: theme.colors.jadeText,
+                                    ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: GlossSpacing.tight),
+                        ...nav.destinations,
+                      ],
+                    ),
                   ),
                 ),
               ),
             );
-          }
-          final side = nav.mode == RawNavigationMode.sidebar;
-          return SizedBox(
-            width: side ? 240 : 68,
-            child: GlossBar(
-              // GlossBar reads a side edge in reading order and mirrors it
-              // itself: right is the rail's trailing edge, against the page,
-              // in Arabic too.
-              edge: AxisDirection.right,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        height: GlossTopBar.height,
-                        // The sidebar's wordmark starts on the places' icon
-                        // line, 3 px around each plate and 12 px inside it;
-                        // the rail's mark sits on its centre line.
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: side ? 15 : 8,
-                            end: 8,
-                          ),
-                          child: Align(
-                            alignment: side
-                                ? AlignmentDirectional.centerStart
-                                : Alignment.center,
-                            child: side
-                                ? Text(
-                                    'Stint',
-                                    style: glossLetterpress(
-                                      theme.textTheme.title,
-                                      theme.colors,
-                                    ),
-                                  )
-                                : Icon(
-                                    LucideIcons.timer,
-                                    color: theme.colors.jadeText,
-                                  ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: GlossSpacing.tight),
-                      ...nav.destinations,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-        body: Semantics(
-          container: true,
-          child: switch (c.place) {
-            Place.today => today(),
-            Place.tasks => tasks(),
-            Place.time => time(),
-            Place.settings => settings(),
           },
+          body: Semantics(
+            container: true,
+            child: switch (c.place) {
+              Place.today => today(),
+              Place.tasks => tasks(),
+              Place.time => time(),
+              Place.settings => settings(),
+            },
+          ),
         ),
       );
     },
