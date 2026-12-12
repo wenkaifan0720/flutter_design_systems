@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawChart,
+        RawChartBounds,
         RawChartInteraction,
         RawChartPoint,
         RawChartSeries,
@@ -677,7 +678,15 @@ class ExpressiveChart extends StatelessWidget {
       : points.isEmpty;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => RawChartBounds(
+      // The plot's height at this width, which gives way in a shorter box.
+      plotHeight: box.hasBoundedWidth ? box.maxWidth / aspectRatio : 0,
+      child: _build(context),
+    ),
+  );
+
+  Widget _build(BuildContext context) {
     if (loading) return _buildLoading(context);
     if (_empty) return _buildEmpty(context);
     // A sparkline (no labels) is decoration and has no table.
@@ -881,19 +890,22 @@ class ExpressiveChart extends StatelessWidget {
                 ),
                 child: Center(
                   child: ExcludeSemantics(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (picked != null) ...<Widget>[
-                          Text(share(picked), maxLines: 1, style: middle),
-                          Text(picked.label, maxLines: 1, style: under),
-                        ] else ...<Widget>[
-                          if (centerValue case final value?)
-                            Text(value, maxLines: 1, style: middle),
-                          if (centerLabel case final words?)
-                            Text(words, maxLines: 1, style: under),
+                    child: _InHole(
+                      radius: pie.holeRadius,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (picked != null) ...<Widget>[
+                            Text(share(picked), maxLines: 1, style: middle),
+                            Text(picked.label, maxLines: 1, style: under),
+                          ] else ...<Widget>[
+                            if (centerValue case final value?)
+                              Text(value, maxLines: 1, style: middle),
+                            if (centerLabel case final words?)
+                              Text(words, maxLines: 1, style: under),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -1078,7 +1090,7 @@ class ExpressiveChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: ExpressiveSpacing.s8,
           children: <Widget>[
-            plot(pick),
+            Flexible(child: plot(pick)),
             ExcludeSemantics(
               child: _FootNames(
                 names: <String>[for (final p in points) p.label],
@@ -1378,7 +1390,7 @@ class ExpressiveChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: ExpressiveSpacing.s8,
         children: <Widget>[
-          plot,
+          Flexible(child: plot),
           ExcludeSemantics(
             child: Wrap(
               spacing: ExpressiveSpacing.s16,
@@ -1571,7 +1583,7 @@ class _WithTableState extends State<_WithTable> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        chart,
+        Flexible(child: chart),
         if (widget.toggle || _open) ...<Widget>[
           const SizedBox(height: ExpressiveSpacing.s8),
           ExpressiveDisclosure(
@@ -1629,6 +1641,31 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
 
 const double _ringBand = 0.26;
 const double _ringGrow = ExpressiveSpacing.s6;
+
+/// The words in a ring's hole: drawn smaller, whole, where the text size or
+/// a small chart would carry them onto the ring.
+class _InHole extends StatelessWidget {
+  const _InHole({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The square inside the hole.
+    final side = radius * math.sqrt2;
+    return SizedBox.square(
+      dimension: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: side * 1.5),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
 
 /// A donut's ring as ui_core lays it out: one round-capped arc per part,
 /// 4dp apart, from 12 o'clock the way the reader reads; the picked part's

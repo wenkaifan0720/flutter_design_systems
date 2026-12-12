@@ -71,6 +71,9 @@
 - The names under an area, bar or line chart thin out evenly where they don't all fit, the highlighted one always
   kept, and a paired chart's scale names every second value at large text; they stood over each other.
 - `ExpressiveBadge.count` writes its count in the reader's digits (١٢ in Arabic).
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+
 ## 5.1.0
 
 - A control inside an `ExpressiveFormField` in error shows it: a checkbox's box and a radio's ring take the error
