@@ -1,5 +1,5 @@
 // On the web, the font for a script the look doesn't bundle arrives after the
-// first frame. A segmented button and a badge measures its words as it builds; what reads
+// first frame. A segmented button and a badge measure their words as they build; what reads
 // StudioTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // StudioTheme alone does it, with no StudioApp above.

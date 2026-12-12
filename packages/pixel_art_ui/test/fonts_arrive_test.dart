@@ -1,5 +1,5 @@
 // On the web, the font for a script the look doesn't bundle arrives after the
-// first frame. An avatar and a tab bar measures its words as it builds; what reads
+// first frame. An avatar and a tab bar measure their words as they build; what reads
 // PixelTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // PixelTheme alone does it, with no PixelApp above.

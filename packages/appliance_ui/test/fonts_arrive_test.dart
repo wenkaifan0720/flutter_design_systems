@@ -1,5 +1,5 @@
 // On the web, the font for a script the look doesn't bundle arrives after the
-// first frame. A tab bar and a time picker measures its words as it builds; what reads
+// first frame. A tab bar and a time picker measure their words as they build; what reads
 // ApplianceTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // ApplianceTheme alone does it, with no ApplianceApp above.

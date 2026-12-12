@@ -1,5 +1,5 @@
 // On the web, the font for a script the look doesn't bundle arrives after the
-// first frame. A description list and tabs measures its words as it builds; what reads
+// first frame. A description list and tabs measure their words as they build; what reads
 // RetroDesktopTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // RetroDesktopTheme alone does it, with no RetroDesktopApp above.

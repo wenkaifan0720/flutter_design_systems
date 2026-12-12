@@ -1,5 +1,5 @@
 // On the web, the font for a script the look doesn't bundle arrives after the
-// first frame. A counter and a masthead measures its words as it builds; what reads
+// first frame. A counter and a masthead measure their words as they build; what reads
 // LedgerTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // LedgerTheme alone does it, with no LedgerApp above.
