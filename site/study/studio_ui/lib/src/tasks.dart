@@ -119,21 +119,16 @@ extension _TaskDesk on _WorkspaceState {
                 if (c.selecting) (label: w.selectAll, act: c.selectResults),
               ],
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    c.selecting
-                        ? w.selected(selected.length)
-                        : w.totalTasks(rows.length),
-                    style: rack.textTheme.label.copyWith(
-                      color: rack.colors.legend,
-                    ),
-                  ),
-                ),
-                if (c.selecting) rowMenu(selected, w.actions),
-              ],
+            Semantics(
+              liveRegion: c.selecting,
+              child: Text(
+                c.selecting
+                    ? w.selected(selected.length)
+                    : w.totalTasks(rows.length),
+                style: rack.textTheme.label.copyWith(color: rack.colors.legend),
+              ),
             ),
+            if (c.selecting) _selectionKeys(),
             // The status view is a pane of glass of its own: one pane, not
             // one set in a display.
             if (rows.isEmpty)
@@ -228,40 +223,71 @@ extension _TaskDesk on _WorkspaceState {
     );
   }
 
-  Widget rowMenu(Set<String> ids, String label) {
-    final complete = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
-    return StudioMenu(
-      semanticLabel: label,
-      alignEnd: true,
-      items: [
-        StudioMenuItem(
-          label: Text(complete ? w.reopen : w.complete),
-          icon: const Icon(LucideIcons.check),
-          onPressed: () => taskAction(Set.of(ids), _TaskAction.done, complete),
+  /// The commands on the picked rows, off while none is; those the pane has
+  /// no room for go under More.
+  Widget _selectionKeys() {
+    final items = _taskItems(c.selected), off = c.selected.isEmpty;
+    return StudioToolbar(
+      semanticLabel: w.actions,
+      overflowBuilder: (_, hidden) => StudioMenu(
+        semanticLabel: w.more,
+        alignEnd: true,
+        items: [for (final i in hidden) items[i]],
+        builder: (_, toggle, open) => StudioIconButton(
+          icon: const Icon(LucideIcons.ellipsis),
+          tooltip: w.more,
+          selected: open,
+          onPressed: off ? null : toggle,
         ),
-        StudioMenuItem(
-          label: Text(w.move),
-          icon: const Icon(LucideIcons.folder),
-          onPressed: () => taskAction(Set.of(ids), _TaskAction.move, complete),
-        ),
-        StudioMenuItem(
-          label: Text(w.delete),
-          icon: const Icon(LucideIcons.trash2),
-          isDestructiveAction: true,
-          onPressed: () =>
-              taskAction(Set.of(ids), _TaskAction.delete, complete),
-        ),
-      ],
-      builder: (_, toggle, expanded) => StudioIconButton(
-        icon: const Icon(LucideIcons.ellipsis),
-        selected: expanded,
-        tooltip: label,
-        onPressed: ids.isEmpty ? null : toggle,
       ),
+      children: [
+        for (final item in items)
+          StudioButton(
+            item.label,
+            icon: item.icon,
+            isDestructiveAction: item.isDestructiveAction,
+            onPressed: off ? null : item.onPressed,
+          ),
+      ],
     );
   }
+
+  List<StudioMenuItem> _taskItems(Set<String> picked) {
+    final ids = Set.of(picked);
+    final complete =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+    return [
+      StudioMenuItem(
+        label: Text(complete ? w.reopen : w.complete),
+        icon: const Icon(LucideIcons.check),
+        onPressed: () => taskAction(ids, _TaskAction.done, complete),
+      ),
+      StudioMenuItem(
+        label: Text(w.move),
+        icon: const Icon(LucideIcons.folder),
+        onPressed: () => taskAction(ids, _TaskAction.move, complete),
+      ),
+      StudioMenuItem(
+        label: Text(w.delete),
+        icon: const Icon(LucideIcons.trash2),
+        isDestructiveAction: true,
+        onPressed: () => taskAction(ids, _TaskAction.delete, complete),
+      ),
+    ];
+  }
+
+  Widget rowMenu(Set<String> ids, String label) => StudioMenu(
+    semanticLabel: label,
+    alignEnd: true,
+    items: _taskItems(ids),
+    builder: (_, toggle, expanded) => StudioIconButton(
+      icon: const Icon(LucideIcons.ellipsis),
+      selected: expanded,
+      tooltip: label,
+      onPressed: toggle,
+    ),
+  );
 
   Future<void> taskAction(
     Set<String> ids,
@@ -303,8 +329,8 @@ extension _TaskDesk on _WorkspaceState {
     final f = c.filters;
     var status = f.status,
         sort = f.sort,
-        project = f.project,
-        assignee = f.assignee;
+        chosen = f.projects,
+        people = f.assignees;
     await formSheet<void>(
       title: w.filters,
       builder: (sheet) => StatefulBuilder(
@@ -313,43 +339,49 @@ extension _TaskDesk on _WorkspaceState {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            StudioSelect(
-              labelText: w.status,
-              value: status,
-              items: [
-                for (final s in TaskStatus.values)
-                  StudioSelectItem(value: s, label: w.statusName(s)),
+            StintColumns(
+              minWidth: 180,
+              spacing: 12,
+              children: [
+                StudioSelect(
+                  labelText: w.status,
+                  value: status,
+                  items: [
+                    for (final s in TaskStatus.values)
+                      StudioSelectItem(value: s, label: w.statusName(s)),
+                  ],
+                  onChanged: (v) => change(() => status = v),
+                ),
+                StudioSelect(
+                  labelText: w.sort,
+                  value: sort,
+                  items: [
+                    for (final s in TaskSort.values)
+                      StudioSelectItem(value: s, label: w.sortName(s)),
+                  ],
+                  onChanged: (v) => change(() => sort = v),
+                ),
               ],
-              onChanged: (v) => change(() => status = v),
             ),
-            StudioSelect(
-              labelText: w.project,
-              value: project,
-              items: [
-                StudioSelectItem(value: '', label: w.all),
-                for (final p in projects)
-                  StudioSelectItem(value: p.id, label: w.text(p.name)),
+            StintColumns(
+              minWidth: 180,
+              spacing: 12,
+              children: [
+                StudioCheckboxGroup<String>(
+                  labelText: w.project,
+                  options: [for (final p in projects) p.id],
+                  labelOf: c.projectName,
+                  value: chosen,
+                  onChanged: (v) => change(() => chosen = v),
+                ),
+                StudioCheckboxGroup<String>(
+                  labelText: w.assignee,
+                  options: [for (final p in team) p.id],
+                  labelOf: c.personName,
+                  value: people,
+                  onChanged: (v) => change(() => people = v),
+                ),
               ],
-              onChanged: (v) => change(() => project = v),
-            ),
-            StudioSelect(
-              labelText: w.assignee,
-              value: assignee,
-              items: [
-                StudioSelectItem(value: '', label: w.all),
-                for (final p in team)
-                  StudioSelectItem(value: p.id, label: w.text(p.name)),
-              ],
-              onChanged: (v) => change(() => assignee = v),
-            ),
-            StudioSelect(
-              labelText: w.sort,
-              value: sort,
-              items: [
-                for (final s in TaskSort.values)
-                  StudioSelectItem(value: s, label: w.sortName(s)),
-              ],
-              onChanged: (v) => change(() => sort = v),
             ),
             _Keys(
               litLast: true,
@@ -367,8 +399,8 @@ extension _TaskDesk on _WorkspaceState {
                     c.filter((f) {
                       f.status = status;
                       f.sort = sort;
-                      f.project = project;
-                      f.assignee = assignee;
+                      f.projects = chosen;
+                      f.assignees = people;
                     });
                     Navigator.pop(sheet);
                   },

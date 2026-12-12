@@ -1,7 +1,5 @@
 part of '../stint_frosted.dart';
 
-enum _TaskAction { done, move, delete }
-
 extension _TaskPages on _WorkspaceState {
   Widget tasks() => NavigatorPopHandler<void>(
     onPopWithResult: (_) => taskNavigator.currentState?.maybePop(),
@@ -89,19 +87,13 @@ extension _TaskPages on _WorkspaceState {
               ),
               if (c.selecting) (w.selectAll, c.selectResults),
             ]),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    c.selecting
-                        ? w.selected(ids.length)
-                        : w.totalTasks(rows.length),
-                    style: glass.textTheme.labelMedium,
-                  ),
-                ),
-                if (c.selecting) rowMenu(ids, w.actions),
-              ],
-            ),
+            if (c.selecting)
+              _selectionBar(ids)
+            else
+              Text(
+                w.totalTasks(rows.length),
+                style: glass.textTheme.labelMedium,
+              ),
             // FrostedEmptyState is a glass face of its own: one face, not
             // one set in a card.
             if (rows.isEmpty)
@@ -179,68 +171,114 @@ extension _TaskPages on _WorkspaceState {
     );
   }
 
-  Widget rowMenu(Set<String> selection, String name) => Builder(
+  /// How many rows are picked, beside the commands on them, which are off
+  /// while none is.
+  Widget _selectionBar(Set<String> ids) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 12,
+    runSpacing: 8,
+    children: [
+      Semantics(
+        liveRegion: true,
+        child: Text(w.selected(ids.length), style: glass.textTheme.labelMedium),
+      ),
+      FrostedButtonGroup(
+        semanticLabel: w.actions,
+        items: [
+          for (final act in _acts(ids))
+            FrostedButtonGroupItem(
+              icon: Icon(act.glyph),
+              label: Text(act.name),
+              showLabel: false,
+              onPressed: ids.isEmpty ? null : act.run,
+            ),
+        ],
+      ),
+    ],
+  );
+
+  /// What can be done to these tasks, in a row's menu and over the picked
+  /// rows alike.
+  List<({String name, IconData glyph, VoidCallback run})> _acts(
+    Set<String> selection,
+  ) {
+    final ids = Set.of(selection);
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+    Future<void> act(VoidCallback perform) async {
+      if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
+      if (mounted) perform();
+    }
+
+    return [
+      (
+        name: done ? w.reopen : w.complete,
+        glyph: LucideIcons.circleCheck,
+        run: () => act(() => c.changeTasks(ids, done: !done)),
+      ),
+      (
+        name: w.move,
+        glyph: LucideIcons.folderInput,
+        run: () => act(() async {
+          final project = await FrostedSheet.show<String>(
+            context,
+            title: w.move,
+            builder: (ctx) => [
+              for (final p in projects)
+                FrostedListTile(
+                  title: Text(w.text(p.name)),
+                  leading: projectMark(p.id),
+                  onPressed: () => Navigator.pop(ctx, p.id),
+                ),
+            ],
+          );
+          if (mounted && project != null) {
+            c.changeTasks(ids, project: project);
+          }
+        }),
+      ),
+      (
+        name: w.delete,
+        glyph: LucideIcons.trash2,
+        run: () => act(() {
+          final removed = c.deleteTasks(ids);
+          FrostedToast.show(
+            context,
+            Text(w.deleted),
+            actionLabel: Text(w.undo),
+            onAction: () => c.undoDelete(removed),
+          );
+        }),
+      ),
+    ];
+  }
+
+  Widget rowMenu(Set<String> ids, String name) => Builder(
     builder: (anchor) => _IconAct(
       icon: LucideIcons.ellipsis,
       label: name,
-      act: selection.isEmpty
-          ? null
-          : () async {
-              final ids = Set.of(selection),
-                  done = c.data.tasks
-                      .where((t) => selection.contains(t.id))
-                      .every((t) => t.done);
-              final item = await FrostedMenu.show<_TaskAction>(
-                anchor,
-                semanticLabel: name,
-                items: [
-                  FrostedMenuItem(
-                    _TaskAction.done,
-                    Text(done ? w.reopen : w.complete),
-                  ),
-                  FrostedMenuItem(_TaskAction.move, Text(w.move)),
-                  FrostedMenuItem(_TaskAction.delete, Text(w.delete)),
-                ],
-              );
-              if (item == null || !mounted) return;
-              if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
-              if (!mounted) return;
-              switch (item) {
-                case _TaskAction.done:
-                  c.changeTasks(ids, done: !done);
-                case _TaskAction.delete:
-                  final removed = c.deleteTasks(ids);
-                  FrostedToast.show(
-                    context,
-                    Text(w.deleted),
-                    actionLabel: Text(w.undo),
-                    onAction: () => c.undoDelete(removed),
-                  );
-                case _TaskAction.move:
-                  final project = await FrostedSheet.show<String>(
-                    context,
-                    title: w.move,
-                    builder: (ctx) => [
-                      for (final p in projects)
-                        FrostedListTile(
-                          title: Text(w.text(p.name)),
-                          leading: projectMark(p.id),
-                          onPressed: () => Navigator.pop(ctx, p.id),
-                        ),
-                    ],
-                  );
-                  if (mounted && project != null) {
-                    c.changeTasks(ids, project: project);
-                  }
-              }
-            },
+      act: () async {
+        final acts = _acts(ids);
+        final chosen = await FrostedMenu.show<int>(
+          anchor,
+          semanticLabel: name,
+          items: [
+            for (final (i, act) in acts.indexed)
+              FrostedMenuItem(i, Text(act.name)),
+          ],
+        );
+        if (chosen != null && mounted) acts[chosen].run();
+      },
     ),
   );
+
   Future<void> filters() async {
     final f = c.filters;
     var status = f.status,
-        project = f.project,
-        assignee = f.assignee,
+        chosen = f.projects,
+        people = f.assignees,
         sort = f.sort;
     await FrostedSheet.show<void>(
       context,
@@ -281,35 +319,6 @@ extension _TaskPages on _WorkspaceState {
                       SizedBox(
                         width: width,
                         child: FrostedSelect(
-                          labelText: w.project,
-                          value: project,
-                          options: [
-                            FrostedSelectOption('', Text(w.all)),
-                            for (final p in projects)
-                              FrostedSelectOption(p.id, Text(w.text(p.name))),
-                          ],
-                          onChanged: (v) => change(() => project = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: FrostedSelect(
-                          labelText: w.assignee,
-                          value: assignee,
-                          options: [
-                            FrostedSelectOption('', Text(w.all)),
-                            for (final person in team)
-                              FrostedSelectOption(
-                                person.id,
-                                Text(w.text(person.name)),
-                              ),
-                          ],
-                          onChanged: (v) => change(() => assignee = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: FrostedSelect(
                           labelText: w.sort,
                           value: sort,
                           options: [
@@ -317,6 +326,26 @@ extension _TaskPages on _WorkspaceState {
                               FrostedSelectOption(s, Text(w.sortName(s))),
                           ],
                           onChanged: (v) => change(() => sort = v),
+                        ),
+                      ),
+                      SizedBox(
+                        width: width,
+                        child: FrostedCheckboxGroup<String>(
+                          labelText: w.project,
+                          options: [for (final p in projects) p.id],
+                          labelOf: c.projectName,
+                          value: chosen,
+                          onChanged: (v) => change(() => chosen = v),
+                        ),
+                      ),
+                      SizedBox(
+                        width: width,
+                        child: FrostedCheckboxGroup<String>(
+                          labelText: w.assignee,
+                          options: [for (final p in team) p.id],
+                          labelOf: c.personName,
+                          value: people,
+                          onChanged: (v) => change(() => people = v),
                         ),
                       ),
                     ],
@@ -336,8 +365,8 @@ extension _TaskPages on _WorkspaceState {
                   () {
                     c.filter((f) {
                       f.status = status;
-                      f.project = project;
-                      f.assignee = assignee;
+                      f.projects = chosen;
+                      f.assignees = people;
                       f.sort = sort;
                     });
                     Navigator.pop(sheet);

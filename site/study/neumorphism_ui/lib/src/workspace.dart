@@ -16,6 +16,12 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   final search = TextEditingController();
   bool asking = false;
+
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
   // The task Today's stopped timer would start, once the reader chooses one.
   String? queued;
   void queue(String id) => setState(() => queued = id);
@@ -84,8 +90,13 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette() {
-    if (!c.signedIn || asking) return;
+    if (!c.signedIn || asking || c.tourStep != null) return;
     showNeumorphicCommand(
       context,
       hint: w.findCommand,
@@ -100,6 +111,11 @@ class _WorkspaceState extends State<_Workspace> {
           label: w.addEntry,
           data: LucideIcons.plus,
           onPressed: addTime,
+        ),
+        RawCommand(
+          label: w.takeTour,
+          data: LucideIcons.circleQuestionMark,
+          onPressed: takeTour,
         ),
         if (c.draft != null)
           RawCommand(
@@ -164,156 +180,174 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final width = MediaQuery.sizeOf(ctx).width;
-      return ColoredBox(
-        color: plaster.colors.background,
-        child: RawAdaptiveShell(
-          mode: width < 660
-              ? RawNavigationMode.bar
-              : width < 1040
-              ? RawNavigationMode.rail
-              : RawNavigationMode.sidebar,
-          showNavigation: c.draft == null,
-          destinations: [
-            for (final p in Place.values)
-              RawNavigationDestination(
-                label: w.place(p),
-                icon: Icon(_destinations[p.index]),
-              ),
-          ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
-          destinationBuilder: (ctx, d, state) {
-            final side = state.mode == RawNavigationMode.sidebar,
-                rail = state.mode == RawNavigationMode.rail;
-            final selected = state.states.contains(WidgetState.selected),
-                focused = state.states.contains(WidgetState.focused);
-            final ink = selected
-                ? plaster.colors.accentText
-                : plaster.colors.text;
-            final icon = IconTheme(
-              data: IconThemeData(size: 20, color: ink),
-              child: d.icon,
-            );
-            final name = Text(
-              d.label,
-              style: (side ? plaster.textTheme.body : plaster.textTheme.micro)
-                  .copyWith(color: ink),
-              textAlign: side ? TextAlign.start : TextAlign.center,
-            );
-            final inside = ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: side ? 13 : 2,
-                  vertical: 7,
+      return NeumorphicTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            NeumorphicTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              description: Text(w.tour[i].$2),
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: ColoredBox(
+          color: plaster.colors.background,
+          child: RawAdaptiveShell(
+            mode: width < 660
+                ? RawNavigationMode.bar
+                : width < 1040
+                ? RawNavigationMode.rail
+                : RawNavigationMode.sidebar,
+            showNavigation: c.draft == null,
+            destinations: [
+              for (final p in Place.values)
+                RawNavigationDestination(
+                  label: w.place(p),
+                  icon: Icon(_destinations[p.index]),
                 ),
-                child: side
-                    ? Row(
-                        spacing: 12,
-                        children: [
-                          icon,
-                          Expanded(child: name),
-                        ],
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 3,
-                        children: [icon, if (!rail) name],
-                      ),
-              ),
-            );
-            final face =
-                focused ||
-                    selected ||
-                    state.states.contains(WidgetState.pressed)
-                ? NeumorphicSurface(
-                    cast: focused
-                        ? NeumorphicSurfaceLevel.part
-                        : NeumorphicSurfaceLevel.groove,
-                    states: state.states,
-                    radius: 12,
-                    child: inside,
-                  )
-                : inside;
-            return rail
-                ? NeumorphicTooltip(message: d.label, child: face)
-                : face;
-          },
-          navigationBuilder: (ctx, nav) {
-            if (nav.mode == RawNavigationMode.bar) {
-              return NeumorphicSlab(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-                child: SafeArea(
-                  top: false,
-                  child: Row(
-                    children: [
-                      for (final p in Place.values)
-                        Expanded(
-                          flex:
-                              (TextPainter.computeWidth(
-                                        text: TextSpan(
-                                          text: w.place(p),
-                                          style: plaster.textTheme.micro,
-                                        ),
-                                        textDirection: Directionality.of(ctx),
-                                        textScaler: MediaQuery.textScalerOf(
-                                          ctx,
-                                        ),
-                                      ) +
-                                      18)
-                                  .ceil(),
-                          child: nav.destinations[p.index],
+            ],
+            selectedIndex: c.place.index,
+            onDestinationSelected: (i) => go(Place.values[i]),
+            destinationBuilder: (ctx, d, state) {
+              final side = state.mode == RawNavigationMode.sidebar,
+                  rail = state.mode == RawNavigationMode.rail;
+              final selected = state.states.contains(WidgetState.selected),
+                  focused = state.states.contains(WidgetState.focused);
+              final ink = selected
+                  ? plaster.colors.accentText
+                  : plaster.colors.text;
+              final icon = IconTheme(
+                data: IconThemeData(size: 20, color: ink),
+                child: d.icon,
+              );
+              final name = Text(
+                d.label,
+                style: (side ? plaster.textTheme.body : plaster.textTheme.micro)
+                    .copyWith(color: ink),
+                textAlign: side ? TextAlign.start : TextAlign.center,
+              );
+              final inside = ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: side ? 13 : 2,
+                    vertical: 7,
+                  ),
+                  child: side
+                      ? Row(
+                          spacing: 12,
+                          children: [
+                            icon,
+                            Expanded(child: name),
+                          ],
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 3,
+                          children: [icon, if (!rail) name],
                         ),
-                    ],
+                ),
+              );
+              final face =
+                  focused ||
+                      selected ||
+                      state.states.contains(WidgetState.pressed)
+                  ? NeumorphicSurface(
+                      cast: focused
+                          ? NeumorphicSurfaceLevel.part
+                          : NeumorphicSurfaceLevel.groove,
+                      states: state.states,
+                      radius: 12,
+                      child: inside,
+                    )
+                  : inside;
+              return rail
+                  ? NeumorphicTooltip(message: d.label, child: face)
+                  : face;
+            },
+            navigationBuilder: (ctx, nav) {
+              if (nav.mode == RawNavigationMode.bar) {
+                return NeumorphicSlab(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                  child: SafeArea(
+                    top: false,
+                    child: Row(
+                      children: [
+                        for (final p in Place.values)
+                          Expanded(
+                            flex:
+                                (TextPainter.computeWidth(
+                                          text: TextSpan(
+                                            text: w.place(p),
+                                            style: plaster.textTheme.micro,
+                                          ),
+                                          textDirection: Directionality.of(ctx),
+                                          textScaler: MediaQuery.textScalerOf(
+                                            ctx,
+                                          ),
+                                        ) +
+                                        18)
+                                    .ceil(),
+                            child: nav.destinations[p.index],
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              final full = nav.mode == RawNavigationMode.sidebar;
+              return SizedBox(
+                width: full ? 238 : 76,
+                child: NeumorphicSlab(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 18,
+                  ),
+                  child: SafeArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: [
+                        if (full)
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: 10,
+                              bottom: 18,
+                            ),
+                            child: NeumorphicBrandRow(
+                              name: Text('Stint'),
+                              mark: Icon(LucideIcons.layers),
+                            ),
+                          )
+                        else
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 18),
+                            child: Icon(LucideIcons.layers),
+                          ),
+                        ...nav.destinations,
+                      ],
+                    ),
                   ),
                 ),
               );
-            }
-            final full = nav.mode == RawNavigationMode.sidebar;
-            return SizedBox(
-              width: full ? 238 : 76,
-              child: NeumorphicSlab(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 18,
-                ),
-                child: SafeArea(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 8,
-                    children: [
-                      if (full)
-                        const Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: 10,
-                            bottom: 18,
-                          ),
-                          child: NeumorphicBrandRow(
-                            name: Text('Stint'),
-                            mark: Icon(LucideIcons.layers),
-                          ),
-                        )
-                      else
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 18),
-                          child: Icon(LucideIcons.layers),
-                        ),
-                      ...nav.destinations,
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-          body: Semantics(
-            container: true,
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.time => time(),
-              Place.settings => settings(),
             },
+            body: Semantics(
+              container: true,
+              child: switch (c.place) {
+                Place.today => today(),
+                Place.tasks => tasks(),
+                Place.time => time(),
+                Place.settings => settings(),
+              },
+            ),
           ),
         ),
       );

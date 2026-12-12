@@ -16,6 +16,12 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController(),
       taskNavigator = GlobalKey<NavigatorState>();
   bool asking = false;
+
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
   @override
   void dispose() {
     search.dispose();
@@ -118,8 +124,13 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   Future<void> palette() async {
-    if (!c.signedIn || asking) return;
+    if (!c.signedIn || asking || c.tourStep != null) return;
     final cmd = await showStudioDialog<StudioCommand>(
       context: context,
       builder: (ctx) => StudioDialog(
@@ -139,6 +150,11 @@ class _WorkspaceState extends State<_Workspace> {
               label: w.addEntry,
               icon: const Icon(LucideIcons.plus),
               onPressed: addTime,
+            ),
+            StudioCommand(
+              label: w.takeTour,
+              icon: const Icon(LucideIcons.circleQuestionMark),
+              onPressed: takeTour,
             ),
             if (c.draft != null)
               StudioCommand(
@@ -287,20 +303,38 @@ class _WorkspaceState extends State<_Workspace> {
           body: body,
         );
       }
-      return StudioAppShell(
-        brand: Text('Stint'),
-        destinations: [
-          for (final p in Place.values)
-            StudioDestination(
-              icon: Icon(_channels[p.index]),
-              label: Text(w.place(p)),
-              key: ValueKey(p),
+      return StudioTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            StudioTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              description: Text(w.tour[i].$2),
             ),
         ],
-        selectedIndex: c.place.index,
-        onSelected: (i) => go(Place.values[i]),
-        showPlaces: c.draft == null,
-        child: body,
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: StudioAppShell(
+          brand: Text('Stint'),
+          destinations: [
+            for (final p in Place.values)
+              StudioDestination(
+                icon: Icon(_channels[p.index]),
+                label: Text(w.place(p)),
+                key: ValueKey(p),
+              ),
+          ],
+          selectedIndex: c.place.index,
+          onSelected: (i) => go(Place.values[i]),
+          showPlaces: c.draft == null,
+          child: body,
+        ),
       );
     },
   );
@@ -310,53 +344,35 @@ class _WorkspaceState extends State<_Workspace> {
   /// key at 1440 instead of stopping short of it.
   // Every station shares Today's measure, so at 1440 the rack ends at the
   // command key's edge on each page (Time and Settings stopped 53 px short).
-  Widget station(String title, Widget body, {double maxWidth = 1200}) =>
-      StudioScreen(
-        topBar: StudioAppBar(
-          title: Text(title),
-          automaticallyImplyLeading: false,
-          actions: [command],
-        ),
-        fullBleed: true,
-        body: Align(
-          alignment: AlignmentDirectional.topStart,
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: StudioSpacing.pageMargin(
-                  MediaQuery.sizeOf(context).width,
-                ),
-                vertical: StudioSpacing.large,
-              ),
-              child: body,
+  Widget station(
+    String title,
+    Widget body, {
+    double maxWidth = 1200,
+    List<Widget>? actions,
+  }) => StudioScreen(
+    topBar: StudioAppBar(
+      title: Text(title),
+      automaticallyImplyLeading: false,
+      actions: actions ?? [command],
+    ),
+    fullBleed: true,
+    body: Align(
+      alignment: AlignmentDirectional.topStart,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: StudioSpacing.pageMargin(
+              MediaQuery.sizeOf(context).width,
             ),
+            vertical: StudioSpacing.large,
           ),
+          child: body,
         ),
-      );
-}
-
-class _Reading extends StatelessWidget {
-  const _Reading({required this.label, required this.value});
-  final String label, value;
-  @override
-  Widget build(BuildContext context) {
-    final t = StudioTheme.of(context);
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 10,
-      runSpacing: 4,
-      children: [
-        Text(
-          label,
-          style: t.textTheme.label.copyWith(color: t.colors.onDisplay),
-        ),
-        StudioReadout(value),
-      ],
-    );
-  }
+      ),
+    ),
+  );
 }
 
 /// The stock section legend keeps a single line. Long dates can use two.

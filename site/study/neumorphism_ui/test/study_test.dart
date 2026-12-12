@@ -296,17 +296,8 @@ void main() {
       final repo = StintRepository();
       await launch(tester, const StintLaunch(place: Place.tasks), repo: repo);
       await press(tester, find.widgetWithText(NeumorphicButton, 'Filters (1)'));
-      for (final choice in [
-        ('Status', 'Open'),
-        ('Project', 'Open studio'),
-        ('Assignee', 'Maya Reed'),
-        ('Sort by', 'Title'),
-      ]) {
-        final previous = switch (choice.$1) {
-          'Status' => 'Open',
-          'Sort by' => 'Due date',
-          _ => 'All',
-        };
+      for (final choice in [('Status', 'Open'), ('Sort by', 'Title')]) {
+        final previous = choice.$1 == 'Status' ? 'Open' : 'Due date';
         await press(
           tester,
           find
@@ -317,6 +308,9 @@ void main() {
               .last,
         );
         await press(tester, find.text(choice.$2).hitTestable().last);
+      }
+      for (final choice in ['Open studio', 'Maya Reed']) {
+        await press(tester, find.text(choice).hitTestable().last);
       }
       await press(tester, find.widgetWithText(NeumorphicButton, 'Apply'));
       final rows = find.byType(NeumorphicListTile);
@@ -332,7 +326,8 @@ void main() {
       for (final title in titles) {
         await press(tester, find.text(title));
       }
-      await press(tester, menuKey('Task actions'));
+      // The list's pane has no room for every command; the rest are under More.
+      await press(tester, menuKey('More'));
       await press(tester, find.text('Delete').hitTestable().last);
       expect(repo.snapshot.tasks.length, 38);
       await press(tester, find.text('Undo').hitTestable().last);

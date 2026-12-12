@@ -19,6 +19,12 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
   bool asking = false;
+
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
   // The task Today's stopped timer would start, once the reader chooses one.
   String? queued;
   void queue(String id) => setState(() => queued = id);
@@ -97,14 +103,20 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   Future<void> commands() async {
-    if (!c.signedIn || asking) return;
+    if (!c.signedIn || asking || c.tourStep != null) return;
     await FrostedCommand.show(
       context,
       commands: [
         for (final p in Place.values)
           RawCommand(label: w.place(p), onPressed: () => go(p)),
         RawCommand(label: w.addEntry, onPressed: addTime),
+        RawCommand(label: w.takeTour, onPressed: takeTour),
         if (c.draft != null) RawCommand(label: w.save, onPressed: save),
       ],
       hintText: w.findCommand,
@@ -164,189 +176,209 @@ class _WorkspaceState extends State<_Workspace> {
         Place.time => time(),
         Place.settings => settings(),
       };
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          const FrostedBackdropView(),
-          RawAdaptiveShell(
-            mode: mode,
-            selectedIndex: c.place.index,
-            showNavigation: !bar || c.draft == null,
-            onDestinationSelected: (i) => go(Place.values[i]),
-            destinations: [
-              for (final p in Place.values)
-                RawNavigationDestination(
-                  label: w.place(p),
-                  icon: Icon(_places[p.index]),
-                ),
-            ],
-            destinationBuilder: (ctx, d, state) {
-              final selected = state.states.contains(WidgetState.selected);
-              final ink = selected ? colors.textPrimary : colors.textSecondary,
-                  focus = state.states.contains(WidgetState.focused);
-              final icon = IconTheme(
-                data: IconThemeData(size: bar ? 19 : 21, color: ink),
-                child: d.icon,
-              );
-              final label = Text(
-                d.label,
-                textAlign: bar ? TextAlign.center : TextAlign.start,
-                style:
-                    (bar
-                            ? theme.textTheme.labelMedium
-                            : theme.textTheme.bodyMedium)
-                        .copyWith(
-                          color: ink,
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-              );
-              final face = Container(
-                key: ValueKey(Place.values[state.index]),
-                constraints: BoxConstraints(minHeight: bar ? 52 : 46),
-                padding: EdgeInsets.symmetric(
-                  horizontal: bar
-                      ? 1
-                      : rail
-                      ? 7
-                      : 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? theme.glass.navCurrent
-                      : state.states.contains(WidgetState.hovered)
-                      ? theme.glass.tint
-                      : null,
-                  borderRadius: BorderRadius.circular(bar ? 16 : 24),
-                  border: Border.all(
-                    color: focus
-                        ? colors.textPrimary
-                        : selected
-                        ? theme.glass.rim
-                        : const Color(0x00000000),
-                    width: focus ? 2 : 1,
+      return FrostedTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            FrostedTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              body: w.tour[i].$2,
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const FrostedBackdropView(),
+            RawAdaptiveShell(
+              mode: mode,
+              selectedIndex: c.place.index,
+              showNavigation: !bar || c.draft == null,
+              onDestinationSelected: (i) => go(Place.values[i]),
+              destinations: [
+                for (final p in Place.values)
+                  RawNavigationDestination(
+                    label: w.place(p),
+                    icon: Icon(_places[p.index]),
                   ),
-                ),
-                child: bar
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Center(child: icon),
-                          label,
-                        ],
-                      )
-                    : rail
-                    ? Center(child: icon)
-                    : Row(
-                        spacing: 10,
-                        children: [
-                          icon,
-                          Expanded(child: label),
-                        ],
-                      ),
-              );
-              return rail
-                  ? FrostedTooltip(message: d.label, child: face)
-                  : face;
-            },
-            navigationBuilder: (ctx, n) {
-              if (bar) {
-                return SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
+              ],
+              destinationBuilder: (ctx, d, state) {
+                final selected = state.states.contains(WidgetState.selected);
+                final ink = selected
+                        ? colors.textPrimary
+                        : colors.textSecondary,
+                    focus = state.states.contains(WidgetState.focused);
+                final icon = IconTheme(
+                  data: IconThemeData(size: bar ? 19 : 21, color: ink),
+                  child: d.icon,
+                );
+                final label = Text(
+                  d.label,
+                  textAlign: bar ? TextAlign.center : TextAlign.start,
+                  style:
+                      (bar
+                              ? theme.textTheme.labelMedium
+                              : theme.textTheme.bodyMedium)
+                          .copyWith(
+                            color: ink,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                );
+                final face = Container(
+                  key: ValueKey(Place.values[state.index]),
+                  constraints: BoxConstraints(minHeight: bar ? 52 : 46),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: bar
+                        ? 1
+                        : rail
+                        ? 7
+                        : 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? theme.glass.navCurrent
+                        : state.states.contains(WidgetState.hovered)
+                        ? theme.glass.tint
+                        : null,
+                    borderRadius: BorderRadius.circular(bar ? 16 : 24),
+                    border: Border.all(
+                      color: focus
+                          ? colors.textPrimary
+                          : selected
+                          ? theme.glass.rim
+                          : const Color(0x00000000),
+                      width: focus ? 2 : 1,
                     ),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: theme.glass.fill,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: theme.glass.rim),
-                        boxShadow: theme.shadows.raised,
+                  ),
+                  child: bar
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Center(child: icon),
+                            label,
+                          ],
+                        )
+                      : rail
+                      ? Center(child: icon)
+                      : Row(
+                          spacing: 10,
+                          children: [
+                            icon,
+                            Expanded(child: label),
+                          ],
+                        ),
+                );
+                return rail
+                    ? FrostedTooltip(message: d.label, child: face)
+                    : face;
+              },
+              navigationBuilder: (ctx, n) {
+                if (bar) {
+                  return SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 5,
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(3),
-                        child: IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 2,
-                            children: [
-                              for (final p in Place.values)
-                                Expanded(
-                                  flex:
-                                      (TextPainter.computeWidth(
-                                                text: TextSpan(
-                                                  text: w.place(p),
-                                                  style: theme
-                                                      .textTheme
-                                                      .labelMedium
-                                                      .copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w700,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.glass.fill,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: theme.glass.rim),
+                          boxShadow: theme.shadows.raised,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: 2,
+                              children: [
+                                for (final p in Place.values)
+                                  Expanded(
+                                    flex:
+                                        (TextPainter.computeWidth(
+                                                  text: TextSpan(
+                                                    text: w.place(p),
+                                                    style: theme
+                                                        .textTheme
+                                                        .labelMedium
+                                                        .copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
+                                                  ),
+                                                  textDirection:
+                                                      Directionality.of(ctx),
+                                                  textScaler:
+                                                      MediaQuery.textScalerOf(
+                                                        ctx,
                                                       ),
-                                                ),
-                                                textDirection:
-                                                    Directionality.of(ctx),
-                                                textScaler:
-                                                    MediaQuery.textScalerOf(
-                                                      ctx,
-                                                    ),
-                                              ) +
-                                              16)
-                                          .ceil(),
-                                  child: n.destinations[p.index],
-                                ),
-                            ],
+                                                ) +
+                                                16)
+                                            .ceil(),
+                                    child: n.destinations[p.index],
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
+                  );
+                }
+                return Container(
+                  width: rail ? 76 : 232,
+                  color: theme.glass.sidebar,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: rail ? 8 : 14,
+                    vertical: 26,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 5,
+                    children: [
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: rail ? 0 : 12,
+                          bottom: 18,
+                        ),
+                        child: rail
+                            ? const Icon(LucideIcons.layers3)
+                            : Row(
+                                spacing: 10,
+                                children: [
+                                  const Icon(LucideIcons.layers3),
+                                  Flexible(
+                                    child: Text(
+                                      'Stint',
+                                      style: theme.textTheme.titleLarge,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                      ...n.destinations,
+                    ],
                   ),
                 );
-              }
-              return Container(
-                width: rail ? 76 : 232,
-                color: theme.glass.sidebar,
-                padding: EdgeInsets.symmetric(
-                  horizontal: rail ? 8 : 14,
-                  vertical: 26,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 5,
-                  children: [
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: rail ? 0 : 12,
-                        bottom: 18,
-                      ),
-                      child: rail
-                          ? const Icon(LucideIcons.layers3)
-                          : Row(
-                              spacing: 10,
-                              children: [
-                                const Icon(LucideIcons.layers3),
-                                Flexible(
-                                  child: Text(
-                                    'Stint',
-                                    style: theme.textTheme.titleLarge,
-                                  ),
-                                ),
-                              ],
-                            ),
-                    ),
-                    ...n.destinations,
-                  ],
-                ),
-              );
-            },
-            body: Semantics(container: true, child: pane),
-          ),
-        ],
+              },
+              body: Semantics(container: true, child: pane),
+            ),
+          ],
+        ),
       );
     },
   );
@@ -391,12 +423,6 @@ class _WorkspaceState extends State<_Workspace> {
       size: FrostedMarkSize.small,
     );
   }
-
-  Widget hours(int minutes) => Text(
-    w.duration(minutes),
-    style: glass.textTheme.displaySmall,
-    textAlign: TextAlign.start,
-  );
 }
 
 class _Tag extends StatelessWidget {

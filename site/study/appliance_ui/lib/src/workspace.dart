@@ -17,6 +17,12 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -87,8 +93,13 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette() {
-    if (!c.signedIn || deciding) return;
+    if (!c.signedIn || deciding || c.tourStep != null) return;
     showApplianceCommandPalette(
       context: context,
       hint: w.findCommand,
@@ -96,6 +107,7 @@ class _WorkspaceState extends State<_Workspace> {
         for (final p in Place.values)
           RawCommand(label: w.place(p), onPressed: () => go(p)),
         RawCommand(label: w.addEntry, onPressed: addTime),
+        RawCommand(label: w.takeTour, onPressed: takeTour),
         if (c.draft != null)
           RawCommand(
             label: w.save,
@@ -168,7 +180,25 @@ class _WorkspaceState extends State<_Workspace> {
         Place.time => time(),
         Place.settings => settings(),
       };
-      return _shell(page);
+      return ApplianceTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            ApplianceTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              body: w.tour[i].$2,
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: _shell(page),
+      );
     },
   );
 
@@ -324,43 +354,4 @@ class _WorkspaceState extends State<_Workspace> {
     },
     body: Semantics(container: true, child: page),
   );
-}
-
-class _Reading extends StatelessWidget {
-  const _Reading({required this.label, required this.value});
-  final String label, value;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    spacing: 5,
-    children: [
-      Text(label, style: ApplianceTheme.of(context).textTheme.legend),
-      _Readout(value),
-    ],
-  );
-}
-
-class _Readout extends StatelessWidget {
-  const _Readout(this.value);
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = ApplianceTheme.of(context);
-    return ApplianceSurface(
-      decoration: ApplianceSurfaceDecoration.well(
-        t.colors,
-        fill: t.colors.display,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Text(
-          value,
-          textAlign: TextAlign.center,
-          style: t.textTheme.display.copyWith(color: t.colors.onDisplay),
-        ),
-      ),
-    );
-  }
 }

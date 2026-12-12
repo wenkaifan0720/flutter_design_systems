@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
@@ -11,6 +13,7 @@ part 'src/week_summary.dart';
 part 'src/tasks.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
+part 'src/report.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintAppliance(StintLaunch launch) async {

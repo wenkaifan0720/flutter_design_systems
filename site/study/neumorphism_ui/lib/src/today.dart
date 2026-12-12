@@ -21,7 +21,17 @@ extension _Today on _WorkspaceState {
         subtitle: Text(
           '${w.weekday(studyToday)}${_dot(w)}${w.shortDate(studyToday)}',
         ),
-        actions: [command],
+        actions: [
+          NeumorphicTooltip(
+            message: w.takeTour,
+            child: NeumorphicIconButton(
+              const Icon(LucideIcons.circleQuestionMark),
+              semanticLabel: w.takeTour,
+              onPressed: takeTour,
+            ),
+          ),
+          KeyedSubtree(key: commandSpot, child: command),
+        ],
       ),
       body: data(
         () => LayoutBuilder(
@@ -29,8 +39,8 @@ extension _Today on _WorkspaceState {
             final width = box.maxWidth / scale;
             // Two even columns on a tablet; the timer's side leads on a desktop.
             final columns = width >= 900 ? _columns : const [1, 1];
-            final timer = _timerCard();
-            final plan = _planCard();
+            final timer = KeyedSubtree(key: timerSpot, child: _timerCard());
+            final plan = KeyedSubtree(key: planSpot, child: _planCard());
             final team = _teamCard(), blocks = _blocksCard();
             final feed = _feedCard(), later = _laterCard();
             Widget stack(List<Widget> children) => Column(
@@ -43,7 +53,7 @@ extension _Today on _WorkspaceState {
               // the days ahead, then the day's blocks, the team and the feed.
               return stack([
                 timer,
-                _weekCard(),
+                KeyedSubtree(key: weekSpot, child: _weekCard()),
                 plan,
                 later,
                 blocks,
@@ -58,7 +68,10 @@ extension _Today on _WorkspaceState {
               _EvenRow(
                 flex: columns,
                 gap: _columnGap,
-                children: [timer, _weekCard(beside: true)],
+                children: [
+                  timer,
+                  KeyedSubtree(key: weekSpot, child: _weekCard(beside: true)),
+                ],
               ),
               // Under them two columns, each at its own height: today's tasks,
               // its blocks and who is on what; the days ahead and the feed.

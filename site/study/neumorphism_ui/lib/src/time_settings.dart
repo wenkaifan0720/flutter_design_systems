@@ -2,61 +2,157 @@ part of '../stint_neumorphism.dart';
 
 extension _Timesheet on _WorkspaceState {
   Widget time() {
-    final week = c.week,
-        minutes = c.dailyMinutes(c.week),
-        entries = c.entriesFor(c.week);
-    final days = List.generate(7, (i) => addDays(week, i));
-    final full = w.weekRange(week), compact = w.weekRange(week, compact: true);
-    final summary = NeumorphicCard(
-      children: [
-        Row(
-          spacing: 8,
-          children: [
-            NeumorphicIconButton(
-              Icon(LucideIcons.chevronLeftDir),
-              semanticLabel: w.previousWeek,
-              onPressed: () => c.shiftWeek(-1),
-            ),
-            Expanded(
-              child: Semantics(
-                label: full,
-                child: ExcludeSemantics(
-                  child: LayoutBuilder(
-                    builder: (ctx, box) {
-                      final style = plaster.textTheme.title;
-                      final width = TextPainter.computeWidth(
-                        text: TextSpan(text: full, style: style),
-                        textDirection: Directionality.of(ctx),
-                        textScaler: MediaQuery.textScalerOf(ctx),
-                      );
-                      return Text(
-                        width <= box.maxWidth
-                            ? full
-                            : compact.replaceFirst(' – ', ' –\n'),
-                        textAlign: TextAlign.center,
-                        style: style,
-                      );
-                    },
+    final view = c.timeView;
+    final tabs = NeumorphicTabBar(
+      semanticLabel: w.time,
+      selectedIndex: view.index,
+      onChanged: (i) => c.showTime(TimeView.values[i]),
+      tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+    );
+    return NeumorphicScaffold(
+      topBar: NeumorphicAppBar(title: Text(w.time), actions: [command]),
+      body: data(
+        () => LayoutBuilder(
+          builder: (_, box) {
+            final wide = box.maxWidth >= 740;
+            return NeumorphicSections(
+              children: [
+                if (wide)
+                  Row(
+                    spacing: _columnGap,
+                    children: [
+                      Expanded(child: tabs),
+                      SizedBox(width: 300, child: _weekSwitcher()),
+                    ],
+                  )
+                else ...[
+                  tabs,
+                  _weekSwitcher(),
+                ],
+                switch (view) {
+                  TimeView.timesheet => _sides(
+                    _weekReadout(),
+                    _entryDays(wide: wide),
+                    wide: wide,
+                    flex: (5, 6),
                   ),
-                ),
+                  TimeView.report => _report(
+                    half: wide ? (box.maxWidth - _columnGap) / 2 : null,
+                  ),
+                },
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _weekSwitcher() {
+    final full = w.weekRange(c.week),
+        compact = w.weekRange(c.week, compact: true);
+    return Row(
+      spacing: 8,
+      children: [
+        NeumorphicIconButton(
+          const Icon(LucideIcons.chevronLeftDir),
+          semanticLabel: w.previousWeek,
+          onPressed: () => c.shiftWeek(-1),
+        ),
+        Expanded(
+          child: Semantics(
+            label: full,
+            child: ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (ctx, box) {
+                  final style = plaster.textTheme.title;
+                  final width = TextPainter.computeWidth(
+                    text: TextSpan(text: full, style: style),
+                    textDirection: Directionality.of(ctx),
+                    textScaler: MediaQuery.textScalerOf(ctx),
+                  );
+                  return Text(
+                    width <= box.maxWidth
+                        ? full
+                        : compact.replaceFirst(' – ', ' –\n'),
+                    textAlign: TextAlign.center,
+                    style: style,
+                  );
+                },
               ),
             ),
-            NeumorphicIconButton(
-              Icon(LucideIcons.chevronRightDir),
-              semanticLabel: w.nextWeek,
-              onPressed: () => c.shiftWeek(1),
-            ),
-          ],
-        ),
-        NeumorphicStats([
-          NeumorphicStat(
-            label: Text(w.weekTotal),
-            value: Text(w.duration(c.totalMinutes(week))),
           ),
-        ]),
-        // An empty week has nothing to chart (an axis from 0h to 0h): its
-        // total says 0h and the log says so beside it.
-        if (minutes.any((m) => m > 0))
+        ),
+        NeumorphicIconButton(
+          const Icon(LucideIcons.chevronRightDir),
+          semanticLabel: w.nextWeek,
+          onPressed: () => c.shiftWeek(1),
+        ),
+      ],
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the page is [wide], else one
+  /// under the other.
+  Widget _sides(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: _columnGap,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : NeumorphicSections(children: [leading, trailing]);
+
+  /// The week's slab: its hours against their target, its days, and the filled
+  /// key to log more.
+  Widget _weekReadout() {
+    final week = c.week, minutes = c.dailyMinutes(c.week);
+    final days = List.generate(7, (i) => addDays(week, i));
+    final total = c.totalMinutes(week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final gauge = Semantics(
+      label: w.weekTotal,
+      value: w.ofTarget(total, target),
+      excludeSemantics: true,
+      child: NeumorphicGauge(
+        value: hours,
+        max: full,
+        figure: w.duration(total),
+        name: w.weekTotal,
+      ),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(w.weekTarget, style: plaster.textTheme.caption),
+        Text(w.duration(target), style: plaster.textTheme.title),
+        Text(w.toTarget(total, target), style: plaster.textTheme.caption),
+      ],
+    );
+    return NeumorphicCard(
+      children: [
+        if (MediaQuery.textScalerOf(context).scale(1) > 1.4) ...[
+          Center(child: gauge),
+          goal,
+        ] else
+          Row(
+            spacing: 24,
+            children: [
+              gauge,
+              Expanded(child: goal),
+            ],
+          ),
+        // An empty week has nothing to chart (an axis from 0h to 0h); the log
+        // says so beside it.
+        if (total > 0)
           Semantics(
             label: [
               w.logged,
@@ -84,63 +180,51 @@ extension _Timesheet on _WorkspaceState {
             ),
           ),
         NeumorphicButton.filled(
-          icon: Icon(LucideIcons.plus),
+          icon: const Icon(LucideIcons.plus),
           onPressed: addTime,
           child: Text(w.addEntry),
         ),
       ],
     );
-    final log = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) {
+      return NeumorphicEmptyState(
+        title: Text(w.noEntries),
+        icon: const Icon(LucideIcons.clock3),
+      );
+    }
+    return NeumorphicAccordion<DateTime>(
+      expanded: c.openDays(week, all: wide),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
       children: [
-        if (entries.isEmpty)
-          NeumorphicEmptyState(
-            title: Text(w.noEntries),
-            icon: Icon(LucideIcons.clock3),
-          )
-        else
-          for (final day in days.reversed)
-            if (entries.any((e) => e.date == day))
-              NeumorphicCard(
-                title: Text('${w.weekday(day)}${w.dot}${w.shortDate(day)}'),
-                children: [
-                  NeumorphicTimeline(
-                    semanticLabel: w.entries,
-                    stops: [
-                      for (final e in entries.where((e) => e.date == day))
-                        NeumorphicTimelineStop(
-                          title: Text(w.text(e.note)),
-                          time: Text('${w.clock(e.start)}–${w.clock(e.end)}'),
-                          body: Text(
-                            '${c.projectName(e.project)}${w.dot}${w.duration(e.end - e.start)}',
-                          ),
-                          // A logged entry is done, today's too: the pigment
-                          // stays on the chart's today and the one act.
-                          state: NeumorphicStepStatus.past,
-                        ),
-                    ],
+        for (final (i, day) in c.daysWorked(week).indexed)
+          NeumorphicDisclosure(
+            value: day,
+            isFirst: i == 0,
+            title: Text(w.dayHeading(day)),
+            subtitle: Text(w.duration(c.dailyMinutes(week)[day.weekday - 1])),
+            child: NeumorphicTimeline(
+              semanticLabel: w.entries,
+              stops: [
+                for (final e in entries.where((e) => e.date == day))
+                  NeumorphicTimelineStop(
+                    title: Text(w.text(e.note)),
+                    time: Text('${w.clock(e.start)}–${w.clock(e.end)}'),
+                    body: Text(
+                      '${c.projectName(e.project)}${w.dot}${w.duration(e.end - e.start)}',
+                    ),
+                    // A logged entry is done, today's too: the pigment stays
+                    // on the chart's today and the one act.
+                    state: NeumorphicStepStatus.past,
                   ),
-                ],
-              ),
+              ],
+            ),
+          ),
       ],
-    );
-    return NeumorphicScaffold(
-      topBar: NeumorphicAppBar(title: Text(w.time), actions: [command]),
-      body: data(
-        () => LayoutBuilder(
-          builder: (_, b) => b.maxWidth >= 740
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 26,
-                  children: [
-                    Expanded(flex: 5, child: summary),
-                    Expanded(flex: 6, child: log),
-                  ],
-                )
-              : NeumorphicSections(children: [summary, log]),
-        ),
-      ),
     );
   }
 
@@ -253,6 +337,34 @@ extension _Timesheet on _WorkspaceState {
         ),
       ],
     );
+    final target = NeumorphicCard(
+      title: Text(w.weekTarget),
+      children: [
+        Row(
+          spacing: 18,
+          children: [
+            // From 5 to 60 hours, an hour a stop.
+            NeumorphicKnob(
+              semanticLabel: w.weekTarget,
+              value: (s.weekTarget / 60 - 5) / 55,
+              divisions: 55,
+              semanticFormatter: (turn) =>
+                  w.duration((5 + turn * 55).round() * 60),
+              onChanged: (turn) =>
+                  s.update(() => s.weekTarget = (5 + turn * 55).round() * 60),
+            ),
+            Expanded(
+              child: ExcludeSemantics(
+                child: Text(
+                  w.duration(s.weekTarget),
+                  style: plaster.textTheme.title,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
     final about = NeumorphicCard(
       title: Text(w.about),
       children: [Text(w.aboutDetail, style: plaster.textTheme.body)],
@@ -268,11 +380,13 @@ extension _Timesheet on _WorkspaceState {
                   Expanded(flex: 6, child: prefs),
                   Expanded(
                     flex: 5,
-                    child: NeumorphicSections(children: [profile, about]),
+                    child: NeumorphicSections(
+                      children: [profile, target, about],
+                    ),
                   ),
                 ],
               )
-            : NeumorphicSections(children: [profile, prefs, about]),
+            : NeumorphicSections(children: [profile, prefs, target, about]),
       ),
     );
   }
@@ -317,43 +431,20 @@ class _TimeEntryState extends State<_TimeEntry> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            MergeSemantics(
-              child: Semantics(
-                hint: w.shortDate(d.date),
-                child: NeumorphicListTile(
-                  title: Text(w.date),
-                  note: Text(w.shortDate(d.date)),
-                  leading: const Icon(LucideIcons.calendarDays),
-                  isFirst: true,
-                  onPressed: () async {
-                    final picked = await showNeumorphicDatePicker(
-                      ctx,
-                      title: w.date,
-                      value: d.date,
-                      currentDate: studyToday,
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime(2040, 12, 31),
-                      confirmLabel: w.apply,
-                      cancelLabel: w.cancel,
-                    );
-                    if (picked != null && mounted) {
-                      d.update(() => d.date = calendarDay(picked));
-                    }
-                  },
-                ),
-              ),
-            ),
-            _ClockSetting(
-              words: w,
-              label: w.start,
-              minute: d.start,
-              onChanged: (n) => d.update(() => d.start = n),
+            NeumorphicDateTimePicker(
+              labelText: w.starts,
+              value: d.startsAt,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2040, 12, 31),
+              currentDate: studyToday,
+              errorText: errors['start'],
+              onChanged: d.setStart,
             ),
             NeumorphicFormField(
               errorText: errors['end'],
               child: _ClockSetting(
                 words: w,
-                label: w.end,
+                label: w.ends,
                 minute: d.end,
                 onChanged: (n) => d.update(() => d.end = n),
               ),

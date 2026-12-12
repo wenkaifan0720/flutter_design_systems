@@ -20,6 +20,58 @@ class _TaskEditorState extends State<_TaskEditor> {
     super.dispose();
   }
 
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
+      return StudioStatusView(
+        title: Text(w.noComments),
+        icon: const Icon(LucideIcons.messageSquare),
+      );
+    }
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      day: (_, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: widget.studio.rack.textTheme.caption.copyWith(
+          color: widget.studio.rack.colors.legendMuted,
+        ),
+      ),
+      bubble: (_, item) => StudioMessageBubble(
+        text: w.text(item.comment.text),
+        outgoing: item.comment.person == 'maya',
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 10,
+      children: [
+        Expanded(
+          child: StudioTextField(
+            controller: text,
+            hintText: w.writeComment,
+            semanticLabel: w.writeComment,
+            minLines: 1,
+            maxLines: 4,
+          ),
+        ),
+        StudioIconButton(
+          icon: const Icon(LucideIcons.arrowUp),
+          tooltip: w.send,
+          onPressed: send,
+        ),
+      ],
+    ),
+  );
+
   Future<void> close() async {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
@@ -33,6 +85,11 @@ class _TaskEditorState extends State<_TaskEditor> {
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
+          final thread = c.thread(d.task.id);
+          final commenting = c.taskView == TaskView.comments;
+          // A wide footer holds one button's width: the comment field stands
+          // under the thread there instead.
+          final wide = MediaQuery.sizeOf(context).width >= 600;
           final t = d.task,
               err = d.submitted ? d.errors(w) : const <String, String>{};
           return PopScope<Object?>(
@@ -50,134 +107,146 @@ class _TaskEditorState extends State<_TaskEditor> {
                   onPressed: close,
                 ),
               ),
-              footer: StudioTooltip(
-                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
-                child: StudioButton.lit(
-                  Text(w.save),
-                  icon: const Icon(LucideIcons.check),
-                  onPressed: d.dirty ? widget.studio.save : null,
-                ),
-              ),
+              footer: commenting
+                  ? (wide ? null : _writeComment())
+                  : StudioTooltip(
+                      message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
+                      child: StudioButton.lit(
+                        Text(w.save),
+                        icon: const Icon(LucideIcons.check),
+                        onPressed: d.dirty ? widget.studio.save : null,
+                      ),
+                    ),
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: StudioReadout(t.id),
+                  StudioTabBar(
+                    selectedIndex: c.taskView.index,
+                    onChanged: (i) => c.showTask(TaskView.values[i]),
+                    tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
                   ),
-                  StudioTextField(
-                    labelText: w.title,
-                    controller: title,
-                    errorText: err['title'],
-                    onChanged: (v) => d.title(v, w.language),
-                  ),
-                  StudioTextField(
-                    labelText: w.notes,
-                    controller: notes,
-                    minLines: 3,
-                    maxLines: 5,
-                    onChanged: (v) => d.notes(v, w.language),
-                  ),
-                  StudioCombobox<String>(
-                    labelText: w.project,
-                    options: [for (final p in projects) p.id],
-                    labelOf: c.projectName,
-                    value: t.project,
-                    requireSelection: true,
-                    errorText: err['project'],
-                    onSelected: (p) => d.edit(t.copyWith(project: p)),
-                  ),
-                  StudioCombobox<String>(
-                    labelText: w.assignee,
-                    hintText: w.selectPerson,
-                    emptyText: w.noPeople,
-                    options: [for (final p in team) p.id],
-                    labelOf: c.personName,
-                    value: t.assignee,
-                    errorText: err['assignee'],
-                    onSelected: (p) => d.edit(t.copyWith(assignee: p)),
-                  ),
-                  StudioDatePicker(
-                    labelText: w.due,
-                    value: t.due,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2040, 12, 31),
-                    currentDate: studyToday,
-                    errorText: err['due'],
-                    onChanged: d.setDue,
-                  ),
-                  StudioFormField(
-                    labelText: w.estimate,
-                    errorText: err['estimate'],
-                    mergeSemantics: false,
-                    child: Align(
+                  if (commenting) ...[
+                    _comments(),
+                    if (wide) _writeComment(),
+                  ] else ...[
+                    Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: StudioStepper(
-                        value: t.estimate.clamp(5, 480),
-                        min: 5,
-                        max: 480,
-                        step: 5,
-                        semanticLabel: w.estimate,
-                        decreaseLabel: w.adjust(w.estimate, increase: false),
-                        increaseLabel: w.adjust(w.estimate, increase: true),
-                        onChanged: (v) => d.edit(t.copyWith(estimate: v)),
+                      child: StudioReadout(t.id),
+                    ),
+                    StudioTextField(
+                      labelText: w.title,
+                      controller: title,
+                      errorText: err['title'],
+                      onChanged: (v) => d.title(v, w.language),
+                    ),
+                    StudioTextField(
+                      labelText: w.notes,
+                      controller: notes,
+                      minLines: 3,
+                      maxLines: 5,
+                      onChanged: (v) => d.notes(v, w.language),
+                    ),
+                    StudioCombobox<String>(
+                      labelText: w.project,
+                      options: [for (final p in projects) p.id],
+                      labelOf: c.projectName,
+                      value: t.project,
+                      requireSelection: true,
+                      errorText: err['project'],
+                      onSelected: (p) => d.edit(t.copyWith(project: p)),
+                    ),
+                    StudioCombobox<String>(
+                      labelText: w.assignee,
+                      hintText: w.selectPerson,
+                      emptyText: w.noPeople,
+                      options: [for (final p in team) p.id],
+                      labelOf: c.personName,
+                      value: t.assignee,
+                      errorText: err['assignee'],
+                      onSelected: (p) => d.edit(t.copyWith(assignee: p)),
+                    ),
+                    StudioDatePicker(
+                      labelText: w.due,
+                      value: t.due,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2040, 12, 31),
+                      currentDate: studyToday,
+                      errorText: err['due'],
+                      onChanged: d.setDue,
+                    ),
+                    StudioFormField(
+                      labelText: w.estimate,
+                      errorText: err['estimate'],
+                      mergeSemantics: false,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: StudioStepper(
+                          value: t.estimate.clamp(5, 480),
+                          min: 5,
+                          max: 480,
+                          step: 5,
+                          semanticLabel: w.estimate,
+                          decreaseLabel: w.adjust(w.estimate, increase: false),
+                          increaseLabel: w.adjust(w.estimate, increase: true),
+                          onChanged: (v) => d.edit(t.copyWith(estimate: v)),
+                        ),
                       ),
                     ),
-                  ),
-                  StudioFormField(
-                    labelText: w.priority,
-                    mergeSemantics: false,
-                    child: _PriorityBank(
-                      words: w,
-                      value: t.priority,
-                      change: (p) => d.edit(t.copyWith(priority: p)),
+                    StudioFormField(
+                      labelText: w.priority,
+                      mergeSemantics: false,
+                      child: _PriorityBank(
+                        words: w,
+                        value: t.priority,
+                        change: (p) => d.edit(t.copyWith(priority: p)),
+                      ),
                     ),
-                  ),
-                  StudioFormField(
-                    labelText: w.labels,
-                    mergeSemantics: false,
-                    child: RawChipGroup(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final l in Label.values)
-                          StudioChip(
-                            label: Text(w.labelName(l)),
-                            selected: t.labels.contains(l),
-                            onSelected: (_) => d.toggle(l),
+                    StudioFormField(
+                      labelText: w.labels,
+                      mergeSemantics: false,
+                      child: RawChipGroup(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final l in Label.values)
+                            StudioChip(
+                              label: Text(w.labelName(l)),
+                              selected: t.labels.contains(l),
+                              onSelected: (_) => d.toggle(l),
+                            ),
+                        ],
+                      ),
+                    ),
+                    StudioDisplay(
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 5,
+                        children: [
+                          StudioCheckRow(
+                            label: Text(w.done),
+                            value: t.done,
+                            onChanged: (v) => d.edit(t.copyWith(done: v)),
                           ),
-                      ],
-                    ),
-                  ),
-                  StudioDisplay(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 5,
-                      children: [
-                        StudioCheckRow(
-                          label: Text(w.done),
-                          value: t.done,
-                          onChanged: (v) => d.edit(t.copyWith(done: v)),
-                        ),
-                        const StudioGroove(),
-                        StudioListTile.toggle(
-                          title: Text(w.reminder),
-                          value: t.reminder,
-                          onChanged: (v) => d.edit(t.copyWith(reminder: v)),
-                        ),
-                        if (t.reminder)
-                          _ClockSetting(
-                            words: w,
-                            label: w.reminderTime,
-                            minute: t.reminderMinute,
-                            onChanged: (v) =>
-                                d.edit(d.task.copyWith(reminderMinute: v)),
+                          const StudioGroove(),
+                          StudioListTile.toggle(
+                            title: Text(w.reminder),
+                            value: t.reminder,
+                            onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                           ),
-                      ],
+                          if (t.reminder)
+                            _ClockSetting(
+                              words: w,
+                              label: w.reminderTime,
+                              minute: t.reminderMinute,
+                              onChanged: (v) =>
+                                  d.edit(d.task.copyWith(reminderMinute: v)),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -238,27 +307,6 @@ class _ClockSetting extends StatelessWidget {
     },
   );
 }
-
-Future<DateTime?> _pickDay(
-  BuildContext context,
-  String label,
-  DateTime selected,
-) => showStudioDialog<DateTime>(
-  context: context,
-  builder: (sheet) => SingleChildScrollView(
-    child: StudioDialog(
-      title: Text(label),
-      content: StudioCalendar(
-        firstDate: DateTime(2020),
-        lastDate: DateTime(2040, 12, 31),
-        currentDate: studyToday,
-        selectedDate: selected,
-        autofocus: true,
-        onDateChanged: (date) => Navigator.pop(sheet, date),
-      ),
-    ),
-  ),
-);
 
 class _PriorityBank extends StatelessWidget {
   const _PriorityBank({

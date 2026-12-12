@@ -28,6 +28,51 @@ class _EditorState extends State<_TaskEditor> {
     super.dispose();
   }
 
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
+      return ApplianceEmptyState(title: Text(w.noComments));
+    }
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      day: (_, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: studio.theme.textTheme.legend,
+      ),
+      bubble: (_, item) => ApplianceMessageBubble(
+        text: w.text(item.comment.text),
+        side: item.comment.person == 'maya'
+            ? RawChatSide.outgoing
+            : RawChatSide.incoming,
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 10,
+      children: [
+        Expanded(
+          child: ApplianceTextField(
+            controller: text,
+            hintText: w.writeComment,
+            semanticLabel: w.writeComment,
+            minLines: 1,
+            maxLines: 4,
+          ),
+        ),
+        studio.keyButton(LucideIcons.arrowUp, w.send, send),
+      ],
+    ),
+  );
+
   Future<void> close() async {
     if (await studio.mayLeave() && mounted) c.openTask(null);
   }
@@ -43,7 +88,11 @@ class _EditorState extends State<_TaskEditor> {
       return ListenableBuilder(
         listenable: draft,
         builder: (context, _) {
-          final t = draft.task;
+          final t = draft.task, thread = c.thread(draft.task.id);
+          final commenting = c.taskView == TaskView.comments;
+          // A wide footer holds one button's width: the comment field stands
+          // under the thread there instead.
+          final wide = MediaQuery.sizeOf(context).width >= 600;
           final errors = draft.submitted
               ? draft.errors(w)
               : const <String, String>{};
@@ -54,157 +103,185 @@ class _EditorState extends State<_TaskEditor> {
             },
             child: ApplianceScreen(
               topBar: ApplianceAppBar(title: Text(w.taskDetail), onBack: close),
+              footer: commenting && !wide ? _writeComment() : null,
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  AppliancePanel(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 13,
-                      children: [
-                        Text(t.id, style: studio.theme.textTheme.legend),
-                        ApplianceTextField(
-                          labelText: w.title,
-                          controller: title,
-                          errorText: errors['title'],
-                          onChanged: (v) => draft.title(v, w.language),
-                        ),
-                        ApplianceTextField(
-                          labelText: w.notes,
-                          controller: notes,
-                          minLines: 3,
-                          maxLines: 8,
-                          onChanged: (v) => draft.notes(v, w.language),
-                        ),
-                        // One kind of field for Project and Assignee:
-                        // Appliance's select is a short raised key, its
-                        // combobox a recessed field as wide as Title, and
-                        // the assignee has to be searchable.
-                        ApplianceCombobox<String>(
-                          labelText: w.project,
-                          value: t.project,
-                          options: [for (final p in projects) p.id],
-                          displayStringForOption: c.projectName,
-                          requireSelection: true,
-                          onSelected: (v) => draft.edit(t.copyWith(project: v)),
-                        ),
-                        ApplianceCombobox<String>(
-                          labelText: w.assignee,
-                          hintText: w.selectPerson,
-                          value: t.assignee,
-                          options: [for (final p in team) p.id],
-                          displayStringForOption: c.personName,
-                          emptyLabel: w.noPeople,
-                          requireSelection: true,
-                          onSelected: (v) =>
-                              draft.edit(t.copyWith(assignee: v)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  AppliancePanel(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 10,
-                      children: [
-                        _DueField(draft: draft, words: w, error: errors['due']),
-                        ApplianceField(
-                          labelText: w.estimate,
-                          errorText: errors['estimate'],
-                          child: ApplianceStepper(
-                            value: t.estimate.clamp(5, 480),
-                            min: 5,
-                            max: 480,
-                            step: 5,
-                            semanticLabel: w.estimate,
-                            decreaseLabel: w.decrease,
-                            increaseLabel: w.increase,
-                            onChanged: (v) =>
-                                draft.edit(t.copyWith(estimate: v)),
-                          ),
-                        ),
-                        ApplianceFieldLabel(Text(w.priority)),
-                        ApplianceSegmentedButton(
-                          semanticLabel: w.priority,
-                          expand: true,
-                          segments: [
-                            for (final p in Priority.values)
-                              ApplianceSegment(
-                                value: p,
-                                label: Text(w.priorityName(p)),
-                              ),
-                          ],
-                          value: t.priority,
-                          onChanged: (v) => draft.edit(t.copyWith(priority: v)),
-                        ),
-                        ApplianceFieldLabel(Text(w.labels)),
-                        RawChipGroup(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final l in Label.values)
-                              ApplianceChip(
-                                Text(w.labelName(l)),
-                                selected: t.labels.contains(l),
-                                onSelected: (_) => draft.toggle(l),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  ApplianceListGroup(
-                    children: [
-                      ApplianceListTile(
-                        title: Text(w.done),
-                        trailing: ApplianceCheckbox(
-                          value: t.done,
-                          semanticLabel: w.done,
-                          onChanged: (v) =>
-                              draft.edit(t.copyWith(done: v ?? false)),
-                        ),
+                  ApplianceTabBar(
+                    value: c.taskView,
+                    expand: true,
+                    onChanged: c.showTask,
+                    tabs: [
+                      ApplianceSegment(
+                        value: TaskView.details,
+                        label: Text(w.details),
                       ),
-                      ApplianceListTile(
-                        title: Text(w.reminder),
-                        trailing: ApplianceSwitch(
-                          value: t.reminder,
-                          semanticLabel: w.reminder,
-                          onChanged: (v) => draft.edit(t.copyWith(reminder: v)),
-                        ),
+                      ApplianceSegment(
+                        value: TaskView.comments,
+                        label: Text(w.commentsTab(thread.length)),
                       ),
-                      if (t.reminder)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal:
-                                ApplianceListTile.keyInset +
-                                ApplianceSpacing.medium,
-                            vertical: ApplianceSpacing.medium,
-                          ),
-                          child: _TimeWell(
-                            label: w.reminderTime,
-                            minute: t.reminderMinute,
-                            onChanged: (v) =>
-                                draft.edit(t.copyWith(reminderMinute: v)),
-                          ),
-                        ),
                     ],
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: ApplianceButton.filled(
-                          onPressed: draft.dirty ? studio.saveShortcut : null,
-                          child: Text(w.save),
-                        ),
+                  if (commenting) ...[
+                    _comments(),
+                    if (wide) _writeComment(),
+                  ] else ...[
+                    AppliancePanel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 13,
+                        children: [
+                          Text(t.id, style: studio.theme.textTheme.legend),
+                          ApplianceTextField(
+                            labelText: w.title,
+                            controller: title,
+                            errorText: errors['title'],
+                            onChanged: (v) => draft.title(v, w.language),
+                          ),
+                          ApplianceTextField(
+                            labelText: w.notes,
+                            controller: notes,
+                            minLines: 3,
+                            maxLines: 8,
+                            onChanged: (v) => draft.notes(v, w.language),
+                          ),
+                          // One kind of field for Project and Assignee:
+                          // Appliance's select is a short raised key, its
+                          // combobox a recessed field as wide as Title, and
+                          // the assignee has to be searchable.
+                          ApplianceCombobox<String>(
+                            labelText: w.project,
+                            value: t.project,
+                            options: [for (final p in projects) p.id],
+                            displayStringForOption: c.projectName,
+                            requireSelection: true,
+                            onSelected: (v) =>
+                                draft.edit(t.copyWith(project: v)),
+                          ),
+                          ApplianceCombobox<String>(
+                            labelText: w.assignee,
+                            hintText: w.selectPerson,
+                            value: t.assignee,
+                            options: [for (final p in team) p.id],
+                            displayStringForOption: c.personName,
+                            emptyLabel: w.noPeople,
+                            requireSelection: true,
+                            onSelected: (v) =>
+                                draft.edit(t.copyWith(assignee: v)),
+                          ),
+                        ],
                       ),
-                      // Beside the list, Save scrolled to the end stands
-                      // above the pane's notices (52 over a 16 margin).
-                      const ToastClearance(band: 68, after: 48),
-                    ],
-                  ),
+                    ),
+                    AppliancePanel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 10,
+                        children: [
+                          _DueField(
+                            draft: draft,
+                            words: w,
+                            error: errors['due'],
+                          ),
+                          ApplianceField(
+                            labelText: w.estimate,
+                            errorText: errors['estimate'],
+                            child: ApplianceStepper(
+                              value: t.estimate.clamp(5, 480),
+                              min: 5,
+                              max: 480,
+                              step: 5,
+                              semanticLabel: w.estimate,
+                              decreaseLabel: w.decrease,
+                              increaseLabel: w.increase,
+                              onChanged: (v) =>
+                                  draft.edit(t.copyWith(estimate: v)),
+                            ),
+                          ),
+                          ApplianceFieldLabel(Text(w.priority)),
+                          ApplianceSegmentedButton(
+                            semanticLabel: w.priority,
+                            expand: true,
+                            segments: [
+                              for (final p in Priority.values)
+                                ApplianceSegment(
+                                  value: p,
+                                  label: Text(w.priorityName(p)),
+                                ),
+                            ],
+                            value: t.priority,
+                            onChanged: (v) =>
+                                draft.edit(t.copyWith(priority: v)),
+                          ),
+                          ApplianceFieldLabel(Text(w.labels)),
+                          RawChipGroup(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final l in Label.values)
+                                ApplianceChip(
+                                  Text(w.labelName(l)),
+                                  selected: t.labels.contains(l),
+                                  onSelected: (_) => draft.toggle(l),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    ApplianceListGroup(
+                      children: [
+                        ApplianceListTile(
+                          title: Text(w.done),
+                          trailing: ApplianceCheckbox(
+                            value: t.done,
+                            semanticLabel: w.done,
+                            onChanged: (v) =>
+                                draft.edit(t.copyWith(done: v ?? false)),
+                          ),
+                        ),
+                        ApplianceListTile(
+                          title: Text(w.reminder),
+                          trailing: ApplianceSwitch(
+                            value: t.reminder,
+                            semanticLabel: w.reminder,
+                            onChanged: (v) =>
+                                draft.edit(t.copyWith(reminder: v)),
+                          ),
+                        ),
+                        if (t.reminder)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal:
+                                  ApplianceListTile.keyInset +
+                                  ApplianceSpacing.medium,
+                              vertical: ApplianceSpacing.medium,
+                            ),
+                            child: _TimeWell(
+                              label: w.reminderTime,
+                              minute: t.reminderMinute,
+                              onChanged: (v) =>
+                                  draft.edit(t.copyWith(reminderMinute: v)),
+                            ),
+                          ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: ApplianceButton.filled(
+                            onPressed: draft.dirty ? studio.saveShortcut : null,
+                            child: Text(w.save),
+                          ),
+                        ),
+                        // Beside the list, Save scrolled to the end stands
+                        // above the pane's notices (52 over a 16 margin).
+                        const ToastClearance(band: 68, after: 48),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -2,17 +2,27 @@ part of '../stint_appliance.dart';
 
 extension _Today on _WorkspaceState {
   Widget today() => ApplianceScreen(
-    topBar: ApplianceAppBar(title: Text(w.today), actions: [commandKey]),
+    topBar: ApplianceAppBar(
+      title: Text(w.today),
+      actions: [
+        keyButton(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
+        KeyedSubtree(key: commandSpot, child: commandKey),
+      ],
+    ),
     body: dataBody(
       () => LayoutBuilder(
         builder: (ctx, box) {
           final width = box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1);
           final week = mondayOf(studyToday);
-          final summary = _WeekSummary(
-            words: w,
-            tasks: c.openTasks.length,
-            minutes: c.totalMinutes(week),
-            daily: c.dailyMinutes(week),
+          final timer = KeyedSubtree(key: timerSpot, child: _timerConsole());
+          final summary = KeyedSubtree(
+            key: weekSpot,
+            child: _WeekSummary(
+              words: w,
+              tasks: c.openTasks.length,
+              minutes: c.totalMinutes(week),
+              daily: c.dailyMinutes(week),
+            ),
           );
           final tasks = c.todayTasks;
           final plan = ApplianceListGroup(
@@ -46,6 +56,7 @@ extension _Today on _WorkspaceState {
               ),
             ],
           );
+          final planned = KeyedSubtree(key: planSpot, child: plan);
           final blocks = _timelinePlate('blocks', w.timeBlocks, w.noBlocks, [
             for (final e in c.todayBlocks)
               ApplianceTimelineEntry(
@@ -131,7 +142,7 @@ extension _Today on _WorkspaceState {
                         // Let text and font changes set the row's real height.
                         TableCell(
                           verticalAlignment: TableCellVerticalAlignment.top,
-                          child: _timerConsole(),
+                          child: timer,
                         ),
                         const SizedBox(),
                         summary,
@@ -143,7 +154,7 @@ extension _Today on _WorkspaceState {
             else ...[
               AppliancePanel(
                 key: const ValueKey('today-timer-card'),
-                child: _timerConsole(),
+                child: timer,
               ),
               AppliancePanel(child: summary),
             ],
@@ -152,12 +163,12 @@ extension _Today on _WorkspaceState {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 20,
                 children: [
-                  Expanded(flex: 6, child: column([plan, blocks, later])),
+                  Expanded(flex: 6, child: column([planned, blocks, later])),
                   Expanded(flex: 5, child: column([people, feed])),
                 ],
               )
             else ...[
-              plan,
+              planned,
               blocks,
               people,
               feed,

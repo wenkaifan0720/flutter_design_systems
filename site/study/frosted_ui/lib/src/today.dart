@@ -23,8 +23,9 @@ extension _Today on _WorkspaceState {
           builder: (_, box) {
             final width = box.maxWidth / scale;
             final columns = width >= 900 ? _columns : const [1, 1];
-            final timer = _timerTile();
-            final plan = _planTile(), team = _teamTile();
+            final timer = KeyedSubtree(key: timerSpot, child: _timerTile());
+            final plan = KeyedSubtree(key: planSpot, child: _planTile()),
+                team = _teamTile();
             final blocks = _blocksTile(), feed = _feedTile();
             final later = _laterTile();
             Widget stack(List<Widget> children) => Column(
@@ -37,7 +38,7 @@ extension _Today on _WorkspaceState {
               // the days ahead, then the day's blocks, the team and the feed.
               return stack([
                 timer,
-                _weekTile(),
+                KeyedSubtree(key: weekSpot, child: _weekTile()),
                 plan,
                 later,
                 blocks,
@@ -51,7 +52,10 @@ extension _Today on _WorkspaceState {
               _EvenRow(
                 flex: columns,
                 gap: _columnGap,
-                children: [timer, _weekTile(beside: true)],
+                children: [
+                  timer,
+                  KeyedSubtree(key: weekSpot, child: _weekTile(beside: true)),
+                ],
               ),
               // Under them two columns, each at its own height: today's tasks,
               // its blocks and who is on what; the days ahead and the feed.
@@ -69,6 +73,14 @@ extension _Today on _WorkspaceState {
         ),
       ),
       caption: '${w.today}${_dot(w)}${w.shortDate(studyToday)}',
+      actions: [
+        _IconAct(
+          icon: LucideIcons.circleQuestionMark,
+          label: w.takeTour,
+          act: takeTour,
+        ),
+        KeyedSubtree(key: commandSpot, child: command),
+      ],
     );
   }
 

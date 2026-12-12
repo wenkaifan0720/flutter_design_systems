@@ -50,28 +50,127 @@ extension _TimeConsole on _WorkspaceState {
   }
 
   Widget time() {
+    final view = c.timeView;
+    return station(
+      w.time,
+      data(
+        () => LayoutBuilder(
+          builder: (_, box) {
+            final wide = box.maxWidth >= 740;
+            final tabs = StudioTabBar(
+              selectedIndex: view.index,
+              onChanged: (i) => c.showTime(TimeView.values[i]),
+              tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+            );
+            final week = StudioDisplay(child: weekSwitch());
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: StudioSpacing.regular,
+              children: [
+                if (wide)
+                  Row(
+                    spacing: 24,
+                    children: [
+                      Expanded(child: tabs),
+                      SizedBox(width: 360, child: week),
+                    ],
+                  )
+                else ...[
+                  tabs,
+                  week,
+                ],
+                switch (view) {
+                  TimeView.timesheet => _sides(
+                    _weekDeck(),
+                    _entryDays(wide: wide),
+                    wide: wide,
+                    flex: (5, 6),
+                  ),
+                  TimeView.report => _report(
+                    half: wide ? (box.maxWidth - 24) / 2 : null,
+                  ),
+                },
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the rack is [wide], else one
+  /// under the other.
+  Widget _sides(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 24,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 18,
+          children: [leading, trailing],
+        );
+
+  /// The week's deck: its hours on the gauge against their target, its daily
+  /// meters, and the lit key that logs more.
+  Widget _weekDeck() {
     final week = c.week,
         daily = c.dailyMinutes(c.week),
-        entries = c.entriesFor(c.week),
         days = List.generate(7, (i) => addDays(week, i));
-    final deck = Column(
+    final total = c.totalMinutes(week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final colors = rack.colors, type = rack.textTheme;
+    final gauge = StudioGauge(
+      value: hours,
+      max: full,
+      label: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 160 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(
+          w.weekTarget,
+          style: type.caption.copyWith(color: colors.legendMuted),
+        ),
+        Text(
+          w.duration(target),
+          style: type.title.copyWith(color: colors.legend),
+        ),
+        Text(
+          w.toTarget(total, target),
+          style: type.caption.copyWith(color: colors.legendMuted),
+        ),
+      ],
+    );
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        StudioDisplay(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
+        if (scale > 1.4) ...[
+          Center(child: gauge),
+          goal,
+        ] else
+          Row(
+            spacing: 18,
             children: [
-              weekSwitch(),
-              const StudioGroove(),
-              _Reading(
-                label: w.weekTotal,
-                value: w.duration(c.totalMinutes(week)),
-              ),
+              gauge,
+              Expanded(child: goal),
             ],
           ),
-        ),
         LayoutBuilder(
           builder: (ctx, b) {
             final short =
@@ -105,57 +204,45 @@ extension _TimeConsole on _WorkspaceState {
         ),
       ],
     );
-    final log = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 15,
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final week = c.week, entries = c.entriesFor(week);
+    // The status view is a pane of glass of its own: one pane, not one set in
+    // a display.
+    if (entries.isEmpty) {
+      return StudioStatusView(
+        title: Text(w.noEntries),
+        icon: const Icon(LucideIcons.clock3),
+      );
+    }
+    return StudioAccordion<DateTime>(
+      expanded: c.openDays(week, all: wide),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
       children: [
-        // The status view is a pane of glass of its own: one pane, not one
-        // set in a display.
-        if (entries.isEmpty)
-          StudioStatusView(
-            title: Text(w.noEntries),
-            icon: const Icon(LucideIcons.clock3),
-          )
-        else
-          for (final d in days.reversed)
-            if (entries.any((e) => e.date == d))
-              _ConsoleGroup(
-                header: '${w.weekday(d)}${w.dot}${w.shortDate(d)}',
-                dividerIndent: 0,
-                children: [
-                  for (final e in entries.where((e) => e.date == d))
-                    StudioListTile(
-                      title: Text(w.text(e.note)),
-                      subtitle: Text(
-                        '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                      ),
-                      trailingText: Text(w.duration(e.end - e.start)),
-                      showChevron: false,
+        for (final day in c.daysWorked(week))
+          StudioDisclosure(
+            value: day,
+            title: Text(
+              '${w.dayHeading(day)}${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final e in entries.where((e) => e.date == day))
+                  StudioListTile(
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
                     ),
-                ],
-              ),
+                    trailingText: Text(w.duration(e.end - e.start)),
+                    showChevron: false,
+                  ),
+              ],
+            ),
+          ),
       ],
-    );
-    return station(
-      w.time,
-      data(
-        () => LayoutBuilder(
-          builder: (_, b) => b.maxWidth >= 740
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 24,
-                  children: [
-                    Expanded(flex: 5, child: deck),
-                    Expanded(flex: 6, child: log),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 18,
-                  children: [deck, log],
-                ),
-        ),
-      ),
     );
   }
 
@@ -256,6 +343,38 @@ extension _TimeConsole on _WorkspaceState {
         ),
       ],
     );
+    final target = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ConsoleHeader(w.weekTarget),
+        StudioPanel(
+          padding: const EdgeInsets.all(StudioSpacing.regular),
+          child: Row(
+            spacing: 20,
+            children: [
+              // From 5 to 60 hours, an hour a stop.
+              StudioKnob(
+                semanticLabel: w.weekTarget,
+                value: (s.weekTarget / 60 - 5) / 55,
+                divisions: 55,
+                semanticFormatter: (turn) =>
+                    w.duration((5 + turn * 55).round() * 60),
+                onChanged: (turn) =>
+                    s.update(() => s.weekTarget = (5 + turn * 55).round() * 60),
+              ),
+              Expanded(
+                child: ExcludeSemantics(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: StudioReadout(w.duration(s.weekTarget)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     final about = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -282,7 +401,7 @@ extension _TimeConsole on _WorkspaceState {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 20,
-                      children: [account, about],
+                      children: [account, target, about],
                     ),
                   ),
                 ],
@@ -290,7 +409,7 @@ extension _TimeConsole on _WorkspaceState {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 16,
-                children: [account, prefs, about],
+                children: [account, prefs, target, about],
               ),
       ),
     );
@@ -327,58 +446,26 @@ class _TimeEntryState extends State<_TimeEntry> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          if (w.arabic || MediaQuery.textScalerOf(ctx).scale(1) > 1)
-            StudioFormField(
-              labelText: w.date,
-              mergeSemantics: false,
-              child: StudioListTile(
-                leading: const Icon(LucideIcons.calendarDays),
-                title: Text(
-                  RawWidgetsLocalizations.of(ctx).formatFullDate(d.date),
-                ),
-                semanticLabel:
-                    '${w.date}, ${RawWidgetsLocalizations.of(ctx).formatFullDate(d.date)}',
-                onTap: () async {
-                  final day = await _pickDay(ctx, w.date, d.date);
-                  if (mounted && day != null) {
-                    d.update(() => d.date = calendarDay(day));
-                  }
-                },
-              ),
-            )
-          else
-            StudioDatePicker(
-              labelText: w.date,
-              value: d.date,
-              firstDate: DateTime(2020),
-              lastDate: DateTime(2040, 12, 31),
-              currentDate: studyToday,
-              clearable: false,
-              onChanged: (day) => d.update(() => d.date = calendarDay(day!)),
-            ),
+          StudioDateTimePicker(
+            labelText: w.starts,
+            value: d.startsAt,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2040, 12, 31),
+            currentDate: studyToday,
+            errorText: e['start'],
+            onChanged: d.setStart,
+          ),
           StudioDisplay(
             padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _ClockSetting(
-                  words: w,
-                  label: w.start,
-                  minute: d.start,
-                  onChanged: (n) => d.update(() => d.start = n),
-                ),
-                const StudioGroove(),
-                StudioFormField(
-                  errorText: e['end'],
-                  mergeSemantics: false,
-                  child: _ClockSetting(
-                    words: w,
-                    label: w.end,
-                    minute: d.end,
-                    onChanged: (n) => d.update(() => d.end = n),
-                  ),
-                ),
-              ],
+            child: StudioFormField(
+              errorText: e['end'],
+              mergeSemantics: false,
+              child: _ClockSetting(
+                words: w,
+                label: w.ends,
+                minute: d.end,
+                onChanged: (n) => d.update(() => d.end = n),
+              ),
             ),
           ),
           StudioSelect(

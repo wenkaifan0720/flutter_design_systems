@@ -74,7 +74,7 @@ extension _TaskDesk on _WorkspaceState {
   }
 
   Widget taskList() {
-    final rows = c.visible, selected = c.selected;
+    final rows = c.visible;
     final matches = c.filters.active && c.data.tasks.isNotEmpty;
     final topBar = NeumorphicAppBar(
       title: Text(w.tasks),
@@ -130,18 +130,7 @@ extension _TaskDesk on _WorkspaceState {
           );
         },
       ),
-      if (c.selecting)
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                w.selected(selected.length),
-                style: plaster.textTheme.title,
-              ),
-            ),
-            rowMenu(selected, w.actions),
-          ],
-        ),
+      if (c.selecting) _selectionBar(),
     ];
     if (c.state != DataState.ready) {
       return NeumorphicScaffold(
@@ -241,6 +230,73 @@ extension _TaskDesk on _WorkspaceState {
     );
   }
 
+  /// How many rows are picked, over the commands on them, which are off while
+  /// none is. Those the pane has no room for go under More.
+  Widget _selectionBar() {
+    final ids = c.selected, items = _items(ids);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(w.selected(ids.length), style: plaster.textTheme.title),
+        ),
+        NeumorphicToolbar(
+          semanticLabel: w.actions,
+          overflowBuilder: (_, hidden) => Builder(
+            builder: (anchor) => NeumorphicTooltip(
+              message: w.more,
+              child: NeumorphicIconButton(
+                const Icon(LucideIcons.ellipsis),
+                semanticLabel: w.more,
+                onPressed: ids.isEmpty
+                    ? null
+                    : () => _menu(anchor, [
+                        for (final i in hidden) items[i],
+                      ], Set.of(ids)),
+              ),
+            ),
+          ),
+          children: [
+            for (final item in items)
+              NeumorphicButton(
+                icon: item.icon,
+                isDestructiveAction: item.danger,
+                onPressed: ids.isEmpty
+                    ? null
+                    : () => _act(item.value!, Set.of(ids)),
+                child: item.label!,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  bool _allDone(Set<String> ids) =>
+      ids.isNotEmpty &&
+      c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+
+  List<NeumorphicMenuItem<_TaskAction>> _items(Set<String> ids) => [
+    NeumorphicMenuItem(
+      _TaskAction.done,
+      label: Text(_allDone(ids) ? w.reopen : w.complete),
+      icon: const Icon(LucideIcons.check),
+    ),
+    NeumorphicMenuItem(
+      _TaskAction.move,
+      label: Text(w.move),
+      icon: const Icon(LucideIcons.folder),
+    ),
+    NeumorphicMenuItem(
+      _TaskAction.delete,
+      label: Text(w.delete),
+      icon: const Icon(LucideIcons.trash2),
+      danger: true,
+    ),
+  ];
+
   // The menu key is the tile's action: a chosen row's band runs to the row's end
   // under it, and the key stays a button of its own.
   Widget _taskRow(Task t) => Padding(
@@ -272,45 +328,32 @@ extension _TaskDesk on _WorkspaceState {
         Icon(LucideIcons.ellipsis),
         semanticLabel: label,
         size: 38,
-        onPressed: ids.isEmpty ? null : () => taskActions(anchor, Set.of(ids)),
+        onPressed: () => _menu(anchor, _items(ids), ids),
       ),
     ),
   );
 
-  Future<void> taskActions(BuildContext anchor, Set<String> ids) async {
+  Future<void> _menu(
+    BuildContext anchor,
+    List<NeumorphicMenuItem<_TaskAction>> items,
+    Set<String> ids,
+  ) async {
     final box = anchor.findRenderObject() as RenderBox;
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
     final action = await showNeumorphicMenu<_TaskAction>(
       anchor,
       anchor: box.localToGlobal(Offset.zero) & box.size,
       label: w.actions,
-      items: [
-        NeumorphicMenuItem(
-          _TaskAction.done,
-          label: Text(done ? w.reopen : w.complete),
-          icon: Icon(LucideIcons.check),
-        ),
-        NeumorphicMenuItem(
-          _TaskAction.move,
-          label: Text(w.move),
-          icon: Icon(LucideIcons.folder),
-        ),
-        NeumorphicMenuItem(
-          _TaskAction.delete,
-          label: Text(w.delete),
-          icon: Icon(LucideIcons.trash2),
-          danger: true,
-        ),
-      ],
+      items: items,
     );
-    if (action == null || !mounted) return;
+    if (action != null && mounted) await _act(action, ids);
+  }
+
+  Future<void> _act(_TaskAction action, Set<String> ids) async {
     if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
     if (!mounted) return;
     switch (action) {
       case _TaskAction.done:
-        c.changeTasks(ids, done: !done);
+        c.changeTasks(ids, done: !_allDone(ids));
       case _TaskAction.delete:
         final removed = c.deleteTasks(ids);
         showNeumorphicSnackBar(
@@ -336,8 +379,8 @@ extension _TaskDesk on _WorkspaceState {
     final f = c.filters;
     var status = f.status,
         sort = f.sort,
-        project = f.project,
-        assignee = f.assignee;
+        chosen = f.projects,
+        people = f.assignees;
     await showNeumorphicBottomSheet<void>(
       context,
       builder: (sheet) => StatefulBuilder(
@@ -357,8 +400,8 @@ extension _TaskDesk on _WorkspaceState {
                 c.filter((f) {
                   f.status = status;
                   f.sort = sort;
-                  f.project = project;
-                  f.assignee = assignee;
+                  f.projects = chosen;
+                  f.assignees = people;
                 });
                 Navigator.pop(sheet);
               },
@@ -400,38 +443,6 @@ extension _TaskDesk on _WorkspaceState {
                       SizedBox(
                         width: width,
                         child: NeumorphicSelect(
-                          labelText: w.project,
-                          value: project,
-                          options: [
-                            NeumorphicMenuItem('', label: Text(w.all)),
-                            for (final p in projects)
-                              NeumorphicMenuItem(
-                                p.id,
-                                label: Text(w.text(p.name)),
-                              ),
-                          ],
-                          onChanged: (v) => change(() => project = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: NeumorphicSelect(
-                          labelText: w.assignee,
-                          value: assignee,
-                          options: [
-                            NeumorphicMenuItem('', label: Text(w.all)),
-                            for (final p in team)
-                              NeumorphicMenuItem(
-                                p.id,
-                                label: Text(w.text(p.name)),
-                              ),
-                          ],
-                          onChanged: (v) => change(() => assignee = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: NeumorphicSelect(
                           labelText: w.sort,
                           value: sort,
                           options: [
@@ -439,6 +450,26 @@ extension _TaskDesk on _WorkspaceState {
                               NeumorphicMenuItem(s, label: Text(w.sortName(s))),
                           ],
                           onChanged: (v) => change(() => sort = v),
+                        ),
+                      ),
+                      SizedBox(
+                        width: width,
+                        child: NeumorphicCheckboxGroup<String>(
+                          labelText: w.project,
+                          options: [for (final p in projects) p.id],
+                          labelOf: c.projectName,
+                          value: chosen,
+                          onChanged: (v) => change(() => chosen = v),
+                        ),
+                      ),
+                      SizedBox(
+                        width: width,
+                        child: NeumorphicCheckboxGroup<String>(
+                          labelText: w.assignee,
+                          options: [for (final p in team) p.id],
+                          labelOf: c.personName,
+                          value: people,
+                          onChanged: (v) => change(() => people = v),
                         ),
                       ),
                     ],

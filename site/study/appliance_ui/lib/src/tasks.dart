@@ -125,31 +125,48 @@ extension _Jobs on _WorkspaceState {
                       w.statusName(f.status),
                       () => c.filter((f) => f.status = TaskStatus.all),
                     ),
-                  if (f.project.isNotEmpty)
+                  for (final id in f.projects)
                     _filterChip(
-                      c.projectName(f.project),
-                      () => c.filter((f) => f.project = ''),
+                      c.projectName(id),
+                      () => c.filter(
+                        (f) => f.projects = {...f.projects}..remove(id),
+                      ),
                     ),
-                  if (f.assignee.isNotEmpty)
+                  for (final id in f.assignees)
                     _filterChip(
-                      c.personName(f.assignee),
-                      () => c.filter((f) => f.assignee = ''),
+                      c.personName(id),
+                      () => c.filter(
+                        (f) => f.assignees = {...f.assignees}..remove(id),
+                      ),
                     ),
                 ],
               ),
             if (c.selecting)
-              RawChipGroup(
-                runSpacing: 8,
+              Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  ApplianceTag(Text(w.selected(c.selected.length))),
-                  keyButton(
-                    LucideIcons.listChecks,
-                    w.selectAll,
-                    c.selectResults,
+                  Semantics(
+                    liveRegion: true,
+                    child: ApplianceTag(Text(w.selected(c.selected.length))),
                   ),
-                  if (c.selected.isNotEmpty) _menu(c.selected),
+                  // Off until a row is picked.
+                  ApplianceToolbar(
+                    semanticLabel: w.actions,
+                    children: [
+                      for (final act in _acts(c.selected))
+                        keyButton(
+                          act.glyph,
+                          act.name,
+                          c.selected.isEmpty ? null : act.run,
+                        ),
+                    ],
+                  ),
+                  ApplianceButton(
+                    onPressed: c.selectResults,
+                    child: Text(w.selectAll),
+                  ),
                 ],
               ),
             dataBody(
@@ -221,25 +238,37 @@ extension _Jobs on _WorkspaceState {
     semanticLabel: w.actions,
     builder: (_, anchor) => ApplianceIconButton(
       icon: const Icon(LucideIcons.ellipsis, size: 17),
-      semanticLabel:
-          '${w.actions}${w.dot}${ids.length == 1 ? ids.first : w.selected(ids.length)}',
+      semanticLabel: '${w.actions}${w.dot}${ids.single}',
       onPressed: anchor.toggle,
     ),
   );
-  List<RawMenuEntry> _items(Set<String> ids) {
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
+  List<RawMenuEntry> _items(Set<String> ids) => [
+    for (final (i, act) in _acts(ids).indexed) ...[
+      // Delete stands apart from the two that change a task.
+      if (i == 2) const RawMenuEntry.divider(),
+      RawMenuEntry(label: act.name, onPressed: act.run),
+    ],
+  ];
+
+  /// What can be done to these tasks, in a row's menu and on the picked rows'
+  /// toolbar alike.
+  List<({String name, IconData glyph, VoidCallback run})> _acts(
+    Set<String> ids,
+  ) {
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
     return [
-      RawMenuEntry(
-        label: done ? w.reopen : w.complete,
-        onPressed: () => _act(ids, () => c.changeTasks(ids, done: !done)),
+      (
+        name: done ? w.reopen : w.complete,
+        glyph: LucideIcons.circleCheck,
+        run: () => _act(ids, () => c.changeTasks(ids, done: !done)),
       ),
-      RawMenuEntry(label: w.move, onPressed: () => _move(ids)),
-      const RawMenuEntry.divider(),
-      RawMenuEntry(
-        label: w.delete,
-        onPressed: () => _act(ids, () {
+      (name: w.move, glyph: LucideIcons.folder, run: () => _move(ids)),
+      (
+        name: w.delete,
+        glyph: LucideIcons.trash2,
+        run: () => _act(ids, () {
           final removed = c.deleteTasks(ids);
           showApplianceToast(
             notices.forList(context),
@@ -285,7 +314,7 @@ extension _Jobs on _WorkspaceState {
   Future<void> filterSheet() async {
     final f = c.filters;
     var status = f.status, sort = f.sort;
-    var project = f.project, person = f.assignee;
+    var chosen = f.projects, people = f.assignees;
     await _raise<void>(
       context: context,
       title: w.filters,
@@ -324,38 +353,6 @@ extension _Jobs on _WorkspaceState {
                     SizedBox(
                       width: width,
                       child: ApplianceSelect(
-                        labelText: w.project,
-                        value: project,
-                        items: [
-                          ApplianceSelectItem(value: '', label: Text(w.all)),
-                          for (final p in projects)
-                            ApplianceSelectItem(
-                              value: p.id,
-                              label: Text(w.text(p.name)),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => project = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ApplianceSelect(
-                        labelText: w.assignee,
-                        value: person,
-                        items: [
-                          ApplianceSelectItem(value: '', label: Text(w.all)),
-                          for (final p in team)
-                            ApplianceSelectItem(
-                              value: p.id,
-                              label: Text(w.text(p.name)),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => person = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ApplianceSelect(
                         labelText: w.sort,
                         value: sort,
                         items: [
@@ -366,6 +363,26 @@ extension _Jobs on _WorkspaceState {
                             ),
                         ],
                         onChanged: (v) => change(() => sort = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: ApplianceCheckboxGroup<String>(
+                        labelText: w.project,
+                        options: [for (final p in projects) p.id],
+                        labelOf: c.projectName,
+                        value: chosen,
+                        onChanged: (v) => change(() => chosen = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: ApplianceCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: people,
+                        onChanged: (v) => change(() => people = v),
                       ),
                     ),
                   ],
@@ -380,8 +397,8 @@ extension _Jobs on _WorkspaceState {
                   onPressed: () {
                     c.filter((f) {
                       f.status = status;
-                      f.project = project;
-                      f.assignee = person;
+                      f.projects = chosen;
+                      f.assignees = people;
                       f.sort = sort;
                     });
                     Navigator.pop(ctx);
@@ -445,7 +462,7 @@ Future<T?> _raise<T>({
       ],
       content: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,
+          maxHeight: MediaQuery.sizeOf(ctx).height * 0.65,
         ),
         child: SingleChildScrollView(child: builder(ctx)),
       ),

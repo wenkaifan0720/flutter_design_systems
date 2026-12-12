@@ -49,23 +49,119 @@ extension _Timesheet on _WorkspaceState {
   }
 
   Widget time() {
+    final view = c.timeView;
+    return page(
+      w.time,
+      data(
+        () => LayoutBuilder(
+          builder: (_, box) {
+            final wide = box.maxWidth >= 740;
+            final tabs = FrostedTabBar(
+              semanticLabel: w.time,
+              selectedIndex: view.index,
+              expand: !wide,
+              onChanged: (i) => c.showTime(TimeView.values[i]),
+              tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 16,
+              children: [
+                if (wide)
+                  Row(
+                    spacing: 16,
+                    children: [
+                      Expanded(child: tabs),
+                      SizedBox(width: 320, child: weekHeader()),
+                    ],
+                  )
+                else ...[
+                  tabs,
+                  weekHeader(),
+                ],
+                switch (view) {
+                  TimeView.timesheet => _sides(
+                    _weekReadout(),
+                    _entryDays(wide: wide),
+                    wide: wide,
+                    flex: (5, 6),
+                  ),
+                  TimeView.report => _report(
+                    half: wide ? (box.maxWidth - 16) / 2 : null,
+                  ),
+                },
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the page is [wide], else one
+  /// under the other.
+  Widget _sides(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [leading, trailing],
+        );
+
+  /// The week's tile: its hours against their target, its days, and the act
+  /// that logs more.
+  Widget _weekReadout() {
     final days = List.generate(7, (i) => addDays(c.week, i)),
-        daily = c.dailyMinutes(c.week),
-        rows = c.entriesFor(c.week),
-        total = c.totalMinutes(c.week);
-    final report = FrostedCard.hero(
+        daily = c.dailyMinutes(c.week);
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final gauge = FrostedGauge(
+      value: hours,
+      max: full,
+      label: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 156 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(w.weekTarget, style: glass.textTheme.labelMedium),
+        Text(w.duration(target), style: glass.textTheme.titleLarge),
+        Text(w.toTarget(total, target), style: glass.textTheme.bodySmall),
+      ],
+    );
+    return FrostedCard.hero(
       hue: glass.hue(1),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: 16,
         children: [
-          weekHeader(),
-          Text(
-            w.weekTotal,
-            style: glass.textTheme.labelMedium,
-            textAlign: TextAlign.start,
-          ),
-          hours(total),
+          if (scale > 1.4) ...[
+            Center(child: gauge),
+            goal,
+          ] else
+            Row(
+              spacing: 20,
+              children: [
+                gauge,
+                Expanded(child: goal),
+              ],
+            ),
           LayoutBuilder(
             builder: (ctx, b) {
               final short =
@@ -141,7 +237,7 @@ extension _Timesheet on _WorkspaceState {
             },
           ),
           FrostedButton(
-            icon: Icon(LucideIcons.plus),
+            icon: const Icon(LucideIcons.plus),
             onPressed: addTime,
             expand: true,
             child: Text(w.addEntry),
@@ -149,58 +245,39 @@ extension _Timesheet on _WorkspaceState {
         ],
       ),
     );
-    final records = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: [
-        // FrostedEmptyState is a glass face of its own: one face, not one
-        // set in a card.
-        if (rows.isEmpty)
-          FrostedEmptyState(title: Text(w.noEntries))
-        else
-          for (final d in days.reversed)
-            if (rows.any((e) => e.date == d))
-              FrostedCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 10,
-                  children: [
-                    Text(
-                      '${w.weekday(d)}${w.dot}${w.shortDate(d)}',
-                      style: glass.textTheme.titleSmall,
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final week = c.week, entries = c.entriesFor(week);
+    // FrostedEmptyState is a glass face of its own: one face, not one set in
+    // a card.
+    if (entries.isEmpty) return FrostedEmptyState(title: Text(w.noEntries));
+    return FrostedCard(
+      child: FrostedAccordion<DateTime>(
+        expanded: c.openDays(week, all: wide),
+        onExpansionChanged: (days) => c.unfoldDays(week, days),
+        children: [
+          for (final day in c.daysWorked(week))
+            FrostedDisclosure(
+              value: day,
+              title: Text(w.dayHeading(day)),
+              meta: Text(w.duration(c.dailyMinutes(week)[day.weekday - 1])),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final e in entries.where((e) => e.date == day))
+                    _RecordRow(
+                      leading: projectMark(e.project),
+                      title: w.text(e.note),
+                      meta:
+                          '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                      end: w.duration(e.end - e.start),
                     ),
-                    for (final e in rows.where((e) => e.date == d))
-                      _RecordRow(
-                        leading: projectMark(e.project),
-                        title: w.text(e.note),
-                        meta:
-                            '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                        end: w.duration(e.end - e.start),
-                      ),
-                  ],
-                ),
+                ],
               ),
-      ],
-    );
-    return page(
-      w.time,
-      data(
-        () => LayoutBuilder(
-          builder: (_, b) => b.maxWidth >= 740
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 24,
-                  children: [
-                    Expanded(flex: 5, child: report),
-                    Expanded(flex: 6, child: records),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16,
-                  children: [report, records],
-                ),
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -302,6 +379,25 @@ extension _Timesheet on _WorkspaceState {
         ],
       ),
     );
+    final target = FrostedCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          FrostedCardHeader(Text(w.weekTarget)),
+          FrostedRulerPicker(
+            value: s.weekTarget / 60,
+            min: 5,
+            max: 60,
+            majorEvery: 5,
+            format: (hours, _) => w.duration((hours * 60).round()),
+            semanticLabel: w.weekTarget,
+            onChanged: (hours) =>
+                s.update(() => s.weekTarget = (hours * 60).round()),
+          ),
+        ],
+      ),
+    );
     final about = FrostedSettingsGroup(
       title: Text(w.about),
       children: [Text(w.aboutDetail, style: glass.textTheme.bodyMedium)],
@@ -320,7 +416,7 @@ extension _Timesheet on _WorkspaceState {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 16,
-                      children: [account, about],
+                      children: [account, target, about],
                     ),
                   ),
                 ],
@@ -328,7 +424,7 @@ extension _Timesheet on _WorkspaceState {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 16,
-                children: [account, preferences, about],
+                children: [account, preferences, target, about],
               ),
       ),
     );
@@ -363,29 +459,22 @@ class _EntryState extends State<_Entry> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
+          FrostedDateTimePicker(
+            labelText: w.starts,
+            value: draft.startsAt,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2040, 12, 31),
+            currentDate: studyToday,
+            errorText: errors['start'],
+            onChanged: draft.setStart,
+          ),
           FrostedSettingsGroup(
             children: [
-              FrostedValueRow(
-                title: Text(w.date),
-                value: Text(w.shortDate(draft.date)),
-                onPressed: () async {
-                  final day = await _datePicker(ctx, w.date, draft.date);
-                  if (mounted && day != null) {
-                    draft.update(() => draft.date = calendarDay(day));
-                  }
-                },
-              ),
-              _TimeRow(
-                label: w.start,
-                minute: draft.start,
-                words: w,
-                changed: (v) => draft.update(() => draft.start = v),
-              ),
               FrostedFormField(
                 errorText: errors['end'],
                 mergeSemantics: false,
                 child: _TimeRow(
-                  label: w.end,
+                  label: w.ends,
                   minute: draft.end,
                   words: w,
                   changed: (v) => draft.update(() => draft.end = v),

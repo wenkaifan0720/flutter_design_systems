@@ -155,8 +155,8 @@ extension _Today on _WorkspaceState {
             spacing: StudioSpacing.regular,
             children: children,
           );
-          final transport = _transport();
-          final meters = _levelBank();
+          final transport = KeyedSubtree(key: timerSpot, child: _transport());
+          final meters = KeyedSubtree(key: weekSpot, child: _levelBank());
           final contents = bank([
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +202,9 @@ extension _Today on _WorkspaceState {
             ] else ...[
               transport,
               meters,
-              FocusTraversalGroup(child: plan),
+              FocusTraversalGroup(
+                child: KeyedSubtree(key: planSpot, child: plan),
+              ),
               blocks,
               people,
               feed,
@@ -213,6 +215,14 @@ extension _Today on _WorkspaceState {
         },
       ),
     ),
+    actions: [
+      StudioIconButton(
+        icon: const Icon(LucideIcons.circleQuestionMark),
+        tooltip: w.takeTour,
+        onPressed: takeTour,
+      ),
+      KeyedSubtree(key: commandSpot, child: command),
+    ],
   );
 
   /// The plan and the team side by side, their glass one height while
@@ -266,7 +276,9 @@ extension _Today on _WorkspaceState {
       children: [
         row(_ConsoleHeader(first.header), _ConsoleHeader(second.header)),
         row(
-          FocusTraversalGroup(child: glass(first)),
+          FocusTraversalGroup(
+            child: KeyedSubtree(key: planSpot, child: glass(first)),
+          ),
           glass(second),
           level: level,
         ),
