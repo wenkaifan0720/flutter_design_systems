@@ -1802,7 +1802,7 @@ class LacquerBanner extends StatelessWidget {
                     child: Padding(
                       padding:
                           layered.padding(dir) ??
-                          const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                          const EdgeInsetsDirectional.fromSTEB(12, 12, 16, 12),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

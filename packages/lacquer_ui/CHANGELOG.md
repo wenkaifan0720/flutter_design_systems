@@ -86,6 +86,12 @@
 - On the web (CanvasKit and skwasm), a plate with a rim round a see-through face (a list tile given a `shape` with a
   side, a plaque fading in as it is chosen) filled that face with the rim's colour: the ring came back without its hole.
   The ring is now one even-odd path, cut on every renderer. Every release since 2.0.0 had this fault.
+- `LacquerRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `LacquerGauge` and a `LacquerDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis, and the two ends of the scale are written at one size.
+- `LacquerTour`'s card has its edge all the way round.
+- In a right-to-left language `LacquerBanner`'s padding mirrors.
 
 ## 5.1.0
 
