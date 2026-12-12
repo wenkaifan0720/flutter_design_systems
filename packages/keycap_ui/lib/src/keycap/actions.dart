@@ -102,10 +102,14 @@ class KeycapToolbar extends StatelessWidget {
       // so a key's walls and its focus ring stand whole above and below.
       row = ClipRect(
         clipper: const _RowEnds(),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: row,
+        // No scrollbar over the keys, as over a strip of tabs.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: row,
+          ),
         ),
       );
     }
