@@ -376,4 +376,59 @@ void main() {
       });
     });
   }
+
+  testWidgets('a chip takes the width its label grows to', (tester) async {
+    await tester.runAsync(studioLoadFonts);
+    final label = GlobalKey<_GrowsState>();
+    for (final reader in _Reader.values) {
+      await _show(
+        tester,
+        StudioChip(
+          label: _Grows(const Size(40, 14), key: label),
+          onSelected: (_) {},
+        ),
+        reader: reader,
+      );
+      final chip = find.byType(StudioChip);
+      final first = tester.getSize(chip);
+      await _grow(tester, label, const Size(120, 14));
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byKey(label)).width, 120);
+      expect(tester.getSize(chip).width, closeTo(first.width + 80, .1));
+      await _grow(tester, label, const Size(40, 14));
+      expect(tester.getSize(chip), first);
+    }
+  });
+}
+
+/// Contents that change their own size, as a fold or a growing field does:
+/// nothing round them is built again.
+class _Grows extends StatefulWidget {
+  const _Grows(this.from, {super.key});
+
+  final Size from;
+
+  @override
+  State<_Grows> createState() => _GrowsState();
+}
+
+class _GrowsState extends State<_Grows> {
+  late Size _size = widget.from;
+
+  void to(Size size) => setState(() => _size = size);
+
+  @override
+  Widget build(BuildContext context) => SizedBox.fromSize(size: _size);
+}
+
+/// Has the contents under [key] take [size] by their own state.
+Future<void> _grow(
+  WidgetTester tester,
+  GlobalKey<_GrowsState> key,
+  Size size,
+) async {
+  key.currentState!.to(size);
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
 }
