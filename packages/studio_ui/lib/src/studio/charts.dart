@@ -117,7 +117,9 @@ class _Scope extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: height, child: chart(glass)),
+        Flexible(
+          child: SizedBox(height: height, child: chart(glass)),
+        ),
         if (legend.length > 1) ...[
           const SizedBox(height: StudioSpacing.small),
           ExcludeSemantics(
@@ -646,6 +648,31 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
+/// The words in a ring's hole: drawn smaller, whole, where the text size or
+/// a small chart would carry them onto the ring.
+class _InHole extends StatelessWidget {
+  const _InHole({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The square inside the hole.
+    final side = radius * math.sqrt2;
+    return SizedBox.square(
+      dimension: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: side * 1.5),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 /// A chart and, on request, its values as a table under it: a screen
 /// reader's "Show data table" opens it, and with [toggle] a disclosure under
 /// the chart opens and closes it for anyone. Once open, the disclosure stays
@@ -655,11 +682,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -676,41 +707,46 @@ class _WithTableState extends State<_WithTable> {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        widget.chart(
-          () => setState(() {
-            if (!_open) _asked++;
-            _open = true;
-          }),
-        ),
-        if (widget.toggle || _open) ...[
-          const SizedBox(height: StudioSpacing.small),
-          StudioDisclosure(
-            key: ValueKey(_asked),
-            title: Text(
-              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+    return RawChartBounds(
+      plotHeight: widget.height,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: widget.chart(
+              () => setState(() {
+                if (!_open) _asked++;
+                _open = true;
+              }),
             ),
-            initiallyExpanded: _open,
-            onExpansionChanged: (open) => setState(() => _open = open),
-            // The values on a display, as StudioTable shows rows.
-            child: StudioSurface(
-              decoration: c.displayDecoration.copyWith(
-                radius: theme.radiusDisplay,
+          ),
+          if (widget.toggle || _open) ...[
+            const SizedBox(height: StudioSpacing.small),
+            StudioDisclosure(
+              key: ValueKey(_asked),
+              title: Text(
+                RawWidgetsLocalizations.of(context).chartShowTableLabel,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(StudioMetrics.recessInset),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: widget.table(),
+              initiallyExpanded: _open,
+              onExpansionChanged: (open) => setState(() => _open = open),
+              // The values on a display, as StudioTable shows rows.
+              child: StudioSurface(
+                decoration: c.displayDecoration.copyWith(
+                  radius: theme.radiusDisplay,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(StudioMetrics.recessInset),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: widget.table(),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -813,6 +849,7 @@ Widget _axesChart(
       ),
   ];
   return _WithTable(
+    height: height,
     toggle: showTableToggle,
     table: () => RawChartTable(
       series: data,
@@ -1281,25 +1318,28 @@ class StudioPieChart extends StatelessWidget {
               ),
               child: Center(
                 child: ExcludeSemantics(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        pie.active == null
-                            ? centerLabel ?? _figure(words, total)
-                            : '${(pie.slices[pie.active!].share * 100).round()}%',
-                        style: figure,
-                      ),
-                      if (pie.active != null)
+                  child: _InHole(
+                    radius: pie.holeRadius,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
-                          slices[pie.active!].label.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.caption.copyWith(
-                            color: c.onReadout,
-                          ),
+                          pie.active == null
+                              ? centerLabel ?? _figure(words, total)
+                              : '${(pie.slices[pie.active!].share * 100).round()}%',
+                          style: figure,
                         ),
-                    ],
+                        if (pie.active != null)
+                          Text(
+                            slices[pie.active!].label.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.caption.copyWith(
+                              color: c.onReadout,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
