@@ -50,12 +50,12 @@ date, a y/N question answered, and settings with Terminal's palette and Shelf's 
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, host, scaffold, screen, top bar, status line, navigation bar, navigation rail, side bar, tab bar, menu bar, page route, breadcrumb, pagination, page dots, steps |
-| Forms | button, icon button, button group, split button, link, key, text field, lines:, password field, otp field, number field, select, combobox, tag input, file field, color picker and more |
-| Lists and data | pane, list tile, section header, description list, disclosure, tree, reorderable list, pull to refresh, divider, split view, pane scope, whole lines, scroll area, table, data table, timeline and more |
-| Overlays | dialog, confirm dialog, sheet, side sheet, action sheet, command palette, popover, hover card, menu, context menu, tooltip |
+| Shell and navigation | app, host, scaffold, screen, top bar, status line, navigation bar, navigation rail, side bar, tab bar, menu bar, page route, breadcrumb, pagination, page dots, steps, toolbar |
+| Forms | button, icon button, button group, split button, link, key, text field, lines:, password field, otp field, number field, select, combobox, tag input, file field, color picker, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | pane, list tile, section header, description list, disclosure, tree, reorderable list, pull to refresh, divider, split view, pane scope, whole lines, scroll area, table, data table, timeline, accordion, message bubble and more |
+| Overlays | dialog, confirm dialog, sheet, side sheet, action sheet, command palette, popover, hover card, menu, context menu, tooltip, tour |
 | Feedback | toaster, toast, banner, empty state, status view, tag, badge, spinner, skeleton, caret, meter, progress bar |
-| Charts | line chart, area chart, bar chart, sparkline |
+| Charts | line chart, area chart, bar chart, sparkline, scatter chart, heatmap, gauge, stat |
 
 ## Colour
 

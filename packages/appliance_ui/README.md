@@ -51,11 +51,11 @@ dialog answered, and settings with Appliance's palette and two of the app's own.
 | Group | Parts |
 |---|---|
 | Shell and navigation | host, scaffold, screen, page, sheet page, app bar, tab bar, navigation bar, navigation rail, side navigation, toolbar, breadcrumb, pagination, page dots, step progress, menu bar |
-| Forms | button, icon button, toggle group, split button, link, kbd, form, field, text field, text form field, password field, search field, input group, otp field, tag input, select and more |
-| Lists and data | panel, list group, list tile, section header, swipe actions, reorderable list, tree, description list, table, disclosure, carousel, split view, scroll area, refresh, avatar, avatar group and more |
-| Overlays | dialog, sheet, menu, context menu, popover, hover card, tooltip |
+| Forms | button, icon button, toggle group, split button, link, kbd, form, field, text field, text form field, password field, search field, input group, otp field, tag input, select, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | panel, list group, list tile, section header, swipe actions, reorderable list, tree, description list, table, disclosure, carousel, split view, scroll area, refresh, avatar, avatar group, accordion, message bubble and more |
+| Overlays | dialog, sheet, menu, context menu, popover, hover card, tooltip, tour |
 | Feedback | tag, badge, banner, lamp, status view, skeleton, progress bar, progress ring, meter, timeline |
-| Charts | line chart, area chart, bar chart, donut chart, sparkline |
+| Charts | line chart, area chart, bar chart, donut chart, sparkline, heatmap, gauge, stat |
 
 ## Colour
 

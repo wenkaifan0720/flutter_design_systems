@@ -52,12 +52,12 @@ dialog answered, and settings with Neumorphism's palette and Shelf's own.
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | host, app shell, brand row, scaffold, app bar, navigation bar, navigation rail, navigation drawer, sections, tab bar, breadcrumb, pagination, step progress, shell, rail set, rail link and more |
-| Forms | button, icon button, round button, button group, split button, link, form field, text field, text form field, text area, password field, search field, number field, input otp, select, select field and more |
-| Lists and data | list section, list tile, description list, reorderable list view, tree view, table, data table, card, well, slab, avatar, avatar group, monogram, media, dial, knob and more |
-| Overlays | dialog, bottom sheet, action sheet, menu, popover, hover card, tooltip, context menu, sheet, menu bar, command |
+| Shell and navigation | host, app shell, brand row, scaffold, app bar, navigation bar, navigation rail, navigation drawer, sections, tab bar, breadcrumb, pagination, step progress, shell, rail set, rail link, toolbar and more |
+| Forms | button, icon button, round button, button group, split button, link, form field, text field, text form field, text area, password field, search field, number field, input otp, select, select field, checkbox group, date-time picker, ruler picker and more |
+| Lists and data | list section, list tile, description list, reorderable list view, tree view, table, data table, card, well, slab, avatar, avatar group, monogram, media, dial, knob, accordion, message bubble and more |
+| Overlays | dialog, bottom sheet, action sheet, menu, popover, hover card, tooltip, context menu, sheet, menu bar, command, tour |
 | Feedback | status, tag, badge, banner, empty state, error state, loading state, skeleton, linear progress indicator, circular progress indicator, meter, snack bar, toaster, status view, success state, nudge and more |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, chart, legend, column bars, two way bars, step line, share bars |
+| Charts | line chart, area chart, bar chart, pie chart, sparkline, chart, legend, column bars, two way bars, step line, share bars, scatter chart, heatmap, gauge, stat, stat tile |
 | Text and headings | text, page head, section header, sub head, eyebrow, label, wall set |
 | Signature parts | span dial, mini dial, knob row, hero band, relief, day tray, month, push group, note, icon well, shape mark, brand mark |
 | Surfaces and layout | surface, tap, animated neumorphic shape, row |

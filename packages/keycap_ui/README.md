@@ -48,12 +48,12 @@ back included), its localized strings and each language's reading direction, wit
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, host, page route, page, scaffold, destination, screen, app bar, page title, section header, split view, navigation bar, navigation rail, side navigation, tab bar, menu bar and more |
-| Forms | button, icon button, shortcut, split button, link, legend key, field, field label, field message, text field, password field, search field, otp field, input group, combobox, tag input and more |
-| Lists and data | list group, list tile, swipe actions, reorderable list, table, data table, description list, tree, card, well, panel, cap, animated keycap cap, disclosure, divider, media and more |
-| Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip |
+| Shell and navigation | app, host, page route, page, scaffold, destination, screen, app bar, page title, section header, split view, navigation bar, navigation rail, side navigation, tab bar, menu bar, toolbar and more |
+| Forms | button, icon button, shortcut, split button, link, legend key, field, field label, field message, text field, password field, search field, otp field, input group, combobox, tag input, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | list group, list tile, swipe actions, reorderable list, table, data table, description list, tree, card, well, panel, cap, animated keycap cap, disclosure, divider, media, accordion, message bubble and more |
+| Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, tour |
 | Feedback | toaster, tag, badge, banner, status view, empty state, progress bar, spinner, skeleton, meter, timeline |
-| Charts | line chart, bar chart, area chart, donut chart, sparkline |
+| Charts | line chart, bar chart, area chart, donut chart, sparkline, scatter chart, heatmap, gauge, stat |
 
 ## Colour
 

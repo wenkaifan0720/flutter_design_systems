@@ -53,12 +53,12 @@ dialog answered, and settings with the appearance and Retro Desktop's palette be
 |---|---|
 | App and shell | app, host, theme, animated retro desktop theme, scroll behavior, app shell, scaffold, app bar, back button, page route and more |
 | The desk | desktop, window, window scope, window shade, toolbar, tool rule, tool note, desk strip, desk icon, folder grid and more |
-| Forms | button, icon button, split button, button group, toggle group, popup button, link, form field, text field, text area and more |
-| Lists and data | list section, list tile, list, task row, checklist, reorderable list view, table, data table, list table, description list and more |
+| Forms | button, icon button, split button, button group, toggle group, popup button, link, form field, text field, text area, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | list section, list tile, list, task row, checklist, reorderable list view, table, data table, list table, description list, accordion, message bubble and more |
 | Words and figures | headline, eyebrow, section header, part head, label, text, kbd, amount, big figure, stats and more |
-| Overlays | dialog, bottom sheet, sheet, action sheet, menu, menu anchor, popover, tooltip |
+| Overlays | dialog, bottom sheet, sheet, action sheet, menu, menu anchor, popover, tooltip, tour |
 | Feedback | snack bar, toaster, banner, alert, tag, badge, flag, linear progress indicator, circular progress indicator, skeleton and more |
-| Charts | chart, line chart, bar chart, area chart, pie chart, sparkline, scale bar, span bar, hatch bars, day bars and more |
+| Charts | chart, line chart, bar chart, area chart, pie chart, sparkline, scale bar, span bar, hatch bars, day bars, scatter chart, heatmap, gauge, stat and more |
 | Colour | theme data, default palette, colors, palette swatch |
 
 ## Colour

@@ -45,12 +45,12 @@ and `lib/gallery.dart` shows every part.
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, adaptive shell, scaffold, app bar, navigation bar, rail and drawer, tabs, menu bar, search bar, toolbars, pagination, breadcrumb, steps, splash screen |
-| Forms | buttons of every kind, floating action button and menu, text fields, one-time code, selects, comboboxes, file upload, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, colour picker, date and time pickers |
-| Lists and data | list sections and tiles, swipe actions, reorderable lists, disclosure, grid, cards, carousel, timeline, data tables, stats, avatars, media, message bubbles |
-| Overlays | dialogs, bottom and side sheets, menus, popovers, tooltips, coach marks |
+| Shell and navigation | app, adaptive shell, scaffold, app bar, navigation bar, rail and drawer, tabs, menu bar, search bar, toolbars, pagination, breadcrumb, steps, splash screen, floating toolbar, docked toolbar |
+| Forms | buttons of every kind, floating action button and menu, text fields, one-time code, selects, comboboxes, file upload, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, colour picker, date and time pickers, checkbox group, date-time picker, ruler picker, dial picker |
+| Lists and data | list sections and tiles, swipe actions, reorderable lists, disclosure, grid, cards, carousel, timeline, data tables, stats, avatars, media, message bubbles, accordion, message bubble |
+| Overlays | dialogs, bottom and side sheets, menus, popovers, tooltips, coach marks, tour |
 | Feedback | snackbars, banners, status views, tags, badges, skeletons, progress indicators, meters, pull to refresh |
-| Charts | line, area, bar and pie charts, sparklines |
+| Charts | line, area, bar and pie charts, sparklines, scatter chart, heatmap, gauge, stat |
 
 ## Colour
 

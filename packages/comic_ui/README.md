@@ -45,12 +45,12 @@ and `lib/gallery.dart` shows every part.
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, adaptive shell, scaffold, app bar, navigation bar, rail and drawer, tabs, breadcrumb, pagination, page dots, steps, command palette |
-| Forms | buttons, icon and split buttons, button groups, text, password, search and number fields, one-time code, selects, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, date and time pickers, calendar |
-| Lists and data | list sections and tiles, swipe actions, tables, description lists, panels, cards, carousel, avatars, the 12-column grid |
+| Forms | buttons, icon and split buttons, button groups, text, password, search and number fields, one-time code, selects, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, date and time pickers, calendar, checkbox group, date-time picker, ruler picker, dial picker |
+| Lists and data | list sections and tiles, swipe actions, tables, description lists, panels, cards, carousel, avatars, the 12-column grid, accordion, message bubble |
 | Comic | speech and thought balloons, captions, bursts, stamps, sound effects, chapter and event panels, covers |
-| Overlays | dialogs, bottom and action sheets, menus, popovers, tooltips, hover cards |
+| Overlays | dialogs, bottom and action sheets, menus, popovers, tooltips, hover cards, tour |
 | Feedback | toasts, snackbars, tags, badges, banners, empty and error states, skeletons, progress indicators, meters |
-| Charts | line, bar, area and pie charts, sparklines |
+| Charts | line, bar, area and pie charts, sparklines, heatmap, gauge, stat |
 
 ## Colour
 

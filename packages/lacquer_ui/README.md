@@ -50,13 +50,13 @@ date and a switch row, and settings with Laque noire and a lacquer of the app's 
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, host, page route, page, scaffold, screen, app bar, navigation bar, navigation rail, navigation drawer, tab bar, breadcrumb, pagination, step progress, page dots, menu bar and more |
-| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox and more |
-| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree and more |
-| Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu |
+| Shell and navigation | app, host, page route, page, scaffold, screen, app bar, navigation bar, navigation rail, navigation drawer, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar and more |
+| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble and more |
+| Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour |
 | Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter |
 | Theme | theme, animated lacquer theme, theme data, colors, text theme, ornament |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline |
+| Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
 ## Colour
 

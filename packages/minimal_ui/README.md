@@ -50,12 +50,12 @@ dialog answered, and settings that choose between Minimal's palette and the app'
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, host, app shell, shell action, layout, scaffold, page, sheet page, page route, fade route, app bar, action bar, tab bar, navigation bar, navigation rail, navigation drawer and more |
-| Forms | button, icon button, button group, split button, toggle group, link, kbd, form, form field, form section, form row, text field, text form field, text area, password field, search field and more |
-| Lists and data | list section, list tile, meta row, divider, dismissible, refresh indicator, scroll area, resizable, reveal, data table, section, section header, swipe actions, property, description list, table and more |
-| Overlays | dialog, sheet, bottom sheet, action sheet, menu, popover, hover card, tooltip |
+| Shell and navigation | app, host, app shell, shell action, layout, scaffold, page, sheet page, page route, fade route, app bar, action bar, tab bar, navigation bar, navigation rail, navigation drawer, toolbar and more |
+| Forms | button, icon button, button group, split button, toggle group, link, kbd, form, form field, form section, form row, text field, text form field, text area, password field, search field, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | list section, list tile, meta row, divider, dismissible, refresh indicator, scroll area, resizable, reveal, data table, section, section header, swipe actions, property, description list, table, accordion, message bubble and more |
+| Overlays | dialog, sheet, bottom sheet, action sheet, menu, popover, hover card, tooltip, tour |
 | Feedback | snack bar, toaster, status view, segment bar, week dots, tag, badge, status badge, status icon, priority icon, banner, empty state, error state, loading state, skeleton, linear progress indicator and more |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, minimal chart palette |
+| Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, scatter chart, gauge, stat, minimal chart palette |
 
 ## Colour
 

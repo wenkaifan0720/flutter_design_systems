@@ -46,15 +46,15 @@ motion, the scroll bars and the toasts.
 
 | Group | Parts |
 |---|---|
-| App and navigation | app, host, app shell, nav item, shell action, screen, top bar, back, nav bar, side bar, brand mark, wordmark, account marks, breadcrumb, tabs, pagination and more |
-| Buttons and choices | button, button row, icon button, bell, split button, action bar, quick actions, radio, checkbox, check, switch, segmented control, toggle group, chip, chip row, filters and more |
-| Fields | text field, text area, password field, search field, search entry, code field, input group, field, select, combobox, multi select, stepper, counter, slider, range slider, date picker and more |
-| Rows and records | section, head, more link, rows, row, key value, facts, notes, record head, month rule, flag, setting row, toggle row, note row, swipe actions, reorderable list and more |
+| App and navigation | app, host, app shell, nav item, shell action, screen, top bar, back, nav bar, side bar, brand mark, wordmark, account marks, breadcrumb, tabs, pagination, toolbar and more |
+| Buttons and choices | button, button row, icon button, bell, split button, action bar, quick actions, radio, checkbox, check, switch, segmented control, toggle group, chip, chip row, filters, checkbox group and more |
+| Fields | text field, text area, password field, search field, search entry, code field, input group, field, select, combobox, multi select, stepper, counter, slider, range slider, date picker, date-time picker, ruler picker, dial picker and more |
+| Rows and records | section, head, more link, rows, row, key value, facts, notes, record head, month rule, flag, setting row, toggle row, note row, swipe actions, reorderable list, accordion, message bubble and more |
 | Money | amount, figure, delta, leader line, statement total, allocation row, before row, format |
 | Paper | slip, slip head, slip band, stub, receipt, memo, memo slip, date tab, dashed frame, perforation, guilloche, guilloche band, watermark, card chip |
-| Overlays | dialog, dialog lead, sheet, sheet shell, sheet head, sheet card, side sheet, action sheet, popover, tooltip, toast |
+| Overlays | dialog, dialog lead, sheet, sheet shell, sheet head, sheet card, side sheet, action sheet, popover, tooltip, toast, tour |
 | Feedback | banner, effect, effects, empty state, loading state, error state, done head, tag, pill, badge, seal, glyph, skeleton, gauge, stack bar, progress bar and more |
-| Charts | pie chart, sparkline, month bars, day bars, month line, step total, cumulative chart, net worth chart, goal chart, chart key |
+| Charts | pie chart, sparkline, month bars, day bars, month line, step total, cumulative chart, net worth chart, goal chart, chart key, scatter chart, heatmap, stat |
 | Theme | theme data, theme, animated ledger theme, component themes, style, marks, typeface, density, spacing, layout, motion, localizations, palette swatch |
 
 ## Colour

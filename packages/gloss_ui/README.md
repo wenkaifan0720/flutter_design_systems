@@ -46,11 +46,11 @@ of dinners with every part on its page.
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, adaptive shell with a main action key, screen, top bar (large and sliver), tabs, navigation bar, rail and sidebar, breadcrumb, pagination, page dots, steps, menu bar, command palette |
-| Forms | buttons, icon and split buttons, button groups, toggles, links, text, password, search and number fields, one-time code, tag input, selects, combobox, radios, checkboxes, switches, segmented buttons, chips, sliders, stepper, rating, colour picker, file drop, date, time and wheel pickers, calendar |
-| Lists and data | recessed wells, list tiles, section headers, swipe rows, reorderable lists, tree, description list, tables, disclosure, carousel, split view, cards, avatars, media |
-| Overlays | dialogs, bottom, side and action sheets, menus, popovers, hover cards, tooltips |
+| Forms | buttons, icon and split buttons, button groups, toggles, links, text, password, search and number fields, one-time code, tag input, selects, combobox, radios, checkboxes, switches, segmented buttons, chips, sliders, stepper, rating, colour picker, file drop, date, time and wheel pickers, calendar, checkbox group, date-time picker, ruler picker, dial picker |
+| Lists and data | recessed wells, list tiles, section headers, swipe rows, reorderable lists, tree, description list, tables, disclosure, carousel, split view, cards, avatars, media, accordion, message bubble |
+| Overlays | dialogs, bottom, side and action sheets, menus, popovers, hover cards, tooltips, tour |
 | Feedback | toasts, tags, badges, banners, skeletons, spinners, progress bars, meters, timeline |
-| Charts | line, area, bar and pie charts, sparklines |
+| Charts | line, area, bar and pie charts, sparklines, heatmap, gauge, stat |
 
 ## Colour
 

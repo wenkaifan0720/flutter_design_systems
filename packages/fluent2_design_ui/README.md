@@ -48,11 +48,11 @@ desktop, its words and each language's reading direction, with no other import.
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, app shell, shell action, navigation bar, navigation rail, navigation drawer, scaffold, app bar, tab list, breadcrumb, pagination, section header, toolbar |
-| Forms | button, icon button, toggle button, compound button, menu button, split button, link, floating action button, form, form field, form section, label, file upload, text field, text form field, text area and more |
-| Lists and data | list item, list group, list section, swipe actions, description list, table, data grid, tree, timeline, card, avatar, avatar group, persona, icon tile, image, kbd and more |
-| Overlays | dialog, menu, popover, teaching popover, tooltip |
+| Forms | button, icon button, toggle button, compound button, menu button, split button, link, floating action button, form, form field, form section, label, file upload, text field, text form field, text area, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | list item, list group, list section, swipe actions, description list, table, data grid, tree, timeline, card, avatar, avatar group, persona, icon tile, image, kbd, accordion, message bubble and more |
+| Overlays | dialog, menu, popover, teaching popover, tooltip, tour |
 | Feedback | label badge, badge, status glyph, tag, message bar, empty state, error state, loading state, skeleton, progress bar, spinner, step progress |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, segment bar |
+| Charts | line chart, area chart, bar chart, pie chart, sparkline, segment bar, heatmap, gauge, stat |
 
 ## Colour
 

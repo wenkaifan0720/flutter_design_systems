@@ -51,11 +51,11 @@ takes a date, a dialog answered, and settings with Cyberdeck's palette and Shelf
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, page, scaffold, screen, app bar, status strip, readout, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, command palette |
-| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input and more |
-| Lists and data | card, hazard, list tile, data frame, list header, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe actions, refresh indicator and more |
-| Overlays | dialog, sheet, side sheet, action sheet, popover, hover card, tooltip, menu, context menu |
+| Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | card, hazard, list tile, data frame, list header, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe actions, refresh indicator, accordion, message bubble and more |
+| Overlays | dialog, sheet, side sheet, action sheet, popover, hover card, tooltip, menu, context menu, tour |
 | Feedback | toaster, banner, empty state, status view, badge, tag, progress bar, spinner, skeleton, meter |
-| Charts | line chart, bar chart, area chart, donut chart, sparkline |
+| Charts | line chart, bar chart, area chart, donut chart, sparkline, heatmap, gauge, stat |
 
 ## Colour
 

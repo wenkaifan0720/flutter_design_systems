@@ -49,6 +49,17 @@ void main() => runApp(
 
 The pictures are Stint's Today screen in the example, `example/lib/stint/today.dart`.
 
+## What's inside
+
+| Group | Parts |
+|---|---|
+| Shell and navigation | app, scaffold, page route, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar |
+| Forms | button, icon button, button group, toggle group, split button, link, text field, search field, password field, select, combobox, checkbox, checkbox group, radio group, switch, slider, date-time picker, ruler picker, dial picker, colour picker and more |
+| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar and more |
+| Overlays | dialog, popover, hover card, tooltip, tour, menu, toaster |
+| Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
+
 ## Scripts
 
 Pixel's faces draw Latin, Greek, Cyrillic and Vietnamese (Pixel Art 10 and 12, from Fusion Pixel), and combining marks,

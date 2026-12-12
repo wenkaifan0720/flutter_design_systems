@@ -50,12 +50,12 @@ text selection menu's included.
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, host, page route, scroll behavior, app shell, shell action, scaffold, screen, page, app bar, navigation bar, navigation rail, side navigation, tab bar, menu bar, breadcrumb and more |
-| Forms | button, icon button, transport key, split key, floating key, toggle bank, key row, link, form, form field, text field, text form field, password field, search field, code field, input group and more |
-| Lists and data | list group, list tile, swipe row, reorderable list, description list, table, data table, tree, timeline, disclosure, scroll area, pull to refresh, display, readout, media, carousel and more |
-| Overlays | dialog, sheet, menu, popover, hover card, tooltip |
+| Shell and navigation | app, host, page route, scroll behavior, app shell, shell action, scaffold, screen, page, app bar, navigation bar, navigation rail, side navigation, tab bar, menu bar, breadcrumb, toolbar and more |
+| Forms | button, icon button, transport key, split key, floating key, toggle bank, key row, link, form, form field, text field, text form field, password field, search field, code field, input group, checkbox group, date-time picker, ruler picker and more |
+| Lists and data | list group, list tile, swipe row, reorderable list, description list, table, data table, tree, timeline, disclosure, scroll area, pull to refresh, display, readout, media, carousel, accordion, message bubble and more |
+| Overlays | dialog, sheet, menu, popover, hover card, tooltip, tour |
 | Feedback | toaster, tag, badge, banner, status view, error state, loading state, skeleton, progress bar, spinner, meter, lamp, lamp ring |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline |
+| Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
 ## Colour
 

@@ -51,11 +51,11 @@ dialog answered, and settings with Brutal's palette and two of the app's own.
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, app shell, shell action, screen, scaffold, app bar, split view, navigation bar, navigation rail, side navigation, tab bar, menu bar, breadcrumb, pagination and more |
-| Forms | button, icon button, floating button, split button, button group, link, form field, field label, field message, text field, password field, search field, code field, input group, combobox, tag input and more |
-| Lists and data | list group, list tile, section header, swipe row, reorderable list, table, data table, description list, tree, block, surface, disclosure, rule, media, carousel, avatar and more |
-| Overlays | dialog, menu, popover, tooltip, hover card |
+| Forms | button, icon button, floating button, split button, button group, link, form field, field label, field message, text field, password field, search field, code field, input group, combobox, tag input, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | list group, list tile, section header, swipe row, reorderable list, table, data table, description list, tree, block, surface, disclosure, rule, media, carousel, avatar, accordion, message bubble and more |
+| Overlays | dialog, menu, popover, tooltip, hover card, tour |
 | Feedback | tag, badge, notice, state view, progress bar, spinner, skeleton, meter, timeline |
-| Charts | line chart, bar chart, area chart, pie chart, sparkline |
+| Charts | line chart, bar chart, area chart, pie chart, sparkline, heatmap, gauge, stat |
 
 ## Colour
 

@@ -50,12 +50,12 @@ a date, a dialog answered, and settings with Civic's palette and two of the app'
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, host, app shell, screen, top bar, page heading, navigation bar, side navigation, scaffold, page body, page route, tab bar, breadcrumbs, back link, pagination, step indicator and more |
-| Forms | button, icon button, button group, split button, link, action bar, text field, text area, number field, password field, search field, code field, amount, select, combobox, multi select and more |
-| Lists and data | list group, list row, swipe actions, reorderable list, summary list, summary card, table, tree, timeline, key figure, card, grid, accordion, details, section break, scroll area and more |
-| Overlays | dialog, menu, popover, tooltip |
+| Shell and navigation | app, host, app shell, screen, top bar, page heading, navigation bar, side navigation, scaffold, page body, page route, tab bar, breadcrumbs, back link, pagination, step indicator, toolbar and more |
+| Forms | button, icon button, button group, split button, link, action bar, text field, text area, number field, password field, search field, code field, amount, select, combobox, multi select, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | list group, list row, swipe actions, reorderable list, summary list, summary card, table, tree, timeline, key figure, card, grid, accordion, details, section break, scroll area, message bubble and more |
+| Overlays | dialog, menu, popover, tooltip, tour |
 | Feedback | error summary, notification banner, confirmation panel, inset, warning, toast, empty state, tag, badge, meter, progress bar, spinner, skeleton |
-| Charts | bar chart, line chart, area chart, pie chart, sparkline |
+| Charts | bar chart, line chart, area chart, pie chart, sparkline, heatmap, gauge |
 
 ## Colour
 

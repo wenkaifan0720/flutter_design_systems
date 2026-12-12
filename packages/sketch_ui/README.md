@@ -57,12 +57,12 @@ behaviour, the toasts, and ui_core's localizations in the app's language (right 
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, host, page route, page, scroll behavior, scaffold, screen, app bar, navigation bar, navigation rail, side navigation, tab bar, breadcrumb, pagination, step progress, page dots and more |
-| Forms | button, icon button, button group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, file upload and more |
-| Lists and data | card, list tile, list group, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, timeline and more |
-| Overlays | dialog, sheet, popover, hover card, tooltip, menu, context menu |
+| Shell and navigation | app, host, page route, page, scroll behavior, scaffold, screen, app bar, navigation bar, navigation rail, side navigation, tab bar, breadcrumb, pagination, step progress, page dots, toolbar and more |
+| Forms | button, icon button, button group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, file upload, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Lists and data | card, list tile, list group, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, timeline, accordion, message bubble and more |
+| Overlays | dialog, sheet, popover, hover card, tooltip, menu, context menu, tour |
 | Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline |
+| Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
 ## Colour
 
