@@ -316,17 +316,18 @@ class CarbonButton extends StatelessWidget {
       pressed: states.contains(WidgetState.pressed),
       focused: focused,
     );
-    final height =
+    final own =
         layered.minimumSize?.height ??
         (small
             ? CarbonMetrics.of(context).smallButtonHeight
             : theme.controlHeight);
+    final height = carbonGrownHeight(context, own);
     final ghost = _kind == _Kind.ghost;
     // Carbon: 16 at the start, 64 at the end (room for the icon) on every
     // kind but ghost, 16 on ghost; the 1 px border counts in both. Above and
     // below, Carbon's padding-block (11 on lg, 7 on md, 3 on sm), so larger
     // text grows the key rather than meeting its edge.
-    final block = math.max(3.0, (height - 18) / 2 - 4);
+    final block = math.max(3.0, (own - 18) / 2 - 4);
     final pad =
         layered.padding(Directionality.of(context)) ??
         EdgeInsetsDirectional.only(

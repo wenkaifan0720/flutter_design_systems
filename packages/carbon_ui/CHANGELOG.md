@@ -73,6 +73,18 @@
 - A chosen `CarbonListTile`, menu or list-box option, or `CarbonDataTable` row takes Carbon's `layer-selected-hover`
   (`background-selected-hover` in a table) under a pointer, the keys or a press. A list row and an option
   took the plain hover wash, so the chosen one looked like any other, and a chosen table row did not answer the pointer.
+- Buttons, split buttons, button groups, segmented controls, text, search and number fields, input groups and the
+  boxes of the other fields grow with the reader's text. They kept close to their own height while the text doubled,
+  so at 200% a tall letter lost its top or its tail, and an Arabic one the dots that tell it from another. Each takes
+  the room its line gains, so the controls of a row stay one height, and at the normal text size each is as tall as it
+  was.
+- A `CarbonTour` step with more words than the window has room for scrolls them in its card, with Skip, Back and Next
+  always in reach under them; they left the card, and on a phone on its side the window. Each step opens at the top of
+  its words.
+- The mark of a `CarbonRulerPicker` ends a little above its numbers at every text size; it all but touched the number
+  it picked.
+- Where the labels along the foot of a `CarbonScatter` don't all fit, every second or every third stands, one step all
+  along; they were left out unevenly.
 
 ## 5.1.0
 

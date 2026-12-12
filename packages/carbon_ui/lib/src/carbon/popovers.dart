@@ -1072,28 +1072,42 @@ class _TourCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tour.stepLabel,
-          style: theme.textTheme.label01.copyWith(color: c.textSecondary),
-        ),
-        const SizedBox(height: CarbonSpacing.spacing02),
-        if (step.media case final media?) ...[
-          media,
-          const SizedBox(height: CarbonSpacing.spacing03),
-        ],
-        Semantics(
-          header: true,
-          child: Text(
-            step.title,
-            style: theme.textTheme.headingCompact02.copyWith(
-              color: c.textPrimary,
+        // In a short window the words scroll, the buttons stay in view.
+        Flexible(
+          child: SingleChildScrollView(
+            // Each step starts at its top.
+            key: ValueKey(tour.step),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tour.stepLabel,
+                  style: theme.textTheme.label01.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: CarbonSpacing.spacing02),
+                if (step.media case final media?) ...[
+                  media,
+                  const SizedBox(height: CarbonSpacing.spacing03),
+                ],
+                Semantics(
+                  header: true,
+                  child: Text(
+                    step.title,
+                    style: theme.textTheme.headingCompact02.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: CarbonSpacing.spacing02),
+                Text(
+                  step.body,
+                  style: theme.textTheme.body01.copyWith(color: c.textPrimary),
+                ),
+              ],
             ),
           ),
-        ),
-        const SizedBox(height: CarbonSpacing.spacing02),
-        Text(
-          step.body,
-          style: theme.textTheme.body01.copyWith(color: c.textPrimary),
         ),
         const SizedBox(height: CarbonSpacing.spacing05),
         // Skip (not on the last step), Back (from the second), and Next or
