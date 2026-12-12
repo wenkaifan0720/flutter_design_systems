@@ -100,16 +100,21 @@ class ComicMenuBar extends StatelessWidget {
                 (look.padding(Directionality.of(context)) ??
                         EdgeInsets.all(rim.width + 4))
                     .add(shape.dimensions),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0) const SizedBox(width: ComicSpace.fine),
-                    item,
+            // No scrollbar over the menus, as over a strip of tabs.
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0) const SizedBox(width: ComicSpace.fine),
+                      item,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
