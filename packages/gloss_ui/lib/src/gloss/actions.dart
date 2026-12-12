@@ -112,7 +112,7 @@ class GlossButtonGroup extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final height = theme.controlHeight;
+    final height = glossGrownHeight(context, theme.controlHeight);
     final corner = glossCorner(theme, RawCorner.small) + _troughInset;
     // An app's corners for the group (its style's `corners`): the keys'
     // outer corners take them and the trough runs concentric outside;
@@ -385,8 +385,9 @@ class GlossToggleGroup<T> extends StatelessWidget {
       RawCorner.small,
       Directionality.of(context),
     );
+    final height = glossGrownHeight(context, theme.controlHeight);
     return SizedBox(
-      height: theme.controlHeight,
+      height: height,
       child: GlossSurface(
         decoration: GlossSurfaceDecoration.well(
           c,
@@ -404,7 +405,7 @@ class GlossToggleGroup<T> extends StatelessWidget {
                 onSelectionChanged != null && (byValue[v]?.enabled ?? true),
             labelOf: (v) => byValue[v]?.spokenLabel ?? '$v',
             semanticLabel: semanticLabel,
-            minimumSize: Size(0, theme.controlHeight - 2 * _troughInset),
+            minimumSize: Size(0, height - 2 * _troughInset),
             // Toggles too wide for their row scroll along the trough
             // rather than spill out of it.
             layoutBuilder: (context, items) => SingleChildScrollView(
@@ -602,7 +603,8 @@ class GlossSplitButton extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final height = theme.controlHeight;
+    final side = theme.controlHeight;
+    final height = glossGrownHeight(context, side);
     final corner = height / 2;
     return SizedBox(
       height: height,
@@ -612,7 +614,7 @@ class GlossSplitButton extends StatelessWidget {
         onPressed: onPressed,
         actions: actions,
         menuLabel: menuLabel,
-        minimumSize: Size(height, height),
+        minimumSize: Size(side, height),
         // The main half gives way where the two are wider than the row
         // (large text on a phone): its label ends in an ellipsis.
         layoutBuilder: (context, main, toggle) => Row(
@@ -688,7 +690,7 @@ class GlossSplitButton extends StatelessWidget {
                   ),
                 )
               : SizedBox(
-                  width: height - 6,
+                  width: side - 6,
                   child: Center(
                     child: Builder(
                       builder: (context) => GlossChevron(

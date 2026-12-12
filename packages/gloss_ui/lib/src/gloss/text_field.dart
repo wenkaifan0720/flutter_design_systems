@@ -418,7 +418,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
         final entry = RawTextEntryBox(
           minHeight: glossConstraints(
             layered,
-            minimum: Size(0, theme.controlHeight),
+            minimum: Size(0, glossGrownHeight(context, theme.controlHeight)),
           ).minHeight,
           controller: _controller,
           maxLines: widget.maxLines,

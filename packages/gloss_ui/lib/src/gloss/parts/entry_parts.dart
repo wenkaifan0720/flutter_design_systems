@@ -159,7 +159,7 @@ class GlossEntryText extends StatelessWidget {
     return RawCapCenter(
       capHeightFactor: glossCapHeightFactor,
       child: RawTextEntryBox(
-        minHeight: minHeight ?? theme.controlHeight,
+        minHeight: minHeight ?? glossGrownHeight(context, theme.controlHeight),
         controller: controller,
         hint: hintWidget != null
             ? glossContent(
@@ -264,7 +264,7 @@ class GlossEntryWell extends StatelessWidget {
         child: SizedBox(
           height: glossBodySize(
             styles,
-            Size(0, height ?? theme.controlHeight),
+            Size(0, height ?? glossGrownHeight(context, theme.controlHeight)),
           ).height,
           width: styles.fixedSize?.width.isFinite == true
               ? styles.fixedSize!.width

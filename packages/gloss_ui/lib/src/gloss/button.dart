@@ -156,7 +156,7 @@ class GlossButton extends StatelessWidget {
           child: ConstrainedBox(
             constraints: glossConstraints(
               layered,
-              minimum: Size(0, theme.controlHeight),
+              minimum: Size(0, glossGrownHeight(context, theme.controlHeight)),
             ),
             child: _Pressed(
               motion: layered.motion,

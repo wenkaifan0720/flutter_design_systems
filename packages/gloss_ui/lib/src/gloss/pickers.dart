@@ -532,7 +532,7 @@ class _PickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final height = theme.controlHeight;
+    final height = glossGrownHeight(context, theme.controlHeight);
     return RawButton(
       onPressed: enabled ? onPressed : null,
       semanticLabel: semanticLabel,
@@ -574,7 +574,7 @@ class _PickerField extends StatelessWidget {
         // Wrong, the ruby gel under its glaze and, focused, the red light
         // inside, as a wrong field's well takes them.
         well = glossErrorWell(well, c, error: error, focused: keyed);
-        final bead = math.max(0.0, height - 14);
+        final bead = math.max(0.0, theme.controlHeight - 14);
         // Its height is a floor: a date on two lines makes the well taller.
         return ConstrainedBox(
           constraints: glossConstraints(layers, minimum: Size(0, height)),
@@ -617,7 +617,7 @@ class _PickerField extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsetsDirectional.only(end: (height - bead) / 2),
+                  padding: const EdgeInsetsDirectional.only(end: 7),
                   child: SizedBox.square(
                     dimension: bead,
                     child: AnimatedGlossSurface(
@@ -2224,7 +2224,9 @@ Widget _dateTimeWell(
     focused: keyed,
   );
   return ConstrainedBox(
-    constraints: BoxConstraints(minHeight: theme.controlHeight),
+    constraints: BoxConstraints(
+      minHeight: glossGrownHeight(context, theme.controlHeight),
+    ),
     child: AnimatedGlossSurface(
       decoration: well,
       child: Padding(

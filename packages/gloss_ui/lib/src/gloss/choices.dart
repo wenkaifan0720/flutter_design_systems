@@ -1660,7 +1660,10 @@ class GlossSegmentedButton<T> extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final group = RawStyleOf([style, theme.segmentedButtonStyle], const {});
-    final height = glossBodySize(group, Size(0, theme.controlHeight)).height;
+    final height = glossBodySize(
+      group,
+      Size(0, glossGrownHeight(context, theme.controlHeight)),
+    ).height;
     final fill = expanded ?? MediaQuery.sizeOf(context).width < 600;
     final index = math.max(0, segments.indexWhere((s) => s.value == selected));
     final label = theme.textTheme.label.copyWith(fontSize: 15);
@@ -2104,7 +2107,7 @@ class GlossStepper extends StatelessWidget {
       maxLines: 1,
     )..layout();
     final height = math.max(
-      theme.controlHeight,
+      glossGrownHeight(context, theme.controlHeight),
       line.height + 2 * GlossSpacing.small,
     );
     line.dispose();
@@ -2726,7 +2729,11 @@ class GlossChip extends StatelessWidget {
             Directionality.of(context),
           ),
         );
-        final height = math.max(32.0, theme.controlHeight - 12);
+        final height = RawControlBox.grownHeight(
+          context,
+          math.max(32.0, theme.controlHeight - 12),
+          theme.textTheme.label.copyWith(fontSize: 14),
+        );
         // Its height is a floor: large words make the capsule taller, never
         // clipped.
         return RawTapTargetPadding(

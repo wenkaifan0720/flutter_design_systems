@@ -294,7 +294,7 @@ class _GlossSearchFieldState extends State<GlossSearchField>
                 states,
                 fill: layered.backgroundColor,
                 edge: layered.sideColor,
-                radius: theme.controlHeight / 2,
+                radius: glossGrownHeight(context, theme.controlHeight) / 2,
               ).copyWith(
                 shape: glossMould(layered, theme),
                 side: layered.side,
@@ -674,7 +674,7 @@ class _GlossInputGroupState extends State<GlossInputGroup>
           return ConstrainedBox(
             constraints: glossConstraints(
               layered,
-              minimum: Size(0, theme.controlHeight),
+              minimum: Size(0, glossGrownHeight(context, theme.controlHeight)),
             ),
             child: GlossGlazePointerSurface(
               enabled: widget.enabled,
@@ -1560,7 +1560,7 @@ class _TagWellState extends State<_TagWell> {
         child: ConstrainedBox(
           constraints: glossConstraints(
             layered,
-            minimum: Size(0, theme.controlHeight),
+            minimum: Size(0, glossGrownHeight(context, theme.controlHeight)),
           ),
           child: GlossGlazePointerSurface(
             enabled: widget.enabled,
@@ -1633,16 +1633,22 @@ class _Tag extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
+    final style = theme.textTheme.secondary.copyWith(
+      color: enabled ? c.text : c.textDisabled,
+    );
+    // The capsule grows with its words, and its slot with it.
+    final height = RawControlBox.grownHeight(context, _tagHeight(theme), style);
+    final slot = _tagSlot(context) + height - _tagHeight(theme);
     // The capsule stands in a slot a finger's height (the touch floor); the
     // bead that removes it is the slot's whole square at the capsule's end, over the end of
     // its words' cell.
     return SizedBox(
-      height: _tagSlot(context),
+      height: slot,
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [
           SizedBox(
-            height: _tagHeight(theme),
+            height: height,
             child: GlossGlazePointerSurface(
               enabled: enabled,
               decoration: GlossSurfaceDecoration.pearl(c).copyWith(
@@ -1662,12 +1668,7 @@ class _Tag extends StatelessWidget {
                   widthFactor: 1,
                   child: RawCapCenter(
                     capHeightFactor: glossCapHeightFactor,
-                    child: Text(
-                      label,
-                      style: theme.textTheme.secondary.copyWith(
-                        color: enabled ? c.text : c.textDisabled,
-                      ),
-                    ),
+                    child: Text(label, style: style),
                   ),
                 ),
               ),

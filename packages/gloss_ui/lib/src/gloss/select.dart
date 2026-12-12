@@ -132,7 +132,7 @@ class GlossSelect<T> extends StatelessWidget {
     final c = theme.colors;
     final enabled = onChanged != null;
     final chosen = items.where((i) => i.value == value).firstOrNull;
-    final height = theme.controlHeight;
+    final height = glossGrownHeight(context, theme.controlHeight);
     // The field: [toggle] opens and closes its list, [open] while it shows.
     Widget anchorField(VoidCallback? toggle, bool open) => RawButton(
       onPressed: toggle,
@@ -199,7 +199,11 @@ class GlossSelect<T> extends StatelessWidget {
           focused: keyed,
         );
         final body = glossBodySize(layered, Size(0, height));
-        final bead = math.max(0.0, body.height - 14);
+        // The bead keeps its size as the field grows with its words.
+        final bead = math.max(
+          0.0,
+          glossBodySize(layered, Size(0, theme.controlHeight)).height - 14,
+        );
         return SizedBox(
           width: body.width > 0 ? body.width : null,
           height: body.height,
@@ -237,7 +241,7 @@ class GlossSelect<T> extends StatelessWidget {
                 // The dial bead: a pearl knob seated at the well's end,
                 // turning as the list opens.
                 Padding(
-                  padding: EdgeInsetsDirectional.only(end: (height - bead) / 2),
+                  padding: const EdgeInsetsDirectional.only(end: 7),
                   child: GlossDialBead(
                     size: bead,
                     enabled: enabled,
