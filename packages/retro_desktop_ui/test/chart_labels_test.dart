@@ -512,4 +512,27 @@ void main() {
       });
     }
   });
+
+  testWidgets('a pie chart tells a row of tiles how tall it is', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 326,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [Expanded(child: _charts['pie chart']!())],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+  });
 }
