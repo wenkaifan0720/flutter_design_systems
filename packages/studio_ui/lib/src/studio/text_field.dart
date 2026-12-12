@@ -379,7 +379,7 @@ class _StudioTextFieldState extends State<StudioTextField> {
       magnifierConfiguration: StudioTextMagnifier.configuration,
       builder: (context, field) {
         final Widget entryBox = RawTextEntryBox(
-          minHeight: layered.heightOf(theme.controlHeight),
+          minHeight: layered.grownHeightOf(context, theme.controlHeight),
           controller: _controller,
           maxLines: widget.maxLines,
           hint: switch (studioTextOr(widget.hint, widget.hintText)) {

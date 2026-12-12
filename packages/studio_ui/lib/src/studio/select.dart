@@ -4,7 +4,6 @@
 library;
 
 import 'dart:async' show scheduleMicrotask;
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -178,17 +177,16 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
         widget.error != null ||
         RawInputDecorator.isErrorOf(context);
     final chosen = items.where((i) => i.value == value).firstOrNull;
-    // As tall as a text field: the control height, or the chosen line at
-    // the reader's text size where that is taller.
-    final body = theme.textTheme.body;
-    final height = math.max(
+    // As tall as a text field: the control height, taller as the chosen line
+    // grows with the reader's text size.
+    final height = RawControlBox.grownHeight(
+      context,
       RawStyleOf([
             style,
             theme.components.select,
           ], const {}).minimumSize?.height ??
           theme.controlHeight,
-      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 16) *
-          (body.height ?? 1.5),
+      theme.textTheme.body,
     );
 
     Widget window(RawOverlayAnchor? anchor) {

@@ -631,7 +631,8 @@ class StudioToggleBank<T> extends StatelessWidget {
     final c = theme.colors;
     const inset = StudioMetrics.recessInset;
     final frame = RawStyleOf([style, theme.components.toggleBank], const {});
-    final height = frame.heightOf(theme.controlHeight);
+    final height = frame.grownHeightOf(context, theme.controlHeight);
+    final side = frame.heightOf(theme.controlHeight);
     final outer = studioOuterCorners(
       theme,
       frame,
@@ -698,7 +699,7 @@ class StudioToggleBank<T> extends StatelessWidget {
                   vertical: inset,
                 ),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: height - 2 * inset),
+                  constraints: BoxConstraints(minWidth: side - 2 * inset),
                   child: AnimatedStudioSurface.inBank(
                     style: layered,
                     states: states,
@@ -866,7 +867,7 @@ class StudioSplitKey extends StatelessWidget {
           if (open && part == RawSplitPart.toggle) WidgetState.pressed,
         };
         final layered = RawStyleOf(layers, now);
-        final height = layered.heightOf(theme.controlHeight);
+        final height = layered.grownHeightOf(context, theme.controlHeight);
         final keyed = layered.on(
           lit
               ? _litFace(c, now, theme.radiusKey)
@@ -889,7 +890,9 @@ class StudioSplitKey extends StatelessWidget {
           minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: SizedBox(
             height: height,
-            width: part == RawSplitPart.toggle ? height * 0.8 : null,
+            width: part == RawSplitPart.toggle
+                ? layered.heightOf(theme.controlHeight) * 0.8
+                : null,
             child: AnimatedStudioSurface(
               style: layered,
               states: states,
