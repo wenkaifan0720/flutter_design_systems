@@ -312,8 +312,20 @@ class _TermPaneState extends State<TermPane> {
     );
 
     final content = Stack(
+      fit: StackFit.passthrough,
       children: [
-        body,
+        // The content takes whole cells and lines, and the frame and the
+        // words in its lines stand round them, so they follow the content
+        // as it grows and shrinks.
+        TermSnap(
+          grid: grid,
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: body,
+          ),
+        ),
         if (title != null || trailing != null)
           PositionedDirectional(
             top: 0,
@@ -384,83 +396,76 @@ class _TermPaneState extends State<TermPane> {
       skipTraversal: true,
       includeSemantics: false,
       onFocusChange: (value) => setState(() => _within = value),
-      child: TermSnap(
-        grid: grid,
-        // The frame and the words in its lines stand on whole lines, whatever
-        // height the content takes.
-        stretch: true,
-        child: TermSpring(
-          target: active ? 1 : 0,
-          token: context.termTheme.motion.move,
-          spatial: true,
-          focus: true,
-          builder: (context, t, child) {
-            final color =
-                side?.color ??
-                Color.lerp(
-                  resting.sideColor ?? theme.rule,
-                  own.sideColor ?? theme.accent,
-                  t.clamp(0, 1),
-                )!;
-            final fill =
-                own.backgroundColor ?? (widget.raised ? theme.surface : null);
-            TermFramePainter frame({required bool moved}) => TermFramePainter(
-              box: theme.box,
-              glyphStyle: theme.textStyle,
-              grid: grid,
-              color: color,
-              stroke: side == null
-                  ? stroke
-                  : side.style == BorderStyle.none
-                  ? 0
-                  : side.width,
-              doubled: t,
-              outline: outline,
-              shadows: own.shadows,
-              topGaps: [if (title != null) gapFor(title, _titleWidth)],
-              topGapsEndInset: wordsAt + (moved ? 0 : trailingRoom) - half,
-              topEndGaps: [
-                if (trailing != null && !moved)
-                  gapFor(trailing, _trailingWidth),
-              ],
-              bottomGaps: [if (footer != null) gapFor(footer, _footerWidth)],
-              bottomGapsEndInset: wordsAt + (moved ? trailingRoom : 0) - half,
-              bottomEndGaps: [if (moved) gapFor(trailing!, _trailingWidth)],
-              fill: fill,
-              // Past the line, a border word's cell is the page's.
-              textBackground: fill == null ? null : theme.background,
-              textDirection: direction,
-            );
-            return CustomPaint(
-              // Built as it paints, so a widget border's gap reads the width
-              // it was laid out at in this frame.
-              painter: _LivePainter(
-                () => need == null
-                    ? frame(moved: false)
-                    : _MovingFramePainter(
-                        need: need,
-                        atRest: frame(moved: false),
-                        moved: frame(moved: true),
-                      ),
-                repaint: Listenable.merge([
-                  _titleWidth,
-                  _trailingWidth,
-                  _footerWidth,
-                ]),
-              ),
-              child: child,
-            );
-          },
-          child: outline == null
-              ? content
-              : ClipPath(
-                  clipper: ShapeBorderClipper(
-                    shape: outline,
-                    textDirection: direction,
-                  ),
-                  child: content,
+      child: TermSpring(
+        target: active ? 1 : 0,
+        token: context.termTheme.motion.move,
+        spatial: true,
+        focus: true,
+        builder: (context, t, child) {
+          final color =
+              side?.color ??
+              Color.lerp(
+                resting.sideColor ?? theme.rule,
+                own.sideColor ?? theme.accent,
+                t.clamp(0, 1),
+              )!;
+          final fill =
+              own.backgroundColor ?? (widget.raised ? theme.surface : null);
+          TermFramePainter frame({required bool moved}) => TermFramePainter(
+            box: theme.box,
+            glyphStyle: theme.textStyle,
+            grid: grid,
+            color: color,
+            stroke: side == null
+                ? stroke
+                : side.style == BorderStyle.none
+                ? 0
+                : side.width,
+            doubled: t,
+            outline: outline,
+            shadows: own.shadows,
+            topGaps: [if (title != null) gapFor(title, _titleWidth)],
+            topGapsEndInset: wordsAt + (moved ? 0 : trailingRoom) - half,
+            topEndGaps: [
+              if (trailing != null && !moved) gapFor(trailing, _trailingWidth),
+            ],
+            bottomGaps: [if (footer != null) gapFor(footer, _footerWidth)],
+            bottomGapsEndInset: wordsAt + (moved ? trailingRoom : 0) - half,
+            bottomEndGaps: [if (moved) gapFor(trailing!, _trailingWidth)],
+            fill: fill,
+            // Past the line, a border word's cell is the page's.
+            textBackground: fill == null ? null : theme.background,
+            textDirection: direction,
+          );
+          return CustomPaint(
+            // Built as it paints, so a widget border's gap reads the width
+            // it was laid out at in this frame.
+            painter: _LivePainter(
+              () => need == null
+                  ? frame(moved: false)
+                  : _MovingFramePainter(
+                      need: need,
+                      atRest: frame(moved: false),
+                      moved: frame(moved: true),
+                    ),
+              repaint: Listenable.merge([
+                _titleWidth,
+                _trailingWidth,
+                _footerWidth,
+              ]),
+            ),
+            child: child,
+          );
+        },
+        child: outline == null
+            ? content
+            : ClipPath(
+                clipper: ShapeBorderClipper(
+                  shape: outline,
+                  textDirection: direction,
                 ),
-        ),
+                child: content,
+              ),
       ),
     );
     // A raised pane (a list, a palette, a dialog) stands over the page: it

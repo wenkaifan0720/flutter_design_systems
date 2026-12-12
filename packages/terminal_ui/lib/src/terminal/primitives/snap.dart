@@ -13,15 +13,13 @@ import '../grid.dart';
 /// Snaps [child] to the [grid]: offered at most whole cells and lines, and
 /// as big as the whole cells and lines it covers, its start-top corner on
 /// the lattice. With [fill], it takes all the whole cells across that its
-/// constraints allow. With [stretch], the child is laid out again at the whole
-/// cells and lines it was given, so a frame drawn round it stands on them too.
+/// constraints allow.
 class TermSnap extends SingleChildRenderObjectWidget {
   /// [child] on whole cells of [grid].
   const TermSnap({
     super.key,
     required this.grid,
     this.fill = false,
-    this.stretch = false,
     super.child,
   });
 
@@ -31,15 +29,10 @@ class TermSnap extends SingleChildRenderObjectWidget {
   /// Whether it takes every whole cell across that it may.
   final bool fill;
 
-  /// Whether the child takes the snapped size, rather than its own at the
-  /// start and the top of it.
-  final bool stretch;
-
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderTermSnap(
     grid,
     fill,
-    stretch,
     Directionality.maybeOf(context) ?? TextDirection.ltr,
   );
 
@@ -48,13 +41,11 @@ class TermSnap extends SingleChildRenderObjectWidget {
       (renderObject as _RenderTermSnap)
         ..grid = grid
         ..fill = fill
-        ..stretch = stretch
         ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
 }
 
 class _RenderTermSnap extends RenderShiftedBox {
-  _RenderTermSnap(this._grid, this._fill, this._stretch, this._textDirection)
-    : super(null);
+  _RenderTermSnap(this._grid, this._fill, this._textDirection) : super(null);
 
   TermGrid _grid;
   set grid(TermGrid value) {
@@ -67,13 +58,6 @@ class _RenderTermSnap extends RenderShiftedBox {
   set fill(bool value) {
     if (value == _fill) return;
     _fill = value;
-    markNeedsLayout();
-  }
-
-  bool _stretch;
-  set stretch(bool value) {
-    if (value == _stretch) return;
-    _stretch = value;
     markNeedsLayout();
   }
 
@@ -119,9 +103,6 @@ class _RenderTermSnap extends RenderShiftedBox {
     }
     c.layout(_inner(constraints), parentUsesSize: true);
     size = _sizeFor(constraints, c.size);
-    if (_stretch && c.size != size) {
-      c.layout(BoxConstraints.tight(size), parentUsesSize: true);
-    }
     final dx = _textDirection == TextDirection.rtl
         ? size.width - c.size.width
         : 0.0;
