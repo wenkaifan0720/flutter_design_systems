@@ -468,19 +468,18 @@ class _EntryState extends State<_Entry> {
             errorText: errors['start'],
             onChanged: draft.setStart,
           ),
-          FrostedSettingsGroup(
-            children: [
-              FrostedFormField(
-                errorText: errors['end'],
-                mergeSemantics: false,
-                child: _TimeRow(
-                  label: w.ends,
-                  minute: draft.end,
-                  words: w,
-                  changed: (v) => draft.update(() => draft.end = v),
-                ),
+          FrostedFormField(
+            errorText: errors['end'],
+            mergeSemantics: false,
+            child: FrostedCard(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _TimeRow(
+                label: w.ends,
+                minute: draft.end,
+                words: w,
+                changed: (v) => draft.update(() => draft.end = v),
               ),
-            ],
+            ),
           ),
           FrostedSelect(
             labelText: w.project,
@@ -503,13 +502,15 @@ class _EntryState extends State<_Entry> {
               onChanged: (v) => draft.update(() => draft.note = v),
             ),
           ),
-          FrostedButton(
-            expand: true,
-            onPressed: () {
-              if (widget.c.addEntry(draft)) Navigator.pop(ctx, true);
-            },
-            child: Text(w.addEntry),
-          ),
+          _Actions([
+            (w.cancel, () => Navigator.pop(ctx)),
+            (
+              w.addEntry,
+              () {
+                if (widget.c.addEntry(draft)) Navigator.pop(ctx, true);
+              },
+            ),
+          ], primaryLast: true),
         ],
       );
     },

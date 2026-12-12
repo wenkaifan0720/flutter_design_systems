@@ -476,8 +476,12 @@ bool cut(RenderParagraph p) =>
   bool shown(List<RenderParagraph> ps) =>
       ps.map((p) => bare(plain(p))).toSet().length >= 3;
   final fullShown = shown(asFull), compactShown = shown(asCompact);
+  // A chart of h:mm reads every day so; the durations beside it are its day
+  // sections' own totals.
+  final inChart = asCompact.map((p) => bare(plain(p))).toSet();
   final problems = <String>[
-    if (fullShown && compactShown) 'readings in two forms',
+    if (compactShown && inChart.length < compact.length)
+      'readings in two forms',
     for (final p in [if (fullShown) ...asFull, if (compactShown) ...asCompact])
       if (lines(p) > 1)
         'reading "${plain(p)}" on ${lines(p)} lines'
