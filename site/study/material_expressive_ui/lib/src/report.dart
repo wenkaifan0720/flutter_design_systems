@@ -12,7 +12,7 @@ extension _Report on _WorkspaceState {
           ? [
               _stats(_weekStats()),
               _hoursChart(),
-              ?estimate,
+              if (estimate != null) _stats([estimate]),
               _estimateChart(height: 220),
             ]
           : [
@@ -51,7 +51,8 @@ extension _Report on _WorkspaceState {
           > 0 => ExpressiveTrend.up,
           _ => ExpressiveTrend.down,
         },
-        supporting: change == 0 ? null : Text(w.weekBefore),
+        // Under the change: beside it, the line is cut on a phone.
+        footnote: change == 0 ? null : w.weekBefore,
       ),
       ExpressiveStat(
         label: Text(w.averageDay),
@@ -75,6 +76,7 @@ extension _Report on _WorkspaceState {
 
   Widget _chartCard(String title, Widget chart) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
     children: [
       _Heading(title),
       ExpressiveCard(padding: const EdgeInsets.all(16), child: chart),

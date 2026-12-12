@@ -226,7 +226,6 @@ extension _Register on _BookState {
     // or side bar the masthead heads the page. The register ends the
     // shell's reserve under its last row.
     final wide = LedgerLayout.isWide(context);
-    final strip = !wide && !LedgerSideInset.besideOf(context);
     return LedgerPullToRefresh(
       onRefresh: c.refresh,
       child: LedgerScreen(
@@ -234,87 +233,91 @@ extension _Register on _BookState {
         padding: EdgeInsets.zero,
         scrollable: false,
         body: Builder(
-          builder: (inner) => Stack(
-            children: [
-              Positioned.fill(
-                child: CustomScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
-                    SliverPadding(
-                      padding: room.copyWith(
-                        top:
-                            room.top +
-                            (strip ? LedgerChromeMetrics.topBarHeight : 0),
-                        bottom:
-                            room.bottom + MediaQuery.paddingOf(inner).bottom,
-                      ),
-                      sliver: SliverMainAxisGroup(
-                        slivers: [
-                          SliverToBoxAdapter(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                LedgerBarSlotScope(
-                                  slot: LedgerBarSlot.masthead,
-                                  child: top,
-                                ),
-                                if (!wide)
-                                  const SizedBox(
-                                    height: LedgerChromeMetrics.firstSectionGap,
+          builder: (inner) {
+            final strip = !wide && !LedgerSideInset.besideOf(inner);
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      SliverPadding(
+                        padding: room.copyWith(
+                          top:
+                              room.top +
+                              (strip ? LedgerChromeMetrics.topBarHeight : 0),
+                          bottom:
+                              room.bottom + MediaQuery.paddingOf(inner).bottom,
+                        ),
+                        sliver: SliverMainAxisGroup(
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  LedgerBarSlotScope(
+                                    slot: LedgerBarSlot.masthead,
+                                    child: top,
                                   ),
-                                Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  spacing: 14,
-                                  children: [
-                                    ...controls,
-                                    // An empty list stands in the same page
-                                    // as a full one, so the search field the
-                                    // reader is typing in stays put (rebuilt
-                                    // elsewhere, it lost the keys).
-                                    if (result.isEmpty)
-                                      empty
-                                    else
-                                      LedgerHead(
-                                        Text(w.totalTasks(result.length)),
-                                      ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                          SliverList.separated(
-                            itemCount: result.length,
-                            itemBuilder: (_, i) => KeyedSubtree(
-                              key: ValueKey('task-row-${result[i].id}'),
-                              child: taskRow(result[i]),
-                            ),
-                            separatorBuilder: (_, _) => ColoredBox(
-                              color: ink.hairline,
-                              child: const SizedBox(
-                                height: LedgerLayout.hairline,
+                                  if (!wide)
+                                    const SizedBox(
+                                      height:
+                                          LedgerChromeMetrics.firstSectionGap,
+                                    ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    spacing: 14,
+                                    children: [
+                                      ...controls,
+                                      // An empty list stands in the same page
+                                      // as a full one, so the search field the
+                                      // reader is typing in stays put (rebuilt
+                                      // elsewhere, it lost the keys).
+                                      if (result.isEmpty)
+                                        empty
+                                      else
+                                        LedgerHead(
+                                          Text(w.totalTasks(result.length)),
+                                        ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
+                            SliverList.separated(
+                              itemCount: result.length,
+                              itemBuilder: (_, i) => KeyedSubtree(
+                                key: ValueKey('task-row-${result[i].id}'),
+                                child: taskRow(result[i]),
+                              ),
+                              separatorBuilder: (_, _) => ColoredBox(
+                                color: ink.hairline,
+                                child: const SizedBox(
+                                  height: LedgerLayout.hairline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              if (strip)
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  right: 0,
-                  child: LedgerBarSlotScope(
-                    slot: LedgerBarSlot.strip,
-                    child: top,
+                    ],
                   ),
                 ),
-            ],
-          ),
+                if (strip)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    right: 0,
+                    child: LedgerBarSlotScope(
+                      slot: LedgerBarSlot.strip,
+                      child: top,
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

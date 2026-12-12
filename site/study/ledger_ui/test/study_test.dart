@@ -131,13 +131,20 @@ void main() {
               ar ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
             );
             final monday = mondayOf(studyToday);
-            Finder visibleRange(DateTime start) => find.text(
-              w
-                  .weekRange(start, compact: width == 390)
-                  .split(' – ')
-                  .map((date) => date.replaceAll(' ', '\u00a0'))
-                  .join(' – '),
-            );
+            // The days stand together; a line breaks between two dates, or
+            // before the month they share.
+            Finder visibleRange(DateTime start) {
+              final range = w.weekRange(start, compact: width == 390);
+              return find.text(
+                range.contains(' – ')
+                    ? range
+                          .split(' – ')
+                          .map((date) => date.replaceAll(' ', '\u00a0'))
+                          .join(' – ')
+                    : range.replaceFirst('–', '\u2060–\u2060'),
+              );
+            }
+
             final range = visibleRange(monday);
             void checkRange(Finder range, DateTime start) {
               final text = tester.widget<Text>(range);

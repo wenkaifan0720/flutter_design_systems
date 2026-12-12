@@ -54,11 +54,7 @@ extension _TimesAndPreferences on _BookState {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: LayoutBuilder(
             builder: (ctx, box) => Text(
-              w
-                  .weekRange(c.week, compact: box.maxWidth < 320)
-                  .split(' – ')
-                  .map((date) => date.replaceAll(' ', '\u00a0'))
-                  .join(' – '),
+              _unbrokenDates(w.weekRange(c.week, compact: box.maxWidth < 320)),
               semanticsLabel: w.weekRange(c.week),
               textAlign: TextAlign.center,
               style: ink.barTitle,
@@ -158,10 +154,20 @@ extension _TimesAndPreferences on _BookState {
   }
 
   Future<void> addEntry() async {
+    final form = GlobalKey<_EntryFormState>();
     final yes = await LedgerSheet.show<bool>(
       context,
       title: w.addEntry,
-      builder: (sheet) => [_EntryForm(c)],
+      builder: (_) => [_EntryForm(c, key: form)],
+      foot: (sheet) => [
+        LedgerButton(Text(w.cancel), onPressed: () => Navigator.pop(sheet)),
+        LedgerButton.filled(
+          Text(w.addEntry),
+          onPressed: () {
+            if (form.currentState!.add()) Navigator.pop(sheet, true);
+          },
+        ),
+      ],
     );
     if (yes == true && mounted) LedgerToast.show(context, w.entrySaved);
   }
@@ -289,8 +295,17 @@ extension _TimesAndPreferences on _BookState {
   }
 }
 
+/// [range] with a break only between its two dates, or before the month they
+/// share ("16–22 Nov").
+String _unbrokenDates(String range) => range.contains(' – ')
+    ? range
+          .split(' – ')
+          .map((date) => date.replaceAll(' ', '\u00a0'))
+          .join(' – ')
+    : range.replaceFirst('–', '\u2060–\u2060');
+
 class _EntryForm extends StatefulWidget {
-  const _EntryForm(this.c);
+  const _EntryForm(this.c, {super.key});
   final StintController c;
   @override
   State<_EntryForm> createState() => _EntryFormState();
@@ -305,6 +320,9 @@ class _EntryFormState extends State<_EntryForm> {
     d.dispose();
     super.dispose();
   }
+
+  /// Saves the entry, or shows what it still needs.
+  bool add() => widget.c.addEntry(d);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -360,13 +378,6 @@ class _EntryFormState extends State<_EntryForm> {
             maxLines: 5,
             errorText: errors['note'],
             onChanged: (v) => d.update(() => d.note = v),
-          ),
-          LedgerButton.filled(
-            Text(w.addEntry),
-            expand: true,
-            onPressed: () {
-              if (c.addEntry(d)) Navigator.pop(ctx, true);
-            },
           ),
         ],
       );
