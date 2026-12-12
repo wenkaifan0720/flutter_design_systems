@@ -511,13 +511,18 @@ class StudioToolbar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(StudioMetrics.recessInset),
           child: overflow == null
-              ? SingleChildScrollView(
-                  scrollDirection: direction,
-                  child: Flex(
-                    direction: direction,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: StudioSpacing.hair,
-                    children: children,
+              // No scrollbar over the controls, as over a strip of tabs.
+              ? ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
+                  child: SingleChildScrollView(
+                    scrollDirection: direction,
+                    child: Flex(
+                      direction: direction,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: StudioSpacing.hair,
+                      children: children,
+                    ),
                   ),
                 )
               : RawToolbarOverflow(

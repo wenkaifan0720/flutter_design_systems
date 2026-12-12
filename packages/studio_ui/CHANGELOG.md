@@ -108,6 +108,10 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- On a desktop, a `StudioKeyRow`, `StudioToggleBank`, `StudioMenuBar`, `StudioToolbar` or `StudioPagination` longer than
+  its room scrolls with no scrollbar over its keys.
+- A `StudioTabBar` grows with the reader's text: at large text the names stood on the lamp under the chosen one, their
+  feet cut.
 
 ## 5.1.0
 

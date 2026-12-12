@@ -40,15 +40,19 @@ class _StudioStripState extends State<StudioStrip> {
       clipBehavior: _scrolls ? Clip.hardEdge : Clip.none,
       child: NotificationListener<ScrollMetricsNotification>(
         onNotification: _measured,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: least == null
-              ? widget.child
-              : ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: least),
-                  child: widget.child,
-                ),
+        // No scrollbar over the keys, as over a strip of tabs.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: least == null
+                ? widget.child
+                : ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: least),
+                    child: widget.child,
+                  ),
+          ),
         ),
       ),
     );

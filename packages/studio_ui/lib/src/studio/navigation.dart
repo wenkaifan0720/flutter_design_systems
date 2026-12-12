@@ -1083,7 +1083,17 @@ class _StudioTabBarState extends State<StudioTabBar>
       widget.style,
       theme.components.tabBar,
     ], const {});
-    final height = layered.heightOf(theme.controlHeight);
+    // One weight chosen or not: choosing never moves the legends beside it.
+    final words = layered.text(
+      theme.textTheme.label.copyWith(fontWeight: FontWeight.w600),
+    );
+    // Larger text grows the tabs, its line clear of the lit bar.
+    final height = math.max(
+      layered.heightOf(theme.controlHeight),
+      MediaQuery.textScalerOf(context).scale(words.fontSize!) *
+              (words.height ?? 1.2) +
+          2 * StudioSpacing.tight,
+    );
     // The gap from a legend's words to its neighbour's is twice this.
     const half = StudioSpacing.regular;
     final bar = layered.backgroundColor ?? c.indicator;
@@ -1215,15 +1225,7 @@ class _StudioTabBarState extends State<StudioTabBar>
                                         widget.tabs[i],
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: layered
-                                            .text(
-                                              theme.textTheme.label.copyWith(
-                                                // One weight chosen or not: choosing
-                                                // never moves the legends beside it.
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            )
-                                            .copyWith(color: color),
+                                        style: words.copyWith(color: color),
                                       ),
                                     ),
                                   );
