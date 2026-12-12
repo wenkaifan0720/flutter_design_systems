@@ -429,9 +429,11 @@ class SketchSheet extends StatelessWidget {
                                       ? const SizedBox()
                                       : Semantics(
                                           header: true,
+                                          // A title wraps, as the dialog's
+                                          // does.
                                           child: sketchSlotText(
                                             title!,
-                                            maxLines: 1,
+                                            maxLines: 3,
                                             overflow: TextOverflow.ellipsis,
                                             style: theme.textTheme.title
                                                 .merge(layered.textStyle)

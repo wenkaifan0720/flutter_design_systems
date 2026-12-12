@@ -594,7 +594,10 @@ Widget _segmentFace(
       ? chosen
       : Color.alphaBlend(wash, chosen);
   return ConstrainedBox(
-    constraints: sketchConstraints(layered, minHeight: _segmentHeight(theme)),
+    constraints: sketchConstraints(
+      layered,
+      minHeight: sketchGrownHeight(context, _segmentHeight(theme)),
+    ),
     child: SketchHandHighlight(
       color: tint,
       seed: sketchSeed('seg${s.label}'),

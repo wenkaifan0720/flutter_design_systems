@@ -550,7 +550,10 @@ class _SketchTextFieldState extends State<SketchTextField> {
               (widget.enabled ? c.text : c.disabledText),
         );
     final oneLine = widget.maxLines == 1;
-    final height = layered.minimumSize?.height ?? theme.fieldHeight;
+    final height = sketchGrownHeight(
+      context,
+      layered.minimumSize?.height ?? theme.fieldHeight,
+    );
     return RawTextField(
       controller: _controller,
       focusNode: _focus,

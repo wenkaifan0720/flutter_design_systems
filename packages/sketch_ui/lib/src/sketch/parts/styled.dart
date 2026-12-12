@@ -445,3 +445,14 @@ EdgeInsetsGeometry sketchPadding(
   BuildContext context,
   EdgeInsetsGeometry own,
 ) => style.padding(Directionality.maybeOf(context) ?? TextDirection.ltr) ?? own;
+
+/// How tall a control [height] tall stands at the reader's text size: every
+/// control grows by the same line, so a field, a select and a button side by
+/// side stay one height. The line is twice the body's size: the pencil's edge
+/// wanders, and tails and dots under the letters stay clear of it.
+double sketchGrownHeight(BuildContext context, double height) =>
+    RawControlBox.grownHeight(
+      context,
+      height,
+      SketchTheme.of(context).textTheme.body.copyWith(height: 2),
+    );

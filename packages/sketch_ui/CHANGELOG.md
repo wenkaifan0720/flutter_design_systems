@@ -94,6 +94,14 @@
   tall as it was. The name at the head of `SketchSideNavigation` grows the same way and stays level with it.
 - A pointer or a press over a chosen `SketchListTile` or `SketchDataTable` row lies over the choice's wash. In
   a list it replaced it, so the chosen row looked like any other, and a chosen table row did not answer the pointer.
+- Buttons, split buttons, button groups, segmented controls, text and search fields, input groups and the boxes of the
+  other fields grow with the reader's text. They kept close to their own height while the text doubled, so at 200% a
+  tall letter lost its top or its tail, and an Arabic one the dots that tell it from another. Each takes the room its
+  line gains, so the controls of a row stay one height, and at the normal text size each is as tall as it was. A
+  `SketchSheet`'s title wraps onto up to three lines; it was cut to one.
+- Each step of a `SketchTour` opens at the top of its words. After a long step that had been scrolled, the next one
+  opened scrolled as far.
+- The mark of a `SketchRulerPicker` ends above its numbers; it ran into the number it picked.
 
 ## 5.1.0
 
