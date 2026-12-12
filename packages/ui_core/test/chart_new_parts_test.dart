@@ -134,8 +134,18 @@ void main() {
       final x = _chart!.x as RawLinearScale;
       expect(x.min, lessThan(1.2));
       expect(x.max, greaterThan(7.9));
-      expect(x.min, 1);
-      expect(x.max, 8);
+      // Round ticks, and clear of the last one a point stands close to.
+      expect(_chart!.xTicks.first.value, 1);
+      expect(_chart!.xTicks.last.value, 8);
+      final plot = _chart!.plotArea;
+      for (final (i, s) in _chart!.series.indexed) {
+        for (var j = 0; j < s.points.length; j++) {
+          expect(
+            _chart!.positionOf(RawChartPointRef(i, j)).dx,
+            inInclusiveRange(plot.left + 8, plot.right - 8),
+          );
+        }
+      }
     });
 
     testWidgets('keys: Left and Right along a series, Up and Down to the '

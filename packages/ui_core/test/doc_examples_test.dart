@@ -1129,6 +1129,16 @@ final Map<String, DocExample> _examples = {
     ],
     builder: (context, pie) => CustomPaint(size: pie.size),
   ),
+  'RawChartBounds': (context) => RawChartBounds(
+    plotHeight: 240,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: SizedBox(height: 240, child: revenuePlot)),
+        const Text('Revenue'),
+      ],
+    ),
+  ),
   'RawChartTable': (context) => RawChartTable(
     xHeader: 'Month',
     series: const [
@@ -1722,6 +1732,7 @@ Future<void> _capHeightFactorOf() async {
 }
 
 /// [RawMotion]'s example: a look's motion tokens.
+Widget get revenuePlot => const Placeholder();
 const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
 const fade = RawMotion.timed(duration: Duration(milliseconds: 150));
 final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
