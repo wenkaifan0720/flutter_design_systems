@@ -128,73 +128,77 @@ class TermGauge extends StatelessWidget {
           RawMeterZone.suboptimal => theme.warning,
           RawMeterZone.critical => theme.danger,
         };
-        return LayoutBuilder(
-          builder: (context, box) {
-            final cells = box.hasBoundedWidth
-                ? math.max(1, math.min(cols, grid.colsIn(box.maxWidth)))
-                : cols;
-            return SizedBox(
-              width: grid.cols(cells),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    spacing: grid.cellWidth,
-                    children: [
-                      if (label != null) Text(label, style: theme.dimStyle),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('[', style: theme.dimStyle),
-                          Text(
-                            format == null
-                                ? words.formatPercent(gauge.fraction)
-                                : gauge.valueLabel,
-                            style: theme.boldStyle.copyWith(color: ink),
+        return RawChartBounds(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final cells = box.hasBoundedWidth
+                  ? math.max(1, math.min(cols, grid.colsIn(box.maxWidth)))
+                  : cols;
+              return SizedBox(
+                width: grid.cols(cells),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: grid.cellWidth,
+                      children: [
+                        if (label != null) Text(label, style: theme.dimStyle),
+                        Text.rich(
+                          TextSpan(
+                            style: theme.dimStyle,
+                            children: [
+                              const TextSpan(text: '['),
+                              TextSpan(
+                                text: format == null
+                                    ? words.formatPercent(gauge.fraction)
+                                    : gauge.valueLabel,
+                                style: theme.boldStyle.copyWith(color: ink),
+                              ),
+                              const TextSpan(text: ']'),
+                            ],
                           ),
-                          Text(']', style: theme.dimStyle),
-                        ],
-                      ),
-                    ],
-                  ),
-                  CustomPaint(
-                    size: Size(grid.cols(cells), grid.lineHeight),
-                    painter: TermBlocksPainter(
-                      glyphs: theme.bars,
-                      glyphStyle: theme.textStyle,
-                      grid: grid,
-                      value: gauge.fraction,
-                      color: ink,
-                      track: theme.rule,
-                      textDirection: Directionality.of(context),
+                        ),
+                      ],
                     ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          ends.$1,
-                          style: theme.dimStyle,
-                          maxLines: 1,
-                          overflow: TextOverflow.clip,
-                        ),
+                    CustomPaint(
+                      size: Size(grid.cols(cells), grid.lineHeight),
+                      painter: TermBlocksPainter(
+                        glyphs: theme.bars,
+                        glyphStyle: theme.textStyle,
+                        grid: grid,
+                        value: gauge.fraction,
+                        color: ink,
+                        track: theme.rule,
+                        textDirection: Directionality.of(context),
                       ),
-                      Flexible(
-                        child: Text(
-                          ends.$2,
-                          style: theme.dimStyle,
-                          maxLines: 1,
-                          overflow: TextOverflow.clip,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            ends.$1,
+                            style: theme.dimStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.clip,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
+                        Flexible(
+                          child: Text(
+                            ends.$2,
+                            style: theme.dimStyle,
+                            maxLines: 1,
+                            overflow: TextOverflow.clip,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         );
       },
     );
@@ -430,35 +434,37 @@ class TermHeatmap extends StatelessWidget {
       ),
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.label),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _TermRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: rowGutter),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.label),
+                  CustomPaint(
+                    size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
+                    painter: _TermRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
-                ),
-                Text(say(most), style: ink.label),
-              ],
+                  Text(say(most), style: ink.label),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -838,34 +844,41 @@ class TermScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _TermKeyPainter(ink, s),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.label)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      minWidth: context.termGrid.cols(8),
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CustomPaint(
+                              size: Size.square(ink.markRadius * 2 + 4),
+                              painter: _TermKeyPainter(ink, s),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.label),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 

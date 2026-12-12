@@ -83,6 +83,8 @@
 - On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
   ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
   on every renderer. Every release since 2.0.0 had this fault.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
 
 ## 5.1.0
 
