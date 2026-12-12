@@ -1269,20 +1269,9 @@ void _paintFoot(
         math.max(0.0, to - texts[i].width),
       ),
   ];
-  bool clear(int stride) {
-    for (var i = stride; i < names.length; i += stride) {
-      final (a, b) = lefts[i - stride] <= lefts[i]
-          ? (i - stride, i)
-          : (i, i - stride);
-      if (lefts[a] + texts[a].width + gap > lefts[b]) return false;
-    }
-    return true;
-  }
-
-  var stride = 1;
-  while (!clear(stride)) {
-    stride++;
-  }
+  final stride = RawScaleTick.labelStep([
+    for (final (i, left) in lefts.indexed) (left, left + texts[i].width),
+  ], gap: gap);
   for (var i = 0; i < names.length; i += stride) {
     texts[i].paint(canvas, Offset(lefts[i], top));
   }
@@ -1624,6 +1613,10 @@ class _ExpressiveDataInk {
 
   double tickLength({required bool major}) => major ? 16 : 8;
 
+  // How far down the scale its numbers start: past the indicator's foot, so it
+  // never stands on the number it picks.
+  double get numberTop => 24;
+
   // A tick: a rounded stop, the numbered ones longer and in the on-surface
   // variant.
   void paintTick(
@@ -1650,15 +1643,15 @@ class _ExpressiveDataInk {
     required bool error,
     bool focused = false,
   }) {
-    final at = Offset(scale.center.dx, scale.top + 14);
+    final at = Offset(scale.center.dx, scale.top + 11);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: at, width: 4, height: 28),
+        Rect.fromCenter(center: at, width: 4, height: 22),
         const Radius.circular(2),
       ),
       Paint()..color = error ? c.error : c.primary,
     );
-    if (focused) _handleRing(canvas, at, math.pi / 2, 28);
+    if (focused) _handleRing(canvas, at, math.pi / 2, 22);
   }
 
   // Material's focus ring round a slider's handle: 2 dp in the secondary,

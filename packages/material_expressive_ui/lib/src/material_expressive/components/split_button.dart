@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
 import '../parts/cap_label.dart';
@@ -213,6 +214,14 @@ class _SplitMetrics {
   /// measure honours, so Compose draws an XS split button 40dp tall.
   double get minHeight =>
       math.max(height, ExpressiveSplitButtonSmallTokens.containerHeight);
+
+  /// [minHeight] at the reader's text size: both halves grow by the label's
+  /// line, as a button's words grow it, and keep one height.
+  double heightIn(BuildContext context) => RawControlBox.grownHeight(
+    context,
+    minHeight,
+    context.expressiveTheme.type.of(textStyle),
+  );
 }
 
 /// The outer corner: the container shape token's (fully round).
@@ -756,7 +765,7 @@ class ExpressiveSplitLeadingButton extends StatelessWidget {
         child: ExpressiveStyledContent(
           minimumSize: Size(
             ExpressiveSplitButtonBehavior.leadingButtonMinWidth,
-            metrics.minHeight,
+            metrics.heightIn(context),
           ),
           padding: _snappedPadding(
             context,
@@ -927,7 +936,7 @@ class _ExpressiveSplitTrailingButtonState
     final content = ExpressiveStyledContent(
       minimumSize: Size(
         ExpressiveSplitButtonBehavior.leadingButtonMinWidth,
-        metrics.minHeight,
+        metrics.heightIn(context),
       ),
       iconSize: metrics.trailingIconSize,
       textStyle: theme.type.of(metrics.textStyle),
@@ -966,7 +975,10 @@ class _ExpressiveSplitTrailingButtonState
             // The width stays the half's own: its target keeps the minimum size.
             constraints: BoxConstraints(
               minWidth: ExpressiveSplitButtonBehavior.leadingButtonMinWidth,
-              minHeight: theme.density.height(metrics.minHeight, minimum: 0),
+              minHeight: theme.density.height(
+                metrics.heightIn(context),
+                minimum: 0,
+              ),
             ),
             // The pressable springs its shape on the same key to the same
             // target, so this spring tracks the drawn corners exactly.

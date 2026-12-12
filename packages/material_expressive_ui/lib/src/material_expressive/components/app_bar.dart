@@ -2788,28 +2788,33 @@ expressiveSearchViewGeometry({
   );
 }
 
-// A styled input grows for its text, preserving the 48dp icon boxes.
+// The bar's height at the reader's text size: it grows by its input's line,
+// and a styled input grows it further for its text, preserving the 48dp icon
+// boxes.
 double _searchRowHeight(
   BuildContext context,
   ExpressiveComponentThemeData style,
   Set<WidgetState> states,
 ) {
   final theme = context.expressiveTheme;
+  final input = theme.type.of(ExpressiveSearchBarTokens.inputTextFont);
   final text = TextPainter(
     text: TextSpan(
       text: 'Ag',
-      style: theme.type
-          .of(ExpressiveSearchBarTokens.inputTextFont)
-          .merge(style.textStyle?.resolve(states)),
+      style: input.merge(style.textStyle?.resolve(states)),
     ),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: 1,
   )..layout();
   final height = math.max(
-    theme.density.height(
-      ExpressiveSearchBarTokens.containerHeight,
-      minimum: 48,
+    RawControlBox.grownHeight(
+      context,
+      theme.density.height(
+        ExpressiveSearchBarTokens.containerHeight,
+        minimum: 48,
+      ),
+      input,
     ),
     text.height,
   );
