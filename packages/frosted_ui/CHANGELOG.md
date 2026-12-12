@@ -108,6 +108,11 @@
   same table whether or not the toggle is on.
 - The charts mirror on a right-to-left page: the first point stands at the right, the scale on the left, the arrow
   keys step in reading order, the readout sits after the pick and a pie runs counter-clockwise from twelve.
+- The room beside a line, area or bar chart's scale grows with its values ("2 h 40 min"), which ran past the chart's
+  edge.
+- `FrostedHeatmap` names every second or third row where the reader's text is too large for them all, never one name
+  over the next.
+- `FrostedBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
 
 ## 5.1.0
 
