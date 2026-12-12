@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -205,7 +206,13 @@ class _RawMenuRowState extends State<RawMenuRow> {
           if (shared != null) _over(shared);
           onPointerOver?.call();
         },
-        onHover: shared == null ? null : (_) => _over(shared),
+        // Not a finger's hover: the web sends one as a finger lifts, and no
+        // exit follows it.
+        onHover: shared == null
+            ? null
+            : (event) {
+                if (event.kind != PointerDeviceKind.touch) _over(shared);
+              },
         onExit: shared == null ? null : (_) => _left(shared),
         child: row,
       );

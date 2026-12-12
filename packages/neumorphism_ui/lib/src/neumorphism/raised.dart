@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -1210,7 +1211,10 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                       // a lifted row and a raised one at once. A move, not a row scrolled under a resting pointer:
                       // the pointer's row stands up, and the keys go on from it.
                       MouseRegion(
-                        onHover: (_) {
+                        // Not a finger's hover: the web sends one as a finger lifts, and no
+                        // exit follows it.
+                        onHover: (event) {
+                          if (event.kind == PointerDeviceKind.touch) return;
                           if (_keyboardFocus) {
                             setState(() => _keyboardFocus = false);
                           }

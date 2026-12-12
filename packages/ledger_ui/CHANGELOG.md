@@ -80,6 +80,8 @@
   first, and what still does not fit is cut at the edge.
 - `LedgerMonthBars` with no bracket and no marks fills its plot, where it kept about 60 px empty over the bars; the
   name of a chart's topmost line stays inside the chart.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's marked row.
 
 ## 5.1.0
 

@@ -82,6 +82,9 @@
   text, and the sparkline's last mark stays inside its box.
 - `NeumorphicHeatmap` and `NeumorphicScatterChart`: the well round the plot ends at the chart's own edge, where it
   reached 14 px past it, into a card's padding and the heading over it.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's raised row, the menu's pointer mode
+  and a date picker's pointer mode.
 
 ## 5.1.0
 

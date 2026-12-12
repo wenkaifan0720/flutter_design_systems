@@ -9,6 +9,7 @@ import 'parts/style_guard.dart';
 
 import 'dart:ui' show SemanticsRole;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
@@ -719,6 +720,9 @@ class _ChoosingDotsState extends State<_ChoosingDots> {
         },
         child: MouseRegion(
           onHover: (e) {
+            // Not a finger's hover: the web sends one as a finger lifts, and no
+            // exit follows it.
+            if (e.kind == PointerDeviceKind.touch) return;
             final i = _at(e.position);
             if (i != _hovered) setState(() => _hovered = i);
           },

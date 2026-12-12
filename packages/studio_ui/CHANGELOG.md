@@ -95,6 +95,9 @@
   first, and what still does not fit is cut at the edge.
 - `StudioHeatmap` and `StudioScatterChart`: the display's glass ends at the chart's own edge, where it reached 8 px
   past it on every side.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a select's option taking the keys, a suggestion
+  list's pointer mode.
 
 ## 5.1.0
 

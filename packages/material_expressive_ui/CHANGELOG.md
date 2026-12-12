@@ -76,6 +76,9 @@
 - A chart's own figures (its value axis, its tooltip, its table and what a screen reader hears) stand in the reader's
   digits and separators; `ExpressiveChartAxis.format` takes the reader's `RawWidgetsLocalizations` to write them. A
   line at its peak stays inside the chart.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's lit row, a FAB menu's item, a
+  carousel's hovered page and the split button's menu.
 
 ## 5.1.0
 

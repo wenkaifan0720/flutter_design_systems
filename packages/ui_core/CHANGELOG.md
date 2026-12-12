@@ -146,6 +146,10 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   as they already did for the others.
 - `RawLinearScale`, and so every chart, threw for values past about 10¹⁹ and for a single value a step of 1 is lost
   in. It now scales, ticks and maps any finite values.
+- On a touch screen in a web build, the browser's pointerleave after each lift reaches Flutter as a hover of kind
+  touch, and no exit ever follows it. A touched toast stack paused its time for good, a chart picked the point under a
+  lifted finger and kept it (`RawChart`, `RawPieChart`, `RawHeatmap`), a rating kept the touched preview, and a command
+  palette, a list of options and a menu moved their highlight to the touched row. A touch's hover moves none of them now.
 
 ## 3.4.0
 

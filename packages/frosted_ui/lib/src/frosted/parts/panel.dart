@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -351,7 +352,10 @@ class FrostedPanelRow extends StatelessWidget {
     final dimmed = FrostedDim(off: off, child: row);
     if (!followsPointer || off) return dimmed;
     return MouseRegion(
-      onHover: (_) {
+      onHover: (e) {
+        // Not a finger's hover: the web sends one as a finger lifts, and no
+        // exit follows it.
+        if (e.kind == PointerDeviceKind.touch) return;
         final node = Focus.maybeOf(context);
         if (node != null && node.canRequestFocus && !node.hasPrimaryFocus) {
           node.requestFocus();

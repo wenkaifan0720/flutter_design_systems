@@ -66,6 +66,8 @@
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge. The words along the axes of a line or bar chart follow the
   reader's text size.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's lit row.
 
 ## 5.1.0
 

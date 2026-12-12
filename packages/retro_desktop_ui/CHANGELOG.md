@@ -84,6 +84,8 @@
   names as many values as stand clear of each other at the reader's text size.
 - `RetroDesktopHeatmap`: the frame round the grid ends at the chart's own edge, where it reached 6 px past it; the
   markers of `RetroDesktopScaleBar` and `RetroDesktopSpanBar` stand inside the part.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
 
 ## 5.1.0
 

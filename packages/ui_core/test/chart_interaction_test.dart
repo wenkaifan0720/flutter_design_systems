@@ -153,6 +153,19 @@ void main() {
       expect(card.taps, 2);
     });
 
+    testWidgets('a finger lifting after a drag on the web picks nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(harness(card.chart(null)));
+      final from = _in(tester);
+      await tester.dragFrom(from, const Offset(60, 0));
+      await tester.pump();
+      expect(card.last, isNull);
+
+      await fingerLifts(tester, from + const Offset(60, 0));
+      expect(card.last, isNull);
+    });
+
     testWidgets('hoverOnly: taps and drags reach the card; a hover and the '
         'keyboard still pick', (tester) async {
       await tester.pumpWidget(

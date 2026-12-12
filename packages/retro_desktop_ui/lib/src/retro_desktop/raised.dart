@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1503,7 +1504,11 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
                   for (var i = 0; i < widget.items.length; i++)
                     MouseRegion(
                       opaque: false,
-                      onHover: (_) => _point(i),
+                      // Not a finger's hover: the web sends one as a finger lifts, and no
+                      // exit follows it.
+                      onHover: (e) {
+                        if (e.kind != PointerDeviceKind.touch) _point(i);
+                      },
                       child: RetroDesktopPressable(
                         focusShape: itemShape,
                         ringInside: true,

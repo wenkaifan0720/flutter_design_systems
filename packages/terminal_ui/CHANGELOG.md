@@ -87,6 +87,8 @@
   first, and what still does not fit is cut at the edge.
 - `TermScatterChart`: each point, and each series' mark in the key, fills a cell of the grid (a half block, a braille
   cell, an open block), where it was a dot no bigger than the ones its rules are drawn with.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
 
 ## 5.1.0
 

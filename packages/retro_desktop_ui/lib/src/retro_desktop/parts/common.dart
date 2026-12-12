@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
     show GestureBinding, PointerDownEvent, PointerEvent, PointerHoverEvent;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart'
@@ -261,8 +262,11 @@ class RetroDesktopPointerFocus extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MouseRegion(
     opaque: false,
+    // Not a finger's hover: the web sends one as a finger lifts, and no
+    // exit follows it.
     onHover: enabled
-        ? (_) {
+        ? (event) {
+            if (event.kind == PointerDeviceKind.touch) return;
             final node = Focus.maybeOf(context, createDependency: false);
             if (node != null && node.canRequestFocus && !node.hasFocus) {
               node.requestFocus();
