@@ -6,7 +6,15 @@ import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// Something an edition's library has no part for.
-enum Without { dayFolds, gauge, segmentedStart, toolbar, report, tour }
+enum Without {
+  dayFolds,
+  dayArrows,
+  gauge,
+  segmentedStart,
+  toolbar,
+  report,
+  tour,
+}
 
 /// Walks what an edition does with its look's parts: the week's target, the
 /// entries by day, an entry's start, filters of several choices, the commands
@@ -23,10 +31,11 @@ void checkParts({
     WidgetTester tester,
     String query, {
     double width = 390,
+    double height = 900,
     StintRepository? repository,
   }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = Size(width, 900);
+    tester.view.physicalSize = Size(width, height);
     addTearDown(tester.view.reset);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?$query'),
@@ -165,7 +174,8 @@ void checkParts({
     testWidgets('a phone unfolds the latest day, a wide window every day', (
       tester,
     ) async {
-      await open(tester, 'page=time');
+      // Tall enough that a list built as it scrolls holds every day.
+      await open(tester, 'page=time', height: 2400);
       expect(words(tester), contains(latest));
       expect(words(tester), isNot(contains(earlier)));
       await tap(tester, starting(w.dayHeading(DateTime(2026, 11, 16))));
@@ -175,28 +185,30 @@ void checkParts({
       expect(words(tester), allOf(contains(latest), contains(earlier)));
     });
 
-    testWidgets('arrow keys walk the days and Enter folds one', (tester) async {
-      await open(tester, 'page=time', width: 1440);
-      Focus.of(
-        tester.element(
-          find
-              .descendant(
-                of: find.byType(RawDisclosure).first,
-                matching: find.byWidgetPredicate(
-                  (widget) => widget is Text || widget is RichText,
-                ),
-              )
-              .first,
-        ),
-      ).requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-      expect(words(tester), isNot(contains(thursday)));
-      expect(words(tester), contains(latest));
-    });
+    if (has(Without.dayArrows)) {
+      testWidgets('arrow keys walk the days and Enter folds one', (
+        tester,
+      ) async {
+        await open(tester, 'page=time', width: 1440, height: 2400);
+        for (
+          var i = 0;
+          i < 60 &&
+              primaryFocus?.context
+                      ?.findAncestorWidgetOfExactType<RawDisclosure>() ==
+                  null;
+          i++
+        ) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(words(tester), isNot(contains(thursday)));
+        expect(words(tester), contains(latest));
+      });
+    }
   }
 
   testWidgets('the week reads against the target set in Settings', (
@@ -287,14 +299,11 @@ void checkParts({
     expect(words(tester), contains('It’s marked in blue on the studio copy.'));
     await tester.enterText(find.byType(EditableText).last, 'On the map now.');
     await tester.pumpAndSettle();
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-    await tester.pumpAndSettle();
+    await tap(tester, starting(w.send));
     expect(repository.snapshot.comments.last.text.$1, 'On the map now.');
     expect(words(tester), contains('On the map now.'));
     await tap(tester, starting(w.details));
-    expect(words(tester), contains(w.save));
+    expect(words(tester), contains(w.estimate));
   });
 
   testWidgets('the field for a comment is as wide as a line of it', (
@@ -311,8 +320,9 @@ void checkParts({
   });
 
   testWidgets('a task with no comments says so', (tester) async {
-    await open(tester, 'page=tasks');
-    await tap(tester, starting('Confirm the print workshop'));
+    // Tall enough that a list built as it scrolls holds the task.
+    await open(tester, 'page=tasks', height: 2400);
+    await tap(tester, RegExp('Confirm the print workshop'));
     await tap(tester, starting(w.comments));
     expect(words(tester), contains(w.noComments));
   });

@@ -17,10 +17,13 @@ extension _Report on _WorkspaceState {
             ]
           : [
               _stats([..._weekStats(), ?estimate]),
-              _sides(
-                _hoursChart(),
-                _estimateChart(height: max(220, half * 7 / 12 - 43)),
-                wide: true,
+              StintColumns(
+                minWidth: 300,
+                spacing: CarbonSpacing.spacing06,
+                children: [
+                  _hoursChart(),
+                  _estimateChart(height: max(220, half * 7 / 12 - 43)),
+                ],
               ),
             ],
     );

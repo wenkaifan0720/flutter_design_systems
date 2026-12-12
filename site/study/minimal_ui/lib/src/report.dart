@@ -12,13 +12,16 @@ extension _Report on _WorkspaceState {
         ])
       : _column([
           MinimalStatRow(children: [..._weekStats(), ?_estimateStat()]),
-          _halves(
-            _hoursChart(),
-            // The week's squares are seven high and twelve across its card:
-            // beside them the chart stands as tall, and the two cards end on
-            // one line.
-            _estimateChart(height: max(220, half * 7 / 12 - 44)),
-            wide: true,
+          StintColumns(
+            minWidth: 300,
+            spacing: 20,
+            children: [
+              _hoursChart(),
+              // The week's squares are seven high and twelve across its card:
+              // beside them the chart stands as tall, and the two cards end on
+              // one line.
+              _estimateChart(height: max(220, half * 7 / 12 - 44)),
+            ],
           ),
         ]);
 

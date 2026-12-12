@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -225,14 +227,16 @@ class RenderStintPair extends RenderBox
   /// Whether both fit their halves of [width] on one line each. Measuring
   /// copies are laid out, so only during layout.
   bool _fits(double width) {
+    final measures = _measures;
+    // Every copy, whether or not the one before it fits: a child left without
+    // a layout can't ask for one when it changes.
+    for (final c in measures) {
+      c.layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
+    }
     if (!width.isFinite) return false;
     final half = (width - spacing) / 2;
-    final measures = _measures;
     if (measures.isNotEmpty) {
-      return measures.every((c) {
-        c.layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
-        return c.size.width <= half + 0.5;
-      });
+      return measures.every((c) => c.size.width <= half + 0.5);
     }
     return _shown.every(
       (c) => c.getMaxIntrinsicWidth(double.infinity) <= half + 0.5,
@@ -413,13 +417,112 @@ class StintColumns extends StatelessWidget {
           children: children,
         );
       }
-      return IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: spacing,
-          children: [for (final child in children) Expanded(child: child)],
-        ),
-      );
+      return _LevelRow(spacing: spacing, children: children);
     },
   );
+}
+
+/// Equal columns, each at least as tall as the tallest. An [IntrinsicHeight]
+/// would do the same for children that can answer how tall they would be; a
+/// chart, built for the width it gets, can't.
+class _LevelRow extends MultiChildRenderObjectWidget {
+  const _LevelRow({required this.spacing, required super.children});
+
+  final double spacing;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderLevelRow(spacing, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderLevelRow renderObject) {
+    renderObject
+      ..spacing = spacing
+      ..textDirection = Directionality.of(context);
+  }
+}
+
+class _RenderLevelRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _PairData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _PairData> {
+  _RenderLevelRow(this._spacing, this._textDirection);
+
+  double _spacing;
+  set spacing(double value) {
+    if (value == _spacing) return;
+    _spacing = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _PairData) child.parentData = _PairData();
+  }
+
+  double _column(double width) =>
+      (width - _spacing * (childCount - 1)) / childCount;
+
+  double _tallest(double Function(RenderBox child) height) =>
+      getChildrenAsList().fold(
+        0,
+        (tallest, child) => math.max(tallest, height(child)),
+      );
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _tallest((child) => child.getMinIntrinsicHeight(_column(width)));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _tallest((child) => child.getMaxIntrinsicHeight(_column(width)));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final column = BoxConstraints.tightFor(
+      width: _column(constraints.maxWidth),
+    );
+    return constraints.constrain(
+      Size(
+        constraints.maxWidth,
+        _tallest((child) => child.getDryLayout(column).height),
+      ),
+    );
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth, column = _column(width);
+    final own = BoxConstraints.tightFor(width: column);
+    final height = _tallest(
+      (child) => (child..layout(own, parentUsesSize: true)).size.height,
+    );
+    for (final (i, child) in getChildrenAsList().indexed) {
+      // A height to reach, not a tight one: a child that grows later must
+      // still lay the row out again. The tallest hears it too: a pane that
+      // rounds its own height up draws its frame to the height it is given.
+      child.layout(own.copyWith(minHeight: height), parentUsesSize: true);
+      final start = i * (column + _spacing);
+      (child.parentData! as _PairData).offset = Offset(
+        _textDirection == TextDirection.rtl ? width - start - column : start,
+        0,
+      );
+    }
+    size = constraints.constrain(Size(width, height));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
