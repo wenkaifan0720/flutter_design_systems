@@ -865,7 +865,10 @@ class TermScatterChart extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             CustomPaint(
-                              size: Size.square(ink.markRadius * 2 + 4),
+                              size: Size(
+                                ink.grid.cellWidth,
+                                ink.grid.lineHeight,
+                              ),
                               painter: _TermKeyPainter(ink, s),
                             ),
                             SizedBox(width: ink.gap),
@@ -1002,7 +1005,7 @@ class _TermKeyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      ink.paintMark(canvas, size.center(Offset.zero), series, picked: false);
+      ink.drawMark(canvas, size.center(Offset.zero), series);
 
   @override
   bool shouldRepaint(_TermKeyPainter old) =>
@@ -1265,17 +1268,15 @@ class _TermDataInk {
       ..drawLine(Offset(start, plot.top), Offset(start, plot.bottom), rule);
   }
 
-  // A braille dot per point in the series' ink: one dot, then two side by
-  // side, then two stacked, so a series reads apart without its ink. The
-  // picked one a block cell, as the cursor stands on a cell.
+  // A mark of a cell's weight per point, in the series' ink, on the braille
+  // dots' places: [drawMark]. The picked one a block cell, as the cursor
+  // stands on a cell.
   void paintMark(
     Canvas canvas,
     Offset centre,
     int series, {
     required bool picked,
   }) {
-    final ink = _ink(series);
-    final at = _dot(centre);
     if (picked) {
       final cell = Rect.fromLTWH(
         (centre.dx / grid.cellWidth).floor() * grid.cellWidth,
@@ -1283,16 +1284,39 @@ class _TermDataInk {
         grid.cellWidth,
         grid.lineHeight,
       );
-      canvas.drawRect(cell, Paint()..color = ink);
+      canvas.drawRect(cell, Paint()..color = _ink(series));
       return;
     }
-    final dot = Paint()..color = ink;
-    canvas.drawCircle(at, _dotRadius, dot);
+    drawMark(canvas, _dot(centre), series);
+  }
+
+  // A half block, then a full braille cell, then an open half block, so a
+  // series reads apart without its ink, and none as a rule's small dots.
+  void drawMark(Canvas canvas, Offset at, int series) {
+    final ink = Paint()..color = _ink(series);
+    final across = grid.cellWidth, down = grid.lineHeight;
+    final block = Rect.fromCenter(center: at, width: across, height: down / 2);
     switch (series % 3) {
+      case 0:
+        canvas.drawRect(block, ink);
       case 1:
-        canvas.drawCircle(at + Offset(grid.cellWidth / 2, 0), _dotRadius, dot);
+        for (final x in const [-1, 1]) {
+          for (final y in const [-3, -1, 1, 3]) {
+            canvas.drawCircle(
+              at + Offset(x * across / 4, y * down / 8),
+              across * .18,
+              ink,
+            );
+          }
+        }
       case 2:
-        canvas.drawCircle(at + Offset(0, grid.lineHeight / 4), _dotRadius, dot);
+        final stroke = across * .2;
+        canvas.drawRect(
+          block.deflate(stroke / 2),
+          ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke,
+        );
     }
   }
 

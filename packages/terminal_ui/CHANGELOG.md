@@ -85,6 +85,8 @@
   on every renderer. Every release since 2.0.0 had this fault.
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge.
+- `TermScatterChart`: each point, and each series' mark in the key, fills a cell of the grid (a half block, a braille
+  cell, an open block), where it was a dot no bigger than the ones its rules are drawn with.
 
 ## 5.1.0
 
