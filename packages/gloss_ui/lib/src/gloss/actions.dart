@@ -136,30 +136,35 @@ class GlossButtonGroup extends StatelessWidget {
             padding: const EdgeInsets.all(_troughInset),
             // Keys too wide for their row (long words, large text) scroll
             // along the trough rather than spill out of it.
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0) const SizedBox(width: _troughInset),
-                    _GroupKey(
-                      item: item,
-                      iconOnly: iconsOnly && item.icon != null,
-                      corner: corner - _troughInset,
-                      corners: keys == null
-                          ? null
-                          : glossEndCorners(
-                              keys,
-                              Radius.circular(corner - _troughInset),
-                              starts: i == 0,
-                              ends: i == items.length - 1,
-                            ),
-                      style: style,
-                    ),
+            // No scrollbar over the keys, as over a strip of tabs.
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0) const SizedBox(width: _troughInset),
+                      _GroupKey(
+                        item: item,
+                        iconOnly: iconsOnly && item.icon != null,
+                        corner: corner - _troughInset,
+                        corners: keys == null
+                            ? null
+                            : glossEndCorners(
+                                keys,
+                                Radius.circular(corner - _troughInset),
+                                starts: i == 0,
+                                ends: i == items.length - 1,
+                              ),
+                        style: style,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -407,17 +412,22 @@ class GlossToggleGroup<T> extends StatelessWidget {
             minimumSize: Size(0, theme.controlHeight - 2 * _troughInset),
             // Toggles too wide for their row scroll along the trough
             // rather than spill out of it.
-            layoutBuilder: (context, items) => SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0) const SizedBox(width: _troughInset),
-                    item,
+            // No scrollbar over the keys, as over a strip of tabs.
+            layoutBuilder: (context, items) => ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0) const SizedBox(width: _troughInset),
+                      item,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
             itemBuilder: (context, value, states) {
