@@ -195,6 +195,7 @@ async function run(browser, edition, width) {
   const page = await context.newPage();
   const results = [];
   const tested = new Set();
+  const screensRead = new Set();
   const read = async () => keyed(await page.evaluate(readTree));
 
   async function open(screen) {
@@ -377,6 +378,14 @@ async function run(browser, edition, width) {
       results.push({edition, width, screen, control: '(screen)', result: 'failed', detail: 'showed no controls'});
       continue;
     }
+    // A screen may share every control with one already tested (a report under the timesheet's
+    // tabs), but not all its words: one that reads the same is that screen, opened in its place.
+    const shown = base.print.slice(0, base.print.lastIndexOf('\n@'));
+    if (screensRead.has(shown)) {
+      results.push({edition, width, screen, control: '(screen)', result: 'failed', detail: 'showed a screen already tested'});
+      continue;
+    }
+    screensRead.add(shown);
     for (const c of base.controls) {
       const groups = CHOICE_GROUPS.filter(g => g.filter(word => c.label.split('\n').includes(word)).length >= 2);
       for (const g of groups) {
@@ -399,12 +408,6 @@ async function run(browser, edition, width) {
       }
       tested.add(name);
       queue.push(c);
-    }
-    // Every screen has controls of its own: one with nothing new is a screen
-    // already tested, opened in place of this one.
-    if (!queue.length) {
-      results.push({edition, width, screen, control: '(screen)', result: 'failed', detail: 'showed no control of its own'});
-      continue;
     }
     for (const want of queue) {
       const entry = {edition, width, screen, control: describe(want)};

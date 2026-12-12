@@ -620,13 +620,19 @@ class _EditorState extends State<_Editor> {
             ),
             borderRadius: BorderRadius.circular(22),
           ),
-          suffix: CupertinoButton(
-            padding: EdgeInsets.zero,
-            onPressed: send,
-            child: Icon(
-              CupertinoIcons.arrow_up_circle_fill,
-              size: 30,
-              semanticLabel: w.send,
+          // A CupertinoButton does not tell a screen reader it is disabled.
+          suffix: MergeSemantics(
+            child: Semantics(
+              enabled: send != null,
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                onPressed: send,
+                child: Icon(
+                  CupertinoIcons.arrow_up_circle_fill,
+                  size: 30,
+                  semanticLabel: w.send,
+                ),
+              ),
             ),
           ),
         ),

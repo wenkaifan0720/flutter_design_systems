@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -297,6 +299,12 @@ void checkParts({
     await open(tester, 'page=detail', repository: repository);
     await tap(tester, starting(w.comments));
     expect(words(tester), contains('It’s marked in blue on the studio copy.'));
+    // With nothing written yet, Send says it is off.
+    final send = heard(tester).lastWhere(
+      (data) => starting(w.send)
+          .hasMatch((data.label.isEmpty ? data.tooltip : data.label).trim()),
+    );
+    expect(send.flagsCollection.isEnabled, Tristate.isFalse);
     await tester.enterText(find.byType(EditableText).last, 'On the map now.');
     await tester.pumpAndSettle();
     await tap(tester, starting(w.send));
