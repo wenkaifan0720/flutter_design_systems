@@ -76,6 +76,10 @@
   evenly where they need more than two lines.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- A chart in a row gives itself a width instead of throwing, a pie's key keeps its figures inside the chart at large
+  text, and the sparkline's last mark stays inside its box.
 
 ## 5.1.0
 
