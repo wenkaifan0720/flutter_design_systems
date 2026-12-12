@@ -49,7 +49,9 @@ class Fluent2ChartTableFrame extends StatefulWidget {
     properties
       ..add(ObjectFlagProperty<Object>.has('chart', chart))
       ..add(ObjectFlagProperty<Object>.has('table', table))
-      ..add(FlagProperty('toggle', value: toggle, ifTrue: 'toggle'));
+      ..add(FlagProperty('toggle', value: toggle, ifTrue: 'toggle'))
+      ..add(DoubleProperty('height', height, defaultValue: 0.0))
+      ..add(DoubleProperty('minHeight', minHeight, defaultValue: 96.0));
   }
 }
 
