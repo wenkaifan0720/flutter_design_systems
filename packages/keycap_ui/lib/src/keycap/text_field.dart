@@ -427,9 +427,14 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
         );
     final oneLine = widget.maxLines == 1;
     // The entry's height: the style's fixedSize, else its minimumSize (else
-    // the theme's control height) under its maximumSize.
+    // the theme's control height), taller as its words grow, under its
+    // maximumSize.
     final fixed = layered.fixedSize?.height;
-    final least = layered.minimumSize?.height ?? theme.controlHeight;
+    final least = KeycapMetrics.grown(
+      context,
+      layered.minimumSize?.height ?? theme.controlHeight,
+      theme.textTheme.body,
+    );
     final most = layered.maximumSize?.height;
     final height = fixed != null && fixed.isFinite
         ? fixed

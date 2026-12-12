@@ -1243,20 +1243,9 @@ void _paintFoot(
         math.max(0.0, to - texts[i].width),
       ),
   ];
-  bool clear(int stride) {
-    for (var i = stride; i < names.length; i += stride) {
-      final (a, b) = lefts[i - stride] <= lefts[i]
-          ? (i - stride, i)
-          : (i, i - stride);
-      if (lefts[a] + texts[a].width + gap > lefts[b]) return false;
-    }
-    return true;
-  }
-
-  var stride = 1;
-  while (!clear(stride)) {
-    stride++;
-  }
+  final stride = RawScaleTick.labelStep([
+    for (final (i, left) in lefts.indexed) (left, left + texts[i].width),
+  ], gap: gap);
   for (var i = 0; i < names.length; i += stride) {
     texts[i].paint(canvas, Offset(lefts[i], top));
   }
@@ -1627,6 +1616,10 @@ class _KeycapDataInk {
 
   double tickLength({required bool major}) => major ? 18 : 10;
 
+  // How far down the scale its numbers start: past the indicator's foot, so it
+  // never stands on the number it picks.
+  double get numberTop => 24;
+
   // A tick: a slim key's edge in the legend ink, a major one heavier.
   void paintTick(
     Canvas canvas,
@@ -1654,9 +1647,9 @@ class _KeycapDataInk {
     bool focused = false,
   }) {
     final rect = Rect.fromCenter(
-      center: Offset(scale.center.dx, scale.top + 13),
+      center: Offset(scale.center.dx, scale.top + 11),
       width: 8,
-      height: 26,
+      height: 22,
     );
     _glow(canvas, rect, color: focused ? focusLight : null);
     _cap(canvas, rect, error ? _zone(RawMeterZone.critical) : c.accent);
