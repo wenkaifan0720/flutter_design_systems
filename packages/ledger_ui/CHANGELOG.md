@@ -76,6 +76,10 @@
   where they don't all fit, never one over the next.
 - Counts on `LedgerTabs`, `LedgerChip`, `LedgerBadge`, `LedgerBell` and `LedgerSearchEntry` are written and read in
   the reader's digits (١٢ in Arabic).
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 ## 5.1.0
 
 - A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe

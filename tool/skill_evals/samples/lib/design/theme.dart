@@ -372,7 +372,8 @@ class TendTheme extends StatelessWidget {
   }
 }
 
-class _TendScope extends InheritedTheme {
+class _TendScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _TendScope({required this.theme, required super.child});
 
   final TendTheme theme;

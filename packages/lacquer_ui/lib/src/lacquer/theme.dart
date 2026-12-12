@@ -2631,7 +2631,8 @@ class LacquerTheme extends StatelessWidget {
   }
 }
 
-class _InheritedLacquerTheme extends InheritedTheme {
+class _InheritedLacquerTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedLacquerTheme({required this.theme, required super.child});
 
   final LacquerTheme theme;

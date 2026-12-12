@@ -1716,7 +1716,8 @@ class StudioTheme extends StatelessWidget {
   }
 }
 
-class _InheritedStudioTheme extends InheritedTheme {
+class _InheritedStudioTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedStudioTheme({required this.theme, required super.child});
 
   final StudioTheme theme;

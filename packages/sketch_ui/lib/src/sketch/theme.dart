@@ -2042,7 +2042,8 @@ class SketchTheme extends StatelessWidget {
   }
 }
 
-class _InheritedSketchTheme extends InheritedTheme {
+class _InheritedSketchTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedSketchTheme({required this.theme, required super.child});
 
   final SketchTheme theme;

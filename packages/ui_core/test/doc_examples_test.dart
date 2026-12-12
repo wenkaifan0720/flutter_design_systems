@@ -1731,6 +1731,25 @@ const relief = RawStyleSlot<double>('demo.relief');
 const raised = RawStyle(slots: {relief: WidgetStatePropertyAll(2.0)});
 final depth = const RawStyleOf([raised], {}).slot(relief);
 
+/// [RawRebuildWhenSystemFontsChangeMixin]'s example: a theme whose parts
+/// measure their words again when a font arrives.
+class BrandTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
+  const BrandTheme({super.key, required this.label, required super.child});
+
+  final TextStyle label;
+
+  static BrandTheme of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BrandTheme>()!;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      BrandTheme(label: label, child: child);
+
+  @override
+  bool updateShouldNotify(BrandTheme oldWidget) => label != oldWidget.label;
+}
+
 /// [RawThemeExtension]'s example: a look's own token on its theme, held and
 /// read back.
 class BrandGlow extends RawThemeExtension<BrandGlow> {

@@ -2178,7 +2178,8 @@ final class _Slot {
   final double trackingEm;
 }
 
-class _LedgerScope extends InheritedTheme {
+class _LedgerScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _LedgerScope({
     required this.data,
     required this.dark,

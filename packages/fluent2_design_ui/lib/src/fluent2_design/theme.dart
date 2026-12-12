@@ -1957,7 +1957,8 @@ final class Fluent2ThemeData with Diagnosticable {
   }
 }
 
-class _Fluent2Scope extends InheritedTheme {
+class _Fluent2Scope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _Fluent2Scope({
     required this.data,
     required this.dark,

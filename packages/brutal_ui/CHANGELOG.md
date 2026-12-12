@@ -63,6 +63,10 @@
 - `BrutalBadge` writes its count in the reader's digits (١٢ in Arabic).
 - A scatter chart or a heatmap measures its words again when a font arrives, so on the web the names beside its scale
   stay inside the card from the first load.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 
 ## 5.1.0
 

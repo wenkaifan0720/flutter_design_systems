@@ -2151,7 +2151,8 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
 ///   child: const ComicPanel(child: Text('Meanwhile...')),
 /// )
 /// ```
-class ComicTheme extends InheritedTheme {
+class ComicTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   /// Scopes [data] over [child].
   ComicTheme({super.key, required this.data, required Widget child})
     : super(

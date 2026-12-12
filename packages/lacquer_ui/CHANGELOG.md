@@ -86,6 +86,10 @@
 - On the web (CanvasKit and skwasm), a plate with a rim round a see-through face (a list tile given a `shape` with a
   side, a plaque fading in as it is chosen) filled that face with the rim's colour: the ring came back without its hole.
   The ring is now one even-odd path, cut on every renderer. Every release since 2.0.0 had this fault.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 
 ## 5.1.0
 

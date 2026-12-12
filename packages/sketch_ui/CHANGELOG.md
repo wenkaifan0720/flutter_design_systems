@@ -77,6 +77,10 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - The room beside a chart's scale grows with its values ("2 h 40 min"), the scale names every second value at large
   text, and a long series name takes a second line in every chart's key; they ran past the chart or over each other.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 
 ## 5.1.0
 

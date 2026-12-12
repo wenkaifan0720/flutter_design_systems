@@ -2220,7 +2220,8 @@ final class CivicThemeData with Diagnosticable {
   }
 }
 
-class _CivicScope extends InheritedTheme {
+class _CivicScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _CivicScope({required this.data, required super.child});
 
   final CivicThemeData data;

@@ -156,6 +156,23 @@ One immutable `ThemeData`-like class for the design (`copyWith`, `lerp`,
 Every value an app gives is drawn as given: the design's laws live in its
 defaults, its presets (code an app copies) and its docs, never in a clamp.
 
+The `InheritedTheme` mixes in `RawRebuildWhenSystemFontsChangeMixin`. On the
+web, the font for a script the app doesn't bundle (Arabic, Japanese) arrives
+after the first frame: a `Text` lays out again by itself, but a part that
+measured its words with a `TextPainter` as it built keeps the old width, and
+cuts or breaks them. With the mixin every part that reads the theme measures
+again as the font arrives, and everything under the theme lays out and paints
+again:
+
+```dart
+class _TendScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
+```
+
+What keeps a `TextPainter` it has laid out still clears it itself: a render
+object of the design's own mixes in Flutter's
+`RelayoutWhenSystemFontsChangeMixin`.
+
 The theme widget also installs the tap-target floors and the spacing grid:
 
 ```dart

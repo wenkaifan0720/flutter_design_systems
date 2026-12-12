@@ -2099,7 +2099,8 @@ class CarbonTheme extends StatelessWidget {
   }
 }
 
-class _InheritedCarbonTheme extends InheritedTheme {
+class _InheritedCarbonTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedCarbonTheme({
     required this.theme,
     required this.data,

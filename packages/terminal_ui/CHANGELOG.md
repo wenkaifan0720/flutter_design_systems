@@ -83,6 +83,9 @@
 - On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
   ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
   on every renderer. Every release since 2.0.0 had this fault.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web: what takes
+  its size from its text (a table's column, a box as wide as its words) follows the font that arrives after the first
+  frame, as the cell grid already did.
 
 ## 5.1.0
 
