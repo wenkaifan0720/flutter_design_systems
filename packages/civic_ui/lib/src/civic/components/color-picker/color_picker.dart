@@ -432,7 +432,7 @@ class _SwatchState extends State<_Swatch> {
         child: Padding(
           padding:
               so.padding(Directionality.of(context)) ??
-              const EdgeInsets.fromLTRB(
+              const EdgeInsetsDirectional.fromSTEB(
                 CivicSpacing.s4,
                 CivicSpacing.s4,
                 CivicSpacing.s8,

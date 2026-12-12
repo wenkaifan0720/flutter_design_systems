@@ -61,6 +61,13 @@
   `CivicScatter`'s lowest value stays clear of the names under it at large text.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- `CivicRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `CivicGauge` and a `CivicDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- In `CivicTour`'s panel Skip stands on Next's centre line, and on a phone, where Next spans the panel, over its
+  middle.
+- In a right-to-left language the padding of `CivicColorPicker`'s swatches mirrors.
 
 ## 5.1.0
 

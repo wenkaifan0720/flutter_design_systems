@@ -394,15 +394,34 @@ class _TourCard extends StatelessWidget {
         // Done, which takes the first focus. Keyed, so the focus stays on
         // Next as Back appears before it.
         Wrap(
-          alignment: WrapAlignment.end,
+          // On a phone Next spans the card, and Skip stands over its middle.
+          alignment: MediaQuery.sizeOf(context).width < CivicLayout.medium
+              ? WrapAlignment.center
+              : WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
           spacing: CivicSpacing.s8,
           runSpacing: CivicSpacing.s8,
           children: [
             if (!tour.isLast)
-              CivicLink(
+              // Its words in the middle of its target, a link's own stand at
+              // the start.
+              RawTapTargetPadding(
                 key: const ValueKey('skip'),
-                onPressed: tour.skip,
-                child: Text(words.tourSkipButtonLabel),
+                minSize: civicTapTarget(
+                  context,
+                  RawStyleOf([t.linkStyle], const {}),
+                ),
+                child: RawTapTargetScope(
+                  targets: const RawTapTargets(
+                    touch: Size.zero,
+                    pointer: Size.zero,
+                  ),
+                  child: CivicLink(
+                    onPressed: tour.skip,
+                    style: const CivicStyle(tapTargetSize: Size.zero),
+                    child: Text(words.tourSkipButtonLabel),
+                  ),
+                ),
               ),
             if (tour.back case final back?)
               CivicButton.secondary(
