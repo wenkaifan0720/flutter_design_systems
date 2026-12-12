@@ -71,6 +71,11 @@
 - The names under an area, bar or line chart thin out evenly where they don't all fit, the highlighted one always
   kept, and a paired chart's scale names every second value at large text; they stood over each other.
 - `ExpressiveBadge.count` writes its count in the reader's digits (١٢ in Arabic).
+- `ExpressiveRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
+  two numbers meet, and draws each one whole.
+- The label in an `ExpressiveGauge` and an `ExpressiveDialPicker` keeps its own size however long it is: it wraps onto
+  a second line or ends in an ellipsis, and the two ends of the scale are written at one size.
+
 ## 5.1.0
 
 - A control inside an `ExpressiveFormField` in error shows it: a checkbox's box and a radio's ring take the error
