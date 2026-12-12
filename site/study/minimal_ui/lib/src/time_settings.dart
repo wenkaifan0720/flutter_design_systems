@@ -2,31 +2,162 @@ part of '../stint_minimal.dart';
 
 extension _TimeAndPreferences on _WorkspaceState {
   Widget time() {
-    final week = c.week, entries = c.entriesFor(week);
-    final daily = c.dailyMinutes(week);
+    final view = c.timeView;
+    return MinimalScaffold(
+      topBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MinimalAppBar(title: w.time, actions: [commandKey]),
+          MinimalTabBar(
+            tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+            selectedIndex: view.index,
+            onChanged: (i) => c.showTime(TimeView.values[i]),
+            padding: MinimalInsets.gutter,
+          ),
+        ],
+      ),
+      body: dataBody(
+        () => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 18,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runSpacing: 7,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _weekKeys(),
+                if (view == TimeView.timesheet)
+                  MinimalButton(
+                    icon: Icon(LucideIcons.plus),
+                    onPressed: addTime,
+                    child: Text(w.addEntry),
+                  ),
+              ],
+            ),
+            LayoutBuilder(
+              builder: (ctx, box) {
+                final width =
+                    box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1);
+                return switch (view) {
+                  TimeView.timesheet => _timesheet(wide: width >= 800),
+                  TimeView.report => _report(
+                    half: width >= 680 ? (box.maxWidth - 20) / 2 : null,
+                  ),
+                };
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _weekKeys() => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      // The arrows point away from the week: Lucide's glyphs don't turn with
+      // the text, so right to left they swap.
+      icon(
+        w.arabic ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+        w.previousWeek,
+        () => c.shiftWeek(-1),
+      ),
+      Text(
+        '${w.shortDate(c.week)} – ${w.shortDate(addDays(c.week, 6))}',
+        style: context.minimalTheme.h3,
+      ),
+      icon(
+        w.arabic ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+        w.nextWeek,
+        () => c.shiftWeek(1),
+      ),
+    ],
+  );
+
+  /// [leading] and [trailing] side by side where the page is wide, else one
+  /// under the other.
+  Widget _halves(
+    Widget leading,
+    Widget trailing, {
+    required bool wide,
+    (int, int) flex = (1, 1),
+  }) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 20,
+          children: [
+            Expanded(flex: flex.$1, child: leading),
+            Expanded(flex: flex.$2, child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 20,
+          children: [leading, trailing],
+        );
+
+  Widget _timesheet({required bool wide}) => _halves(
+    _weekCard(),
+    _entryDays(wide: wide),
+    wide: wide,
+    flex: (2, 3),
+  );
+
+  /// The week's hours against their target, over each day's.
+  Widget _weekCard() {
+    final t = context.minimalTheme;
+    final week = c.week, daily = c.dailyMinutes(week);
+    final total = c.totalMinutes(week), target = c.settings.weekTarget;
     final pressed = bar?.$1 == week ? bar!.$2 : null;
     final today = week == mondayOf(studyToday) ? studyToday.weekday - 1 : null;
     final lit =
         pressed ??
         today ??
         daily.indexOf(daily.reduce((a, b) => a > b ? a : b));
-    final chart = MinimalCard(
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final gauge = MinimalGauge(
+      value: total / 60,
+      // A week past its target fills the scale.
+      max: (total > target ? total : target) / 60,
+      label: w.weekTotal,
+      valueFormat: _hours,
+      semanticValue: w.ofTarget(total, target),
+      size: 148 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(w.weekTarget, style: t.label),
+        Text(w.duration(target), style: t.h2),
+        Text(
+          w.toTarget(total, target),
+          style: t.bodySmall.copyWith(color: t.mutedForeground),
+        ),
+      ],
+    );
+    return MinimalCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          Text(w.weekTotal, style: context.minimalTheme.label),
-          Text(
-            w.duration(c.totalMinutes(week)),
-            style: context.minimalTheme.display,
-          ),
+          if (scale > 1.4) ...[
+            gauge,
+            goal,
+          ] else
+            Row(
+              spacing: 20,
+              children: [
+                gauge,
+                Expanded(child: goal),
+              ],
+            ),
           // One day's figure, on a line of its own at any text size: the
           // bar pressed, else today's, else the week's longest.
           Text(
             '${w.weekday(addDays(week, lit))}${w.dot}${w.duration(daily[lit])}',
-            style: context.minimalTheme.label.copyWith(
-              color: context.minimalTheme.mutedForeground,
-            ),
+            style: t.label.copyWith(color: t.mutedForeground),
           ),
           MinimalBarChart(
             [for (final n in daily) n / 60],
@@ -41,90 +172,57 @@ extension _TimeAndPreferences on _WorkspaceState {
         ],
       ),
     );
-    final log = MinimalSection(
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final t = context.minimalTheme;
+    final week = c.week, entries = c.entriesFor(week);
+    return MinimalSection(
       title: w.entries,
       child: entries.isEmpty
           ? MinimalEmptyState(
               icon: Icon(LucideIcons.timer),
               title: Text(w.noEntries),
             )
-          : MinimalListSection(
+          : MinimalAccordion<DateTime>(
+              expanded: c.openDays(week, all: wide),
+              onExpansionChanged: (days) => c.unfoldDays(week, days),
               children: [
-                for (final e in entries)
-                  MinimalListTile(
-                    title: Text(w.text(e.note)),
-                    subtitle: Text(
-                      '${w.shortDate(e.date)}${w.dot}${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                for (final day in c.daysWorked(week))
+                  MinimalDisclosure(
+                    value: day,
+                    title: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: w.dayHeading(day)),
+                          TextSpan(
+                            text:
+                                '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                            style: TextStyle(
+                              color: t.mutedForeground,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    meta: Text(w.duration(e.end - e.start)),
+                    child: MinimalListSection(
+                      gutter: false,
+                      children: [
+                        for (final e in entries.where((e) => e.date == day))
+                          MinimalListTile(
+                            title: Text(w.text(e.note)),
+                            subtitle: Text(
+                              '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                            ),
+                            meta: Text(w.duration(e.end - e.start)),
+                          ),
+                      ],
+                    ),
                   ),
               ],
             ),
-    );
-    return MinimalScaffold(
-      topBar: MinimalAppBar(title: w.time, actions: [commandKey]),
-      body: dataBody(
-        () => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 18,
-          children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              runSpacing: 7,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    // The arrows point away from the week: Lucide's glyphs
-                    // don't turn with the text, so right to left they swap.
-                    icon(
-                      w.arabic
-                          ? LucideIcons.chevronRight
-                          : LucideIcons.chevronLeft,
-                      w.previousWeek,
-                      () => c.shiftWeek(-1),
-                    ),
-                    Text(
-                      '${w.shortDate(week)} – ${w.shortDate(addDays(week, 6))}',
-                      style: context.minimalTheme.h3,
-                    ),
-                    icon(
-                      w.arabic
-                          ? LucideIcons.chevronLeft
-                          : LucideIcons.chevronRight,
-                      w.nextWeek,
-                      () => c.shiftWeek(1),
-                    ),
-                  ],
-                ),
-                MinimalButton(
-                  icon: Icon(LucideIcons.plus),
-                  onPressed: addTime,
-                  child: Text(w.addEntry),
-                ),
-              ],
-            ),
-            LayoutBuilder(
-              builder: (ctx, box) =>
-                  box.maxWidth >= 800 * MediaQuery.textScalerOf(ctx).scale(1)
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 20,
-                      children: [
-                        Expanded(flex: 2, child: chart),
-                        Expanded(flex: 3, child: log),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 20,
-                      children: [chart, log],
-                    ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -209,6 +307,20 @@ extension _TimeAndPreferences on _WorkspaceState {
                 ),
               ),
               MinimalSection(
+                title: w.weekTarget,
+                child: MinimalRulerPicker(
+                  value: prefs.weekTarget / 60,
+                  min: 5,
+                  max: 60,
+                  majorEvery: 5,
+                  valueFormat: _hours,
+                  semanticLabel: w.weekTarget,
+                  onChanged: (hours) => prefs.update(
+                    () => prefs.weekTarget = (hours * 60).round(),
+                  ),
+                ),
+              ),
+              MinimalSection(
                 title: w.about,
                 child: Text(w.aboutDetail, style: t.body),
               ),
@@ -268,24 +380,20 @@ class _EntryState extends State<_EntryForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          // The same date row as the task's due date: its label on the
-          // start/end times' edge, the date in the form's own format.
-          MinimalDatePicker(
-            labelText: w.date,
-            value: d.date,
-            mode: MinimalDatePickerMode.date,
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2040, 12, 31),
-            currentDate: studyToday,
-            onChanged: (day) => d.update(() => d.date = calendarDay(day)),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: MinimalDateTimePicker(
+              labelText: w.starts,
+              value: d.startsAt,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2040, 12, 31),
+              currentDate: studyToday,
+              errorText: errors['start'],
+              onChanged: d.setStart,
+            ),
           ),
           MinimalTimePicker(
-            labelText: w.start,
-            value: atMinute(d.date, d.start),
-            onChanged: (v) => d.update(() => d.start = minuteOfDay(v)),
-          ),
-          MinimalTimePicker(
-            labelText: w.end,
+            labelText: w.ends,
             value: atMinute(d.date, d.end),
             onChanged: (v) => d.update(() => d.end = minuteOfDay(v)),
           ),

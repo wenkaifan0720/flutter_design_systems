@@ -1,5 +1,7 @@
 import 'dart:ui' show Locale;
 
+import 'package:ui_core/ui_core.dart' show RawStatValuePart;
+
 import 'models.dart';
 
 /// The languages Stint speaks. Its own words, the seed content, dates,
@@ -601,6 +603,15 @@ class StintWords {
     };
   }
 
+  /// [duration] as runs of figures and units, for a figure that sets its
+  /// units smaller: "15", "h", " 45", "m".
+  List<RawStatValuePart> durationParts(int minutes) => [
+    for (final run in RegExp(
+      '([ \u200b]?[0-9٠-٩]+)|[^ \u200b0-9٠-٩]+',
+    ).allMatches(duration(minutes)))
+      RawStatValuePart(run[0]!, isUnit: run[1] == null),
+  ];
+
   /// [duration] with each part on a line of its own, for a narrow column:
   /// "2h", "30m".
   String durationLines(int minutes) =>
@@ -785,6 +796,180 @@ class StintWords {
       },
     };
   }
+
+  String get timesheet =>
+      _w('Timesheet', 'سجل الساعات', 'タイムシート', 'Stundenzettel');
+  String get report => _w('Report', 'التقرير', 'レポート', 'Bericht');
+  String timeView(TimeView view) => [timesheet, report][view.index];
+
+  /// The setting that says how many hours a week should hold.
+  String get weekTarget =>
+      _w('Weekly target', 'الهدف الأسبوعي', '週の目標時間', 'Wochenziel');
+
+  /// How far a week's [minutes] stand from its [target].
+  String toTarget(int minutes, int target) {
+    if (minutes == target) {
+      return _w('Target reached', 'بلغت هدفك', '目標を達成しました', 'Ziel erreicht');
+    }
+    final rest = duration((target - minutes).abs());
+    return minutes < target
+        ? _w(
+            '$rest to your target',
+            'بقي $rest لبلوغ هدفك',
+            '目標まであと$rest',
+            'Noch $rest bis zum Ziel',
+          )
+        : _w(
+            '$rest over your target',
+            'تجاوزت هدفك بمقدار $rest',
+            '目標を$rest超えました',
+            '$rest über dem Ziel',
+          );
+  }
+
+  /// A reading against the whole it counts towards: "15h 45m of 20h".
+  String ofTarget(int minutes, int target) {
+    final done = duration(minutes), all = duration(target);
+    return _w('$done of $all', '$done من $all', '$all中$done', '$done von $all');
+  }
+
+  /// A day's heading over its time entries: "Fri, Nov 20".
+  String dayHeading(DateTime day) => switch (language) {
+    StintLanguage.ja => '${shortDate(day)}（${weekday(day)}）',
+    StintLanguage.ar => '${weekday(day)}، ${shortDate(day)}',
+    _ => '${weekday(day)}, ${shortDate(day)}',
+  };
+
+  /// What a week's figure is measured against.
+  String get weekBefore => _w(
+    'vs the week before',
+    'مقارنة بالأسبوع السابق',
+    '前の週との比較',
+    'ggü. der Vorwoche',
+  );
+  String get averageDay =>
+      _w('Average day', 'متوسط اليوم', '1日の平均', 'Tagesdurchschnitt');
+
+  /// What an average day is taken over.
+  String overDays(int days) => _w(
+    days == 1 ? 'over 1 day' : 'over $days days',
+    'عدد أيام العمل: ${number(days)}',
+    '$days日間',
+    days == 1 ? 'an 1 Tag' : 'an $days Tagen',
+  );
+  String get withinEstimate =>
+      _w('Within estimate', 'ضمن التقدير', '見積もり内', 'Innerhalb der Schätzung');
+
+  /// [part] of [all]: "6 of 10".
+  String countOf(int part, int all) => _w(
+    '$part of $all',
+    '${number(part)} من ${number(all)}',
+    '$all件中$part件',
+    '$part von $all',
+  );
+  String get finishedTasks => _w(
+    'finished tasks',
+    'من المهام المكتملة',
+    '完了したタスク',
+    'erledigte Aufgaben',
+  );
+  String get hoursWorked =>
+      _w('When you worked', 'أوقات عملك', '作業した時間帯', 'Wann du gearbeitet hast');
+  String get estimateAndActual => _w(
+    'Estimate and actual time',
+    'الوقت المقدّر والفعلي',
+    '見積もりと実際の時間',
+    'Geschätzte und tatsächliche Zeit',
+  );
+
+  /// How to read the chart of [estimateAndActual].
+  String get estimateAndActualHelp => _w(
+    'Each mark is a finished task: its estimate across, the time it took up.',
+    'كل علامة مهمة مكتملة: التقدير أفقيًا والوقت الفعلي عموديًا.',
+    '印は完了したタスクです。横が見積もり、縦が実際にかかった時間です。',
+    'Jede Markierung ist eine erledigte Aufgabe: waagerecht die Schätzung, senkrecht die tatsächliche Zeit.',
+  );
+  String get noMeasuredTasks => _w(
+    'Finish a task you tracked time on to compare it here.',
+    'أكمل مهمة سجّلت وقتًا عليها لتقارنها هنا.',
+    '時間を計測したタスクを完了すると、ここで比較できます。',
+    'Erledige eine Aufgabe mit erfasster Zeit, um sie hier zu vergleichen.',
+  );
+
+  /// The tab over an open task's fields, beside [comments].
+  String get details => _w('Details', 'التفاصيل', '詳細', 'Details');
+  String get comments => _w('Comments', 'التعليقات', 'コメント', 'Kommentare');
+  String get writeComment =>
+      _w('Write a comment', 'اكتب تعليقًا', 'コメントを書く', 'Kommentar schreiben');
+  String get send => _w('Send', 'إرسال', '送信', 'Senden');
+  String get noComments => _w(
+    'No comments on this task yet.',
+    'لا تعليقات على هذه المهمة بعد.',
+    'このタスクにはまだコメントがありません。',
+    'Noch keine Kommentare zu dieser Aufgabe.',
+  );
+
+  /// The heading over a day's comments: "Yesterday", "Today", else its date.
+  String commentDay(DateTime at, DateTime now) {
+    final days = calendarDay(at).difference(calendarDay(now)).inDays;
+    return days.abs() > 1 ? shortDate(at) : relativeDay(days);
+  }
+
+  /// A time entry's start, its day and time in one field.
+  String get starts => _w('Starts', 'يبدأ', '開始', 'Beginn');
+  String get ends => _w('Ends', 'ينتهي', '終了', 'Ende');
+  String get startError => _w(
+    'Enter the day and the time the work started.',
+    'أدخل يوم بدء العمل ووقته.',
+    '作業を始めた日付と時刻を入力してください。',
+    'Gib Tag und Uhrzeit des Arbeitsbeginns ein.',
+  );
+
+  /// The control that holds a toolbar's commands that don't fit.
+  String get more => _w('More', 'المزيد', 'その他', 'Mehr');
+  String get takeTour =>
+      _w('Take the tour', 'بدء الجولة', 'ツアーを始める', 'Tour starten');
+
+  /// The tour's steps over Today, a title and a line each: the timer, the
+  /// day's plan, the week and the commands key.
+  List<(String, String)> get tour => [
+    (
+      _w('Track your time', 'سجّل وقتك', '時間を計測', 'Zeit erfassen'),
+      _w(
+        'Stop the timer or switch task here. Each session goes to your timesheet.',
+        'أوقف المؤقّت أو بدّل المهمة من هنا. تُضاف كل جلسة إلى سجل ساعاتك.',
+        'ここでタイマーを止めたり、タスクを切り替えたりできます。計測した時間はタイムシートに入ります。',
+        'Stoppe hier den Timer oder wechsle die Aufgabe. Jede Sitzung landet in deinem Stundenzettel.',
+      ),
+    ),
+    (
+      todaysPlan,
+      _w(
+        'Check a task off when it’s done. Open it from Tasks to edit it or read its comments.',
+        'ضع علامة على المهمة عند إكمالها. افتحها من «المهام» لتعديلها أو قراءة تعليقاتها.',
+        '終わったタスクにチェックを付けます。編集やコメントの確認は「タスク」から開いてください。',
+        'Hake eine Aufgabe ab, wenn sie erledigt ist. Öffne sie unter „Aufgaben“, um sie zu bearbeiten oder Kommentare zu lesen.',
+      ),
+    ),
+    (
+      _w('Your week', 'أسبوعك', '今週のまとめ', 'Deine Woche'),
+      _w(
+        'Open tasks and logged hours so far. Press one to see what’s behind it.',
+        'المهام المفتوحة والساعات المسجّلة حتى الآن. اضغط على أي منهما لعرض التفاصيل.',
+        'これまでの未完了タスクと記録した時間です。押すと詳細が開きます。',
+        'Offene Aufgaben und erfasste Stunden bisher. Tippe darauf, um die Details zu sehen.',
+      ),
+    ),
+    (
+      _w('Go anywhere', 'انتقل إلى أي مكان', 'どこへでも移動', 'Überall hin'),
+      _w(
+        'This key lists every place and command. The tour is there too, should you want it again.',
+        'يعرض هذا الزر كل الأماكن والأوامر، ومنها هذه الجولة إن أردتها مجددًا.',
+        'すべての画面とコマンドが並びます。このツアーもここからもう一度始められます。',
+        'Hier stehen alle Bereiche und Befehle, auch diese Tour, falls du sie noch einmal sehen möchtest.',
+      ),
+    ),
+  ];
 
   /// A third density some looks offer between standard and compact.
   String get comfortable => _w('Comfortable', 'مريحة', 'ゆったり', 'Komfortabel');

@@ -65,13 +65,34 @@ class EntryDraft extends ChangeNotifier {
   int start = 540, end = 600;
   String project = projects.first.id, note = '';
   bool submitted = false;
+
+  /// Whether a figure of the start's day or time is missing.
+  bool startIncomplete = false;
+
+  /// When the work began, its day and time in one; null while a figure is
+  /// missing.
+  DateTime? get startsAt => startIncomplete ? null : atMinute(date, start);
+
+  /// Moves the start to [at], the end with it: the block keeps its length, as
+  /// in a calendar. Null while a figure is missing.
+  void setStart(DateTime? at) => update(() {
+    startIncomplete = at == null;
+    if (at == null) return;
+    final moved = minuteOfDay(at) - start;
+    date = calendarDay(at);
+    start += moved;
+    end = (end + moved).clamp(0, 1439);
+  });
   void update(void Function() change) {
     change();
     notifyListeners();
   }
 
   Map<String, String> errors(StintWords w) => {
-    if (start < 0 || end >= 1440 || end <= start) 'end': w.entryError,
+    if (startIncomplete)
+      'start': w.startError
+    else if (start < 0 || end >= 1440 || end <= start)
+      'end': w.entryError,
     if (!projects.any((p) => p.id == project)) 'project': w.projectError,
     if (note.trim().isEmpty) 'note': w.noteError,
   };

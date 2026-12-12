@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
@@ -13,6 +15,7 @@ part 'src/localizations.dart';
 part 'src/tasks.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
+part 'src/report.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintMinimal(StintLaunch launch) async {

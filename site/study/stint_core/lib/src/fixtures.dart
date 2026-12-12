@@ -1,3 +1,5 @@
+import 'package:ui_core/ui_core.dart' show RawChatStatus;
+
 import 'models.dart';
 
 /// A Friday in the studio. A fresh run always reconstructs this same fortnight.
@@ -316,7 +318,29 @@ List<Task> seedTasks() => List.generate(
   ),
 );
 
+/// The minutes tracked on each finished task, beside its estimate.
+const seedTracked = {
+  'ST-131': 40,
+  'ST-132': 105,
+  'ST-133': 35,
+  'ST-134': 50,
+  'ST-135': 150,
+  'ST-136': 45,
+  'ST-137': 75,
+  'ST-138': 30,
+  'ST-139': 80,
+  'ST-140': 110,
+};
+
 List<TimeEntry> seedEntries() {
+  // When each day's two sessions began, Monday first.
+  const starts = [
+    (9 * 60, 13 * 60 + 30),
+    (8 * 60 + 30, 13 * 60),
+    (10 * 60, 14 * 60),
+    (9 * 60, 14 * 60 + 30),
+    (9 * 60, 13 * 60 + 30),
+  ];
   final monday = mondayOf(studyToday);
   final entries = <TimeEntry>[];
   for (final offset in [-7, 0]) {
@@ -325,15 +349,17 @@ List<TimeEntry> seedEntries() {
         final index = (day * 3 + shift + (offset == 0 ? 0 : 14));
         // Friday's two studio sessions are already on the books at 10:00.
         final start = shift == 0
-            ? 9 * 60
+            ? starts[day].$1
             : offset == 0 && day == 4
             ? 7 * 60
-            : 13 * 60 + 30;
+            : starts[day].$2;
+        // The week before ran on other lengths, and came out shorter.
+        final length = offset == 0 ? index : index + 2;
         entries.add((
           id: 'log-${entries.length + 1}',
           date: addDays(monday, offset + day),
           start: start,
-          end: start + [90, 60, 135, 105, 75, 45, 120][index % 7],
+          end: start + [90, 60, 135, 105, 75, 45, 120][length % 7],
           project: projects[index % 3].id,
           note: _titles[index],
         ));
@@ -342,6 +368,82 @@ List<TimeEntry> seedEntries() {
   }
   return entries;
 }
+
+/// What the team has written so far. The last two are the comments
+/// [seedActivity] reports.
+List<Comment> seedComments() => [
+  for (final (i, (task, person, daysAgo, minute, text))
+      in <(String, String, int, int, TeamText)>[
+        (
+          'ST-101',
+          'sam',
+          1,
+          15 * 60 + 20,
+          (
+            'I walked the step-free route. It starts at the courtyard door and keeps left of the stairs.',
+            'مشيتُ المسار الخالي من الدرج. يبدأ من باب الفناء ويبقى على يسار السلّم.',
+            '段差のないルートを歩いてみました。中庭の入口から始まり、階段の左側を通ります。',
+            'Ich bin die stufenlose Route abgelaufen. Sie beginnt an der Hoftür und bleibt links von der Treppe.',
+          ),
+        ),
+        (
+          'ST-101',
+          'sam',
+          1,
+          15 * 60 + 22,
+          (
+            'It’s marked in blue on the studio copy.',
+            'علّمته بالأزرق على نسخة الاستوديو.',
+            'スタジオにある版に青で印を付けました。',
+            'Auf dem Exemplar im Atelier ist sie blau markiert.',
+          ),
+        ),
+        (
+          'ST-101',
+          'maya',
+          1,
+          15 * 60 + 41,
+          (
+            'Thanks! I’ll add it to the map tomorrow morning.',
+            'شكرًا! سأضيفه إلى الخريطة صباح الغد.',
+            'ありがとう！明日の朝、マップに入れます。',
+            'Danke! Ich trage sie morgen früh in den Plan ein.',
+          ),
+        ),
+        (
+          'ST-102',
+          'sam',
+          0,
+          8 * 60 + 41,
+          (
+            'The bridge path is closed until Monday. Can the walk follow the canal instead?',
+            'طريق الجسر مغلق حتى الاثنين. هل يمكن أن يتبع المسار القناة؟',
+            '橋の道は月曜日まで通れません。代わりに運河沿いを歩くルートにできますか？',
+            'Der Weg über die Brücke ist bis Montag gesperrt. Kann die Route stattdessen am Kanal entlangführen?',
+          ),
+        ),
+        (
+          'ST-105',
+          'leo',
+          0,
+          9 * 60 + 45,
+          (
+            'The fern and moss captions are swapped. I noted both on the proof.',
+            'شرحا السرخس والطحلب معكوسان. دوّنتُ ذلك على النموذج.',
+            'シダとコケのキャプションが入れ替わっています。校正紙に書いておきました。',
+            'Die Bildunterschriften von Farn und Moos sind vertauscht. Ich habe beide auf dem Korrekturabzug notiert.',
+          ),
+        ),
+      ].indexed)
+    (
+      id: 'comment-${i + 1}',
+      task: task,
+      person: person,
+      text: text,
+      at: atMinute(addDays(studyToday, -daysAgo), minute),
+      status: person == 'maya' ? RawChatStatus.read : null,
+    ),
+];
 
 const teammateTimers = {
   'sam': 'ST-102',

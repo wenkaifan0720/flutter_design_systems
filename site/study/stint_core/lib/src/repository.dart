@@ -1,3 +1,5 @@
+import 'package:ui_core/ui_core.dart' show RawChatStatus;
+
 import 'fixtures.dart';
 import 'models.dart';
 
@@ -6,6 +8,10 @@ typedef WorkspaceData = ({
   List<TimeEntry> entries,
   RunningTimer? timer,
   List<StudioEvent> activity,
+  List<Comment> comments,
+
+  /// The minutes tracked on each task, by its ID.
+  Map<String, int> tracked,
 });
 
 /// A single in-memory source of truth. Empty starts a writable, empty workspace.
@@ -23,7 +29,9 @@ class StintRepository {
          if (!empty)
            for (final task in seedTasks()) task.id: task,
        },
-       _entries = empty ? [] : seedEntries();
+       _entries = empty ? [] : seedEntries(),
+       _comments = empty ? [] : seedComments(),
+       _tracked = empty ? {} : {...seedTracked};
 
   Duration latency;
   bool failNext;
@@ -32,6 +40,8 @@ class StintRepository {
   final DateTime Function() now;
   RunningTimer? _timer;
   final List<StudioEvent> _activity;
+  final List<Comment> _comments;
+  final Map<String, int> _tracked;
   int _nextEntry = 1;
 
   WorkspaceData get snapshot => (
@@ -39,6 +49,8 @@ class StintRepository {
     entries: List.unmodifiable(_entries),
     timer: _timer,
     activity: List.unmodifiable(_activity),
+    comments: List.unmodifiable(_comments),
+    tracked: Map.unmodifiable(_tracked),
   );
 
   Future<WorkspaceData> load() async {
@@ -81,6 +93,28 @@ class StintRepository {
 
   void stopTimer() => _stop(now());
 
+  /// Posts [text] on a task as Maya: [snapshot] holds it at once, on its way,
+  /// and as sent when this completes.
+  Future<void> comment(String taskId, String text) async {
+    final task = _tasks[taskId];
+    if (task == null) return;
+    final id = 'comment-${_comments.length + 1}', at = now();
+    Comment posted(RawChatStatus status) => (
+      id: id,
+      task: taskId,
+      person: 'maya',
+      text: TranslatedText.asEntered(text),
+      at: at,
+      status: status,
+    );
+    _comments.add(posted(RawChatStatus.sending));
+    _record(ActivityKind.commented, task.title, at);
+    await Future<void>.delayed(latency);
+    _comments[_comments.indexWhere((c) => c.id == id)] = posted(
+      RawChatStatus.sent,
+    );
+  }
+
   void _stop(DateTime at) {
     final timer = _timer;
     if (timer == null) return;
@@ -104,6 +138,11 @@ class StintRepository {
       day = nextDay;
       start = 0;
     } while (day.isBefore(finish));
+    _tracked.update(
+      timer.taskId,
+      (tracked) => tracked + minutes,
+      ifAbsent: () => minutes,
+    );
     _record(ActivityKind.logged, task.title, at, minutes);
   }
 

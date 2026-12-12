@@ -10,7 +10,13 @@ extension _Today on _WorkspaceState {
         title: w.today,
         subtitle: narrowType ? null : w.teamName,
         large: false,
-        actions: [commandKey],
+        actions: [
+          MinimalTooltip(
+            message: w.takeTour,
+            child: icon(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
+          ),
+          KeyedSubtree(key: commandSpot, child: commandKey),
+        ],
       ),
       body: dataBody(
         () => LayoutBuilder(
@@ -19,6 +25,7 @@ extension _Today on _WorkspaceState {
                 box.maxWidth >= 610 * MediaQuery.textScalerOf(ctx).scale(1);
             final week = mondayOf(studyToday);
             final stats = _WeekSummary(
+              key: weekSpot,
               words: w,
               tasks: c.openTasks.length,
               minutes: c.totalMinutes(week),
@@ -27,23 +34,26 @@ extension _Today on _WorkspaceState {
               openTime: () => go(Place.time),
             );
             final tasks = c.todayTasks;
-            final plan = MinimalSection(
-              key: const ValueKey('today-plan'),
-              title: w.todaysPlan,
-              count: stintText(
-                tasks.isEmpty
-                    ? null
-                    : w.progress(
-                        tasks.where((t) => t.done).length,
-                        tasks.length,
+            final plan = KeyedSubtree(
+              key: planSpot,
+              child: MinimalSection(
+                key: const ValueKey('today-plan'),
+                title: w.todaysPlan,
+                count: stintText(
+                  tasks.isEmpty
+                      ? null
+                      : w.progress(
+                          tasks.where((t) => t.done).length,
+                          tasks.length,
+                        ),
+                ),
+                child: tasks.isEmpty
+                    ? Text(w.noTasksToday, style: t.body)
+                    : MinimalListSection(
+                        gutter: false,
+                        children: [for (final task in tasks) _planRow(task)],
                       ),
               ),
-              child: tasks.isEmpty
-                  ? Text(w.noTasksToday, style: t.body)
-                  : MinimalListSection(
-                      gutter: false,
-                      children: [for (final task in tasks) _planRow(task)],
-                    ),
             );
             final blocks = MinimalSection(
               title: w.timeBlocks,
@@ -127,7 +137,7 @@ extension _Today on _WorkspaceState {
                   ),
                 ],
               ),
-              _timerHero(),
+              KeyedSubtree(key: timerSpot, child: _timerHero()),
               if (wide)
                 _todayColumns(
                   column([plan, blocks, later]),

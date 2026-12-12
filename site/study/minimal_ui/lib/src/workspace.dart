@@ -16,6 +16,12 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// The day of a week whose bar was pressed, read out over the chart.
   (DateTime, int)? bar;
   void readBar(DateTime week, int day) => setState(() => bar = (week, day));
@@ -89,8 +95,13 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   void palette() {
-    if (!c.signedIn || deciding) return;
+    if (!c.signedIn || deciding || c.tourStep != null) return;
     MinimalCommand.show(
       context,
       title: w.commands,
@@ -107,6 +118,11 @@ class _WorkspaceState extends State<_Workspace> {
           w.addEntry,
           icon: Icon(LucideIcons.timer),
           onSelected: addTime,
+        ),
+        MinimalCommandItem(
+          w.takeTour,
+          icon: Icon(LucideIcons.circleQuestionMark),
+          onSelected: takeTour,
         ),
         if (c.draft != null)
           MinimalCommandItem(
@@ -162,174 +178,193 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      return ColoredBox(
-        color: t.background,
-        child: RawAdaptiveShell(
-          showNavigation: c.draft == null,
-          destinations: [
-            for (final p in Place.values)
-              RawNavigationDestination(
-                label: w.place(p),
-                icon: Icon(_icons[p.index]),
-              ),
-          ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
-          destinationBuilder: (ctx, item, details) {
-            final selected = details.states.contains(WidgetState.selected);
-            final focused = details.states.contains(WidgetState.focused);
-            final side = details.mode == RawNavigationMode.sidebar;
-            final ink = selected ? t.foreground : t.mutedForeground;
-            final glyph = IconTheme(
-              data: IconThemeData(size: 18, color: ink),
-              child: item.icon,
-            );
-            final style = (side ? t.body : t.caption).copyWith(
-              color: ink,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            );
-            final text = LayoutBuilder(
-              builder: (ctx, box) {
-                // A tab too narrow for German's 'Zeiterfassung' on one line
-                // (a phone at a large text size) names it 'Stunden'; its
-                // spoken name stays whole.
-                final short =
-                    !side &&
-                    item.label == w.time &&
-                    textWidth(
-                          ctx,
-                          w.time,
-                          style.copyWith(fontWeight: FontWeight.w600),
-                        ) >
-                        box.maxWidth;
-                return Text(
-                  short ? w.timeShort : item.label,
-                  style: style,
-                  textAlign: side ? TextAlign.start : TextAlign.center,
-                );
-              },
-            );
-            return Container(
-              alignment: side ? AlignmentDirectional.centerStart : null,
-              constraints: BoxConstraints(minHeight: side ? 44 : 54),
-              padding: EdgeInsets.symmetric(
-                horizontal: side ? 12 : 2,
-                vertical: 5,
-              ),
-              decoration: BoxDecoration(
-                color: selected ? t.muted : null,
-                border: Border.all(
-                  color: focused ? t.ring : t.background.withValues(alpha: 0),
+      return MinimalTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            MinimalTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              description: Text(w.tour[i].$2),
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: ColoredBox(
+          color: t.background,
+          child: RawAdaptiveShell(
+            showNavigation: c.draft == null,
+            destinations: [
+              for (final p in Place.values)
+                RawNavigationDestination(
+                  label: w.place(p),
+                  icon: Icon(_icons[p.index]),
                 ),
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: side
-                  ? Row(
-                      children: [
-                        glyph,
-                        const SizedBox(width: 11),
-                        Expanded(child: text),
-                      ],
-                    )
-                  : details.mode == RawNavigationMode.bar
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [glyph, const SizedBox(height: 2), text],
-                    )
-                  : Center(child: glyph),
-            );
-          },
-          navigationBuilder: (ctx, nav) {
-            final bar = nav.mode == RawNavigationMode.bar,
-                side = nav.mode == RawNavigationMode.sidebar;
-            final destinations = nav.destinations;
-            final scaler = MediaQuery.textScalerOf(ctx);
-            int tabFlex(Place place) {
-              if (scaler.scale(1) <= 1.4) return 1;
-              final labelWidth = TextPainter.computeWidth(
-                text: TextSpan(
-                  text: w.place(place),
-                  style: t.caption.copyWith(fontWeight: FontWeight.w600),
-                ),
-                textDirection: Directionality.of(ctx),
-                textScaler: scaler,
+            ],
+            selectedIndex: c.place.index,
+            onDestinationSelected: (i) => go(Place.values[i]),
+            destinationBuilder: (ctx, item, details) {
+              final selected = details.states.contains(WidgetState.selected);
+              final focused = details.states.contains(WidgetState.focused);
+              final side = details.mode == RawNavigationMode.sidebar;
+              final ink = selected ? t.foreground : t.mutedForeground;
+              final glyph = IconTheme(
+                data: IconThemeData(size: 18, color: ink),
+                child: item.icon,
               );
-              return (labelWidth + 8).ceil();
-            }
-
-            return Container(
-              width: bar
-                  ? null
-                  : side
-                  ? 214 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1.0, 1.4)
-                  : 64,
-              decoration: BoxDecoration(
-                color: t.card,
-                border: bar
-                    ? Border(top: t.rule)
-                    : BorderDirectional(end: t.rule),
-              ),
-              child: SafeArea(
-                child: bar
+              final style = (side ? t.body : t.caption).copyWith(
+                color: ink,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              );
+              final text = LayoutBuilder(
+                builder: (ctx, box) {
+                  // A tab too narrow for German's 'Zeiterfassung' on one line
+                  // (a phone at a large text size) names it 'Stunden'; its
+                  // spoken name stays whole.
+                  final short =
+                      !side &&
+                      item.label == w.time &&
+                      textWidth(
+                            ctx,
+                            w.time,
+                            style.copyWith(fontWeight: FontWeight.w600),
+                          ) >
+                          box.maxWidth;
+                  return Text(
+                    short ? w.timeShort : item.label,
+                    style: style,
+                    textAlign: side ? TextAlign.start : TextAlign.center,
+                  );
+                },
+              );
+              return Container(
+                alignment: side ? AlignmentDirectional.centerStart : null,
+                constraints: BoxConstraints(minHeight: side ? 44 : 54),
+                padding: EdgeInsets.symmetric(
+                  horizontal: side ? 12 : 2,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: selected ? t.muted : null,
+                  border: Border.all(
+                    color: focused ? t.ring : t.background.withValues(alpha: 0),
+                  ),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: side
                     ? Row(
                         children: [
-                          for (final place in Place.values)
-                            Expanded(
-                              flex: tabFlex(place),
-                              child: destinations[place.index],
-                            ),
+                          glyph,
+                          const SizedBox(width: 11),
+                          Expanded(child: text),
                         ],
                       )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: side ? 18 : 8,
-                              vertical: 22,
-                            ),
-                            child: side
-                                ? brand
-                                : const MinimalIconTile(
-                                    Icon(LucideIcons.timer),
-                                  ),
-                          ),
-                          if (side)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.fromSTEB(
-                                18,
-                                14,
-                                12,
-                                8,
+                    : details.mode == RawNavigationMode.bar
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [glyph, const SizedBox(height: 2), text],
+                      )
+                    : Center(child: glyph),
+              );
+            },
+            navigationBuilder: (ctx, nav) {
+              final bar = nav.mode == RawNavigationMode.bar,
+                  side = nav.mode == RawNavigationMode.sidebar;
+              final destinations = nav.destinations;
+              final scaler = MediaQuery.textScalerOf(ctx);
+              int tabFlex(Place place) {
+                if (scaler.scale(1) <= 1.4) return 1;
+                final labelWidth = TextPainter.computeWidth(
+                  text: TextSpan(
+                    text: w.place(place),
+                    style: t.caption.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  textDirection: Directionality.of(ctx),
+                  textScaler: scaler,
+                );
+                return (labelWidth + 8).ceil();
+              }
+
+              return Container(
+                width: bar
+                    ? null
+                    : side
+                    ? 214 *
+                          MediaQuery.textScalerOf(ctx).scale(1).clamp(1.0, 1.4)
+                    : 64,
+                decoration: BoxDecoration(
+                  color: t.card,
+                  border: bar
+                      ? Border(top: t.rule)
+                      : BorderDirectional(end: t.rule),
+                ),
+                child: SafeArea(
+                  child: bar
+                      ? Row(
+                          children: [
+                            for (final place in Place.values)
+                              Expanded(
+                                flex: tabFlex(place),
+                                child: destinations[place.index],
                               ),
-                              child: Text(
-                                w.teamName,
-                                style: t.caption.copyWith(
-                                  color: t.mutedForeground,
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: side ? 18 : 8,
+                                vertical: 22,
+                              ),
+                              child: side
+                                  ? brand
+                                  : const MinimalIconTile(
+                                      Icon(LucideIcons.timer),
+                                    ),
+                            ),
+                            if (side)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.fromSTEB(
+                                  18,
+                                  14,
+                                  12,
+                                  8,
+                                ),
+                                child: Text(
+                                  w.teamName,
+                                  style: t.caption.copyWith(
+                                    color: t.mutedForeground,
+                                  ),
                                 ),
                               ),
-                            ),
-                          for (final d in destinations)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
+                            for (final d in destinations)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                ),
+                                child: d,
                               ),
-                              child: d,
-                            ),
-                        ],
-                      ),
-              ),
-            );
-          },
-          body: Semantics(
-            container: true,
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.time => time(),
-              Place.settings => settings(),
+                          ],
+                        ),
+                ),
+              );
             },
+            body: Semantics(
+              container: true,
+              child: switch (c.place) {
+                Place.today => today(),
+                Place.tasks => tasks(),
+                Place.time => time(),
+                Place.settings => settings(),
+              },
+            ),
           ),
         ),
       );

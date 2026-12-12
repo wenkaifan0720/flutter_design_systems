@@ -1,5 +1,7 @@
+import 'dart:math' show max, min;
+
 import 'package:flutter/foundation.dart';
-import 'package:ui_core/ui_core.dart' show RawTapTargets;
+import 'package:ui_core/ui_core.dart' show RawChatMessage, RawTapTargets;
 
 import 'fixtures.dart';
 import 'forms.dart';
@@ -14,6 +16,8 @@ class StintLaunch {
   const StintLaunch({
     this.place = Place.today,
     this.detail = false,
+    this.timeView = TimeView.timesheet,
+    this.taskView = TaskView.details,
     this.appearance = Appearance.system,
     this.language = StintLanguage.en,
     this.scale,
@@ -32,10 +36,14 @@ class StintLaunch {
         fragment?.pathSegments.where((s) => s.isNotEmpty).lastOrNull;
     final scale = double.tryParse(p['scale'] ?? '');
     return StintLaunch(
-      place: page == 'detail'
-          ? Place.tasks
-          : Place.values.asNameMap()[page] ?? Place.today,
-      detail: page == 'detail',
+      place: switch (page) {
+        'detail' || 'comments' => Place.tasks,
+        'report' => Place.time,
+        _ => Place.values.asNameMap()[page] ?? Place.today,
+      },
+      detail: page == 'detail' || page == 'comments',
+      timeView: page == 'report' ? TimeView.report : TimeView.timesheet,
+      taskView: page == 'comments' ? TaskView.comments : TaskView.details,
       appearance: switch (p['brightness'] ?? p['theme']) {
         'day' || 'light' => Appearance.day,
         'night' || 'dark' => Appearance.night,
@@ -57,6 +65,12 @@ class StintLaunch {
   }
   final Place place;
   final bool detail, compact, semantics;
+
+  /// The view the Time place opens on.
+  final TimeView timeView;
+
+  /// The view an opened task starts on.
+  final TaskView taskView;
   final Appearance appearance;
   final StintLanguage language;
   final double? scale;
@@ -78,6 +92,8 @@ class StintLaunch {
   StintLaunch sharing(StintSettings settings) => StintLaunch(
     place: place,
     detail: detail,
+    timeView: timeView,
+    taskView: taskView,
     appearance: appearance,
     language: language,
     scale: scale,
@@ -108,6 +124,9 @@ class StintSettings extends ChangeNotifier {
   StintLanguage language;
   bool compact;
   double? scale;
+
+  /// The hours Maya means to work in a week, in minutes.
+  int weekTarget = 20 * 60;
 
   /// A site palette by [StintPalette.id], or null for the style’s own colours.
   String? accent;
@@ -188,18 +207,18 @@ class StintSettings extends ChangeNotifier {
 class TaskFilters {
   TaskStatus status = TaskStatus.open;
   TaskSort sort = TaskSort.due;
-  String project = '', assignee = '', search = '';
-  int get count => [
-    status != TaskStatus.all,
-    project.isNotEmpty,
-    assignee.isNotEmpty,
-  ].where((v) => v).length;
+  String search = '';
+
+  /// The projects and teammates to show, by ID; none shows them all.
+  Set<String> projects = const {}, assignees = const {};
+  int get count =>
+      (status == TaskStatus.all ? 0 : 1) + projects.length + assignees.length;
   bool get active => count != 0 || search.trim().isNotEmpty;
   void reset() {
     status = TaskStatus.all;
     sort = TaskSort.due;
-    project = '';
-    assignee = '';
+    projects = const {};
+    assignees = const {};
     search = '';
   }
 }
@@ -214,6 +233,8 @@ class StintController extends ChangeNotifier {
   }) : settings = launch.settings ?? StintSettings(launch),
        _ownsSettings = launch.settings == null,
        place = launch.place,
+       timeView = launch.timeView,
+       taskView = launch.taskView,
        _initialDetail = launch.detail {
     settings.palettes = palettes;
   }
@@ -225,12 +246,16 @@ class StintController extends ChangeNotifier {
   Set<String> get selected => Set.unmodifiable(_selected);
   bool selecting = false, signedIn = true;
   Place place;
+  TimeView timeView;
+  TaskView taskView;
   DataState state = DataState.loading;
   WorkspaceData data = (
     tasks: const [],
     entries: const [],
     timer: null,
     activity: const [],
+    comments: const [],
+    tracked: const {},
   );
   DateTime week = mondayOf(studyToday);
   TaskDraft? draft;
@@ -298,6 +323,50 @@ class StintController extends ChangeNotifier {
     _sync();
   }
 
+  /// The step of the guided tour on show, or null while it is off.
+  int? tourStep;
+
+  /// Shows Today, which the tour walks over, from its first step.
+  void startTour() {
+    navigate(Place.today);
+    showTourStep(0);
+  }
+
+  /// Moves the tour to [step]; null ends it.
+  void showTourStep(int? step) {
+    tourStep = step;
+    notifyListeners();
+  }
+
+  /// A task's comments in the order they were written.
+  List<ThreadComment> thread(String taskId) {
+    final comments = data.comments.where((c) => c.task == taskId).toList();
+    final positions = RawChatMessage.runPositionsOf(
+      comments,
+      senderOf: (c) => c.person,
+      timeOf: (c) => c.at,
+    );
+    return [
+      for (final (i, comment) in comments.indexed)
+        (
+          comment: comment,
+          position: positions[i],
+          opensDay:
+              i == 0 ||
+              calendarDay(comment.at) != calendarDay(comments[i - 1].at),
+        ),
+    ];
+  }
+
+  /// Posts Maya's comment on a task; a blank one is not posted.
+  Future<void> comment(String taskId, String text) async {
+    if (text.trim().isEmpty) return;
+    final sent = repository.comment(taskId, text.trim());
+    _sync();
+    await sent;
+    if (!_disposed) _sync();
+  }
+
   /// Only the visible clock and relative dates subscribe, at their own cadence.
   Stream<DateTime> ticks(Duration interval) =>
       Stream.periodic(interval, (_) => repository.now());
@@ -318,8 +387,8 @@ class StintController extends ChangeNotifier {
           (t) =>
               (f.status == TaskStatus.all ||
                   t.done == (f.status == TaskStatus.done)) &&
-              (f.project.isEmpty || t.project == f.project) &&
-              (f.assignee.isEmpty || t.assignee == f.assignee) &&
+              (f.projects.isEmpty || f.projects.contains(t.project)) &&
+              (f.assignees.isEmpty || f.assignees.contains(t.assignee)) &&
               (search.isEmpty ||
                   [
                     words.text(t.title),
@@ -372,6 +441,7 @@ class StintController extends ChangeNotifier {
 
   void openTask(Task? task) {
     place = Place.tasks;
+    taskView = TaskView.details;
     _setDraft(task);
     notifyListeners();
   }
@@ -442,6 +512,71 @@ class StintController extends ChangeNotifier {
 
   int totalMinutes(DateTime first) =>
       dailyMinutes(first).fold(0, (sum, day) => sum + day);
+
+  /// The days of a week with entries, latest first, as [entriesFor] lists
+  /// them.
+  List<DateTime> daysWorked(DateTime first) =>
+      {for (final e in entriesFor(first)) e.date}.toList();
+
+  /// When in the day a week's work was done: at least 7:00 to 19:00, and as
+  /// early and as late as its entries go.
+  WorkedHours workedHours(DateTime first) {
+    final entries = entriesFor(first);
+    var from = 7, to = 19;
+    for (final e in entries) {
+      from = min(from, e.start ~/ 60);
+      to = max(to, (e.end / 60).ceil());
+    }
+    final minutes = [
+      for (var day = 0; day < 7; day++) List.filled(to - from, 0),
+    ];
+    for (final e in entries) {
+      for (var hour = e.start ~/ 60; hour * 60 < e.end; hour++) {
+        minutes[e.date.weekday - 1][hour - from] +=
+            min(e.end, (hour + 1) * 60) - max(e.start, hour * 60);
+      }
+    }
+    return (firstHour: from, minutes: minutes);
+  }
+
+  /// The finished tasks with time tracked on them: their estimates can be
+  /// held against what they took.
+  List<Task> get measuredTasks => data.tasks
+      .where((t) => t.done && data.tracked.containsKey(t.id))
+      .toList();
+
+  /// How many of [measuredTasks] took no longer than their estimate.
+  int get withinEstimate =>
+      measuredTasks.where((t) => data.tracked[t.id]! <= t.estimate).length;
+
+  void showTime(TimeView view) {
+    timeView = view;
+    notifyListeners();
+  }
+
+  void showTask(TaskView view) {
+    taskView = view;
+    notifyListeners();
+  }
+
+  final _openDays = <DateTime, Set<DateTime>>{};
+  DateTime? _addedDay;
+
+  /// The days of a week whose entries are unfolded: at first every day where
+  /// there is room for them ([all]), else the latest and the day of the entry
+  /// added last.
+  Set<DateTime> openDays(DateTime first, {required bool all}) =>
+      _openDays[first] ??
+      {
+        ...daysWorked(first).take(all ? 7 : 1),
+        if (_addedDay case final day? when mondayOf(day) == first) day,
+      };
+
+  void unfoldDays(DateTime first, Set<DateTime> days) {
+    _openDays[first] = days;
+    notifyListeners();
+  }
+
   void shiftWeek(int weeks) {
     week = addDays(week, weeks * 7);
     notifyListeners();
@@ -458,6 +593,10 @@ class StintController extends ChangeNotifier {
       note: TranslatedText.asEntered(note),
     );
     week = mondayOf(d.date);
+    _addedDay = calendarDay(d.date);
+    if (_openDays[week] case final days?) {
+      _openDays[week] = {...days, _addedDay!};
+    }
     _sync();
     return true;
   }

@@ -130,34 +130,23 @@ extension _TaskList on _WorkspaceState {
                       w.statusName(f.status),
                       () => c.filter((f) => f.status = TaskStatus.all),
                     ),
-                  if (f.project.isNotEmpty)
+                  for (final id in f.projects)
                     _filterChip(
-                      c.projectName(f.project),
-                      () => c.filter((f) => f.project = ''),
+                      c.projectName(id),
+                      () => c.filter(
+                        (f) => f.projects = f.projects.difference({id}),
+                      ),
                     ),
-                  if (f.assignee.isNotEmpty)
+                  for (final id in f.assignees)
                     _filterChip(
-                      c.personName(f.assignee),
-                      () => c.filter((f) => f.assignee = ''),
+                      c.personName(id),
+                      () => c.filter(
+                        (f) => f.assignees = f.assignees.difference({id}),
+                      ),
                     ),
                 ],
               ),
-            if (c.selecting)
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(w.selected(c.selected.length)),
-                  icon(LucideIcons.listChecks, w.selectAll, c.selectResults),
-                  if (c.selected.isNotEmpty)
-                    MinimalMenu.button(
-                      Icon(LucideIcons.ellipsis),
-                      semanticLabel: w.actions,
-                      items: _items(c.selected),
-                    ),
-                ],
-              ),
+            if (c.selecting) _selectionBar(),
             dataBody(
               () => result.isEmpty
                   ? MinimalEmptyState(
@@ -179,6 +168,53 @@ extension _TaskList on _WorkspaceState {
           ],
         ),
       ),
+    );
+  }
+
+  /// How many rows are picked, over the commands on them, which are off while
+  /// none is. Those the pane has no room for go under More.
+  Widget _selectionBar() {
+    final items = _items(c.selected);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Wrap(
+          spacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(w.selected(c.selected.length)),
+            ),
+            MinimalButton(
+              variant: MinimalButtonVariant.ghost,
+              onPressed: c.selectResults,
+              child: Text(w.selectAll),
+            ),
+          ],
+        ),
+        MinimalToolbar(
+          semanticLabel: w.actions,
+          overflowBuilder: (_, hidden) => MinimalMenu(
+            semanticLabel: w.more,
+            items: [for (final i in hidden) items[i]],
+            child: const SizedBox.square(
+              dimension: 32,
+              child: Center(child: MinimalIcon(LucideIcons.ellipsis, size: 16)),
+            ),
+          ),
+          children: [
+            for (final item in items)
+              MinimalButton(
+                variant: MinimalButtonVariant.ghost,
+                icon: item.icon,
+                onPressed: c.selected.isEmpty ? null : item.onPressed,
+                child: Text(item.label),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -226,9 +262,9 @@ extension _TaskList on _WorkspaceState {
   }
 
   List<MinimalMenuItem> _items(Set<String> ids) {
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
     return [
       MinimalMenuItem(
         done ? w.reopen : w.complete,
@@ -285,7 +321,7 @@ extension _TaskList on _WorkspaceState {
   Future<void> filterSheet() async {
     final f = c.filters;
     var status = f.status, sort = f.sort;
-    var project = f.project, person = f.assignee;
+    var chosen = f.projects, people = f.assignees;
     Widget fields(BuildContext ctx) => StatefulBuilder(
       builder: (ctx, change) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -300,24 +336,19 @@ extension _TaskList on _WorkspaceState {
             ],
             onChanged: (v) => change(() => status = v),
           ),
-          MinimalSelect(
+          MinimalCheckboxGroup<String>(
             labelText: w.project,
-            value: project,
-            options: [
-              MinimalSelectOption('', w.all),
-              for (final p in projects)
-                MinimalSelectOption(p.id, w.text(p.name)),
-            ],
-            onChanged: (v) => change(() => project = v),
+            options: [for (final p in projects) p.id],
+            labelOf: c.projectName,
+            value: chosen,
+            onChanged: (v) => change(() => chosen = v),
           ),
-          MinimalSelect(
+          MinimalCheckboxGroup<String>(
             labelText: w.assignee,
-            value: person,
-            options: [
-              MinimalSelectOption('', w.all),
-              for (final p in team) MinimalSelectOption(p.id, w.text(p.name)),
-            ],
-            onChanged: (v) => change(() => person = v),
+            options: [for (final p in team) p.id],
+            labelOf: c.personName,
+            value: people,
+            onChanged: (v) => change(() => people = v),
           ),
           MinimalSelect(
             labelText: w.sort,
@@ -336,8 +367,8 @@ extension _TaskList on _WorkspaceState {
                 onPressed: () {
                   c.filter((f) {
                     f.status = status;
-                    f.project = project;
-                    f.assignee = person;
+                    f.projects = chosen;
+                    f.assignees = people;
                     f.sort = sort;
                   });
                   Navigator.pop(ctx);

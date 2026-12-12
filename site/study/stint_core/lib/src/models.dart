@@ -1,6 +1,7 @@
 import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 
 import 'words.dart' show StintLanguage;
 
@@ -92,6 +93,13 @@ class StintPalette {
 
 enum Place { today, tasks, time, settings }
 
+/// The two views of the Time place: the week's entries, and what they add up
+/// to.
+enum TimeView { timesheet, report }
+
+/// The two views of an open task: its fields, and what the team wrote on it.
+enum TaskView { details, comments }
+
 enum DataState { loading, ready, error }
 
 @immutable
@@ -161,6 +169,29 @@ typedef TimeEntry = ({
 });
 
 typedef RunningTimer = ({String taskId, DateTime start});
+
+/// What a teammate wrote on a task. [status] says what became of Maya's own;
+/// a teammate's has none.
+typedef Comment = ({
+  String id,
+  String task,
+  String person,
+  TeamText text,
+  DateTime at,
+  RawChatStatus? status,
+});
+
+/// A comment in its thread: where it sits in its author's run, and whether
+/// it is the first of its day, under a heading that names the day.
+typedef ThreadComment = ({
+  Comment comment,
+  RawChatRunPosition position,
+  bool opensDay,
+});
+
+/// The minutes worked in each hour of each day of a week, Monday first, from
+/// [firstHour] on.
+typedef WorkedHours = ({int firstHour, List<List<int>> minutes});
 
 enum ActivityKind { finished, started, commented, logged }
 

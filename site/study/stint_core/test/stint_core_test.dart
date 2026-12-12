@@ -2,6 +2,7 @@ import 'dart:ui' show Color;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 
 void main() {
   late StintRepository repo;
@@ -72,8 +73,8 @@ void main() {
     await c.refresh();
     c.filter((f) {
       f.status = TaskStatus.open;
-      f.project = 'studio';
-      f.assignee = 'maya';
+      f.projects = {'studio'};
+      f.assignees = {'maya'};
       f.search = 'ST-101';
     });
     expect(c.visible.map((t) => t.id), ['ST-101']);
@@ -305,6 +306,147 @@ void main() {
     expect(en.hours(60), '1:00');
     expect(de.hours(5), '0:05');
     expect(ar.hours(165), '٢:٤٥');
+  });
+
+  test(
+    'filters take several projects and teammates; none takes them all',
+    () async {
+      await c.refresh();
+      c.filter((f) {
+        f.reset();
+        f.projects = {'studio', 'guide'};
+        f.assignees = {'maya', 'leo'};
+      });
+      expect(c.filters.count, 4);
+      expect(c.visible, isNotEmpty);
+      for (final t in c.visible) {
+        expect(t.project, anyOf('studio', 'guide'));
+        expect(t.assignee, anyOf('maya', 'leo'));
+      }
+      c.filter((f) => f.reset());
+      expect(c.visible.length, 40);
+    },
+  );
+
+  test("a start moves its block's end along, and is missing until whole", () {
+    const w = StintWords();
+    final entry = EntryDraft(studyToday)
+      ..note = 'Fold the maps'
+      ..setStart(DateTime(2026, 11, 18, 13, 15));
+    expect(entry.date, DateTime(2026, 11, 18));
+    expect((entry.start, entry.end), (13 * 60 + 15, 14 * 60 + 15));
+    entry.setStart(null);
+    expect(entry.startsAt, isNull);
+    expect(entry.errors(w), {'start': w.startError});
+    entry.setStart(DateTime(2026, 11, 18, 23, 30));
+    expect(entry.end, 1439, reason: 'a block ends on its own day');
+    expect(entry.errors(w), isEmpty);
+    entry.dispose();
+  });
+
+  test(
+    'a comment goes out, is sent, and reaches the thread and the feed',
+    () async {
+      repo.latency = const Duration(milliseconds: 4);
+      await c.refresh();
+      final thread = c.thread('ST-101');
+      expect(thread.map((t) => t.position), [
+        RawChatRunPosition.first,
+        RawChatRunPosition.last,
+        RawChatRunPosition.single,
+      ]);
+      expect(thread.map((t) => t.opensDay), [true, false, false]);
+      await c.comment('ST-101', '   ');
+      expect(c.thread('ST-101').length, 3);
+      final posting = c.comment('ST-101', ' On the map now. ');
+      expect(c.thread('ST-101').last.comment.status, RawChatStatus.sending);
+      expect(c.thread('ST-101').last.opensDay, isTrue);
+      await posting;
+      final posted = c.thread('ST-101').last.comment;
+      expect(posted.text.$3, 'On the map now.');
+      expect(posted.status, RawChatStatus.sent);
+      expect(c.data.activity.first.kind, ActivityKind.commented);
+      // The comments the feed reports can be read on their tasks.
+      for (final event in seedActivity().where(
+        (e) => e.kind == ActivityKind.commented,
+      )) {
+        expect(
+          seedComments().any(
+            (c) => c.person == event.person && c.at == event.at,
+          ),
+          isTrue,
+        );
+      }
+      const w = StintWords();
+      expect(w.commentDay(thread.first.comment.at, studyMorning), 'Yesterday');
+      expect(w.commentDay(posted.at, studyMorning), 'Today');
+      expect(w.commentDay(DateTime(2026, 11, 9), studyMorning), 'Nov 9');
+    },
+  );
+
+  test(
+    'a report adds up the week by hour and holds estimates to the time taken',
+    () async {
+      await c.refresh();
+      final worked = c.workedHours(c.week);
+      expect(worked.firstHour, 7);
+      expect(worked.minutes.length, 7);
+      expect([
+        for (final day in worked.minutes) day.fold(0, (a, b) => a + b),
+      ], c.dailyMinutes(c.week));
+      expect(worked.minutes.expand((day) => day).every((m) => m <= 60), isTrue);
+      expect(c.daysWorked(c.week).first, studyToday);
+      expect(c.daysWorked(c.week).length, 5);
+      expect(
+        c.totalMinutes(addDays(c.week, -7)),
+        lessThan(c.totalMinutes(c.week)),
+      );
+      expect((c.withinEstimate, c.measuredTasks.length), (6, 10));
+      // A stopped timer's time counts towards its task, and the finished task
+      // joins the others.
+      c.stopTimer();
+      c.changeTasks(['ST-101'], done: true);
+      expect(c.data.tracked['ST-101'], greaterThan(0));
+      expect(c.measuredTasks.length, 11);
+      final late = EntryDraft(studyToday)
+        ..note = 'Late print run'
+        ..setStart(DateTime(2026, 11, 20, 20, 30));
+      expect(c.addEntry(late), isTrue);
+      expect(c.workedHours(c.week).minutes.first.length, 22 - 7);
+      late.dispose();
+    },
+  );
+
+  test('a duration splits into figures and units in every language', () {
+    for (final language in StintLanguage.values) {
+      final w = StintWords(language);
+      for (final minutes in [0, 45, 60, 945]) {
+        final parts = w.durationParts(minutes);
+        expect(parts.map((p) => p.text).join(), w.duration(minutes));
+        expect(parts.map((p) => p.isUnit).take(2), [false, true]);
+      }
+    }
+    const w = StintWords();
+    expect(w.toTarget(945, 1200), '4h 15m to your target');
+    expect(w.toTarget(1200, 1200), 'Target reached');
+    expect(w.toTarget(1230, 1200), '30m over your target');
+  });
+
+  test('the tour opens on Today and ends where it is told', () {
+    c.navigate(Place.settings);
+    c.startTour();
+    expect((c.place, c.tourStep), (Place.today, 0));
+    expect(c.words.tour.length, 4);
+    c.showTourStep(null);
+    expect(c.tourStep, isNull);
+  });
+
+  test('page=report opens Time on its report', () {
+    final launch = StintLaunch.fromUri(
+      Uri.parse('https://example.test/?page=report'),
+    );
+    expect((launch.place, launch.timeView), (Place.time, TimeView.report));
+    expect(launch.sharing(StintSettings(launch)).timeView, TimeView.report);
   });
 
   test('a shared settings object outlives the controller that borrows it', () {

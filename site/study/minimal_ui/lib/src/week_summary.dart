@@ -2,6 +2,7 @@ part of '../stint_minimal.dart';
 
 class _WeekSummary extends StatelessWidget {
   const _WeekSummary({
+    super.key,
     required this.words,
     required this.tasks,
     required this.minutes,
