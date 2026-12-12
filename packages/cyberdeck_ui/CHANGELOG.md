@@ -72,6 +72,7 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- A `CyberdeckTabBar` takes another number of tabs; it threw when the number changed.
 
 ## 5.1.0
 
