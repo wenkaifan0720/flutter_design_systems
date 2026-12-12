@@ -103,12 +103,15 @@ String formatDecimal(
   final whole = dot < 0 ? text : text.substring(0, dot);
   final fraction = dot < 0 ? '' : text.substring(dot + 1);
   final groups = pattern ?? symbols.decimalPattern;
-  final grouped = _group(
-    whole,
-    DecimalSymbols.primaryGroup(groups),
-    DecimalSymbols.secondaryGroup(groups),
-    symbols.groupSeparator,
-  );
+  // From 10²¹ up the digits come as a power of ten (1e+21), not grouped.
+  final grouped = whole.contains('e')
+      ? whole
+      : _group(
+          whole,
+          DecimalSymbols.primaryGroup(groups),
+          DecimalSymbols.secondaryGroup(groups),
+          symbols.groupSeparator,
+        );
   final negative = value < 0 && RegExp('[1-9]').hasMatch(text);
   return '${negative ? symbols.minusSign : ''}'
       '${symbols.digits(grouped)}'
@@ -258,7 +261,8 @@ double roundTo(double value, int digits) {
   final written = value.abs().toString();
   if (written.contains('e')) {
     final p = _pow10(digits);
-    return (value * p).round() / p;
+    // More decimals than a double's largest power of ten: nothing to round.
+    return p.isFinite ? (value * p).round() / p : value;
   }
   final dot = written.indexOf('.');
   final whole = dot < 0 ? written : written.substring(0, dot);

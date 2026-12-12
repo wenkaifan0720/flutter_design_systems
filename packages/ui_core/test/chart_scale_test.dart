@@ -72,6 +72,46 @@ void main() {
       },
     );
 
+    test('holds at any finite value, however large or small', () {
+      for (final (lo, hi) in const [
+        (0.0, 1e20),
+        (0.0, 1e100),
+        (1e100, 1e100),
+        (-1e308, 1e308),
+        (-double.maxFinite, double.maxFinite),
+        (1e300, 1.0000001e300),
+        (0.0, 1e-300),
+        (0.0, 5e-324),
+      ]) {
+        for (final divisions in const [null, 4]) {
+          for (final includeZero in const [false, true]) {
+            final s = RawLinearScale.nice(
+              min: lo,
+              max: hi,
+              start: 100,
+              end: 0,
+              divisions: divisions,
+              includeZero: includeZero,
+            );
+            final where = '$lo to $hi, divisions $divisions';
+            expect(s.min.isFinite && s.max.isFinite, isTrue, reason: where);
+            expect(s.min, lessThanOrEqualTo(lo), reason: where);
+            expect(s.max, greaterThanOrEqualTo(hi), reason: where);
+            final ticks = s.ticks(en);
+            expect(ticks, isNotEmpty, reason: where);
+            for (final at in [
+              s.map(lo),
+              s.map(hi),
+              for (final tick in ticks) tick.position,
+            ]) {
+              expect(at, inInclusiveRange(-1e-6, 100 + 1e-6), reason: where);
+            }
+            expect(s.invert(s.map(hi)).isFinite, isTrue, reason: where);
+          }
+        }
+      }
+    });
+
     test('fractions keep the step\'s decimals, no more', () {
       final s = RawLinearScale.nice(min: 0, max: 1, start: 0, end: 1);
       expect(labels(s), ['0.0', '0.2', '0.4', '0.6', '0.8', '1.0']);
