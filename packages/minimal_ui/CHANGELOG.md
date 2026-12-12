@@ -17,6 +17,8 @@
 - A `MinimalDisclosure`'s hover, press and focus ring stand 12 past its title and chevron on each side, as far as above
   and below them; the words and the chevron stay on the column's keylines and the row's rule keeps its length. They
   touched the row's edges.
+- A `MinimalIconButton` showing a letter (B for bold) centres it in its square and draws it in the button's ink, so
+  a toggle shows on and off. The letter sat at the square's top start in the text's own colour.
 - `MinimalStat` is built on ui_core's `RawStat` and takes `valueParts` (units set apart), `footnote` and
   `historySummary`; its `spark` is the stat's history. A screen reader now hears the label as the node's name and
   the figure, the change in ui_core's words and the detail as its value (before, one merged label).

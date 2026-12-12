@@ -171,6 +171,9 @@ class MinimalIconButton extends StatelessWidget {
         return MinimalAnimatedBox(
           width: face.width,
           height: face.height,
+          // A letter for a glyph (B for bold) sits in the middle, as an
+          // icon does, rather than at the square's top start.
+          alignment: Alignment.center,
           decoration: minimalFrame(
             so.outline(t, RawCorner.small),
             fill: so.backgroundColor ?? bg ?? const Color(0x00000000),
@@ -178,16 +181,20 @@ class MinimalIconButton extends StatelessWidget {
             shadows: so.lift(t, null),
           ),
           foregroundColor: so.foregroundColor ?? fg,
-          builder: (context, ink) => minimalGlyph(
-            icon,
-            size:
-                so.iconSize ??
-                switch (size) {
-                  MinimalButtonSize.small => MinimalIconSize.i16,
-                  MinimalButtonSize.medium => MinimalIconSize.i18,
-                  MinimalButtonSize.large => MinimalIconSize.i20,
-                },
-            color: ink ?? fg,
+          // A letter wears the ink as an icon does, so on and off show.
+          builder: (context, ink) => DefaultTextStyle.merge(
+            style: TextStyle(color: ink ?? fg),
+            child: minimalGlyph(
+              icon,
+              size:
+                  so.iconSize ??
+                  switch (size) {
+                    MinimalButtonSize.small => MinimalIconSize.i16,
+                    MinimalButtonSize.medium => MinimalIconSize.i18,
+                    MinimalButtonSize.large => MinimalIconSize.i20,
+                  },
+              color: ink ?? fg,
+            ),
           ),
         );
       },
