@@ -89,6 +89,12 @@
   along a chart's foot stand clear of its lowest value.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- `KeycapRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `KeycapGauge` and a `KeycapDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis, and the two ends of the scale are written at one size.
+- A `KeycapTag` label wider than its line ends in an ellipsis; it ran past the edge.
+- `KeycapRulerPicker`'s well is drawn inside its own box.
 
 ## 5.1.0
 
