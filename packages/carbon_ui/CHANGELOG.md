@@ -60,6 +60,8 @@
   and a long series name takes a second line in the key.
 - `CarbonHeatmap` names every second or third row where the reader's text is too large for them all, never one name
   over the next.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
 
 ## 5.1.0
 
