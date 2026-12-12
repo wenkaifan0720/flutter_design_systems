@@ -77,6 +77,7 @@
   stay inside the card from the first load.
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge.
+- A pie chart's groove stays inside the chart.
 
 ## 5.1.0
 

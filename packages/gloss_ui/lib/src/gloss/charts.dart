@@ -1639,7 +1639,8 @@ class _DonutPainter extends CustomPainter {
     final s = size.shortestSide;
     final band = s * _DonutPainter.band;
     final centre = size.center(Offset.zero);
-    final r = (s - band) / 2;
+    // The groove stands 2 px out round the gel, inside the chart.
+    final r = (s - band) / 2 - 2;
     // The groove.
     canvas
       ..drawCircle(
