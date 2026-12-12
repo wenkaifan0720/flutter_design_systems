@@ -75,6 +75,10 @@
 - `TermCalendar`'s text grows with the reader's only as far as a day's two figures and half a cell fit a seventh of
   the month, as Material's calendar's does: in a narrow month at large text no day is cut to one figure. Its head
   takes a second line for the year rather than losing it.
+- On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
+  ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
+  on every renderer. Every release since 2.0.0 had this fault.
+
 ## 5.1.0
 
 - Every part that takes a value can now show an error. `TermNumberField`, `TermCombobox`, `TermTagInput`,
