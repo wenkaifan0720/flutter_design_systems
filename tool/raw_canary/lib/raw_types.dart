@@ -45,6 +45,7 @@ const List<Type> rawTypes = [
   RawCarouselController,
   RawCarouselDetails,
   RawChart,
+  RawChartBounds,
   RawChartBuilder,
   RawChartDetails,
   RawChartFormat,

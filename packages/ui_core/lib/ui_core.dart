@@ -19,6 +19,7 @@ export 'src/calendar.dart';
 export 'src/cap_center.dart';
 export 'src/carousel.dart';
 export 'src/chart.dart';
+export 'src/chart_bounds.dart';
 export 'src/chat.dart';
 export 'src/chart_scale.dart';
 export 'src/checkbox_group.dart';

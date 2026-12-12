@@ -590,21 +590,41 @@ class RawChart extends StatefulWidget {
   }
 }
 
-// The data's extent: x, and y widened to nice ticks.
+// The data's extent: x, and y widened to nice ticks, which the ticks are
+// read from; and how far past it the scales run (a scatter's do).
 @immutable
 class _Domain {
-  const _Domain(this.xMin, this.xMax, this.yMin, this.yMax);
+  const _Domain(
+    this.xMin,
+    this.xMax,
+    this.yMin,
+    this.yMax, {
+    this.x = (0, 0),
+    this.y = (0, 0),
+  });
 
   final double xMin;
   final double xMax;
   final double yMin;
   final double yMax;
 
+  /// How far the scales run before the extent and after it.
+  final (double, double) x;
+  final (double, double) y;
+
+  static (double, double) _between(
+    (double, double) a,
+    (double, double) b,
+    double t,
+  ) => (lerpDouble(a.$1, b.$1, t)!, lerpDouble(a.$2, b.$2, t)!);
+
   static _Domain lerp(_Domain a, _Domain b, double t) => _Domain(
     lerpDouble(a.xMin, b.xMin, t)!,
     lerpDouble(a.xMax, b.xMax, t)!,
     lerpDouble(a.yMin, b.yMin, t)!,
     lerpDouble(a.yMax, b.yMax, t)!,
+    x: _between(a.x, b.x, t),
+    y: _between(a.y, b.y, t),
   );
 }
 
@@ -917,19 +937,47 @@ class _RawChartState extends State<RawChart>
       tickCount: w.tickCount,
       includeZero: w.yIncludesZero,
     );
-    if (w.picking == RawChartPicking.nearest &&
-        w.xAxis == RawChartXAxis.linear) {
-      // A scatter's points keep clear of the plot's edges: round ticks.
-      final x = RawLinearScale.nice(
-        min: xMin,
-        max: xMax,
-        start: 0,
-        end: 1,
-        tickCount: w.tickCount,
-      );
-      return _Domain(x.min, x.max, y.min, y.max);
+    if (w.picking != RawChartPicking.nearest) {
+      return _Domain(xMin, xMax, y.min, y.max);
     }
-    return _Domain(xMin, xMax, y.min, y.max);
+    // A scatter's points keep clear of the plot's edges: round ticks, and
+    // past them where a point lands on the last one.
+    (double, double) past(double least, double most, double from, double to) {
+      final room = (to - from) * 0.05;
+      return (
+        math.max(0, room - (least - from)),
+        math.max(0, room - (to - most)),
+      );
+    }
+
+    final across = past(yMin, yMax, y.min, y.max);
+    if (w.xAxis != RawChartXAxis.linear) {
+      return _Domain(
+        xMin,
+        xMax,
+        y.min,
+        y.max,
+        x: w.xAxis == RawChartXAxis.band
+            ? (0, 0)
+            : past(xMin, xMax, xMin, xMax),
+        y: across,
+      );
+    }
+    final x = RawLinearScale.nice(
+      min: xMin,
+      max: xMax,
+      start: 0,
+      end: 1,
+      tickCount: w.tickCount,
+    );
+    return _Domain(
+      x.min,
+      x.max,
+      y.min,
+      y.max,
+      x: past(xMin, xMax, x.min, x.max),
+      y: across,
+    );
   }
 
   _Domain _drawnDomain(double t, RawChart w) {
@@ -1236,19 +1284,31 @@ class _RawChartState extends State<RawChart>
         .resolve(direction)
         .deflateRect(Offset.zero & size);
     // Up the height; down the chart, across from the reading start.
-    final y = vertical
-        ? RawLinearScale(
-            min: domain.yMin,
-            max: domain.yMax,
-            start: rtl ? plot.right : plot.left,
-            end: rtl ? plot.left : plot.right,
-          )
-        : RawLinearScale(
-            min: domain.yMin,
-            max: domain.yMax,
-            start: plot.bottom,
-            end: plot.top,
-          );
+    final y = RawLinearScale(
+      min: domain.yMin - domain.y.$1,
+      max: domain.yMax + domain.y.$2,
+      start: !vertical
+          ? plot.bottom
+          : rtl
+          ? plot.right
+          : plot.left,
+      end: !vertical
+          ? plot.top
+          : rtl
+          ? plot.left
+          : plot.right,
+    );
+    // The ticks of the extent alone, where the scale places them.
+    List<RawScaleTick> ticksOf(RawLinearScale scale, double from, double to) =>
+        (scale.min == from && scale.max == to
+                ? scale
+                : RawLinearScale(
+                    min: from,
+                    max: to,
+                    start: scale.map(from),
+                    end: scale.map(to),
+                  ))
+            .ticks(l, count: widget.tickCount);
     List<RawScaleTick> labelled(
       List<RawScaleTick> ticks,
       RawChartFormat? format,
@@ -1263,7 +1323,7 @@ class _RawChartState extends State<RawChart>
                 fractionDigits: tick.fractionDigits,
               ),
           ];
-    final yRaw = y.ticks(l, count: widget.tickCount);
+    final yRaw = ticksOf(y, domain.yMin, domain.yMax);
     final yTicks = widget.formatY != null
         ? labelled(yRaw, widget.formatY)
         : widget.valueFormat?.labelTicks(yRaw, l) ?? yRaw;
@@ -1286,14 +1346,18 @@ class _RawChartState extends State<RawChart>
     final xEnd = vertical ? plot.bottom : (rtl ? plot.left : plot.right);
     final RawScale x = switch (widget.xAxis) {
       RawChartXAxis.linear => RawLinearScale(
-        min: domain.xMin,
-        max: domain.xMax,
+        min: domain.xMin - domain.x.$1,
+        max: domain.xMax + domain.x.$2,
         start: xStart,
         end: xEnd,
       ),
       RawChartXAxis.time => RawTimeScale(
-        min: DateTime.fromMillisecondsSinceEpoch(domain.xMin.round()),
-        max: DateTime.fromMillisecondsSinceEpoch(domain.xMax.round()),
+        min: DateTime.fromMillisecondsSinceEpoch(
+          (domain.xMin - domain.x.$1).round(),
+        ),
+        max: DateTime.fromMillisecondsSinceEpoch(
+          (domain.xMax + domain.x.$2).round(),
+        ),
         start: xStart,
         end: xEnd,
       ),
@@ -1312,7 +1376,12 @@ class _RawChartState extends State<RawChart>
       plotArea: plot,
       x: x,
       y: y,
-      xTicks: labelled(x.ticks(l, count: widget.tickCount), widget.formatX),
+      xTicks: labelled(
+        x is RawLinearScale
+            ? ticksOf(x, domain.xMin, domain.xMax)
+            : x.ticks(l, count: widget.tickCount),
+        widget.formatX,
+      ),
       yTicks: yTicks,
       series: series,
       active: a,

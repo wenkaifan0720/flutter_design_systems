@@ -131,19 +131,23 @@ class ExpressiveGauge extends StatelessWidget {
       valueFormat: valueFormat,
       semanticLabel: semanticLabel ?? label,
       semanticValue: semanticValue,
-      builder: (context, gauge) => SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: _ExpressiveGaugePainter(gauge, ink, scaler, ends),
-          child: Padding(
-            padding: ink.gaugeInner(size),
-            child: _ExpressiveArcWords(
-              reading: format == null
-                  ? words.formatPercent(gauge.fraction)
-                  : gauge.valueLabel,
-              readingStyle: ink.readingOf(gauge),
-              label: label,
-              labelStyle: ink.caption,
+      builder: (context, gauge) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _ExpressiveGaugePainter(gauge, ink, scaler, ends),
+            child: Padding(
+              padding: ink.gaugeInner(size),
+              child: _ExpressiveArcWords(
+                reading: format == null
+                    ? words.formatPercent(gauge.fraction)
+                    : gauge.valueLabel,
+                readingStyle: ink.readingOf(gauge),
+                label: label,
+                labelStyle: ink.caption,
+              ),
             ),
           ),
         ),
@@ -559,35 +563,37 @@ class ExpressiveHeatmap extends StatelessWidget {
       },
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.label),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _ExpressiveRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: rowGutter),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.label),
+                  CustomPaint(
+                    size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
+                    painter: _ExpressiveRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
-                ),
-                Text(say(most), style: ink.label),
-              ],
+                  Text(say(most), style: ink.label),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -961,34 +967,40 @@ class ExpressiveScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _ExpressiveKeyPainter(ink, s),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.label)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CustomPaint(
+                              size: Size.square(ink.markRadius * 2 + 4),
+                              painter: _ExpressiveKeyPainter(ink, s),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.label),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -1491,20 +1503,26 @@ class _ExpressiveDataInk {
                   ),
                   const SizedBox(width: ExpressiveSpacing.s6),
                 ],
-                if (name.isNotEmpty) ...[
-                  Text(
-                    name,
-                    style: theme.type.bodyMedium.copyWith(
-                      color: c.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(width: ExpressiveSpacing.s8),
-                ],
-                Text(
-                  value,
-                  style: theme.type.bodyMediumEmphasized.copyWith(
-                    color: c.onSurface,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                Flexible(
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: ExpressiveSpacing.s8,
+                    children: [
+                      if (name.isNotEmpty)
+                        Text(
+                          name,
+                          style: theme.type.bodyMedium.copyWith(
+                            color: c.onSurfaceVariant,
+                          ),
+                        ),
+                      Text(
+                        value,
+                        style: theme.type.bodyMediumEmphasized.copyWith(
+                          color: c.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

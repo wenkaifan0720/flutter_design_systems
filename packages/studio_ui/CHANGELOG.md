@@ -91,6 +91,10 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - A long series name takes a second line in every chart's key; it ran past the chart.
 - `StudioBadge` is read out with its count in the reader's digits (١٢ in Arabic).
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `StudioHeatmap` and `StudioScatterChart`: the display's glass ends at the chart's own edge, where it reached 8 px
+  past it on every side.
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a select's option taking the keys, a suggestion
   list's pointer mode.

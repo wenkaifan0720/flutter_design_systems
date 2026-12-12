@@ -707,20 +707,26 @@ class _Readout extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall.copyWith(
-                          color: c.text,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: SketchSpacing.small),
-                    Text(
-                      value,
-                      style: theme.textTheme.strong.copyWith(
-                        color: c.text,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: SketchSpacing.small,
+                        children: [
+                          Text(
+                            label,
+                            style: theme.textTheme.bodySmall.copyWith(
+                              color: c.text,
+                            ),
+                          ),
+                          Text(
+                            value,
+                            style: theme.textTheme.strong.copyWith(
+                              color: c.text,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -969,7 +975,7 @@ class _Cartesian extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          chart,
+          Flexible(child: chart),
           const SizedBox(height: SketchSpacing.medium),
           _Legend(
             style: rest,
@@ -983,6 +989,7 @@ class _Cartesian extends StatelessWidget {
     }
 
     return _WithTable(
+      height: height,
       toggle: showTableToggle,
       chart: framed,
       table: () => RawChartTable(
@@ -1403,9 +1410,9 @@ class SketchPieChart extends StatelessWidget {
                 ),
               ),
               if (holeRadius > 0)
-                SizedBox(
-                  width: d.holeRadius * 1.6,
-                  child: ExcludeSemantics(
+                ExcludeSemantics(
+                  child: _InHole(
+                    radius: d.holeRadius,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1491,6 +1498,31 @@ class SketchPieChart extends StatelessWidget {
   }
 }
 
+/// The words in a ring's hole: drawn smaller, whole, where the text size or
+/// a small chart would carry them onto the ring.
+class _InHole extends StatelessWidget {
+  const _InHole({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The square inside the hole.
+    final side = radius * math.sqrt2;
+    return SizedBox.square(
+      dimension: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: side * 1.5),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 /// A chart and, on request, its values as a table under it: a screen
 /// reader's "Show data table" opens it, and with [toggle] a disclosure under
 /// the chart opens and closes it for anyone. Once open, the disclosure stays
@@ -1500,11 +1532,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -1518,30 +1554,37 @@ class _WithTableState extends State<_WithTable> {
   var _asked = 0;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(
-        () => setState(() {
-          if (!_open) _asked++;
-          _open = true;
-        }),
-      ),
-      if (widget.toggle || _open) ...[
-        const SizedBox(height: SketchSpacing.medium),
-        SketchDisclosure(
-          key: ValueKey(_asked),
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          initiallyOpen: _open,
-          onOpenChanged: (open) => setState(() => _open = open),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+  Widget build(BuildContext context) => RawChartBounds(
+    plotHeight: widget.height,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: widget.chart(
+            () => setState(() {
+              if (!_open) _asked++;
+              _open = true;
+            }),
           ),
         ),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: SketchSpacing.medium),
+          SketchDisclosure(
+            key: ValueKey(_asked),
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            initiallyOpen: _open,
+            onOpenChanged: (open) => setState(() => _open = open),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
+          ),
+        ],
       ],
-    ],
+    ),
   );
 }
 

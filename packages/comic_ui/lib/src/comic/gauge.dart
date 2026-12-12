@@ -139,87 +139,91 @@ class ComicGauge extends StatelessWidget {
           (size - _endGap) / 2,
         );
         final endInset = math.max(0.0, size / 2 - drop - endWidth / 2);
-        return comicOwnSize(
-          width: size,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: size / 2 + drop + thick / 2 + 2,
-                child: CustomPaint(
-                  painter: _GaugePainter(
-                    details: d,
-                    colors: c,
-                    fill: fill,
-                    thick: thick,
-                    radius: radius,
-                    dots: zoned ? null : c.shade,
-                    screen: t.screen,
-                    dpr: MediaQuery.devicePixelRatioOf(context),
-                    edge: t.borderWidth(),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      thick * 2,
-                      size / 2 - radius * 0.45,
-                      thick * 2,
-                      0,
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: comicOwnSize(
+            width: size,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: size / 2 + drop + thick / 2 + 2,
+                  child: CustomPaint(
+                    painter: _GaugePainter(
+                      details: d,
+                      colors: c,
+                      fill: fill,
+                      thick: thick,
+                      radius: radius,
+                      dots: zoned ? null : c.shade,
+                      screen: t.screen,
+                      dpr: MediaQuery.devicePixelRatioOf(context),
+                      edge: t.borderWidth(),
                     ),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        height: radius * 0.9,
-                        child: ComicArcWords(
-                          reading: d.valueLabel,
-                          readingStyle:
-                              comicDisplayFor(
-                                d.valueLabel,
-                                type.section,
-                              ).copyWith(
-                                color: c.text,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                          label: label,
-                          labelStyle: type.label.copyWith(
-                            color: c.textSecondary,
-                          ),
-                        ),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        thick * 2,
+                        size / 2 - radius * 0.45,
+                        thick * 2,
+                        0,
                       ),
-                    ),
-                  ),
-                ),
-              ),
-              // The scale's ends under the arc's: the least where the arc
-              // starts (the reading start), the greatest where it ends.
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: endInset),
-                child: Row(
-                  children: [
-                    for (final (i, end) in [min, max].indexed) ...[
-                      if (i == 1) const Spacer(),
-                      SizedBox(
-                        width: endWidth,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SizedBox(
-                            width: endText,
-                            child: Text(
-                              written(end),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              style: quiet,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          height: radius * 0.9,
+                          child: ComicArcWords(
+                            reading: d.valueLabel,
+                            readingStyle:
+                                comicDisplayFor(
+                                  d.valueLabel,
+                                  type.section,
+                                ).copyWith(
+                                  color: c.text,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                            label: label,
+                            labelStyle: type.label.copyWith(
+                              color: c.textSecondary,
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                // The scale's ends under the arc's: the least where the arc
+                // starts (the reading start), the greatest where it ends.
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: endInset),
+                  child: Row(
+                    children: [
+                      for (final (i, end) in [min, max].indexed) ...[
+                        if (i == 1) const Spacer(),
+                        SizedBox(
+                          width: endWidth,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SizedBox(
+                              width: endText,
+                              child: Text(
+                                written(end),
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                style: quiet,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -503,7 +503,17 @@ class _XYChart extends StatelessWidget {
     // screen reader. Its plot is the painter's, mirrored on a right-to-left
     // page: the first point at the start, the values at the end.
     final direction = Directionality.of(context);
-    final note = t.textTheme.bodySmall;
+    // The axes' words at the reader's text size, and the room they take.
+    final small = t.textTheme.bodySmall;
+    final note = small.copyWith(
+      fontSize: MediaQuery.textScalerOf(context).scale(small.fontSize!),
+    );
+    final grown = math.max(
+      0.0,
+      (note.fontSize! - small.fontSize!) * (small.height ?? 1.3),
+    );
+    final head = _XYPainter._top + grown / 2;
+    final foot = labels.isEmpty ? 0.0 : _XYPainter._foot + grown;
     // The values' column, at least 44 wide, grows with the widest of them.
     final values = [for (final s in series) ...s.values.whereType<double>()];
     final range = frostedValueRange(
@@ -537,15 +547,18 @@ class _XYChart extends StatelessWidget {
         onShowTable: showTable,
         padding: EdgeInsetsDirectional.fromSTEB(
           0,
-          _XYPainter._top,
+          head,
           gutter + _XYPainter._endRoom,
-          labels.isEmpty ? 0 : _XYPainter._foot,
+          foot,
         ),
         builder: (context, d) {
           // Before their first arrow the keys stand on the first point.
           final keys = d.states.contains(WidgetState.focused);
           final at = d.active?.index ?? (keys && n > 0 ? 0 : null);
-          final inner = d.size.width - gutter - _XYPainter._endRoom;
+          final inner = math.max(
+            0.0,
+            d.size.width - gutter - _XYPainter._endRoom,
+          );
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -562,6 +575,8 @@ class _XYChart extends StatelessWidget {
                   format: fmt,
                   chart: t.charts,
                   gutter: gutter,
+                  head: head,
+                  foot: foot,
                   note: note,
                   now: t.colorScheme.textPrimary,
                   well: t.glass.track,
@@ -580,7 +595,8 @@ class _XYChart extends StatelessWidget {
                             d.size,
                             direction,
                             gutter,
-                            labels.isEmpty,
+                            head,
+                            foot,
                           ).left +
                           _XYPainter.along(kind, at, n, inner, direction),
                       kind == _Kind.bar ? inner / n * .35 + 6 : 12,
@@ -608,6 +624,7 @@ class _XYChart extends StatelessWidget {
       ),
     );
     return _WithTable(
+      height: height,
       toggle: showTableToggle,
       table: () => RawChartTable(
         series: data,
@@ -624,7 +641,7 @@ class _XYChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: FrostedSpacing.s12,
         children: [
-          plot(showTable),
+          Flexible(child: plot(showTable)),
           if (!lone && series.isNotEmpty)
             // The chart speaks for the whole; the key is not read again.
             ExcludeSemantics(
@@ -667,15 +684,23 @@ class _Legend extends StatelessWidget {
                 ),
               ),
               // A name wider than the key's room wraps under itself (at
-              // large text under a pie); its figure stays whole beside it.
+              // large text under a pie), and its figure drops under it.
               Flexible(
-                child: Text(
-                  name,
-                  style: t.textTheme.labelMedium.c(t.colorScheme.textSecondary),
+                child: Wrap(
+                  spacing: FrostedSpacing.s6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      name,
+                      style: t.textTheme.labelMedium.c(
+                        t.colorScheme.textSecondary,
+                      ),
+                    ),
+                    if (end != null)
+                      Text(end, style: t.textTheme.labelMedium.tabular),
+                  ],
                 ),
               ),
-              if (end != null)
-                Text(end, style: t.textTheme.labelMedium.tabular),
             ],
           ),
       ],
@@ -686,6 +711,8 @@ class _Legend extends StatelessWidget {
 class _XYPainter extends CustomPainter {
   _XYPainter({
     required this.gutter,
+    required this.head,
+    required this.foot,
     required this.kind,
     required this.series,
     required this.labels,
@@ -737,6 +764,11 @@ class _XYPainter extends CustomPainter {
   /// The values' column beside the plot.
   final double gutter;
 
+  /// The room over the plot, for the top value's upper half, and under it,
+  /// for the points' names.
+  final double head;
+  final double foot;
+
   /// The space between the plot's end and its values.
   static const double _valueGap = 6;
 
@@ -752,20 +784,22 @@ class _XYPainter extends CustomPainter {
     maxLines: 1,
   )..layout();
 
-  /// The plot's rectangle in a box of [size]: the values' gutter at the end.
+  /// The plot's rectangle in a box of [size]: the values' gutter at the end,
+  /// [head] over it and [foot] under it.
   static Rect plotIn(
     Size size,
     TextDirection direction,
     double gutter,
-    bool bare,
+    double head,
+    double foot,
   ) {
     final width = math.max(0.0, size.width - gutter - _endRoom);
     final start = direction == TextDirection.rtl ? size.width - width : 0.0;
     return Rect.fromLTRB(
       start,
-      _top,
+      head,
       start + width,
-      size.height - (bare ? 0 : _foot),
+      math.max(head, size.height - foot),
     );
   }
 
@@ -794,7 +828,7 @@ class _XYPainter extends CustomPainter {
     );
     final values = [for (final s in series) ...s.values.whereType<double>()];
     final rtl = direction == TextDirection.rtl;
-    final plot = plotIn(size, direction, gutter, labels.isEmpty);
+    final plot = plotIn(size, direction, gutter, head, foot);
     final negative = values.any((v) => v < 0);
     final range = frostedValueRange(
       values,
@@ -843,7 +877,9 @@ class _XYPainter extends CustomPainter {
         final tp = i == current
             ? _text(labels[i], note.copyWith(color: now))
             : painters[i];
-        final cx = (x(i) - tp.width / 2).clamp(0.0, size.width - tp.width);
+        final cx = (x(i) - tp.width / 2)
+            .clamp(0.0, math.max(0.0, size.width - tp.width))
+            .toDouble();
         tp.paint(canvas, Offset(cx, plot.bottom + 6));
         if (!identical(tp, painters[i])) tp.dispose();
       }
@@ -1193,7 +1229,7 @@ class FrostedPieChart extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               CustomPaint(
-                size: Size.square(size),
+                size: Size.square(d.size.shortestSide),
                 painter: _PiePainter(
                   values: [for (final s in slices) s.value],
                   inks: inks,
@@ -1210,8 +1246,8 @@ class FrostedPieChart extends StatelessWidget {
               if (donut && picked != null)
                 // The pick reads in the hole: its share over its name.
                 ExcludeSemantics(
-                  child: SizedBox(
-                    width: size * (1 - _PiePainter.band) * .8,
+                  child: _InHole(
+                    radius: d.holeRadius,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1320,6 +1356,31 @@ class FrostedPieChart extends StatelessWidget {
         ),
       )
       ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
+  }
+}
+
+/// The words in a ring's hole: drawn smaller, whole, where the text size or
+/// a small chart would carry them onto the ring.
+class _InHole extends StatelessWidget {
+  const _InHole({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The square inside the hole.
+    final side = radius * math.sqrt2;
+    return SizedBox.square(
+      dimension: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: side * 1.5),
+          child: child,
+        ),
+      ),
+    );
   }
 }
 
@@ -1701,7 +1762,7 @@ class _Readout extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(value, style: words.tabular),
+                    Flexible(child: Text(value, style: words.tabular)),
                   ],
                 ),
             ],
@@ -1720,9 +1781,10 @@ class _Beside extends SingleChildLayoutDelegate {
   final double at, gap;
   final TextDirection direction;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -1748,9 +1810,10 @@ class _CentredAt extends SingleChildLayoutDelegate {
 
   final Offset at;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) => Offset(
@@ -1774,11 +1837,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -1790,23 +1857,30 @@ class _WithTableState extends State<_WithTable> {
   @override
   Widget build(BuildContext context) {
     final chart = widget.chart(() => setState(() => _open = true));
-    if (!widget.toggle && !_open) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: FrostedSpacing.s12,
-      children: [
-        chart,
-        FrostedDisclosure(
-          expanded: _open,
-          onExpansionChanged: (open) => setState(() => _open = open),
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+    if (!widget.toggle && !_open) {
+      return RawChartBounds(plotHeight: widget.height, child: chart);
+    }
+    return RawChartBounds(
+      plotHeight: widget.height,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: FrostedSpacing.s12,
+        children: [
+          Flexible(child: chart),
+          FrostedDisclosure(
+            expanded: _open,
+            onExpansionChanged: (open) => setState(() => _open = open),
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

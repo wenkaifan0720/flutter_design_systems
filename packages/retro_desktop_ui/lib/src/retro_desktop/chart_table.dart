@@ -53,29 +53,32 @@ class _RetroDesktopChartWithTableState
   Widget build(BuildContext context) {
     // The chart stays the column's first child, open or closed, so a screen
     // reader's "Show data table" keeps its place on it.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        widget.chart(() => setState(() => _open = true)),
-        if (widget.toggle || _open) ...[
-          const SizedBox(height: RetroDesktopSpacing.s8),
-          RetroDesktopDisclosure(
-            title: Text(
-              RawWidgetsLocalizations.of(context).chartShowTableLabel,
-            ),
-            expanded: _open,
-            onExpansionChanged: (open) => setState(() => _open = open),
-            // The values in a well, as RetroDesktopTable sets its rows.
-            child: RetroDesktopWell(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: widget.table(),
+    return RawChartBounds(
+      minWidth: 120,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          widget.chart(() => setState(() => _open = true)),
+          if (widget.toggle || _open) ...[
+            const SizedBox(height: RetroDesktopSpacing.s8),
+            RetroDesktopDisclosure(
+              title: Text(
+                RawWidgetsLocalizations.of(context).chartShowTableLabel,
+              ),
+              expanded: _open,
+              onExpansionChanged: (open) => setState(() => _open = open),
+              // The values in a well, as RetroDesktopTable sets its rows.
+              child: RetroDesktopWell(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: widget.table(),
+                ),
               ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

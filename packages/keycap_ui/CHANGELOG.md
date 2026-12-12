@@ -89,6 +89,9 @@
   along a chart's foot stand clear of its lowest value.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `KeycapHeatmap`: the well round the grid ends at the chart's own edge, where it reached 8 px past it.
 - `KeycapRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
   numbers meet, and draws each one whole.
 - The label in a `KeycapGauge` and a `KeycapDialPicker` keeps its own size however long it is: it wraps onto a second

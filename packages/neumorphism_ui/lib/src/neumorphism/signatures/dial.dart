@@ -4,7 +4,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawDialPicker, RawGauge;
+import 'package:ui_core/ui_core.dart'
+    show RawChartBounds, RawDialPicker, RawGauge;
 
 import '../helpers/icon_slot.dart';
 
@@ -1260,54 +1261,57 @@ class NeumorphicMiniDial extends StatelessWidget {
       builder: (context, constraints) {
         final diameter = math.min(
           neumorphicSizeOf(look, Size.square(size)).shortestSide,
-          constraints.maxWidth,
+          constraints.biggest.shortestSide,
         );
         final inline = _dialWordsFit(context, diameter * .58, diameter * .58, [
           (figure, digits),
         ], scaler: reader);
         return neumorphicOwnSize(
           width: diameter,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox.square(
-                dimension: diameter,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: CustomPaint(
-                        painter: _MiniPainter(
-                          t.colors,
-                          NeumorphicFlatScope.of(context),
-                          _ang(value, min, hi),
-                          now == null ? null : _ang(now!, min, hi),
-                          live,
-                        ),
-                      ),
-                    ),
-                    if (inline)
-                      Padding(
-                        padding:
-                            look.padding(Directionality.of(context)) ??
-                            EdgeInsets.all(diameter * .21),
-                        child: Center(
-                          child: _atReader(
-                            context,
-                            reader,
-                            _hung(figure, digits, 2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox.square(
+                  dimension: diameter,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: CustomPaint(
+                          painter: _MiniPainter(
+                            t.colors,
+                            NeumorphicFlatScope.of(context),
+                            _ang(value, min, hi),
+                            now == null ? null : _ang(now!, min, hi),
+                            live,
                           ),
                         ),
                       ),
-                  ],
+                      if (inline)
+                        Padding(
+                          padding:
+                              look.padding(Directionality.of(context)) ??
+                              EdgeInsets.all(diameter * .21),
+                          child: Center(
+                            child: _atReader(
+                              context,
+                              reader,
+                              _hung(figure, digits, 2),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              if (!inline) ...[
-                const SizedBox(height: 6),
-                _atReader(context, reader, _hung(figure, digits, 0)),
+                if (!inline) ...[
+                  const SizedBox(height: 6),
+                  _atReader(context, reader, _hung(figure, digits, 0)),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },
@@ -1473,7 +1477,7 @@ class NeumorphicGauge extends StatelessWidget {
       max: max,
       semanticLabel: name,
       semanticValue: note == null ? figure : '$figure, $note',
-      builder: (context, gauge) => tile,
+      builder: (context, gauge) => RawChartBounds(child: tile),
     );
     final room = look.padding(Directionality.of(context));
     final Widget held = room == null

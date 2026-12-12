@@ -185,6 +185,8 @@ class NeumorphicHeatmap extends StatelessWidget {
       interaction: interaction,
       padding: EdgeInsetsDirectional.only(
         start: rowGutter,
+        top: ink.wellOutset,
+        end: ink.wellOutset,
         bottom: line + ink.labelGap,
       ),
       builder: (context, map) {
@@ -235,38 +237,40 @@ class NeumorphicHeatmap extends StatelessWidget {
       },
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.label),
-                neumorphicOwnSize(
-                  width: 5 * ink.swatch + 4 * ink.cellGap,
-                  height: ink.swatch,
-                  child: CustomPaint(
-                    painter: _NeumorphicRampPainter(
-                      ink,
-                      signed: least < 0 && most > 0,
-                      rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: rowGutter),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.label),
+                  neumorphicOwnSize(
+                    width: 5 * ink.swatch + 4 * ink.cellGap,
+                    height: ink.swatch,
+                    child: CustomPaint(
+                      painter: _NeumorphicRampPainter(
+                        ink,
+                        signed: least < 0 && most > 0,
+                        rtl: direction == TextDirection.rtl,
+                      ),
                     ),
                   ),
-                ),
-                Text(say(most), style: ink.label),
-              ],
+                  Text(say(most), style: ink.label),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -580,8 +584,8 @@ class NeumorphicScatterChart extends StatelessWidget {
         interaction: interaction,
         padding: EdgeInsetsDirectional.fromSTEB(
           0,
-          line / 2 + ink.markRadius * 2,
-          line / 2,
+          math.max(line / 2 + ink.markRadius * 2, ink.wellOutset),
+          math.max(line / 2, ink.wellOutset),
           line + ink.labelGap,
         ),
         yLabelGutter: (ticks) =>
@@ -642,37 +646,43 @@ class NeumorphicScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    neumorphicOwnSize(
-                      width: ink.markRadius * 2 + 4,
-                      height: ink.markRadius * 2 + 4,
-                      child: CustomPaint(
-                        painter: _NeumorphicKeyPainter(ink, s),
-                      ),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.label)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            neumorphicOwnSize(
+                              width: ink.markRadius * 2 + 4,
+                              height: ink.markRadius * 2 + 4,
+                              child: CustomPaint(
+                                painter: _NeumorphicKeyPainter(ink, s),
+                              ),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.label),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -984,6 +994,10 @@ class _NeumorphicDataInk {
   // The well's padding round the plot.
   static const double _margin = 14;
 
+  // How far the well stands out round the plot: the chart keeps that room, so
+  // the well ends at the chart's own edge.
+  double get wellOutset => _margin;
+
   double get gap => 8;
 
   // The scales' labels stand clear of the well round the plot.
@@ -1153,9 +1167,13 @@ class _NeumorphicDataInk {
                 ),
                 const SizedBox(width: 6),
               ],
-              Text(
-                name.isEmpty ? value : '$name  $value',
-                style: theme.textTheme.caption.tabular.copyWith(color: c.text),
+              Flexible(
+                child: Text(
+                  name.isEmpty ? value : '$name  $value',
+                  style: theme.textTheme.caption.tabular.copyWith(
+                    color: c.text,
+                  ),
+                ),
               ),
             ],
           ),

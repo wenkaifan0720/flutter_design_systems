@@ -79,26 +79,28 @@ class _LedgerChartWithTableState extends State<LedgerChartWithTable> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        LedgerChartShowTable(show: _show, child: widget.chart),
-        if (widget.toggle || _asked > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: LedgerSpacing.s12),
-            child: LedgerDisclosure(
-              // A screen reader's ask opens it afresh.
-              key: ValueKey<int>(_asked),
-              title: Text(
-                RawWidgetsLocalizations.of(context).chartShowTableLabel,
+    return RawChartBounds(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LedgerChartShowTable(show: _show, child: widget.chart),
+          if (widget.toggle || _asked > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: LedgerSpacing.s12),
+              child: LedgerDisclosure(
+                // A screen reader's ask opens it afresh.
+                key: ValueKey<int>(_asked),
+                title: Text(
+                  RawWidgetsLocalizations.of(context).chartShowTableLabel,
+                ),
+                initiallyOpen: _open,
+                onChanged: (open) => _open = open,
+                child: widget.table(),
               ),
-              initiallyOpen: _open,
-              onChanged: (open) => _open = open,
-              child: widget.table(),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

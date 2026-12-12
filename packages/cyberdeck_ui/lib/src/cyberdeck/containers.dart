@@ -1915,7 +1915,12 @@ class CyberdeckAvatarGroup extends StatelessWidget {
     children: [
       ...avatars,
       if (overflowCount > 0)
-        CyberdeckAvatar(initials: '+$overflowCount', size: size, style: style),
+        CyberdeckAvatar(
+          initials:
+              '+${RawWidgetsLocalizations.of(context).formatDecimal(overflowCount)}',
+          size: size,
+          style: style,
+        ),
     ],
   );
 }

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -150,7 +151,25 @@ String slug(String label) => label
 /// ui_core's touch floor (`RawTapTargets.fallback`, 40 by 40) as Flutter's tap-target guidelines measure it, on the
 /// semantics box of every tap target. The floor holds on every platform, in place of Flutter's 48 (Android) and 44
 /// (iOS).
-final AccessibilityGuideline touchFloorTargets = MinimumTapTargetGuideline(
-  size: RawTapTargets.fallback.touch,
-  link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
-);
+///
+/// A typed date's figures (its day, month, hour) stand the width of their digits and are left out: the keys spin them, and
+/// a finger picks the moment through the field's calendar button, which meets the floor (WCAG 2.2's equivalent control).
+final AccessibilityGuideline touchFloorTargets = _TouchFloorGuideline();
+
+class _TouchFloorGuideline extends MinimumTapTargetGuideline {
+  _TouchFloorGuideline()
+    : super(
+        size: RawTapTargets.fallback.touch,
+        link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
+      );
+
+  @override
+  bool shouldSkipNode(SemanticsNode node) {
+    if (super.shouldSkipNode(node)) return true;
+    final data = node.getSemanticsData();
+    return data.hasAction(SemanticsAction.increase) &&
+        data.hasAction(SemanticsAction.decrease) &&
+        !data.flagsCollection.isSlider &&
+        node.rect.height < size.height;
+  }
+}

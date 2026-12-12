@@ -93,27 +93,27 @@ final _charts = <String, Widget Function()>{
   'line chart': () => RetroDesktopLineChart(
     semanticLabel: 'Times',
     labels: _names,
-    series: [
-      const RetroDesktopChartSeries(_long, _first),
-      const RetroDesktopChartSeries('Workshopreihe', _second),
+    series: const [
+      RetroDesktopChartSeries(_long, _first),
+      RetroDesktopChartSeries('Workshopreihe', _second),
     ],
     format: _time,
   ),
   'area chart': () => RetroDesktopAreaChart(
     semanticLabel: 'Times',
     labels: _names,
-    series: [
-      const RetroDesktopChartSeries(_long, _first),
-      const RetroDesktopChartSeries('Workshopreihe', _second),
+    series: const [
+      RetroDesktopChartSeries(_long, _first),
+      RetroDesktopChartSeries('Workshopreihe', _second),
     ],
     format: _time,
   ),
   'bar chart': () => RetroDesktopBarChart(
     semanticLabel: 'Times',
     labels: _names,
-    series: [
-      const RetroDesktopChartSeries(_long, _first),
-      const RetroDesktopChartSeries('Workshopreihe', _second),
+    series: const [
+      RetroDesktopChartSeries(_long, _first),
+      RetroDesktopChartSeries('Workshopreihe', _second),
     ],
     format: _time,
   ),
@@ -126,9 +126,78 @@ final _charts = <String, Widget Function()>{
   ),
 };
 
-/// The charts called [names] in a column, 326 wide: a card on a phone.
-Widget _page(
-  Iterable<String> names, {
+/// The charts with no names along an axis.
+final _others = <String, Widget Function()>{
+  'sparkline': () =>
+      const RetroDesktopSparkline(values: _first, semanticLabel: 'Trend'),
+  'gauge': () => const RetroDesktopGauge(
+    value: 95,
+    max: 140,
+    low: 40,
+    high: 120,
+    label: _long,
+    valueFormat: _TimeFormat(),
+  ),
+  'day bars': () => const RetroDesktopDayBars(
+    values: [41, 52, 33, 24, 28],
+    labels: ['Sat\n7', 'Sun\n8', 'Mon\n9', 'Tue\n10', 'Wed\n11'],
+    limit: 50,
+    max: 62,
+  ),
+  'hatch bars': () => const RetroDesktopHatchBars(
+    values: [.8, 1.4, .6, .2, 0, 0, .3, .5, .9, 1.2],
+    max: 1.5,
+    axis: ['1.5', '1.0', '0.5', '0'],
+    labels: ['09', '', '', '12', '', '', '15', '', '', '18'],
+    notes: [RetroDesktopBarNote(1, '1.4 at 10:00')],
+  ),
+  'tree bars': () => const RetroDesktopTreeBars(
+    rows: [
+      RetroDesktopTreeRow(_long, '310', share: .48, isExpanded: true),
+      RetroDesktopTreeRow('A piece of it', '190', share: .3, level: 1),
+    ],
+    totalName: Text('Total'),
+    total: '640',
+  ),
+  'gauge block': () => const RetroDesktopGaugeBlock(
+    value: '1.4 GB',
+    of: 'of 5 GB',
+    share: .28,
+    endLabel: Text('28%'),
+    footStart: Text('Used'),
+    footEnd: Text('3.6 GB free'),
+  ),
+  'scale bar': () => const RetroDesktopScaleBar(
+    at: .14,
+    bands: ['Good\n0–50', 'Fair\n51–100', 'Poor\n101–150', 'Bad\n151+'],
+    fine: 'For those who care',
+  ),
+  'span bar': () => const RetroDesktopSpanBar(
+    from: .31,
+    to: .68,
+    at: .39,
+    fromLabel: Text('07:22'),
+    toLabel: Text('16:21'),
+    startLabel: Text('00'),
+    endLabel: Text('24'),
+  ),
+  'thumb': () => const RetroDesktopThumbGauge(share: .4),
+  'hours': () => RetroDesktopHourStrip(
+    hours: [
+      for (final (i, c) in _names.indexed)
+        RetroDesktopHour(
+          label: c,
+          icon: const SizedBox.square(dimension: 16),
+          value: i * 3.0,
+          reading: '${i * 3}°',
+        ),
+    ],
+  ),
+};
+
+/// [child] in the app, at [scale] times the text.
+Widget _host(
+  Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
 }) => RetroDesktopApp(
@@ -137,22 +206,30 @@ Widget _page(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(scale)),
-      child: Directionality(
-        textDirection: direction,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                for (final name in names)
-                  RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
-              ],
-            ),
-          ),
-        ),
+      child: Directionality(textDirection: direction, child: child),
+    ),
+  ),
+);
+
+/// The charts called [names] in a column, 326 wide: a card on a phone.
+Widget _page(
+  Iterable<String> names, {
+  TextDirection direction = TextDirection.ltr,
+  double scale = 1,
+}) => _host(
+  SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          for (final name in names)
+            RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
+        ],
       ),
     ),
   ),
+  direction: direction,
+  scale: scale,
 );
 
 Future<void> _settle(WidgetTester tester) async {
@@ -332,4 +409,107 @@ void main() {
       }
     });
   }
+
+  // Its shadows and glows aside: they fall on what stands round it.
+  group('paints inside its box:', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets(name, (tester) async {
+        await tester.runAsync(retroDesktopLoadFonts);
+        const round = 40.0;
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            _host(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
+                  child: RepaintBoundary(
+                    key: const ValueKey('round'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(round),
+                      child: SizedBox(width: 310, child: chart()),
+                    ),
+                  ),
+                ),
+              ),
+              direction: direction,
+            ),
+          );
+          await _settle(tester);
+          final outside = await tester.runAsync(() async {
+            final boundary = tester.renderObject<RenderRepaintBoundary>(
+              find.byKey(const ValueKey('round')),
+            );
+            final box = (Offset.zero & boundary.size).deflate(round);
+            final image = await boundary.toImage();
+            final bytes = await image.toByteData();
+            var most = 0.0;
+            for (var y = 0; y < image.height; y++) {
+              for (var x = 0; x < image.width; x++) {
+                if (bytes!.getUint8((y * image.width + x) * 4 + 3) < 128) {
+                  continue;
+                }
+                for (final out in [
+                  box.left - x,
+                  box.top - y,
+                  x + 1 - box.right,
+                  y + 1 - box.bottom,
+                ]) {
+                  if (out > most) most = out;
+                }
+              }
+            }
+            image.dispose();
+            return most;
+          });
+          // A pixel for the edge's antialiasing.
+          expect(outside, lessThan(1.6), reason: direction.name);
+        }
+      });
+    }
+  });
+
+  group('in a box of any size, down to nothing,', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets('the $name draws what fits', (tester) async {
+        for (final scale in const [1.0, 3.0]) {
+          for (final side in const [0.0, 1.0, 8.0, 24.0, 48.0, 64.0, 80.0]) {
+            for (final (width, height) in [
+              (side, null),
+              (326.0, side),
+              (side, side),
+            ]) {
+              final box = SizedBox(
+                width: width,
+                height: height,
+                child: chart(),
+              );
+              await tester.pumpWidget(
+                _host(
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: height == null
+                        ? SingleChildScrollView(child: box)
+                        : box,
+                  ),
+                  scale: scale,
+                ),
+              );
+              await tester.pump(const Duration(seconds: 1));
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$width by $height at $scale times the text',
+              );
+            }
+          }
+        }
+      });
+    }
+  });
 }

@@ -83,6 +83,10 @@
 - On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
   ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
   on every renderer. Every release since 2.0.0 had this fault.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `TermScatterChart`: each point, and each series' mark in the key, fills a cell of the grid (a half block, a braille
+  cell, an open block), where it was a dot no bigger than the ones its rules are drawn with.
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
 - `TermRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two

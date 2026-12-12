@@ -1870,7 +1870,19 @@ class LedgerMonthBars extends StatelessWidget {
     final n = values.length;
     final yb = h - 5.5, slot = w / n, bw = slot * .5;
     final hi = high ?? values.reduce(math.max) * 1.08;
-    final top = s.top;
+    // Room over the bars for the bracket and the marks' words; with neither,
+    // a line for the lit bar's figure.
+    final mark = t.plotMark;
+    final top = bracket != null || marks.isNotEmpty
+        ? s.top
+        : math.min(
+            s.top,
+            MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: LedgerPlot.labelTextScale)
+                        .scale(mark.fontSize!) *
+                    (mark.height ?? 1.3) +
+                LedgerSpacing.s4,
+          );
     double y(double v) => top + (hi - v) / hi * (yb - top);
     double cx(int i) => (i + .5) * slot;
     final ink = t.textPrimary;

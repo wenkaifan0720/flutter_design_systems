@@ -61,6 +61,10 @@
   `CivicScatter`'s lowest value stays clear of the names under it at large text.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `CivicHeatmap`: the figures in its cells read at 4.5 to 1 or better on every step; by night the middle steps held
+  dark figures on mid blue.
 - `CivicRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
   numbers meet, and draws each one whole.
 - The label in a `CivicGauge` and a `CivicDialPicker` keeps its own size however long it is: it wraps onto a second

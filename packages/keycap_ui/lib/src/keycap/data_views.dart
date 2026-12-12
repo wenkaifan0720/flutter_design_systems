@@ -129,19 +129,23 @@ class KeycapGauge extends StatelessWidget {
       valueFormat: valueFormat,
       semanticLabel: semanticLabel ?? label,
       semanticValue: semanticValue,
-      builder: (context, gauge) => SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: _KeycapGaugePainter(gauge, ink, scaler, ends),
-          child: Padding(
-            padding: ink.gaugeInner(size),
-            child: _KeycapArcWords(
-              reading: format == null
-                  ? words.formatPercent(gauge.fraction)
-                  : gauge.valueLabel,
-              readingStyle: ink.readingOf(gauge),
-              label: label,
-              labelStyle: ink.caption,
+      builder: (context, gauge) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _KeycapGaugePainter(gauge, ink, scaler, ends),
+            child: Padding(
+              padding: ink.gaugeInner(size),
+              child: _KeycapArcWords(
+                reading: format == null
+                    ? words.formatPercent(gauge.fraction)
+                    : gauge.valueLabel,
+                readingStyle: ink.readingOf(gauge),
+                label: label,
+                labelStyle: ink.caption,
+              ),
             ),
           ),
         ),
@@ -511,6 +515,8 @@ class KeycapHeatmap extends StatelessWidget {
       interaction: interaction,
       padding: EdgeInsetsDirectional.only(
         start: rowGutter,
+        top: ink.wellOutset,
+        end: ink.wellOutset,
         bottom: line + ink.gap,
       ),
       builder: (context, map) {
@@ -558,35 +564,37 @@ class KeycapHeatmap extends StatelessWidget {
       },
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.label),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _KeycapRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: rowGutter),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.label),
+                  CustomPaint(
+                    size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
+                    painter: _KeycapRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
-                ),
-                Text(say(most), style: ink.label),
-              ],
+                  Text(say(most), style: ink.label),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -901,8 +909,8 @@ class KeycapScatterChart extends StatelessWidget {
         interaction: interaction,
         padding: EdgeInsetsDirectional.fromSTEB(
           0,
-          line / 2 + ink.markRadius * 2,
-          line / 2,
+          math.max(line / 2 + ink.markRadius * 2, ink.wellOutset),
+          math.max(line / 2, ink.wellOutset),
           line + ink.gap,
         ),
         yLabelGutter: (ticks) =>
@@ -960,34 +968,40 @@ class KeycapScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _KeycapKeyPainter(ink, s),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.label)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CustomPaint(
+                              size: Size.square(ink.markRadius * 2 + 4),
+                              painter: _KeycapKeyPainter(ink, s),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.label),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -1301,6 +1315,10 @@ class _KeycapDataInk {
   // The well's margin round the plot, inside the label gap.
   static const double _margin = KeycapSpacing.small;
 
+  // How far the well stands out round the plot: the chart keeps that room, so
+  // the well ends at the chart's own edge.
+  double get wellOutset => _margin;
+
   double get gap => KeycapSpacing.small + KeycapSpacing.tight;
   double get markRadius => 6;
   double get cellGap => KeycapSpacing.hairline;
@@ -1508,9 +1526,11 @@ class _KeycapDataInk {
                   ),
                   const SizedBox(width: KeycapSpacing.tight),
                 ],
-                Text(
-                  name.isEmpty ? value : '$name  $value',
-                  style: theme.textTheme.figure.copyWith(color: c.text),
+                Flexible(
+                  child: Text(
+                    name.isEmpty ? value : '$name  $value',
+                    style: theme.textTheme.figure.copyWith(color: c.text),
+                  ),
                 ),
               ],
             ),

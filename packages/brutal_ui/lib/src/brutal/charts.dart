@@ -83,7 +83,7 @@ class _Framed extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      chart,
+      Flexible(child: chart),
       if (legend.length > 1) ...[
         const SizedBox(height: BrutalSpacing.medium),
         ExcludeSemantics(
@@ -757,6 +757,7 @@ abstract class BrutalAxesChart extends StatelessWidget {
     ];
     final names = [for (var i = 0; i < n; i++) name(i.toDouble())];
     return _WithTable(
+      height: height,
       toggle: showTableToggle,
       table: () => RawChartTable(
         series: data,
@@ -1196,21 +1197,26 @@ class BrutalPieChart extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: BrutalSpacing.small),
+                // The share drops under a name it doesn't fit beside.
                 Flexible(
-                  child: Text(
-                    s.label,
-                    style: layered.text(theme.textTheme.body),
-                  ),
-                ),
-                const SizedBox(width: BrutalSpacing.small),
-                Text(
-                  share(s),
-                  style: layered
-                      .text(theme.textTheme.secondary)
-                      .copyWith(
-                        color: layered.foregroundColor,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                  child: Wrap(
+                    spacing: BrutalSpacing.small,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(s.label, style: layered.text(theme.textTheme.body)),
+                      Text(
+                        share(s),
+                        style: layered
+                            .text(theme.textTheme.secondary)
+                            .copyWith(
+                              color: layered.foregroundColor,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                       ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1612,11 +1618,13 @@ class _Readout extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: BrutalSpacing.tight),
-                    Text(
-                      words,
-                      style: t.secondary.copyWith(
-                        color: c.foreground,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    Flexible(
+                      child: Text(
+                        words,
+                        style: t.secondary.copyWith(
+                          color: c.foreground,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ],
@@ -1637,11 +1645,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -1653,23 +1665,30 @@ class _WithTableState extends State<_WithTable> {
   @override
   Widget build(BuildContext context) {
     final chart = widget.chart(() => setState(() => _open = true));
-    if (!widget.toggle && !_open) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        const SizedBox(height: BrutalSpacing.medium),
-        BrutalDisclosure(
-          expanded: _open,
-          onExpansionChanged: (open) => setState(() => _open = open),
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+    if (!widget.toggle && !_open) {
+      return RawChartBounds(plotHeight: widget.height, child: chart);
+    }
+    return RawChartBounds(
+      plotHeight: widget.height,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(child: chart),
+          const SizedBox(height: BrutalSpacing.medium),
+          BrutalDisclosure(
+            expanded: _open,
+            onExpansionChanged: (open) => setState(() => _open = open),
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -1732,9 +1751,10 @@ class _Beside extends SingleChildLayoutDelegate {
   final double at, gap;
   final TextDirection direction;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -1760,9 +1780,10 @@ class _CentredAt extends SingleChildLayoutDelegate {
 
   final Offset at;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) => Offset(

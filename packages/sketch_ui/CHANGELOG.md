@@ -77,6 +77,8 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - The room beside a chart's scale grows with its values ("2 h 40 min"), the scale names every second value at large
   text, and a long series name takes a second line in every chart's key; they ran past the chart or over each other.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
 - `SketchRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
   numbers meet, and draws each one whole.
 - The label in a `SketchGauge` and a `SketchDialPicker` keeps its own size however long it is: it wraps onto a second

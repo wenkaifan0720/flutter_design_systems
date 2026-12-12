@@ -126,19 +126,23 @@ class StudioGauge extends StatelessWidget {
       valueFormat: valueFormat,
       semanticLabel: semanticLabel ?? label,
       semanticValue: semanticValue,
-      builder: (context, gauge) => SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: _StudioGaugePainter(gauge, ink, scaler, ends),
-          child: Padding(
-            padding: ink.gaugeInner(size),
-            child: _StudioArcWords(
-              reading: format == null
-                  ? words.formatPercent(gauge.fraction)
-                  : gauge.valueLabel,
-              readingStyle: ink.readingOf(gauge),
-              label: label,
-              labelStyle: ink.caption,
+      builder: (context, gauge) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _StudioGaugePainter(gauge, ink, scaler, ends),
+            child: Padding(
+              padding: ink.gaugeInner(size),
+              child: _StudioArcWords(
+                reading: format == null
+                    ? words.formatPercent(gauge.fraction)
+                    : gauge.valueLabel,
+                readingStyle: ink.readingOf(gauge),
+                label: label,
+                labelStyle: ink.caption,
+              ),
             ),
           ),
         ),
@@ -508,8 +512,10 @@ class StudioHeatmap extends StatelessWidget {
       autofocus: autofocus,
       interaction: interaction,
       padding: EdgeInsetsDirectional.only(
-        start: rowGutter,
-        bottom: line + ink.gap,
+        start: rowGutter + ink.wellInset,
+        top: ink.wellInset,
+        end: ink.wellInset,
+        bottom: line + ink.gap + ink.wellInset,
       ),
       builder: (context, map) {
         final active = map.active;
@@ -556,35 +562,39 @@ class StudioHeatmap extends StatelessWidget {
       },
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.legend),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _StudioRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: rowGutter + ink.wellInset,
+              ),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.legend),
+                  CustomPaint(
+                    size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
+                    painter: _StudioRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
-                ),
-                Text(say(most), style: ink.legend),
-              ],
+                  Text(say(most), style: ink.legend),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -713,7 +723,7 @@ class _StudioHeatmapPainter extends CustomPainter {
       ],
       top: map.grid.bottom + ink.gap,
       from: map.grid.left,
-      to: size.width,
+      to: size.width - ink.wellInset,
       gap: ink.gap,
       style: ink.label,
       scaler: scaler,
@@ -897,10 +907,10 @@ class StudioScatterChart extends StatelessWidget {
         autofocus: autofocus,
         interaction: interaction,
         padding: EdgeInsetsDirectional.fromSTEB(
-          0,
+          ink.wellInset,
           line / 2 + ink.markRadius * 2,
-          line / 2,
-          line + ink.gap,
+          math.max(line / 2, ink.wellInset),
+          line + ink.gap + ink.wellInset,
         ),
         yLabelGutter: (ticks) =>
             RawScaleTick.widestLabel(
@@ -957,34 +967,40 @@ class StudioScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _StudioKeyPainter(ink, s),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.legend)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CustomPaint(
+                              size: Size.square(ink.markRadius * 2 + 4),
+                              painter: _StudioKeyPainter(ink, s),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.legend),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -1064,8 +1080,8 @@ class _StudioScatterPainter extends CustomPainter {
       canvas,
       [for (final tick in chart.xTicks) (tick.label, tick.position)],
       top: plot.bottom + ink.gap,
-      from: 0,
-      to: size.width,
+      from: ink.wellInset,
+      to: size.width - ink.wellInset,
       gap: ink.gap,
       style: ink.figure,
       scaler: scaler,
@@ -1289,8 +1305,12 @@ class _StudioDataInk {
   // A key under the glass, on the panel: in the panel's legend ink.
   TextStyle get legend => theme.textTheme.caption.copyWith(color: c.legend);
 
-  // The glass round the chart.
+  // The glass round the ruler's scale.
   static const double _margin = StudioSpacing.small;
+
+  // The glass's margin round a chart's plot and its names, inside the
+  // chart's own box.
+  double get wellInset => _margin;
 
   double get gap => StudioSpacing.small;
   double get markRadius => 4;
@@ -1461,11 +1481,13 @@ class _StudioDataInk {
                   ),
                   const SizedBox(width: StudioSpacing.tight),
                 ],
-                Text(
-                  name.isEmpty ? value : '$name  $value',
-                  style: theme.textTheme.readout.copyWith(
-                    color: c.onReadout,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                Flexible(
+                  child: Text(
+                    name.isEmpty ? value : '$name  $value',
+                    style: theme.textTheme.readout.copyWith(
+                      color: c.onReadout,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ],
@@ -1487,10 +1509,6 @@ class _StudioDataInk {
     clipBehavior: Clip.none,
     children: [
       Positioned.fill(
-        left: -_margin,
-        top: -_margin,
-        right: -_margin,
-        bottom: -_margin,
         child: StudioSurface(
           decoration: c.readoutDecoration.copyWith(
             radius: theme.radiusDisplay,

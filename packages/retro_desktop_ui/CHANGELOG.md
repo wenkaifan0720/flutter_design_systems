@@ -78,6 +78,12 @@
   key.
 - The names along a line, area or bar chart's foot keep a space between them, the last one included, and its scale
   has room for a value as long as "2 h 20 min".
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- The values beside a line, area or bar chart take at most half its width, and the axis of `RetroDesktopHatchBars`
+  names as many values as stand clear of each other at the reader's text size.
+- `RetroDesktopHeatmap`: the frame round the grid ends at the chart's own edge, where it reached 6 px past it; the
+  markers of `RetroDesktopScaleBar` and `RetroDesktopSpanBar` stand inside the part.
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
 - `RetroDesktopRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no

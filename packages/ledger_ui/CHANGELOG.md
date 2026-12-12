@@ -76,6 +76,10 @@
   where they don't all fit, never one over the next.
 - Counts on `LedgerTabs`, `LedgerChip`, `LedgerBadge`, `LedgerBell` and `LedgerSearchEntry` are written and read in
   the reader's digits (١٢ in Arabic).
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- `LedgerMonthBars` with no bracket and no marks fills its plot, where it kept about 60 px empty over the bars; the
+  name of a chart's topmost line stays inside the chart.
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a menu's marked row.
 - `LedgerRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two

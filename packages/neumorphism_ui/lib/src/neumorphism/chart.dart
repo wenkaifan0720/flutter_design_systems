@@ -343,107 +343,110 @@ class NeumorphicChart extends StatelessWidget {
       ),
       chart: (showTable) {
         final plot = plotOf(showTable);
-        return NeumorphicFill(
-          maxWidth: 680,
-          alignment: AlignmentDirectional.topStart,
-          child: NeumorphicColumn(
-            gap: 8,
-            children: [
-              NeumorphicWell(
-                style: style,
-                padding: const EdgeInsets.all(14),
-                // The top and bottom labels stand centred on their gridlines, half a line past the plot's 4 px margin.
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: math.max(0.0, tickHeight / 2 - 4),
-                  ),
-                  child: Row(
-                    children: [
-                      ExcludeSemantics(
-                        child: neumorphicOwnSize(
-                          width: gutter,
-                          height: height,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              for (final tick in marks)
-                                PositionedDirectional(
-                                  end: 0,
-                                  top:
-                                      4 +
-                                      (high - tick.value) /
-                                          (high - low) *
-                                          math.max(0.0, height - 8) -
-                                      tickHeight / 2,
-                                  child: Text(
-                                    tick.label,
-                                    style: t.textTheme.micro.tabular,
-                                    textDirection: TextDirection.ltr,
+        return RawChartBounds(
+          minWidth: 28 + gutter + gutterGap + 48,
+          child: NeumorphicFill(
+            maxWidth: 680,
+            alignment: AlignmentDirectional.topStart,
+            child: NeumorphicColumn(
+              gap: 8,
+              children: [
+                NeumorphicWell(
+                  style: style,
+                  padding: const EdgeInsets.all(14),
+                  // The top and bottom labels stand centred on their gridlines, half a line past the plot's 4 px margin.
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: math.max(0.0, tickHeight / 2 - 4),
+                    ),
+                    child: Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: neumorphicOwnSize(
+                            width: gutter,
+                            height: height,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                for (final tick in marks)
+                                  PositionedDirectional(
+                                    end: 0,
+                                    top:
+                                        4 +
+                                        (high - tick.value) /
+                                            (high - low) *
+                                            math.max(0.0, height - 8) -
+                                        tickHeight / 2,
+                                    child: Text(
+                                      tick.label,
+                                      style: t.textTheme.micro.tabular,
+                                      textDirection: TextDirection.ltr,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: gutterGap),
-                      Expanded(
-                        child: SizedBox(height: height, child: plot),
-                      ),
+                        const SizedBox(width: gutterGap),
+                        Expanded(
+                          child: SizedBox(height: height, child: plot),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (labels.isNotEmpty)
+                  ExcludeSemantics(
+                    child: _AxisLabels(
+                      labels: labels,
+                      kind: kind,
+                      count: count,
+                      // The well's inset, the gutter and the plot's own 4 px margin: the labels sit under the bars and
+                      // points.
+                      left: inset.left + (rtl ? 0 : gutter + gutterGap),
+                      right: inset.right + (rtl ? gutter + gutterGap : 0),
+                      rtl: rtl,
+                      style: t.textTheme.micro,
+                    ),
+                  ),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      for (final (i, s) in series.indexed)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            neumorphicOwnSize(
+                              width: 24,
+                              height: 12,
+                              child: CustomPaint(
+                                painter: _SeriesKeyPainter(
+                                  i,
+                                  t.colors,
+                                  bar: kind == NeumorphicChartKind.bar,
+                                  // The bars' pill, in little.
+                                  radius: 6,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(s.label, style: t.textTheme.caption),
+                            ),
+                          ],
+                        ),
+                      if (band != null)
+                        Text(
+                          '${band!.label ?? ''} ${fmt(band!.low)}–${fmt(band!.high)}',
+                          style: t.textTheme.caption,
+                        ),
                     ],
                   ),
                 ),
-              ),
-              if (labels.isNotEmpty)
-                ExcludeSemantics(
-                  child: _AxisLabels(
-                    labels: labels,
-                    kind: kind,
-                    count: count,
-                    // The well's inset, the gutter and the plot's own 4 px margin: the labels sit under the bars and
-                    // points.
-                    left: inset.left + (rtl ? 0 : gutter + gutterGap),
-                    right: inset.right + (rtl ? gutter + gutterGap : 0),
-                    rtl: rtl,
-                    style: t.textTheme.micro,
-                  ),
-                ),
-              ExcludeSemantics(
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 8,
-                  children: [
-                    for (final (i, s) in series.indexed)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          neumorphicOwnSize(
-                            width: 24,
-                            height: 12,
-                            child: CustomPaint(
-                              painter: _SeriesKeyPainter(
-                                i,
-                                t.colors,
-                                bar: kind == NeumorphicChartKind.bar,
-                                // The bars' pill, in little.
-                                radius: 6,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(s.label, style: t.textTheme.caption),
-                          ),
-                        ],
-                      ),
-                    if (band != null)
-                      Text(
-                        '${band!.label ?? ''} ${fmt(band!.low)}–${fmt(band!.high)}',
-                        style: t.textTheme.caption,
-                      ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -1278,46 +1281,67 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
     );
     // The key is drawn only: the slices are the chart's node's.
     final key = ExcludeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, s) in widget.slices.indexed)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  SizedBox.square(
-                    dimension: 14,
-                    child: CustomPaint(painter: _SliceKeyPainter(i, t.colors)),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      s.label,
-                      style: t.textTheme.caption.copyWith(
-                        color: i == selected ? t.colors.text : null,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final room = box.maxWidth;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, s) in widget.slices.indexed)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox.square(
+                        dimension: 14,
+                        child: CustomPaint(
+                          painter: _SliceKeyPainter(i, t.colors),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          s.label,
+                          style: t.textTheme.caption.copyWith(
+                            color: i == selected ? t.colors.text : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      // The figures take what they need, up to half the row: past that, at large text in a narrow
+                      // well, the share stands under its value and the name keeps the other half.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: room / 2),
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          // A gap before the share's column, which grows with the text: a fixed 52 ran '9.2' into
+                          // '57%' at twice the text ('9.257%').
+                          spacing: 10,
+                          children: [
+                            Text(
+                              fmt(s.value),
+                              style: t.textTheme.caption.tabular,
+                              textAlign: TextAlign.end,
+                            ),
+                            SizedBox(
+                              width: MediaQuery.textScalerOf(context).scale(44),
+                              child: Text(
+                                share(s),
+                                style: t.textTheme.micro.tabular,
+                                textAlign: TextAlign.end,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Text(fmt(s.value), style: t.textTheme.caption.tabular),
-                  // The share's column grows with the text, a gap before it: a fixed 52 ran '9.2' into '57%' at
-                  // twice the text ('9.257%').
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: MediaQuery.textScalerOf(context).scale(44),
-                    child: Text(
-                      share(s),
-                      style: t.textTheme.micro.tabular,
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
+                ),
+            ],
+          );
+        },
       ),
     );
     return NeumorphicChartWithTable(
@@ -1637,7 +1661,14 @@ class _SparkPainter extends CustomPainter {
   final bool rtl;
   @override
   void paint(Canvas canvas, Size size) {
-    final area = (Offset.zero & size).deflate(4);
+    // The latest value's knob and its relief stay inside the box.
+    const knob = 7.0;
+    final area = EdgeInsets.fromLTRB(
+      rtl ? knob : 2,
+      knob,
+      rtl ? 2 : knob,
+      knob,
+    ).deflateRect(Offset.zero & size);
     final ink = this.ink ?? _seriesInk(colors, 0);
     if (points.length < 2) {
       canvas.drawLine(

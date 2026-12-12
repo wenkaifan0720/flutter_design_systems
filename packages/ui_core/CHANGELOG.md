@@ -119,6 +119,9 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   `FilterQuality.high`, which smooths; `FilterQuality.none` keeps each pixel a sharp square, for a pixel-art lens. At
   any other quality the lens is ui_core's own, built as `RawMagnifier` is (the same spot, scale, shape, border and
   shadows). Defaults to `FilterQuality.high`, where the lens stays Flutter's `RawMagnifier`.
+- `RawChartBounds`: keeps a chart inside the box it is given, whatever its size. With the room the chart wants nothing
+  changes; with less height its plot gets shorter first, and what still does not fit is cut at the edge with no
+  overflow error, down to a box of no size. Every design system here stands its charts in one.
 
 ### Fixed
 
@@ -138,6 +141,11 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawLitEdge(inside: false)` drew its rim inside the outline on the web (CanvasKit and skwasm), over the part itself:
   the clip that keeps it outside came back without its hole. It is now one even-odd path, cut on every renderer. Every
   release since 2.0.0 had this fault.
+- A scatter chart (`RawChartXAxis.linear` with points picked by the nearest) kept a point whose value fell on a round
+  number on the very edge of its plot, half its mark outside. Its scales now leave a little room past such an extreme,
+  as they already did for the others.
+- `RawLinearScale`, and so every chart, threw for values past about 10¹⁹ and for a single value a step of 1 is lost
+  in. It now scales, ticks and maps any finite values.
 - On a touch screen in a web build, the browser's pointerleave after each lift reaches Flutter as a hover of kind
   touch, and no exit ever follows it. A touched toast stack paused its time for good, a chart picked the point under a
   lifted finger and kept it (`RawChart`, `RawPieChart`, `RawHeatmap`), a rating kept the touched preview, and a command

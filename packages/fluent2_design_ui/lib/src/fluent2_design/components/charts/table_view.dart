@@ -20,6 +20,8 @@ class Fluent2ChartTableFrame extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
+    this.minHeight = 96,
   });
 
   /// The chart, handed what opens the table (for its screen-reader action).
@@ -30,6 +32,13 @@ class Fluent2ChartTableFrame extends StatefulWidget {
 
   /// Whether the disclosure shows before the table is asked for.
   final bool toggle;
+
+  /// The plot's height, which gives way in a short box down to [minHeight];
+  /// 0, the default, for a chart that keeps its size (a pie).
+  final double height;
+
+  /// The least the plot shrinks to before the chart is cut.
+  final double minHeight;
 
   @override
   State<Fluent2ChartTableFrame> createState() => _Fluent2ChartTableFrameState();
@@ -48,29 +57,33 @@ class _Fluent2ChartTableFrameState extends State<Fluent2ChartTableFrame> {
   var _open = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(() => setState(() => _open = true)),
-      if (widget.toggle || _open) ...[
-        const SizedBox(height: Fluent2Spacing.s),
-        Fluent2Accordion(
-          expanded: {if (_open) 0},
-          onExpansionChanged: (_, open) => setState(() => _open = open),
-          items: [
-            Fluent2AccordionItem(
-              value: 0,
-              title: RawWidgetsLocalizations.of(context).chartShowTableLabel,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: widget.table(),
+  Widget build(BuildContext context) => RawChartBounds(
+    plotHeight: widget.height,
+    minPlotHeight: widget.minHeight,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(child: widget.chart(() => setState(() => _open = true))),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: Fluent2Spacing.s),
+          Fluent2Accordion(
+            expanded: {if (_open) 0},
+            onExpansionChanged: (_, open) => setState(() => _open = open),
+            items: [
+              Fluent2AccordionItem(
+                value: 0,
+                title: RawWidgetsLocalizations.of(context).chartShowTableLabel,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: widget.table(),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
-    ],
+    ),
   );
 }
 

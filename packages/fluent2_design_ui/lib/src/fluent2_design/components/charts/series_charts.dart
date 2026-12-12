@@ -175,6 +175,7 @@ class _Plot extends StatelessWidget {
               '${_say(context, s.values.last)}',
     ].join('. ');
     return Fluent2ChartTableFrame(
+      height: height,
       toggle: showTableToggle,
       table: () => RawChartTable(
         series: data,
@@ -215,98 +216,101 @@ class _Plot extends StatelessWidget {
                 ),
               ),
             ),
-          SizedBox(
-            height: height,
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final width = box.maxWidth;
-                final room = direct && width >= 360
-                    ? math.min(
-                        96.0,
-                        series
-                                .map((s) => widthOf(s.name, t.caption1))
-                                .reduce(math.max) +
-                            t.spacing.s,
-                      )
-                    : t.spacing.xs;
-                // ui_core's chart picks the point (a pointer along the run, a
-                // finger's scrub, a tap held, the keys) and says it; Fluent's
-                // painter draws the run, its value axis, the crosshair and
-                // the card.
-                return RawChart(
-                  onShowTable: showTable,
-                  semanticLabel:
-                      label ?? [for (final s in series) s.name].join(', '),
-                  semanticSummary: summary,
-                  series: data,
-                  formatX: formatX,
-                  formatY: (v) => _say(context, v),
-                  padding: EdgeInsetsDirectional.only(end: room),
-                  yLabelGutter: (_) => left,
-                  builder: (context, chart) {
-                    // The keys' place before their first arrow is the first
-                    // label; Fluent's focus ring stands round its point.
-                    final keys = chart.states.contains(WidgetState.focused);
-                    final at = chart.active?.index ?? (keys ? 0 : null);
-                    final drawn = [
-                      for (final (i, s) in series.indexed)
-                        Fluent2ChartSeries(s.name, [
-                          for (final p in chart.series[i].points) p.y ?? 0,
-                        ], hue: s.hue),
-                    ];
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _PlotPainter(
-                              series: drawn,
-                              labels: labels,
-                              colors: colors,
-                              top: top,
-                              ticks: ticks,
-                              area: area,
-                              left: left,
-                              right: room,
-                              at: at,
-                              grid: t.colors.neutralStroke2,
-                              cross: t.colors.neutralStrokeAccessible,
-                              ground: ground ?? t.surface,
-                              tick: tick,
-                              name: t.caption1.c(t.textSecondary),
-                              scaler: scaler,
-                              direction: dir,
-                              direct: room > t.spacing.xs,
-                              focus: keys
-                                  ? (
-                                      t.colors.strokeFocus2,
-                                      t.colors.strokeFocus1,
-                                    )
-                                  : null,
+          Flexible(
+            child: SizedBox(
+              height: height,
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final width = box.maxWidth;
+                  final room = direct && width >= 360
+                      ? math.min(
+                          96.0,
+                          series
+                                  .map((s) => widthOf(s.name, t.caption1))
+                                  .reduce(math.max) +
+                              t.spacing.s,
+                        )
+                      // The last point's ring, inside the chart.
+                      : t.spacing.mNudge;
+                  // ui_core's chart picks the point (a pointer along the run, a
+                  // finger's scrub, a tap held, the keys) and says it; Fluent's
+                  // painter draws the run, its value axis, the crosshair and
+                  // the card.
+                  return RawChart(
+                    onShowTable: showTable,
+                    semanticLabel:
+                        label ?? [for (final s in series) s.name].join(', '),
+                    semanticSummary: summary,
+                    series: data,
+                    formatX: formatX,
+                    formatY: (v) => _say(context, v),
+                    padding: EdgeInsetsDirectional.only(end: room),
+                    yLabelGutter: (_) => left,
+                    builder: (context, chart) {
+                      // The keys' place before their first arrow is the first
+                      // label; Fluent's focus ring stands round its point.
+                      final keys = chart.states.contains(WidgetState.focused);
+                      final at = chart.active?.index ?? (keys ? 0 : null);
+                      final drawn = [
+                        for (final (i, s) in series.indexed)
+                          Fluent2ChartSeries(s.name, [
+                            for (final p in chart.series[i].points) p.y ?? 0,
+                          ], hue: s.hue),
+                      ];
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _PlotPainter(
+                                series: drawn,
+                                labels: labels,
+                                colors: colors,
+                                top: top,
+                                ticks: ticks,
+                                area: area,
+                                left: left,
+                                right: room,
+                                at: at,
+                                grid: t.colors.neutralStroke2,
+                                cross: t.colors.neutralStrokeAccessible,
+                                ground: ground ?? t.surface,
+                                tick: tick,
+                                name: t.caption1.c(t.textSecondary),
+                                scaler: scaler,
+                                direction: dir,
+                                direct: room > t.spacing.mNudge,
+                                focus: keys
+                                    ? (
+                                        t.colors.strokeFocus2,
+                                        t.colors.strokeFocus1,
+                                      )
+                                    : null,
+                              ),
                             ),
                           ),
-                        ),
-                        if (at != null && at < labels.length)
-                          _Card(
-                            style: style,
-                            x: _xOf(at, width, left, room, dir),
-                            width: width,
-                            title: labels[at],
-                            lines: [
-                              for (final (i, s) in series.indexed)
-                                if (at < s.values.length)
-                                  (
-                                    colors[i],
-                                    s.name,
-                                    _say(context, s.values[at]),
-                                  ),
-                            ],
-                          ),
-                      ],
-                    );
-                  },
-                );
-              },
+                          if (at != null && at < labels.length)
+                            _Card(
+                              style: style,
+                              x: _xOf(at, width, left, room, dir),
+                              width: width,
+                              title: labels[at],
+                              lines: [
+                                for (final (i, s) in series.indexed)
+                                  if (at < s.values.length)
+                                    (
+                                      colors[i],
+                                      s.name,
+                                      _say(context, s.values[at]),
+                                    ),
+                              ],
+                            ),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ),
         ],
@@ -1093,17 +1097,25 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
         spacing: t.spacing.xs,
         children: [
           for (final (i, s) in parts.indexed)
-            Row(
+            // The value at the row's end, or under a name it doesn't fit
+            // beside.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: t.spacing.s,
               children: [
-                _Swatch(colors[i]),
-                Expanded(
-                  child: Text(
-                    s.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.caption1.c(t.textSecondary),
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: t.spacing.s,
+                  children: [
+                    _Swatch(colors[i]),
+                    Flexible(
+                      child: Text(
+                        s.label,
+                        style: t.caption1.c(t.textSecondary),
+                      ),
+                    ),
+                  ],
                 ),
                 Text(_text(s), style: t.caption1.figuresIn(t)),
               ],
