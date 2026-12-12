@@ -58,8 +58,9 @@ String _figure(RawWidgetsLocalizations words, double v) =>
     ? words.formatDecimal(v.toInt())
     : words.formatDecimal(v, fractionDigits: 1);
 
-// The glass's room round what is drawn on it.
-const _glassPadding = EdgeInsets.fromLTRB(
+// The glass's room round what is drawn on it: least beside the scale, at the
+// reading start.
+const _glassPadding = EdgeInsetsDirectional.fromSTEB(
   StudioSpacing.small,
   StudioSpacing.medium,
   StudioSpacing.medium,
@@ -200,8 +201,8 @@ abstract class _AxesPainter extends CustomPainter {
   // Lit figures glow on a dark glass only: by day the glass is light.
   bool get _glows => colors.brightness == Brightness.dark;
 
-  /// The plot's room inside what is drawn: the scale's gutter at the left,
-  /// the steps' labels under it, as [plot] lays it out.
+  /// The plot's room inside what is drawn: the scale's gutter at the reading
+  /// start, the steps' labels under it, as [plot] lays it out.
   EdgeInsets insets() {
     const room = Size(100000, 100000);
     final r = plot(room, between: between);
@@ -324,12 +325,10 @@ abstract class _AxesPainter extends CustomPainter {
     final start = math.min(size.width, gutter + StudioSpacing.small);
     half = math.min(half, math.max(0.0, (size.width - start) / 2 - 1));
     final plotTop = math.min(size.height, labelHeight / 2);
-    return Rect.fromLTRB(
-      start + half,
-      plotTop,
-      size.width - half,
-      math.max(plotTop, size.height - under),
-    );
+    final foot = math.max(plotTop, size.height - under);
+    return direction == TextDirection.rtl
+        ? Rect.fromLTRB(half, plotTop, size.width - start - half, foot)
+        : Rect.fromLTRB(start + half, plotTop, size.width - half, foot);
   }
 
   void paintGrid(Canvas canvas, Size size, Rect r, {required bool between}) {
@@ -346,6 +345,10 @@ abstract class _AxesPainter extends CustomPainter {
       for (final tick in _ticks) _words(tick.label, color: c.onReadoutMuted),
     ];
     double yAt(int i) => r.bottom - r.height * _ticks[i].position;
+    // Each stands against the plot, at its reading start.
+    double besidePlot(TextPainter p) => direction == TextDirection.rtl
+        ? r.right + StudioSpacing.small
+        : r.left - StudioSpacing.small - p.width;
     for (var i = 0; i < _ticks.length; i++) {
       canvas.drawLine(Offset(r.left, yAt(i)), Offset(r.right, yAt(i)), line);
     }
@@ -354,7 +357,8 @@ abstract class _AxesPainter extends CustomPainter {
       for (var i = 0; i < figures.length; i += every) {
         final p = figures[i];
         final above = yAt(i) - p.height / 2;
-        if (r.left - StudioSpacing.small - p.width < 0 ||
+        if (besidePlot(p) < 0 ||
+            besidePlot(p) + p.width > size.width ||
             above < 0 ||
             above + p.height > floor) {
           return false;
@@ -366,10 +370,7 @@ abstract class _AxesPainter extends CustomPainter {
     if (rows != null) {
       for (var i = 0; i < figures.length; i += rows) {
         final p = figures[i];
-        p.paint(
-          canvas,
-          Offset(r.left - StudioSpacing.small - p.width, yAt(i) - p.height / 2),
-        );
+        p.paint(canvas, Offset(besidePlot(p), yAt(i) - p.height / 2));
       }
     }
     for (final p in figures) {
@@ -876,12 +877,7 @@ Widget _axesChart(
         categories: between ? labels : null,
         formatX: step,
         formatY: (v) => _figure(words, v),
-        padding: EdgeInsets.fromLTRB(
-          _glassPadding.left + room.left,
-          _glassPadding.top + room.top,
-          _glassPadding.right + room.right,
-          _glassPadding.bottom + room.bottom,
-        ),
+        padding: _glassPadding.resolve(direction) + room,
         builder: (context, chart) => glass(
           CustomPaint(
             size: Size.infinite,
@@ -1311,7 +1307,9 @@ class StudioPieChart extends StatelessWidget {
                 lights: lights,
                 unlit: c.onReadout.withValues(alpha: 0.08),
                 glows: glows,
-                inset: _glassPadding.topLeft,
+                inset: _glassPadding
+                    .resolve(Directionality.of(context))
+                    .topLeft,
                 focus: pie.states.contains(WidgetState.focused)
                     ? c.focusRing
                     : null,

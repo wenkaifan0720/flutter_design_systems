@@ -98,6 +98,7 @@
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a select's option taking the keys, a suggestion
   list's pointer mode.
+- Right to left, a line, area or bar chart's scale stands at the right, where reading starts.
 
 ## 5.1.0
 

@@ -349,6 +349,25 @@ void main() {
     });
   }
 
+  for (final name in const ['line chart', 'area chart', 'bar chart']) {
+    testWidgets('$name: its scale stands where reading starts', (tester) async {
+      final away = <double>[];
+      for (final direction in TextDirection.values) {
+        await tester.pumpWidget(_page([name], direction: direction));
+        await _settle(tester);
+        // The first words painted are the scale's least value.
+        final value = _wordsOf(tester, name).first.bounds;
+        away.add(
+          direction == TextDirection.rtl
+              ? _box(tester, name).size.width - value.right
+              : value.left,
+        );
+      }
+      expect(away.first, lessThan(60));
+      expect(away.last, closeTo(away.first, 1));
+    });
+  }
+
   // Its shadows and glows aside: they fall on what stands round it.
   group('paints inside its box:', () {
     for (final MapEntry(key: name, value: chart) in {
