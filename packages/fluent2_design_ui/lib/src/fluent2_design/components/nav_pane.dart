@@ -1,5 +1,3 @@
-import '../parts/well.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -413,7 +411,7 @@ class _AccountFoot extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: current
-              ? fluent2Step(t, t.colors.subtleBackgroundSelected)
+              ? fluent2SubtleStep(t, t.colors.subtleBackgroundSelected)
               : states.press.pick(
                   t.colors.subtleBackground,
                   fluent2SubtleStep(t, t.colors.subtleBackgroundHover),

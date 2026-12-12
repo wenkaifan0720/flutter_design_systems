@@ -231,11 +231,11 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                     final press = row.states.press;
                     final fill = row.selected
                         ? press.pick(
-                            fluent2Step(t, c.subtleBackgroundSelected),
-                            // Chosen, the part takes Fluent's tokens as they are: lighter than
-                            // the chosen fill under the pointer, deeper under a press.
-                            fluent2Step(t, c.subtleBackgroundHover),
-                            fluent2Step(t, c.subtleBackgroundPressed),
+                            fluent2SubtleStep(t, c.subtleBackgroundSelected),
+                            // Fluent's own order: lighter under the pointer,
+                            // deeper under a press.
+                            fluent2SubtleStep(t, c.subtleBackgroundHover),
+                            fluent2SubtleStep(t, c.subtleBackgroundPressed),
                           )
                         : press.pick(
                             c.subtleBackground,

@@ -248,11 +248,11 @@ class Fluent2Pagination extends StatelessWidget {
               borderRadius: BorderRadius.circular(t.radiusMedium),
               color: current
                   ? press.pick(
-                      fluent2Step(t, t.colors.subtleBackgroundSelected),
-                      // Chosen, the part takes Fluent's tokens as they are: lighter than
-                      // the chosen fill under the pointer, deeper under a press.
-                      fluent2Step(t, t.colors.subtleBackgroundHover),
-                      fluent2Step(t, t.colors.subtleBackgroundPressed),
+                      fluent2SubtleStep(t, t.colors.subtleBackgroundSelected),
+                      // Fluent's own order: lighter under the pointer,
+                      // deeper under a press.
+                      fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+                      fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
                     )
                   : press.pick(
                       t.colors.subtleBackground,

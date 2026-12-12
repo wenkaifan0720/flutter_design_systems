@@ -17,7 +17,6 @@ import '../components/pressable/pressable.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'cap_label.dart';
-import 'well.dart';
 import 'windows.dart';
 import '../components/icon/icon.dart';
 import 'words.dart';
@@ -195,11 +194,11 @@ class Fluent2PaneItemSurface extends StatelessWidget {
     final press = states.press;
     final fill = selected
         ? press.pick(
-            fluent2Step(t, t.colors.subtleBackgroundSelected),
-            // Chosen, the part takes Fluent's tokens as they are: lighter than
-            // the chosen fill under the pointer, deeper under a press.
-            fluent2Step(t, t.colors.subtleBackgroundHover),
-            fluent2Step(t, t.colors.subtleBackgroundPressed),
+            fluent2SubtleStep(t, t.colors.subtleBackgroundSelected),
+            // Fluent's own order: lighter under the pointer,
+            // deeper under a press.
+            fluent2SubtleStep(t, t.colors.subtleBackgroundHover),
+            fluent2SubtleStep(t, t.colors.subtleBackgroundPressed),
           )
         : press.pick(
             t.colors.subtleBackground,

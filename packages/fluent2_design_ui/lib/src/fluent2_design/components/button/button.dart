@@ -262,7 +262,7 @@ final class Fluent2ButtonColors with Diagnosticable {
       case Fluent2ButtonAppearance.subtle:
         return Fluent2ButtonColors(
           fill: checked
-              ? fluent2Step(t, c.subtleBackgroundSelected)
+              ? fluent2SubtleStep(t, c.subtleBackgroundSelected)
               : press.pick(
                   c.subtleBackground,
                   fluent2SubtleStep(t, c.subtleBackgroundHover),

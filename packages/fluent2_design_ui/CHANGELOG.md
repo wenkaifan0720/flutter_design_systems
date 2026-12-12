@@ -74,6 +74,11 @@
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
 - On a desktop, a `Fluent2TabList` longer than its room draws no scrollbar over its labels.
+- In light mode a chosen list row, tree item, table row, destination, page number, subtle toggle button or subtle card
+  is darker than one under the pointer on the page too, where the two had the same fill. On a white card it is Fluent's
+  `subtleBackgroundSelected`, as before.
+- A `Fluent2TabList` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower.
+  Choosing a tab scrolls the row alone; it scrolled the page round it too.
 
 ## 5.1.0
 

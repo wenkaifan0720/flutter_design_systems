@@ -172,7 +172,7 @@ class Fluent2ListItem extends StatelessWidget {
       final own = state == Fluent2Press.disabled
           ? t.colors.subtleBackground
           : selected
-          ? fluent2Step(t, t.colors.subtleBackgroundSelected)
+          ? fluent2SubtleStep(t, t.colors.subtleBackgroundSelected)
           : state.pick(
               t.colors.subtleBackground,
               fluent2SubtleStep(t, t.colors.subtleBackgroundHover),

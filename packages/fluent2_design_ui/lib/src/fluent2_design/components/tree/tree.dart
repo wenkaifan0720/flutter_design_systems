@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -296,7 +295,7 @@ class _TreeRow<T> extends StatelessWidget {
       t.colors.neutralForeground3Pressed,
     );
     final fill = selected
-        ? fluent2Step(t, t.colors.subtleBackgroundSelected)
+        ? fluent2SubtleStep(t, t.colors.subtleBackgroundSelected)
         : disabled
         ? t.colors.subtleBackground
         : press.pick(

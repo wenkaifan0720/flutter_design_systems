@@ -604,7 +604,7 @@ class _TableRowView extends StatelessWidget {
       final fill = on
           ? (table.selectionAppearance == Fluent2TableSelectionAppearance.brand
                 ? fluent2BrandWell(t)
-                : fluent2Step(t, t.colors.subtleBackgroundSelected))
+                : fluent2SubtleStep(t, t.colors.subtleBackgroundSelected))
           : state == Fluent2Press.disabled
           ? t.colors.subtleBackground
           : shown.pick(
