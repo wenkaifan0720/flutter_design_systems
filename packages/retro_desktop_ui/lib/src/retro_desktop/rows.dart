@@ -788,7 +788,7 @@ class RetroDesktopTaskRow extends StatelessWidget {
                     RetroDesktopSpacing.s12,
                     RetroDesktopSpacing.s8 + RetroDesktopSpacing.px,
                   )
-                : EdgeInsets.fromLTRB(
+                : EdgeInsetsDirectional.fromSTEB(
                     RetroDesktopSpacing.s10,
                     t.desk
                         ? RetroDesktopSpacing.s6 + RetroDesktopSpacing.px
