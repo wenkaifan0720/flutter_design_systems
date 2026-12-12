@@ -15,3 +15,6 @@
   `PixelTextTheme.apply(fontFamilyFallback:)`. Pixelarticons' icons as 12 x 12 bitmaps.
 - On the web, where the font for a script the package doesn't bundle (Chinese, Japanese, Korean) arrives after the first
   frame, every part that measures its words measures them again as it comes.
+- Tabs too wide for their room scroll along their tray, the chosen one kept in view; tabs that share the tray's width
+  (`PixelTabBar.expand`) share it by need before they scroll, so no name is cut short. A button group or a toolbar too
+  wide for its room scrolls as well, with no scrollbar over its keys.

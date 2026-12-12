@@ -227,38 +227,42 @@ class PixelButtonGroup extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (i, item) in items.indexed)
-              RawButton(
-                onPressed: item.onPressed,
-                statesController: item.statesController,
-                semanticLabel: iconsOnly && item.icon != null
-                    ? item.label
-                    : null,
-                excludeSemantics: iconsOnly && item.icon != null,
-                mouseCursor: _cursor(layers),
-                builder: (context, states, _) => _Segment(
-                  index: i,
-                  count: items.length,
-                  states: states,
-                  layers: layers,
-                  minWidth: iconsOnly ? 18 : 20,
-                  pad: iconsOnly ? 3 : 6,
-                  child: (context, ink, look) => _segmentWords(
-                    context,
-                    ink,
-                    look,
-                    label: item.label,
-                    icon: item.icon,
-                    iconOnly: iconsOnly,
+      // No scrollbar over the keys, as over a strip of tabs.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, item) in items.indexed)
+                RawButton(
+                  onPressed: item.onPressed,
+                  statesController: item.statesController,
+                  semanticLabel: iconsOnly && item.icon != null
+                      ? item.label
+                      : null,
+                  excludeSemantics: iconsOnly && item.icon != null,
+                  mouseCursor: _cursor(layers),
+                  builder: (context, states, _) => _Segment(
+                    index: i,
+                    count: items.length,
+                    states: states,
+                    layers: layers,
+                    minWidth: iconsOnly ? 18 : 20,
+                    pad: iconsOnly ? 3 : 6,
+                    child: (context, ink, look) => _segmentWords(
+                      context,
+                      ink,
+                      look,
+                      label: item.label,
+                      icon: item.icon,
+                      iconOnly: iconsOnly,
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1039,13 +1043,18 @@ class PixelToolbar extends StatelessWidget {
         (left: 3, top: 3, right: 3, bottom: 3);
     final overflow = overflowBuilder;
     final Widget line = overflow == null
-        ? SingleChildScrollView(
-            scrollDirection: direction,
-            child: Flex(
-              direction: direction,
-              mainAxisSize: MainAxisSize.min,
-              spacing: grid.art(2),
-              children: children,
+        // No scrollbar over the keys, as over a strip of tabs.
+        ? ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: direction,
+              child: Flex(
+                direction: direction,
+                mainAxisSize: MainAxisSize.min,
+                spacing: grid.art(2),
+                children: children,
+              ),
             ),
           )
         : RawToolbarOverflow(
