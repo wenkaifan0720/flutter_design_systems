@@ -74,6 +74,11 @@
   the key; it ran past the card.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- `ApplianceRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
+  two numbers meet, and draws each one whole.
+- The label in an `ApplianceGauge` and an `ApplianceDialPicker` keeps its own size however long it is: it wraps onto a
+  second line or ends in an ellipsis.
+- An `ApplianceChip` label wider than its line ends in an ellipsis; it ran past the edge.
 
 ## 5.1.0
 
