@@ -266,13 +266,15 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
-  /// How many rows are picked, over the commands on them, which are off while
-  /// none is.
+  /// How many rows are picked, beside the commands on them, which are off
+  /// while none is.
   Widget _selectionBar() {
     final items = _items(c.selected);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
       spacing: GlossSpacing.small,
+      runSpacing: GlossSpacing.small,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Wrap(
           spacing: GlossSpacing.small,
@@ -290,20 +292,17 @@ extension _Tasks on _WorkspaceState {
             ),
           ],
         ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: GlossButtonGroup(
-            semanticLabel: w.actions,
-            iconsOnly: true,
-            items: [
-              for (final item in items)
-                GlossButtonGroupItem(
-                  icon: item.icon,
-                  label: item.label,
-                  onPressed: c.selected.isEmpty ? null : item.onPressed,
-                ),
-            ],
-          ),
+        GlossButtonGroup(
+          semanticLabel: w.actions,
+          iconsOnly: true,
+          items: [
+            for (final item in items)
+              GlossButtonGroupItem(
+                icon: item.icon,
+                label: item.label,
+                onPressed: c.selected.isEmpty ? null : item.onPressed,
+              ),
+          ],
         ),
       ],
     );
