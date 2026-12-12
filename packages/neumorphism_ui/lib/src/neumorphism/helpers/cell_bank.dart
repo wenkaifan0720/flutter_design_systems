@@ -816,11 +816,15 @@ class _FadedScrollState extends State<_FadedScroll> {
           _edges();
           return false;
         },
-        child: SingleChildScrollView(
-          controller: _scroll,
-          scrollDirection: Axis.horizontal,
-          padding: widget.padding,
-          child: widget.child,
+        // The fade at its ends says it scrolls: no scrollbar over the labels, as Material's TabBar.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            padding: widget.padding,
+            child: widget.child,
+          ),
         ),
       ),
     );
