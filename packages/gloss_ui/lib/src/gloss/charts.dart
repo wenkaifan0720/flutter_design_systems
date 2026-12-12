@@ -256,20 +256,22 @@ class _Framed extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: height,
-          child: GlossSurface(
-            decoration: tray,
-            child: Padding(
-              // The figures' side (the start) and the far side, mirrored
-              // on a right-to-left page.
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                GlossSpacing.small,
-                GlossSpacing.regular - GlossMetrics.borderPadding,
-                GlossSpacing.regular - GlossMetrics.borderPadding,
-                GlossSpacing.small,
+        Flexible(
+          child: SizedBox(
+            height: height,
+            child: GlossSurface(
+              decoration: tray,
+              child: Padding(
+                // The figures' side (the start) and the far side, mirrored
+                // on a right-to-left page.
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  GlossSpacing.small,
+                  GlossSpacing.regular - GlossMetrics.borderPadding,
+                  GlossSpacing.regular - GlossMetrics.borderPadding,
+                  GlossSpacing.small,
+                ),
+                child: plot,
               ),
-              child: plot,
             ),
           ),
         ),
@@ -313,12 +315,16 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   /// The chart, given what opens the table.
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -333,28 +339,40 @@ class _WithTableState extends State<_WithTable> {
   @override
   Widget build(BuildContext context) {
     final chart = widget.chart(_show);
-    if (!widget.toggle && !_asked) return chart;
+    if (!widget.toggle && !_asked) {
+      return RawChartBounds(
+        plotHeight: widget.height,
+        minWidth: 120,
+        child: chart,
+      );
+    }
     final table = SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: widget.table(),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        const SizedBox(height: GlossSpacing.regular),
-        GlossDisclosure(
-          // A screen reader's ask opens it afresh.
-          key: ValueKey(_asked),
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          initiallyExpanded: _asked,
-          onExpansionChanged: (open) {
-            if (!open && _asked) setState(() => _asked = false);
-          },
-          child: table,
-        ),
-      ],
+    return RawChartBounds(
+      plotHeight: widget.height,
+      minWidth: 120,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(child: chart),
+          const SizedBox(height: GlossSpacing.regular),
+          GlossDisclosure(
+            // A screen reader's ask opens it afresh.
+            key: ValueKey(_asked),
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            initiallyExpanded: _asked,
+            onExpansionChanged: (open) {
+              if (!open && _asked) setState(() => _asked = false);
+            },
+            child: table,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -460,11 +478,13 @@ class _Readout extends StatelessWidget {
                       child: GlossSurface(decoration: _gelOf(gel)),
                     ),
                     const SizedBox(width: GlossSpacing.small),
-                    Text(
-                      words,
-                      style: theme.textTheme.body.copyWith(
-                        color: c.text,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    Flexible(
+                      child: Text(
+                        words,
+                        style: theme.textTheme.body.copyWith(
+                          color: c.text,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ],
@@ -486,9 +506,10 @@ class _Beside extends SingleChildLayoutDelegate {
   final double gap;
   final TextDirection direction;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -931,13 +952,15 @@ class _BarPainter extends _AxesPainter {
     if (n == 0 || series.isEmpty) return;
     final slot = plot.width / n;
     final group = math.min(slot * 0.62, 28.0 * series.length + 4);
-    final bar = (group - 4 * (series.length - 1)) / series.length;
+    // 4 between a group's wells, less where they are slivers.
+    final gap = math.min(4.0, group / (2 * series.length));
+    final bar = (group - gap * (series.length - 1)) / series.length;
     final round = Radius.circular(bar / 2);
     for (var i = 0; i < n; i++) {
       final centre = xAt(plot, i, n);
       for (final (si, s) in series.indexed) {
         if (i >= s.values.length) continue;
-        final offset = -group / 2 + si * (bar + 4);
+        final offset = -group / 2 + si * (bar + gap);
         final x = direction == TextDirection.rtl
             ? centre - offset - bar
             : centre + offset;
@@ -1120,6 +1143,7 @@ class GlossLineChart extends StatelessWidget {
       theme.chartStyle,
     ], const {});
     return _WithTable(
+      height: height,
       toggle: showTableToggle,
       table: () => _table(
         labels,
@@ -1290,6 +1314,7 @@ class GlossBarChart extends StatelessWidget {
       theme.chartStyle,
     ], const {});
     return _WithTable(
+      height: height,
       toggle: showTableToggle,
       table: () => _table(
         labels,
@@ -1463,21 +1488,24 @@ class GlossPieChart extends StatelessWidget {
               // The middle reads the pick, else the total.
               child: Center(
                 child: ExcludeSemantics(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        figure(picked?.value ?? total),
-                        style: theme.textTheme.title.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      if (picked != null || centerLabel != null)
+                  child: _InHole(
+                    radius: d.holeRadius,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
-                          picked?.label ?? centerLabel!,
-                          style: theme.textTheme.caption,
+                          figure(picked?.value ?? total),
+                          style: theme.textTheme.title.copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
-                    ],
+                        if (picked != null || centerLabel != null)
+                          Text(
+                            picked?.label ?? centerLabel!,
+                            style: theme.textTheme.caption,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1553,6 +1581,31 @@ class GlossPieChart extends StatelessWidget {
         ),
       )
       ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
+  }
+}
+
+/// The words in a ring's hole: drawn smaller, whole, where the text size or
+/// a small chart would carry them onto the ring.
+class _InHole extends StatelessWidget {
+  const _InHole({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // The square inside the hole.
+    final side = radius * math.sqrt2;
+    return SizedBox.square(
+      dimension: side,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: side * 1.5),
+          child: child,
+        ),
+      ),
+    );
   }
 }
 
