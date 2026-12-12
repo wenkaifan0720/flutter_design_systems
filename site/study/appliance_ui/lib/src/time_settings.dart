@@ -241,7 +241,10 @@ extension _TimesheetAndSettings on _WorkspaceState {
                 header: Text(w.account),
                 children: [
                   ApplianceListTile(
-                    leading: ApplianceAvatar(name: c.personName('maya')),
+                    leading: ApplianceAvatar(
+                      name: c.personName('maya'),
+                      size: 30,
+                    ),
                     title: Text(c.personName('maya')),
                     subtitle: Text(w.teamName),
                   ),

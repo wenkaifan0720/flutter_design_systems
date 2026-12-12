@@ -142,10 +142,11 @@ extension _Tasks on _StudioState {
                 ),
               ],
             ),
-            if (c.selecting) ...[
+            if (c.selecting)
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 12,
+                runSpacing: 12,
                 children: [
                   Semantics(
                     liveRegion: true,
@@ -158,24 +159,20 @@ extension _Tasks on _StudioState {
                     onPressed: c.selectResults,
                     child: Text(w.selectAll),
                   ),
+                  // Off until a row is picked.
+                  BrutalButtonGroup(
+                    semanticLabel: w.actions,
+                    items: [
+                      for (final act in acts(c.selected))
+                        BrutalButtonGroupItem(
+                          icon: Icon(act.glyph),
+                          tooltip: act.name,
+                          onPressed: c.selected.isEmpty ? null : act.run,
+                        ),
+                    ],
+                  ),
                 ],
               ),
-              // Off until a row is picked.
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: BrutalButtonGroup(
-                  semanticLabel: w.actions,
-                  items: [
-                    for (final act in acts(c.selected))
-                      BrutalButtonGroupItem(
-                        icon: Icon(act.glyph),
-                        tooltip: act.name,
-                        onPressed: c.selected.isEmpty ? null : act.run,
-                      ),
-                  ],
-                ),
-              ),
-            ],
             if (f.count > 0)
               RawChipGroup(
                 spacing: 8,
