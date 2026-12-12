@@ -1000,4 +1000,57 @@ void main() {
       }
     }
   }
+
+  testWidgets('a strip that scrolls sideways takes no scrollbar over its '
+      'labels, its host keeping one on its lists', (tester) async {
+    final controller = _controller(length: 6);
+    addTearDown(controller.dispose);
+    final labels = [for (var i = 0; i < 6; i++) 'Place $i'];
+    Future<void> pump(Axis direction) => tester.pumpWidget(
+      harness(
+        ScrollConfiguration(
+          behavior: const _BarBehavior(),
+          child: Center(
+            child: SizedBox(
+              width: 300,
+              height: 200,
+              child: RawTabBar(
+                controller: controller,
+                isScrollable: true,
+                direction: direction,
+                tabs: [for (final label in labels) RawTab(label: label)],
+                tabBuilder: (context, tab, _) =>
+                    SizedBox(width: 120, height: 48, child: Text(tab.label)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await pump(Axis.horizontal);
+    expect(find.byType(RawScrollbar), findsNothing);
+    controller.animateTo(5);
+    await tester.pumpAndSettle();
+    expect(find.byType(RawScrollbar), findsNothing);
+    expect(
+      tester.getRect(find.text('Place 5')).right,
+      lessThanOrEqualTo(tester.getRect(find.byType(RawTabBar)).right + .5),
+      reason: 'the chosen tab still scrolls into view',
+    );
+    await pump(Axis.vertical);
+    expect(find.byType(RawScrollbar), findsOneWidget);
+  });
+}
+
+// A host that draws a bar on every scroll view, as a design system's does on
+// a desktop.
+class _BarBehavior extends ScrollBehavior {
+  const _BarBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => RawScrollbar(controller: details.controller, child: child);
 }
