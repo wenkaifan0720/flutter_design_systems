@@ -394,6 +394,8 @@ class KeycapHeatmap extends StatelessWidget {
       interaction: interaction,
       padding: EdgeInsetsDirectional.only(
         start: rowGutter,
+        top: ink.wellOutset,
+        end: ink.wellOutset,
         bottom: line + ink.gap,
       ),
       builder: (context, map) {
@@ -786,8 +788,8 @@ class KeycapScatterChart extends StatelessWidget {
         interaction: interaction,
         padding: EdgeInsetsDirectional.fromSTEB(
           0,
-          line / 2 + ink.markRadius * 2,
-          line / 2,
+          math.max(line / 2 + ink.markRadius * 2, ink.wellOutset),
+          math.max(line / 2, ink.wellOutset),
           line + ink.gap,
         ),
         yLabelGutter: (ticks) =>
@@ -1191,6 +1193,10 @@ class _KeycapDataInk {
 
   // The well's margin round the plot, inside the label gap.
   static const double _margin = KeycapSpacing.small;
+
+  // How far the well stands out round the plot: the chart keeps that room, so
+  // the well ends at the chart's own edge.
+  double get wellOutset => _margin;
 
   double get gap => KeycapSpacing.small + KeycapSpacing.tight;
   double get markRadius => 6;

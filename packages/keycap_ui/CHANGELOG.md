@@ -91,6 +91,7 @@
   from the first load.
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge.
+- `KeycapHeatmap`: the well round the grid ends at the chart's own edge, where it reached 8 px past it.
 
 ## 5.1.0
 
