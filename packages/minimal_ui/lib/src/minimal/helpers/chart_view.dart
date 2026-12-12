@@ -152,6 +152,7 @@ class MinimalChartWithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   /// The chart, given what opens its table.
@@ -163,6 +164,9 @@ class MinimalChartWithTable extends StatefulWidget {
   /// Whether the disclosure shows before a screen reader asks for it.
   final bool toggle;
 
+  /// The chart's height, which gives way in a shorter box.
+  final double height;
+
   @override
   State<MinimalChartWithTable> createState() => _MinimalChartWithTableState();
 }
@@ -171,19 +175,22 @@ class _MinimalChartWithTableState extends State<MinimalChartWithTable> {
   var _open = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(() => setState(() => _open = true)),
-      if (widget.toggle || _open)
-        minimalChartTable(
-          context,
-          open: _open,
-          onChanged: (open) => setState(() => _open = open),
-          table: widget.table(),
-        ),
-    ],
+  Widget build(BuildContext context) => RawChartBounds(
+    plotHeight: widget.height,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(child: widget.chart(() => setState(() => _open = true))),
+        if (widget.toggle || _open)
+          minimalChartTable(
+            context,
+            open: _open,
+            onChanged: (open) => setState(() => _open = open),
+            table: widget.table(),
+          ),
+      ],
+    ),
   );
 }
 

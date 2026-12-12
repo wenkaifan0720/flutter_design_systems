@@ -385,35 +385,41 @@ class MinimalHeatmap extends StatelessWidget {
       },
     );
     if (!legend) return grid;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        grid,
-        const SizedBox.square(dimension: MinimalSpacing.s8),
-        ExcludeSemantics(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(say.less, style: words),
-              const SizedBox.square(dimension: 6),
-              for (var l = 0; l <= 2; l++) ...[
-                if (l > 0) const SizedBox.square(dimension: gap),
-                Container(
-                  width: square,
-                  height: square,
-                  decoration: BoxDecoration(
-                    color: levelOf(l),
-                    borderRadius: BorderRadius.circular(t.smallRadius / 2),
-                  ),
-                ),
-              ],
-              const SizedBox.square(dimension: 6),
-              Text(say.more, style: words),
-            ],
+    return RawChartBounds(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          grid,
+          const SizedBox.square(dimension: MinimalSpacing.s8),
+          ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(say.less, style: words),
+                  const SizedBox.square(dimension: 6),
+                  for (var l = 0; l <= 2; l++) ...[
+                    if (l > 0) const SizedBox.square(dimension: gap),
+                    Container(
+                      width: square,
+                      height: square,
+                      decoration: BoxDecoration(
+                        color: levelOf(l),
+                        borderRadius: BorderRadius.circular(t.smallRadius / 2),
+                      ),
+                    ),
+                  ],
+                  const SizedBox.square(dimension: 6),
+                  Text(say.more, style: words),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -688,28 +694,32 @@ class MinimalGauge extends StatelessWidget {
       valueFormat: valueFormat,
       semanticLabel: semanticLabel ?? label,
       semanticValue: semanticValue,
-      builder: (context, gauge) => SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: _MinimalGaugePainter(gauge, ink, scaler, ends),
-          child: Padding(
-            padding: ink.gaugeInner(size),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      format == null
-                          ? words.formatPercent(gauge.fraction)
-                          : gauge.valueLabel,
-                      style: ink.readingOf(gauge),
-                      maxLines: 1,
-                    ),
-                    if (label != null)
-                      Text(label, style: ink.caption, maxLines: 1),
-                  ],
+      builder: (context, gauge) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _MinimalGaugePainter(gauge, ink, scaler, ends),
+            child: Padding(
+              padding: ink.gaugeInner(size),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        format == null
+                            ? words.formatPercent(gauge.fraction)
+                            : gauge.valueLabel,
+                        style: ink.readingOf(gauge),
+                        maxLines: 1,
+                      ),
+                      if (label != null)
+                        Text(label, style: ink.caption, maxLines: 1),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -989,35 +999,37 @@ class _MinimalHeatGrid extends StatelessWidget {
       },
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.label),
-                CustomPaint(
-                  size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
-                  painter: _MinimalRampPainter(
-                    ink,
-                    signed: least < 0 && most > 0,
-                    rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: rowGutter),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.label),
+                  CustomPaint(
+                    size: Size(5 * ink.swatch + 4 * ink.cellGap, ink.swatch),
+                    painter: _MinimalRampPainter(
+                      ink,
+                      signed: least < 0 && most > 0,
+                      rtl: direction == TextDirection.rtl,
+                    ),
                   ),
-                ),
-                Text(say(most), style: ink.label),
-              ],
+                  Text(say(most), style: ink.label),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1390,34 +1402,40 @@ class MinimalScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomPaint(
-                      size: Size.square(ink.markRadius * 2 + 4),
-                      painter: _MinimalKeyPainter(ink, s),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.label)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CustomPaint(
+                              size: Size.square(ink.markRadius * 2 + 4),
+                              painter: _MinimalKeyPainter(ink, s),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.label),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -1874,11 +1892,17 @@ class _MinimalDataInk {
                 ),
                 const SizedBox(width: MinimalSpacing.s4 + 2),
               ],
-              if (name.isNotEmpty) ...[
-                Text(name, style: t.caption.c(t.mutedForeground)),
-                const SizedBox(width: MinimalSpacing.s4),
-              ],
-              Text(value, style: t.countFigure.c(t.foreground)),
+              Flexible(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: MinimalSpacing.s4,
+                  children: [
+                    if (name.isNotEmpty)
+                      Text(name, style: t.caption.c(t.mutedForeground)),
+                    Text(value, style: t.countFigure.c(t.foreground)),
+                  ],
+                ),
+              ),
             ],
           ),
       ],
