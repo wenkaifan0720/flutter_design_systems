@@ -2771,14 +2771,17 @@ class GlossChip extends StatelessWidget {
                         );
                       },
                     ),
-                    RawCapCenter(
-                      capHeightFactor: glossCapHeightFactor,
-                      child: glossContent(
-                        label,
-                        maxLines: 1,
-                        style: theme.textTheme.label
-                            .copyWith(fontSize: 14, color: colour)
-                            .merge(layered.textStyle),
+                    Flexible(
+                      child: RawCapCenter(
+                        capHeightFactor: glossCapHeightFactor,
+                        child: glossContent(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.label
+                              .copyWith(fontSize: 14, color: colour)
+                              .merge(layered.textStyle),
+                        ),
                       ),
                     ),
                   ],

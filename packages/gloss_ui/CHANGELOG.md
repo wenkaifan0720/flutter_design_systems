@@ -75,6 +75,12 @@
   over the next.
 - A scatter chart or a heatmap measures its words again when a font arrives, so on the web the names beside its scale
   stay inside the card from the first load.
+- `GlossRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- The label in a `GlossGauge` and a `GlossDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- A `GlossChip` label wider than its line ends in an ellipsis; it ran past the edge.
+- In `GlossTour`'s card Skip stands on Next's centre line at large text too.
 
 ## 5.1.0
 
