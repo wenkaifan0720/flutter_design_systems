@@ -131,10 +131,12 @@ class _Scope extends StatelessWidget {
                     children: [
                       StudioLamp(on: true, color: light, size: 8),
                       const SizedBox(width: StudioSpacing.small),
-                      Text(
-                        label,
-                        style: theme.textTheme.caption.copyWith(
-                          color: c.legend,
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: theme.textTheme.caption.copyWith(
+                            color: c.legend,
+                          ),
                         ),
                       ),
                     ],

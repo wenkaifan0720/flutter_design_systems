@@ -1048,7 +1048,7 @@ class StudioBadge extends StatelessWidget {
         : math.max(18.0, painter.height.ceilToDouble() + 6);
     painter.dispose();
     return Semantics(
-      value: semanticLabel ?? (n == null ? 'New' : '$n'),
+      value: semanticLabel ?? (n == null ? 'New' : words.formatDecimal(n)),
       child: Stack(
         children: [
           Padding(

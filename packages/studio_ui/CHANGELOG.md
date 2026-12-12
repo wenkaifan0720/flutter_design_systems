@@ -87,6 +87,10 @@
   exported with the parts.
 - `StudioCalendar`'s month head takes a second line for the year at large text in a narrow month rather than cutting
   it off.
+- `StudioScatterChart` and `StudioHeatmap` name as many ticks, columns and rows as fit with space between them,
+  evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
+- A long series name takes a second line in every chart's key; it ran past the chart.
+- `StudioBadge` is read out with its count in the reader's digits (١٢ in Arabic).
 
 ## 5.1.0
 
