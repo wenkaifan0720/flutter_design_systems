@@ -91,6 +91,11 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - A long series name takes a second line in every chart's key; it ran past the chart.
 - `StudioBadge` is read out with its count in the reader's digits (١٢ in Arabic).
+- `StudioRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `StudioGauge` keeps its own size however long it is: it wraps onto a second line or ends in an
+  ellipsis, and the two ends of the scale are written at one size.
+- `StudioChip` grows with the reader's text, and a label wider than its line ends in an ellipsis; it ran past the edge.
 
 ## 5.1.0
 
