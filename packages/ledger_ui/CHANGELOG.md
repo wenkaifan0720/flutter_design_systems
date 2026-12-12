@@ -78,6 +78,8 @@
   the reader's digits (١٢ in Arabic).
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge.
+- `LedgerMonthBars` with no bracket and no marks fills its plot, where it kept about 60 px empty over the bars; the
+  name of a chart's topmost line stays inside the chart.
 
 ## 5.1.0
 

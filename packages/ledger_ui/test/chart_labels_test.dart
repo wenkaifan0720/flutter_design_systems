@@ -3,6 +3,7 @@
 // and in both reading directions; a long series name stays inside its key;
 // and a font that arrives after the first layout moves the words to where a
 // fresh layout puts them.
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -173,6 +174,10 @@ final _others = <String, Widget Function()>{
     entries: [LedgerKeyEntry(LedgerKeySwatch.values.first, _long)],
   ),
 };
+
+/// How far a part stands out of its box: the running total's paper halo, which
+/// shows on nothing but the paper.
+const _reach = <String, double>{'cumulative': 3};
 
 /// [child] in the app, at [scale] times the text.
 Widget _host(
@@ -389,6 +394,111 @@ void main() {
       }
     });
   }
+
+  testWidgets('month bars fill their plot, with no band kept over them', (
+    tester,
+  ) async {
+    await tester.runAsync(ledgerLoadFonts);
+    double top(Widget chart) {
+      var least = double.infinity;
+      expect(
+        find.descendant(
+          of: find.byWidget(chart),
+          matching: find.byType(CustomPaint),
+        ),
+        paints..everything((method, arguments) {
+          if (method == #drawRect) {
+            least = math.min(least, (arguments.first as Rect).top);
+          }
+          return true;
+        }),
+      );
+      return least;
+    }
+
+    const plain = LedgerMonthBars(values: _first);
+    const marked = LedgerMonthBars(
+      values: _first,
+      marks: [LedgerChartMark(5, 'Most')],
+    );
+    for (final (chart, room) in const [(plain, 36.0), (marked, 72.0)]) {
+      await tester.pumpWidget(
+        _host(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(width: 326, child: chart),
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(top(chart), lessThan(room));
+    }
+  });
+
+  // Its shadows and glows aside: they fall on what stands round it.
+  group('paints inside its box:', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets(name, (tester) async {
+        await tester.runAsync(ledgerLoadFonts);
+        const round = 40.0;
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            _host(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
+                  child: RepaintBoundary(
+                    key: const ValueKey('round'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(round),
+                      child: SizedBox(width: 310, child: chart()),
+                    ),
+                  ),
+                ),
+              ),
+              direction: direction,
+            ),
+          );
+          await _settle(tester);
+          final outside = await tester.runAsync(() async {
+            final boundary = tester.renderObject<RenderRepaintBoundary>(
+              find.byKey(const ValueKey('round')),
+            );
+            final box = (Offset.zero & boundary.size).deflate(round);
+            final image = await boundary.toImage();
+            final bytes = await image.toByteData();
+            var most = 0.0;
+            for (var y = 0; y < image.height; y++) {
+              for (var x = 0; x < image.width; x++) {
+                if (bytes!.getUint8((y * image.width + x) * 4 + 3) < 128) {
+                  continue;
+                }
+                for (final out in [
+                  box.left - x,
+                  box.top - y,
+                  x + 1 - box.right,
+                  y + 1 - box.bottom,
+                ]) {
+                  if (out > most) most = out;
+                }
+              }
+            }
+            image.dispose();
+            return most;
+          });
+          // A pixel for the edge's antialiasing.
+          expect(
+            outside,
+            lessThan(_reach[name] ?? 1.6),
+            reason: direction.name,
+          );
+        }
+      });
+    }
+  });
 
   group('in a box of any size, down to nothing,', () {
     for (final MapEntry(key: name, value: chart) in {
