@@ -284,10 +284,15 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
         builder: (context, box) => box.hasBoundedWidth
             ? FrostedBleed(
                 reach: reach,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.all(reach),
-                  child: chips,
+                // No scrollbar over the chips, as over a strip of tabs.
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.all(reach),
+                    child: chips,
+                  ),
                 ),
               )
             : chips,
@@ -308,10 +313,15 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
         across: gutter,
         child: SizedBox(
           height: lane + 2 * past,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: past),
-            child: chips,
+          // No scrollbar over the chips, as over a strip of tabs.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: gutter, vertical: past),
+              child: chips,
+            ),
           ),
         ),
       );

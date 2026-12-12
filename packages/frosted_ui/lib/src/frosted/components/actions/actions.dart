@@ -179,12 +179,17 @@ class FrostedButtonGroup extends StatelessWidget {
         // the capsule, cut at its rounded ends, rather than spill out of it.
         child: ClipRRect(
           borderRadius: BorderRadius.circular(h / 2),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: children,
+          // No scrollbar over the acts, as over a strip of tabs.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: children,
+              ),
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -19,11 +20,15 @@ import '../../parts/words.dart';
 // How far past a scrolling strip's line its viewport stands.
 const double _stripReach = FrostedChromeMetrics.stripReach;
 
-/// In-page tabs: peer section labels as a row of pills 40 tall, the current one
+// A name's line: taller than its type's, which is the letters' own height and
+// cut the foot of a name that ends in an ellipsis.
+const double _line = 20;
+
+/// In-page tabs: peer section labels as a row of pills 40 tall (taller with larger text), the current one
 /// on the sidebar's lit pill (white at 80% under the rim and the hairline edge,
 /// its word in the 600 text colour), the rest bare in the quieter text colour. A row too long
-/// for its width scrolls sideways; with [expand] the tabs share the width
-/// instead (a few short ones). A null [onChanged] shows the choice inert.
+/// for its width scrolls sideways, the chosen tab kept in view; with [expand]
+/// the tabs share the width instead (a few short ones). A null [onChanged] shows the choice inert.
 /// ui_core's [RawTabBar] is the behaviour: the row is one Tab stop, on the
 /// chosen tab; the arrows move along it (mirrored right to left, wrapping),
 /// Home and End to its ends, choosing as they go; a screen reader hears a tab
@@ -60,7 +65,9 @@ class FrostedTabBar extends StatefulWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
-  /// Whether the tabs share the row's width rather than keeping their own.
+  /// Whether the tabs share the row's width rather than keeping their own:
+  /// evenly, but a longer name takes the room it needs from the others; names
+  /// too long for the row together scroll along it.
   final bool expand;
 
   /// This bar's own style, over `FrostedThemeData.components.tabBar`: each
@@ -108,8 +115,12 @@ class FrostedTabBar extends StatefulWidget {
 }
 
 class _FrostedTabBarState extends State<FrostedTabBar>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late RawTabController _controller = _made();
+  final ScrollController _scroll = ScrollController();
+  List<GlobalKey> _keys = const [];
+
+  double? _room;
 
   int get _shown => widget.tabs.isEmpty
       ? 0
@@ -128,6 +139,46 @@ class _FrostedTabBarState extends State<FrostedTabBar>
     if (i != _shown) widget.onChanged?.call(i);
   }
 
+  // Brings the chosen tab into view. The row alone scrolls, the least way
+  // that shows the tab within its gutters; a tab wider than that shows its
+  // start.
+  void _reveal({bool jump = false}) {
+    if (!mounted || !_scroll.hasClients || _shown >= _keys.length) return;
+    final tab = _keys[_shown].currentContext?.findRenderObject();
+    if (tab is! RenderBox) return;
+    final rect = EdgeInsets.symmetric(horizontal: _across)
+        .inflateRect(Offset.zero & tab.size);
+    final viewport = RenderAbstractViewport.of(tab);
+    final start = viewport.getOffsetToReveal(tab, 0, rect: rect).offset;
+    final end = viewport.getOffsetToReveal(tab, 1, rect: rect).offset;
+    final position = _scroll.position;
+    final to = (end <= start ? position.pixels.clamp(end, start) : start).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    final motion = FrostedMotion.of(context);
+    if (jump || !motion.moves) {
+      position.jumpTo(to);
+    } else {
+      position.animateTo(to, duration: motion.base, curve: motion.curve);
+    }
+  }
+
+  // The row opened, or was given another width: at once.
+  bool _measured(ScrollMetricsNotification note) {
+    final room = note.metrics.viewportDimension;
+    if (room != _room) {
+      _room = room;
+      _reveal(jump: true);
+    }
+    return false;
+  }
+
+  // The gutters the row scrolls under: the page's on a phone.
+  double get _across => FrostedBreakpoints.isWide(context)
+      ? _stripReach
+      : math.max(_stripReach, FrostedBreakpoints.gutter(context));
+
   @override
   void didUpdateWidget(FrostedTabBar oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -137,16 +188,23 @@ class _FrostedTabBarState extends State<FrostedTabBar>
     } else if (_controller.index != _shown) {
       _controller.index = _shown;
     }
+    if (widget.selectedIndex != oldWidget.selectedIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    }
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_keys.length != widget.tabs.length) {
+      _keys = [for (final _ in widget.tabs) GlobalKey()];
+    }
     final label =
         widget.semanticLabel ?? FrostedLocalizations.of(context).sections;
     final t = context.frostedTheme;
@@ -157,9 +215,37 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       t,
     );
     final cut = layers.cut(FrostedCorners.full);
-    final height = layers.heightOr(FrostedChromeMetrics.tabHeight);
+    final height = frostedGrownHeight(
+      context,
+      layers.heightOr(FrostedChromeMetrics.tabHeight),
+      t.textTheme.link.line(_line),
+    );
     final corner = FrostedStyleLayers.radiusOf(cut, height, height / 2);
     final inert = widget.onChanged == null;
+
+    // How wide [name]'s tab stands chosen: its words to the whole pixel, the
+    // room round them and its edge.
+    double chosenWidth(String name) {
+      final s = layers.at(const {WidgetState.selected});
+      final (edge, edges) = s.edgeOf(t.glass.edge, FrostedStrokes.regular);
+      var words = DefaultTextStyle.of(context).style
+          .merge(s.resolveTextStyle(t.textTheme.labelLarge.line(_line)));
+      if (MediaQuery.boldTextOf(context)) {
+        words = words.copyWith(fontWeight: FontWeight.bold);
+      }
+      final painter = TextPainter(
+        text: TextSpan(text: name, style: words),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width.ceilToDouble();
+      painter.dispose();
+      return width +
+          (s.padding?.horizontal ?? 2 * FrostedChromeMetrics.tabInset) +
+          (edge == null ? 0 : edges.horizontal);
+    }
 
     Widget draw(String name, Set<WidgetState> states) {
       final on = states.contains(WidgetState.selected);
@@ -191,10 +277,10 @@ class _FrostedTabBarState extends State<FrostedTabBar>
               child: FrostedEase<TextStyle>(
                 value: s.resolveTextStyle(
                   on
-                      ? t.textTheme.labelLarge.c(
-                          FrostedChosenPlate.foregroundOf(t),
-                        )
-                      : t.textTheme.link,
+                      ? t.textTheme.labelLarge
+                            .line(_line)
+                            .c(FrostedChosenPlate.foregroundOf(t))
+                      : t.textTheme.link.line(_line),
                 ),
                 lerp: FrostedEase.textStyle,
                 // In the ink of where the word stands: the page's off the
@@ -224,9 +310,14 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       ],
       // The face is 40 tall; the tab stands in a row a target tall (the
       // floor, 40, or an app's higher one), so its tap reaches the box a
-      // screen reader outlines rather than being cut at the face's 40.
-      tabBuilder: (context, tab, details) => SizedBox(
-        height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
+      // screen reader outlines rather than being cut at the face's 40. In a
+      // shared row it keeps the width it takes chosen, so choosing one neither
+      // cuts its name nor moves the others.
+      tabBuilder: (context, tab, details) => ConstrainedBox(
+        key: _keys[details.index],
+        constraints: BoxConstraints.tightFor(
+          height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
+        ).copyWith(minWidth: widget.expand ? chosenWidth(tab.label) : 0),
         child: Center(
           widthFactor: 1,
           child: frostedRingFor(
@@ -246,10 +337,7 @@ class _FrostedTabBarState extends State<FrostedTabBar>
         ),
       ),
     );
-    if (widget.expand) return bar;
-    final across = FrostedBreakpoints.isWide(context)
-        ? _stripReach
-        : math.max(_stripReach, FrostedBreakpoints.gutter(context));
+    final across = _across;
     // The strip scrolls within its line, but the chosen plate's lift and rim
     // and a tab's focus ring reach past the line: its viewport stands that
     // far out on every side, so it clips only what scrolls away, never the
@@ -257,21 +345,35 @@ class _FrostedTabBarState extends State<FrostedTabBar>
     // runs on under the page's gutters to the screen's edges, the gutter its
     // own padding: the first tab stands on the keyline at rest, and one
     // scrolled under a gutter is drawn, tapped and outlined there.
-    return FrostedBleed(
+    Widget strip(double least) => FrostedBleed(
       reach: _stripReach,
       across: across,
       // No scrollbar over the labels, as Material's TabBar.
       child: ScrollConfiguration(
         behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(
-            horizontal: across,
-            vertical: _stripReach,
+        child: NotificationListener<ScrollMetricsNotification>(
+          onNotification: _measured,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.symmetric(
+              horizontal: across,
+              vertical: _stripReach,
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: least),
+              child: bar,
+            ),
           ),
-          child: bar,
         ),
       ),
+    );
+    if (!widget.expand) return strip(0);
+    // Tabs that share the line each have at least their words' width; names
+    // too long for the line together scroll.
+    return LayoutBuilder(
+      builder: (context, line) =>
+          strip(line.hasBoundedWidth ? line.maxWidth : 0),
     );
   }
 }
