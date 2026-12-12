@@ -64,6 +64,11 @@ An app can give one part its own shape three ways, in this order:
 - `corners`: a step of the design system's scale per corner (`RawCorners`), so it follows the theme. A corner it leaves out keeps
   the part's own. `RawCorners.vertical` and `RawCorners.horizontal` give a symmetric pair.
 
+On the web, for a part that fills its shape with a gradient, give it a `RawCornerBorder` with
+`RawCornerStyle.continuous` rather than Flutter's `RoundedSuperellipseBorder`: Flutter's web renderers (3.47 and 3.50)
+move a superellipse's gradient by the shape's place on the page, so it shows mostly one end's colour. A plain colour
+draws right.
+
 Every corner given is drawn: a design system never ignores one. Start and end mirror in a right-to-left app.
 
 ```dart
