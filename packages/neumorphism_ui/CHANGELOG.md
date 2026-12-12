@@ -94,6 +94,14 @@
   again as the font arrives, once, and nothing is added to other frames.
 - On a desktop, a `NeumorphicTabBar` or another row of cells longer than its room draws no scrollbar over its labels;
   the fade at its ends says it scrolls.
+- Buttons and `NeumorphicSplitButton` grow with the reader's text. At 200% an Arabic letter's tail ran out of them; at
+  the normal text size each is as tall as it was.
+- The dial of a `NeumorphicGauge` and a `NeumorphicMiniDial` keeps its size as the text grows. A figure too wide for
+  the dial stands under it, and at 200% text that figure shrank a 104 px dial to about 58.
+- Each step of a `NeumorphicTour` opens at the top of its words. After a long step that had been scrolled, the next
+  one opened scrolled as far.
+- The mark of a `NeumorphicRulerPicker` ends a little above its numbers at every text size; it all but touched the
+  number it picked.
 
 ## 5.1.0
 
