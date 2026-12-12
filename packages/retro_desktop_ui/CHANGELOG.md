@@ -78,6 +78,8 @@
   key.
 - The names along a line, area or bar chart's foot keep a space between them, the last one included, and its scale
   has room for a value as long as "2 h 20 min".
+- A `RetroDesktopTabBar` whose tabs have come to fit (a wider window, a font that arrived) drops its arrows. They
+  stayed until the tabs fitted beside them too.
 
 ## 5.1.0
 

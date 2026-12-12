@@ -20,19 +20,29 @@ Widget _row({
   bool reduceMotion = false,
   bool initiallyOpen = false,
   double underlap = 0,
+  double actionExtent = 80,
 }) => harness(
-  _view(initiallyOpen: initiallyOpen, underlap: underlap),
+  _view(
+    initiallyOpen: initiallyOpen,
+    underlap: underlap,
+    actionExtent: actionExtent,
+  ),
   textDirection: direction,
   reduceMotion: reduceMotion,
 );
 
-Widget _view({bool initiallyOpen = false, double underlap = 0}) => Align(
+Widget _view({
+  bool initiallyOpen = false,
+  double underlap = 0,
+  double actionExtent = 80,
+}) => Align(
   alignment: Alignment.topLeft,
   child: SizedBox(
     width: 300,
     child: RawSwipeActions(
       initiallyOpen: initiallyOpen,
       underlap: underlap,
+      actionExtent: actionExtent,
       startActions: [
         RawSwipeAction(label: 'Pin', onPressed: () => _ran.add('pin')),
       ],
@@ -170,6 +180,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(_ran, isEmpty);
     expect(_rowLeft(tester), 0);
+  });
+
+  testWidgets('a row standing open moves with its actions as they widen; a '
+      'shut one stays', (tester) async {
+    await tester.pumpWidget(_row(initiallyOpen: true));
+    await tester.pumpWidget(_row(initiallyOpen: true, actionExtent: 60));
+    expect(_rowLeft(tester), -120);
+    await tester.tapAt(const Offset(60, 30));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(_row(initiallyOpen: true, actionExtent: 100));
+    expect(_rowLeft(tester), 0);
+    await tester.drag(find.text('Message'), const Offset(90, 0));
+    await tester.pumpAndSettle();
+    expect(_rowLeft(tester), 100);
+    await tester.pumpWidget(_row(initiallyOpen: true));
+    expect(_rowLeft(tester), 80);
   });
 
   testWidgets('the open row shows the click cursor: a click there closes '

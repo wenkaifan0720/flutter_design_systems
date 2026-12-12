@@ -3662,6 +3662,9 @@ class _TabBarState extends State<RetroDesktopTabBar>
   // The strip's scroll, ui_core's bar's own: found from the notes its scroll view sends (after layout, or as it
   // moves), never looked up while the tree builds.
   ScrollPosition? _strip;
+
+  // The bar's own width, arrows included.
+  double _wide = 0;
   ScrollPosition? get _position {
     final p = _strip;
     return p != null && p.hasContentDimensions && p.hasPixels ? p : null;
@@ -3909,7 +3912,12 @@ class _TabBarState extends State<RetroDesktopTabBar>
       listenable: _metrics,
       builder: (context, child) {
         final p = _position;
-        if (p == null || p.maxScrollExtent <= 0) {
+        // The arrows take some of the room, so the tabs are held against the
+        // whole of it: tabs that have come to fit (in a wider window, or in a
+        // font that arrived) stand without them again.
+        if (p == null ||
+            p.maxScrollExtent <= 0 ||
+            p.maxScrollExtent + p.viewportDimension <= _wide) {
           return child!;
         }
         return Row(
@@ -3961,6 +3969,10 @@ class _TabBarState extends State<RetroDesktopTabBar>
           };
           if (from != null && from.mounted) {
             _strip = Scrollable.maybeOf(from)?.position;
+            if (this.context.findRenderObject() case final RenderBox box
+                when box.hasSize) {
+              _wide = box.size.width;
+            }
             _metrics.value++;
             final strip = _strip;
             if (strip != null && strip.hasViewportDimension) {
