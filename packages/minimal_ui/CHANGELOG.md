@@ -83,6 +83,10 @@
   digits (١٢ in Arabic).
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- `MinimalRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `MinimalGauge` and a `MinimalDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis, and the two ends of the scale are written at one size.
 
 ## 5.1.0
 
