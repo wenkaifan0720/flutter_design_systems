@@ -215,7 +215,13 @@ class _TermTourCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Flexible(child: SingleChildScrollView(child: wordsTerm)),
+            Flexible(
+              child: SingleChildScrollView(
+                // Each step starts at its top.
+                key: ValueKey(tour.step),
+                child: wordsTerm,
+              ),
+            ),
             const SizedBox(height: 0),
             // Skip at the start, Back and Next at the end; one under another
             // where a row does not fit.
