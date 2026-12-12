@@ -193,46 +193,50 @@ class Fluent2Scatter extends StatelessWidget {
         },
       ),
     );
-    if (series.length < 2) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        const SizedBox(height: Fluent2Spacing.m),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: Fluent2Spacing.l,
-            runSpacing: Fluent2Spacing.s,
-            children: [
-              for (final (i, s) in series.indexed)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: Fluent2Spacing.s,
-                  children: [
-                    SizedBox.square(
-                      dimension: 14,
-                      child: CustomPaint(
-                        painter: _DotPainter(
-                          colors: t,
-                          color: palette[i],
-                          shape: i,
-                          mirrored: direction == TextDirection.rtl,
+    return RawChartBounds(
+      plotHeight: height,
+      child: series.length < 2
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                const SizedBox(height: Fluent2Spacing.m),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: Fluent2Spacing.l,
+                    runSpacing: Fluent2Spacing.s,
+                    children: [
+                      for (final (i, s) in series.indexed)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: Fluent2Spacing.s,
+                          children: [
+                            SizedBox.square(
+                              dimension: 14,
+                              child: CustomPaint(
+                                painter: _DotPainter(
+                                  colors: t,
+                                  color: palette[i],
+                                  shape: i,
+                                  mirrored: direction == TextDirection.rtl,
+                                ),
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                s.label,
+                                style: t.caption1.c(t.textSecondary),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                    Flexible(
-                      child: Text(
-                        s.label,
-                        style: t.caption1.c(t.textSecondary),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -497,9 +501,10 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
   final Offset anchor;
   final double gap;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -575,9 +580,15 @@ class _Readout extends StatelessWidget {
                     ),
                   ),
                   Flexible(
-                    child: Text(name, style: t.caption1.c(t.textSecondary)),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: Fluent2Spacing.xs,
+                      children: [
+                        Text(name, style: t.caption1.c(t.textSecondary)),
+                        Text(value, style: t.caption1.figuresIn(t)),
+                      ],
+                    ),
                   ),
-                  Text(value, style: t.caption1.figuresIn(t)),
                 ],
               ),
             ],

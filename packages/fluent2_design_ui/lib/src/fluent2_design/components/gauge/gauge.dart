@@ -126,85 +126,89 @@ class Fluent2Gauge extends StatelessWidget {
           painter.dispose();
         }
         final endInset = math.max(0.0, size / 2 - drop - endWidth / 2);
-        return SizedBox(
-          width: size,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: size,
-                height: size / 2 + drop + thick / 2 + 2,
-                child: CustomPaint(
-                  painter: _GaugePainter(
-                    details: d,
-                    colors: c,
-                    fill: fill,
-                    thick: thick,
-                    radius: radius,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      thick * 2,
-                      size / 2 - radius * 0.45,
-                      thick * 2,
-                      0,
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: size,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: size,
+                  height: size / 2 + drop + thick / 2 + 2,
+                  child: CustomPaint(
+                    painter: _GaugePainter(
+                      details: d,
+                      colors: c,
+                      fill: fill,
+                      thick: thick,
+                      radius: radius,
                     ),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        height: radius * 0.9,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                d.valueLabel,
-                                maxLines: 1,
-                                style: t.title3.figuresIn(t).c(t.textPrimary),
-                              ),
-                              if (label case final words?)
-                                Text(
-                                  words,
-                                  maxLines: 1,
-                                  style: t.body1.c(t.textSecondary),
-                                ),
-                            ],
-                          ),
-                        ),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        thick * 2,
+                        size / 2 - radius * 0.45,
+                        thick * 2,
+                        0,
                       ),
-                    ),
-                  ),
-                ),
-              ),
-              // The scale's ends under the arc's: the least where the arc
-              // starts (the reading start), the greatest where it ends.
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: endInset),
-                child: Row(
-                  children: [
-                    for (final (i, end) in [min, max].indexed) ...[
-                      if (i == 1) const Spacer(),
-                      SizedBox(
-                        width: endWidth,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SizedBox(
-                            width: endText,
-                            child: Text(
-                              written(end),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              style: quiet,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          height: radius * 0.9,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  d.valueLabel,
+                                  maxLines: 1,
+                                  style: t.title3.figuresIn(t).c(t.textPrimary),
+                                ),
+                                if (label case final words?)
+                                  Text(
+                                    words,
+                                    maxLines: 1,
+                                    style: t.body1.c(t.textSecondary),
+                                  ),
+                              ],
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                // The scale's ends under the arc's: the least where the arc
+                // starts (the reading start), the greatest where it ends.
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: endInset),
+                  child: Row(
+                    children: [
+                      for (final (i, end) in [min, max].indexed) ...[
+                        if (i == 1) const Spacer(),
+                        SizedBox(
+                          width: endWidth,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SizedBox(
+                              width: endText,
+                              child: Text(
+                                written(end),
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                style: quiet,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
