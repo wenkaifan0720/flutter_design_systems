@@ -73,6 +73,12 @@
 - A chosen `CarbonListTile`, menu or list-box option, or `CarbonDataTable` row takes Carbon's `layer-selected-hover`
   (`background-selected-hover` in a table) under a pointer, the keys or a press. A list row and an option
   took the plain hover wash, so the chosen one looked like any other, and a chosen table row did not answer the pointer.
+- A `CarbonToolbar` longer than its room scrolls along it, with no scrollbar, instead of overflowing; the control a key
+  lands on comes into view. One with an `Expanded` or a `Spacer` keeps to its room, as before.
+- A `CarbonTabBar` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower; it
+  opened on the first tabs, the chosen one out of sight.
+- A tab's name in a `CarbonTabBar` is whole wherever the row has room for it: at large text a chosen name in bold
+  ended in an ellipsis beside free room.
 
 ## 5.1.0
 
