@@ -374,12 +374,19 @@ Color _stepColor(CivicThemeData t, double value, double lo, double hi) {
   return Color.lerp(t.secondaryFill, t.action, 0.15 + 0.85 * f)!;
 }
 
-// Of the text colour and the page's, the one that reads on [fill].
-Color _inkOn(CivicThemeData t, Color fill) =>
-    RawPalette.contrastRatio(t.textPrimary, fill) >=
-        RawPalette.contrastRatio(t.background, fill)
-    ? t.textPrimary
-    : t.background;
+// Of the text colour and the page's, the one that reads better on [fill];
+// where neither reaches 4.5 to 1, as on the middle steps by night, white or
+// black, one of which always does.
+Color _inkOn(CivicThemeData t, Color fill) {
+  Color better(Color a, Color b) =>
+      RawPalette.contrastRatio(a, fill) >= RawPalette.contrastRatio(b, fill)
+      ? a
+      : b;
+  final own = better(t.textPrimary, t.background);
+  return RawPalette.contrastRatio(own, fill) >= 4.5
+      ? own
+      : better(const Color(0xFFFFFFFF), const Color(0xFF000000));
+}
 
 // The cells with their figures, the picked one's rule, and the labels.
 class _HeatPainter extends CustomPainter {
