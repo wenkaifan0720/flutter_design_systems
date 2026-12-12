@@ -76,6 +76,16 @@
   where they don't all fit, never one over the next.
 - Counts on `LedgerTabs`, `LedgerChip`, `LedgerBadge`, `LedgerBell` and `LedgerSearchEntry` are written and read in
   the reader's digits (١٢ in Arabic).
+- `LedgerRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- A `LedgerChip`, `LedgerPill`, `LedgerTag` or `LedgerMoreLink` label wider than its line ends in an ellipsis; it ran
+  past the edge.
+- A `LedgerDisclosure`'s `note` shares the line with the title and wraps when it is long; a long note ran past the edge
+  and pressed the title into a column one letter wide.
+- `LedgerGauge`'s `paceLabel`, `startLabel`, `budgetLabel` and `endLabel` stay on the row, clear of each other, and end
+  in an ellipsis when they are long.
+- In a right-to-left language `LedgerComposer`'s padding and `LedgerWatermark`'s place mirror.
+
 ## 5.1.0
 
 - A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe

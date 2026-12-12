@@ -168,6 +168,8 @@ class LedgerGauge extends StatelessWidget {
                         ),
                         child: ledgerText(
                           paceLabel!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: line.medium.colored(t.pace),
                         ),
                       ),
@@ -196,6 +198,8 @@ class LedgerGauge extends StatelessWidget {
                         shift: 0.0,
                         child: ledgerText(
                           s,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: line.colored(t.textTertiary),
                         ),
                       ),
@@ -205,6 +209,8 @@ class LedgerGauge extends StatelessWidget {
                         shift: -.5,
                         child: ledgerText(
                           b,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: line.colored(t.textPrimary),
                         ),
                       ),
@@ -214,6 +220,8 @@ class LedgerGauge extends StatelessWidget {
                         shift: -1.0,
                         child: ledgerText(
                           e,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: line.colored(t.textTertiary),
                         ),
                       ),
@@ -261,10 +269,33 @@ class _RowLayout extends MultiChildLayoutDelegate {
 
   @override
   void performLayout(Size size) {
-    for (var i = 0; i < marks.length; i++) {
-      final s = layoutChild(i, const BoxConstraints());
-      final x = marks[i].x + marks[i].shift * s.width;
+    // The room left between the labels at the two ends, which go first: one
+    // between them, however long its words, stays on the row and off both.
+    var from = 0.0;
+    var to = size.width;
+    bool atStart(_Mark m) => m.x <= 0 && m.shift == 0;
+    bool atEnd(_Mark m) => m.x >= size.width && m.shift == -1;
+    void place(int i) {
+      final s = layoutChild(
+        i,
+        BoxConstraints(maxWidth: math.max(0, to - from)),
+      );
+      final x = clampDouble(
+        marks[i].x + marks[i].shift * s.width,
+        from,
+        math.max(from, to - s.width),
+      );
       positionChild(i, Offset(mirrored ? size.width - x - s.width : x, 0));
+      if (atStart(marks[i])) from = s.width + LedgerSpacing.s8;
+      if (atEnd(marks[i])) to = x - LedgerSpacing.s8;
+    }
+
+    bool between(_Mark m) => !atStart(m) && !atEnd(m);
+    for (var i = 0; i < marks.length; i++) {
+      if (!between(marks[i])) place(i);
+    }
+    for (var i = 0; i < marks.length; i++) {
+      if (between(marks[i])) place(i);
     }
   }
 
